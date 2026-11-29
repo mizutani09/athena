@@ -211,6 +211,10 @@ class NRFLD : public NewtonRaphson {
   AthenaArray<Real> radiation_floor_active_, radiation_floor_active_iter_backup_;
   // Frozen face-centered q*v coefficients (x-, x+, y-, y+, z-, z+).
   AthenaArray<Real> mixed_drift_;
+  // Mixed drift evaluated at the complete trial radiation stencil.  This is
+  // assembled before any cell in u_rad is updated, avoiding loop-order
+  // dependence in the exact local gas solve.
+  AthenaArray<Real> trial_mixed_term_;
   AthenaArray<Real> last_delta_rad_;
   std::vector<std::uint64_t> user_diagnostic_counters_iter_backup_;
   // MGCoordinates *coord_, *ccoord_;

@@ -438,6 +438,7 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
     radiation_floor_active_iter_backup_(pmb->ncells3, pmb->ncells2,
                                         pmb->ncells1),
     mixed_drift_(6, pmb->ncells3, pmb->ncells2, pmb->ncells1),
+    trial_mixed_term_(pmb->ncells3, pmb->ncells2, pmb->ncells1),
     ngh_(NGHOST),
     // The optional per-cell cap can alter the multigrid correction, especially
     // across SMR/AMR interfaces.  AddDifference uses the resulting applied
@@ -459,6 +460,7 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
     radiation_floor_active_.ZeroClear();
     radiation_floor_active_iter_backup_.ZeroClear();
     mixed_drift_.ZeroClear();
+    trial_mixed_term_.ZeroClear();
 
     // check pointer
     if (pmy_driver_ == nullptr) {
@@ -1494,6 +1496,22 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
         }
       }
     }
+    // Evaluate q*v.grad(Er) for the complete line-search candidate while
+    // u_rad still contains the base iterate.  The subsequent in-place update
+    // visits cells one at a time, so evaluating this stencil there would mix
+    // updated and non-updated neighbours and make the result loop-order
+    // dependent.
+    for (int k=ks; k<=ke; ++k) {
+      for (int j=js; j<=je; ++j) {
+        for (int i=is; i<=ie; ++i) {
+          const Real half_idx = 0.5/pmy_block_->pcoord->dx1f(i);
+          trial_mixed_term_(k,j,i) = MixedDriftTerm(
+              mixed_drift_, u_rad, k,j,i,half_idx)
+              + step_scale*MixedDriftCorrection(
+                  mixed_drift_, last_delta_rad_, k,j,i,half_idx);
+        }
+      }
+    }
   }
 
   for (int k=ks; k<=ke; ++k) {
@@ -1552,19 +1570,28 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
         // Er by orders of magnitude.  A single linearized gas correction then
         // leaves a large LTE residual and can cease to be a descent direction.
         // For a table EOS, eliminate the monotone local matter equation exactly
-        // at the newly applied Er.  The old gas state and the LTE state bracket
-        // the root; a pressure floor turns the solve into a lower-bound problem.
-        if (exact_local_gas_solve_ && pfld->is_couple && !pfld->only_rad
-            && !mixed_active) {
+        // at the newly applied Er.  The old gas state, LTE state, and (when
+        // active) mixed-drift shift bracket the root; a pressure floor turns
+        // the solve into a lower-bound problem.
+        if (exact_local_gas_solve_ && pfld->is_couple && !pfld->only_rad) {
           const Real rho = pmy_block_->phydro->w(IDN,k,j,i);
           const Real egas_old = pfld->u_gas(k,j,i);
           const Real c_sigma_p = pfld->c_ph*pfld->sigma_p(k,j,i);
+          // The mixed-frame drift is linear in the radiation stencil and is
+          // independent of gas energy.  Once the trial radiation iterate has
+          // been applied it is therefore a constant in this local monotone
+          // solve, just like the old gas state.  Omitting the exact solve in
+          // mixed-frame mode leaves the stiff table-EOS exchange to one
+          // linearized gas correction and can destroy the line-search descent
+          // direction in optically thin atmosphere cells.
+          const Real mixed_term = mixed_active
+              ? trial_mixed_term_(k,j,i) : 0.0;
           auto gas_residual = [&](const Real egas) {
             const Real temperature = pmy_block_->peos->TempFromRhoEg(rho, egas);
             const Real t2 = temperature*temperature;
             return (egas-egas_old) + pmy_driver_->dt_*c_sigma_p
-                *ResolvableThermalDifference(
-                    pfld->a_r*t2*t2, u_rad(k,j,i));
+                *ResolvableThermalDifference(pfld->a_r*t2*t2, u_rad(k,j,i))
+                - pmy_driver_->dt_*mixed_term;
           };
           const Real f_floor = gas_residual(egas_floor);
           if (std::isfinite(f_floor) && f_floor >= 0.0) {
@@ -1577,7 +1604,13 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
                 rho, radiation_temperature);
             if (std::isfinite(egas_lte) && egas_lte > 0.0) {
               Real lower = egas_floor;
-              Real upper = std::max({egas_floor, egas_old, egas_lte});
+              // A positive mixed drift can move the root above both the old
+              // gas energy and the LTE energy.  At
+              // egas_old + dt*mixed_term the transient term alone cancels the
+              // drift; taking the maximum with the LTE state then guarantees
+              // a non-negative thermal contribution at the upper bracket.
+              Real upper = std::max({egas_floor, egas_old, egas_lte,
+                  egas_old+pmy_driver_->dt_*mixed_term});
               Real f_upper = gas_residual(upper);
               if (std::isfinite(f_upper) && f_upper >= 0.0) {
                 for (int iteration=0; iteration<64; ++iteration) {
