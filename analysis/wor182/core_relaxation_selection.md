@@ -47,9 +47,12 @@ Select the *largest* (weakest) timescale that satisfies all of the following:
    is convective, so localization and mass-weighted energies matter more than
    an isolated maximum Mach number in the surface taper.
 
-The accepted value must then be rerun for at least one dynamical time in both
-rotation states.  A checkpoint is suitable for the binary startup only after
-that gate.  Persistent core damping in a binary is a separate approximation:
+The accepted value must then be rerun for at least three dynamical times in
+both rotation states, measured after the global startup-relaxation taper has
+ended.  Shorter runs are startup and regression checks only; passing their
+instantaneous numerical thresholds is not evidence of long-term stability.
+A checkpoint is suitable for the binary startup only after the three-dynamical-
+time gate.  Persistent core damping in a binary is a separate approximation:
 it can absorb waves and angular momentum, so the CE calculation needs either
 an undamped handoff or an explicit damping-sensitivity control.
 

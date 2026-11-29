@@ -72,6 +72,11 @@ double Relative(double value, double reference) {
 
 bool Pass(const Gate& gate) { return gate.maximum <= gate.limit; }
 
+// Short startup gates have repeatedly looked acceptable before unstable modes
+// emerge.  Treat three dynamical times after the selected analysis start as
+// the minimum interval for a production stability decision.
+constexpr double kMinimumAcceptanceDurationOverTdyn = 3.0;
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -172,9 +177,17 @@ int main(int argc, char** argv) {
       ++samples;
     }
 
-    bool all_pass = true;
-    for (const Gate& gate : gates) all_pass = all_pass && Pass(gate);
+    bool all_numeric_gates_pass = true;
+    for (const Gate& gate : gates) {
+      all_numeric_gates_pass = all_numeric_gates_pass && Pass(gate);
+    }
     const std::vector<double>& final = table.rows.back();
+    const double evaluated_duration =
+        final[time]-table.rows[reference_row][time];
+    const bool minimum_duration_gate_pass =
+        evaluated_duration+1.0e-12 >= kMinimumAcceptanceDurationOverTdyn;
+    const bool acceptance_gates_pass =
+        all_numeric_gates_pass && minimum_duration_gate_pass;
     std::ofstream output(argv[2]);
     if (!output) throw std::runtime_error("cannot create output JSON");
     output << std::scientific << std::setprecision(12)
@@ -182,9 +195,17 @@ int main(int argc, char** argv) {
            << "  \"start_time_over_tdyn\": "
            << table.rows[reference_row][time] << ",\n"
            << "  \"final_time_over_tdyn\": " << final[time] << ",\n"
+           << "  \"evaluated_duration_over_tdyn\": "
+           << evaluated_duration << ",\n"
+           << "  \"minimum_acceptance_duration_over_tdyn\": "
+           << kMinimumAcceptanceDurationOverTdyn << ",\n"
+           << "  \"minimum_duration_gate_pass\": "
+           << (minimum_duration_gate_pass ? "true" : "false") << ",\n"
            << "  \"evaluated_samples\": " << samples << ",\n"
            << "  \"all_numeric_gates_pass\": "
-           << (all_pass ? "true" : "false") << ",\n"
+           << (all_numeric_gates_pass ? "true" : "false") << ",\n"
+           << "  \"acceptance_gates_pass\": "
+           << (acceptance_gates_pass ? "true" : "false") << ",\n"
            << "  \"rotating_angular_momentum_gate\": "
            << (rotating ? "true" : "false") << ",\n"
            << "  \"surface_mach_is_diagnostic_only\": true,\n"
@@ -203,7 +224,7 @@ int main(int argc, char** argv) {
              << (i+1 == gates.size() ? "\n" : ",\n");
     }
     output << "  }\n}\n";
-    return all_pass ? 0 : 1;
+    return acceptance_gates_pass ? 0 : 1;
   } catch (const std::exception& error) {
     std::cerr << "evaluate_fld_relaxation_gates: " << error.what() << '\n';
     return 2;
