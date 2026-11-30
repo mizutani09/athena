@@ -4,6 +4,8 @@ The figures and result tables for discussion are collected in the
 [standalone HTML summary](nrfld_lis_experiment_summary.html).
 The follow-up [extended solver survey](nrfld_lis_extended_solver_survey.md)
 records additional Lis methods and problem-dependent failures. The
+[preconditioner and scale study](nrfld_lis_preconditioner_scale_study.md)
+compares the larger real Schur problem and separate USER/CSR toy probes. The
 [verification and AMR gate](nrfld_lis_verification_amr_gate.md)
 records four verification problems, static-AMR C1/C3, one adaptive coarsening
 path, eight MPI failure

@@ -1,0 +1,13 @@
+case,root_cells,ranks,method,solver,preconditioner,options,result,reason,exit_code,newton_solves,linear_solves,linear_iterations,max_true_relative_schur_residual,field_scaled_diff_vs_native,lis_solve_seconds_sum,rank_max_wall_seconds,rank_max_cpu_seconds,rank_max_rss_mib
+adaptive_cuboid_large_6step,64x48x48,4,native_fgmres_mg,fgmres,mg_vcycle,,PASS,converged,0,6,0,,,0.0,0,20.34,19.79,642.2109375
+adaptive_cuboid_large_6step,64x48x48,4,fgmres_none,fgmres,none,,PASS,converged,0,6,6,38;36;34;28;27;26,9.03350584938347e-09,2.6773889289429744e-12,1.515132992,15.77,15.31,630.18359375
+adaptive_cuboid_large_6step,64x48x48,4,fgmres_jacobi,fgmres,jacobi,,PASS,converged,0,6,6,42;42;42;29;28;27,9.948193719698636e-09,5.24299421097633e-12,1.898676662,16.26,15.71,629.77734375
+adaptive_cuboid_large_6step,64x48x48,4,bicgstab_none,bicgstab,none,,PASS,converged,0,6,6,22;19;21;20;19;16,9.220705751839284e-09,4.025816798935318e-12,1.500218534,15.44,15.01,626.3125
+adaptive_cuboid_large_6step,64x48x48,4,bicgstab_jacobi,bicgstab,jacobi,,PASS,converged,0,6,6,24;25;24;21;19;16,9.673549094359573e-09,8.146960765342931e-12,1.747897829,15.55,15.0,626.9765625
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_1_1,fgmres,mg_vcycle,nrfld/npresmooth=1;nrfld/npostsmooth=1,PASS,converged,0,6,6,10;10;10;7;7;7,6.541767238987807e-09,8.597507062133051e-13,2.954959894,17.23,16.66,630.0390625
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_2_2,fgmres,mg_vcycle,,PASS,converged,0,6,6,9;9;9;5;5;5,3.652131501375344e-09,2.006887736258882e-16,3.54191158,17.26,16.720000000000002,629.828125
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_3_3,fgmres,mg_vcycle,nrfld/npresmooth=3;nrfld/npostsmooth=3,FAIL,timeout,124,0,0,,,,0,,,
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_2vc,fgmres,mg_vcycle,nrfld/fgmres_mg_vcycles=2,FAIL,configuration_error,0,0,0,,,,0,0.64,0.13,23.21484375
+adaptive_cuboid_large_6step,64x48x48,4,mg_plain_2_2,fgmres,mg_vcycle,nrfld/smoother=jacobi,PASS,converged,0,6,6,9;9;9;7;6;5,9.559844834910095e-09,1.2896260593199576e-12,2.5082148380000002,16.28,15.71,629.7109375
+adaptive_cuboid_large_6step,64x48x48,4,mg_double_2_2,fgmres,mg_vcycle,nrfld/smoother=jacobi-double,PASS,converged,0,6,6,9;8;8;5;4;4,7.471988778286594e-09,6.098931830490743e-13,3.454109354,17.42,16.98,630.15234375
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_w08,fgmres,mg_vcycle,nrfld/omega=0.8,PASS,converged,0,6,6,9;9;9;6;6;6,6.859751687004801e-09,4.3429050612642207e-13,3.787694599,17.93,17.35,630.1875

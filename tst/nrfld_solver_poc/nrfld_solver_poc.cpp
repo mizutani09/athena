@@ -128,6 +128,34 @@ static LIS_INT UserDiagonal(void *data, LIS_SCALAR *d) {
   return LIS_SUCCESS;
 }
 
+// Serial-only row access for comparing Lis's row-based preconditioners.
+// The production NR-FLD adapter intentionally exposes no such callback.
+static LIS_INT UserRow(void *data, LIS_INT row, LIS_INT *nnz,
+                       LIS_INT *cols, LIS_SCALAR *vals) {
+  auto *ctx = static_cast<Context*>(data);
+  const SevenPoint &op = *ctx->op;
+  if (!nnz || row < 0 || row >= op.Size()) return LIS_ERR_ILL_ARG;
+  const int global_row = op.z0*op.n*op.n+row;
+  const int i = global_row % op.n;
+  const int j = (global_row/op.n) % op.n;
+  const int k = global_row/(op.n*op.n);
+  const int needed = 1 + (i>0) + (i+1<op.n) + (j>0) + (j+1<op.n)
+                     + (k>0) + (k+1<op.n);
+  if (!cols && !vals) { *nnz=needed; return LIS_SUCCESS; }
+  if (!cols || !vals || *nnz<needed) return LIS_ERR_ILL_ARG;
+  int q=0;
+  auto add = [&](int column, double value) { cols[q]=column; vals[q++]=value; };
+  if (k>0) add(global_row-op.n*op.n,-op.diffusion);
+  if (j>0) add(global_row-op.n,-op.diffusion);
+  if (i>0) add(global_row-1,-(op.diffusion+op.drift));
+  add(global_row,op.Diagonal());
+  if (i+1<op.n) add(global_row+1,-op.diffusion);
+  if (j+1<op.n) add(global_row+op.n,-op.diffusion);
+  if (k+1<op.n) add(global_row+op.n*op.n,-op.diffusion);
+  *nnz=q;
+  return LIS_SUCCESS;
+}
+
 static double PeakRSSMiB() {
   rusage usage{};
   getrusage(RUSAGE_SELF, &usage);
@@ -260,12 +288,21 @@ int main(int argc, char **argv) {
     return global_failures ? 1 : 0;
   }
   const bool survey = argc>2 && std::strncmp(argv[2],"--survey",8)==0;
+  const bool csr_survey = argc>2 && std::strncmp(argv[2],"--precon-csr=",13)==0;
+  const bool precon_survey = csr_survey
+      || (argc>2 && std::strncmp(argv[2],"--precon=",9)==0);
+  if (precon_survey && ranks!=1 && !csr_survey) {
+    if (rank==0) std::fprintf(stderr,"row-based USER preconditioner survey is serial only\n");
+    lis_finalize(); MPI_Finalize(); return 2;
+  }
+  const char *selected_precon = precon_survey ? argv[2]+(csr_survey ? 13 : 9) : nullptr;
   std::vector<const char*> methods = {"gmres","fgmres","bicgstab"};
   if (survey) {
     methods = {"cgs","bicgstabl","gpbicg","tfqmr","bicgsafe",
                "idr1","idrs","orthomin","cg","minres"};
     if (argv[2][8]=='=') methods = {argv[2]+9};
   }
+  if (precon_survey) methods = {"fgmres","bicgstab"};
   if (rank == 0) std::puts("problem,solver,preconditioner,status,lis_status,iterations,lis_relative_residual,true_relative_residual,relative_solution_error,seconds_max,peak_rss_mib_max");
   int failures = 0;
   for (int nonsymmetric = 0; nonsymmetric <= 1; ++nonsymmetric) {
@@ -275,21 +312,65 @@ int main(int argc, char **argv) {
     DistributedVector exact(op.Size()), rhs(op.Size()), answer(op.Size()), residual(op.Size());
     for (int z = 0; z < op.local_z; ++z)
       for (int j = 0; j < n; ++j)
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < n; ++i) {
           exact.owned[op.Index(z,j,i)] =
               std::sin(M_PI*(i+1)/(n+1))*std::sin(2.0*M_PI*(j+1)/(n+1))
               *std::sin(3.0*M_PI*(op.z0+z+1)/(n+1))
               + 0.23*std::sin(4.0*M_PI*(i+1)/(n+1))
               *std::sin(M_PI*(j+1)/(n+1))*std::sin(M_PI*(op.z0+z+1)/(n+1));
+          if (precon_survey)
+            exact.owned[op.Index(z,j,i)] +=
+                0.1*std::sin(0.37*(i+1)*(j+2)+0.11*(op.z0+z+1)*(i+3));
+        }
     if (op.Apply(exact,rhs) != LIS_SUCCESS) ++failures;
+    if (precon_survey) {
+      double largest_difference=0.0;
+      for (int row=0; row<op.Size(); ++row) {
+        LIS_INT count=7, columns[7];
+        LIS_SCALAR values[7];
+        if (UserRow(&ctx,row,&count,columns,values)!=LIS_SUCCESS) {
+          ++failures; break;
+        }
+        // The serial USER check can use owned indices directly. In MPI CSR
+        // mode, cross-rank columns are exercised by the independent residual.
+        if (op.ranks==1) {
+          double row_value=0.0;
+          for (int q=0; q<count; ++q) row_value+=values[q]*exact.owned[columns[q]];
+          largest_difference=std::max(largest_difference,std::abs(row_value-rhs.owned[row]));
+        }
+      }
+      if (largest_difference>1.0e-12) {
+        std::fprintf(stderr,"USER row/matvec mismatch: %.17g\n",largest_difference);
+        ++failures;
+      }
+    }
     const double rhs_norm = vec.Norm2(rhs), exact_norm = vec.Norm2(exact);
     LIS_MATRIX A = nullptr;
     LIS_VECTOR b = nullptr, x = nullptr;
     LIS_SOLVER solver = nullptr;
+    const auto assembly_start=std::chrono::steady_clock::now();
     int err = lis_matrix_create(LIS_COMM_WORLD,&A);
     if (!err) err = lis_matrix_set_size(A,op.Size(),n*n*n);
-    if (!err) err = lis_matrix_set_user(A,&ctx,UserMatvec,nullptr);
-    if (!err) err = lis_matrix_set_user_diagonal(A,UserDiagonal);
+    if (csr_survey) {
+      for (int row=0; !err && row<op.Size(); ++row) {
+        LIS_INT count=7, columns[7];
+        LIS_SCALAR values[7];
+        err=UserRow(&ctx,row,&count,columns,values);
+        for (int q=0; !err && q<count; ++q)
+          err=lis_matrix_set_value(LIS_INS_VALUE,op.z0*op.n*op.n+row,
+                                   columns[q],values[q],A);
+      }
+      if (!err) err=lis_matrix_assemble(A);
+    } else {
+      if (!err) err = lis_matrix_set_user(A,&ctx,UserMatvec,nullptr);
+      if (!err) err = lis_matrix_set_user_diagonal(A,UserDiagonal);
+      if (!err && precon_survey) err = lis_matrix_set_user_row(A,UserRow);
+    }
+    if (csr_survey && rank==0)
+      std::printf("CSR_SETUP problem=%s seconds=%.9f\n",
+                  nonsymmetric ? "diffusion_drift" : "spd_diffusion",
+                  std::chrono::duration<double>(std::chrono::steady_clock::now()
+                                               -assembly_start).count());
     if (!err) err = lis_vector_duplicate(A,&b);
     if (!err) err = lis_vector_duplicate(A,&x);
     if (err) {
@@ -300,6 +381,10 @@ int main(int argc, char **argv) {
     for (int i = 0; i < op.Size(); ++i) b->value[i] = rhs.owned[i];
     for (const char *method : methods)
       for (const char *precon : {"none","jacobi"}) {
+        if (precon_survey && std::strcmp(precon,selected_precon)!=0
+            && std::strcmp(precon,"none")!=0) continue;
+        const char *active_precon = precon_survey ? selected_precon : precon;
+        if (precon_survey && std::strcmp(precon,"jacobi")==0) continue;
         if (nonsymmetric && (std::strcmp(method,"cg")==0
                              || std::strcmp(method,"minres")==0)) continue;
         lis_vector_set_all(0.0,x);
@@ -307,8 +392,18 @@ int main(int argc, char **argv) {
         char options[192];
         std::snprintf(options,sizeof(options),
                       "-i %s -p %s -tol 1e-10 -maxiter 1000 -restart 30 "
-                      "-irestart 2 -ell 2 -print none -scale none",method,precon);
+                      "-irestart 2 -ell 2 -print none -scale none %s",
+                      method,active_precon,
+                      nonsymmetric && std::strcmp(active_precon,"saamg")==0
+                          ? "-saamg_unsym true" : "");
         if (!err) err = lis_solver_set_option(options,solver);
+        if (!err && std::strcmp(active_precon,"mfamg")==0) {
+          LIS_VECTOR constant=nullptr;
+          err=lis_vector_duplicate(A,&constant);
+          if (!err) err=lis_vector_set_all(1.0,constant);
+          if (!err) err=lis_solver_set_near_nullspace(solver,1,&constant);
+          if (constant) lis_vector_destroy(constant);
+        }
         const double before_rss = PeakRSSMiB();
         MPI_Barrier(MPI_COMM_WORLD);
         const double start = MPI_Wtime();
@@ -335,7 +430,7 @@ int main(int argc, char **argv) {
         if (!pass) ++failures;
         if (rank == 0)
           std::printf("%s,%s,%s,%s,%d,%lld,%.9e,%.9e,%.9e,%.6f,%.3f\n",
-                      nonsymmetric ? "diffusion_drift" : "spd_diffusion",method,precon,
+                      nonsymmetric ? "diffusion_drift" : "spd_diffusion",method,active_precon,
                       pass ? "PASS" : StatusName(status),static_cast<int>(status),
                       static_cast<long long>(iterations),static_cast<double>(reported),
                       true_rel,solution_err,seconds_max,rss_max);
