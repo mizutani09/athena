@@ -754,6 +754,11 @@ UserOpacityTable::UserOpacityTable(ParameterInput *pin) : InterpTable2D() {
         << "Options are 'ascii' and 'hdf5'." << std::endl;
     ATHENA_ERROR(msg);
   }
+  // The interpolation axes are immutable after construction.  Cache their
+  // index-space scale for the paired hot path so every cell does not repeat
+  // two divisions.
+  temperature_index_norm_ = (nTemp - 1)/(tempMax - tempMin);
+  x2_index_norm_ = (nPressure - 1)/(pressureMax - pressureMin);
 }
 
 //----------------------------------------------------------------------------------------
@@ -765,6 +770,137 @@ UserOpacityTable::UserOpacityTable(ParameterInput *pin) : InterpTable2D() {
 //   \note The interpolation is done on a logarithmic scale for both axes.
 Real UserOpacityTable::GetOpacity(int var_index, Real density, Real temperature) {
   return GetOpacityFromRhoT(var_index, density, temperature);
+}
+
+void UserOpacityTable::GetOpacities(Real density, Real temperature,
+                                    Real &planck, Real &rosseland) {
+  if (!use_tables) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+        << "Opacity tables are not enabled. Set 'use_opacity_table=true' in "
+        << "<fld> block." << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  if (!std::isfinite(density) || !std::isfinite(temperature)
+      || density <= 0.0 || temperature <= 0.0) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+        << "Density and temperature must be finite and positive. Received rho="
+        << density << ", T=" << temperature << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  constexpr Real r_gas_cgs = 8.314462618e7;
+  Real log_temperature = std::log10(temperature);
+  Real log_x2 = 0.0;
+  if (x2_axis_kind == X2AxisKind::density) {
+    log_x2 = std::log10(density);
+  } else if (x2_axis_kind == X2AxisKind::pressure) {
+    const Real pressure = density*r_gas_cgs*temperature/mean_molecular_weight;
+    log_x2 = std::log10(pressure);
+  } else {
+    log_x2 = std::log10(density) - 3.0*log_temperature + 18.0;
+  }
+  if (!std::isfinite(log_temperature) || !std::isfinite(log_x2)) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+        << "Opacity coordinates must be finite after conversion. Received rho="
+        << density << ", T=" << temperature << ", resulting log10(T)="
+        << log_temperature << ", x2=" << log_x2 << "." << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  const bool outside = log_temperature < tempMin || log_temperature > tempMax
+                    || log_x2 < pressureMin || log_x2 > pressureMax;
+  if (outside) {
+    out_of_domain_count_.fetch_add(2, std::memory_order_relaxed);
+    if (domain_policy == DomainPolicy::error) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+          << "Paired opacity lookup is outside the table domain: log10(T)="
+          << log_temperature << " (valid [" << tempMin << "," << tempMax
+          << "]), x2=" << log_x2 << " (valid [" << pressureMin << ","
+          << pressureMax << "]). fld/opacity_table_domain_policy=error."
+          << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    if (domain_policy == DomainPolicy::clamp) {
+      log_temperature = std::max(tempMin, std::min(tempMax, log_temperature));
+      log_x2 = std::max(pressureMin, std::min(pressureMax, log_x2));
+      clamped_count_.fetch_add(2, std::memory_order_relaxed);
+    }
+  }
+  // Both opacity fields live on the same uniform grid.  Compute the cell and
+  // bilinear weights once rather than repeating that coordinate work in two
+  // calls to InterpTable2D::interpolate().  Keep the interpolation expression
+  // in the same term order as InterpTable2D so the paired path remains
+  // bitwise-equivalent to two scalar lookups.
+  const Real x = (log_x2 - pressureMin)*x2_index_norm_;
+  const Real y = (log_temperature - tempMin)*temperature_index_norm_;
+  int xil = static_cast<int>(x);
+  int yil = static_cast<int>(y);
+  if (xil < 0) {
+    xil = 0;
+  } else if (xil >= nPressure - 1) {
+    xil = nPressure - 2;
+  }
+  if (yil < 0) {
+    yil = 0;
+  } else if (yil >= nTemp - 1) {
+    yil = nTemp - 2;
+  }
+  const Real xrl = 1 + xil - x;
+  const Real yrl = 1 + yil - y;
+
+  Real values[RadFLD::NOPACITY];
+  for (int var_index = 0; var_index < RadFLD::NOPACITY; ++var_index) {
+    Real result = xrl*yrl*data(var_index, xil, yil)
+                + xrl*(1 - yrl)*data(var_index, xil, yil + 1)
+                + (1 - xrl)*yrl*data(var_index, xil + 1, yil)
+                + (1 - xrl)*(1 - yrl)*data(var_index, xil + 1, yil + 1);
+    if (!std::isfinite(result)) {
+      nonfinite_result_count_.fetch_add(1, std::memory_order_relaxed);
+      std::stringstream msg;
+      msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+          << OpacityFieldName(var_index)
+          << " opacity interpolation returned a non-finite stored value at x2="
+          << log_x2 << ", log10(T)=" << log_temperature << "." << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    if (values_are_log10[var_index])
+      result = std::pow(static_cast<Real>(10.0), result);
+    if (!std::isfinite(result)) {
+      nonfinite_result_count_.fetch_add(1, std::memory_order_relaxed);
+      std::stringstream msg;
+      msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+          << OpacityFieldName(var_index)
+          << " opacity is non-finite after decoding at x2=" << log_x2
+          << ", log10(T)=" << log_temperature << "." << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    if (result < 0.0) {
+      const std::uint64_t count =
+          negative_result_count_.fetch_add(1, std::memory_order_relaxed) + 1;
+      std::stringstream msg;
+      msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+          << OpacityFieldName(var_index)
+          << " opacity extrapolation returned a negative value " << result
+          << " at x2=" << log_x2 << ", log10(T)=" << log_temperature
+          << ". Negative results are not replaced by a floor. "
+          << "Local negative-result count=" << count << "." << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    if (result == 0.0) {
+      zero_result_count_.fetch_add(1, std::memory_order_relaxed);
+      std::stringstream msg;
+      msg << "### FATAL ERROR in UserOpacityTable::GetOpacities" << std::endl
+          << OpacityFieldName(var_index) << " opacity is zero at x2=" << log_x2
+          << ", log10(T)=" << log_temperature
+          << ". Opacity must be strictly positive." << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    values[var_index] = result;
+  }
+  planck = values[RadFLD::SIGMA_P];
+  rosseland = values[RadFLD::SIGMA_R];
 }
 
 Real UserOpacityTable::GetOpacityFromPT(int var_index, Real pressure, Real temperature) {

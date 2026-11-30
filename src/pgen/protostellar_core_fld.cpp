@@ -142,8 +142,7 @@ void DensityOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
           const Real pres=std::max(prim(IPR,k,j,i),TINY_NUMBER);
           const Real temperature=pmb->peos->TempFromRhoEg(
               rho,pmb->peos->EgasFromRhoP(rho,pres));
-          kp=opacity_table->GetOpacity(RadFLD::SIGMA_P,rho_phys,temperature);
-          kr=opacity_table->GetOpacity(RadFLD::SIGMA_R,rho_phys,temperature);
+          opacity_table->GetOpacities(rho_phys, temperature, kp, kr);
         }
         // FLD stores inverse-length coefficients in code units: sigma=kappa*rho*L.
         pmb->prfld->sigma_p(k,j,i) = kp*rho_phys*length_unit;

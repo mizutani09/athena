@@ -35,6 +35,8 @@ class UserOpacityTable : public InterpTable2D {
   ~UserOpacityTable();
 
   Real GetOpacity(int var_index, Real density, Real temperature);
+  void GetOpacities(Real density, Real temperature, Real &planck,
+                    Real &rosseland);
   Real GetOpacityFromRhoT(int var_index, Real density, Real temperature);
   bool IsInDomainRhoT(Real density, Real temperature) const;
   Real GetOpacityFromPT(int var_index, Real pressure, Real temperature);
@@ -62,6 +64,8 @@ class UserOpacityTable : public InterpTable2D {
   std::atomic<std::uint64_t> negative_result_count_{0};
   std::atomic<std::uint64_t> zero_result_count_{0};
   std::atomic<std::uint64_t> nonfinite_result_count_{0};
+  Real temperature_index_norm_ = 0.0;
+  Real x2_index_norm_ = 0.0;
 };
 
 #endif // FLD_OPACITY_TABLE_HPP_
