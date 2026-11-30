@@ -47,6 +47,7 @@ jacobian_check=${WOR182_JACOBIAN_CHECK:-false}
 jacobian_check_epsilon=${WOR182_JACOBIAN_CHECK_EPSILON:-1.0e-4}
 surface_refinement_level=${WOR182_SURFACE_REFINEMENT_LEVEL:-2}
 surface_refinement_density=${WOR182_SURFACE_REFINEMENT_DENSITY:-3.0e-9}
+surface_refinement_use_tracer=${WOR182_SURFACE_REFINEMENT_USE_TRACER:-false}
 rebuild_radiative_surface=${WOR182_REBUILD_RADIATIVE_SURFACE:-false}
 radiative_surface_match_density=${WOR182_RADIATIVE_SURFACE_MATCH_DENSITY:-1.0e-9}
 radiative_surface_superadiabatic_peak=${WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK:-0.0}
@@ -92,7 +93,7 @@ git status --short > "$run/git_status.txt"
 sha256sum bin/athena "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'restart=%s\ninput=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+printf 'restart=%s\ninput=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
   "$restart" "$input" "$restart_input_overlay" "$model_tag" \
   "$target_time" "$cfl" "$nlim" "$integrator" \
   "$restart_dcycle" "$history_dcycle" "$slice_output_dt" "$fgmres_threshold" \
@@ -103,6 +104,7 @@ printf 'restart=%s\ninput=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_tim
   "$mixed_frame_terms" "$mixed_frame_transport" \
   "$jacobian_check" "$jacobian_check_epsilon" \
   "$surface_refinement_level" "$surface_refinement_density" \
+  "$surface_refinement_use_tracer" \
   "$rebuild_radiative_surface" "$radiative_surface_match_density" \
   "$radiative_surface_superadiabatic_peak" \
   "$radiative_surface_superadiabatic_width" \
@@ -139,6 +141,7 @@ fi
   nrfld/jacobian_check_epsilon="$jacobian_check_epsilon" \
   problem/surface_refinement_level="$surface_refinement_level" \
   problem/surface_refinement_density_g_cm3="$surface_refinement_density" \
+  problem/surface_refinement_use_tracer="$surface_refinement_use_tracer" \
   problem/rebuild_radiative_surface="$rebuild_radiative_surface" \
   problem/radiative_surface_match_density_g_cm3="$radiative_surface_match_density" \
   problem/radiative_surface_superadiabatic_peak="$radiative_surface_superadiabatic_peak" \
