@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import html
+import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -58,6 +59,23 @@ def iteration_chart(rows: list[dict[str, str]]) -> str:
     return "".join(parts)
 
 
+def restart_chart(rows: list[dict[str, str]]) -> str:
+    parts = ['<svg viewBox="0 0 850 220" role="img" aria-label="再起動後の場の差と合格閾値">']
+    for exponent in range(-16, -9):
+        x = 175 + (exponent + 16) * 90
+        parts.append(f'<line x1="{x}" y1="23" x2="{x}" y2="165" stroke="#ccd8df"/>')
+        parts.append(f'<text x="{x}" y="188" text-anchor="middle" class="chart-label">10^{exponent}</text>')
+    for index, row in enumerate(rows):
+        value = float(row["max_field_scaled_restart_diff"])
+        x = 175 + (math.log10(value) + 16) * 90
+        y = 46 + index * 62
+        parts.append(f'<text x="15" y="{y+16}" class="chart-label">{esc(row["solver"].upper())}</text>')
+        parts.append(f'<rect x="175" y="{y}" width="{x-175:.1f}" height="24" rx="4" fill="{("#173a63", "#078282")[index]}"/>')
+        parts.append(f'<text x="{x+8:.1f}" y="{y+17}" class="chart-value">{value:.2e}</text>')
+    parts.append('<text x="715" y="20" text-anchor="middle" class="chart-label">合格閾値 1e-10</text></svg>')
+    return "".join(parts)
+
+
 def main() -> None:
     toy_serial = read("results_serial.csv")
     toy_mpi = read("results_mpi2.csv")
@@ -66,12 +84,14 @@ def main() -> None:
     real_mpi = read("wor199_mpi_uniform_results.csv")
     real_serial = read("wor199_coupled_closed_box_results.csv")
     uniform_serial = read("wor199_uniform_diff_results.csv")
+    restart = read("wor199_mpi_restart_results.csv")
     assert len(toy_serial) == len(toy_mpi) == 12
     assert len(edge_serial) == len(edge_mpi) == 13
     assert all(r["status"] == "PASS" for r in toy_serial + toy_mpi)
     assert all(r["pass"] == "PASS" for r in edge_serial + edge_mpi)
     assert all(r["result"] == "PASS" for r in real_mpi + real_serial)
     assert all(r["status"] == "PASS" for r in uniform_serial)
+    assert len(restart) == 2 and all(r["result"] == "PASS" for r in restart)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "singular_inconsistent"} == {"2"}
@@ -107,7 +127,17 @@ def main() -> None:
                        ("athena_cpu_seconds", "Athena CPU秒"),
                        ("process_peak_rss_mib", "peak RSS MiB"),
                        ("status", "結果")]
+    restart_columns = [("solver", "Solver"), ("direct_newton_solves", "連続Newton"),
+                       ("segment_newton_solves", "前半Newton"),
+                       ("restarted_newton_solves", "再起動後Newton"),
+                       ("time_difference_ulps", "時刻差 ULP"),
+                       ("max_field_scaled_restart_diff", "連続/再起動・最大場差"),
+                       ("final_mass_relative_drift", "質量相対変化"),
+                       ("final_energy_relative_drift", "エネルギー相対変化"),
+                       ("lis_vs_native_direct_field_scaled_diff", "Lis/Native連続場差"),
+                       ("result", "結果")]
     chart = iteration_chart(real_mpi)
+    restart_figure = restart_chart(restart)
     page = f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NR-FLD × Lis — 試作と検証のまとめ</title>
@@ -159,9 +189,12 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <p class="small">rank0 CPU秒とLis rank最大RSSは小規模単発実行の観測値。native RSSは未取得。速度・メモリ優位の結論は出していない。</p></section>
 <section><h2>4. serial実系比較</h2><h3>Uniform diffusion · 16³ / 1 step</h3><p>native MGとFGMRES、Lisの複数solver・前処理を同じ実Schur系で比較。MG単独は線形反復と真残差の診断値が未記録のためNAとした。</p>{table(uniform_serial,uniform_columns)}
 <h3>Coupled closed box · 8³ / 2 steps</h3><p>native MG、native FGMRES、Lis各法の実Newton系比較。全条件で収束した。</p>{table(real_serial,serial_columns)}</section>
-<section><h2>5. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
+<section><h2>5. uniform MPI restart・保存量</h2><p>2 ranks・2 MeshBlockの結合closed boxで、連続2ステップと1ステップ後のcheckpointから再起動した経路を比較した。NativeとLisはともに最終時刻がbitwise一致し、質量・エネルギーの連続/再起動差は0。</p>
+<figure class="figure">{restart_figure}<figcaption>図3. 最終場の連続実行と再起動の差。変数ごとに max(1, その変数の最大絶対値) で規格化。ほぼゼロの横速度の差も残る尺度で比較した。</figcaption></figure>
+{table(restart,restart_columns)}<p class="small">Lisの最大差1.23e-11とLis/Native連続場差3.71e-11は、ほぼゼロのvel2/vel3で生じた。各Newton solveは収束。詳細と実行手順は<a href="nrfld_lis_mpi_restart_gate.md">restart gate記録</a>。</p></section>
+<section><h2>6. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
 <ol><li>AMR/SMR：level別owned-vector配置、粗細境界の補正ghost、global真残差、セルを持たないrank、動的regridを確認する。</li>
-<li>実系回帰：restart、保存性、長めの物理検証を既存経路と比較する。</li>
+<li>実系回帰：今回のuniform MPI短時間restartと閉箱の質量・エネルギーは通過。次に長めの物理検証を既存経路と比較する。</li>
 <li>堅牢性：toyでは矛盾したゼロ作用素のbreakdownを確認した。他のbreakdown、数値非有限、実系の失敗時MPI同期を追加評価する。</li>
 <li>性能：同一解精度で複数回のwall・MPI通信・rank最大RSSを採り、Lis setupを含めて比較する。大規模HPCはまだ実施しない。</li></ol></section>
 <section><h2>証跡と論文用ソース</h2><ul>

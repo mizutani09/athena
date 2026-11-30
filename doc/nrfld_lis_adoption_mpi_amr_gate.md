@@ -109,6 +109,12 @@ that mismatch. A trial with 16×16×8 MeshBlocks failed the *native* NR-FLD
 baseline's cubic-block requirement; all comparisons use 8×8×8 blocks. These
 are build/problem constraints rather than evidence of Krylov failure.
 
+The follow-up [uniform MPI coupled restart gate](nrfld_lis_mpi_restart_gate.md)
+compares two continuous steps with one step plus checkpoint/restart for
+native and Lis FGMRES+MG. Both passed the exact-time, Newton, field,
+mass, and energy checks. This is a short uniform-grid gate; AMR restart
+remains untested for Lis.
+
 ## AMR gate and next experiments
 
 The native FGMRES static AMR Test C gate is in
