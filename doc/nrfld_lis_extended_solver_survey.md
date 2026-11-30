@@ -157,6 +157,13 @@ passed 4/4 native/Lis comparisons under two default-off flags, including
 bitwise Lis FGMRES+MG direct/restart agreement. A four-rank follow-up also
 passed a controlled 4→18→4-block refinement/coarsening restart path.
 The XD2000 eight-rank small 3D Test C passed static FGMRES+MG and adaptive
-FGMRES+MG, BiCGSTAB, and Orthomin comparisons. Wider AMR/SMR configurations,
+FGMRES+MG, BiCGSTAB, and Orthomin comparisons.
+The adaptive FGMRES+MG case also passed on two P-test-a nodes with bitwise
+one-node/two-node final-field agreement. A two-node static central-cuboid
+refinement case with coarse/fine faces in all three directions also passed.
+With an opt-in Test C callback, the central cuboid also passed an adaptive
+50→36-block two-node comparison for Native FGMRES+MG and Lis FGMRES+MG,
+BiCGSTAB, and Orthomin.
+Wider AMR/SMR configurations,
 other refinement criteria, zero-local-block ranks, production 3D
 performance, and failures amid active MPI communication remain unvalidated.

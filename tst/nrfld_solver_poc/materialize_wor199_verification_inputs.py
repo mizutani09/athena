@@ -44,6 +44,40 @@ def main() -> None:
         target = args.output_dir / f"wor199-verify-{name}-input"
         target.write_text(text + "\n" + extra_output + "\n", encoding="utf-8")
         print(target)
+        if name == "amr":
+            # A central cuboid adds coarse/fine faces in all directions:
+            # 36 root blocks become 34 coarse + 16 fine leaves.
+            cuboid = text.replace("nx2        = 8", "nx2        = 24", 1)
+            cuboid = cuboid.replace("nx3        = 8", "nx3        = 24", 1)
+            cuboid = cuboid.replace("x2max      = 0.25", "x2max      = 0.75", 1)
+            cuboid = cuboid.replace("x3max      = 0.25", "x3max      = 0.75", 1)
+            cuboid = cuboid.replace("x2min = 0.0", "x2min = 0.25", 1)
+            cuboid = cuboid.replace("x2max = 0.25", "x2max = 0.5", 1)
+            cuboid = cuboid.replace("x3min = 0.0", "x3min = 0.25", 1)
+            cuboid = cuboid.replace("x3max = 0.25", "x3max = 0.5", 1)
+            cuboid = cuboid.replace("transverse_amplitude = 0.0",
+                                    "transverse_amplitude = 0.02", 1)
+            cuboid = cuboid.replace("nlim       = 1", "nlim       = 4", 1)
+            target = args.output_dir / "wor199-static-3d-cuboid-input"
+            target.write_text(cuboid + "\n" + extra_output + "\n", encoding="utf-8")
+            print(target)
+            adaptive_cuboid = cuboid.replace(
+                "refinement = static", "refinement = adaptive\n"
+                "numlevel = 2\nderefine_count = 1", 1)
+            adaptive_cuboid = adaptive_cuboid.replace("nlim       = 4",
+                                                      "nlim       = 6", 1)
+            adaptive_cuboid = adaptive_cuboid.replace(
+                "lis_allow_static_amr = true",
+                "lis_allow_static_amr = true\nlis_allow_adaptive_amr = false", 1)
+            adaptive_cuboid = adaptive_cuboid.replace(
+                "<problem>", "<problem>\ntest_regrid_cycle = 2\n"
+                "test_refine_cuboid = true\n"
+                "refine_x2min = 0.25\nrefine_x2max = 0.5\n"
+                "refine_x3min = 0.25\nrefine_x3max = 0.5", 1)
+            target = args.output_dir / "wor199-adaptive-3d-cuboid-input"
+            target.write_text(adaptive_cuboid + "\n" + extra_output + "\n",
+                              encoding="utf-8")
+            print(target)
     dynamic = (repo / "inputs/radiation/athinput.nrfld_fgmres_amr_restart")
     text = dynamic.read_text(encoding="utf-8")
     text = text.replace("<nrfld>", "<nrfld>\nlis_allow_static_amr = true\n"

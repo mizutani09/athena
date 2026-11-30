@@ -158,6 +158,17 @@ and adaptive 72→16-block runs with transverse radiation variation. Native
 and Lis FGMRES+MG agreed within `2.01e-16` and `1.02e-16`, respectively;
 BiCGSTAB and Orthomin also passed the adaptive six-step comparison. Intel
 MPI needed `MPICH_SKIP_MPICXX` where local OpenMPI used `OMPI_SKIP_MPICXX`.
+The same adaptive Native/Lis FGMRES+MG case passed on two P-test-a nodes
+with four ranks each; both final fields matched their one-node counterparts
+bitwise. This validates one small cross-node path, not production scaling.
+Another two-node static Test C with a central cuboid refined in all three
+directions passed with 50 leaf blocks and `2.01e-16` Native/Lis field
+difference. This adds a distinct coarse/fine geometry.
+An experimental, default-off Test C callback option then allowed the same
+central cuboid to coarsen 50→36 blocks. Native/Lis FGMRES+MG, Lis BiCGSTAB,
+and Lis Orthomin passed six steps on two P-test-a nodes; Lis FGMRES+MG's
+final field matched Native bitwise. This option is confined to the
+verification problem generator.
 Ranks with no local cells, other coarse/fine patterns, wider refinement,
 and production 3D still require separate gates. Keep both AMR flags off for
 production and do not infer a speed advantage from the current runs.

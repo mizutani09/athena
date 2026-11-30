@@ -44,6 +44,11 @@ Real pulse_width;
 int profile_axis;
 Real transverse_amplitude;
 int test_regrid_cycle;
+bool test_refine_cuboid;
+Real refine_x2min;
+Real refine_x2max;
+Real refine_x3min;
+Real refine_x3max;
 bool exact_cosine_mode;
 int cosine_wavenumber;
 bool layered_eigen_mode;
@@ -55,6 +60,12 @@ int ControlledRefinement(MeshBlock *pmb) {
   // The pulse region is refined initially, then every fine block is removed.
   if (test_regrid_cycle < 0) return 0;
   if (pmb->pmy_mesh->ncycle >= test_regrid_cycle) return -1;
+  if (test_refine_cuboid) {
+    const auto &size = pmb->block_size;
+    return (size.x1max > slab_left && size.x1min < slab_right
+            && size.x2max > refine_x2min && size.x2min < refine_x2max
+            && size.x3max > refine_x3min && size.x3min < refine_x3max) ? 1 : -1;
+  }
   const Real lower = profile_axis == 1 ? pmb->block_size.x1min
       : profile_axis == 2 ? pmb->block_size.x2min : pmb->block_size.x3min;
   const Real upper = profile_axis == 1 ? pmb->block_size.x1max
@@ -124,6 +135,11 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   eigen_outer_wave = pin->GetOrAddReal("problem", "eigen_outer_wave", 1.0);
   eigen_inner_amplitude = pin->GetOrAddReal("problem", "eigen_inner_amplitude", -1.0);
   test_regrid_cycle = pin->GetOrAddInteger("problem", "test_regrid_cycle", -1);
+  test_refine_cuboid = pin->GetOrAddBoolean("problem", "test_refine_cuboid", false);
+  refine_x2min = pin->GetOrAddReal("problem", "refine_x2min", mesh_size.x2min);
+  refine_x2max = pin->GetOrAddReal("problem", "refine_x2max", mesh_size.x2max);
+  refine_x3min = pin->GetOrAddReal("problem", "refine_x3min", mesh_size.x3min);
+  refine_x3max = pin->GetOrAddReal("problem", "refine_x3max", mesh_size.x3max);
   if (adaptive && test_regrid_cycle >= 0) {
     EnrollUserRefinementCondition(ControlledRefinement);
   }
@@ -132,6 +148,11 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || !(slab_left < slab_right) || interface_width < 0.0
       || !(erad_background > 0.0) || erad_amplitude < 0.0
       || !(pulse_width > 0.0) || profile_axis < 1 || profile_axis > 3
+      || (test_refine_cuboid && (profile_axis != 1
+          || refine_x2min < mesh_size.x2min || refine_x2max > mesh_size.x2max
+          || refine_x3min < mesh_size.x3min || refine_x3max > mesh_size.x3max
+          || !(refine_x2min < refine_x2max)
+          || !(refine_x3min < refine_x3max)))
       || std::abs(transverse_amplitude) >= erad_background
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
@@ -151,6 +172,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
         << "profile_axis in [1,3], and |transverse_amplitude| < background. "
         << "exact_cosine_mode additionally requires x1, uniform density, "
         << "zero transverse amplitude, and positive cosine_wavenumber. "
+        << "test_refine_cuboid requires profile_axis=1 and x2/x3 refinement "
+        << "bounds inside the mesh domain. "
         << "layered_eigen_mode requires x1 in [0,1], a sharp slab "
         << "symmetric about x1=0.5 and aligned with root cell faces, "
         << "zero transverse amplitude, and positive eigen_outer_wave.";

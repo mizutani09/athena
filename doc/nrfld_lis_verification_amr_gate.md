@@ -160,6 +160,14 @@ coarsened 72→16 blocks at cycle 3. Full independent checks are in
 | Adaptive 3D, 8 ranks | Lis FGMRES+MG | 6 / 31 | 9.66e-9 true | 1.02e-16 |
 | Adaptive 3D, 8 ranks | Lis BiCGSTAB+none | 6 / 63 | 9.62e-9 true | 1.24e-12 |
 | Adaptive 3D, 8 ranks | Lis Orthomin+none | 6 / 105 | 7.44e-9 true | 1.26e-12 |
+| Adaptive 3D, 8 ranks / 2 nodes | Native FGMRES+MG | 6 / 31 | 9.66e-9 reported | 0 |
+| Adaptive 3D, 8 ranks / 2 nodes | Lis FGMRES+MG | 6 / 31 | 9.66e-9 true | 1.02e-16 |
+| Static central cuboid, 8 ranks / 2 nodes | Native FGMRES+MG | 4 / 33 | 9.16e-9 reported | 0 |
+| Static central cuboid, 8 ranks / 2 nodes | Lis FGMRES+MG | 4 / 33 | 9.16e-9 true | 2.01e-16 |
+| Adaptive central cuboid, 8 ranks / 2 nodes | Native FGMRES+MG | 6 / 37 | 9.13e-9 reported | 0 |
+| Adaptive central cuboid, 8 ranks / 2 nodes | Lis FGMRES+MG | 6 / 37 | 9.13e-9 true | 0 |
+| Adaptive central cuboid, 8 ranks / 2 nodes | Lis BiCGSTAB+none | 6 / 83 | 8.72e-9 true | 4.54e-13 |
+| Adaptive central cuboid, 8 ranks / 2 nodes | Lis Orthomin+none | 6 / 134 | 9.83e-9 true | 6.93e-13 |
 
 The Lis adapter's summed solve seconds and rank-max peak RSS are in the CSV.
 They were not collected under an identical per-rank measurement wrapper for
@@ -176,8 +184,67 @@ and
 [`wor197_xd_adaptive3d.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive3d.sbatch).
 An 8-rank, two-node M-test-a follow-up (`352430`) was queued but had an
 estimated start roughly 30 minutes later. It was canceled before allocation
-or execution; cross-node agreement is **not tested**. The prepared recipe is
-[`wor197_xd_adaptive3d_2node.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive3d_2node.sbatch).
+or execution. `sbatch --test-only` showed immediate availability in P-test-a,
+which has compatible x86_64 nodes. Job `352438` ran the same verified binaries
+and input on `cnb516` and `cnb517` with four ranks per node, completed both
+Native and Lis FGMRES+MG adaptive six-step runs, and exited 0. The topology,
+time, six solve counts, and 31 total inner iterations matched the one-node
+runs. Native and Lis final fields each matched their one-node counterpart
+bitwise; within the two-node run Lis differed from Native by `1.02e-16`.
+Thus one controlled cross-node correction-boundary/regrid path is validated.
+Other node counts, MPI implementations, and production performance remain
+untested. The exact recipe is
+[`wor197_xd_adaptive3d_2node.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive3d_2node.sbatch),
+submitted with `--partition=P-test-a --time=00:05:00`. The two distinct
+compute hostnames are saved in
+[`wor197_xd_2node_hosts.txt`](../tst/nrfld_solver_poc/wor197_xd_2node_hosts.txt).
+
+To exercise coarse/fine faces along all three axes, a second P-test-a case
+used 32×24×24 root cells and a central cuboid refinement region:
+`x1=[0.25,0.75]`, `x2=x3=[0.25,0.5]`. The 36 root blocks yielded 34 coarse
+and 16 fine leaves, **50 total**. An initial range `x2=x3=[0.125,0.375]`
+overlapped two root blocks in each transverse direction, so job `352440`
+produced the old 72-block topology despite completing normally; it was
+discarded as a geometry gate. The corrected input (SHA256
+`02ee039f6b19714bab831d0c13e695955a42a51cf7540762043d788b0672a3c2`)
+ran as job `352446` on two P-test-a nodes. Both Native and Lis FGMRES+MG
+completed four solves with 33 inner iterations, identical time and 50-block
+topology, and a final field difference of `2.01e-16`. The maximum independent
+Lis true relative Schur residual was `9.16e-9`. The recipe and host record
+are
+[`wor197_xd_static_cuboid_2node.sbatch`](../tst/nrfld_solver_poc/wor197_xd_static_cuboid_2node.sbatch)
+and
+[`wor197_xd_cuboid_2node_hosts.txt`](../tst/nrfld_solver_poc/wor197_xd_cuboid_2node_hosts.txt).
+
+The adaptive Test C callback originally inspected only the x1 slab.
+Consequently, an adaptive "cuboid" input without a callback change refined
+**162** leaves across the entire transverse extent before coarsening to 36
+root blocks (job `352448`); it completed but did not test the intended
+central cuboid. The experimental problem generator now accepts
+`problem/test_refine_cuboid=true` and explicit x2/x3 refinement bounds,
+defaulting to the original x1-only behavior. The option changes only this
+verification problem generator. A default-option native C3 ten-step rerun
+matched the earlier final field and topology bitwise. On the corrected input, local four-rank
+Native/Lis FGMRES+MG each completed six solves with 37 inner iterations,
+and final fields differed by `2.02e-16`.
+
+XD M-debug job `352449` rebuilt the isolated source with the modified
+problem generator (file SHA256
+`c53d862922d65eb0f3edeffe0d000faeafe4ae034dce9288396567cbe698e4ab`).
+Its Native/Lis binary hashes are
+`384ad11fd5e895fff3bccdd81314e6b2382450a0e665e919f33352d001a9cbd6`
+and `d7987c7bce3071efdc1e6874341ed8c07bd31a318f53bba20abe5b5fb4942833`.
+P-test-a job `352452` ran the corrected input (SHA256
+`6420924ba9349281dad6c996c52ebb409037879ecb21c2d01f5a1435f8b088b7`)
+on two nodes. The 50-block central cuboid coarsened to 36 root blocks at
+cycle 3; Native FGMRES+MG and three Lis methods all completed six solves.
+Lis FGMRES+MG matched Native's final field bitwise on XD, and the local
+four-rank versus XD final fields differed by at most `2.03e-16` for the
+matching methods. The exact build/run scripts and host record are
+[`wor197_xd_cuboid_build.sbatch`](../tst/nrfld_solver_poc/wor197_xd_cuboid_build.sbatch),
+[`wor197_xd_adaptive_cuboid_2node.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive_cuboid_2node.sbatch),
+and
+[`wor197_xd_adaptive_cuboid_hosts.txt`](../tst/nrfld_solver_poc/wor197_xd_adaptive_cuboid_hosts.txt).
 
 ## Failure and performance limits
 

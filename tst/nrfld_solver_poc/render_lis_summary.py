@@ -162,9 +162,9 @@ def main() -> None:
     assert len(physical) == 5 and all(r["result"] == "PASS" for r in physical)
     assert len(static_amr) == 5 and all(r["result"] == "PASS" for r in static_amr)
     assert len(dynamic_amr) == 4 and all(r["result"] == "PASS" for r in dynamic_amr)
-    assert len(followup_amr) == 5 and sum(r["result"] == "PASS" for r in followup_amr) == 4
+    assert len(followup_amr) == 7 and sum(r["result"] == "PASS" for r in followup_amr) == 6
     assert sum(r["result"] == "EXPECTED_REJECTION" for r in followup_amr) == 1
-    assert len(xd_amr) == 6 and all(r["result"] == "PASS" for r in xd_amr)
+    assert len(xd_amr) == 14 and all(r["result"] == "PASS" for r in xd_amr)
     assert len(shock_repeats) == 4 and all(r["result"] == "PASS" for r in shock_repeats)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
@@ -272,13 +272,16 @@ def main() -> None:
                             ("lis_peak_rank_rss_mib", "Lis rank最大RSS MiB"),
                             ("failure_reason", "停止理由"), ("result", "結果")]
     xd_amr_columns = [("case", "XD試験"), ("solver", "Solver"),
-                      ("ranks", "Ranks"), ("cycles", "ステップ"),
+                      ("ranks", "Ranks"), ("nodes", "Nodes"),
+                      ("cycles", "ステップ"),
                       ("initial_blocks", "初期blocks"), ("final_blocks", "終了blocks"),
                       ("linear_solves", "線形solve"),
                       ("inner_iterations_sum", "総反復"),
                       ("max_relative_residual", "最大相対残差"),
                       ("residual_kind", "残差の種類"),
                       ("field_scaled_diff_vs_native", "Native比・場差"),
+                      ("field_scaled_diff_vs_1node", "1node比・場差"),
+                      ("field_scaled_diff_vs_local4", "local 4rank比・場差"),
                       ("lis_solve_seconds_sum", "Lis solve秒計"),
                       ("lis_peak_rank_rss_mib", "Lis rank最大RSS MiB"),
                       ("result", "結果")]
@@ -365,9 +368,9 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <p>既存の物理参照を使った小格子の確認は5/5通過。shock tubeでは厳格Newton収束で時刻0.1まで進め、有限・正の熱力学量とNativeとの場の一致を確認した。高解像度の独立参照との誤差比較は今回行っていない。</p>{table(physical,physical_columns)}
 <p><b>static AMRは実験フラグ <code>nrfld/lis_allow_static_amr=true</code> でのみ有効。</b>C1とC3の1ステップ、C3の10ステップ・5+5再起動で時刻・18ブロックのlevel 0/1配置・最終場を確認した。</p>{table(static_amr,amr_columns)}
 <p><b>adaptive AMRは上記に加え <code>nrfld/lis_allow_adaptive_amr=true</code> が必要。</b>既定OFFのままならLisは非ゼロ終了する。両フラグを明示した小規模C3では、18個のlevel 0/1ブロックから4個のlevel 0ブロックへの再配置を含む6ステップを4方法で完走した。Lis FGMRES+MGはNativeと場がbitwise一致し、NativeとLisの直接実行/2ステップ後再起動もそれぞれbitwise一致した。</p>{table(dynamic_amr,dynamic_amr_columns)}
-<p>追加の4 rank試験では、上のcoarsening経路が2 rankの最終場とbitwise一致した。粗い4ブロックのcheckpointからの再起動では4→18→4ブロックのrefinement/coarseningを実現し、NativeとLis FGMRES+MGがともに5つの線形solveを完了して最終場がbitwise一致した。8 rank試験では4ブロックへの粗視化時にAthena++本体の負荷分散チェックが停止した。</p>{table(followup_amr,followup_amr_columns)}
-<h3>XD2000：小規模3D・8 rank</h3><p>M-debugで32×16×16の3D Test Cを実行。横方向振幅0.02により、同じx位置でも初期放射場は横方向に最大0.0309変化する。static 72ブロックの4 stepと、adaptive 72→16ブロックの6 stepでNativeとLisを比較した。Intel MPIではC++ bindingを抑える <code>MPICH_SKIP_MPICXX</code> が必要だった。下表のLis solve時間とRSSはNativeと同一の測定器による比較ではない。</p>{table(xd_amr,xd_amr_columns)}
-<div class="callout pending">adaptive AMRの成功は限定したrefinement条件とcoarse/fine配置についての結果。8 rankでセルを持たないrankのLis実行には到達していない。2ノードM-test-a試験は資源待ちのため実行前に取り消し、ノード間一致も未検証。別の再細分化、SMR、本番性能、ハードウェア故障、MPI collective実行中のプロセス消失も未検証。両AMRフラグは本番ではOFFを保つ。</div>
+<p>追加の4 rank試験では、上のcoarsening経路が2 rankの最終場とbitwise一致した。粗い4ブロックのcheckpointからの再起動では4→18→4ブロックのrefinement/coarseningを実現し、NativeとLis FGMRES+MGがともに5つの線形solveを完了して最終場がbitwise一致した。実験用の既定OFF条件で中央立方体50→36ブロックの粗視化も通過。8 rankで4ブロックまで粗視化する試験はAthena++本体の負荷分散チェックが停止した。</p>{table(followup_amr,followup_amr_columns)}
+<h3>XD2000：小規模3D・8 rank</h3><p>M-debugで32×16×16の3D Test Cを実行。横方向振幅0.02により、同じx位置でも初期放射場は横方向に最大0.0309変化する。static 72ブロックの4 stepと、adaptive 72→16ブロックの6 stepでNativeとLisを比較した。Intel MPIではC++ bindingを抑える <code>MPICH_SKIP_MPICXX</code> が必要だった。P-test-aの2ノード試験でもNative/Lis FGMRES+MGは6 stepを完了し、それぞれの1ノード最終場とbitwise一致。さらに中央の立方体を細分化した50ブロックの静的配置と、50→36ブロックの適応再配置も2ノードで通過した。後者ではLis FGMRES+MGの最終場がNativeとbitwise一致し、BiCGSTABとOrthominも収束。下表のLis solve時間とRSSはNativeと同一の測定器による比較ではない。</p>{table(xd_amr,xd_amr_columns)}
+<div class="callout pending">adaptive AMRの成功は限定したrefinement条件とcoarse/fine配置についての結果。8 rankでセルを持たないrankのLis実行には到達していない。別の再細分化、SMR、本番性能、ハードウェア故障、MPI collective実行中のプロセス消失も未検証。両AMRフラグは本番ではOFFを保つ。</div>
 <p>shock tubeの2回ずつの逐次計測を下に示す。先の混在負荷による単発wall値は速度順位に使わない。2回の短いローカル測定だけで本番性能は決めない。有限値チェックを加えた最終Lisビルドも1331サイクルを完走し、場差3.20e-15、rank最大wall 40.94秒、RSS 43.69 MiBだった。</p>{table(shock_repeats,shock_repeat_columns)}
 <p class="small">再現条件と制限は<a href="nrfld_lis_verification_amr_gate.md">検証・AMRゲート記録</a>を参照。</p></section>
 <section><h2>証跡と論文用ソース</h2><ul>

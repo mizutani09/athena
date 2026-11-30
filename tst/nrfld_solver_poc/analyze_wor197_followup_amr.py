@@ -40,10 +40,13 @@ def main() -> None:
         ("coarsening", "lis_fgmres", "wor199-amr-4r-lis"),
         ("refinement_then_coarsening", "native_fgmres", "wor199-amr-refine-restart-native"),
         ("refinement_then_coarsening", "lis_fgmres", "wor199-amr-refine-restart-lis"),
+        ("adaptive_cuboid", "native_fgmres", "wor197-adcuboid-4r-native"),
+        ("adaptive_cuboid", "lis_fgmres", "wor197-adcuboid-4r-lis"),
     )
     references = {
         "coarsening": final_field(root / "wor199-amr-4r-native"),
         "refinement_then_coarsening": final_field(root / "wor199-amr-refine-restart-native"),
+        "adaptive_cuboid": final_field(root / "wor197-adcuboid-4r-native"),
     }
     two_rank = final_field(root / "wor199-dynamic-native-run")
     seed = snapshots(root / "wor199-amr-coarse-seed")
@@ -61,8 +64,11 @@ def main() -> None:
         key = "relative_residual" if solver == "native_fgmres" else "true_relative_residual"
         solves = [line for line in log.splitlines() if line.startswith(marker)]
         residuals = [float(number(line, key)) for line in solves]
-        expected = ([(0, 18, (0, 1)), (6, 4, (0,))] if case == "coarsening"
-                    else [(2, 18, (0, 1)), (4, 4, (0,)), (6, 4, (0,))])
+        expected = ({
+            "coarsening": [(0, 18, (0, 1)), (6, 4, (0,))],
+            "refinement_then_coarsening": [(2, 18, (0, 1)), (4, 4, (0,)), (6, 4, (0,))],
+            "adaptive_cuboid": [(0, 50, (0, 1)), (3, 36, (0,)), (6, 36, (0,))],
+        })[case]
         topology_ok = (all(state in states for state in expected)
                        and (case != "refinement_then_coarsening"
                             or (1, 4, (0,)) in seed))
@@ -74,7 +80,8 @@ def main() -> None:
                    if solver == "lis_fgmres" else "")
         success = ("Terminating on cycle limit" in log and "FATAL" not in log
                    and topology_ok and same and difference <= 1e-10
-                   and len(solves) == (6 if case == "coarsening" else 5)
+                   and np.isfinite(final[3]).all()
+                   and len(solves) == (5 if case == "refinement_then_coarsening" else 6)
                    and all(np.isfinite(r) and r <= 1e-8 for r in residuals)
                    and (two_rank_diff == "" or two_rank_diff <= 1e-10))
         rows.append({
