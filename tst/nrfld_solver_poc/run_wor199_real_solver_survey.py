@@ -11,6 +11,8 @@ import signal
 import subprocess
 import time
 
+import numpy as np
+
 from wor199_restart_compare import final_field, scaled_difference
 
 METHODS = ("gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
@@ -50,10 +52,13 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--problem", default="coupled_closed_box_2step")
     parser.add_argument("--meshblocks", type=int, default=2)
+    parser.add_argument("--ranks", type=int, default=2)
+    parser.add_argument("--extra-arg", action="append", default=[],
+                        help="Athena++ runtime override; repeat as needed")
     parser.add_argument("--timeout", type=int, default=20)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
-    reference = final_field(args.native_reference)[3]
+    reference = final_field(args.native_reference)
     rows: list[dict[str, str]] = []
     cases = [(method, preconditioner) for method in METHODS
              for preconditioner in ("none", "jacobi")]
@@ -63,10 +68,10 @@ def main() -> None:
         folder = args.work / name
         folder.mkdir(exist_ok=True)
         log = args.work / f"{name}.log"
-        cmd = ["mpirun", "-np", "2", str(args.binary.resolve()),
+        cmd = ["mpirun", "-np", str(args.ranks), str(args.binary.resolve()),
                "-i", str(args.input.resolve()), "-d", str(folder),
                "nrfld/linear_solver=lis_user", f"nrfld/lis_method={method}",
-               f"nrfld/lis_preconditioner={preconditioner}"]
+               f"nrfld/lis_preconditioner={preconditioner}", *args.extra_arg]
         code, wall, timed_out = run(cmd, log, args.timeout)
         text = log.read_text()
         linear = LINEAR.findall(text)
@@ -75,11 +80,18 @@ def main() -> None:
         completed = code == 0 and "Terminating on cycle limit" in text
         all_converged = newton and all(item[0] == "converged" for item in newton)
         statuses = [int(item[0]) for item in linear]
-        success = completed and all_converged and linear and all(x == 0 for x in statuses)
+        success = (completed and all_converged and linear
+                   and all(x == 0 for x in statuses)
+                   and all(float(item[2]) <= 1e-8 for item in linear))
         field_diff = ""
         if success:
             try:
-                field_diff = f"{scaled_difference(reference, final_field(folder)[3]):.17e}"
+                final = final_field(folder)
+                if (final[0] != reference[0]
+                    or not np.array_equal(final[1], reference[1])
+                    or not np.array_equal(final[2], reference[2])):
+                    raise AssertionError("final time or mesh topology mismatch")
+                field_diff = f"{scaled_difference(reference[3], final[3]):.17e}"
             except Exception as exc:
                 success = False
                 field_diff = f"field_error:{type(exc).__name__}"
@@ -87,12 +99,14 @@ def main() -> None:
             success = False
         reason = "converged" if success else (
             "timeout" if timed_out else
+            "true_residual_above_gate" if linear and any(
+                float(item[2]) > 1e-8 for item in linear) else
             f"lis_status_{next((x for x in statuses if x != 0), 'unknown')}"
             if any(x != 0 for x in statuses) else
             next((item[0] for item in newton if item[0] != "converged"),
                  f"process_exit_{code}"))
         row = {
-            "problem": args.problem, "ranks": "2",
+            "problem": args.problem, "ranks": str(args.ranks),
             "meshblocks": str(args.meshblocks),
             "method": method, "preconditioner": preconditioner,
             "result": "PASS" if success else "FAIL", "reason": reason,

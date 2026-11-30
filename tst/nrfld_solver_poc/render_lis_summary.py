@@ -125,6 +125,24 @@ def verification_iteration_chart(rows: list[dict[str, str]]) -> str:
     return "".join(parts)
 
 
+def cuboid_iteration_chart(rows: list[dict[str, str]]) -> str:
+    selected = [r for r in rows if r["preconditioner"] == "none"
+                or (r["method"] == "fgmres" and r["preconditioner"] == "mg_vcycle")]
+    ceiling = max(sum(map(int, r["linear_iterations"].split(";"))) for r in selected)
+    parts = ['<svg viewBox="0 0 860 540" role="img" aria-label="適応AMR立方体問題のKrylov総反復数">']
+    for i, row in enumerate(selected):
+        total = sum(map(int, row["linear_iterations"].split(";")))
+        label = row["method"] + ("+MG" if row["preconditioner"] == "mg_vcycle" else "")
+        y = 18 + 43*i
+        width = 450 * total / ceiling
+        color = "#b6554f" if row["result"] == "FAIL" else ("#078282" if row["preconditioner"] == "mg_vcycle" else "#173a63")
+        parts.append(f'<text x="12" y="{y+17}" class="chart-label">{esc(label)}</text>')
+        parts.append(f'<rect x="180" y="{y}" width="{width:.1f}" height="22" rx="3" fill="{color}"/>')
+        parts.append(f'<text x="{190+width:.1f}" y="{y+17}" class="chart-value">{total}{" / 途中停止" if row["result"] == "FAIL" else ""}</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
 def main() -> None:
     toy_serial = read("results_serial.csv")
     toy_mpi = read("results_mpi2.csv")
@@ -146,6 +164,9 @@ def main() -> None:
     followup_amr = read("wor197_followup_amr.csv")
     xd_amr = read("wor197_xd_amr.csv")
     shock_repeats = read("wor199_shock_timing_repeats.csv")
+    cuboid_survey = read("wor197_cuboid_solver_survey.csv")
+    cuboid_repeat = read("wor197_cuboid_repeat_summary.csv")
+    xd_cuboid_survey = read("wor197_xd_cuboid_solver_survey.csv")
     assert len(toy_serial) == len(toy_mpi) == 12
     assert len(edge_serial) == len(edge_mpi) == 13
     assert all(r["status"] == "PASS" for r in toy_serial + toy_mpi)
@@ -166,6 +187,9 @@ def main() -> None:
     assert sum(r["result"] == "EXPECTED_REJECTION" for r in followup_amr) == 1
     assert len(xd_amr) == 14 and all(r["result"] == "PASS" for r in xd_amr)
     assert len(shock_repeats) == 4 and all(r["result"] == "PASS" for r in shock_repeats)
+    assert len(cuboid_survey) == 23 and sum(r["result"] == "PASS" for r in cuboid_survey) == 20
+    assert len(cuboid_repeat) == 9 and all(r["pass_count"] == "3" for r in cuboid_repeat)
+    assert len(xd_cuboid_survey) == 23 and sum(r["result"] == "PASS" for r in xd_cuboid_survey) == 20
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "singular_inconsistent"} == {"2"}
@@ -292,10 +316,29 @@ def main() -> None:
                             ("rank_max_rss_mib", "rank最大RSS MiB"),
                             ("field_scaled_diff_vs_reference", "参照場との差"),
                             ("result", "結果")]
+    cuboid_columns = [("method", "Solver"), ("preconditioner", "前処理"),
+                      ("result", "結果"), ("reason", "理由"),
+                      ("linear_iterations", "6 solve反復列／停止まで"),
+                      ("max_true_relative_schur_residual", "最大真Schur相対残差"),
+                      ("field_scaled_diff_vs_native", "Native比・場差"),
+                      ("lis_solve_seconds_sum", "Lis solve秒計"),
+                      ("peak_rank_rss_mib", "Lis rank最大RSS MiB")]
+    cuboid_repeat_columns = [("method", "方法"), ("pass_count", "成功/3"),
+                             ("median_rank_max_wall_seconds", "rank最大wall中央値・秒"),
+                             ("range_rank_max_wall_seconds", "wall範囲・秒"),
+                             ("median_rank_max_rss_mib", "rank最大RSS中央値・MiB"),
+                             ("median_lis_linear_iterations_total", "Lis総反復中央値"),
+                             ("median_lis_solve_seconds_sum", "Lis solve秒計中央値")]
+    xd_cuboid_columns = [("method", "Solver"), ("preconditioner", "前処理"),
+                         ("result", "結果"), ("reason", "理由"),
+                         ("linear_iterations", "6 solve反復列／停止まで"),
+                         ("max_true_relative_schur_residual", "最大真Schur相対残差"),
+                         ("field_scaled_diff_vs_native", "Native比・場差")]
     chart = iteration_chart(real_mpi)
     restart_figure = restart_chart(restart)
     expanded_chart = expanded_solver_chart(coupled_survey, diffusion_survey)
     verification_chart = verification_iteration_chart(verification)
+    cuboid_chart = cuboid_iteration_chart(cuboid_survey)
     page = f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NR-FLD × Lis — 試作と検証のまとめ</title>
@@ -321,7 +364,7 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 @media print {{ body {{ background:white }} main {{ max-width:none }} section {{ break-inside:avoid; box-shadow:none }} .scroll {{ max-height:none }} }}
 </style></head><body><main>
 <header><h1>NR-FLD × Lis<br>試作と検証のまとめ</h1>
-<p class="lede">2026年11月30日現在。WOR-195/198の監査からWOR-196のtoy PoC、WOR-199の実Newton–Schur接続まで、動いた範囲と次の検証条件を整理した。</p>
+<p class="lede">2026年12月1日現在。WOR-195/198の監査からWOR-196のtoy PoC、WOR-199の実Newton–Schur接続まで、動いた範囲と次の検証条件を整理した。</p>
 <div class="cards"><div class="card"><strong>11 methods</strong>実Schurで選択可能</div><div class="card"><strong>20 / 20</strong>4検証問題＋static AMRが収束</div><div class="card"><strong>62 / 72</strong>追加toy比較が収束</div><div class="card"><strong>8 / 8</strong>MPI失敗ゲートが期待通り</div><div class="card"><strong>4 / 4</strong>小規模adaptive AMRが通過</div></div></header>
 <section><h2>判断</h2><p><b>Lis 2.1.26をNR-FLD Newton–Schur用の任意選択Krylov backendとして採用する。</b> 通常はuniform gridを対象とし、static AMRとadaptive AMRは既定OFFの別々の実験フラグでだけ試す。既定のMG・FGMRES・uniform PCGは維持し、汎用solver libraryや常時CSR組立は追加しない。</p>
 <div class="figure"><svg viewBox="0 0 980 230" role="img" aria-label="NR-FLD SchurとLisの責務分担">
@@ -358,6 +401,13 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <h3>結合closed box · 2 blocks / 2 ranks / 2 steps</h3>{table(coupled_survey,real_survey_columns)}
 <h3>Uniform diffusion · 8 blocks / 2 ranks / 1 step</h3>{table(diffusion_survey,real_survey_columns)}
 <p class="small">MG V-cycleは可変前処理を許すLis FGMRESにだけ接続した。BiCGSTAB、BiCGSTAB(l)、BiCGSafe、Orthominはtoyと両実系で通過。IDR(s)も通過したが、今回の実系では反復数が多い。詳細は<a href="nrfld_lis_extended_solver_survey.md">追加solver調査</a>。</p></section>
+<section><h2>7a. 適応AMR立方体：全11方法の比較</h2><p>中央立方体の細分化を粗視化する50→36ブロック、6 step、ローカル4 rankの同一Schur系で、11方法×none/JacobiとFGMRES+MGを調べた。23条件中20条件が真Schur相対残差1e-8以下で完走。TFQMR+noneは2 solve後、IDR(1)は両前処理で最初のsolve中にLis status 2（breakdown）となった。停止した条件の反復数は成功した6 solveの総数と比較できない。</p>
+<figure class="figure">{cuboid_chart}<figcaption>図. 前処理なしの11方法とFGMRES+MG。赤は途中停止までの反復であり、収束時間を示さない。MG付きの37反復は最少だが、MGの1反復は高価。</figcaption></figure>
+{table(cuboid_survey,cuboid_columns)}
+<h3>同条件の繰り返し計測</h3><p>Nativeを含む代表9設定を4 rankで各3回、GNU timeで各rankのwallと最大RSSを取得した。27/27完走。Lis内部のsolve秒計とアプリ全体のrank最大wallを分けて示す。I/Oを含む全体wallはおおむね2.55〜3.43秒の範囲で、3回だけの差を本番性能の順位には使わない。</p>
+{table(cuboid_repeat,cuboid_repeat_columns)}<p class="small">BiCGSTAB(l)、BiCGSafeなどの短い漸化式は、この問題ではMGなしでも76〜85反復で収束した。FGMRES+MGは37反復だがMGの費用によりLis solve秒計は前処理なしより長い。GMRES/FGMRESは基底保持・直交化の費用、BiCG系・TFQMR・IDR系はbreakdownと残差履歴、Orthominは問題によって反復増を観察する必要がある。Jacobiが必ず反復を減らすという結果ではなかった。</p></section>
+<section><h2>7b. XD2000の2ノード再現</h2><p>P-test-aで同じ50→36ブロック・6 stepを2ノード・8 rankで23条件すべて実行した。20条件が真残差・Newton・場のゲートを通過。失敗したのはローカルと同じTFQMR+none、IDR(1)+none/Jacobiで、いずれもLis status 2。成功条件の多くは4 rankと線形反復総数が一致し、IDR(s)はnone 165→166、Jacobi 165→170とわずかに変化した。Lis FGMRES+MGは37反復、Nativeとの場差は0。</p>
+{table(xd_cuboid_survey,xd_cuboid_columns)}<p class="small">XD実行は各条件1回で、アプリ全体の同条件wall/RSS比較は行っていない。局所実験の速度順位をXDへ外挿しない。実行job 352456は58秒で完了し、各方法の計算は35秒timeout以内。失敗3件はタイムアウトではなくbreakdown。</p></section>
 <section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後・matvec境界交換前後・matvec出力NaN・MG V-cycle後の失敗を2ランクで検証。8/8件で非ゼロ終了し、計算サイクルを完了せずtimeoutもしなかった。後者5件はテスト用フラグで注入した。callback内で非有限値を検出した場合もMPI_Abortで全rankを停止する。</p>
 {table(failure,failure_columns)}
 <p>代表8設定を両問題で各5回、計80回実行して全て収束。下表はrank最大値の中央値。アプリ全体のwallにはMPI起動とI/Oが含まれ、Lisのsolve秒計には含まれない。小規模短時間のため速度順位を決める証拠とはしない。</p>

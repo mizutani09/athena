@@ -164,6 +164,64 @@ refinement case with coarse/fine faces in all three directions also passed.
 With an opt-in Test C callback, the central cuboid also passed an adaptive
 50→36-block two-node comparison for Native FGMRES+MG and Lis FGMRES+MG,
 BiCGSTAB, and Orthomin.
+
+## Adaptive central-cuboid method comparison (2026-12-01)
+
+The same six-step, 50→36-block 3D Newton–Schur problem was run with all
+11 Lis methods using no preconditioner and Jacobi, plus FGMRES+MG. The local
+four-rank survey and XD2000 P-test-a two-node/eight-rank survey each passed
+**20/23** combinations. The same three failed in both placements:
+TFQMR+none broke down after two successful linear solves; IDR(1)+none and
+IDR(1)+Jacobi broke down during the first. All failures returned Lis status
+2, not a timeout. Successful runs completed six Newton/linear solves,
+had independent true Schur relative residual at most `1e-8`, reached the
+same final time and AMR topology as native FGMRES+MG, and had scaled final
+field difference at most `1e-10`. The full local and XD matrices are in
+[`wor197_cuboid_solver_survey.csv`](../tst/nrfld_solver_poc/wor197_cuboid_solver_survey.csv)
+and [`wor197_xd_cuboid_solver_survey.csv`](../tst/nrfld_solver_poc/wor197_xd_cuboid_solver_survey.csv).
+
+| Method (no preconditioner) | Local 4-rank total iterations | XD 8-rank total iterations | Outcome |
+|---|---:|---:|---|
+| GMRES / FGMRES | 136 / 136 | 136 / 136 | both pass |
+| BiCGSTAB / BiCGSTAB(l) | 83 / 78 | 83 / 78 | both pass |
+| CGS / GPBiCG | 102 / 85 | 102 / 85 | both pass here; CGS failed toy drift |
+| TFQMR | 41 before stop | 41 before stop | breakdown; Jacobi passes at 104 |
+| BiCGSafe | 76 | 76 | pass |
+| IDR(1) / IDR(s) | 54 before stop / 165 | 59 before stop / 166 | IDR(1) breakdown; IDR(s) pass |
+| Orthomin | 134 | 134 | pass |
+| FGMRES + MG V-cycle | 37 | 37 | pass; final field bitwise native |
+
+The failure counts in this table are **iterations until interruption**, not
+six-solve totals. Jacobi did not consistently reduce iteration counts: for
+example GMRES rose 136→145, BiCGSTAB 83→86, and Orthomin 134→145 on both
+placements. It stabilized TFQMR on this problem, but not IDR(1).
+
+Nine representative settings were then run three times each on the local
+four-rank case using GNU time around every rank: **27/27 pass**. Median
+rank-max wall was 3.20 s for native FGMRES+MG, 2.84 s for Lis FGMRES+MG,
+and 2.61–2.73 s for the seven unpreconditioned Lis settings. The total
+wall ranges across the repeats were 3.14–3.43 s for native, 2.75–2.92 s
+for Lis FGMRES+MG, and 2.55–2.90 s across the unpreconditioned settings.
+Lis's reported linear-solve sum had a 0.277 s median for FGMRES+MG versus
+0.128–0.168 s for the unpreconditioned methods. Peak rank RSS medians
+were 115.5–117.0 MiB. Native has no corresponding internal solve timer;
+whole-run wall includes output and MPI start, so this small three-repeat
+sample does not establish a production speed advantage. Raw and summary
+results are in [`wor197_cuboid_repeat_runs.csv`](../tst/nrfld_solver_poc/wor197_cuboid_repeat_runs.csv)
+and [`wor197_cuboid_repeat_summary.csv`](../tst/nrfld_solver_poc/wor197_cuboid_repeat_summary.csv).
+
+This comparison supports retaining FGMRES+MG as the robust reference and
+using BiCGSTAB(l), BiCGSafe, and BiCGSTAB as short-recurrence candidates
+for larger fixed-operator tests. GMRES is a familiar deterministic baseline;
+FGMRES permits the existing possibly variable MG preconditioner but stores
+an additional preconditioned basis. The BiCG family uses fewer basis
+vectors and can fail through breakdown; method-specific robustness must be
+tested on each coefficient regime. Orthomin converged with no MG but needed
+more iterations; IDR(s) passed with the largest count and a small MPI
+placement dependence. CGS, TFQMR, and IDR(1) should remain experimental
+because their failures are observed in at least one tested problem. The
+two-node job was `352456` (58 s). Only small local and queue tests were run.
+
 Wider AMR/SMR configurations,
 other refinement criteria, zero-local-block ranks, production 3D
 performance, and failures amid active MPI communication remain unvalidated.
