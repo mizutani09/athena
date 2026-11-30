@@ -67,13 +67,14 @@ def main() -> None:
     real_serial = read("wor199_coupled_closed_box_results.csv")
     uniform_serial = read("wor199_uniform_diff_results.csv")
     assert len(toy_serial) == len(toy_mpi) == 12
-    assert len(edge_serial) == len(edge_mpi) == 12
+    assert len(edge_serial) == len(edge_mpi) == 13
     assert all(r["status"] == "PASS" for r in toy_serial + toy_mpi)
     assert all(r["pass"] == "PASS" for r in edge_serial + edge_mpi)
     assert all(r["result"] == "PASS" for r in real_mpi + real_serial)
     assert all(r["status"] == "PASS" for r in uniform_serial)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
+    assert {r["lis_status"] for r in edge_mpi if r["case"] == "singular_inconsistent"} == {"2"}
     toy = [dict(r, ranks=str(rank)) for rank, source in ((1, toy_serial), (2, toy_mpi)) for r in source]
     edges = [dict(r, ranks=str(rank)) for rank, source in ((1, edge_serial), (2, edge_mpi)) for r in source]
     toy_columns = [("ranks", "Ranks"), ("problem", "問題"), ("solver", "Solver"),
@@ -133,7 +134,7 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 </style></head><body><main>
 <header><h1>NR-FLD × Lis<br>試作と検証のまとめ</h1>
 <p class="lede">2026年11月30日現在。WOR-195/198の監査からWOR-196のtoy PoC、WOR-199の実Newton–Schur接続まで、動いた範囲と次の検証条件を整理した。</p>
-<div class="cards"><div class="card"><strong>24 / 24</strong>toy A/B 成功</div><div class="card"><strong>24 / 24</strong>toy境界試験が期待通り</div><div class="card"><strong>2 ranks</strong>uniform実系MPI確認</div><div class="card"><strong>AMR保留</strong>Lis接続は未実装</div></div></header>
+<div class="cards"><div class="card"><strong>24 / 24</strong>toy A/B 成功</div><div class="card"><strong>26 / 26</strong>toy境界試験が期待通り</div><div class="card"><strong>2 ranks</strong>uniform実系MPI確認</div><div class="card"><strong>AMR保留</strong>Lis接続は未実装</div></div></header>
 <section><h2>判断</h2><p><b>Lis 2.1.26をNR-FLD Newton–Schur用の任意選択Krylov backendとして採用する。</b> 初期導入はuniform gridに限定する。既定のMG・FGMRES・uniform PCGは維持し、汎用solver libraryや常時CSR組立は追加しない。</p>
 <div class="figure"><svg viewBox="0 0 980 230" role="img" aria-label="NR-FLD SchurとLisの責務分担">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#587486"/></marker></defs>
@@ -148,8 +149,8 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <p>根拠：<a href="https://www.ssisc.org/lis/lis-ug-en.pdf">Lis User Guide</a> のUSER行列、<a href="https://github.com/anishida/lis/tree/2.1.26">Lis 2.1.26 source</a> のMPI所有権API、<a href="https://petsc.org/main/manual/mat/">matrix-free shell設計</a>、<a href="https://petsc.org/release/manualpages/KSP/KSPFGMRES/">可変前処理とFGMRES</a>。MG V-cycleはLis FGMRESとの組み合わせに限定した。</p></section>
 <section><h2>1. toy PoC：既知解を持つ7点stencil</h2><p>SPD拡散と非対称diffusion＋driftを12³格子で解いた。1/2 ranks、GMRES・FGMRES・BiCGSTAB、none/Jacobiの全24条件で既知解誤差と独立真残差を確認した。</p>
 {table(toy,toy_columns)}<p class="small">真の相対残差は独立計算。時間はミリ秒級の単発測定のため、速度順位には使わない。</p></section>
-<section><h2>2. 終了理由と初期値</h2><p>ゼロ右辺、非ゼロ初期値、厳密解の初期値、強制反復上限を各solverで1/2 ranksに適用した。厳密解を初期値にした場合はLis表示1反復で残差0。</p>
-<div class="callout"><b>確認できた落とし穴：</b>上限到達時は <code>lis_solve</code> が0を返しても、solver statusは <code>LIS_MAXITER = 4</code> で真残差は約0.66〜0.71。API戻り値だけでNewtonへ解を渡してはいけない。</div>
+<section><h2>2. 終了理由と初期値</h2><p>ゼロ右辺、非ゼロ初期値、厳密解の初期値、強制反復上限を各solverで1/2 ranksに適用した。厳密解を初期値にした場合はLis表示1反復で残差0。BiCGSTABには矛盾したゼロ作用素も与え、<code>LIS_BREAKDOWN = 2</code> と真残差1を確認した。</p>
+<div class="callout"><b>確認できた落とし穴：</b>上限到達時は <code>lis_solve</code> が0を返しても、solver statusは <code>LIS_MAXITER = 4</code> で真残差は約0.66〜0.71。breakdownでもAPI戻り値は0。API戻り値だけでNewtonへ解を渡してはいけない。</div>
 {table(edges,edge_columns)}</section>
 <section><h2>3. 実際のNR-FLD Schur系：uniform MPI 2 ranks</h2><p>diffusion（2/8 MeshBlock）とcoupled closed box（2 MeshBlock・2 step）を、既存FGMRES＋MGと同じ入力で比較した。全ケースでNewton収束。Lis FGMRES＋MGは既存法と線形反復列が一致した。</p>
 <figure class="figure">{chart}<figcaption>図2. ケース内で合計した線形Krylov反復数。各ケースで線形solve回数は同じ。solver間の処理時間・MPI通信量の比較を意味しない。</figcaption></figure>
@@ -161,7 +162,7 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <section><h2>5. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
 <ol><li>AMR/SMR：level別owned-vector配置、粗細境界の補正ghost、global真残差、セルを持たないrank、動的regridを確認する。</li>
 <li>実系回帰：restart、保存性、長めの物理検証を既存経路と比較する。</li>
-<li>堅牢性：toyのbreakdown等の失敗理由を追加で評価する。</li>
+<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdownを確認した。他のbreakdown、数値非有限、実系の失敗時MPI同期を追加評価する。</li>
 <li>性能：同一解精度で複数回のwall・MPI通信・rank最大RSSを採り、Lis setupを含めて比較する。大規模HPCはまだ実施しない。</li></ol></section>
 <section><h2>証跡と論文用ソース</h2><ul>
 <li><a href="https://github.com/mizutani09/athena/pull/5">Draft PR #5</a> toy PoC、<a href="https://github.com/mizutani09/athena/pull/6">#6</a> serial実Schur、<a href="https://github.com/mizutani09/athena/pull/7">#7</a> uniform MPI。PR #7は #6 の上に積んだ独立実験。</li>

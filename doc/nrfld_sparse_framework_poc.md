@@ -82,7 +82,9 @@ with the caller. This is the same ownership choice used in the subsequent
 
 The `--edge` mode exercises zero RHS, a nonzero initial guess, an exact
 initial guess, and a forced one-iteration limit for GMRES, FGMRES, and
-BiCGSTAB on the nonsymmetric stencil. All 24 serial/MPI2 outcomes matched
+BiCGSTAB on the nonsymmetric stencil. BiCGSTAB also sees an inconsistent
+zero operator with nonzero RHS, yielding `LIS_BREAKDOWN` (2) and true
+relative residual 1. All 26 serial/MPI2 outcomes matched
 expectations. The exact initial guess returned after one Lis iteration with
 zero residual, confirming that the supplied initial vector was honored. On the forced
 limit, **`lis_solve` returned zero while `lis_solver_get_status` returned
@@ -90,8 +92,8 @@ limit, **`lis_solve` returned zero while `lis_solver_get_status` returned
 0.66–0.71. The adapter must therefore check both status and true residual,
 as WOR-199 does. Zero RHS returned exactly zero residual and error. The
 nonzero-guess cases converged with true relative residual at most `2.1e-11`.
-This toy test still does not exercise breakdown, an actual Athena++ MG
-V-cycle, Newton–Schur coefficients, or AMR/SMR. Real-system results are
+This toy test does not exercise other breakdown mechanisms, an actual
+Athena++ MG V-cycle, Newton–Schur coefficients, or AMR/SMR. Real-system results are
 documented separately.
 
 ## Next gate

@@ -168,11 +168,17 @@ static int RunEdgeCases(int n, int rank) {
     if (!err) err=lis_vector_duplicate(A,&x);
     if (err) return 1;
     for (const char *case_name : {"zero_rhs", "nonzero_initial",
-                                  "exact_initial", "maxiter_one"}) {
+                                  "exact_initial", "maxiter_one",
+                                  "singular_inconsistent"}) {
       const bool zero=std::strcmp(case_name,"zero_rhs")==0;
       const bool nonzero=std::strcmp(case_name,"nonzero_initial")==0;
       const bool exact_initial=std::strcmp(case_name,"exact_initial")==0;
       const bool maxiter=std::strcmp(case_name,"maxiter_one")==0;
+      const bool singular=std::strcmp(case_name,"singular_inconsistent")==0;
+      if (singular && std::strcmp(method,"bicgstab")!=0) continue;
+      // A=0 with b!=0 is a deterministic inconsistent system. Restore the
+      // normal stencil immediately after the solve and residual check.
+      if (singular) op.diffusion=op.drift=op.reaction=0.0;
       for (int i=0; i<op.Size(); ++i) {
         b->value[i]=zero ? 0.0 : rhs.owned[i];
         // A nonzero vector with known error; Lis must honor the initial guess.
@@ -202,7 +208,8 @@ static int RunEdgeCases(int n, int rank) {
       for (int i=0; i<op.Size(); ++i)
         guess.owned[i]-=zero ? 0.0 : exact.owned[i];
       const double rel_err=vec.Norm2(guess)/(zero ? 1.0 : vec.Norm2(exact));
-      const bool pass=maxiter ? (status==LIS_MAXITER && true_res>1e-10)
+      const bool pass=singular ? (status==LIS_BREAKDOWN && true_res>1e-10)
+          : maxiter ? (status==LIS_MAXITER && true_res>1e-10)
           : exact_initial ? (err==LIS_SUCCESS && status==LIS_SUCCESS
                              && iterations<=1 && true_res<=1e-12)
           : (err==LIS_SUCCESS && status==LIS_SUCCESS
@@ -212,8 +219,14 @@ static int RunEdgeCases(int n, int rank) {
         std::printf("%s,%s,%d,%d,%lld,%.9e,%.9e,%s,%s\n",
                     case_name,method,err,static_cast<int>(status),
                     static_cast<long long>(iterations),true_res,rel_err,
-                    maxiter ? "MAXITER" : "CONVERGED",pass ? "PASS" : "FAIL");
+                    singular ? "BREAKDOWN" : (maxiter ? "MAXITER" : "CONVERGED"),
+                    pass ? "PASS" : "FAIL");
       if (solver) lis_solver_destroy(solver);
+      if (singular) {
+        op.diffusion=1.0;
+        op.drift=3.0;
+        op.reaction=0.2;
+      }
     }
     lis_vector_destroy(x);
     lis_vector_destroy(b);
