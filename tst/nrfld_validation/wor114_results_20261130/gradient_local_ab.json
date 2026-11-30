@@ -1,0 +1,76 @@
+{
+  "binaries": {
+    "candidate": "553d2a914287c6f0c29c92da9fd61aabad8e9b9195e1a9234cf0e46c5d977e00",
+    "reference": "271cdfa47594fdd7e56f0cf48bdcd63f437661cfb8acbdc184e5f1c97c014502"
+  },
+  "fields": {
+    "Bcc1": {
+      "identical": true,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_to_field_scale": 0.0
+    },
+    "Bcc2": {
+      "identical": true,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_to_field_scale": 0.0
+    },
+    "Bcc3": {
+      "identical": false,
+      "maximum_absolute_difference": 1.3877787807814457e-17,
+      "maximum_relative_to_field_scale": 1.387774598240395e-16
+    },
+    "Er": {
+      "identical": false,
+      "maximum_absolute_difference": 1.1102230246251565e-16,
+      "maximum_relative_to_field_scale": 1.3489768101051221e-16
+    },
+    "press": {
+      "identical": false,
+      "maximum_absolute_difference": 2.220446049250313e-16,
+      "maximum_relative_to_field_scale": 2.0756285081257837e-16
+    },
+    "prim_time": {
+      "identical": true,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_to_field_scale": 0.0
+    },
+    "rad_time": {
+      "identical": true,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_to_field_scale": 0.0
+    },
+    "rho": {
+      "identical": true,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_to_field_scale": 0.0
+    },
+    "vel1": {
+      "identical": false,
+      "maximum_absolute_difference": 1.3877787807814457e-17,
+      "maximum_relative_to_field_scale": 1.3873308677533186e-16
+    },
+    "vel2": {
+      "identical": false,
+      "maximum_absolute_difference": 6.938893903907228e-18,
+      "maximum_relative_to_field_scale": 1.3868832843917332e-16
+    },
+    "vel3": {
+      "identical": false,
+      "maximum_absolute_difference": 3.469446951953614e-18,
+      "maximum_relative_to_field_scale": 1.731927660023783e-16
+    }
+  },
+  "runs": {
+    "candidate": {
+      "mass_relative_change": 0.0,
+      "maximum_nonlinear_true_residual": 1.0408656427762031e-12,
+      "total_energy_relative_change": 0.0
+    },
+    "reference": {
+      "mass_relative_change": 0.0,
+      "maximum_nonlinear_true_residual": 1.0408656427762031e-12,
+      "total_energy_relative_change": 0.0
+    }
+  },
+  "source_input_sha256": "a1da62a14f916b5e1ed4e7362f7336e1fb5521369df29092375c56b51eadfb5f"
+}

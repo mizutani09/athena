@@ -1,5 +1,11 @@
 # FLD publication source version
 
+An additional combined collapse/solar **review candidate** is documented in
+[doc/fld_unified_source_candidate_20261130.md](doc/fld_unified_source_candidate_20261130.md).
+The immutable source and run identity below remain the selected first-core
+execution; the combined candidate has not been used to regenerate those
+figures or the WOR-187 performance figure.
+
 Status: **review candidate, not an official release**  
 Recorded: 2026-11-20 JST
 

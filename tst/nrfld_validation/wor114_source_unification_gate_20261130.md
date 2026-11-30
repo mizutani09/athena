@@ -1,11 +1,18 @@
 # WOR-114 source unification gate, 2026-11-30
 
+This report preserves the experimental integration chain and its original
+commit IDs. The clean review branch
+`codex/wor114-paper-integration-clean-20261130` cherry-picks the accepted
+source units and has the same post-solar `src/` tree documented in
+`doc/fld_unified_source_candidate_20261130.md`; rejected trial commits are
+not in its history.
+
 ## Source identity and isolated commits
 
 The publication review branch `codex/wor114-collapse-candidate-20261116` at
 `a0464082941c2b21029fcdb742487a6696b06a7c` has pinned `src/` tree
 `c4ab200383c7317a2feccc50aa9578d5cf71478d`. The separate integration
-branch `codex/wor114-source-unify-20261130` has two source commits:
+branch `codex/wor114-source-unify-20261130` first added two source commits:
 
 1. `33a3cb420d38ffd017fedab769bdf1c5b2047a3d`: preserve the magnetic
    contribution to total energy in the general-EOS FLD exchange (WOR-112),
@@ -13,7 +20,7 @@ branch `codex/wor114-source-unify-20261130` has two source commits:
 2. `bde7b92cc`: pair Planck and Rosseland table lookups on a shared grid,
    and add an opt-in scalar-equivalence probe to `test_opacity_table`.
 
-The resulting `src/` tree is
+The resulting pre-gradient `src/` tree is
 `fd86c4bcf479bcc572daa2407fb627d49a8ea103`. A new XD checkout of the
 review branch plus the exact local diff was staged at
 `/work/mizutaniks/wor114/source_unified_candidate`. Its staged `src/` tree
@@ -136,6 +143,69 @@ primitive volume and history. Raw report:
 `64449fb81e38a7c3227914b6c7d64c133fe0fedc97f05dac77599eecb50bdfbc`.
 This is a short same-seed restart screen, not a long scientific evolution.
 
+## Isolated gradient fast-path trial
+
+Commit `7ccff4401` changes only the FLD gradient magnitude call sites and
+adds regression tools. The source change is based on the common WOR-187
+measured optimization: use a direct square root for ordinary three-component
+gradients and the original nested `hypot` for extreme/non-finite inputs.
+The measured replay used `sqrt(max(Real)/3)` as its direct-path upper bound.
+At three components equal to that rounded bound, their squared sum can
+overflow to infinity although nested `hypot` is finite. The integration
+commit deliberately lowers the bound by a factor of two. This is a
+numeric-safety correction to the measured optimization, so its source is
+not byte-identical to that replay.
+
+The standalone C++ reference guard checked 100,000 finite/extreme vectors
+against nested `hypot`; maximum relative difference was `2.975e-16` under
+GNU double precision. It also checked the exact rounded overflow boundary,
+subnormal minimum, maximum, infinity and NaN. A two-rank, two-step periodic
+general/ideal MHD+FLD A/B with identical input SHA-256
+`a1da62a14f916b5e1ed4e7362f7336e1fb5521369df29092375c56b51eadfb5f`
+gave maximum final primitive/FLD field-relative difference `2.076e-16`
+(gas pressure); mass and total-energy sums had zero reported change, and
+both nonlinear true-residual maxima were `1.041e-12`. Raw field values,
+binary hashes and tolerances are in
+`wor114_results_20261130/gradient_local_ab.json`.
+
+XD B=0 table-collapse comparisons completed at exit `0:0` as jobs
+351787/351788 for the measured exact bound and 351789/351790 for the
+corrected bound. The comparison JSON objects are identical after removing
+their job IDs. Each A/B used the existing unified source as control, the
+same table assets and input, 2 ranks, 120 MeshBlocks, and one step. Both
+gradient variants produced the same comparison report: density and all
+magnetic fields matched exactly, gas pressure differed by at most
+`2.755e-13` and Er by `1.100e-12` relative to their field scales; no
+nonfinite cells. Both runs converged in two Newton iterations. The control
+and candidate final max nonlinear true residuals were `4.949429e-6` and
+`4.949430e-6`. Final mass history matched; total energy differed by
+`2.695e-13` relative. The near-zero cancellation-sensitive `Lz` differed by
+`3.894e33` cgs (34.6% of its tiny reference value), and is not evidence
+of angular-momentum agreement. Raw reports are
+`wor114_results_20261130/gradient_b0_351787/comparison.json` and
+`wor114_results_20261130/gradient_safe_b0_351789/comparison.json`.
+The corrected variant was numerically screened for this short 3D case.
+The matched one-node M-test-a timing job **351791** then ran six one-step
+table-collapse cases in `base, safe, safe, base, base, safe` order, with the
+same input SHA-256 `aad81db8...` and binary SHA-256s `b1138432...`
+(control) and `aec85d5d...` (safe gradient). The Athena-reported CPU times
+were `[37.525, 37.672, 37.720]` s for control and
+`[40.479, 40.159, 40.340]` s for safe gradient. Medians were `37.672`
+and `40.340` s, so the candidate was **7.08% slower** in this representative
+3D case. Raw paired rows and hashes are in
+`wor114_results_20261130/gradient_timing_351791/`. This is a one-node,
+one-step experiment, not a large-scale scaling result. Given its consistent
+slowdown, the gradient fast path is **not adopted** into the publication
+source; the isolated trial commit remains reachable for future sample-specific
+study.
+
+Revert commit `9e6d5d262` restores the three production source files;
+the current local `src/` tree is `51029fd0844e31b138b5c2219e3b6ac7daa324c6`.
+Its only difference from the earlier XD-screened `fd86c4bc...` source tree
+is the test-only `nrfld_performance` pgen change described above. The
+standalone guard and A/B runner remain available in trial commit
+`7ccff4401`, while the raw local A/B JSON remains in this branch.
+
 ## Remaining decisions
 
 Source-only review of the WOR-187 table-free sample against the pinned
@@ -153,11 +223,19 @@ remaining numerical unit needs a hunk-level adoption decision and its own
 accuracy/performance gate. The measured WOR-187 binaries retain separate
 source hashes and their plotted speed is not yet a timing of this branch.
 
-* Run the MHD magnetic-energy fix through a matched table-MHD field/restart
-  gate on the **unified** source if MHD is to be included in its claimed scope.
-  The current publication first-core input has B=0 by design.
+* The publication first-core table-EOS pgen explicitly aborts when
+  `problem/enable_magnetic_field=true`; its current supported input has B=0
+  by design. The periodic general/ideal MHD regression above exercises the
+  magnetic-energy correction within its supported scope. Table-MHD needs a
+  dedicated pilot, matched field/restart gate, and a separate scope decision
+  before it can be claimed for the publication source.
 * Keep sample-only solver/tolerance experiments separate. No WOR-187 timing
   number is assigned to this unified tree until its own fixed-condition
   performance run is measured.
+* The measured replay also shortcuts several `long double` operations in
+  `RadFLD::EvaluateClosure`. That is a separate floating-point change, not
+  part of the rejected gradient trial. Keep the current closure in the
+  publication candidate until an isolated extreme-input, 3D field and
+  paired-time gate establishes both numerical behavior and useful speed.
 * Review and isolate the next optimizer units (MG predictor/smoother, MPI
   reductions) individually; retain FMG/MGI 2+2 as the table-free baseline.
