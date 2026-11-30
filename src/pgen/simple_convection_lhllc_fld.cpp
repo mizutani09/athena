@@ -72,6 +72,7 @@ namespace {
   std::string bottom_bc_mode;
   Real bottom_pbnd = 0.0;
   Real bottom_s_in = 0.0;
+  Real bottom_heating_cgs = 0.0;
   bool bottom_s_in_from_profile = true;
   Real eos_dens_pow = -1.0;
   Real bottom_cdmp = 0.95;
@@ -1537,6 +1538,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   bottom_s_in_from_profile = pin->GetOrAddBoolean(
       "problem", "s_in_from_profile", true);
   bottom_s_in = pin->GetOrAddReal("problem", "s_in", 0.0);
+  bottom_heating_cgs = pin->GetOrAddReal(
+      "problem", "bottom_heating_cgs", 0.0);
+  if (!std::isfinite(bottom_heating_cgs) || bottom_heating_cgs < 0.0) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR: problem/bottom_heating_cgs must be finite and nonnegative.";
+    ATHENA_ERROR(msg);
+  }
   bottom_pbnd = pin->GetOrAddReal("problem", "PBND", 0.0);
   hd2_mass_balance_on = pin->GetOrAddBoolean("problem", "mass_balance_on", true);
   hd2_mass_balance_relax_time = pin->GetOrAddReal(
@@ -1932,6 +1940,18 @@ void AddRadiativeForceAndWork(MeshBlock *pmb, const Real time, const Real dt,
           const Real rho = prim(IDN,k,j,i);
           cons(IM3,k,j,i) -= rho*grav_acc*dt;
           cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+          if (bottom_heating_cgs > 0.0) {
+            const Real zmin = pmb->pmy_mesh->mesh_size.x3min;
+            const Real height = pmb->pmy_mesh->mesh_size.x3max-zmin;
+            const Real heated_depth = 0.1*height;
+            const Real lower = pmb->pcoord->x3f(k);
+            const Real upper = pmb->pcoord->x3f(k+1);
+            const Real overlap = std::max(0.0,
+                std::min(upper,zmin+heated_depth)-std::max(lower,zmin));
+            const Real q_code = bottom_heating_cgs*time_unit/
+                (egas_unit*leng_unit*heated_depth);
+            cons(IEN,k,j,i) += dt*q_code*overlap/(upper-lower);
+          }
         }
       }
     }
