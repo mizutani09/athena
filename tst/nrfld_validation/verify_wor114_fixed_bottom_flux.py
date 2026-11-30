@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--json", type=Path, required=True)
+    parser.add_argument("--flux-cgs", type=float, default=6.3e10)
     args = parser.parse_args()
     binary = args.binary.resolve()
     data = args.data.resolve()
@@ -30,11 +31,12 @@ def main():
             ("meshblock", "nx2", "8"), ("meshblock", "nx3", "8"),
             ("time", "nlim", "2"), ("time", "ncycle_out", "2"),
             ("output7", "dt", "1.0e-8"), ("output8", "dt", "1.0e-8"),
-            ("problem", "rad_flux_cgs", "6.3e10")):
+            ("problem", "rad_flux_cgs", str(args.flux_cgs))):
         source = set_value(source, section, key, value)
     source = set_value(source, "problem", "reconstruct_top_face_opacity", "false")
     source = re.sub(r"(?m)^exact_bottom_radiative_flux\s*=.*$", "", source)
     report = {
+        "flux_cgs": args.flux_cgs,
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "generated_input_sha256": hashlib.sha256(source.encode()).hexdigest(),
         "runs": {},

@@ -15,17 +15,22 @@ commits are small and traceable:
 | Periodic general-EOS MHD regression support | `61ce19a07` from `e4a6206fc` | `pgen/nrfld_performance.cpp` | Include as test support; not used by either paper application |
 | Solar upper-face Rosseland opacity, default off (WOR-174) | `66744896d` from `2670facd1` | `pgen/simple_convection_lhllc_fld.cpp`, `pgen/solar_top_face_opacity.hpp` | Include as a separately selectable solar application option; publication use requires the exact solar input and final data choice from WOR-190 |
 | Intel table-hydro compilation compatibility | `93a3daa88` from `777a77a1b` | `eos/general/general_hydro.cpp` | Include; the EOS-table temperature-floor exception cannot appear in an OpenMP SIMD region. Other EOS variants retain the directive. |
+| Solar fixed lower-face radiative flux, default off | `f204dddd5` ported from the dirty XD WOR-91 tallbox source | `fld/fld.cpp`, `fld/fld.hpp`, `nr_multigrid/NRFLD.cpp`, solar pgen | Include; the historical 96 km input enables it. This is a physical boundary contribution in the implicit residual and Jacobian, not merely a pgen setting. |
 
-The current `src/` tree is `0b767cd6dd94737badb18ac0af2f27ff40066133`.
+The current `src/` tree is `fd6d725904a98398c44295ec9eae944fac9374b8`.
+The preceding combined tree `0b767cd6dd94737badb18ac0af2f27ff40066133`
+did not include the fixed lower-face flux. The XD 351878 and local AMR
+results below belong to that preceding tree, not the current one.
 The pre-solar integration tree with its test-only pgen was
 `51029fd0844e31b138b5c2219e3b6ac7daa324c6`; the solar step changes only
 its pgen and header, followed by the table-hydro SIMD compile fix. The solar option
 defaults to `false`. The 96 km solar runner under
 `athena-wor91/results/wor91_paper_96km_20261130/inputs/runner.sbatch`
 explicitly sets it to `true`, so the option must be recorded in any solar
-reproduction recipe. The current branch does not alter the FLD operator,
-Newton/FGMRES/MG policy, collapse pgen, or table-free sample tolerance through
-the solar step.
+reproduction recipe. The initial upper-face option did not alter the FLD
+operator. The later fixed lower-face option adds a boundary term to the
+implicit operator only when enabled; it does not change Newton/FGMRES/MG
+policy, collapse pgen, or table-free sample tolerance.
 
 The attempted gradient-magnitude fast path is **excluded** after an XD paired
 3D slowdown of 7.08%; its commit `7ccff4401`, reversal `9e6d5d262`, and
@@ -44,7 +49,9 @@ and sample-only relaxed inner tolerance remain outside this candidate.
 | Periodic general/ideal MHD+FLD, 2 ranks, 16³, 2 steps | Integration chain after `e4a6206fc` | B=0 and B=(0.1,0.1,0.1): mass/total-energy sums unchanged; maximum reported nonlinear true residual about `1e-12`; not table-MHD or AMR |
 | Solar top-face unit and local 2-rank, 2-step 3D smoke | This branch after `d654f8d70` | Pure reconstruction test passed; omitted and explicit false final full fields identical, true changes fields, all two Newton steps converged; not a mature solar-run replay |
 | Combined Intel/XD table-EOS build and 3D smoke, job 351878 | `src/` tree `0b767cd6dd94737badb18ac0af2f27ff40066133` | Solar and MHD collapse binaries built; 2-rank solar default/false/true each completed 2 cycles with two converged Newton steps. Full `prim_full` and `uov_full` outputs are exactly equal for default versus false; true changes 6 and 5 fields, respectively. One-cycle first-core B=0 rho, press, Er and mass/total energy match the pre-solar candidate exactly. This is a short integration screen, not a mature run or performance benchmark. |
-| Local AMR/regrid/restart/rank-change regression | This exact `src/` tree, GNU GCC 15.2/Open MPI 4.1.6, double HDF5 | The existing `fgmres_amr_restart_validation.py` passed: six cycles, mesh topology 18→4 blocks, direct and checkpointed 1-rank runs and direct/restarted 2-rank runs. Final radiation field matched exactly (`relative_L1=relative_max=0`); all Newton and FGMRES solves passed, maximum recomputed relative linear residual `8.0611e-9`. This is a synthetic AMR problem, not a table-EOS application replay. |
+| Local AMR/regrid/restart/rank-change regression | Pre-fixed-flux `src/` tree `0b767cd6dd94737badb18ac0af2f27ff40066133`, GNU GCC 15.2/Open MPI 4.1.6, double HDF5 | The existing `fgmres_amr_restart_validation.py` passed: six cycles, mesh topology 18→4 blocks, direct and checkpointed 1-rank runs and direct/restarted 2-rank runs. Final radiation field matched exactly (`relative_L1=relative_max=0`); all Newton and FGMRES solves passed, maximum recomputed relative linear residual `8.0611e-9`. This is a synthetic AMR problem, not a table-EOS application replay. |
+| Solar fixed lower-face flux local A/B | `fd6d725904a98398c44295ec9eae944fac9374b8`, GNU/MPI table-EOS solar, two ranks, 32×32×16, two steps | Omitted and explicit false full primitive fields exactly equal; enabled changes rho, press, three velocities, and Er. All Newton calls converged; maximum recorded FGMRES true relative residual `9.251e-9` against `1e-8`. The original upper-face option smoke still passed with this added path. Not a 96 km mature run. |
+| AMR/regrid/restart/rank-change regression after fixed-flux port | Current `src/` tree `fd6d725904a98398c44295ec9eae944fac9374b8`, GNU/MPI double HDF5 | Repeated the same six-cycle test after `f204dddd5`: topology 18→4 blocks, direct/restarted and 1→2-rank final Er exactly equal, all nonlinear and linear solves converged, maximum true relative linear residual `8.0611e-9`. |
 
 The exact comparison numbers and raw reports for the first four rows are in
 `tst/nrfld_validation/wor114_source_unification_gate_20261130.md` and its
@@ -58,6 +65,15 @@ table SHA-256 values are respectively
 and `cc5912dd3896c39c1ea3fde0d315dc16c136303a8c363ab58fa56b705b909aaf`.
 The former mature WOR-174 same-restart XD A/B is job 343705 on its original
 source, not on this combined branch.
+The fixed lower-face A/B was repeated at both `rad_flux_cgs=6.3e10` and the
+historical input value `3.54354335e5`. Both have default/false identity and
+enabled field changes. Raw reports are
+`wor114_results_20261130/fixed_bottom_flux_local.json`,
+`fixed_bottom_flux_solar_value_local.json`, and
+`solar_option_after_fixed_flux.json`. The local solar binary SHA-256 is
+`35f7c69bc28fc276b728834a8c9e911729f87c70990a0d60483f985c77eab1b2`.
+The new AMR result is under
+`wor114_results_20261130/fixed_flux_amr_restart_local/`.
 
 Job 351878's run completed both applications. Its batch exit was 1 because
 the comparison harness expected two FLD snapshots in a one-cycle collapse
@@ -94,24 +110,34 @@ The compact manifest and summary are in
 
 ## Solver freeze boundary before the final convection data
 
-The combined solver source can be reviewed and frozen now. The selected
-solar 96 km runner explicitly enables `reconstruct_top_face_opacity=true`;
-the combined pgen accepts that option and the short solar smoke passed.
-Source review also confirms that this pgen accepts the runner's
-`bottom_bc_mode`, `bottom_heating_cgs`, `s_in_from_profile`, and
-`rad_top_alpha` settings. The runner sets `nrfld/nr_threshold=5e-6`,
-so a final exact-source replay must preserve and report that solver
-tolerance. The historical 96 km runner points to a separate XD binary;
-its binary hash is archived with the draft figure kit, but no equivalence
-between that binary's complete source and this candidate is assumed.
-WOR-190 still chooses the final run, restart, and time window. That choice
-may change the application input or pgen recipe, but currently identifies
-no required change to the common Newton/FGMRES/MG/FLD solver. Any new
-solver edit should be a separately reviewed change with a regression, not
-an implicit part of final solar figure selection. The previous plotted
-solar run used a separately recorded binary, so a final figure must keep
-that provenance or be rerun from this tree before claiming exact-source
-reproduction.
+The selected 96 km runner enables `reconstruct_top_face_opacity=true`, and
+its base input enables `exact_bottom_radiative_flux=true`. The latter needs
+the fixed-face term in `NRFLD.cpp`, `fld.cpp`, and `fld.hpp`; the source before
+`f204dddd5` was therefore incomplete outside the pgen. Both options are now
+present in this candidate and passed short local smoke tests. The pgen also
+accepts the runner's `bottom_bc_mode`, `bottom_heating_cgs`,
+`s_in_from_profile`, and `rad_top_alpha` settings. The runner sets
+`nrfld/nr_threshold=5e-6`; an exact-source replay must preserve and report
+that solver tolerance.
+
+The historical 96 km runner points to XD binary SHA-256
+`3e1769a43310ecb80f4d5fa471e1e3f31d394773853b87263a35a81d6c77a4fe`.
+Its worktree `/home/mizutaniks/simulation/athena-wor91-tallbox-20261121`
+is dirty against commit `1924314e6` in three common source files
+(`fld.cpp`, `fld.hpp`, `NRFLD.cpp`) and the solar pgen. The three common-file
+changes implement the optional fixed-face flux and were ported in
+`f204dddd5`. The original full source is older and is not byte-identical
+to this candidate. The worktree source files predate the archived binary,
+but no complete build-time source snapshot was recorded, so timestamps
+alone cannot prove exact binary-source equivalence.
+
+WOR-190 still chooses the final run, restart, and time window. No further
+common-solver change is identified from the historical worktree's dirty
+diff, but the current tree needs an Intel/XD build and matched selected-run
+replay before the historical convection computation can be called
+reproduced. Any new solver edit should be separately reviewed and tested.
+The previously plotted solar run keeps its separate binary provenance
+unless regenerated from this tree.
 
 ## Publication provenance that must remain distinct
 
