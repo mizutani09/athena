@@ -80,7 +80,7 @@ or true residual above the requested tolerance aborts this opt-in solve.
 
 A second build with **no** Lis flag or library compiled and ran default MG.
 Its final Newton status line was identical to the Lis-enabled build's MG run.
-The next experiment should fix a coupled uniform Schur case and compare full
-precision state fields, conservation, repeat timings, and an MG user
-preconditioner. MPI lifecycle, multiple MeshBlocks, regridding, and AMR/SMR
-remain outside this branch and belong to later gates including WOR-197.
+The coupled uniform follow-up is recorded in
+[WOR-199 coupled closed-box experiment](nrfld_lis_coupled_closed_box_experiment.md).
+MPI lifecycle, multiple MeshBlocks, regridding, and AMR/SMR remain outside
+this branch and belong to later gates including WOR-197.
