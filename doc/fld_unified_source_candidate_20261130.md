@@ -44,6 +44,7 @@ and sample-only relaxed inner tolerance remain outside this candidate.
 | Periodic general/ideal MHD+FLD, 2 ranks, 16³, 2 steps | Integration chain after `e4a6206fc` | B=0 and B=(0.1,0.1,0.1): mass/total-energy sums unchanged; maximum reported nonlinear true residual about `1e-12`; not table-MHD or AMR |
 | Solar top-face unit and local 2-rank, 2-step 3D smoke | This branch after `d654f8d70` | Pure reconstruction test passed; omitted and explicit false final full fields identical, true changes fields, all two Newton steps converged; not a mature solar-run replay |
 | Combined Intel/XD table-EOS build and 3D smoke, job 351878 | `src/` tree `0b767cd6dd94737badb18ac0af2f27ff40066133` | Solar and MHD collapse binaries built; 2-rank solar default/false/true each completed 2 cycles with two converged Newton steps. Full `prim_full` and `uov_full` outputs are exactly equal for default versus false; true changes 6 and 5 fields, respectively. One-cycle first-core B=0 rho, press, Er and mass/total energy match the pre-solar candidate exactly. This is a short integration screen, not a mature run or performance benchmark. |
+| Local AMR/regrid/restart/rank-change regression | This exact `src/` tree, GNU GCC 15.2/Open MPI 4.1.6, double HDF5 | The existing `fgmres_amr_restart_validation.py` passed: six cycles, mesh topology 18→4 blocks, direct and checkpointed 1-rank runs and direct/restarted 2-rank runs. Final radiation field matched exactly (`relative_L1=relative_max=0`); all Newton and FGMRES solves passed, maximum recomputed relative linear residual `8.0611e-9`. This is a synthetic AMR problem, not a table-EOS application replay. |
 
 The exact comparison numbers and raw reports for the first four rows are in
 `tst/nrfld_validation/wor114_source_unification_gate_20261130.md` and its
@@ -79,6 +80,31 @@ GNU local builds also passed for solar table EOS, MHD first-core table EOS,
 and FLD-off HD and MHD `linear_wave`; the latter two completed one step on
 2 MPI ranks with 16³ cells and 8³ MeshBlocks. This confirms configuration
 compatibility only, not scientific results for HD/MHD.
+The AMR regression command was `python3 configure.py
+--prob=nrfld_diff_amr_interface -nrmgfld -hdf5 -h5double -mpi
+--cflag=-O3`, `make -j8`, then `python3
+tst/nrfld_validation/fgmres_amr_restart_validation.py --reuse-build .
+--output-root /tmp --run-name wor114_clean_amr_20261130 --max-cores 4`.
+Its binary SHA-256 was
+`c67f20940764276939dbeee28e474ea939ab3173b5e00586a6a6b37b3f1e976f`;
+the input SHA-256 was
+`866d0e6b00691a6c112a3994e9b358615d7b42cba4f6a0d200110b477e6027ac`.
+The compact manifest and summary are in
+`tst/nrfld_validation/wor114_results_20261130/clean_amr_restart_local/`.
+
+## Solver freeze boundary before the final convection data
+
+The combined solver source can be reviewed and frozen now. The selected
+solar 96 km runner explicitly enables `reconstruct_top_face_opacity=true`;
+the combined pgen accepts that option and the short solar smoke passed.
+WOR-190 still chooses the final run, restart, and time window. That choice
+may change the application input or pgen recipe, but currently identifies
+no required change to the common Newton/FGMRES/MG/FLD solver. Any new
+solver edit should be a separately reviewed change with a regression, not
+an implicit part of final solar figure selection. The previous plotted
+solar run used a separately recorded binary, so a final figure must keep
+that provenance or be rerun from this tree before claiming exact-source
+reproduction.
 
 ## Publication provenance that must remain distinct
 
