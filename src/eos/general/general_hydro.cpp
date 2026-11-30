@@ -84,7 +84,11 @@ void EquationOfState::ConservedToPrimitive(
     Coordinates *pco, int il,int iu, int jl,int ju, int kl,int ku) {
   for (int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
+      // The table-EOS floor below can throw. OpenMP forbids exceptions from
+      // a simd region; retain the directive for EOS variants without that path.
+#if !EOS_TABLE_ENABLED
 #pragma omp simd
+#endif
       for (int i=il; i<=iu; ++i) {
         Real& u_d  = cons(IDN,k,j,i);
         Real& u_m1 = cons(IM1,k,j,i);
