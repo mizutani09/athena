@@ -51,6 +51,29 @@ coarse/fine ghost behavior have not been validated.
 
 ## Small local verification
 
+The final opt-in MPI build used these flags (the installation prefix is a
+local example, not a vendored dependency):
+
+```sh
+python3 configure.py --prob=nrfld_diff -nrmgfld -hdf5 -mpi --ccmd=mpicxx \
+  --include=/tmp/wor196-lis-install/include \
+  --lib_path=/tmp/wor196-lis-install/lib --lib=lis \
+  '--cflag=-DNRFLD_LIS_MPI -DOMPI_SKIP_MPICXX'
+make clean && make -j8
+mpirun -np 2 bin/athena -i tst/nrfld_solver_poc/athinput.wor199_uniform_diff \
+  -d /tmp/wor199-mpi-repro time/nlim=1 \
+  mesh/nx1=16 mesh/nx2=16 mesh/nx3=16 \
+  meshblock/nx1=8 meshblock/nx2=8 meshblock/nx3=8 \
+  nrfld/linear_solver=lis_user nrfld/lis_method=fgmres \
+  nrfld/lis_preconditioner=mg_vcycle
+```
+
+Source commit: `7f4b0eba8568b37b02ab0663f0fe96b64c9be7b1` before this
+documentation update. The final opt-in MPI executable built from that source
+had SHA256 `1adffa8a2aac28f9945e9938b5ada860b69217134c57f28a1e39308fd4d33ea4`.
+The recorded smoke run after this clean build again yielded 5 and 4 inner
+iterations with maximum true residual `1.4016752652076179e-10`.
+
 Results and per-case settings are in
 [`wor199_mpi_uniform_results.csv`](../tst/nrfld_solver_poc/wor199_mpi_uniform_results.csv).
 All runs used two local MPI ranks, Lis 2.1.26, 8-cubed MeshBlocks, and
@@ -62,8 +85,9 @@ Native FGMRES+MG and Lis FGMRES+MG used the same linear iteration counts:
 no preconditioner. All three float32 diffusion slice series matched native
 bitwise. The coupled full-domain float64 fields differed by at most
 `3.9e-15` after field scaling. The largest independent Lis true relative
-Schur residual was `7.66e-9` in 8-block BiCGSTAB; the native comparison's
-largest was `8.90e-9` in the coupled case. Timing is one short sample per
+Schur residual was `8.90e-9` in the coupled case; 8-block BiCGSTAB reached
+`7.66e-9`. The native comparison's largest was also `8.90e-9` in the
+coupled case. Timing is one short sample per
 case; it does not establish a speed or memory advantage. Native peak RSS was
 not captured, so memory is only reported for Lis runs.
 
