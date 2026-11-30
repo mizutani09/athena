@@ -14,6 +14,7 @@
 #include <cstdint>  // std::int64_t
 #include <cstdio> // std::size_t
 #include <iostream>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -95,6 +96,9 @@ class linearMGDriver: public MultigridDriver {
   void PrintHandoffDiagnostic(const char *stage, bool native);
   void SolveUniformPCG(int stage);
   void SolveFGMRES(int stage);
+#ifdef NRFLD_LIS_SERIAL
+  void SolveLisUser(int stage);
+#endif
   void BuildGalerkinHierarchy();
   bool handoff_diagnostics_{false};
   int handoff_diagnostic_limit_{4}, handoff_diagnostic_count_{0};
@@ -120,6 +124,9 @@ class linearMGDriver: public MultigridDriver {
   Real uniform_pcg_threshold_;
   int uniform_pcg_max_iterations_;
   bool fgmres_;
+  bool lis_user_{false};
+  std::string lis_method_{"gmres"};
+  std::string lis_preconditioner_{"none"};
   Real fgmres_threshold_;
   Real fgmres_roundoff_cap_{0.0};
   Real fgmres_precision_floor_factor_{0.0};
