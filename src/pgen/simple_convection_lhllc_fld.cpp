@@ -714,6 +714,33 @@ static void SimpleHydroBoundary(MeshBlock *pmb, Coordinates *pco,
     SimpleHD2Bottom(pmb, prim, is, ie, js, je, ks, ke, ngh);
     return;
   }
+  if (inner && bottom_bc_mode == "reflective_heated") {
+    // Mirror the thermodynamic state across the lower face and reverse the
+    // normal velocity so the Riemann solver sees a reflecting boundary.
+    for (int j = js; j <= je; ++j) {
+      for (int i = is; i <= ie; ++i) {
+        for (int n = 1; n <= ngh; ++n) {
+          const int kg = ks - n;
+          const int ka = ks + n - 1;
+          const Real rho_g = prim(IDN,ka,j,i);
+          const Real p_g = prim(IPR,ka,j,i);
+          const Real egas_g = GasEgasFromRhoP(pmb->peos,rho_g,p_g);
+          const Real temp_g = GasTempFromRhoEg(pmb->peos,rho_g,egas_g);
+          const Real vx_g = prim(IVX,ka,j,i);
+          const Real vy_g = prim(IVY,ka,j,i);
+          const Real vz_g = -prim(IVZ,ka,j,i);
+          prim(IDN,kg,j,i) = rho_g;
+          prim(IPR,kg,j,i) = p_g;
+          prim(IVX,kg,j,i) = vx_g;
+          prim(IVY,kg,j,i) = vy_g;
+          prim(IVZ,kg,j,i) = vz_g;
+          SetHydroGhostConserved(pmb,kg,j,i,rho_g,p_g,vx_g,vy_g,vz_g,
+                                 egas_g,temp_g);
+        }
+      }
+    }
+    return;
+  }
   for (int n = 1; n <= ngh; ++n) {
     const int kg = inner ? ks - n : ke + n;
     const Real z = pmb->pcoord->x3v(kg);
