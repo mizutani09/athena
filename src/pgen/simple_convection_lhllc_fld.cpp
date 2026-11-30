@@ -73,6 +73,7 @@ namespace {
   Real bottom_pbnd = 0.0;
   Real bottom_s_in = 0.0;
   Real bottom_heating_cgs = 0.0;
+  bool gravity_work_face_flux = false;
   bool bottom_s_in_from_profile = true;
   Real eos_dens_pow = -1.0;
   Real bottom_cdmp = 0.95;
@@ -1490,6 +1491,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   rho_ref = pin->GetReal("problem", "rho_top")/rho_unit;
   T_ref = pin->GetReal("problem", "T_top")/T_unit;
   grav_acc = pin->GetReal("problem", "grav_acc")/(leng_unit/(time_unit*time_unit));
+  gravity_work_face_flux = pin->GetOrAddBoolean(
+      "problem", "gravity_work_face_flux", false);
   z_ref = pin->GetOrAddReal("problem", "z_ref", 0.0);
   use_initial_profile = pin->GetOrAddBoolean(
       "problem", "use_initial_profile", false);
@@ -1939,7 +1942,23 @@ void AddRadiativeForceAndWork(MeshBlock *pmb, const Real time, const Real dt,
         for (int i = pmb->is; i <= pmb->ie; ++i) {
           const Real rho = prim(IDN,k,j,i);
           cons(IM3,k,j,i) -= rho*grav_acc*dt;
-          cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+          if (gravity_work_face_flux) {
+            // Use the mass flux from the finite-volume update for the work
+            // of the uniform vertical gravitational potential.
+            const Real phi_center = grav_acc*pmb->pcoord->x3v(k);
+            const Real phi_lower = grav_acc*pmb->pcoord->x3f(k);
+            const Real phi_upper = grav_acc*pmb->pcoord->x3f(k+1);
+            const Real lower = (phi_center - phi_lower)
+                *pmb->phydro->flux[X3DIR](IDN,k,j,i)
+                *pmb->pcoord->GetFace3Area(k,j,i);
+            const Real upper = (phi_upper - phi_center)
+                *pmb->phydro->flux[X3DIR](IDN,k+1,j,i)
+                *pmb->pcoord->GetFace3Area(k+1,j,i);
+            cons(IEN,k,j,i) -= dt*(lower + upper)
+                /pmb->pcoord->GetCellVolume(k,j,i);
+          } else {
+            cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+          }
           if (bottom_heating_cgs > 0.0) {
             const Real zmin = pmb->pmy_mesh->mesh_size.x3min;
             const Real height = pmb->pmy_mesh->mesh_size.x3max-zmin;
