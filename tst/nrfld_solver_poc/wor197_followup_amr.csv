@@ -1,0 +1,6 @@
+case,solver,ranks,linear_solves,inner_iterations_sum,max_relative_residual,residual_kind,final_blocks,final_levels,field_scaled_diff_vs_native,field_scaled_diff_vs_2rank,lis_solve_seconds_sum,lis_peak_rank_rss_mib,failure_reason,result
+coarsening,native_fgmres,4,6,30,8.061078497e-09,reported,4,0,0.00000000000000000e+00,0.00000000000000000e+00,,,,PASS
+coarsening,lis_fgmres,4,6,30,8.061078425e-09,independent_true,4,0,0.00000000000000000e+00,0.00000000000000000e+00,4.928649200e-02,61.082031,,PASS
+refinement_then_coarsening,native_fgmres,4,5,25,8.993030267e-09,reported,4,0,0.00000000000000000e+00,,,,,PASS
+refinement_then_coarsening,lis_fgmres,4,5,25,8.993030235e-09,independent_true,4,0,0.00000000000000000e+00,,3.842414300e-02,60.640625,,PASS
+zero_local_rank_gate,native_fgmres,8,,,,,,,,,,,Athena++ CalculateLoadBalance: fewer MeshBlocks than ranks/threads,EXPECTED_REJECTION

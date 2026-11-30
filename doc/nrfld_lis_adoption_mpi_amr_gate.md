@@ -57,7 +57,8 @@ Any rank's setup/solve/residual failure prevents returning a correction.
 Zero-local-block ranks are rejected. Static multilevel is allowed only with
 `nrfld/lis_allow_static_amr=true`; adaptive regridding additionally requires
 `nrfld/lis_allow_adaptive_amr=true`. Both flags default off. One small
-adaptive coarsening path passed, but arbitrary refinement is unvalidated.
+adaptive coarsening path passed. A four-rank restart also passed a controlled
+refinement/coarsening path, but other refinement criteria are unvalidated.
 A changing repartition during a solve, alternate communicators, failures
 during active MPI communication, and broader AMR coarse/fine ghost patterns
 have not been validated. Fatal exceptions, invalid state, and nonfinite
@@ -148,6 +149,15 @@ Orthomin all completed; the FGMRES+MG field matched native bitwise, and its
 cycle-2 checkpoint/restart matched its direct path bitwise. The full 4/4
 comparison is in
 [`wor197_dynamic_amr_gate.csv`](../tst/nrfld_solver_poc/wor197_dynamic_amr_gate.csv).
-Ranks with no local cells, other coarse/fine patterns, arbitrary refinement,
+The four-rank follow-up reproduced the two-rank final field bitwise and
+passed a 4→18→4-block restart refinement/coarsening path. Eight ranks could
+not continue after coarsening to four blocks because Athena++ itself rejected
+the layout in `CalculateLoadBalance`; this did not exercise the Lis guard.
+On XD2000, eight ranks on one node passed a small 3D Test C: static 72-block
+and adaptive 72→16-block runs with transverse radiation variation. Native
+and Lis FGMRES+MG agreed within `2.01e-16` and `1.02e-16`, respectively;
+BiCGSTAB and Orthomin also passed the adaptive six-step comparison. Intel
+MPI needed `MPICH_SKIP_MPICXX` where local OpenMPI used `OMPI_SKIP_MPICXX`.
+Ranks with no local cells, other coarse/fine patterns, wider refinement,
 and production 3D still require separate gates. Keep both AMR flags off for
 production and do not infer a speed advantage from the current runs.

@@ -52,6 +52,30 @@ def main() -> None:
     target = args.output_dir / "wor199-verify-dynamic-reject-input"
     target.write_text(text, encoding="utf-8")
     print(target)
+    # The restart seed has four coarse blocks. A later restart changes only
+    # test_regrid_cycle, causing a controlled refine then derefine sequence.
+    start = text.index("# Fine region 0.25")
+    end = text.index("<hydro>", start)
+    coarse_seed = (text[:start] + text[end:])
+    coarse_seed = coarse_seed.replace("test_regrid_cycle = 2",
+                                      "test_regrid_cycle = -1", 1)
+    coarse_seed = coarse_seed.replace("<output3>\nfile_type = rst\ndcycle = 2",
+                                      "<output3>\nfile_type = rst\ndcycle = 1", 1)
+    target = args.output_dir / "wor199-dynamic-coarse-seed-input"
+    target.write_text(coarse_seed, encoding="utf-8")
+    print(target)
+    # Eight-rank three-dimensional Test C: 72 initial leaf blocks, then 16.
+    adaptive_3d = text.replace("nx2        = 8", "nx2        = 16", 1)
+    adaptive_3d = adaptive_3d.replace("nx3        = 8", "nx3        = 16", 1)
+    adaptive_3d = adaptive_3d.replace("x2max      = 0.25", "x2max      = 0.5", 1)
+    adaptive_3d = adaptive_3d.replace("x3max      = 0.25", "x3max      = 0.5", 1)
+    adaptive_3d = adaptive_3d.replace("x2max = 0.25", "x2max = 0.5", 1)
+    adaptive_3d = adaptive_3d.replace("x3max = 0.25", "x3max = 0.5", 1)
+    adaptive_3d = adaptive_3d.replace("<problem>",
+                                      "<problem>\ntransverse_amplitude = 0.02", 1)
+    target = args.output_dir / "wor199-dynamic-3d-input"
+    target.write_text(adaptive_3d, encoding="utf-8")
+    print(target)
 
 
 if __name__ == "__main__":

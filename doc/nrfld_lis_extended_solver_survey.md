@@ -154,6 +154,9 @@ passed 20/20 comparisons across coupling, diffusion, Marshak, shock tube,
 and static-AMR C3; C1/C3 and split static-AMR restart checks also passed
 under an explicit experimental flag. A six-step adaptive coarsening case
 passed 4/4 native/Lis comparisons under two default-off flags, including
-bitwise Lis FGMRES+MG direct/restart agreement. Wider AMR/SMR
-configurations, arbitrary refinement, zero-local-block ranks, production 3D
+bitwise Lis FGMRES+MG direct/restart agreement. A four-rank follow-up also
+passed a controlled 4→18→4-block refinement/coarsening restart path.
+The XD2000 eight-rank small 3D Test C passed static FGMRES+MG and adaptive
+FGMRES+MG, BiCGSTAB, and Orthomin comparisons. Wider AMR/SMR configurations,
+other refinement criteria, zero-local-block ranks, production 3D
 performance, and failures amid active MPI communication remain unvalidated.

@@ -109,11 +109,75 @@ Lis FGMRES+MG. Detailed results are in
 
 An earlier adaptive attempt without `mesh/numlevel` stopped in Athena++'s
 Mesh constructor and was discarded as an invalid test input. The successful
-test establishes **one small controlled coarsening path**, not arbitrary
-refinement/repartition or AMR/SMR production readiness. Zero-local-block
-ranks, other coarse/fine topologies, and full 3D performance remain
-untested. Keep both flags off in production and retain native FGMRES+MG as
-the reference until those gates are addressed.
+test establishes **one small controlled coarsening path**. A follow-up
+four-rank run reproduced its final field bitwise, both across Native/Lis and
+against the two-rank result. A separate run started from a four-block coarse
+checkpoint at cycle 1; changing only `problem/test_regrid_cycle=3` on restart
+caused refinement to 18 level-0/1 blocks at cycle 2 and coarsening back to
+four blocks at cycle 4. Native and Lis FGMRES+MG each completed five linear
+solves to cycle 6, with equal topology, time, and bitwise equal final fields.
+The four-rank results and exact residuals are in
+[`wor197_followup_amr.csv`](../tst/nrfld_solver_poc/wor197_followup_amr.csv).
+
+An eight-rank attempt at the same coarsening case reached cycle 2, then
+Athena++'s `CalculateLoadBalance` rejected four MeshBlocks for eight ranks.
+It failed **before** the Lis adapter could be exercised; this is a native
+Mesh limitation, not evidence of a Lis-only failure. No zero-local-block
+execution was established. These results cover only one refinement criterion
+and one coarse/fine topology. Other refinement/repartition patterns, SMR
+production behavior, and larger 3D performance remain untested. Keep both
+flags off in production and retain native FGMRES+MG as the reference until
+those gates are addressed.
+
+## XD2000 small 3D MPI gate
+
+The isolated source archive from commit `b99aa1a5f` and Lis 2.1.26 were
+built on XD2000 with the local Intel MPI and parallel HDF5 modules. The
+M-test-a build used job `352414`; its first opt-in Lis compile stopped at an
+Intel MPI C++ binding conflict because the OpenMPI-specific
+`OMPI_SKIP_MPICXX` macro does not apply there. Intel MPI's own `mpi.h`
+requires `MPICH_SKIP_MPICXX`. The corrected M-debug job `352426` built Lis
+and completed the static test. The first adaptive job `352427` rejected a
+missing `mesh/numlevel` command-line parameter during Athena++ input
+parsing. The corrected derived input and M-debug job `352428` completed.
+These setup failures are retained as part of the portability record; they
+were not solver convergence failures.
+
+The XD Test C used 32×16×16 root cells, cubic 8³ MeshBlocks, a slab refined
+across the full transverse domain, and `transverse_amplitude=0.02`. At
+constant x and level, the initial radiation field varied by up to `0.0309`
+across transverse blocks, so this is not a one-dimensional field copied
+through a 3D mesh. Eight ranks on one node ran four static steps with 72
+level-0/1 leaf blocks, then six adaptive steps on a separate input that
+coarsened 72→16 blocks at cycle 3. Full independent checks are in
+[`wor197_xd_amr.csv`](../tst/nrfld_solver_poc/wor197_xd_amr.csv).
+
+| XD case | Solver | Solves / inner iterations | Max relative residual | Field difference vs native |
+|---|---|---:|---:|---:|
+| Static 3D, 8 ranks | Native FGMRES+MG | 4 / 26 | 9.16e-9 reported | 0 |
+| Static 3D, 8 ranks | Lis FGMRES+MG | 4 / 26 | 9.16e-9 true | 2.01e-16 |
+| Adaptive 3D, 8 ranks | Native FGMRES+MG | 6 / 31 | 9.66e-9 reported | 0 |
+| Adaptive 3D, 8 ranks | Lis FGMRES+MG | 6 / 31 | 9.66e-9 true | 1.02e-16 |
+| Adaptive 3D, 8 ranks | Lis BiCGSTAB+none | 6 / 63 | 9.62e-9 true | 1.24e-12 |
+| Adaptive 3D, 8 ranks | Lis Orthomin+none | 6 / 105 | 7.44e-9 true | 1.26e-12 |
+
+The Lis adapter's summed solve seconds and rank-max peak RSS are in the CSV.
+They were not collected under an identical per-rank measurement wrapper for
+native and are not a speed or memory ranking. XD binary SHA256 values are
+`114473a333f0ff590b7a1904f72a8ba09e76940bcd5eabca86f1e1e14425ca85`
+(native) and
+`eaa3c9dfd1531f4b971051762e7e717d0a5713dec5e5a7017ee35f094a93565a`
+(Lis). The adaptive derived input SHA256 is
+`57144c2e798bc1944284dc4522eb90f28af9e5c5bacde42017502cc08bd2873e`.
+The static derived input SHA256 remains `3a8dea4d9e1ef2c16d61bec6d4382f7515efdce991867731707f10fab8485162`.
+The exact batch recipes are
+[`wor197_xd_static3d.sbatch`](../tst/nrfld_solver_poc/wor197_xd_static3d.sbatch)
+and
+[`wor197_xd_adaptive3d.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive3d.sbatch).
+An 8-rank, two-node M-test-a follow-up (`352430`) was queued but had an
+estimated start roughly 30 minutes later. It was canceled before allocation
+or execution; cross-node agreement is **not tested**. The prepared recipe is
+[`wor197_xd_adaptive3d_2node.sbatch`](../tst/nrfld_solver_poc/wor197_xd_adaptive3d_2node.sbatch).
 
 ## Failure and performance limits
 
@@ -156,6 +220,8 @@ shock `99645c1434fb66de8482a12c0aa83f912c40b742b871daba26000c471db4fc88`,
 static AMR `3a8dea4d9e1ef2c16d61bec6d4382f7515efdce991867731707f10fab8485162`.
 The adaptive input SHA256 was
 `4909d9385198cf50734384a5e7c82419b8c26d3d6ad94d15ff51e78726f6a726`.
+The four-block coarse restart seed SHA256 was
+`4737cc72b1f3e83feca21d0038d4fc3b378500893c5811cc0817a1734e7d446d`.
 The diffusion input is the committed
 [`athinput.wor199_uniform_diff_survey`](../tst/nrfld_solver_poc/athinput.wor199_uniform_diff_survey).
 
@@ -200,6 +266,16 @@ and `nrfld/lis_preconditioner=mg_vcycle` only for FGMRES, otherwise `none`.
 | static AMR C3 | `time/nlim=10 output2/dcycle=10` |
 | adaptive AMR | `time/nlim=6 nrfld/lis_allow_static_amr=true nrfld/lis_allow_adaptive_amr=true` for Lis; native needs neither Lis flag |
 
+For the four-rank refinement follow-up, run the coarse seed to `time/nlim=1`
+with native FGMRES, then restart its cycle-1 `.rst` with
+`problem/test_regrid_cycle=3 time/nlim=6`. Select native FGMRES or Lis
+FGMRES+MG on the restart command; Lis also needs both AMR flags. The common
+seed means both continuations start from exactly the same checkpoint. For
+the four-rank coarsening comparison, use the original adaptive input and
+both AMR flags for Lis. The eight-rank baseline rejection uses that same
+input and native FGMRES; it has only four blocks after coarsening, so
+Athena++ rejects the layout at cycle 2 before a solver can run again.
+
 For rank-max time/RSS, wrap each rank as in
 [`wor199_repeat_benchmark.py`](../tst/nrfld_solver_poc/wor199_repeat_benchmark.py).
 Analyze the resulting directories with
@@ -207,5 +283,6 @@ Analyze the resulting directories with
 [`analyze_wor199_physical_checks.py`](../tst/nrfld_solver_poc/analyze_wor199_physical_checks.py),
 [`analyze_wor197_static_amr.py`](../tst/nrfld_solver_poc/analyze_wor197_static_amr.py),
 [`analyze_wor197_dynamic_amr.py`](../tst/nrfld_solver_poc/analyze_wor197_dynamic_amr.py),
+[`analyze_wor197_followup_amr.py`](../tst/nrfld_solver_poc/analyze_wor197_followup_amr.py),
 and
 [`analyze_wor199_shock_repeats.py`](../tst/nrfld_solver_poc/analyze_wor199_shock_repeats.py).
