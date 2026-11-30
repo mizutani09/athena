@@ -107,6 +107,23 @@ def status(directory):
     assert 'FATAL ERROR' not in log and 'Terminating on cycle limit' in log
     return values
 
+def linear_true_residuals(directory):
+    log = (directory/'stdout.log').read_text()
+    rows = []
+    for line in log.splitlines():
+        if not line.startswith('[LINEAR_FGMRES] '):
+            continue
+        fields = dict(re.findall(r'(\w+)=([^\s]+)', line))
+        value = float(fields['relative_residual'])
+        target = float(fields['target'])
+        cap = float(fields['inexact_cap']) if fields['inexact_accept'] == '1' else target
+        assert np.isfinite(value) and value <= cap * (1.0 + 1e-12), (directory, line)
+        assert fields['precision_floor_accept'] == '0' and fields['roundoff_accepted'] == '0'
+        rows.append({'residual': value, 'target': target, 'accepted_cap': cap,
+                     'inexact_accept': fields['inexact_accept'] == '1'})
+    assert rows, directory
+    return rows
+
 solar = {}
 enabled_changes = False
 for kind in ('prim_full', 'uov_full'):
@@ -121,6 +138,7 @@ for kind in ('prim_full', 'uov_full'):
 assert enabled_changes
 for mode in ('default', 'false', 'true'):
     solar[mode+'_status'] = status(root/f'solar_{mode}')
+    solar[mode+'_linear_true_residuals'] = linear_true_residuals(root/f'solar_{mode}')
 
 prior = Path('/work/mizutaniks/wor114/unified_b0_351715/unified/out')
 collapse = {}
@@ -145,6 +163,7 @@ collapse['history_mass_total_energy'] = [
     {'base': float(base_history[-1, i]), 'candidate': float(new_history[-1, i])}
     for i in (2, 9)]
 collapse['status'] = status(root/'collapse')
+collapse['linear_true_residuals'] = linear_true_residuals(root/'collapse')
 report = {'source_tree': (root/'src_tree.txt').read_text().strip(),
           'solar': solar, 'collapse': collapse}
 (root/'comparison.json').write_text(json.dumps(report, indent=2) + '\n')

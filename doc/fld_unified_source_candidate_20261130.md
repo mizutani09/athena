@@ -68,6 +68,13 @@ The two earlier attempts failed before comparison: 351876 exposed the Intel
 table-hydro SIMD compilation error fixed by `93a3daa88`; 351877 used an
 unsupported command-line override for a missing solar input key, fixed by
 placing the key in the per-run input. Neither is numerical evidence.
+The corrected comparator also checks each logged FGMRES true relative
+residual against its configured acceptance limit: all 6 linear solves per
+solar mode were below the `1e-8` target (worst `9.25e-9`, no inexact
+accepts); both collapse linear solves used the configured bounded-inexact
+`1e-7` cap (worst `4.66e-8`). No precision-floor or roundoff acceptance
+occurred. The collapse nonlinear solve reported `converged`; this one-cycle
+screen does not replace a long-evolution conservation or accuracy test.
 GNU local builds also passed for solar table EOS, MHD first-core table EOS,
 and FLD-off HD and MHD `linear_wave`; the latter two completed one step on
 2 MPI ranks with 16³ cells and 8³ MeshBlocks. This confirms configuration

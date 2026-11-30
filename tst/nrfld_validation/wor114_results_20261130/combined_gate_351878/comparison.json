@@ -278,15 +278,129 @@
       "converged",
       "converged"
     ],
+    "default_linear_true_residuals": [
+      {
+        "residual": 6.811156687245712e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 7.724902823914786e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.740687467560254e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 4.118419210572226e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.923766762358086e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 9.250786297554637e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      }
+    ],
     "false_status": [
       "dt_zero_initialization",
       "converged",
       "converged"
     ],
+    "false_linear_true_residuals": [
+      {
+        "residual": 6.811156687245712e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 7.724902823914786e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.740687467560254e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 4.118419210572226e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.923766762358086e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 9.250786297554637e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      }
+    ],
     "true_status": [
       "dt_zero_initialization",
       "converged",
       "converged"
+    ],
+    "true_linear_true_residuals": [
+      {
+        "residual": 6.809131644264742e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 7.730671885443859e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.748242582505055e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 4.116014043337111e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 3.918124003795189e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      },
+      {
+        "residual": 9.236349693310537e-09,
+        "target": 1e-08,
+        "accepted_cap": 1e-08,
+        "inexact_accept": false
+      }
     ]
   },
   "collapse": {
@@ -520,6 +634,20 @@
       "dt_zero_initialization",
       "dt_zero_initialization",
       "converged"
+    ],
+    "linear_true_residuals": [
+      {
+        "residual": 1.7737007209860252e-08,
+        "target": 2e-08,
+        "accepted_cap": 1e-07,
+        "inexact_accept": true
+      },
+      {
+        "residual": 4.6638689293901694e-08,
+        "target": 2e-08,
+        "accepted_cap": 1e-07,
+        "inexact_accept": true
+      }
     ]
   }
 }
