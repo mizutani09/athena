@@ -95,9 +95,9 @@ sys.path.insert(0, '/work/mizutaniks/wor183')
 from compare_wor187_fields import compare_file, history
 
 root = Path(sys.argv[1])
-def latest(directory, kind):
+def latest(directory, kind, minimum=2):
     matches = sorted(directory.glob(f'*.{kind}.*.athdf'))
-    assert len(matches) >= 2, (directory, kind, matches)
+    assert len(matches) >= minimum, (directory, kind, matches)
     return matches[-1]
 
 def status(directory):
@@ -125,8 +125,10 @@ for mode in ('default', 'false', 'true'):
 prior = Path('/work/mizutaniks/wor114/unified_b0_351715/unified/out')
 collapse = {}
 for kind in ('prim', 'fld'):
-    a = latest(prior, kind)
-    b = latest(root/'collapse/out', kind)
+    # FLD writes one initial snapshot for this one-cycle input; prim writes two.
+    minimum = 1 if kind == 'fld' else 2
+    a = latest(prior, kind, minimum)
+    b = latest(root/'collapse/out', kind, minimum)
     comparison = compare_file(a, b)
     collapse[kind] = comparison
     for name, value in comparison['variables'].items():

@@ -43,6 +43,7 @@ and sample-only relaxed inner tolerance remain outside this candidate.
 | B=0 first-core initial and same-seed restart, XD 351715/351716/351719/351721 | Pre-solar integration production source `fd86c4bc...` versus pinned collapse review source | 120-block main fields agreed at small field-scale differences, both Newton solves accepted; not a long evolution |
 | Periodic general/ideal MHD+FLD, 2 ranks, 16³, 2 steps | Integration chain after `e4a6206fc` | B=0 and B=(0.1,0.1,0.1): mass/total-energy sums unchanged; maximum reported nonlinear true residual about `1e-12`; not table-MHD or AMR |
 | Solar top-face unit and local 2-rank, 2-step 3D smoke | This branch after `d654f8d70` | Pure reconstruction test passed; omitted and explicit false final full fields identical, true changes fields, all two Newton steps converged; not a mature solar-run replay |
+| Combined Intel/XD table-EOS build and 3D smoke, job 351878 | `src/` tree `0b767cd6dd94737badb18ac0af2f27ff40066133` | Solar and MHD collapse binaries built; 2-rank solar default/false/true each completed 2 cycles with two converged Newton steps. Full `prim_full` and `uov_full` outputs are exactly equal for default versus false; true changes 6 and 5 fields, respectively. One-cycle first-core B=0 rho, press, Er and mass/total energy match the pre-solar candidate exactly. This is a short integration screen, not a mature run or performance benchmark. |
 
 The exact comparison numbers and raw reports for the first four rows are in
 `tst/nrfld_validation/wor114_source_unification_gate_20261130.md` and its
@@ -56,6 +57,21 @@ table SHA-256 values are respectively
 and `cc5912dd3896c39c1ea3fde0d315dc16c136303a8c363ab58fa56b705b909aaf`.
 The former mature WOR-174 same-restart XD A/B is job 343705 on its original
 source, not on this combined branch.
+
+Job 351878's run completed both applications. Its batch exit was 1 because
+the comparison harness expected two FLD snapshots in a one-cycle collapse
+run; this input writes only the initial FLD snapshot. The corrected comparator
+was rerun against the preserved outputs without rerunning either simulation
+and passed. Its report, asset and binary hashes, and build configurations
+are under `tst/nrfld_validation/wor114_results_20261130/combined_gate_351878/`.
+The two earlier attempts failed before comparison: 351876 exposed the Intel
+table-hydro SIMD compilation error fixed by `93a3daa88`; 351877 used an
+unsupported command-line override for a missing solar input key, fixed by
+placing the key in the per-run input. Neither is numerical evidence.
+GNU local builds also passed for solar table EOS, MHD first-core table EOS,
+and FLD-off HD and MHD `linear_wave`; the latter two completed one step on
+2 MPI ranks with 16³ cells and 8³ MeshBlocks. This confirms configuration
+compatibility only, not scientific results for HD/MHD.
 
 ## Publication provenance that must remain distinct
 
@@ -71,9 +87,10 @@ numbers cannot be relabelled as measurements of this tree.
 
 ## Remaining gates before a release tag or paper-source claim
 
-1. Build the combined source with the selected table-collapse and solar
-   configurations on XD, recording exact binary, input, and table hashes.
-   Recheck the solar option on the chosen WOR-190 restart/time window.
+1. Recheck the solar option on the chosen WOR-190 restart/time window. The
+   combined source now has XD build and short-run evidence with binary,
+   input, and table hashes; a mature same-restart comparison is still needed
+   if the final solar figures are to be attributed to this source.
 2. Decide the final solar run and Figure set in WOR-190; record the actual
    option value and source identity. Keep the B=0 first-core source/figure
    provenance distinct if those results are not regenerated.
