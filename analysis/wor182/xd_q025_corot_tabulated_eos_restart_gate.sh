@@ -31,6 +31,7 @@ target_time=${WOR182_TARGET_TIME:-0.1}
 cfl=${WOR182_CFL:-0.2}
 nlim=${WOR182_NLIM:--1}
 integrator=${WOR182_INTEGRATOR:-rk4}
+xorder=${WOR182_XORDER:-4wz}
 restart_dcycle=${WOR182_RESTART_DCYCLE:-100}
 history_dcycle=${WOR182_HISTORY_DCYCLE:-1}
 slice_output_dt=${WOR182_SLICE_OUTPUT_DT:--1}
@@ -93,9 +94,9 @@ git status --short > "$run/git_status.txt"
 sha256sum bin/athena "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'restart=%s\ninput=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+printf 'restart=%s\ninput=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
   "$restart" "$input" "$restart_input_overlay" "$model_tag" \
-  "$target_time" "$cfl" "$nlim" "$integrator" \
+  "$target_time" "$cfl" "$nlim" "$integrator" "$xorder" \
   "$restart_dcycle" "$history_dcycle" "$slice_output_dt" "$fgmres_threshold" \
   "$diagnostic_verbosity" "$surface_mach_diagnostic_threshold" \
   "$surface_pressure_ratio_diagnostic_threshold" \
@@ -128,7 +129,7 @@ fi
   srun --nodes="$job_nodes" -n"$launch_tasks" \
   --ntasks-per-node="$tasks_per_node" \
   bin/athena "${restart_arguments[@]}" -d "$run" \
-  time/integrator="$integrator" time/xorder=4wz \
+  time/integrator="$integrator" time/xorder="$xorder" \
   time/cfl_number="$cfl" time/nlim="$nlim" time/tlim="$target_time" \
   time/ncycle_out=1 \
   fld/include_mixed_frame_terms="$mixed_frame_terms" \
