@@ -937,3 +937,25 @@ surface tracking/resolution, rather than formal reconstruction order, as the
 critical correction.  Neither short A/B run is a stability acceptance;
 successful treatment must subsequently be continued for at least three
 dynamical times.
+
+Both first A/B allocations ended at their two-hour wall-time limits.  The PLM
+control, job 352386, nevertheless reached time 948.673 and reproduced the
+original instability essentially point for point.  Its EOS upper-energy
+margin first became negative at time 932.628, compared with 932.745 for 4wz.
+At time 936, PLM/4wz had timesteps 0.0375/0.0392 and upper margins
+`-1.426/-1.407` dex.  The PLM endpoint had timestep 0.0127 and upper margin
+`-2.481` dex.  Formal fourth-order reconstruction is therefore excluded as
+the initiating cause; lowering the whole calculation to PLM is not a remedy.
+
+Tracer-refined job 352141 remained healthy through its endpoint at time
+895.918: timestep 0.2413 and upper-energy margin `+1.080` dex.  At the common
+time 895, its maximum radial Mach was 3.30 rather than 3.71 in both the 4wz
+and PLM density-only controls.  Its AMR population grew from 2024 to 2241
+blocks as the tracer interface expanded, versus 1688 blocks in the control.
+This is encouraging but not yet causal proof because the allocation ended
+before the common instability onset near time 924.6.  The timeout occurred
+before the first 500-cycle output restart and therefore could not be
+continued.  Retry job 352453 uses diagnostic verbosity zero, a five-hour
+allocation, and a 250-cycle restart cadence.  It repeats the exact tracer-L2
+experiment through time 950; only its result can accept or reject tracer
+surface tracking as the critical correction.
