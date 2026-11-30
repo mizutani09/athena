@@ -56,7 +56,19 @@ def main() -> None:
                    ["nrfld/linear_solver=lis_user", "nrfld/lis_method=fgmres",
                     "nrfld/lis_preconditioner=mg_vcycle"],
                    "status=-1", "Lis USER solve failed",
-                   {"NRFLD_LIS_TEST_POSTSOLVE_FAIL_RANK": "1"}),)
+                   {"NRFLD_LIS_TEST_POSTSOLVE_FAIL_RANK": "1"}),
+                  ("one_rank_matvec_failure", args.fault_binary,
+                   ["nrfld/linear_solver=lis_user", "nrfld/lis_method=fgmres",
+                    "nrfld/lis_preconditioner=mg_vcycle"],
+                   "[LINEAR_LIS_CALLBACK_FATAL] rank=1",
+                   "injected post-boundary matvec fault",
+                   {"NRFLD_LIS_TEST_MATVEC_FAIL_RANK": "1"}),
+                  ("one_rank_precon_failure", args.fault_binary,
+                   ["nrfld/linear_solver=lis_user", "nrfld/lis_method=fgmres",
+                    "nrfld/lis_preconditioner=mg_vcycle"],
+                   "[LINEAR_LIS_CALLBACK_FATAL] rank=1",
+                   "injected post-V-cycle fault",
+                   {"NRFLD_LIS_TEST_PRECON_FAIL_RANK": "1"}))
     rows = []
     for name, binary, options, marker, secondary, extra_env in cases:
         folder = args.work / name

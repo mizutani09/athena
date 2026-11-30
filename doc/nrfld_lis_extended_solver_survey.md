@@ -98,15 +98,24 @@ values:
 
 The 2-rank
 [`wor199_mpi_failure_gate.py`](../tst/nrfld_solver_poc/wor199_mpi_failure_gate.py)
-recorded four expected failure outcomes: forced `LIS_MAXITER=4`, invalid
-method, selecting Lis in a no-Lis build, and a **test-only**, rank-1
-post-solve fault. All exited nonzero without finishing a cycle or timing out.
-The fault hook is compiled only with `NRFLD_LIS_TEST_HOOKS` and acts **after**
-Lis's collective solve, before Athena's status vote. It proves the existing
-all-rank status vote propagates a one-rank failure at that point; a failure
-inside a matvec/MG callback amid unmatched MPI collectives is still untested.
-The test-hook binary SHA256 was
-`31596de88da58c5c7776fabce0fc25f0d5ff0c25f4113049df63a200231e78b7`.
+recorded six expected failure outcomes: forced `LIS_MAXITER=4`, invalid
+method, selecting Lis in a no-Lis build, and **test-only** rank-1 faults
+after the solve, after a matvec boundary task, and after an MG V-cycle. All
+exited nonzero without finishing a cycle or timing out. The hooks are compiled
+only with `NRFLD_LIS_TEST_HOOKS`. The post-solve fault proves the existing
+all-rank status vote propagates a one-rank failure at that point. The two
+callback faults exercise the new fatal-error path: an exception or invalid
+callback state now logs `[LINEAR_LIS_CALLBACK_FATAL]` and calls `MPI_Abort`
+in the opt-in Lis MPI build. Lis 2.1.26's USER callback return codes are
+local to the caller; returning `LIS_FAILS` on one rank could let peers enter
+a different collective. Abort avoids attempting to resume from an invalid
+distributed solve and adds no collective to each matvec. The injected faults
+occurred **after** the boundary task and V-cycle, so a failure during an MPI
+collective or a lost process is not covered by this test. The test-hook binary
+SHA256 was
+`62ab7f5b7f65492b446768f3a8a9f83f1b0323aadd45af30304243c73449073c`.
+The normal Lis MPI build SHA256 was
+`5120505f47ecf91daca6824bc97c96fd4d37d0c7e0854bae3ba19af91186a731`.
 An initial invalid-configuration trial emitted diagnostics but exited 0
 because Athena++'s constructor exception handler returns 0. The opt-in Lis
 configuration errors now use a direct nonzero exit, without modifying the
@@ -140,4 +149,5 @@ iterations in these real cases. CGS, TFQMR, and IDR(1) need targeted
 stability studies before recommendation because the toy drift failures were
 real. After the WOR-114 publication source is formally fixed, WOR-197 can
 start a separate static-AMR operator/ghost/true-residual gate. All Lis AMR,
-SMR, long production 3D, and callback-local MPI failures remain unvalidated.
+SMR, long production 3D, and failures amid active MPI communication remain
+unvalidated.

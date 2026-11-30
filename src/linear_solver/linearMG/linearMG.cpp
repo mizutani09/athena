@@ -65,6 +65,19 @@ namespace {
   std::exit(EXIT_FAILURE);
 }
 
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+[[noreturn]] void LisCallbackAbort(const char *reason) {
+  // A callback failure on one rank cannot safely resume an MPI Krylov solve.
+  // Abort the communicator so peers cannot wait in a different collective.
+  std::cerr << "[LINEAR_LIS_CALLBACK_FATAL] rank=" << Globals::my_rank
+            << " reason=" << reason << std::endl;
+#ifdef NRFLD_LIS_MPI
+  MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
+#endif
+  std::exit(EXIT_FAILURE);
+}
+#endif
+
 Real RestrictFaceX1Minus(const AthenaArray<Real> &src, int v, int fi, int fj, int fk) {
   return 0.25*(src(v, fk,   fj,   fi) + src(v, fk,   fj+1, fi)
              + src(v, fk+1, fj,   fi) + src(v, fk+1, fj+1, fi));
@@ -2053,18 +2066,22 @@ void linearMGDriver::SolveFGMRES(int stage) {
 LIS_INT linearMGDriver::LisMgCreate(LIS_SOLVER solver, LIS_PRECON precon) {
   void *opaque = nullptr;
   const LIS_INT err = lis_matrix_get_user_data(solver->A, &opaque);
-  if (err || opaque == nullptr) return err ? err : LIS_FAILS;
-  return lis_precon_set_user_data(precon, opaque);
+  if (err || opaque == nullptr) LisCallbackAbort("MG user data unavailable");
+  const LIS_INT set_err = lis_precon_set_user_data(precon, opaque);
+  if (set_err) LisCallbackAbort("MG user data registration failed");
+  return LIS_SUCCESS;
 }
 
 LIS_INT linearMGDriver::LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
                                     LIS_VECTOR correction) {
   void *opaque = nullptr;
   const LIS_INT err = lis_precon_get_user_data(solver->precon, &opaque);
-  if (err || opaque == nullptr) return err ? err : LIS_FAILS;
+  if (err || opaque == nullptr) LisCallbackAbort("MG preconditioner data unavailable");
   LisUserContext *ctx = static_cast<LisUserContext*>(opaque);
   linearMGDriver *driver = ctx->driver;
-  if (rhs->n != ctx->local_size || correction->n != rhs->n) return LIS_ERR_ILL_ARG;
+  if (rhs->n != ctx->local_size || correction->n != rhs->n) {
+    LisCallbackAbort("MG vector size mismatch");
+  }
 
   // Match SolveFGMRES's V-cycle preconditioner state reset on each call.
   driver->current_level_ = driver->fmglevel_ = driver->ntotallevel_ - 1;
@@ -2088,8 +2105,14 @@ LIS_INT linearMGDriver::LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
       driver->SolveVCycle(driver->npresmooth_, driver->npostsmooth_);
     }
   } catch (...) {
-    return LIS_FAILS;
+    LisCallbackAbort("MG V-cycle exception");
   }
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+  const char *fault_rank = std::getenv("NRFLD_LIS_TEST_PRECON_FAIL_RANK");
+  if (fault_rank != nullptr && std::atoi(fault_rank) == Globals::my_rank) {
+    LisCallbackAbort("injected post-V-cycle fault");
+  }
+#endif
   q = 0;
   for (linearMG *pmg : ctx->blocks) {
     MeshBlock *block = pmg->pmy_block_;
@@ -2168,8 +2191,14 @@ void linearMGDriver::SolveLisUser(int stage) {
       ctx->driver->linmgtlist_->DoTaskListOneStage(ctx->driver->pmy_mesh_,
                                                    ctx->stage);
     } catch (...) {
-      return LIS_FAILS;
+      LisCallbackAbort("correction boundary task exception");
     }
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+    const char *fault_rank = std::getenv("NRFLD_LIS_TEST_MATVEC_FAIL_RANK");
+    if (fault_rank != nullptr && std::atoi(fault_rank) == Globals::my_rank) {
+      LisCallbackAbort("injected post-boundary matvec fault");
+    }
+#endif
     q = 0;
     for (std::size_t block_index = 0; block_index < ctx->blocks.size(); ++block_index) {
       linearMG *pmg = ctx->blocks[block_index];

@@ -126,7 +126,7 @@ def main() -> None:
     assert len(survey) == 72 and sum(r["status"] == "PASS" for r in survey) == 62
     assert len(coupled_survey) == len(diffusion_survey) == 23
     assert all(r["result"] == "PASS" for r in coupled_survey + diffusion_survey)
-    assert len(failure) == 4 and all(r["result"] == "PASS" for r in failure)
+    assert len(failure) == 6 and all(r["result"] == "PASS" for r in failure)
     assert len(repeat) == 16 and all(r["pass_count"] == "5" for r in repeat)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
@@ -258,14 +258,14 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <h3>結合closed box · 2 blocks / 2 ranks / 2 steps</h3>{table(coupled_survey,real_survey_columns)}
 <h3>Uniform diffusion · 8 blocks / 2 ranks / 1 step</h3>{table(diffusion_survey,real_survey_columns)}
 <p class="small">MG V-cycleは可変前処理を許すLis FGMRESにだけ接続した。BiCGSTAB、BiCGSTAB(l)、BiCGSafe、Orthominはtoyと両実系で通過。IDR(s)も通過したが、今回の実系では反復数が多い。詳細は<a href="nrfld_lis_extended_solver_survey.md">追加solver調査</a>。</p></section>
-<section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後失敗を2ランクで検証。すべて非ゼロ終了し、計算サイクルを完了しなかった。rank 1の故障はテスト用フラグでLisのcollective solve後、Athena++のstatus集約直前に注入した。</p>
+<section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後・matvec境界処理後・MG V-cycle後の失敗を2ランクで検証。6/6件で非ゼロ終了し、計算サイクルを完了せずtimeoutもしなかった。後者3件はテスト用フラグで注入した。callback内部の致命的異常はMPI_Abortで全rankを停止する。</p>
 {table(failure,failure_columns)}
 <p>代表8設定を両問題で各5回、計80回実行して全て収束。下表はrank最大値の中央値。アプリ全体のwallにはMPI起動とI/Oが含まれ、Lisのsolve秒計には含まれない。小規模短時間のため速度順位を決める証拠とはしない。</p>
-{table(repeat,repeat_columns)}<p class="small">rank最大RSSはnativeとLisを同じGNU timeで取得。全体wall中央値は約0.38〜0.45秒、Lisの線形solve計中央値は約0.001〜0.012秒で、前者は立ち上げ費用に強く支配される。内部callback中の片rank故障は未検証。</p></section>
+{table(repeat,repeat_columns)}<p class="small">rank最大RSSはnativeとLisを同じGNU timeで取得。全体wall中央値は約0.38〜0.45秒、Lisの線形solve計中央値は約0.001〜0.012秒で、前者は立ち上げ費用に強く支配される。通信中に生じる故障やプロセス消失は今回の注入試験の範囲外。</p></section>
 <section><h2>9. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
 <ol><li>AMR/SMR：level別owned-vector配置、粗細境界の補正ghost、global真残差、セルを持たないrank、動的regridを確認する。</li>
 <li>実系回帰：今回のuniform MPI短時間restartと閉箱の質量・エネルギーは通過。次に長めの物理検証を既存経路と比較する。</li>
-<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdown、実系では片rankの反復後失敗伝播を確認した。数値非有限とcallback内での片rank故障は次のゲート。</li>
+<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdown、実系では片rankの反復後とcallback内の意図的な失敗停止を確認した。数値非有限とMPI通信中の障害は次のゲート。</li>
 <li>性能：短い2ランク反復計測は実施。今後はMPI起動費に支配されない長さで同一解精度のwall・通信・rank最大RSSを比較する。大規模HPCはまだ実施しない。</li></ol></section>
 <section><h2>証跡と論文用ソース</h2><ul>
 <li><a href="https://github.com/mizutani09/athena/pull/5">旧Draft PR #5</a> toy PoC、<a href="https://github.com/mizutani09/athena/pull/6">#6</a> serial実Schur、<a href="https://github.com/mizutani09/athena/pull/7">#7</a> uniform MPI。著者の希望に従い3件を未マージで閉じ、実験ブランチは保持。関連作業がまとまるまで新しいPRは作らない。</li>

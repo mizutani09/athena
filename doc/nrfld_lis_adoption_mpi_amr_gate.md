@@ -3,8 +3,8 @@
 The figures and result tables for discussion are collected in the
 [standalone HTML summary](nrfld_lis_experiment_summary.html).
 The follow-up [extended solver survey](nrfld_lis_extended_solver_survey.md)
-records additional Lis methods, problem-dependent failures, a one-rank
-post-solve fault gate, and repeated small timing/memory observations.
+records additional Lis methods, problem-dependent failures, three one-rank
+fault gates, and repeated small timing/memory observations.
 
 ## Decision and scope
 
@@ -52,8 +52,12 @@ task for every matrix-free multiply. The independent residual is
 residual. Reported solve time and process high-water RSS are rank maxima.
 Any rank's setup/solve/residual failure prevents returning a correction.
 Zero-local-block ranks and AMR/SMR are rejected. A changing repartition during
-a solve, alternate communicators, MPI failures inside a callback, and AMR
-coarse/fine ghost behavior have not been validated.
+a solve, alternate communicators, failures during active MPI communication,
+and AMR coarse/fine ghost behavior have not been validated. Fatal exceptions
+or invalid state in Lis USER matvec/MG callbacks trigger `MPI_Abort` in the
+opt-in MPI build; two rank-1 injections after boundary exchange and V-cycle
+completed without timeout. See the extended survey for the exact gate and
+its limits.
 
 ## Small local verification
 
