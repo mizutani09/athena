@@ -10,6 +10,7 @@
 #include <vector>
 #include <sys/resource.h>
 #include <mpi.h>
+#define LIS_USE_INSTALLED_CONFIG
 #include "lis.h"
 
 struct DistributedVector {
@@ -140,6 +141,87 @@ static const char *StatusName(int status) {
   return "ERROR";
 }
 
+// Exercise status handling without changing the original A/B table.
+static int RunEdgeCases(int n, int rank) {
+  if (rank==0)
+    std::puts("case,solver,api_status,lis_status,iterations,true_residual,relative_error,expected,pass");
+  int failures = 0;
+  for (const char *method : {"gmres", "fgmres", "bicgstab"}) {
+    SevenPoint op(MPI_COMM_WORLD,n,true);
+    VectorOps vec{MPI_COMM_WORLD};
+    Context ctx{&op};
+    DistributedVector exact(op.Size()), rhs(op.Size()), guess(op.Size()), ax(op.Size());
+    for (int z=0; z<op.local_z; ++z)
+      for (int j=0; j<n; ++j)
+        for (int i=0; i<n; ++i)
+          exact.owned[op.Index(z,j,i)] =
+              std::sin(M_PI*(i+1)/(n+1))*std::sin(2*M_PI*(j+1)/(n+1))
+              *std::sin(3*M_PI*(op.z0+z+1)/(n+1));
+    op.Apply(exact,rhs);
+    LIS_MATRIX A=nullptr;
+    LIS_VECTOR b=nullptr,x=nullptr;
+    int err=lis_matrix_create(LIS_COMM_WORLD,&A);
+    if (!err) err=lis_matrix_set_size(A,op.Size(),n*n*n);
+    if (!err) err=lis_matrix_set_user(A,&ctx,UserMatvec,nullptr);
+    if (!err) err=lis_matrix_set_user_diagonal(A,UserDiagonal);
+    if (!err) err=lis_vector_duplicate(A,&b);
+    if (!err) err=lis_vector_duplicate(A,&x);
+    if (err) return 1;
+    for (const char *case_name : {"zero_rhs", "nonzero_initial",
+                                  "exact_initial", "maxiter_one"}) {
+      const bool zero=std::strcmp(case_name,"zero_rhs")==0;
+      const bool nonzero=std::strcmp(case_name,"nonzero_initial")==0;
+      const bool exact_initial=std::strcmp(case_name,"exact_initial")==0;
+      const bool maxiter=std::strcmp(case_name,"maxiter_one")==0;
+      for (int i=0; i<op.Size(); ++i) {
+        b->value[i]=zero ? 0.0 : rhs.owned[i];
+        // A nonzero vector with known error; Lis must honor the initial guess.
+        x->value[i]=exact_initial ? exact.owned[i]
+            : (nonzero ? 0.75*exact.owned[i] : 0.0);
+      }
+      LIS_SOLVER solver=nullptr;
+      err=lis_solver_create(&solver);
+      char options[192];
+      std::snprintf(options,sizeof(options),
+                    "-i %s -p none -tol 1e-10 -maxiter %d -restart 30 "
+                    "-initx_zeros %s -print none -scale none",
+                    method,maxiter ? 1 : 1000,
+                    (nonzero || exact_initial) ? "false" : "true");
+      if (!err) err=lis_solver_set_option(options,solver);
+      if (!err) err=lis_solve(A,b,x,solver);
+      LIS_INT status=err,iterations=-1;
+      if (solver) {
+        lis_solver_get_status(solver,&status);
+        lis_solver_get_iter(solver,&iterations);
+      }
+      for (int i=0; i<op.Size(); ++i) guess.owned[i]=x->value[i];
+      op.Apply(guess,ax);
+      for (int i=0; i<op.Size(); ++i) ax.owned[i]-=b->value[i];
+      const double rhs_norm=vec.Norm2(rhs);
+      const double true_res=vec.Norm2(ax)/(zero ? 1.0 : rhs_norm);
+      for (int i=0; i<op.Size(); ++i)
+        guess.owned[i]-=zero ? 0.0 : exact.owned[i];
+      const double rel_err=vec.Norm2(guess)/(zero ? 1.0 : vec.Norm2(exact));
+      const bool pass=maxiter ? (status==LIS_MAXITER && true_res>1e-10)
+          : exact_initial ? (err==LIS_SUCCESS && status==LIS_SUCCESS
+                             && iterations<=1 && true_res<=1e-12)
+          : (err==LIS_SUCCESS && status==LIS_SUCCESS
+             && true_res<=1e-9 && rel_err<=1e-8);
+      if (!pass) ++failures;
+      if (rank==0)
+        std::printf("%s,%s,%d,%d,%lld,%.9e,%.9e,%s,%s\n",
+                    case_name,method,err,static_cast<int>(status),
+                    static_cast<long long>(iterations),true_res,rel_err,
+                    maxiter ? "MAXITER" : "CONVERGED",pass ? "PASS" : "FAIL");
+      if (solver) lis_solver_destroy(solver);
+    }
+    lis_vector_destroy(x);
+    lis_vector_destroy(b);
+    lis_matrix_destroy(A);
+  }
+  return failures;
+}
+
 int main(int argc, char **argv) {
   MPI_Init(&argc, &argv);
   int rank = 0, ranks = 1;
@@ -151,9 +233,18 @@ int main(int argc, char **argv) {
     MPI_Finalize();
     return 2;
   }
+  lis_do_not_handle_mpi();
   if (lis_initialize(&argc, &argv) != LIS_SUCCESS) {
     MPI_Finalize();
     return 2;
+  }
+  if (argc>2 && std::strcmp(argv[2],"--edge")==0) {
+    const int local_failures=RunEdgeCases(n,rank);
+    int global_failures=0;
+    MPI_Allreduce(&local_failures,&global_failures,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+    lis_finalize();
+    MPI_Finalize();
+    return global_failures ? 1 : 0;
   }
   if (rank == 0) std::puts("problem,solver,preconditioner,status,lis_status,iterations,lis_relative_residual,true_relative_residual,relative_solution_error,seconds_max,peak_rss_mib_max");
   int failures = 0;
@@ -234,5 +325,6 @@ int main(int argc, char **argv) {
   int global_failures = 0;
   MPI_Allreduce(&failures,&global_failures,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
   lis_finalize();
+  MPI_Finalize();
   return global_failures ? 1 : 0;
 }

@@ -49,6 +49,8 @@ Then, from `tst/nrfld_solver_poc`:
 make CXX=mpicxx LIS_PREFIX=/tmp/wor196-lis-install
 mpirun -np 1 ./nrfld_solver_poc 12 > results_serial.csv
 mpirun -np 2 ./nrfld_solver_poc 12 > results_mpi2.csv
+mpirun -np 1 ./nrfld_solver_poc 12 --edge > results_edge_serial.csv
+mpirun -np 2 ./nrfld_solver_poc 12 --edge > results_edge_mpi2.csv
 ```
 
 The CSV files in this directory contain every solver/preconditioner/problem
@@ -72,16 +74,28 @@ times are local smoke measurements and cannot establish a speed ranking.
 
 `lis_solve` return value alone is insufficient: the test also queries
 `lis_solver_get_status` and checks the true residual and solution error. A
-first attempt called `MPI_Finalize` after `lis_finalize`; Lis 2.1.26 already
-finalizes MPI, so that failed and was corrected. Embedding MPI-enabled Lis in
-Athena++ therefore needs explicit lifecycle coordination before any production
-connection. No actual Athena++ MG V-cycle, Newton-Schur coefficients, AMR/SMR,
-nonzero initial guess, or zero-RHS case has been tested here.
+first attempt called `MPI_Finalize` after `lis_finalize`; Lis 2.1.26 also
+finalizes MPI by default, so that failed. The adapter now calls
+`lis_do_not_handle_mpi()` before `lis_initialize()` and leaves MPI lifecycle
+with the caller. This is the same ownership choice used in the subsequent
+[WOR-199 uniform MPI adapter](nrfld_lis_adoption_mpi_amr_gate.md).
+
+The `--edge` mode exercises zero RHS, a nonzero initial guess, an exact
+initial guess, and a forced one-iteration limit for GMRES, FGMRES, and
+BiCGSTAB on the nonsymmetric stencil. All 24 serial/MPI2 outcomes matched
+expectations. The exact initial guess returned after one Lis iteration with
+zero residual, confirming that the supplied initial vector was honored. On the forced
+limit, **`lis_solve` returned zero while `lis_solver_get_status` returned
+`LIS_MAXITER` (4)**; the independent relative residual remained around
+0.66–0.71. The adapter must therefore check both status and true residual,
+as WOR-199 does. Zero RHS returned exactly zero residual and error. The
+nonzero-guess cases converged with true relative residual at most `2.1e-11`.
+This toy test still does not exercise breakdown, an actual Athena++ MG
+V-cycle, Newton–Schur coefficients, or AMR/SMR. Real-system results are
+documented separately.
 
 ## Next gate
 
-WOR-199 should begin with a serial, uniform, opt-in Schur adapter and compare
-the *same* frozen coefficients/RHS and true residual against existing FGMRES.
-For MPI use, resolve Lis's MPI init/finalize ownership first. Variable MG
-preconditioning remains with flexible methods until its fixed-linearity
-properties are measured. WOR-197's AMR/SMR and 3D work follows this gate.
+WOR-199 has now passed serial and uniform MPI2 Schur gates. Variable MG
+preconditioning remains with flexible methods. WOR-197's AMR/SMR and 3D
+work follows separate coarse/fine, conservation, and restart gates.

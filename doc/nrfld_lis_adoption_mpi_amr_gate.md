@@ -1,5 +1,8 @@
 # WOR-199: optional Lis adoption and uniform MPI gate
 
+The figures and result tables for discussion are collected in the
+[standalone HTML summary](nrfld_lis_experiment_summary.html).
+
 ## Decision and scope
 
 Adopt Lis 2.1.26 as an **optional experimental backend for the NR-FLD
