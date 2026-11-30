@@ -27,6 +27,10 @@
 #include "../../multigrid/multigrid.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
 
+#ifdef NRFLD_LIS_SERIAL
+#include <lis.h>
+#endif
+
 #ifdef MPI_PARALLEL
 #include <mpi.h>
 #endif
@@ -98,6 +102,15 @@ class linearMGDriver: public MultigridDriver {
   void SolveFGMRES(int stage);
 #ifdef NRFLD_LIS_SERIAL
   void SolveLisUser(int stage);
+  struct LisUserContext {
+    linearMGDriver *driver;
+    linearMG *pmg;
+    int stage;
+    Real fac;
+    int preconditioner_calls;
+  };
+  static LIS_INT LisMgCreate(LIS_SOLVER solver, LIS_PRECON precon);
+  static LIS_INT LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs, LIS_VECTOR correction);
 #endif
   void BuildGalerkinHierarchy();
   bool handoff_diagnostics_{false};

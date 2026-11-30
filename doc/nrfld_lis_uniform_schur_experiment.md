@@ -60,10 +60,12 @@ restart boundaries. MG's linear true residual is not emitted by this run.
 | Lis FGMRES / none | 2 | 8, 8 | 1.72e-14 | 5.53e-17 | 0.0703 | 33.46 | PASS |
 | Lis BiCGSTAB / none | 2 | 6, 6 | 7.66e-9 | 1.93e-12 | 0.0637 | 32.85 | PASS |
 | Lis GMRES / Jacobi | 2 | 8, 8 | 3.51e-14 | 7.10e-17 | 0.0683 | 32.76 | PASS |
+| Lis FGMRES / MG V-cycle | 2 | 5, 4 | 1.40e-10 | 1.74e-14 | 0.0687 | 33.37 | PASS |
 
 One cycle and one timing sample are too short for a speed ranking. The Lis
-methods use no MG, and the displayed inner stopping criteria are not identical
-to the native FGMRES+MG path's effective convergence trajectory. These values
+methods without the user MG option use no MG. The displayed inner stopping
+criteria are not identical to the native FGMRES+MG path's effective
+convergence trajectory. These values
 show that the actual Schur callback and Newton handoff run; they do not prove
 an end-to-end advantage. The final x-slice HDF5 arrays matched bitwise across
 these runs at the configured **single-precision output**, which is not a
@@ -80,6 +82,12 @@ or true residual above the requested tolerance aborts this opt-in solve.
 
 A second build with **no** Lis flag or library compiled and ran default MG.
 Its final Newton status line was identical to the Lis-enabled build's MG run.
+The no-Lis build and default MG run passed again after adding the experimental
+MG callback; the final Newton L2 remained 1.2504091777833651e−11.
+Lis FGMRES with the experimental MG user preconditioner also converged in
+this 16³ case: the two solves needed 5 and 4 iterations, matching native
+FGMRES+MG. Its final single-precision HDF5 slice matched the native result
+bitwise.
 The coupled uniform follow-up is recorded in
 [WOR-199 coupled closed-box experiment](nrfld_lis_coupled_closed_box_experiment.md).
 MPI lifecycle, multiple MeshBlocks, regridding, and AMR/SMR remain outside

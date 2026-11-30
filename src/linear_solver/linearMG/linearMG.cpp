@@ -188,10 +188,16 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "none");
     if ((lis_method_ != "gmres" && lis_method_ != "fgmres"
          && lis_method_ != "bicgstab")
-        || (lis_preconditioner_ != "none" && lis_preconditioner_ != "jacobi")) {
+        || (lis_preconditioner_ != "none" && lis_preconditioner_ != "jacobi"
+            && lis_preconditioner_ != "mg_vcycle")) {
       std::stringstream msg;
       msg << "nrfld/lis_method must be gmres, fgmres, or bicgstab; "
-          << "lis_preconditioner must be none or jacobi.";
+          << "lis_preconditioner must be none, jacobi, or mg_vcycle.";
+      ATHENA_ERROR(msg);
+    }
+    if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres") {
+      std::stringstream msg;
+      msg << "The experimental Lis mg_vcycle preconditioner requires fgmres.";
       ATHENA_ERROR(msg);
     }
 #else
@@ -2026,9 +2032,66 @@ void linearMGDriver::SolveFGMRES(int stage) {
 // WOR-199: opt-in, serial/uniform bridge for the actual NR-FLD Schur operator.
 // The callback uses the same correction boundary task and 14 coefficient slots
 // as SolveFGMRES. No Lis object escapes this solve.
+LIS_INT linearMGDriver::LisMgCreate(LIS_SOLVER solver, LIS_PRECON precon) {
+  void *opaque = nullptr;
+  const LIS_INT err = lis_matrix_get_user_data(solver->A, &opaque);
+  if (err || opaque == nullptr) return err ? err : LIS_FAILS;
+  return lis_precon_set_user_data(precon, opaque);
+}
+
+LIS_INT linearMGDriver::LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
+                                    LIS_VECTOR correction) {
+  void *opaque = nullptr;
+  const LIS_INT err = lis_precon_get_user_data(solver->precon, &opaque);
+  if (err || opaque == nullptr) return err ? err : LIS_FAILS;
+  LisUserContext *ctx = static_cast<LisUserContext*>(opaque);
+  linearMGDriver *driver = ctx->driver;
+  linearMG *pmg = ctx->pmg;
+  MeshBlock *block = pmg->pmy_block_;
+  const int ni = block->ie-block->is+1;
+  const int nj = block->je-block->js+1;
+  const int nk = block->ke-block->ks+1;
+  if (rhs->n != ni*nj*nk || correction->n != rhs->n) return LIS_ERR_ILL_ARG;
+
+  // Match SolveFGMRES's V-cycle preconditioner state reset on each call.
+  driver->current_level_ = driver->fmglevel_ = driver->ntotallevel_ - 1;
+  driver->mgroot_->current_level_ = driver->nrootlevel_ - 1;
+  pmg->current_level_ = pmg->nlevel_ - 1;
+  pmg->u_[pmg->current_level_].ZeroClear();
+  pmg->src_[pmg->current_level_].ZeroClear();
+  const int ngh = pmg->ngh_;
+  int q = 0;
+  for (int k = block->ks; k <= block->ke; ++k)
+    for (int j = block->js; j <= block->je; ++j)
+      for (int i = block->is; i <= block->ie; ++i)
+        pmg->src_[pmg->current_level_](0,k-block->ks+ngh,j-block->js+ngh,
+                                        i-block->is+ngh) = rhs->value[q++];
+  try {
+    driver->stage_diagnostics_active_ = false;
+    for (int cycle = 0; cycle < driver->fgmres_mg_vcycles_; ++cycle) {
+      driver->SolveVCycle(driver->npresmooth_, driver->npostsmooth_);
+    }
+  } catch (...) {
+    return LIS_FAILS;
+  }
+  q = 0;
+  for (int k = block->ks; k <= block->ke; ++k)
+    for (int j = block->js; j <= block->je; ++j)
+      for (int i = block->is; i <= block->ie; ++i)
+        correction->value[q++] = pmg->u_[pmg->current_level_](
+            0,k-block->ks+ngh,j-block->js+ngh,i-block->is+ngh);
+  ++ctx->preconditioner_calls;
+  return LIS_SUCCESS;
+}
+
 void linearMGDriver::SolveLisUser(int stage) {
   static_assert(sizeof(Real) == sizeof(double),
                 "The experimental Lis USER adapter requires double precision");
+  if (lis_preconditioner_ == "mg_vcycle" && fgmres_mg_vcycles_ < 1) {
+    std::stringstream msg;
+    msg << "nrfld/fgmres_mg_vcycles must be positive for Lis mg_vcycle.";
+    ATHENA_ERROR(msg);
+  }
   if (pmy_mesh_->nblocal != 1 || pmy_mesh_->nbtotal != 1
       || pmy_mesh_->multilevel || vmg_.size() != 1) {
     std::stringstream msg;
@@ -2044,15 +2107,10 @@ void linearMGDriver::SolveLisUser(int stage) {
   const int nk = pmb->ke-pmb->ks+1;
   const int n = ni*nj*nk;
   const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-  struct Context {
-    linearMGDriver *driver;
-    linearMG *pmg;
-    int stage;
-    Real fac;
-  } context{this,pmg,stage,fac};
+  LisUserContext context{this,pmg,stage,fac,0};
 
   auto matvec = [](void *opaque, const LIS_SCALAR *x, LIS_SCALAR *y) -> LIS_INT {
-    Context *ctx = static_cast<Context*>(opaque);
+    LisUserContext *ctx = static_cast<LisUserContext*>(opaque);
     MeshBlock *block = ctx->pmg->pmy_block_;
     NewtonRaphson *nr = ctx->pmg->pnr_;
     AthenaArray<Real> &delta = nr->delta_u_;
@@ -2093,7 +2151,7 @@ void linearMGDriver::SolveLisUser(int stage) {
     return LIS_SUCCESS;
   };
   auto diagonal = [](void *opaque, LIS_SCALAR *d) -> LIS_INT {
-    Context *ctx = static_cast<Context*>(opaque);
+    LisUserContext *ctx = static_cast<LisUserContext*>(opaque);
     MeshBlock *block = ctx->pmg->pmy_block_;
     const AthenaArray<Real> &c = ctx->pmg->pnr_->coeff_;
     int q = 0;
@@ -2108,6 +2166,10 @@ void linearMGDriver::SolveLisUser(int stage) {
   int lis_argc = 0;
   char **lis_argv = nullptr;
   LIS_INT err = lis_initialize(&lis_argc,&lis_argv);
+  if (!err && lis_preconditioner_ == "mg_vcycle") {
+    char name[] = "nrfld_mg";
+    err = lis_precon_register(name, LisMgCreate, LisMgApply, nullptr);
+  }
   LIS_MATRIX A = nullptr;
   LIS_VECTOR b = nullptr, x = nullptr;
   LIS_SOLVER solver = nullptr;
@@ -2126,7 +2188,8 @@ void linearMGDriver::SolveLisUser(int stage) {
           b->value[q++] = pnr->src_(k,j,i);
     lis_vector_set_all(0.0,x);
     std::stringstream opts;
-    opts << "-i " << lis_method_ << " -p " << lis_preconditioner_
+    opts << "-i " << lis_method_ << " -p "
+         << (lis_preconditioner_ == "mg_vcycle" ? "nrfld_mg" : lis_preconditioner_)
          << " -tol " << fgmres_threshold_
          << " -maxiter " << fgmres_max_iterations_
          << " -restart " << fgmres_restart_
@@ -2166,6 +2229,11 @@ void linearMGDriver::SolveLisUser(int stage) {
             << " true_relative_residual=" << true_rel
             << " seconds=" << seconds
             << " peak_rss_mib=" << usage.ru_maxrss/1024.0 << std::endl;
+  if (lis_preconditioner_ == "mg_vcycle") {
+    std::cout << "[LINEAR_LIS_MG] preconditioner_calls="
+              << context.preconditioner_calls
+              << " vcycles_per_call=" << fgmres_mg_vcycles_ << std::endl;
+  }
   const bool success = !err && status == LIS_SUCCESS
       && std::isfinite(true_rel) && true_rel <= fgmres_threshold_;
   if (success) {
