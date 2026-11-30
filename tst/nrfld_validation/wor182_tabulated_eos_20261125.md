@@ -864,3 +864,76 @@ required by the trapped-LTE controls is now required for full FLD as well.
    prolongation and the Newton radiation active set.
 4. Keep relative L2 as the production surface-refinement level unless a new
    outer profile changes the controlled A/B result.
+
+### Several-dynamical-time campaign: convection versus a surface numerical mode
+
+Jobs 351516 (rotating) and 351517 (nonrotating) continued the exact-local-gas
+mixed-frame table-EOS implementation at CFL 0.3.  They must not be interpreted
+from a maximum Mach number alone.
+
+The rotating job ended at its 12-hour wall-time limit, rather than in a
+numerical failure, at absolute time 1994.33 (`4.243 t_dyn`).  The patched
+continuation covered `2.745 t_dyn`, just short of the required three.  Its
+final timestep was 0.260; Newton and FGMRES remained regular, with no Krylov
+breakdown.  Relative mapped-mass and angular-momentum changes were
+`-3.90e-6` and `-1.45e-3`, and the source-adjusted total-energy change was
+`-2.49e-3 |W|`.  Radial Mach RMS grew smoothly to 0.205, while mean and RMS
+stellar radii changed by only 1.19 and 1.46 percent.  A cycle-7500 3D snapshot
+showed that shell-coherent radial kinetic energy is only about one percent of
+the total radial kinetic energy.  The motion is therefore non-spherical
+plume/convection-like flow, not a growing global radial pulsation.  This is
+consistent with the radiative surface constructor: it caps an unstable
+gradient at `nabla_ad` and leaves the unresolved convective luminosity to be
+established dynamically.  Stability must be judged from statistical
+saturation and secular shell/radius drifts, not from demanding a static star.
+
+The nonrotating job failed at time 976.554 (`2.078 t_dyn`).  Its timestep was
+near 0.24 until the surface state began to heat, fell to 0.034 near time 936,
+and finally reached `6.79e-6`; only then did Newton report
+`backtracking_exhausted`.  Thus the nonlinear failure is an endpoint of an
+explicit hydro/CFL collapse, not its cause.  Before that terminal interval,
+the long Mach growth was again non-spherical: shell-coherent radial kinetic
+energy was 3.85 percent at cycle 3500 and 1.40 percent at cycle 4000.
+
+The cycle-4000 primitive snapshot localized the CFL maximum to symmetric
+Cartesian surface sites.  A representative cell at radius 933.9 R_sun had
+`rho=1.99e-14 g cm^-3`, stellar fraction 0.993, and a code signal speed 156.
+It lay on a relative-L1 block spanning the star/atmosphere tracer interface.
+That block's maximum stellar density was only `1.54e-9 g cm^-3`, below the
+`3e-9 g cm^-3` density-isosurface AMR trigger, so the complete mixed surface
+block remained coarse.  At cycle 3500 the same site was still almost pure
+atmosphere.  By cycle 4000 it contained dilute stellar material with extreme
+specific internal energy and pressure acceleration.  The EOS upper-energy
+margin first began a monotone decline near time 924.65, crossed the table edge
+at time 932.745, and preceded the severe CFL collapse.  The mesh topology did
+not change during this interval, ruling out a one-time refine/derefine
+conservation error.  Global energy also stayed regular during the initial
+heating, showing local conversion/concentration before the final catastrophic
+state.
+
+The EOS edge is a diagnostic, not the initiating defect.  The Tomida table's
+high-temperature edge is already in the fully-ionized ideal-gas limit:
+`Gamma1` is 5/3, `P/e` is close to 2/3, and `T` is nearly linear in specific
+internal energy.  Linear high-temperature extrapolation consequently gives
+the physically expected large sound speed for the already-overheated cell.
+Extending or clamping the table would hide or postpone the CFL response but
+would not prevent the surface energy concentration.  Opacity is clamped at
+its high-temperature boundary and the snapshot FLD terms were net cooling at
+the worst cell, so direct FLD heating is also excluded as the trigger.
+
+The leading mechanism is therefore a low-density stellar plume/shock reaching
+an under-resolved mixed surface block that the density-only AMR criterion no
+longer follows.  The rotating snapshot's largest surface velocities were on
+relative L2 and did not collapse its timestep, providing an independent
+geometry/control observation.  Job 352141 restarts the safe nonrotating
+cycle-3500 state with tracer-interface refinement enabled; it increases the
+mesh from 1688 to about 2024 blocks, only about 20 percent, and directly
+refines the previously missed block to relative L2.  Job 352386 repeats the
+same interval with global PLM and the old density-only AMR criterion.  This
+second control is required even though the 4WZ troubled-cell sensor already
+locally reduces the steep surface region to its low-order fallback.  Passing
+the old failure time with tracer refinement but not with PLM will identify
+surface tracking/resolution, rather than formal reconstruction order, as the
+critical correction.  Neither short A/B run is a stability acceptance;
+successful treatment must subsequently be continued for at least three
+dynamical times.
