@@ -1,0 +1,78 @@
+WOR-124 c0 rotation+magnetic launch receipt
+Captured from XD2000 on 2026-11-30; original job 340773 ran 2026-11-16.
+
+[Slurm]
+job_id=340773
+job_name=wor124_4way
+state=COMPLETED
+submit_line=sbatch --export=ALL,WOR124_CASES,WOR124_CYCLES,WOR124_CFL,WOR124_B0,WOR124_INEXACT_CAP,WOR124_FGMRES_RESTART,WOR124_FGMRES_MAX,WOR124_OUTPUT_CYCLES,WOR124_JOB_SUBDIR /work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/xd_mtest_fourway.sbatch
+
+[Saved provenance]
+source_commit=7dccd1afed951217168d54155f92dcca93d51bb0
+source_tree=cff00992b14e5907d52dc22d8197b7fe98a0625f
+binary_sha256=f4ba920bb57839a0849b922393062847e708627226a3915f5b2b6cc6a877c588
+input=tst/nrfld_validation/wor124_rotmhd_20261116/input_table_mhd_pilot.in
+input_sha256=d48bcd1126ae1f92908e8b8f71b7689c8b467b2acdbb46ad25a3441c8a4998b4
+eos_sha256=742a3456923d4c7056c3705accbcc793af3e0c79408a2f597a0cd9271b13ba43
+opacity_sha256=6c42445452bca6aeca1253f31ab049b2ff107dea3601f946b4c61c93db022f94
+
+[Effective command-line overrides selected by case=combined]
+job/problem_id=combined
+time/nlim=30
+time/ncycle_out=30
+time/cfl_number=0.3
+mesh/numlevel=2
+output2/dcycle=30
+output2/variable=cons,prim,uov
+output4/dcycle=30
+nrfld/diagnostic_verbosity=0
+nrfld/jacobian_check=false
+nrfld/jacobian_check_each_cycle=false
+nrfld/fgmres_threshold=2e-8
+nrfld/fgmres_restart=160
+nrfld/fgmres_max_iterations=600
+nrfld/fgmres_mg_vcycles=3
+problem/enable_rotation=true
+problem/enable_magnetic_field=true
+problem/enable_tabular_mhd_pilot=true
+problem/B0=3.225e-5
+fld/radiation_pressure_in_riemann=true
+
+[Initialization lines emitted by the executed binary]
+mode                     = collapse
+rho_core                 = 5.251585416e-18 g cm^-3
+core mass on grid        = 1.010346828 Msun
+expected M_core          = 1 Msun
+relative core mass error = 0.01034682825
+initial gas temperature  = 14 K
+initial rad temperature  = 14 K
+max core rotation speed  = 6350.330495 cm s^-1
+B0                       = 3.225e-05 G
+alpha=Ethermal/|Egrav|   = 0.4132993354
+beta=Erot/|Egrav|        = 0.00497298798
+free-fall time           = 29047.48451 yr
+Jeans target N_J         = 32 cells
+root/minimum dx          = 375 / 187.5 au
+hydro/FLD boundaries     = periodic
+gravity boundaries       = isolated multipole (set in athinput)
+[LINEAR_FGMRES_CONFIG] restart=160 max_iterations=600 mg_vcycles=3 compact=1 reuse=1 batched_reductions=1
+
+[Completion]
+case=combined
+exit_code=0
+cycle_limit=1
+has_fatal=0
+elapsed_seconds=117
+final_cycle=30
+final_time_code=6.3003316851654176e+02
+meshblocks=120
+opacity_out_of_domain=0
+opacity_clamped=0
+opacity_negative=0
+opacity_zero=0
+opacity_nonfinite=0
+
+The base input contains false values for the three enable_* switches.  Those
+are defaults, not the executed c0 values.  The command line above has Athena++
+parameter precedence and is corroborated independently by the non-zero
+rotation speed and B0 printed by the executed binary.

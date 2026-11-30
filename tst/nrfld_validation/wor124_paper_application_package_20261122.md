@@ -4,8 +4,12 @@
 
 This package closes the remaining static-figure organization for the rotating,
 magnetized protostellar-collapse application.  It does not change or rerun the
-solver.  The simulation source remains the frozen tag
+solver.  The final AMR+1 continuation uses the frozen tag
 `protostellar-firstcore-v2` at `577f273bddee4128d873cd7da7a4b1495b97ba8c`.
+Its parent trajectory through c1780 used the earlier experimentally patched
+WOR-124 binary, so the tag is not claimed for every cycle since c0.  The exact
+c0 launch, table hashes, and restart/source lineage are recorded in
+[`wor124_collapse_provenance_closure_20261130.md`](wor124_collapse_provenance_closure_20261130.md).
 The final AMR+1 state is XD job `344378`, cycle 2400, at 29.4721 kyr.
 
 The reproducible figure generator is
