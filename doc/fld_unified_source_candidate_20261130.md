@@ -97,6 +97,13 @@ The compact manifest and summary are in
 The combined solver source can be reviewed and frozen now. The selected
 solar 96 km runner explicitly enables `reconstruct_top_face_opacity=true`;
 the combined pgen accepts that option and the short solar smoke passed.
+Source review also confirms that this pgen accepts the runner's
+`bottom_bc_mode`, `bottom_heating_cgs`, `s_in_from_profile`, and
+`rad_top_alpha` settings. The runner sets `nrfld/nr_threshold=5e-6`,
+so a final exact-source replay must preserve and report that solver
+tolerance. The historical 96 km runner points to a separate XD binary;
+its binary hash is archived with the draft figure kit, but no equivalence
+between that binary's complete source and this candidate is assumed.
 WOR-190 still chooses the final run, restart, and time window. That choice
 may change the application input or pgen recipe, but currently identifies
 no required change to the common Newton/FGMRES/MG/FLD solver. Any new
