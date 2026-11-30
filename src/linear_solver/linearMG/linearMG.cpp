@@ -211,6 +211,10 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     lis_user_ = true;
     lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "gmres");
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "none");
+    lis_allow_static_amr_ = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_static_amr", false);
+    lis_allow_adaptive_amr_ = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_adaptive_amr", false);
     const std::vector<std::string> lis_methods = {
         "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
         "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
@@ -2095,9 +2099,12 @@ LIS_INT linearMGDriver::LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
     const int ngh = pmg->ngh_;
     for (int k = block->ks; k <= block->ke; ++k)
       for (int j = block->js; j <= block->je; ++j)
-        for (int i = block->is; i <= block->ie; ++i)
+        for (int i = block->is; i <= block->ie; ++i) {
+          const Real value = rhs->value[q++];
+          if (!std::isfinite(value)) LisCallbackAbort("nonfinite MG input");
           pmg->src_[pmg->current_level_](0,k-block->ks+ngh,j-block->js+ngh,
-                                          i-block->is+ngh) = rhs->value[q++];
+                                          i-block->is+ngh) = value;
+        }
   }
   try {
     driver->stage_diagnostics_active_ = false;
@@ -2119,9 +2126,12 @@ LIS_INT linearMGDriver::LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
     const int ngh = pmg->ngh_;
     for (int k = block->ks; k <= block->ke; ++k)
       for (int j = block->js; j <= block->je; ++j)
-        for (int i = block->is; i <= block->ie; ++i)
-          correction->value[q++] = pmg->u_[pmg->current_level_](
+        for (int i = block->is; i <= block->ie; ++i) {
+          const Real value = pmg->u_[pmg->current_level_](
               0,k-block->ks+ngh,j-block->js+ngh,i-block->is+ngh);
+          if (!std::isfinite(value)) LisCallbackAbort("nonfinite MG output");
+          correction->value[q++] = value;
+        }
   }
   ++ctx->preconditioner_calls;
   return LIS_SUCCESS;
@@ -2145,16 +2155,28 @@ void linearMGDriver::SolveLisUser(int stage) {
     msg << "nrfld/fgmres_mg_vcycles must be positive for Lis mg_vcycle.";
     ATHENA_ERROR(msg);
   }
-  if (pmy_mesh_->nblocal < 1 || pmy_mesh_->multilevel
+  const bool local_invalid = pmy_mesh_->nblocal < 1
+      || (pmy_mesh_->multilevel
+          && (!lis_allow_static_amr_
+              || (pmy_mesh_->adaptive && !lis_allow_adaptive_amr_)))
       || vmg_.size() != static_cast<std::size_t>(pmy_mesh_->nblocal)
 #ifndef NRFLD_LIS_MPI
       || pmy_mesh_->nbtotal != 1
 #endif
-      ) {
+      ;
+  int any_invalid = local_invalid ? 1 : 0;
+#ifdef NRFLD_LIS_MPI
+  // All ranks must reject an unsupported layout before any rank enters Lis.
+  const int rank_invalid = any_invalid;
+  MPI_Allreduce(&rank_invalid,&any_invalid,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+#endif
+  if (any_invalid) {
     std::stringstream msg;
-    msg << "nrfld/linear_solver=lis_user requires at least one local MeshBlock "
-        << "and no AMR/SMR.";
-    ATHENA_ERROR(msg);
+    msg << "nrfld/linear_solver=lis_user requires at least one local MeshBlock; "
+        << "static multilevel needs nrfld/lis_allow_static_amr=true, "
+        << "and adaptive refinement additionally needs "
+        << "nrfld/lis_allow_adaptive_amr=true.";
+    LisConfigurationError(msg.str());
   }
   LisUserContext context{this,{}, {},0,stage,0};
   for (Multigrid *base : vmg_) {
@@ -2184,9 +2206,20 @@ void linearMGDriver::SolveLisUser(int stage) {
       nr->coarse_delta_u_.ZeroClear();
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
-          for (int i = block->is; i <= block->ie; ++i)
-            delta(k,j,i) = x[q++];
+          for (int i = block->is; i <= block->ie; ++i) {
+            const Real value = x[q++];
+            if (!std::isfinite(value)) LisCallbackAbort("nonfinite USER matvec input");
+            delta(k,j,i) = value;
+          }
     }
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+    const char *pre_boundary_fault = std::getenv(
+        "NRFLD_LIS_TEST_PRE_BOUNDARY_FAIL_RANK");
+    if (pre_boundary_fault != nullptr
+        && std::atoi(pre_boundary_fault) == Globals::my_rank) {
+      LisCallbackAbort("injected pre-boundary matvec fault");
+    }
+#endif
     try {
       ctx->driver->linmgtlist_->DoTaskListOneStage(ctx->driver->pmy_mesh_,
                                                    ctx->stage);
@@ -2200,6 +2233,11 @@ void linearMGDriver::SolveLisUser(int stage) {
     }
 #endif
     q = 0;
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+    const char *nonfinite_rank = std::getenv("NRFLD_LIS_TEST_NAN_MATVEC_RANK");
+    const bool inject_nonfinite = nonfinite_rank != nullptr
+        && std::atoi(nonfinite_rank) == Globals::my_rank;
+#endif
     for (std::size_t block_index = 0; block_index < ctx->blocks.size(); ++block_index) {
       linearMG *pmg = ctx->blocks[block_index];
       MeshBlock *block = pmg->pmy_block_;
@@ -2224,6 +2262,12 @@ void linearMGDriver::SolveLisUser(int stage) {
                       + c(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
             value += (fac*c(linearSolver::DZPF,k,j,i)
                       + c(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+            if (inject_nonfinite && q == 0) {
+              value = std::numeric_limits<Real>::quiet_NaN();
+            }
+#endif
+            if (!std::isfinite(value)) LisCallbackAbort("nonfinite USER matvec output");
             y[q++] = value;
           }
     }
@@ -2239,9 +2283,12 @@ void linearMGDriver::SolveLisUser(int stage) {
       const Real fac = ctx->factors[block_index];
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
-          for (int i = block->is; i <= block->ie; ++i)
-            d[q++] = fac*c(linearSolver::DCCF,k,j,i)
-                   + c(linearSolver::DCCS,k,j,i);
+          for (int i = block->is; i <= block->ie; ++i) {
+            const Real value = fac*c(linearSolver::DCCF,k,j,i)
+                             + c(linearSolver::DCCS,k,j,i);
+            if (!std::isfinite(value)) LisCallbackAbort("nonfinite USER diagonal");
+            d[q++] = value;
+          }
     }
     return LIS_SUCCESS;
   };
@@ -2279,8 +2326,11 @@ void linearMGDriver::SolveLisUser(int stage) {
       const AthenaArray<Real> &src = pmg->pnr_->src_;
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
-          for (int i = block->is; i <= block->ie; ++i)
-            b->value[q++] = src(k,j,i);
+          for (int i = block->is; i <= block->ie; ++i) {
+            const Real value = src(k,j,i);
+            if (!std::isfinite(value)) LisCallbackAbort("nonfinite Schur RHS");
+            b->value[q++] = value;
+          }
     }
     lis_vector_set_all(0.0,x);
     std::stringstream opts;

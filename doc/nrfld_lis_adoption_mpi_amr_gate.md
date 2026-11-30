@@ -3,8 +3,11 @@
 The figures and result tables for discussion are collected in the
 [standalone HTML summary](nrfld_lis_experiment_summary.html).
 The follow-up [extended solver survey](nrfld_lis_extended_solver_survey.md)
-records additional Lis methods, problem-dependent failures, three one-rank
-fault gates, and repeated small timing/memory observations.
+records additional Lis methods and problem-dependent failures. The
+[verification and AMR gate](nrfld_lis_verification_amr_gate.md)
+records four verification problems, static-AMR C1/C3, one adaptive coarsening
+path, eight MPI failure
+outcomes, and repeated shock-tube timing/memory observations.
 
 ## Decision and scope
 
@@ -45,19 +48,23 @@ keeping coarse/fine correction boundaries and task scheduling in Athena++.
 ## Implementation boundary
 
 The MPI path is enabled only by `NRFLD_LIS_MPI` and `-mpi`. It packs all local
-uniform MeshBlocks in existing `vmg_` order, lets Lis determine global vector
+owned MeshBlocks in existing `vmg_` order, lets Lis determine global vector
 length from rank-local lengths, and calls the existing correction boundary
 task for every matrix-free multiply. The independent residual is
 `||b-Ax||_2/||b||_2` with a global MPI reduction; a zero RHS uses absolute
 residual. Reported solve time and process high-water RSS are rank maxima.
 Any rank's setup/solve/residual failure prevents returning a correction.
-Zero-local-block ranks and AMR/SMR are rejected. A changing repartition during
-a solve, alternate communicators, failures during active MPI communication,
-and AMR coarse/fine ghost behavior have not been validated. Fatal exceptions
-or invalid state in Lis USER matvec/MG callbacks trigger `MPI_Abort` in the
-opt-in MPI build; two rank-1 injections after boundary exchange and V-cycle
-completed without timeout. See the extended survey for the exact gate and
-its limits.
+Zero-local-block ranks are rejected. Static multilevel is allowed only with
+`nrfld/lis_allow_static_amr=true`; adaptive regridding additionally requires
+`nrfld/lis_allow_adaptive_amr=true`. Both flags default off. One small
+adaptive coarsening path passed, but arbitrary refinement is unvalidated.
+A changing repartition during a solve, alternate communicators, failures
+during active MPI communication, and broader AMR coarse/fine ghost patterns
+have not been validated. Fatal exceptions, invalid state, and nonfinite
+values in Lis USER matvec/MG callbacks trigger `MPI_Abort` in the
+opt-in MPI build; rank-1 injections before/after boundary exchange, after
+V-cycle, and in a matvec output completed without timeout. See the extended
+survey for the exact gate and its limits.
 
 ## Small local verification
 
@@ -119,21 +126,28 @@ are build/problem constraints rather than evidence of Krylov failure.
 The follow-up [uniform MPI coupled restart gate](nrfld_lis_mpi_restart_gate.md)
 compares two continuous steps with one step plus checkpoint/restart for
 native and Lis FGMRES+MG. Both passed the exact-time, Newton, field,
-mass, and energy checks. This is a short uniform-grid gate; AMR restart
-remains untested for Lis.
+mass, and energy checks. This is a short uniform-grid gate; the later
+static-AMR split restart gate is reported below.
 
 ## AMR gate and next experiments
 
 The native FGMRES static AMR Test C gate is in
 [`athinput.wor199_amr_linearity_gate`](../tst/nrfld_solver_poc/athinput.wor199_amr_linearity_gate).
 Its 2-rank one-step run converged; the existing diagnostic found relative
-additivity `2.88e-16` and homogeneity `6.10e-16`. This checks the baseline
-operator for this case only; **Lis AMR is not implemented or validated**.
-Before enabling it, verify level-aware packing, coarse/fine correction ghost
-exchange, same-operator true residual, ranks with no local cells, and
-conservative updates across static and changing refinement. Then repeat
-Newton convergence and full-field comparisons on saved uniform and AMR cases.
-Keep WOR-197's broader AMR/SMR and production 3D work behind those gates and
-the WOR-114 paper freeze. Do not infer performance from the current tiny runs;
-repeat controlled timing and peak-memory measurements if solver selection is
-needed for production.
+additivity `2.88e-16` and homogeneity `6.10e-16`. The subsequent optional
+Lis static-AMR gate passed C1/C3 one-step and C3 ten-step comparisons on
+18 level-0/1 leaf blocks. Lis FGMRES+MG had the same six inner iterations
+and `3.27e-9` independently recomputed global Schur relative residual in
+the one-step C3 run; its field differed from native by `2.03e-16`. The
+ten-step FGMRES+MG field and the five-step restart continuation matched
+native and direct paths bitwise. Full rows and limits are in the
+[verification and AMR gate](nrfld_lis_verification_amr_gate.md).
+Under both experimental flags, a six-step adaptive Test C run regridded from
+18 level-0/1 blocks to four level-0 blocks. Lis FGMRES+MG, BiCGSTAB, and
+Orthomin all completed; the FGMRES+MG field matched native bitwise, and its
+cycle-2 checkpoint/restart matched its direct path bitwise. The full 4/4
+comparison is in
+[`wor197_dynamic_amr_gate.csv`](../tst/nrfld_solver_poc/wor197_dynamic_amr_gate.csv).
+Ranks with no local cells, other coarse/fine patterns, arbitrary refinement,
+and production 3D still require separate gates. Keep both AMR flags off for
+production and do not infer a speed advantage from the current runs.

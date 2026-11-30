@@ -102,6 +102,29 @@ def expanded_solver_chart(coupled: list[dict[str, str]],
     return "".join(parts)
 
 
+def verification_iteration_chart(rows: list[dict[str, str]]) -> str:
+    cases = ("diff", "marshak", "shock", "amr_c3")
+    colors = {"native_fgmres": "#173a63", "lis_fgmres": "#078282",
+              "lis_bicgstab": "#de7a30", "lis_orthomin": "#9a65a8"}
+    values = {case: [r for r in rows if r["case"] == case] for case in cases}
+    ratios = [int(r["inner_iterations_sum"]) / max(1, int(r["linear_solves"]))
+              for case in cases for r in values[case]]
+    ceiling = max(ratios)
+    parts = ['<svg viewBox="0 0 860 720" role="img" aria-label="検証問題ごとの線形solveあたり平均反復数">']
+    for group, case in enumerate(cases):
+        y0 = 34 + group*168
+        parts.append(f'<text x="12" y="{y0}" class="chart-heading">{esc(case)}</text>')
+        for i, row in enumerate(values[case]):
+            average = int(row["inner_iterations_sum"]) / max(1, int(row["linear_solves"]))
+            y = y0 + 12 + i*31
+            width = average / ceiling * 460
+            parts.append(f'<text x="12" y="{y+18}" class="chart-label">{esc(row["solver"])}</text>')
+            parts.append(f'<rect x="180" y="{y}" width="{width:.1f}" height="20" rx="3" fill="{colors[row["solver"]]}"/>')
+            parts.append(f'<text x="{188+width:.1f}" y="{y+16}" class="chart-value">{average:.2f}</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
 def main() -> None:
     toy_serial = read("results_serial.csv")
     toy_mpi = read("results_mpi2.csv")
@@ -116,6 +139,11 @@ def main() -> None:
     diffusion_survey = read("wor199_diff_solver_survey.csv")
     failure = read("wor199_mpi_failure_results.csv")
     repeat = read("wor199_repeat_benchmark_summary.csv")
+    verification = read("wor199_verification_matrix.csv")
+    physical = read("wor199_verification_physics.csv")
+    static_amr = read("wor197_static_amr_gate.csv")
+    dynamic_amr = read("wor197_dynamic_amr_gate.csv")
+    shock_repeats = read("wor199_shock_timing_repeats.csv")
     assert len(toy_serial) == len(toy_mpi) == 12
     assert len(edge_serial) == len(edge_mpi) == 13
     assert all(r["status"] == "PASS" for r in toy_serial + toy_mpi)
@@ -126,8 +154,13 @@ def main() -> None:
     assert len(survey) == 72 and sum(r["status"] == "PASS" for r in survey) == 62
     assert len(coupled_survey) == len(diffusion_survey) == 23
     assert all(r["result"] == "PASS" for r in coupled_survey + diffusion_survey)
-    assert len(failure) == 6 and all(r["result"] == "PASS" for r in failure)
+    assert len(failure) == 8 and all(r["result"] == "PASS" for r in failure)
     assert len(repeat) == 16 and all(r["pass_count"] == "5" for r in repeat)
+    assert len(verification) == 20 and all(r["result"] == "PASS" for r in verification)
+    assert len(physical) == 5 and all(r["result"] == "PASS" for r in physical)
+    assert len(static_amr) == 5 and all(r["result"] == "PASS" for r in static_amr)
+    assert len(dynamic_amr) == 4 and all(r["result"] == "PASS" for r in dynamic_amr)
+    assert len(shock_repeats) == 4 and all(r["result"] == "PASS" for r in shock_repeats)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "singular_inconsistent"} == {"2"}
@@ -193,9 +226,46 @@ def main() -> None:
                       ("median_rank_max_cpu_seconds", "rank最大CPU中央値・秒"),
                       ("median_rank_max_rss_mib", "rank最大RSS中央値・MiB"),
                       ("median_lis_solve_seconds_sum", "Lis solve計中央値・秒")]
+    verification_columns = [("case", "問題"), ("solver", "Solver"),
+                            ("preconditioner", "前処理"), ("cycles", "サイクル"),
+                            ("linear_solves", "線形solve"),
+                            ("inner_iterations_sum", "総反復"),
+                            ("max_relative_residual", "最大相対残差"),
+                            ("residual_kind", "残差の種類"),
+                            ("field_scaled_diff_vs_native", "Native比・場差"),
+                            ("rank_max_wall_seconds", "rank最大wall秒"),
+                            ("rank_max_rss_mib", "rank最大RSS MiB"),
+                            ("result", "結果")]
+    physical_columns = [("case", "問題"), ("physical_check", "物理量の確認"),
+                        ("value", "測定値"), ("acceptance_limit", "判定上限"),
+                        ("result", "結果")]
+    amr_columns = [("comparison", "比較"), ("blocks", "Blocks"),
+                   ("levels", "Level"), ("same_time", "時刻一致"),
+                   ("same_topology", "配置一致"),
+                   ("max_field_scaled_diff", "最大場差"), ("result", "結果")]
+    dynamic_amr_columns = [("solver", "Solver"), ("ranks", "Ranks"),
+                           ("steps", "ステップ"), ("initial_blocks", "初期blocks"),
+                           ("initial_levels", "初期levels"),
+                           ("final_blocks", "終了blocks"),
+                           ("final_levels", "終了levels"),
+                           ("linear_solves", "線形solve"),
+                           ("inner_iterations_sum", "総反復"),
+                           ("max_relative_residual", "最大相対残差"),
+                           ("residual_kind", "残差の種類"),
+                           ("field_scaled_diff_vs_native", "Native比・場差"),
+                           ("direct_restart_field_diff", "連続/再起動・場差"),
+                           ("result", "結果")]
+    shock_repeat_columns = [("repeat", "反復"), ("backend", "Backend"),
+                            ("cycles", "サイクル"),
+                            ("rank_max_wall_seconds", "rank最大wall秒"),
+                            ("rank_max_cpu_seconds", "rank最大CPU秒"),
+                            ("rank_max_rss_mib", "rank最大RSS MiB"),
+                            ("field_scaled_diff_vs_reference", "参照場との差"),
+                            ("result", "結果")]
     chart = iteration_chart(real_mpi)
     restart_figure = restart_chart(restart)
     expanded_chart = expanded_solver_chart(coupled_survey, diffusion_survey)
+    verification_chart = verification_iteration_chart(verification)
     page = f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NR-FLD × Lis — 試作と検証のまとめ</title>
@@ -222,8 +292,8 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 </style></head><body><main>
 <header><h1>NR-FLD × Lis<br>試作と検証のまとめ</h1>
 <p class="lede">2026年11月30日現在。WOR-195/198の監査からWOR-196のtoy PoC、WOR-199の実Newton–Schur接続まで、動いた範囲と次の検証条件を整理した。</p>
-<div class="cards"><div class="card"><strong>11 methods</strong>実Schurで選択可能</div><div class="card"><strong>46 / 46</strong>2種類の実系で収束</div><div class="card"><strong>62 / 72</strong>追加toy比較が収束</div><div class="card"><strong>4 / 4</strong>MPI失敗ゲートが期待通り</div><div class="card"><strong>AMR保留</strong>Lis接続は未実装</div></div></header>
-<section><h2>判断</h2><p><b>Lis 2.1.26をNR-FLD Newton–Schur用の任意選択Krylov backendとして採用する。</b> 初期導入はuniform gridに限定する。既定のMG・FGMRES・uniform PCGは維持し、汎用solver libraryや常時CSR組立は追加しない。</p>
+<div class="cards"><div class="card"><strong>11 methods</strong>実Schurで選択可能</div><div class="card"><strong>20 / 20</strong>4検証問題＋static AMRが収束</div><div class="card"><strong>62 / 72</strong>追加toy比較が収束</div><div class="card"><strong>8 / 8</strong>MPI失敗ゲートが期待通り</div><div class="card"><strong>4 / 4</strong>小規模adaptive AMRが通過</div></div></header>
+<section><h2>判断</h2><p><b>Lis 2.1.26をNR-FLD Newton–Schur用の任意選択Krylov backendとして採用する。</b> 通常はuniform gridを対象とし、static AMRとadaptive AMRは既定OFFの別々の実験フラグでだけ試す。既定のMG・FGMRES・uniform PCGは維持し、汎用solver libraryや常時CSR組立は追加しない。</p>
 <div class="figure"><svg viewBox="0 0 980 230" role="img" aria-label="NR-FLD SchurとLisの責務分担">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#587486"/></marker></defs>
 <rect x="18" y="30" width="190" height="74" rx="10" fill="#173a63"/><text x="113" y="59" text-anchor="middle" fill="white" font-size="16">Newton–Schur</text><text x="113" y="82" text-anchor="middle" fill="white" font-size="13">係数・RHS</text>
@@ -258,15 +328,19 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <h3>結合closed box · 2 blocks / 2 ranks / 2 steps</h3>{table(coupled_survey,real_survey_columns)}
 <h3>Uniform diffusion · 8 blocks / 2 ranks / 1 step</h3>{table(diffusion_survey,real_survey_columns)}
 <p class="small">MG V-cycleは可変前処理を許すLis FGMRESにだけ接続した。BiCGSTAB、BiCGSTAB(l)、BiCGSafe、Orthominはtoyと両実系で通過。IDR(s)も通過したが、今回の実系では反復数が多い。詳細は<a href="nrfld_lis_extended_solver_survey.md">追加solver調査</a>。</p></section>
-<section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後・matvec境界処理後・MG V-cycle後の失敗を2ランクで検証。6/6件で非ゼロ終了し、計算サイクルを完了せずtimeoutもしなかった。後者3件はテスト用フラグで注入した。callback内部の致命的異常はMPI_Abortで全rankを停止する。</p>
+<section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後・matvec境界交換前後・matvec出力NaN・MG V-cycle後の失敗を2ランクで検証。8/8件で非ゼロ終了し、計算サイクルを完了せずtimeoutもしなかった。後者5件はテスト用フラグで注入した。callback内で非有限値を検出した場合もMPI_Abortで全rankを停止する。</p>
 {table(failure,failure_columns)}
 <p>代表8設定を両問題で各5回、計80回実行して全て収束。下表はrank最大値の中央値。アプリ全体のwallにはMPI起動とI/Oが含まれ、Lisのsolve秒計には含まれない。小規模短時間のため速度順位を決める証拠とはしない。</p>
 {table(repeat,repeat_columns)}<p class="small">rank最大RSSはnativeとLisを同じGNU timeで取得。全体wall中央値は約0.38〜0.45秒、Lisの線形solve計中央値は約0.001〜0.012秒で、前者は立ち上げ費用に強く支配される。通信中に生じる故障やプロセス消失は今回の注入試験の範囲外。</p></section>
-<section><h2>9. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
-<ol><li>AMR/SMR：level別owned-vector配置、粗細境界の補正ghost、global真残差、セルを持たないrank、動的regridを確認する。</li>
-<li>実系回帰：今回のuniform MPI短時間restartと閉箱の質量・エネルギーは通過。次に長めの物理検証を既存経路と比較する。</li>
-<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdown、実系では片rankの反復後とcallback内の意図的な失敗停止を確認した。数値非有限とMPI通信中の障害は次のゲート。</li>
-<li>性能：短い2ランク反復計測は実施。今後はMPI起動費に支配されない長さで同一解精度のwall・通信・rank最大RSSを比較する。大規模HPCはまだ実施しない。</li></ol></section>
+<section><h2>9. 検証問題とAMR</h2><p>couple・diff・Marshak・shock tubeを2 ranksで、Native FGMRES+MG、Lis FGMRES+MG、Lis BiCGSTAB、Lis Orthominの4方法ずつ試した。さらにstatic AMR C3を10ステップで同じ4方法を比較し、20/20条件でNewtonまで収束。coupleの短い設定ではSchur RHSがゼロで、Krylov比較には使えない。</p>
+<figure class="figure">{verification_chart}<figcaption>図5. 1線形solveあたりの平均反復数。問題ごとの難しさを比べる図ではない。MGありと前処理なしでは1反復の費用が異なる。</figcaption></figure>
+{table(verification,verification_columns)}
+<p>既存の物理参照を使った小格子の確認は5/5通過。shock tubeでは厳格Newton収束で時刻0.1まで進め、有限・正の熱力学量とNativeとの場の一致を確認した。高解像度の独立参照との誤差比較は今回行っていない。</p>{table(physical,physical_columns)}
+<p><b>static AMRは実験フラグ <code>nrfld/lis_allow_static_amr=true</code> でのみ有効。</b>C1とC3の1ステップ、C3の10ステップ・5+5再起動で時刻・18ブロックのlevel 0/1配置・最終場を確認した。</p>{table(static_amr,amr_columns)}
+<p><b>adaptive AMRは上記に加え <code>nrfld/lis_allow_adaptive_amr=true</code> が必要。</b>既定OFFのままならLisは非ゼロ終了する。両フラグを明示した小規模C3では、18個のlevel 0/1ブロックから4個のlevel 0ブロックへの再配置を含む6ステップを4方法で完走した。Lis FGMRES+MGはNativeと場がbitwise一致し、NativeとLisの直接実行/2ステップ後再起動もそれぞれbitwise一致した。</p>{table(dynamic_amr,dynamic_amr_columns)}
+<div class="callout pending">adaptive AMRの成功は、この1つのcoarsening配置についての結果。任意の再細分化、セルを持たないrank、本番3D、ハードウェア故障、MPI collective実行中のプロセス消失は未検証。両AMRフラグは本番ではOFFを保つ。</div>
+<p>shock tubeの2回ずつの逐次計測を下に示す。先の混在負荷による単発wall値は速度順位に使わない。2回の短いローカル測定だけで本番性能は決めない。有限値チェックを加えた最終Lisビルドも1331サイクルを完走し、場差3.20e-15、rank最大wall 40.94秒、RSS 43.69 MiBだった。</p>{table(shock_repeats,shock_repeat_columns)}
+<p class="small">再現条件と制限は<a href="nrfld_lis_verification_amr_gate.md">検証・AMRゲート記録</a>を参照。</p></section>
 <section><h2>証跡と論文用ソース</h2><ul>
 <li><a href="https://github.com/mizutani09/athena/pull/5">旧Draft PR #5</a> toy PoC、<a href="https://github.com/mizutani09/athena/pull/6">#6</a> serial実Schur、<a href="https://github.com/mizutani09/athena/pull/7">#7</a> uniform MPI。著者の希望に従い3件を未マージで閉じ、実験ブランチは保持。関連作業がまとまるまで新しいPRは作らない。</li>
 <li>Lis MPI実行ファイルSHA256：<code>1adffa8a2aac28f9945e9938b5ada860b69217134c57f28a1e39308fd4d33ea4</code>。ビルドと入力は<a href="nrfld_lis_adoption_mpi_amr_gate.md">設計資料</a>を参照。</li>

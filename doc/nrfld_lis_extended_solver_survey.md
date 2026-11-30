@@ -98,22 +98,24 @@ values:
 
 The 2-rank
 [`wor199_mpi_failure_gate.py`](../tst/nrfld_solver_poc/wor199_mpi_failure_gate.py)
-recorded six expected failure outcomes: forced `LIS_MAXITER=4`, invalid
+recorded eight expected failure outcomes: forced `LIS_MAXITER=4`, invalid
 method, selecting Lis in a no-Lis build, and **test-only** rank-1 faults
-after the solve, after a matvec boundary task, and after an MG V-cycle. All
+after the solve, before and after a matvec boundary task, in a nonfinite
+matvec output, and after an MG V-cycle. All
 exited nonzero without finishing a cycle or timing out. The hooks are compiled
 only with `NRFLD_LIS_TEST_HOOKS`. The post-solve fault proves the existing
-all-rank status vote propagates a one-rank failure at that point. The two
+all-rank status vote propagates a one-rank failure at that point. The four
 callback faults exercise the new fatal-error path: an exception or invalid
 callback state now logs `[LINEAR_LIS_CALLBACK_FATAL]` and calls `MPI_Abort`
 in the opt-in Lis MPI build. Lis 2.1.26's USER callback return codes are
 local to the caller; returning `LIS_FAILS` on one rank could let peers enter
 a different collective. Abort avoids attempting to resume from an invalid
-distributed solve and adds no collective to each matvec. The injected faults
-occurred **after** the boundary task and V-cycle, so a failure during an MPI
+distributed solve and adds no collective to each matvec. The added pre-boundary
+fault tests divergence at the entry to communication. The injected NaN was
+detected before Lis used it. A failure inside an MPI
 collective or a lost process is not covered by this test. The test-hook binary
 SHA256 was
-`62ab7f5b7f65492b446768f3a8a9f83f1b0323aadd45af30304243c73449073c`.
+`4ac2f6fe82359852624579874d21b57c09b2c0f175786109b7c5c3fd00d87c00`.
 The normal Lis MPI build SHA256 was
 `5120505f47ecf91daca6824bc97c96fd4d37d0c7e0854bae3ba19af91186a731`.
 An initial invalid-configuration trial emitted diagnostics but exited 0
@@ -147,7 +149,11 @@ tests because they passed both toy and real cases; this is a selection for
 further testing, not a default change. IDR(s) also passed but took more inner
 iterations in these real cases. CGS, TFQMR, and IDR(1) need targeted
 stability studies before recommendation because the toy drift failures were
-real. After the WOR-114 publication source is formally fixed, WOR-197 can
-start a separate static-AMR operator/ghost/true-residual gate. All Lis AMR,
-SMR, long production 3D, and failures amid active MPI communication remain
-unvalidated.
+real. The follow-up [verification and AMR gate](nrfld_lis_verification_amr_gate.md)
+passed 20/20 comparisons across coupling, diffusion, Marshak, shock tube,
+and static-AMR C3; C1/C3 and split static-AMR restart checks also passed
+under an explicit experimental flag. A six-step adaptive coarsening case
+passed 4/4 native/Lis comparisons under two default-off flags, including
+bitwise Lis FGMRES+MG direct/restart agreement. Wider AMR/SMR
+configurations, arbitrary refinement, zero-local-block ranks, production 3D
+performance, and failures amid active MPI communication remain unvalidated.

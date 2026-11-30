@@ -3,5 +3,7 @@ forced_maxiter,2,134,false,status=4,true,false,PASS
 invalid_lis_method,2,1,false,nrfld/lis_method must be one of,true,false,PASS
 lis_unavailable,2,1,false,requires an opt-in NRFLD_LIS_SERIAL,true,false,PASS
 one_rank_postsolve_failure,2,134,false,status=-1,true,false,PASS
+one_rank_pre_boundary_failure,2,1,false,[LINEAR_LIS_CALLBACK_FATAL] rank=1,true,false,PASS
 one_rank_matvec_failure,2,1,false,[LINEAR_LIS_CALLBACK_FATAL] rank=1,true,false,PASS
+one_rank_nonfinite_matvec,2,1,false,[LINEAR_LIS_CALLBACK_FATAL] rank=1,true,false,PASS
 one_rank_precon_failure,2,1,false,[LINEAR_LIS_CALLBACK_FATAL] rank=1,true,false,PASS
