@@ -259,6 +259,13 @@ int main(int argc, char **argv) {
     MPI_Finalize();
     return global_failures ? 1 : 0;
   }
+  const bool survey = argc>2 && std::strncmp(argv[2],"--survey",8)==0;
+  std::vector<const char*> methods = {"gmres","fgmres","bicgstab"};
+  if (survey) {
+    methods = {"cgs","bicgstabl","gpbicg","tfqmr","bicgsafe",
+               "idr1","idrs","orthomin","cg","minres"};
+    if (argv[2][8]=='=') methods = {argv[2]+9};
+  }
   if (rank == 0) std::puts("problem,solver,preconditioner,status,lis_status,iterations,lis_relative_residual,true_relative_residual,relative_solution_error,seconds_max,peak_rss_mib_max");
   int failures = 0;
   for (int nonsymmetric = 0; nonsymmetric <= 1; ++nonsymmetric) {
@@ -291,12 +298,16 @@ int main(int argc, char **argv) {
       break;
     }
     for (int i = 0; i < op.Size(); ++i) b->value[i] = rhs.owned[i];
-    for (const char *method : {"gmres","fgmres","bicgstab"})
+    for (const char *method : methods)
       for (const char *precon : {"none","jacobi"}) {
+        if (nonsymmetric && (std::strcmp(method,"cg")==0
+                             || std::strcmp(method,"minres")==0)) continue;
         lis_vector_set_all(0.0,x);
         err = lis_solver_create(&solver);
         char options[192];
-        std::snprintf(options,sizeof(options),"-i %s -p %s -tol 1e-10 -maxiter 1000 -restart 30 -print none -scale none",method,precon);
+        std::snprintf(options,sizeof(options),
+                      "-i %s -p %s -tol 1e-10 -maxiter 1000 -restart 30 "
+                      "-irestart 2 -ell 2 -print none -scale none",method,precon);
         if (!err) err = lis_solver_set_option(options,solver);
         const double before_rss = PeakRSSMiB();
         MPI_Barrier(MPI_COMM_WORLD);

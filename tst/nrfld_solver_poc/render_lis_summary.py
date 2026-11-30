@@ -76,6 +76,32 @@ def restart_chart(rows: list[dict[str, str]]) -> str:
     return "".join(parts)
 
 
+def expanded_solver_chart(coupled: list[dict[str, str]],
+                          diffusion: list[dict[str, str]]) -> str:
+    def representative(rows: list[dict[str, str]]) -> dict[str, float]:
+        selected = [r for r in rows if r["preconditioner"] == "none"
+                    or (r["method"] == "fgmres" and r["preconditioner"] == "mg_vcycle")]
+        return {r["method"] + ("+MG" if r["preconditioner"] == "mg_vcycle" else ""):
+                sum(map(int, r["linear_iterations"].split(";")))
+                / len(r["linear_iterations"].split(";")) for r in selected}
+    a, b = representative(coupled), representative(diffusion)
+    keys = list(a)
+    parts = ['<svg viewBox="0 0 850 660" role="img" aria-label="追加solverの平均反復数">']
+    parts.append('<text x="180" y="20" class="chart-label">■ 結合closed box</text>')
+    parts.append('<text x="380" y="20" class="chart-label">■ 拡散</text>')
+    for i, key in enumerate(keys):
+        y = 42 + i * 49
+        parts.append(f'<text x="12" y="{y+19}" class="chart-label">{esc(key)}</text>')
+        for j, (values, color) in enumerate(((a, "#173a63"), (b, "#078282"))):
+            value = values[key]
+            width = value * 43
+            yy = y + j * 20
+            parts.append(f'<rect x="180" y="{yy}" width="{width:.1f}" height="16" rx="3" fill="{color}"/>')
+            parts.append(f'<text x="{188+width:.1f}" y="{yy+13}" class="chart-value">{value:.1f}</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
 def main() -> None:
     toy_serial = read("results_serial.csv")
     toy_mpi = read("results_mpi2.csv")
@@ -85,6 +111,11 @@ def main() -> None:
     real_serial = read("wor199_coupled_closed_box_results.csv")
     uniform_serial = read("wor199_uniform_diff_results.csv")
     restart = read("wor199_mpi_restart_results.csv")
+    survey = read("results_solver_survey.csv")
+    coupled_survey = read("wor199_real_solver_survey.csv")
+    diffusion_survey = read("wor199_diff_solver_survey.csv")
+    failure = read("wor199_mpi_failure_results.csv")
+    repeat = read("wor199_repeat_benchmark_summary.csv")
     assert len(toy_serial) == len(toy_mpi) == 12
     assert len(edge_serial) == len(edge_mpi) == 13
     assert all(r["status"] == "PASS" for r in toy_serial + toy_mpi)
@@ -92,6 +123,11 @@ def main() -> None:
     assert all(r["result"] == "PASS" for r in real_mpi + real_serial)
     assert all(r["status"] == "PASS" for r in uniform_serial)
     assert len(restart) == 2 and all(r["result"] == "PASS" for r in restart)
+    assert len(survey) == 72 and sum(r["status"] == "PASS" for r in survey) == 62
+    assert len(coupled_survey) == len(diffusion_survey) == 23
+    assert all(r["result"] == "PASS" for r in coupled_survey + diffusion_survey)
+    assert len(failure) == 4 and all(r["result"] == "PASS" for r in failure)
+    assert len(repeat) == 16 and all(r["pass_count"] == "5" for r in repeat)
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"4"}
     assert {r["api_status"] for r in edge_mpi if r["case"] == "maxiter_one"} == {"0"}
     assert {r["lis_status"] for r in edge_mpi if r["case"] == "singular_inconsistent"} == {"2"}
@@ -136,8 +172,30 @@ def main() -> None:
                        ("final_energy_relative_drift", "エネルギー相対変化"),
                        ("lis_vs_native_direct_field_scaled_diff", "Lis/Native連続場差"),
                        ("result", "結果")]
+    toy_survey_columns = [("ranks", "Ranks"), ("problem", "問題"),
+                          ("solver", "Solver"), ("preconditioner", "前処理"),
+                          ("status", "結果"), ("iterations", "反復"),
+                          ("true_relative_residual", "真の相対残差"),
+                          ("relative_solution_error", "解の相対誤差")]
+    real_survey_columns = [("method", "Solver"), ("preconditioner", "前処理"),
+                           ("result", "結果"), ("linear_iterations", "反復列"),
+                           ("max_true_relative_schur_residual", "最大真の相対残差"),
+                           ("final_newton_l2", "最終Newton L2"),
+                           ("field_scaled_diff_vs_native", "Native比・場差"),
+                           ("lis_solve_seconds_sum", "Lis solve秒計"),
+                           ("peak_rank_rss_mib", "rank最大RSS MiB")]
+    failure_columns = [("case", "失敗条件"), ("exit_code", "終了コード"),
+                       ("expected_marker", "診断"), ("timed_out", "timeout"),
+                       ("completed_cycle", "cycle完了"), ("result", "結果")]
+    repeat_columns = [("case", "問題"), ("method", "方法"),
+                      ("pass_count", "成功/5"),
+                      ("median_rank_max_wall_seconds", "rank最大wall中央値・秒"),
+                      ("median_rank_max_cpu_seconds", "rank最大CPU中央値・秒"),
+                      ("median_rank_max_rss_mib", "rank最大RSS中央値・MiB"),
+                      ("median_lis_solve_seconds_sum", "Lis solve計中央値・秒")]
     chart = iteration_chart(real_mpi)
     restart_figure = restart_chart(restart)
+    expanded_chart = expanded_solver_chart(coupled_survey, diffusion_survey)
     page = f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NR-FLD × Lis — 試作と検証のまとめ</title>
@@ -164,7 +222,7 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 </style></head><body><main>
 <header><h1>NR-FLD × Lis<br>試作と検証のまとめ</h1>
 <p class="lede">2026年11月30日現在。WOR-195/198の監査からWOR-196のtoy PoC、WOR-199の実Newton–Schur接続まで、動いた範囲と次の検証条件を整理した。</p>
-<div class="cards"><div class="card"><strong>24 / 24</strong>toy A/B 成功</div><div class="card"><strong>26 / 26</strong>toy境界試験が期待通り</div><div class="card"><strong>2 ranks</strong>uniform実系MPI確認</div><div class="card"><strong>AMR保留</strong>Lis接続は未実装</div></div></header>
+<div class="cards"><div class="card"><strong>11 methods</strong>実Schurで選択可能</div><div class="card"><strong>46 / 46</strong>2種類の実系で収束</div><div class="card"><strong>62 / 72</strong>追加toy比較が収束</div><div class="card"><strong>4 / 4</strong>MPI失敗ゲートが期待通り</div><div class="card"><strong>AMR保留</strong>Lis接続は未実装</div></div></header>
 <section><h2>判断</h2><p><b>Lis 2.1.26をNR-FLD Newton–Schur用の任意選択Krylov backendとして採用する。</b> 初期導入はuniform gridに限定する。既定のMG・FGMRES・uniform PCGは維持し、汎用solver libraryや常時CSR組立は追加しない。</p>
 <div class="figure"><svg viewBox="0 0 980 230" role="img" aria-label="NR-FLD SchurとLisの責務分担">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#587486"/></marker></defs>
@@ -192,13 +250,25 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <section><h2>5. uniform MPI restart・保存量</h2><p>2 ranks・2 MeshBlockの結合closed boxで、連続2ステップと1ステップ後のcheckpointから再起動した経路を比較した。NativeとLisはともに最終時刻がbitwise一致し、質量・エネルギーの連続/再起動差は0。</p>
 <figure class="figure">{restart_figure}<figcaption>図3. 最終場の連続実行と再起動の差。変数ごとに max(1, その変数の最大絶対値) で規格化。ほぼゼロの横速度の差も残る尺度で比較した。</figcaption></figure>
 {table(restart,restart_columns)}<p class="small">Lisの最大差1.23e-11とLis/Native連続場差3.71e-11は、ほぼゼロのvel2/vel3で生じた。各Newton solveは収束。詳細と実行手順は<a href="nrfld_lis_mpi_restart_gate.md">restart gate記録</a>。</p></section>
-<section><h2>6. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
+<section><h2>6. 追加Lis solver：toyの成功と失敗</h2><p>Lis 2.1.26の実装にあるCGS、BiCGSTAB(l)、GPBiCG、TFQMR、BiCGSafe、IDR(1)、IDR(s)、Orthominを追加した。CGとMINRESは対称正定値toyだけで試した。none/Jacobi、1/2 ranksの72条件中62条件が収束した。</p>
+<div class="callout pending"><b>失敗例も保持：</b>CGSとTFQMRは非対称driftで1ランク反復上限、2ランクbreakdown。IDR(1)は同問題の2ランクでbreakdown。対称正定値toyのCG・MINRESは4/4ずつ通過したが、非対称Schurには公開していない。</div>
+<details><summary>追加toy比較の全72行を開く</summary>{table(survey,toy_survey_columns)}</details><p class="small">各方法は別MPIプロセスで実行。非収束をPASSとして数えていない。</p></section>
+<section><h2>7. 実Schur系の広域比較</h2><p>同じ11方法をnone/Jacobiで、さらにLis FGMRES＋MGを、結合closed boxとuniform diffusionで各23条件ずつ試した。両問題の計46条件はすべてNewtonまで収束。ただしtoyの失敗例がある方法を一般に安定と判定しない。</p>
+<figure class="figure">{expanded_chart}<figcaption>図4. 各問題内での1線形solveあたり平均反復数。濃紺が結合closed box、青緑がdiffusion。問題の係数・solve回数が異なるため、棒の長さを速度比較には使わない。</figcaption></figure>
+<h3>結合closed box · 2 blocks / 2 ranks / 2 steps</h3>{table(coupled_survey,real_survey_columns)}
+<h3>Uniform diffusion · 8 blocks / 2 ranks / 1 step</h3>{table(diffusion_survey,real_survey_columns)}
+<p class="small">MG V-cycleは可変前処理を許すLis FGMRESにだけ接続した。BiCGSTAB、BiCGSTAB(l)、BiCGSafe、Orthominはtoyと両実系で通過。IDR(s)も通過したが、今回の実系では反復数が多い。詳細は<a href="nrfld_lis_extended_solver_survey.md">追加solver調査</a>。</p></section>
+<section><h2>8. MPI失敗経路と繰り返し計測</h2><p>反復上限、無効な方法名、LisなしビルドでのLis選択、rank 1だけの反復後失敗を2ランクで検証。すべて非ゼロ終了し、計算サイクルを完了しなかった。rank 1の故障はテスト用フラグでLisのcollective solve後、Athena++のstatus集約直前に注入した。</p>
+{table(failure,failure_columns)}
+<p>代表8設定を両問題で各5回、計80回実行して全て収束。下表はrank最大値の中央値。アプリ全体のwallにはMPI起動とI/Oが含まれ、Lisのsolve秒計には含まれない。小規模短時間のため速度順位を決める証拠とはしない。</p>
+{table(repeat,repeat_columns)}<p class="small">rank最大RSSはnativeとLisを同じGNU timeで取得。全体wall中央値は約0.38〜0.45秒、Lisの線形solve計中央値は約0.001〜0.012秒で、前者は立ち上げ費用に強く支配される。内部callback中の片rank故障は未検証。</p></section>
+<section><h2>9. AMRと残作業</h2><div class="callout pending"><b>Lis AMRは未実装・未検証。</b>既存FGMRESのstatic AMR Test Cを2 ranksで実行し、線形性診断は加法性2.88×10⁻¹⁶、斉次性6.10×10⁻¹⁶で通過した。この1ケースの結果をLis AMR対応の証拠には使わない。</div>
 <ol><li>AMR/SMR：level別owned-vector配置、粗細境界の補正ghost、global真残差、セルを持たないrank、動的regridを確認する。</li>
 <li>実系回帰：今回のuniform MPI短時間restartと閉箱の質量・エネルギーは通過。次に長めの物理検証を既存経路と比較する。</li>
-<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdownを確認した。他のbreakdown、数値非有限、実系の失敗時MPI同期を追加評価する。</li>
-<li>性能：同一解精度で複数回のwall・MPI通信・rank最大RSSを採り、Lis setupを含めて比較する。大規模HPCはまだ実施しない。</li></ol></section>
+<li>堅牢性：toyでは矛盾したゼロ作用素のbreakdown、実系では片rankの反復後失敗伝播を確認した。数値非有限とcallback内での片rank故障は次のゲート。</li>
+<li>性能：短い2ランク反復計測は実施。今後はMPI起動費に支配されない長さで同一解精度のwall・通信・rank最大RSSを比較する。大規模HPCはまだ実施しない。</li></ol></section>
 <section><h2>証跡と論文用ソース</h2><ul>
-<li><a href="https://github.com/mizutani09/athena/pull/5">Draft PR #5</a> toy PoC、<a href="https://github.com/mizutani09/athena/pull/6">#6</a> serial実Schur、<a href="https://github.com/mizutani09/athena/pull/7">#7</a> uniform MPI。PR #7は #6 の上に積んだ独立実験。</li>
+<li><a href="https://github.com/mizutani09/athena/pull/5">旧Draft PR #5</a> toy PoC、<a href="https://github.com/mizutani09/athena/pull/6">#6</a> serial実Schur、<a href="https://github.com/mizutani09/athena/pull/7">#7</a> uniform MPI。著者の希望に従い3件を未マージで閉じ、実験ブランチは保持。関連作業がまとまるまで新しいPRは作らない。</li>
 <li>Lis MPI実行ファイルSHA256：<code>1adffa8a2aac28f9945e9938b5ada860b69217134c57f28a1e39308fd4d33ea4</code>。ビルドと入力は<a href="nrfld_lis_adoption_mpi_amr_gate.md">設計資料</a>を参照。</li>
 <li>WOR-114論文用integration候補の確認時head：<code>6496242d9</code>。worktreeはclean。Linear上はIn Progressで、正式な固定タグは未確認。今回そのソースと計算成果物は変更していない。</li>
 </ul></section>

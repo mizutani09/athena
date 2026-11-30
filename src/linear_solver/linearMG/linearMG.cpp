@@ -58,6 +58,13 @@ class MeshBlock;
 namespace {
   AthenaArray<Real> *temp; // temporary data for the Jacobi iteration
 
+[[noreturn]] void LisConfigurationError(const std::string &message) {
+  // Athena++'s constructor exception handler can return process status 0.
+  // Make opt-in Lis configuration failures visible to MPI launchers and CI.
+  std::cerr << message << std::endl;
+  std::exit(EXIT_FAILURE);
+}
+
 Real RestrictFaceX1Minus(const AthenaArray<Real> &src, int v, int fi, int fj, int fk) {
   return 0.25*(src(v, fk,   fj,   fi) + src(v, fk,   fj+1, fi)
              + src(v, fk+1, fj,   fi) + src(v, fk+1, fj+1, fi));
@@ -191,25 +198,29 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     lis_user_ = true;
     lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "gmres");
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "none");
-    if ((lis_method_ != "gmres" && lis_method_ != "fgmres"
-         && lis_method_ != "bicgstab")
+    const std::vector<std::string> lis_methods = {
+        "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
+        "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
+    if (std::find(lis_methods.begin(), lis_methods.end(), lis_method_)
+            == lis_methods.end()
         || (lis_preconditioner_ != "none" && lis_preconditioner_ != "jacobi"
             && lis_preconditioner_ != "mg_vcycle")) {
       std::stringstream msg;
-      msg << "nrfld/lis_method must be gmres, fgmres, or bicgstab; "
+      msg << "nrfld/lis_method must be one of gmres, fgmres, bicgstab, cgs, "
+          << "bicgstabl, gpbicg, tfqmr, bicgsafe, idr1, idrs, orthomin; "
           << "lis_preconditioner must be none, jacobi, or mg_vcycle.";
-      ATHENA_ERROR(msg);
+      LisConfigurationError(msg.str());
     }
     if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres") {
       std::stringstream msg;
       msg << "The experimental Lis mg_vcycle preconditioner requires fgmres.";
-      ATHENA_ERROR(msg);
+      LisConfigurationError(msg.str());
     }
 #else
     std::stringstream msg;
     msg << "nrfld/linear_solver=lis_user requires an opt-in NRFLD_LIS_SERIAL "
         << "or NRFLD_LIS_MPI build.";
-    ATHENA_ERROR(msg);
+    LisConfigurationError(msg.str());
 #endif
   } else {
     std::stringstream msg;
@@ -2249,6 +2260,7 @@ void linearMGDriver::SolveLisUser(int stage) {
          << " -tol " << fgmres_threshold_
          << " -maxiter " << fgmres_max_iterations_
          << " -restart " << fgmres_restart_
+         << " -ell 2 -irestart 2"
          << " -scale none -initx_zeros true -print none";
     std::string options = opts.str();
     err = lis_solver_set_option(&options[0],solver);
@@ -2270,6 +2282,15 @@ void linearMGDriver::SolveLisUser(int stage) {
     lis_solver_get_iter(solver,&iterations);
     lis_solver_get_residualnorm(solver,&reported);
   }
+#if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
+  // Test-only fault after Lis's collective solve, before Athena's status vote.
+  // This exercises one-rank failure propagation without risking a callback
+  // failure in the middle of unmatched MPI collectives.
+  const char *injected_rank = std::getenv("NRFLD_LIS_TEST_POSTSOLVE_FAIL_RANK");
+  if (injected_rank != nullptr && std::atoi(injected_rank) == Globals::my_rank) {
+    status = LIS_FAILS;
+  }
+#endif
 #ifdef NRFLD_LIS_MPI
   int local_solve_failed = err != LIS_SUCCESS || status != LIS_SUCCESS;
   int any_solve_failed = 0;

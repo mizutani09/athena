@@ -2,6 +2,9 @@
 
 The figures and result tables for discussion are collected in the
 [standalone HTML summary](nrfld_lis_experiment_summary.html).
+The follow-up [extended solver survey](nrfld_lis_extended_solver_survey.md)
+records additional Lis methods, problem-dependent failures, a one-rank
+post-solve fault gate, and repeated small timing/memory observations.
 
 ## Decision and scope
 

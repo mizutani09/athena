@@ -1,5 +1,10 @@
 # WOR-199: first uniform NR-FLD Schur connection
 
+This is the first serial experiment. The later
+[extended solver survey](nrfld_lis_extended_solver_survey.md) adds eight
+opt-in Lis methods and compares them on toy and real uniform MPI systems;
+its failures and scope supersede the original three-method inventory here.
+
 ## Boundary
 
 This stacked experimental branch starts from WOR-196 commit
