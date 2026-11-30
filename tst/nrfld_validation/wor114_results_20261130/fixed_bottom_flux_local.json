@@ -1,0 +1,45 @@
+{
+  "binary_sha256": "35f7c69bc28fc276b728834a8c9e911729f87c70990a0d60483f985c77eab1b2",
+  "default_false_identical": true,
+  "generated_input_sha256": "f7be82cd30f17892a64a276715124debf852943e0ce718cc07ac1ad08fe7e9ab",
+  "runs": {
+    "default": {
+      "final_time": 0.3308526659274285,
+      "input_sha256": "f7be82cd30f17892a64a276715124debf852943e0ce718cc07ac1ad08fe7e9ab",
+      "linear_true_residual_max": 7.3968905779850395e-09,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    },
+    "false": {
+      "final_time": 0.3308526659274285,
+      "input_sha256": "2a51125c23137ec6da91efed60dfddb2d33074ccc416a409b84ffc91901304b4",
+      "linear_true_residual_max": 7.3968905779850395e-09,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    },
+    "true": {
+      "final_time": 0.33085266573643535,
+      "input_sha256": "5042d3700e64fb078da633df7a177da6ac4f9d792ddce2d7b15cf5d62135db5c",
+      "linear_true_residual_max": 9.250997399848075e-09,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    }
+  },
+  "true_changes_fields": [
+    "rho",
+    "press",
+    "vel1",
+    "vel2",
+    "vel3",
+    "Er"
+  ]
+}

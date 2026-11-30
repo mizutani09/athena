@@ -87,6 +87,7 @@ inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
   // exchange problem and defeats its total-energy cancellation.
   if (fld->cut_diff) return false;
   const bool enabled = fld->marshak_face_boundary[face]
+      || fld->fixed_face_flux_boundary[face]
       || (face == ZPlus && fld->marshak_top_boundary);
   if (!enabled) return false;
   const RegionSize &block = pmb->block_size;
@@ -102,6 +103,10 @@ inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
 inline Real MarshakFlux(const FLD *fld, const int face, const int k,
                         const int j, const int i, const Real erad,
                         const Real dx, Real *derivative) {
+  if (fld->fixed_face_flux_boundary[face]) {
+    if (derivative != nullptr) *derivative = 0.0;
+    return fld->fixed_face_flux_outward[face];
+  }
   const Real dface = std::max(fld->marshak_dface_all(face,k,j,i), TINY_NUMBER);
   const Real acoef = fld->marshak_top_alpha*fld->c_ph*0.5*dx;
   const Real denom = std::max(dface + acoef, TINY_NUMBER);

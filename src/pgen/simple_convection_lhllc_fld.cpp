@@ -90,6 +90,7 @@ namespace {
   bool verify_opacity_temperature = false;
   bool reconstruct_top_face_opacity = false;
   Real rad_flux_cgs;
+  bool exact_bottom_radiative_flux = false;
   Real rad_top_alpha;
   Real rad_top_erad_ext;
   Real HistoryTg(MeshBlock *pmb, int iout);
@@ -1537,6 +1538,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
     ATHENA_ERROR(msg);
   }
   rad_flux_cgs = pin->GetOrAddReal("problem", "rad_flux_cgs", 6.3e10);
+  exact_bottom_radiative_flux = pin->GetOrAddBoolean(
+      "problem", "exact_bottom_radiative_flux", false);
+  if (!std::isfinite(rad_flux_cgs) || rad_flux_cgs < 0.0) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR: problem/rad_flux_cgs must be finite and nonnegative.";
+    ATHENA_ERROR(msg);
+  }
   rad_top_alpha = pin->GetOrAddReal("problem", "rad_top_alpha", 0.5);
   rad_top_erad_ext = pin->GetOrAddReal("problem", "rad_top_erad_ext", 0.0);
   if (!(rad_top_alpha > 0.0) || !std::isfinite(rad_top_alpha)) {
@@ -1615,6 +1623,9 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
   prfld->marshak_top_boundary = (top_bc_mode == "rempel_outflow");
   prfld->marshak_top_alpha = rad_top_alpha;
   prfld->marshak_top_erad_ext = rad_top_erad_ext;
+  prfld->fixed_face_flux_boundary[4] = exact_bottom_radiative_flux;
+  prfld->fixed_face_flux_outward[4] =
+      -rad_flux_cgs/(egas_unit*leng_unit/time_unit);
   InitializeHD2BoundaryState(this);
   return;
 }

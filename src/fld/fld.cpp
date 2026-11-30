@@ -164,7 +164,11 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   marshak_dface.NewAthenaArray(pmb->ncells3, pmb->ncells2, pmb->ncells1);
   marshak_dface_all.NewAthenaArray(6, pmb->ncells3, pmb->ncells2,
                                   pmb->ncells1);
-  for (int face=0; face<6; ++face) marshak_face_boundary[face] = false;
+  for (int face=0; face<6; ++face) {
+    marshak_face_boundary[face] = false;
+    fixed_face_flux_boundary[face] = false;
+    fixed_face_flux_outward[face] = 0.0;
+  }
   is_couple = pin->GetOrAddBoolean("fld", "is_couple", true);
   only_rad = pin->GetOrAddBoolean("fld", "only_rad", false);
   cut_diff = pin->GetOrAddBoolean("fld", "cut_diff", false);

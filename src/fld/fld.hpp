@@ -278,6 +278,10 @@ class FLD {
   // all six entries so the imposed condition is a face flux, not a ghost-cell
   // radiation bath.  Face order is x-,x+,y-,y+,z-,z+.
   bool marshak_face_boundary[6];
+  // Optional prescribed outward radiative flux on a physical face.
+  // Face order is x-, x+, y-, y+, z-, z+.
+  bool fixed_face_flux_boundary[6];
+  Real fixed_face_flux_outward[6];
   AthenaArray<Real> marshak_dface_all;
 
   // Problem generators may keep inexpensive diagnostic counters here.  The
