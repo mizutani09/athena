@@ -1,0 +1,84 @@
+{
+  "source_commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+  "binary_sha256": "fb5d631312d5d9396da8be071c0bf5ffab6b45b74db6a8369523898f5ed1b53d",
+  "ideal_eos": true,
+  "magnetized": true,
+  "rotating": true,
+  "root_cells": "32^3",
+  "ranks": 2,
+  "steps": 2,
+  "runs": {
+    "native_fgmres": {
+      "exit_code": 0,
+      "elapsed_seconds": 2.2251544880564325,
+      "newton_iterations": [
+        2,
+        2
+      ],
+      "linear_solves": 4,
+      "linear_iterations": 163,
+      "input_sha256": "7653489d59f4225ac987de14c8d483ddcacc55e338d3b9b6b8a3bfddcef7d8f6",
+      "log_sha256": "8aaa5a3846a0db42b9e871318dfb31fa7ce227d8203773b2208881e390095fe4",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/native_fgmres/resources.txt",
+        "mpirun",
+        "--bind-to",
+        "core",
+        "-np",
+        "2",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/source/bin/athena",
+        "-i",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/native_fgmres/input.used",
+        "-d",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/native_fgmres/output",
+        "time/nlim=2",
+        "time/ncycle_out=2"
+      ],
+      "max_true_linear_residual": 9.775867213932888e-09,
+      "passed": true
+    },
+    "lis_fgmres_mg": {
+      "exit_code": 0,
+      "elapsed_seconds": 1.4699965299805626,
+      "newton_iterations": [
+        2,
+        2
+      ],
+      "linear_solves": 4,
+      "linear_iterations": 161,
+      "input_sha256": "74268126cdbc3828bf1a9ee2ef18259f322fad03b4a91a9353d220f0e4b6a364",
+      "log_sha256": "d67c559f327e5af4e4edf21ee49878064fa6d22721ac1e09629cf5d8a095f8c5",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/lis_fgmres_mg/resources.txt",
+        "mpirun",
+        "--bind-to",
+        "core",
+        "-np",
+        "2",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/source/bin/athena",
+        "-i",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/lis_fgmres_mg/input.used",
+        "-d",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/lis_fgmres_mg/output",
+        "time/nlim=2",
+        "time/ncycle_out=2"
+      ],
+      "max_true_linear_residual": 9.282196790373194e-09,
+      "passed": true
+    }
+  },
+  "field_differences": {
+    "prim_time": 0.0,
+    "prim/prim": 2.7059992816460497e-15,
+    "prim/B": 3.852259025808713e-16,
+    "fld_time": 0.0,
+    "fld/user_out_var": 7.609662890535868e-16
+  },
+  "max_field_scaled_difference": 2.7059992816460497e-15
+}

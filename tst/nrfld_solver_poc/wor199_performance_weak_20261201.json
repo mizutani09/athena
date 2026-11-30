@@ -1,0 +1,84 @@
+{
+  "mg": {
+    "root": "/tmp/wor199-perf-20261201/performance_run_20261201_020631_661080_JST",
+    "git": {
+      "branch": "exp/wor199-lis-mpi-20261130",
+      "commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+      "dirty": true,
+      "status": [
+        "M doc/nrfld_lis_experiment_summary.html",
+        " M tst/nrfld_solver_poc/render_lis_summary.py",
+        " M tst/nrfld_validation/PERFORMANCE.md",
+        " M tst/nrfld_validation/performance.py",
+        " M tst/nrfld_validation/test_performance.py",
+        "?? doc/nrfld_lis_performance_and_collapse_20261201.html",
+        "?? doc/nrfld_solver_architecture_and_performance_20261201.md",
+        "?? tst/nrfld_solver_poc/collect_wor199_performance.py",
+        "?? tst/nrfld_solver_poc/render_wor199_performance.py",
+        "?? tst/nrfld_solver_poc/run_wor199_collapse_pilot.py",
+        "?? tst/nrfld_solver_poc/run_wor199_ideal_mhd_collapse.py",
+        "?? tst/nrfld_solver_poc/wor112_magnetic_energy_for_collapse.patch",
+        "?? tst/nrfld_solver_poc/wor199_collapse_attempts_20261201.csv",
+        "?? tst/nrfld_solver_poc/wor199_collapse_nonmag_20261201.json",
+        "?? tst/nrfld_solver_poc/wor199_ideal_mhd_collapse_20261201.json",
+        "?? tst/nrfld_solver_poc/wor199_performance_20261201.csv",
+        "?? tst/nrfld_solver_poc/wor199_performance_20261201.json",
+        "?? tst/nrfld_solver_poc/wor199_performance_same_binary_20261201.csv",
+        "?? tst/nrfld_solver_poc/wor199_performance_same_binary_20261201.json"
+      ]
+    },
+    "source_snapshot_sha256": null,
+    "toolchain": {
+      "binary_configuration": null,
+      "compiler": {
+        "command": "g++",
+        "path": "/home/kosuke/mesasdk-26.3.2/bin/g++",
+        "returncode": 0,
+        "version": "g++.exec (GCC) 15.2.0"
+      },
+      "mpi_launcher": {
+        "command": "mpirun",
+        "path": "/usr/bin/mpirun",
+        "returncode": 0,
+        "version": "mpirun (Open MPI) 4.1.6"
+      }
+    },
+    "options": {
+      "bind_to": "core",
+      "block": 16,
+      "build_jobs": 4,
+      "build_root": "/tmp/wor199-perf-20261201/performance_run_20261201_011900_795326_JST",
+      "cases": [
+        "hd",
+        "mhd",
+        "hd_fld",
+        "mhd_fld"
+      ],
+      "compare_timer": false,
+      "dt": 0.0001,
+      "hdf5_path": null,
+      "linear_solver": "mg",
+      "lis_method": "fgmres",
+      "lis_preconditioner": "mg_vcycle",
+      "lis_prefix": null,
+      "mode": "weak",
+      "output_root": "/tmp/wor199-perf-20261201",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "repeat": 2,
+      "resolution": 64,
+      "steps": 12,
+      "timeout": 900.0,
+      "warmup": 2
+    },
+    "binaries": {
+      "hd": "b611141c2800dd6aaba1635aa97e978bee591db9fbacd29ea157283da7b14c92",
+      "hd_fld": "e2d94c3c1f7346a7bb78e8fa8d3695c1d078fff7efa8ca4b796d1213f978de63",
+      "mhd": "82fbc0068283acc23356b71867edc891fb2a3c007a1ef6a847e51fcea39cd111",
+      "mhd_fld": "aa1d076f6776a635b5d8f488295b56a66083cbd9a4594ec756539cc1b587e78c"
+    }
+  }
+}
