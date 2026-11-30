@@ -17,8 +17,9 @@ The adapter rejects multiple MeshBlocks and AMR/SMR. It uses the current
 `NRFLD::coeff_`/`src_`, the same 14 coefficient slots and correction boundary
 task as the native FGMRES fine operator, and rechecks the true Schur residual
 before returning the correction to Newton. Lis's serial lifecycle is contained
-inside each solve. MPI-enabled Lis is excluded because its `lis_finalize`
-finalizes MPI; integrating that lifecycle into Athena++ needs separate work.
+inside each solve. This branch tested serial Lis only. The subsequent
+[WOR-199 MPI gate](nrfld_lis_adoption_mpi_amr_gate.md) uses Lis 2.1.26
+`lis_do_not_handle_mpi()`, so Athena++ retains ownership of MPI lifecycle.
 
 ## Reproduce
 

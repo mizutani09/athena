@@ -27,7 +27,8 @@
 #include "../../multigrid/multigrid.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
 
-#ifdef NRFLD_LIS_SERIAL
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+#define LIS_USE_INSTALLED_CONFIG
 #include <lis.h>
 #endif
 
@@ -100,13 +101,14 @@ class linearMGDriver: public MultigridDriver {
   void PrintHandoffDiagnostic(const char *stage, bool native);
   void SolveUniformPCG(int stage);
   void SolveFGMRES(int stage);
-#ifdef NRFLD_LIS_SERIAL
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
   void SolveLisUser(int stage);
   struct LisUserContext {
     linearMGDriver *driver;
-    linearMG *pmg;
+    std::vector<linearMG*> blocks;
+    std::vector<Real> factors;
+    LIS_INT local_size;
     int stage;
-    Real fac;
     int preconditioner_calls;
   };
   static LIS_INT LisMgCreate(LIS_SOLVER solver, LIS_PRECON precon);
