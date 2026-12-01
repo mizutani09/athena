@@ -57,7 +57,8 @@ def set_value(source, key, value):
 
 
 def input_for_case(problem, name, steps, tolerance, maxiter,
-                   quiet_diagnostics=False, amr_constant=False, mg_vcycles=None):
+                   quiet_diagnostics=False, amr_constant=False, mg_vcycles=None,
+                   coarse_legacy=False):
     solver, method, preconditioner = CASES[name]
     if problem == "table":
         raw = (REPO / "inputs/radiation/athinput.protostellar_firstcore_tabular_v1").read_text()
@@ -70,6 +71,8 @@ def input_for_case(problem, name, steps, tolerance, maxiter,
         raw = set_value(raw, "fgmres_max_iterations", maxiter)
         if mg_vcycles is not None:
             raw = set_value(raw, "fgmres_mg_vcycles", mg_vcycles)
+        if coarse_legacy:
+            raw = set_value(raw, "coarse_solver", "legacy")
         if amr_constant:
             raw = set_value(raw, "amr_correction_prolongation", "constant")
         if quiet_diagnostics:
@@ -179,6 +182,8 @@ def main():
                    help="Disable verbose NR/MG and backward-error logs for timing")
     p.add_argument("--amr-constant", action="store_true",
                    help="Use constant AMR correction prolongation in all table cases")
+    p.add_argument("--coarse-legacy", action="store_true",
+                   help="Use the legacy coarse-grid smoother for all table cases")
     p.add_argument("--cases", nargs="+", choices=CASES,
                    help="Default: all valid screened cases for the problem")
     p.add_argument("--resume", action="store_true")
@@ -189,11 +194,16 @@ def main():
     cases = args.cases or [name for name in CASES
                            if args.problem == "ideal" or
                            (name != "mg_converged" and
-                            (name != "lis_bicgstab_mg" or args.amr_constant))]
+                            (name != "lis_bicgstab_mg" or
+                             (args.amr_constant and args.coarse_legacy)))]
     if args.problem == "table" and "mg_converged" in cases:
         p.error("mg_converged is an ideal-EOS MG tuning probe")
     if args.problem == "table" and "lis_bicgstab_mg" in cases and not args.amr_constant:
         p.error("table-EOS BiCGSTAB+MG requires --amr-constant")
+    if args.problem == "table" and "lis_bicgstab_mg" in cases and not args.coarse_legacy:
+        p.error("table-EOS BiCGSTAB+MG requires --coarse-legacy")
+    if args.coarse_legacy and args.problem != "table":
+        p.error("--coarse-legacy is for the table case")
     root = args.output_root.resolve()
     root.mkdir(parents=True, exist_ok=args.resume)
     binary = args.build_root.resolve() / "source/bin/athena"
@@ -212,10 +222,12 @@ def main():
                     "maxiter": args.maxiter,
                     "mg_vcycles": args.mg_vcycles,
                     "quiet_diagnostics": args.quiet_diagnostics,
-                    "amr_constant": args.amr_constant}
+                    "amr_constant": args.amr_constant,
+                    "coarse_legacy": args.coarse_legacy}
         for key, value in expected.items():
             if previous.get(key, False if key in
-                            ("quiet_diagnostics", "amr_constant") else None) != value:
+                            ("quiet_diagnostics", "amr_constant", "coarse_legacy")
+                            else None) != value:
                 p.error(f"Reused {key} differs")
     for case in cases:
         if any(x["case"] == case for x in rows):
@@ -227,7 +239,7 @@ def main():
         inp.write_text(input_for_case(args.problem, case, args.steps,
                                       args.tolerance, args.maxiter,
                                       args.quiet_diagnostics, args.amr_constant,
-                                      args.mg_vcycles))
+                                      args.mg_vcycles, args.coarse_legacy))
         command = ["/usr/bin/time", "-v", "-o", str(folder / "resources.txt"),
                    "mpirun", "--bind-to", "core", "-np", str(args.ranks),
                    str(binary), "-i", str(inp), "-d", str(folder / "output"),
@@ -284,6 +296,7 @@ def main():
                     mg_vcycles=args.mg_vcycles,
                     quiet_diagnostics=args.quiet_diagnostics,
                     amr_constant=args.amr_constant,
+                    coarse_legacy=args.coarse_legacy,
                     binary_sha256=sha(binary), source_commit=subprocess.check_output(
                         ["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
                     build_root=str(args.build_root.resolve()), runs=rows)

@@ -45,7 +45,8 @@ supports using a flexible Krylov method for a changing or nonlinear
 preconditioner. Accordingly, Lis FGMRES+MG remains the recommended flexible
 combination. An explicit `lis_allow_fixed_mg_bicgstab=true` experiment also
 permits BiCGSTAB+MG when FAS and residual-minimizing prolongation are disabled
-and multilevel correction prolongation is constant. Its fixed-cycle
+and multilevel correction prolongation is constant with
+`nrfld/coarse_solver=legacy`. Its fixed-cycle
 assumption does not guarantee convergence: the table-EOS AMR collapse test
 reported breakdown at a true-residual target of 1e-6. An isolated Lis 2.1.26
 instrumentation run showed a BiCGSTAB recursive residual of 7.95e-7 but a
@@ -53,7 +54,13 @@ certified and independently computed residual of 2.06e-6 at iteration 85;
 Lis changed the apparent success to `LIS_BREAKDOWN`. The Schur operator's
 additivity probe was 9.50e-17, while the MG callback's was 2.24e-9; repeating
 the same MG input was bitwise identical. Tightening the tolerance and bounded
-restarts did not complete this AMR case. The adapter now records an independent
+restarts did not complete this direct-coarse AMR case. Switching only the
+coarse solver to `legacy` reduced the MG additivity error to 5.36e-16 and
+allowed BiCGSTAB+MG to complete the same two-step AMR case at 1e-6 in two
+ordinary Lis builds, including the new startup guard. It took 59.2–64.5 s
+versus 43.3 s for FGMRES+MG with direct
+coarse solve; FGMRES+MG with legacy coarse solve hit its 300-iteration cap.
+The adapter now records an independent
 true residual on numerical nonconvergence when the returned iterate is finite.
 The [diagnostic HTML report](nrfld_lis_default_and_bicgstab_mg_20261201.html)
 separates these measurements from the production library. Identity/Jacobi can be tested

@@ -1,0 +1,43 @@
+{
+  "problem": "table",
+  "steps": 2,
+  "ranks": 2,
+  "tolerance": 1e-06,
+  "maxiter": 300,
+  "mg_vcycles": null,
+  "quiet_diagnostics": true,
+  "amr_constant": true,
+  "coarse_legacy": true,
+  "binary_sha256": "9362ffb3dee3f2cd4d0e4cd3427d89881874342089370a94a85ca65c259d6b2b",
+  "source_commit": "1513983114f3d1797a2e85d336d95900494fe5a0",
+  "build_root": "/tmp/wor199-bicg-mg-legacy-guard-20261201",
+  "runs": [
+    {
+      "passed": true,
+      "failure": "",
+      "completed_newton_calls": 2,
+      "newton_iterations": 5,
+      "linear_solves": 5,
+      "linear_iterations": 553,
+      "last_reported_residual": 8.830282684506573e-07,
+      "max_true_linear_residual": 9.945858112312562e-07,
+      "lis_solve_seconds": 52.084750368,
+      "mg_vcycle_limit_events": 0,
+      "case": "lis_bicgstab_mg",
+      "solver": "lis_user",
+      "method": "bicgstab",
+      "preconditioner": "mg_vcycle",
+      "exit_code": 0,
+      "elapsed_seconds": 59.21951444703154,
+      "seconds_per_step": 29.60975722351577,
+      "input_sha256": "b3129f066fff93e32e1e5b562485a0952ba3473ad1c9ddf8cfba7f7251d6f0c3",
+      "log_sha256": "4586819dffe2d4911afe3869f462a26f00ddbf5438086854902043e9ca308dd4",
+      "peak_process_rss_mib": 403.70703125,
+      "final_field_finite": true,
+      "final_rho_min": 0.048011864757021794,
+      "final_press_min": 0.02326665161762305,
+      "final_Er_min": 0.2894742501113567,
+      "final_thermodynamic_positive": true
+    }
+  ]
+}

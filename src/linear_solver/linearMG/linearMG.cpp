@@ -233,20 +233,27 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     // Standard BiCGSTAB assumes a fixed linear preconditioner.  The MG
     // callback resets its state and applies a fixed number of V-cycles, but
     // FAS, residual-dependent prolongation, and AMR limiters can violate that
-    // assumption.  Keep this narrower path explicitly experimental.
+    // assumption.  On multilevel meshes the tiny direct coarse solve also
+    // showed a measurable residual gap; the legacy coarse smoother did not.
+    // Keep this narrower path explicitly experimental.
     const std::string correction_prolongation = pin->GetOrAddString(
         "nrfld", "amr_correction_prolongation", "minmod");
+    const std::string coarse_solver = pin->GetOrAddString(
+        "nrfld", "coarse_solver", "direct");
     const bool fixed_mg_bicgstab = lis_method_ == "bicgstab"
         && lis_allow_fixed_mg_bicgstab_ && !ffas_
         && !residual_minimizing_prolongation_
-        && (!pmy_mesh_->multilevel || correction_prolongation == "constant");
+        && (!pmy_mesh_->multilevel
+            || (correction_prolongation == "constant"
+                && coarse_solver == "legacy"));
     if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres"
         && !fixed_mg_bicgstab) {
       std::stringstream msg;
       msg << "Lis mg_vcycle requires fgmres, or bicgstab with "
           << "lis_allow_fixed_mg_bicgstab=true, fas=false, "
           << "residual_minimizing_prolongation=false, and constant "
-          << "AMR correction prolongation on multilevel meshes.";
+          << "AMR correction prolongation and coarse_solver=legacy "
+          << "on multilevel meshes.";
       LisConfigurationError(msg.str());
     }
 #else

@@ -102,5 +102,78 @@
         "[LIS_BICG_CERT] iter=135 initial_err=0 recursive=5.501581922196924e-07 certified=0.50140214831736118 tol=9.9999999999999995e-07"
       ]
     }
-  ]
+  ],
+  "legacy_coarse_instrumented": {
+    "scope": "Same table-EOS AMR input except coarse_solver=legacy; isolated Lis/Athena diagnostic binary (probe and bounded restart present, but all solves passed on attempt 0).",
+    "input_sha256": "b3129f066fff93e32e1e5b562485a0952ba3473ad1c9ddf8cfba7f7251d6f0c3",
+    "log_sha256": "c952dfd0c93a109c51c6f5ac36248366c4eae734c8f77971e4c87d5dda694e5a",
+    "diagnostic_lines": [
+      "[LINEAR_PROBE] kind=operator additivity=9.4981253988188881e-17",
+      "[LINEAR_PROBE] precon_create=0",
+      "[LINEAR_PROBE] kind=preconditioner additivity=5.3642029854103560e-16",
+      "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+      "[LINEAR_PROBE] kind=operator additivity=4.4634838994613698e-16",
+      "[LINEAR_PROBE] precon_create=0",
+      "[LINEAR_PROBE] kind=preconditioner additivity=1.3497634981340438e-15",
+      "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+      "[LINEAR_PROBE] kind=operator additivity=1.3132430170934266e-16",
+      "[LINEAR_PROBE] precon_create=0",
+      "[LINEAR_PROBE] kind=preconditioner additivity=1.5144438496515305e-15",
+      "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+      "[LINEAR_PROBE] kind=operator additivity=7.5381558192223940e-16",
+      "[LINEAR_PROBE] precon_create=0",
+      "[LINEAR_PROBE] kind=preconditioner additivity=2.0316043648388934e-16",
+      "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+      "[LINEAR_PROBE] kind=operator additivity=5.6172413409994343e-16",
+      "[LINEAR_PROBE] precon_create=0",
+      "[LINEAR_PROBE] kind=preconditioner additivity=6.1202859305651941e-16",
+      "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00"
+    ]
+  },
+  "legacy_coarse_plain": {
+    "scope": "Ordinary uninstrumented Lis 2.1.26 binary; table-EOS AMR 2 steps, 2 ranks, tolerance 1e-6, constant AMR correction, legacy coarse smoother.",
+    "binary_sha256": "373b174162c1158b693b43d4396640b39238e94f9d9e4c86f1c25a236eef7aa4",
+    "runs": [
+      {
+        "case": "lis_fgmres_mg",
+        "passed": false,
+        "failure": "LIS_MAXITER",
+        "elapsed_seconds": 26.233939039055258,
+        "linear_iterations": 370,
+        "max_true_linear_residual": 8.730809323236464e-07,
+        "input_sha256": "e322edd97f5173a8d00627cbd852b6c9a48461d23afbcc8516fa075f7ec82250",
+        "log_sha256": "5ef34df297ca72053558bcb8039ebe9a8b8b98f100f94ca442a6e2a15a336f08"
+      },
+      {
+        "case": "lis_bicgstab_mg",
+        "passed": true,
+        "failure": "",
+        "elapsed_seconds": 64.50049768004101,
+        "linear_iterations": 553,
+        "max_true_linear_residual": 9.945858112312562e-07,
+        "input_sha256": "b3129f066fff93e32e1e5b562485a0952ba3473ad1c9ddf8cfba7f7251d6f0c3",
+        "log_sha256": "b24367b43b025e83521ee8b33942255912fbb7ef99ec80182fd59e550f0d0afc"
+      }
+    ]
+  },
+  "legacy_coarse_guarded": {
+    "scope": "New source guard, ordinary Lis 2.1.26, table-EOS AMR 2 steps, 2 ranks, tolerance 1e-6, constant AMR correction, legacy coarse smoother.",
+    "binary_sha256": "9362ffb3dee3f2cd4d0e4cd3427d89881874342089370a94a85ca65c259d6b2b",
+    "passed": true,
+    "elapsed_seconds": 59.21951444703154,
+    "linear_iterations": 553,
+    "max_true_linear_residual": 9.945858112312562e-07,
+    "input_sha256": "b3129f066fff93e32e1e5b562485a0952ba3473ad1c9ddf8cfba7f7251d6f0c3",
+    "log_sha256": "4586819dffe2d4911afe3869f462a26f00ddbf5438086854902043e9ca308dd4",
+    "reference": "Lis FGMRES+MG, direct coarse solve, table EOS AMR 2 steps at 1e-6",
+    "final_time_abs_diff_vs_reference": 4.916951468203479e-08,
+    "max_field_scaled_diff_vs_reference": 2.595929106778364e-10
+  },
+  "direct_coarse_guard": {
+    "scope": "New source guard rejected AMR BiCGSTAB+MG with direct coarse solve before running.",
+    "input_sha256": "44e74607f9c4924afbd4eeec9abe5285230d2dcfca39a27df04777847f48698f",
+    "log_sha256": "c79622d52e54f51b634201ba86afc49c76c774ccc636a8a2fa5773c8c6e2a0df",
+    "message_contains": "coarse_solver=legacy",
+    "exit_code": 1
+  }
 }
