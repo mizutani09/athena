@@ -1,0 +1,106 @@
+{
+  "scope": "Isolated MPI 2-rank table-EOS adaptive collapse; constant AMR correction prolongation; MG two V-cycles. Instrumented Lis copies were diagnostic only and are not a project dependency.",
+  "entries": [
+    {
+      "name": "failure_true_residual",
+      "binary_sha256": "c164805cb2e39be5f4d434b115f1def85afe99459a6beb1530c3118d309f8a14",
+      "input_sha256": "44e74607f9c4924afbd4eeec9abe5285230d2dcfca39a27df04777847f48698f",
+      "log_sha256": "249000db1fcd2090959e9adb21b961d4c9336192b03ff45a94e53c1bb0dae4c0",
+      "tolerance": 1e-06,
+      "steps": 2,
+      "completed_newton_calls": 0,
+      "passed": false,
+      "failure": "LIS_BREAKDOWN",
+      "diagnostic_lines": [
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=2 iterations=85 reported_residual=2.0577776432841727e-06 true_relative_residual=2.0577776432841676e-06 seconds=1.6717754614000000e+01 peak_rss_mib=4.0175000000000000e+02"
+      ]
+    },
+    {
+      "name": "certification",
+      "binary_sha256": "8fc6084ea13f4555fee4f1c7906c390564a5083a7861e37540f4e38dd82971ff",
+      "input_sha256": "44e74607f9c4924afbd4eeec9abe5285230d2dcfca39a27df04777847f48698f",
+      "log_sha256": "b0cfddd31d00555364dd602ea18e3aab2c5bab46068139f74d1ef1aeb68aaea0",
+      "tolerance": 1e-06,
+      "steps": 2,
+      "completed_newton_calls": 0,
+      "passed": false,
+      "failure": "LIS_BREAKDOWN",
+      "diagnostic_lines": [
+        "[LIS_BICG_SUCCESS] iter=85 line=313 recursive=7.9502382944770599e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=85 initial_err=0 recursive=7.9502382944770599e-07 certified=2.0577776432841727e-06 tol=9.9999999999999995e-07",
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=2 iterations=85 reported_residual=2.0577776432841727e-06 true_relative_residual=2.0577776432841676e-06 seconds=1.3985194598000000e+01 peak_rss_mib=4.0170312500000000e+02"
+      ]
+    },
+    {
+      "name": "tighter_tolerance",
+      "binary_sha256": "8fc6084ea13f4555fee4f1c7906c390564a5083a7861e37540f4e38dd82971ff",
+      "input_sha256": "c5117cb31fd871b454a19480a3b3c23b2eb7f29e5143c7ceba916552811e4a6f",
+      "log_sha256": "6d11785da835ab8dd7622cdc66deda79cea71e81b0251329a165263c6d25348f",
+      "tolerance": 1e-07,
+      "steps": 2,
+      "completed_newton_calls": 0,
+      "passed": false,
+      "failure": "LIS_BREAKDOWN",
+      "diagnostic_lines": [
+        "[LIS_BICG_SUCCESS] iter=103 line=395 recursive=9.9710091817526432e-08 tol=9.9999999999999995e-08",
+        "[LIS_BICG_CERT] iter=103 initial_err=0 recursive=9.9710091817526432e-08 certified=1.9019879724156505e-06 tol=9.9999999999999995e-08",
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=2 iterations=103 reported_residual=1.9019879724156505e-06 true_relative_residual=1.9019879724156424e-06 seconds=1.7112367549999998e+01 peak_rss_mib=4.0165625000000000e+02"
+      ]
+    },
+    {
+      "name": "additivity",
+      "binary_sha256": "3a7f426b5dff6dcbc6e3257a8b418c8234ae77c0cfb41e91d825bfd984aa61f0",
+      "input_sha256": "44e74607f9c4924afbd4eeec9abe5285230d2dcfca39a27df04777847f48698f",
+      "log_sha256": "2bb7261ff9ebea5ba9cf53675bc1d7afcd18ee1a4906e373a6c4618e8c316c43",
+      "tolerance": 1e-06,
+      "steps": 2,
+      "completed_newton_calls": 0,
+      "passed": false,
+      "failure": "LIS_BREAKDOWN",
+      "diagnostic_lines": [
+        "[LINEAR_PROBE] kind=operator additivity=9.4981253988188881e-17",
+        "[LINEAR_PROBE] precon_create=0",
+        "[LINEAR_PROBE] kind=preconditioner additivity=2.2430349568563766e-09",
+        "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+        "[LIS_BICG_SUCCESS] iter=85 line=313 recursive=7.9502382944770599e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=85 initial_err=0 recursive=7.9502382944770599e-07 certified=2.0577776432841727e-06 tol=9.9999999999999995e-07",
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=2 iterations=85 reported_residual=2.0577776432841727e-06 true_relative_residual=2.0577776432841676e-06 seconds=7.2969447389999997e+00 peak_rss_mib=4.0170703125000000e+02"
+      ]
+    },
+    {
+      "name": "restart_pilot",
+      "binary_sha256": "710d5900467f41e4d52859bb4febd2c836b3d78ee48dd0b4955fa5d1a1e0105e",
+      "input_sha256": "44e74607f9c4924afbd4eeec9abe5285230d2dcfca39a27df04777847f48698f",
+      "log_sha256": "cada6cf2d4d88c0e5d880c2f4cb1943ab0cad1db8b8aa1a63c647a2a03ccf8b0",
+      "tolerance": 1e-06,
+      "steps": 2,
+      "completed_newton_calls": 0,
+      "passed": false,
+      "failure": "LIS_BREAKDOWN",
+      "diagnostic_lines": [
+        "[LINEAR_PROBE] kind=operator additivity=9.4981253988188881e-17",
+        "[LINEAR_PROBE] precon_create=0",
+        "[LINEAR_PROBE] kind=preconditioner additivity=2.2430349568563766e-09",
+        "[LINEAR_PROBE] kind=preconditioner_repeat difference=0.0000000000000000e+00",
+        "[LIS_BICG_SUCCESS] iter=85 line=313 recursive=7.9502382944770599e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=85 initial_err=0 recursive=7.9502382944770599e-07 certified=2.0577776432841727e-06 tol=9.9999999999999995e-07",
+        "[LINEAR_RESTART] attempt=0 api=0 status=2",
+        "[LIS_BICG_SUCCESS] iter=121 line=395 recursive=8.5962207713676759e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=121 initial_err=0 recursive=8.5962207713676759e-07 certified=8.7287538646716409e-07 tol=9.9999999999999995e-07",
+        "[LINEAR_RESTART] attempt=1 api=0 status=0",
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=0 iterations=121 reported_residual=8.7287538646716409e-07 true_relative_residual=1.7961834556451598e-12 seconds=1.7707303697000000e+01 peak_rss_mib=4.0163281250000000e+02",
+        "[LINEAR_PROBE] kind=operator additivity=2.0624069801316434e-16",
+        "[LINEAR_PROBE] kind=preconditioner additivity=3.8129134727321944e-10",
+        "[LIS_BICG_SUCCESS] iter=103 line=395 recursive=9.8889786437502135e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=103 initial_err=0 recursive=9.8889786437502135e-07 certified=1.900227820018182e-05 tol=9.9999999999999995e-07",
+        "[LIS_BICG_SUCCESS] iter=113 line=395 recursive=7.4282134515063373e-07 tol=9.9999999999999995e-07",
+        "[LIS_BICG_CERT] iter=113 initial_err=0 recursive=7.4282134515063373e-07 certified=0.015794140568193206 tol=9.9999999999999995e-07",
+        "[LINEAR_RESTART] attempt=1 api=0 status=2",
+        "[LIS_BICG_SUCCESS] iter=135 line=313 recursive=5.501581922196924e-07 tol=9.9999999999999995e-07",
+        "[LINEAR_RESTART] attempt=2 api=0 status=2",
+        "[LINEAR_LIS_USER] method=bicgstab preconditioner=mg_vcycle status=2 iterations=135 reported_residual=5.0140214831736118e-01 true_relative_residual=1.5048314578200777e-07 seconds=3.2049740239999998e+01 peak_rss_mib=4.0163281250000000e+02",
+        "[LIS_BICG_CERT] iter=135 initial_err=0 recursive=5.501581922196924e-07 certified=0.50140214831736118 tol=9.9999999999999995e-07"
+      ]
+    }
+  ]
+}

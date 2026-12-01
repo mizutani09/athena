@@ -2392,7 +2392,26 @@ void linearMGDriver::SolveLisUser(int stage) {
   MPI_Allreduce(&local_solve_failed,&any_solve_failed,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
   if (any_solve_failed && !local_solve_failed) status = LIS_FAILS;
 #endif
-  const bool can_check_residual = !err && status == LIS_SUCCESS;
+  // A breakdown or iteration limit can still leave a finite iterate.  Measure
+  // its independent residual before rejecting it so the failure log shows
+  // whether Lis's recursive residual drifted from the actual Schur residual.
+  bool can_check_residual = !err && x != nullptr
+      && (status == LIS_SUCCESS || status == LIS_BREAKDOWN
+          || status == LIS_MAXITER);
+  if (can_check_residual) {
+    for (int q = 0; q < n; ++q) {
+      if (!std::isfinite(x->value[q])) {
+        can_check_residual = false;
+        break;
+      }
+    }
+  }
+#ifdef NRFLD_LIS_MPI
+  int local_can_check = can_check_residual ? 1 : 0;
+  int all_can_check = 0;
+  MPI_Allreduce(&local_can_check,&all_can_check,1,MPI_INT,MPI_MIN,MPI_COMM_WORLD);
+  can_check_residual = all_can_check != 0;
+#endif
   long double b2 = 0.0L, r2 = 0.0L;
   if (can_check_residual) {
     std::vector<LIS_SCALAR> ax(n,0.0);

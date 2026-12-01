@@ -65,12 +65,18 @@ h1,h2{{color:#12395c}}section{{background:white;padding:22px;margin:18px 0;borde
 <section><h2>1. 同一バイナリの16 step比較</h2><p>64³、16³ block、warmup 2 + 測定16 step、2回。各ペアは物理設定・バイナリ・48線形解法・318反復が一致し、最終場差は約6.1×10⁻¹⁶。以下は全ステップの経過時間であり、線形解法だけの時間ではない。</p>
 {''.join(bars)}{perf_table}<p class='note'>LisはHD+FLDで1.26–1.48倍、MHD+FLDで1.21–1.35倍速い。一方、既存shock tubeの長めの計時はほぼ同等で実行間変動があるため、全入力の暗黙のdefault変更にはまだ十分な根拠がない。</p></section>
 <section><h2>2. collapse、ideal EOS、uniform 50 step</h2><p>32³ root、MPI 2 rank、真残差目標1e-8、全候補同一バイナリ。50 stepを完了し、最終密度・圧力・放射エネルギーは有限かつ正。</p>{ideal_table}<p>BiCGSTAB+MGは27%少ない反復数で内製FGMRES+MGより19%短時間だが、Lis FGMRES+MGより20%遅い。BiCGSTAB+Jacobiはこのケースで最短だが反復数は約3倍であり、汎用の推奨にはしない。</p></section>
-<section><h2>3. collapse、table EOS、AMR 2 step</h2><p>32³ root、MPI 2 rank、定数AMR補正補間、MG 2 V-cycle。1e-6を同条件で比較。BiCGSTAB+MGのLis表示残差は2.06e-6で、最初の線形解法の85反復目に<code>LIS_BREAKDOWN=2</code>。失敗時の独立真残差は現行アダプタでは未計算。</p>{amr_table}<p class='note'>1e-5ならBiCGSTAB+MGも2 step完了したが、厳しい1e-6で通ったLis FGMRES+MGより遅く、精度条件も異なる。V-cycleを1回にした試験は301反復で上限に達し、1e-6での改善にならなかった。</p></section>
-<section><h2>4. 採用判断と適用条件</h2><ul>
+<section><h2>3. collapse、table EOS、AMR 2 step</h2><p>32³ root、MPI 2 rank、定数AMR補正補間、MG 2 V-cycle。1e-6を同条件で比較。BiCGSTAB+MGは最初の線形解法の85反復目に<code>LIS_BREAKDOWN=2</code>。新しい診断で失敗時の独立真残差2.0577776e-6を測定した。</p>{amr_table}<p class='note'>1e-5ならBiCGSTAB+MGも2 step完了したが、厳しい1e-6で通ったLis FGMRES+MGより遅く、精度条件も異なる。V-cycleを1回にした試験は301反復で上限に達し、1e-6での改善にならなかった。</p></section>
+<section><h2>4. AMR失敗の診断</h2><p>隔離コピーのLis 2.1.26に一時ログを入れて同じ入力を再実行した。BiCGSTABは85反復目に再帰残差7.9502383e-7で成功を宣言したが、Lisの事後再計算は2.0577776e-6だった。そのためLisは成功を<code>LIS_BREAKDOWN</code>へ訂正した。Lisが最終表示する残差は事後再計算値であり、先行する再帰残差とは異なる。Athena++側でも同じ真残差を独立計算した。</p>
+<div class='scroll'><table><thead><tr><th>試験</th><th>再帰残差</th><th>事後真残差</th><th>結果</th></tr></thead><tbody>
+<tr><td>元の許容値1e-6</td><td>7.95e-7</td><td>2.06e-6</td><td>失敗、85反復</td></tr>
+<tr><td>許容値を1e-7へ厳格化</td><td>9.97e-8</td><td>1.90e-6</td><td>失敗、103反復</td></tr>
+<tr><td>真残差から最大2回再始動</td><td>次のNewton線形解法でも乖離</td><td>最終試行1.50e-7（元の右辺基準）</td><td>2 step未完了、60.6秒</td></tr></tbody></table></div>
+<p>加法性の相対誤差はSchur演算子9.50e-17、MG V-cycle前処理2.24e-9。同じ入力への前処理を繰り返した出力はbitwise一致した。これは状態の持ち越しを示さず、数値的な非加法性を示す。今回のプローブだけで残差乖離の寄与を一意には分解できないが、標準BiCGSTABの固定線形前処理の仮定を厳密には満たしていない。</p></section>
+<section><h2>5. 採用判断と適用条件</h2><ul>
 <li>Lisを選んだ場合の未指定method/preconditionerは<code>fgmres</code>+<code>mg_vcycle</code>に変更する。1 step smokeで設定と真残差を確認済み。<code>nrfld/linear_solver</code>の既定値<code>mg</code>は維持し、Lisなしビルドも通す。</li>
 <li>Lis BiCGSTAB+MGは<code>lis_allow_fixed_mg_bicgstab=true</code>、FAS off、residual-minimizing prolongation off、AMRでは定数補正補間のときのみ実験可能。uniform 50 stepは成功したがtable EOS AMRの1e-6ではbreakdownし、default候補から外す。</li>
-<li>標準BiCGSTABは固定線形前処理を前提とする。MG状態のリセットと固定V-cycleは必要条件を狙ったもので、実際の全演算の線形性や数値安定性の証明ではない。breakdownの具体的なスカラーは今回のログから特定できない。</li>
+<li>標準BiCGSTABは固定線形前処理を前提とする。MG状態のリセットと固定V-cycleだけでは、このAMRケースの数値的な加法性と残差一致を確保できなかった。失敗時の独立真残差を記録する改善を加えたが、厳しい許容値への自動再始動は性能と完走性の両面から導入しない。</li>
 <li>全NR-FLD入力のdefault変更は、AMR/table EOS、長めのshock tube、複数MPI配置での安定性と速度がそろってから判断する。</li></ul>
 <p>根拠: <a href='https://www.ssisc.org/lis/lis-manual-en.pdf'>Lis 2.1.26 manual</a>、<a href='https://petsc.org/release/manualpages/KSP/KSPFGMRES/'>PETSc FGMRES</a>、<a href='https://petsc.org/release/manualpages/KSP/KSPFBCGS/'>PETSc flexible BiCGSTAB</a>。</p></section>
-<section><h2>再現資料</h2><p>表の原データ: <code>tst/nrfld_solver_poc/wor199_default_gate_performance_20261201.csv</code>、<code>wor199_bicg_mg_ideal_50step_20261201.csv</code>、<code>wor199_bicg_mg_table_constant_2step_20261201.csv</code>、<code>wor199_bicg_mg_table_tol1e5_2step_20261201.csv</code>。入力・バイナリ・ログのSHAは隣接JSONに記録。<a href='nrfld_lis_collapse_solver_matrix_20261201.html'>全solver/preconditioner collapse比較</a>も参照。</p></section></body></html>""", encoding="utf-8")
+<section><h2>再現資料</h2><p>表の原データ: <code>tst/nrfld_solver_poc/wor199_default_gate_performance_20261201.csv</code>、<code>wor199_bicg_mg_ideal_50step_20261201.csv</code>、<code>wor199_bicg_mg_table_constant_2step_20261201.csv</code>、<code>wor199_bicg_mg_table_tol1e5_2step_20261201.csv</code>。診断値と入力・バイナリ・ログのSHAは<code>wor199_bicg_mg_diagnostics_20261201.json</code>に記録。隔離したLis診断コードは本リポジトリにも依存物にも含めていない。<a href='nrfld_lis_collapse_solver_matrix_20261201.html'>全solver/preconditioner collapse比較</a>も参照。</p></section></body></html>""", encoding="utf-8")
 print(OUT)
