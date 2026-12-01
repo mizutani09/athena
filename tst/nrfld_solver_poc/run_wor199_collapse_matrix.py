@@ -25,6 +25,7 @@ CASES = {
     "mg_converged": ("mg", None, None),
     "native_fgmres_mg": ("fgmres", None, None),
     "lis_fgmres_mg": ("lis_user", "fgmres", "mg_vcycle"),
+    "lis_bicgstab_mg": ("lis_user", "bicgstab", "mg_vcycle"),
     "lis_gmres_jacobi": ("lis_user", "gmres", "jacobi"),
     "lis_bicgstab_jacobi": ("lis_user", "bicgstab", "jacobi"),
     "lis_gmres_none": ("lis_user", "gmres", "none"),
@@ -55,7 +56,8 @@ def set_value(source, key, value):
     return modified
 
 
-def input_for_case(problem, name, steps, tolerance, maxiter, quiet_diagnostics=False):
+def input_for_case(problem, name, steps, tolerance, maxiter,
+                   quiet_diagnostics=False, amr_constant=False, mg_vcycles=None):
     solver, method, preconditioner = CASES[name]
     if problem == "table":
         raw = (REPO / "inputs/radiation/athinput.protostellar_firstcore_tabular_v1").read_text()
@@ -66,6 +68,10 @@ def input_for_case(problem, name, steps, tolerance, maxiter, quiet_diagnostics=F
         raw = set_value(raw, "linear_solver", solver)
         raw = set_value(raw, "fgmres_threshold", tolerance)
         raw = set_value(raw, "fgmres_max_iterations", maxiter)
+        if mg_vcycles is not None:
+            raw = set_value(raw, "fgmres_mg_vcycles", mg_vcycles)
+        if amr_constant:
+            raw = set_value(raw, "amr_correction_prolongation", "constant")
         if quiet_diagnostics:
             raw = set_value(raw, "diagnostic_verbosity", "0")
             raw = set_value(raw, "fgmres_backward_error_diagnostics", "false")
@@ -74,6 +80,9 @@ def input_for_case(problem, name, steps, tolerance, maxiter, quiet_diagnostics=F
                               f"lis_method = {method}\nlis_preconditioner = {preconditioner}\n"
                               "lis_allow_static_amr = true\n"
                               "lis_allow_adaptive_amr = true\n")
+            if name == "lis_bicgstab_mg":
+                raw = raw.replace("<nrfld>\n", "<nrfld>\n"
+                                  "lis_allow_fixed_mg_bicgstab = true\n")
     else:
         raw = (REPO / "inputs/radiation/athinput.protostellar_core_fld").read_text()
         for output in ("output2", "output3"):
@@ -95,9 +104,11 @@ def input_for_case(problem, name, steps, tolerance, maxiter, quiet_diagnostics=F
         raw = raw[:block.start()] + new_block + raw[block.end():]
         setting = (f"linear_solver = {solver}\nfgmres_threshold = {tolerance}\n"
                    f"fgmres_restart = 30\nfgmres_max_iterations = {maxiter}\n"
-                   "fgmres_mg_vcycles = 1\n")
+                   f"fgmres_mg_vcycles = {mg_vcycles or 1}\n")
         if method:
             setting += f"lis_method = {method}\nlis_preconditioner = {preconditioner}\n"
+            if name == "lis_bicgstab_mg":
+                setting += "lis_allow_fixed_mg_bicgstab = true\n"
         raw = raw.replace("<nrfld>\n", "<nrfld>\n" + setting)
         if name == "mg_converged":
             section = re.search(r"(?ms)^<nrfld>\n.*?(?=^<|\Z)", raw)
@@ -161,19 +172,28 @@ def main():
     p.add_argument("--ranks", type=int, default=2)
     p.add_argument("--tolerance", type=float, default=1e-6)
     p.add_argument("--maxiter", type=int, default=300)
+    p.add_argument("--mg-vcycles", type=int,
+                   help="Override MG V-cycles per Krylov preconditioner call")
     p.add_argument("--timeout", type=int, default=300)
     p.add_argument("--quiet-diagnostics", action="store_true",
                    help="Disable verbose NR/MG and backward-error logs for timing")
+    p.add_argument("--amr-constant", action="store_true",
+                   help="Use constant AMR correction prolongation in all table cases")
     p.add_argument("--cases", nargs="+", choices=CASES,
                    help="Default: all valid screened cases for the problem")
     p.add_argument("--resume", action="store_true")
     args = p.parse_args()
-    if args.steps < 1 or args.ranks < 1 or args.tolerance <= 0 or args.maxiter < 1:
+    if (args.steps < 1 or args.ranks < 1 or args.tolerance <= 0 or
+        args.maxiter < 1 or (args.mg_vcycles is not None and args.mg_vcycles < 1)):
         p.error("steps/ranks/tolerance/maxiter must be positive")
-    cases = args.cases or [name for name in CASES if args.problem == "ideal"
-                           or name != "mg_converged"]
+    cases = args.cases or [name for name in CASES
+                           if args.problem == "ideal" or
+                           (name != "mg_converged" and
+                            (name != "lis_bicgstab_mg" or args.amr_constant))]
     if args.problem == "table" and "mg_converged" in cases:
         p.error("mg_converged is an ideal-EOS MG tuning probe")
+    if args.problem == "table" and "lis_bicgstab_mg" in cases and not args.amr_constant:
+        p.error("table-EOS BiCGSTAB+MG requires --amr-constant")
     root = args.output_root.resolve()
     root.mkdir(parents=True, exist_ok=args.resume)
     binary = args.build_root.resolve() / "source/bin/athena"
@@ -190,9 +210,12 @@ def main():
         expected = {"problem": args.problem, "steps": args.steps,
                     "ranks": args.ranks, "tolerance": args.tolerance,
                     "maxiter": args.maxiter,
-                    "quiet_diagnostics": args.quiet_diagnostics}
+                    "mg_vcycles": args.mg_vcycles,
+                    "quiet_diagnostics": args.quiet_diagnostics,
+                    "amr_constant": args.amr_constant}
         for key, value in expected.items():
-            if previous.get(key, False if key == "quiet_diagnostics" else None) != value:
+            if previous.get(key, False if key in
+                            ("quiet_diagnostics", "amr_constant") else None) != value:
                 p.error(f"Reused {key} differs")
     for case in cases:
         if any(x["case"] == case for x in rows):
@@ -203,7 +226,8 @@ def main():
         inp = folder / "input.used"
         inp.write_text(input_for_case(args.problem, case, args.steps,
                                       args.tolerance, args.maxiter,
-                                      args.quiet_diagnostics))
+                                      args.quiet_diagnostics, args.amr_constant,
+                                      args.mg_vcycles))
         command = ["/usr/bin/time", "-v", "-o", str(folder / "resources.txt"),
                    "mpirun", "--bind-to", "core", "-np", str(args.ranks),
                    str(binary), "-i", str(inp), "-d", str(folder / "output"),
@@ -257,7 +281,9 @@ def main():
         rows.append(parsed)
         meta = dict(problem=args.problem, steps=args.steps, ranks=args.ranks,
                     tolerance=args.tolerance, maxiter=args.maxiter,
+                    mg_vcycles=args.mg_vcycles,
                     quiet_diagnostics=args.quiet_diagnostics,
+                    amr_constant=args.amr_constant,
                     binary_sha256=sha(binary), source_commit=subprocess.check_output(
                         ["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
                     build_root=str(args.build_root.resolve()), runs=rows)

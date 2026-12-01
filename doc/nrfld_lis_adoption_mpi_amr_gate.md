@@ -42,8 +42,13 @@ checks the linked/header Lis ABI at runtime. We do not vendor Lis.
 supports keeping an application's operator and ownership under its control.
 [PETSc's FGMRES documentation](https://petsc.org/release/manualpages/KSP/KSPFGMRES/)
 supports using a flexible Krylov method for a changing or nonlinear
-preconditioner. Accordingly, the MG V-cycle is offered only with Lis FGMRES;
-identity/Jacobi can be tested with the other Lis methods. The existing
+preconditioner. Accordingly, Lis FGMRES+MG remains the recommended flexible
+combination. An explicit `lis_allow_fixed_mg_bicgstab=true` experiment also
+permits BiCGSTAB+MG when FAS and residual-minimizing prolongation are disabled
+and multilevel correction prolongation is constant. Its fixed-cycle
+assumption does not guarantee convergence: the table-EOS AMR collapse test
+broke down at a true-residual target of 1e-6. Identity/Jacobi can be tested
+with the other Lis methods. The existing
 [Athena++ AMR multigrid study](https://arxiv.org/abs/2302.13903) motivates
 keeping coarse/fine correction boundaries and task scheduling in Athena++.
 

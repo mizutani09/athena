@@ -209,12 +209,14 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   } else if (linear_solver == "lis_user") {
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
     lis_user_ = true;
-    lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "gmres");
-    lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "none");
+    lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "fgmres");
+    lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
     lis_allow_static_amr_ = pin->GetOrAddBoolean(
         "nrfld", "lis_allow_static_amr", false);
     lis_allow_adaptive_amr_ = pin->GetOrAddBoolean(
         "nrfld", "lis_allow_adaptive_amr", false);
+    lis_allow_fixed_mg_bicgstab_ = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_fixed_mg_bicgstab", false);
     const std::vector<std::string> lis_methods = {
         "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
         "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
@@ -228,9 +230,23 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
           << "lis_preconditioner must be none, jacobi, or mg_vcycle.";
       LisConfigurationError(msg.str());
     }
-    if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres") {
+    // Standard BiCGSTAB assumes a fixed linear preconditioner.  The MG
+    // callback resets its state and applies a fixed number of V-cycles, but
+    // FAS, residual-dependent prolongation, and AMR limiters can violate that
+    // assumption.  Keep this narrower path explicitly experimental.
+    const std::string correction_prolongation = pin->GetOrAddString(
+        "nrfld", "amr_correction_prolongation", "minmod");
+    const bool fixed_mg_bicgstab = lis_method_ == "bicgstab"
+        && lis_allow_fixed_mg_bicgstab_ && !ffas_
+        && !residual_minimizing_prolongation_
+        && (!pmy_mesh_->multilevel || correction_prolongation == "constant");
+    if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres"
+        && !fixed_mg_bicgstab) {
       std::stringstream msg;
-      msg << "The experimental Lis mg_vcycle preconditioner requires fgmres.";
+      msg << "Lis mg_vcycle requires fgmres, or bicgstab with "
+          << "lis_allow_fixed_mg_bicgstab=true, fas=false, "
+          << "residual_minimizing_prolongation=false, and constant "
+          << "AMR correction prolongation on multilevel meshes.";
       LisConfigurationError(msg.str());
     }
 #else

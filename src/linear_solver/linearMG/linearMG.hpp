@@ -142,8 +142,9 @@ class linearMGDriver: public MultigridDriver {
   bool lis_user_{false};
   bool lis_allow_static_amr_{false};
   bool lis_allow_adaptive_amr_{false};
-  std::string lis_method_{"gmres"};
-  std::string lis_preconditioner_{"none"};
+  bool lis_allow_fixed_mg_bicgstab_{false};
+  std::string lis_method_{"fgmres"};
+  std::string lis_preconditioner_{"mg_vcycle"};
   Real fgmres_threshold_;
   Real fgmres_roundoff_cap_{0.0};
   Real fgmres_precision_floor_factor_{0.0};
