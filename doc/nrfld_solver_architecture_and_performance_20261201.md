@@ -277,6 +277,57 @@ first-core evolution or AMR convergence. Full input/log/binary hashes and
 individual step counts are in
 `tst/nrfld_solver_poc/wor199_ideal_mhd_collapse_10step_20261201.json`.
 
+## Collapse solver/preconditioner matrix follow-up
+
+A separate [standalone HTML report](nrfld_lis_collapse_solver_matrix_20261201.html)
+compares the available solver/PC combinations on the **same isolated binary**
+per problem. The runner is `tst/nrfld_solver_poc/run_wor199_collapse_matrix.py`;
+its collector checks the input/log/binary hashes, true linear residuals, final
+field differences, and finite positive density/pressure/radiation energy.
+All runs used two local MPI ranks and 32³ root cells. The table-EOS case
+adaptively refines; the ideal-EOS rotating/magnetized case uses a uniform root.
+These are early-stage runs, not first-core evolution.
+
+| Problem, complete run | Native FGMRES+MG | Lis FGMRES+MG | Lis BiCGSTAB+Jacobi |
+| --- | ---: | ---: | ---: |
+| Table EOS adaptive, 4 steps, linear target 1e-6 | 156.56 s; 747 iters | 61.68 s; 759 iters | failed at 300 iters in 2-step screen |
+| Ideal EOS rotating MHD, 50 steps, linear target 1e-8 | 45.53 s; 3985 iters | 27.25 s; 4001 iters | 22.85 s; 12094 iters |
+
+The table-EOS 4-step timing has verbose Newton/MG diagnostic output disabled
+in **both** solver inputs. A separate verbose 4-step measurement was 148.44 s
+for native and 62.03 s for Lis, with the same 747/759 Krylov iterations.
+The local pilot thus consistently favors Lis FGMRES+MG in this case, but each
+setting was measured once per diagnostic mode and the MPI host was shared.
+The final component-scaled field difference is 7.10e-12 and the final
+physical-time difference is 1.10e-11 code units. Both maximum true Schur
+residuals are below 1e-6. The maximum process RSS reported by `/usr/bin/time`
+was 406.8/405.9 MiB, not a sum over ranks.
+
+On ideal EOS at 50 steps, all three methods completed 100 total Newton
+iterations and the maximum true Schur residual stayed below 1e-8. The final
+component-scaled differences from native are 1.52e-15 for Lis FGMRES+MG and
+8.93e-11 for Lis BiCGSTAB+Jacobi. Maximum process RSS was 105.4, 104.4,
+and 98.0 MiB, respectively. BiCGSTAB+Jacobi used about three times as many
+linear iterations despite the shorter full-run time. Its advantage does not
+transfer to the harder table-EOS adaptive system.
+
+The 2-step table-EOS screen covered all 11 exposed Lis methods with Jacobi,
+plus FGMRES/GMRES/BiCGSTAB with no preconditioner. Only Lis FGMRES+MG passed
+alongside native FGMRES+MG; all other Lis candidates reached `LIS_MAXITER`.
+Increasing GMRES+Jacobi and BiCGSTAB+Jacobi to 1000 iterations did not pass.
+MG as the standalone solver failed Newton backtracking. On the ideal-EOS
+10-step screen, MG with a 1e-8 requested threshold and 100 V-cycle cap did
+pass the outer Newton gate, but hit the MG cap 30 times and differed from
+native by 1.09e-7. It is not an equal-linear-accuracy result. Other Lis
+methods failed by `LIS_MAXITER` or `LIS_BREAKDOWN` as listed in the report.
+The table-EOS magnetized PGen guard remains in force; the ideal-EOS MHD
+comparison does not validate a magnetized table-EOS collapse.
+
+Archived CSV/JSON: `tst/nrfld_solver_poc/wor199_collapse_matrix_*_20261201.*`.
+The `*_table_4step_quiet_*` and `*_ideal_50step_*` files are the successful
+performance samples; `*_table_2step_*` and `*_ideal_10step_*` are the method
+screens. The aborted-run wall times in the screens are not speed comparisons.
+
 ## Reproduction
 
 Run from the experimental worktree, with each output path new and empty.
@@ -311,3 +362,30 @@ The table-EOS collapse command above reproduces the exploratory successful
 Lis setting. To reproduce its stricter failed cases, use a fresh root and
 `--lis-tolerance 2e-8` or `1e-7`, with the recorded `--lis-maxiter`.
 Do not count a `LIS_MAXITER` or PGen guard as a successful run.
+
+## Reproduce the collapse solver matrix
+
+The following uses the isolated binaries created by the earlier collapse
+pilots. Use new empty output roots. The table-EOS binary includes the
+isolated WOR-112 energy patch, and its matching Tomida/Semenov assets live
+only in that build snapshot. No paper source or worktree is modified.
+
+```bash
+python3 tst/nrfld_solver_poc/run_wor199_collapse_matrix.py \
+  --problem table --build-root /tmp/wor199-collapse-20261201 \
+  --output-root /tmp/new-table-collapse-matrix --steps 4 --ranks 2 \
+  --tolerance 1e-6 --quiet-diagnostics \
+  --cases native_fgmres_mg lis_fgmres_mg
+
+python3 tst/nrfld_solver_poc/run_wor199_collapse_matrix.py \
+  --problem ideal --build-root /tmp/wor199-ideal-mhd-collapse-20261201 \
+  --output-root /tmp/new-ideal-collapse-matrix --steps 50 --ranks 2 \
+  --tolerance 1e-8 \
+  --cases native_fgmres_mg lis_fgmres_mg lis_bicgstab_jacobi
+```
+
+Omit `--cases` for the full screened method matrix. `--maxiter 1000` repeats
+the Jacobi extension; all standard screens use 300. The collector
+`collect_wor199_collapse_matrix.py` rechecks the raw input/log hashes and
+final HDF5 fields before archiving. The standalone report is regenerated by
+`render_wor199_collapse_matrix.py` from the archived JSON.

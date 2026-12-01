@@ -507,6 +507,7 @@ ol,ul {{ padding-left:24px }} li {{ margin:5px 0 }} footer {{ color:var(--muted)
 <li>WOR-114論文用integration候補の確認時head：<code>6496242d9</code>。worktreeはclean。Linear上はIn Progressで、正式な固定タグは未確認。今回そのソースと計算成果物は変更していない。</li>
 </ul></section>
 <p><a href="nrfld_lis_performance_and_collapse_20261201.html">HD/MHD性能、solver構成、collapse追加検証（2026-12-01）</a></p>
+<p><a href="nrfld_lis_collapse_solver_matrix_20261201.html">collapseにおけるsolver・前処理の全候補比較と50 step追試（2026-12-01）</a></p>
 <footer>Generated from committed CSV files by <code>tst/nrfld_solver_poc/render_lis_summary.py</code>. This report is a record of small experiments, not a production performance claim.</footer>
 </main></body></html>'''
     OUT.write_text(page, encoding="utf-8")

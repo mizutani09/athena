@@ -212,6 +212,7 @@ small,.small{{color:#526a71}}.legend{{display:flex;gap:15px;flex-wrap:wrap}}
 {table(['Solver','Newton converged','Linear solves','Linear iterations','Max true linear residual','Whole-run wall s'],ideal10_rows)}
 <p>最終場の成分スケール差は{ideal10['max_field_scaled_difference']:.2e}。数秒の単回試験なので速度の順位は判定しない。<a href='../tst/nrfld_solver_poc/wor199_ideal_mhd_collapse_10step_20261201.json'>入力・ログ・バイナリSHA</a>。</p>
 <p>詳細・SHA・再現コマンドは<a href='../tst/nrfld_solver_poc/wor199_collapse_nonmag_20261201.json'>collapse JSON</a>、<a href='../tst/nrfld_solver_poc/wor199_collapse_attempts_20261201.csv'>試行表</a>、<a href='nrfld_solver_architecture_and_performance_20261201.md'>構成資料</a>。</p>
+<p><a href='nrfld_lis_collapse_solver_matrix_20261201.html'>全Lis法・前処理のcollapse比較と50 step追試</a>に、成功条件と失敗理由を分けて整理した。</p>
 <h2>5. 判断</h2><p>均一周期3DではMGとLis FGMRES+MGがともに動き、同じ反復数・場に達した。表EOS collapseの厳しい線形系ではLisの既定条件が失敗し、より緩い1e-6で初期2 stepだけ通過した。理想EOSの磁化collapseは10 stepの早期区間を両経路が通過した。collapseや本番AMRの推奨solver変更には、より長い区間、同じ線形・非線形精度、反復測定、保存性とrestartの照合が必要。</p>
 <footer class='small'>Generated from committed CSV/JSON by <code>tst/nrfld_solver_poc/render_wor199_performance.py</code>.</footer>
 </main></body></html>"""
