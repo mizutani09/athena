@@ -959,3 +959,24 @@ continued.  Retry job 352453 uses diagnostic verbosity zero, a five-hour
 allocation, and a 250-cycle restart cadence.  It repeats the exact tracer-L2
 experiment through time 950; only its result can accept or reject tracer
 surface tracking as the critical correction.
+
+Retry job 352453 completed normally to time 950 in 3,956 s on three nodes.
+It crossed the complete old onset/failure interval while retaining a CFL
+timestep of 0.2417 and a positive upper-energy EOS margin of `+1.079` dex.
+The density-only 4wz control at the same time had timestep about 0.0152 and
+upper margin `-2.419` dex; the PLM control was already at timestep 0.0127 and
+margin `-2.481` dex by time 948.67.  Tracer-interface L2 refinement therefore
+removes the specific surface CFL/EOS runaway, while reconstruction order does
+not.  This accepts tracer surface tracking as the critical numerical
+correction for this failure mode.
+
+All 538 nonlinear solves converged normally.  The 2,981 FGMRES calls used at
+most 26 iterations and had no breakdown.  Over time 823.03--950, relative
+mapped-mass drift was `-1.59e-7`; mean and RMS stellar-radius changes were
+`-3.28e-4` and `-4.39e-4`.  The mesh grew to 2,360 blocks at the endpoint,
+versus 1,688 in the density-only control.  Radial Mach RMS was 0.154 and the
+radial/nonradial kinetic energies continued to grow, so this is a numerical
+failure-mode gate rather than a several-dynamical-time stability acceptance.
+Jobs 352774 and 352775 extend the corrected nonrotating model to time 1626
+(`3.46 t_dyn`) and the rotating model to time 2820 (about `6 t_dyn`),
+respectively, with 250-cycle restart cadence.
