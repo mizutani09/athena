@@ -12,9 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-#include <cstdint>
 #include <cstring>    // memcpy()
-#include <limits>
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -653,13 +651,8 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
 #ifdef MPI_PARALLEL
   MeshBlock* pmb = pmy_block_;
   const int& mylevel = pmb->loc.level;
-  const char *trace_min_cycle_env = std::getenv("ATHENA_FLD_BVAL_TRACE_MIN_CYCLE");
-  const std::int64_t trace_min_cycle = trace_min_cycle_env == nullptr
-      ? std::numeric_limits<std::int64_t>::min()
-      : std::strtoll(trace_min_cycle_env, nullptr, 10);
   const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
                           && pmy_mesh_->amr_updated
-                          && pmy_mesh_->ncycle >= trace_min_cycle
                           && pbval_->prfldbvar == this);
 
   int f2 = pmy_mesh_->f2, f3 = pmy_mesh_->f3;
@@ -718,14 +711,6 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
                   << " tag=" << tag << " size=" << ssize << std::endl;
       }
       if (bd_var_.req_send[nb.bufid] != MPI_REQUEST_NULL) {
-        if (trace_fld) {
-          int prior_complete = 0;
-          MPI_Request_get_status(bd_var_.req_send[nb.bufid], &prior_complete,
-                                 MPI_STATUS_IGNORE);
-          std::cout << "FLD_BVAL_TRACE prior_send rank=" << Globals::my_rank
-                    << " gid=" << pmb->gid << " bufid=" << nb.bufid
-                    << " complete=" << prior_complete << std::endl;
-        }
 #if defined(DEBUG_PERSISTENT_MPI)
         DebugCommitState(debug_var_tracker_, true, nb.bufid, DebugReqState::kFreed,
                          "SetupPersistentMPI", "MPI_Request_free(send)",
@@ -756,14 +741,6 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
                   << " tag=" << tag << " size=" << rsize << std::endl;
       }
       if (bd_var_.req_recv[nb.bufid] != MPI_REQUEST_NULL) {
-        if (trace_fld) {
-          int prior_complete = 0;
-          MPI_Request_get_status(bd_var_.req_recv[nb.bufid], &prior_complete,
-                                 MPI_STATUS_IGNORE);
-          std::cout << "FLD_BVAL_TRACE prior_recv rank=" << Globals::my_rank
-                    << " gid=" << pmb->gid << " bufid=" << nb.bufid
-                    << " complete=" << prior_complete << std::endl;
-        }
 #if defined(DEBUG_PERSISTENT_MPI)
         DebugCommitState(debug_var_tracker_, false, nb.bufid, DebugReqState::kFreed,
                          "SetupPersistentMPI", "MPI_Request_free(recv)",
@@ -905,13 +882,8 @@ void CellCenteredBoundaryVariable::StartReceiving(BoundaryCommSubset phase) {
   MeshBlock *pmb = pmy_block_;
 #ifdef MPI_PARALLEL
   int mylevel = pmb->loc.level;
-  const char *trace_min_cycle_env = std::getenv("ATHENA_FLD_BVAL_TRACE_MIN_CYCLE");
-  const std::int64_t trace_min_cycle = trace_min_cycle_env == nullptr
-      ? std::numeric_limits<std::int64_t>::min()
-      : std::strtoll(trace_min_cycle_env, nullptr, 10);
   const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
                           && pmy_mesh_->amr_updated
-                          && pmy_mesh_->ncycle >= trace_min_cycle
                           && pbval_->prfldbvar == this);
 #ifdef DEBUG_PERSISTENT_MPI
   DebugLogTrackerSnapshot(debug_var_tracker_, "StartReceiving");

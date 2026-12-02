@@ -11,10 +11,8 @@
 
 // C++ headers
 #include <cstdlib>    // getenv
-#include <cstdint>    // int64_t
 #include <cstring>    // std::memcpy
 #include <iostream>   // endl
-#include <limits>     // numeric_limits
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 
@@ -403,13 +401,8 @@ void BoundaryVariable::SetCompletedFlagSameProcess(NeighborBlock& nb) {
 void BoundaryVariable::SendBoundaryBuffers() {
   MeshBlock *pmb = pmy_block_;
   int mylevel = pmb->loc.level;
-  const char *trace_min_cycle_env = std::getenv("ATHENA_FLD_BVAL_TRACE_MIN_CYCLE");
-  const std::int64_t trace_min_cycle = trace_min_cycle_env == nullptr
-      ? std::numeric_limits<std::int64_t>::min()
-      : std::strtoll(trace_min_cycle_env, nullptr, 10);
   const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
                           && pmy_mesh_->amr_updated
-                          && pmy_mesh_->ncycle >= trace_min_cycle
                           && static_cast<void*>(pbval_->prfldbvar)
                              == static_cast<void*>(this));
   for (int n=0; n<pbval_->nneighbor; n++) {
@@ -583,13 +576,8 @@ void BoundaryVariable::SetBoundaries() {
 void BoundaryVariable::ReceiveAndSetBoundariesWithWait() {
   MeshBlock *pmb = pmy_block_;
   int mylevel = pmb->loc.level;
-  const char *trace_min_cycle_env = std::getenv("ATHENA_FLD_BVAL_TRACE_MIN_CYCLE");
-  const std::int64_t trace_min_cycle = trace_min_cycle_env == nullptr
-      ? std::numeric_limits<std::int64_t>::min()
-      : std::strtoll(trace_min_cycle_env, nullptr, 10);
   const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
                           && pmy_mesh_->amr_updated
-                          && pmy_mesh_->ncycle >= trace_min_cycle
                           && static_cast<void*>(pbval_->prfldbvar)
                              == static_cast<void*>(this));
   for (int n=0; n<pbval_->nneighbor; n++) {
