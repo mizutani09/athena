@@ -126,6 +126,8 @@ def metrics(root, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
+    parser.add_argument('--single-output', action='store_true',
+                        help='compare final fields when the one-step run wrote only one snapshot')
     args = parser.parse_args()
     root = args.root.resolve()
     report = {'source_tree': (root/'src_tree.txt').read_text().strip(),
@@ -137,8 +139,10 @@ def main():
         old_files = sorted((root/'old'/'out').glob(f'*.{kind}.*.athdf'))
         new_files = sorted((root/'new'/'out').glob(f'*.{kind}.*.athdf'))
         if len(old_files) < 2 or len(new_files) < 2:
-            raise AssertionError((kind, 'expected two output cycles'))
-        report['first_step_comparison'][kind] = compare(old_files[0], new_files[0])
+            if not args.single_output:
+                raise AssertionError((kind, 'expected two output cycles'))
+        else:
+            report['first_step_comparison'][kind] = compare(old_files[0], new_files[0])
     (root/'comparison.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({'old': report['old'], 'new': report['new'],
                       'field_counts': {k: len(v['variables']) for k, v in

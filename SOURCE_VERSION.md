@@ -1,10 +1,23 @@
 # FLD publication source version
 
-An additional combined collapse/solar **review candidate** is documented in
-[doc/fld_unified_source_candidate_20261130.md](doc/fld_unified_source_candidate_20261130.md).
-The immutable source and run identity below remain the selected first-core
-execution; the combined candidate has not been used to regenerate those
-figures or the WOR-187 performance figure.
+## Unified application-code review freeze (2026-12-02)
+
+The current combined collapse-v2 and 48 km solar **application-code candidate**
+is branch `codex/wor114-paper-integration-clean-20261130`, with `src/` tree
+`7d54c743eab85a87f5642d145a41efc95d494a95`. Its scope, exact input
+and table receipts, XD 48 km same-restart and imported-volume gates, and
+historical figure provenance are in
+[doc/fld_unified_publication_source_20261202.md](doc/fld_unified_publication_source_20261202.md).
+Lis experiments are outside this source. The historical WOR-187 sample
+performance binaries retain separate source identities and are not timing
+measurements of this combined candidate. No official tag or merge exists.
+
+## Historical first-core v1 review record (2026-11-20)
+
+The immutable source and run identity below describe the earlier selected
+first-core execution. The later paper collapse-v2 run has a staged source
+lineage recorded in the unified document above; neither figure set has been
+regenerated from the combined candidate.
 
 Status: **review candidate, not an official release**  
 Recorded: 2026-11-20 JST

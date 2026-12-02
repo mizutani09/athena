@@ -1,0 +1,38 @@
+[LINEAR_MG_CONFIG] threshold=0.000000000000000e+00 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+### Warning in Multigrid::Multigrid
+The root grid can not be reduced to a single cell.
+Multigrid should still work, but this is not the most efficient configuration as the coarsest level is not solved exactly but iteratively.
+### Warning in Multigrid::Multigrid
+The degrees of freedom on the coarsest level is very large: 8 x 8 x 5 = 320
+Multigrid should still work, but this is not efficient configuration as the coarsest level solver costs considerably.
+We recommend to reconsider grid configuration.
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+### NR-FLD simple convection (LHLLC-FLD, opacity table)
+poly_n=1.400000000000000e+00 rho_top=3.480086876000001e-02 T_top=8.066713090824520e-02 grav=2.740000000000000e-01 opacity=external_table initial_profile=data/solar_initial_profile.dat temp_noise_amp=1.000000000000000e-03 smooth_temp_noise=0 top_outflow_only=1 top_impenetrable=0 top_bc_mode=rempel_outflow bottom_inflow_speed=0.000000000000000e+00 bottom_bc_mode=reflective_heated PBND=2.359758900000000e+02 s_in=1.662500000000000e+09 Cdmp=9.500000000000000e-01 mass_balance_on=1 mass_balance_relax_time=2.000000000000000e+00 mass_balance_gain=1.000000000000000e+01 mass_balance_rate_gain=4.000000000000000e+01 gravity_work_face_flux=1 rad_flux_cgs=3.543543350000000e+05
+EOS table logU=[1.120000000000000e+01,1.450000000000000e+01] logRho=[-1.050000000000000e+01,-3.000000000000000e+00] nU=166 nRho=151
+EOS table-compatible density floor(code) = 3.162277660168379e-04 configured dfloor = 8.000000000000000e-04
+simple initial sample rho=4.785295104980469e+02 egas=9.956568496727609e+02 u_gas=9.934768066406250e+02 u_rad=5.244475789368153e-03 P_EOS=2.200352679704805e+02 T_EOS=4.039749095309059e-01
+initial EOS pressure target=2.190875087773669e+02 reconstructed=2.190875087773670e+02 ratio=1.000000000000000e+00 PBND=2.359758900000000e+02 s_in=1.662500000000000e+09 entropy_table=1
+EOS initial coordinates logRho=-4.320091274498907e+00 logU=1.301717096467657e+01 outside_table=0
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=1.183000034695748e+05 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=1.1830000346957483e+05 dt=3.2178369618702400e-02
+[LINEAR_FGMRES] iterations=15 relative_residual=6.3293996737466993e-09 target=1.0000000000000000e-08 restart=20 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=48 basis_bytes=7557120 workspace_bytes=8294400 workspace_rebuilt=1 workspace_rebuilds=1 breakdown=0
+[LINEAR_FGMRES] iterations=19 relative_residual=5.8964406724594609e-09 target=1.0000000000000000e-08 restart=20 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=60 basis_bytes=7557120 workspace_bytes=8294400 workspace_rebuilt=0 workspace_rebuilds=1 breakdown=0
+[LINEAR_FGMRES] iterations=17 relative_residual=6.9504427708756405e-09 target=1.0000000000000000e-08 restart=20 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=54 basis_bytes=7557120 workspace_bytes=8294400 workspace_rebuilt=0 workspace_rebuilds=1 breakdown=0
+[LINEAR_FGMRES] iterations=15 relative_residual=8.0257929417692117e-09 target=1.0000000000000000e-08 restart=20 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=48 basis_bytes=7557120 workspace_bytes=8294400 workspace_rebuilt=0 workspace_rebuilds=1 breakdown=0
+[NR] status=converged iterations=4 initial_l2=9.5017937080786552e-01 initial_max=1.0000000000000000e+00 initial_gas_l2=9.0982404888266610e-01 initial_gas_max=1.0000000000000000e+00 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=2.7397269349988729e-01 initial_total_energy_max=1.0000000000000000e+00 final_l2=6.1976080487915388e-10 final_max=6.7220747556926459e-07 final_gas_l2=6.1976080466270667e-10 final_gas_max=6.7220747556926459e-07 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=1.6379588785618684e-14 final_total_energy_max=8.0178969997823702e-13 cycle=0 time=1.1830000346957483e+05 stage=0 dt=3.2178369618702400e-02
+EOS initial profile coordinates logRho=[-8.4584099142703781e+00,-4.2350170083238723e+00] logU=[1.2293477992076649e+01,1.2916715132329099e+01] max_pressure_roundtrip_rel=1.5717785978505679e-14
+cycle=1 time=1.1830003564794445e+05 dt=3.1905471910241727e-02
+FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 negative_results=0 zero_results=0 nonfinite_results=0
+
+Terminating on cycle limit
+time=1.1830003564794445e+05 cycle=1
+tlim=1.1830100000000000e+05 nlim=1
+
+zone-cycles = 1310720
+cpu time used  = 5.3681999999999999e+00
+zone-cycles/cpu_second = 2.4416377929287284e+05

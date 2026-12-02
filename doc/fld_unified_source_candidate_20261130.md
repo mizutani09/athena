@@ -1,5 +1,9 @@
 # FLD publication source integration candidate, 2026-11-30
 
+This is the 30 November integration record. The later collapse-v2 and
+48/24 km solar review freeze is
+[`fld_unified_publication_source_20261202.md`](fld_unified_publication_source_20261202.md).
+
 ## Identity and scope
 
 This is a **review candidate**, not the source of the already completed
@@ -20,7 +24,7 @@ commits are small and traceable:
 | Solar lower-layer volume heating | `b881e3f0f` | Solar pgen | Restore the selected `bottom_heating_cgs=6.3e10` source in the bottom 10% of the box. |
 | Solar face-flux gravity work | `11172045e` | Solar pgen | Restore the selected `gravity_work_face_flux=true` conservative gravity work path; keep the candidate default false for other inputs. |
 
-The current `src/` tree is `ac742c9b6f63e20bd2970f001a0c5e0fa1a3fd6d`.
+The 30 November `src/` tree was `ac742c9b6f63e20bd2970f001a0c5e0fa1a3fd6d`.
 The pre-solar-PGen-reconciliation tree was
 `fd6d725904a98398c44295ec9eae944fac9374b8`; tests labelled with that
 hash below and in the raw reports must not be attributed to the current tree.
