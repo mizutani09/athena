@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Current-source native/Lis A/B from the read-only WOR-187 MHD collapse restart.
+# Current-source native/Lis A/B from a read-only nonmagnetic table-EOS collapse restart.
 #SBATCH --job-name=wor199_coll_ab
 #SBATCH --partition=M-test-a
 #SBATCH --nodes=1
@@ -20,15 +20,15 @@ export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1 ATHENA_PERFORMANCE_WARMUP=
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
 binary="$root/collapse-athena"
-seed=/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/paper_amr12_v2/long_job_344378/output/paper_B32_amr12_v2.final.rst
-data=/work/mizutaniks/wor183/source_collapse_mgfast_min5/data
+seed=/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/debug/job_337766/output/cfl030_flux_precision16_local.final.rst
+data=/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/bundle/data
 test "$(git -C "$root/source-collapse" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
 test -x "$binary"; test -r "$seed"; test -d "$data"
 sha256sum -c "$root/collapse-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
 case "$nodes" in 1) ranks=64;; 5) ranks=560;; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
 cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
-target=$((2400+cycles))
+target=$((14+cycles))
 runroot="$root/runs/collapse_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
 cat > "$runroot/lis-overlay.in" <<'EOF'
@@ -70,8 +70,8 @@ if (( fields == 1 )); then
 else
   export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 fi
-fixed=(mesh/numlevel=12 time/cfl_number=0.3 time/xorder=2
-  nrfld/fgmres_threshold=2e-8 nrfld/fgmres_restart=40
+fixed=(mesh/numlevel=6 time/cfl_number=0.3 time/xorder=2
+  nrfld/fgmres_threshold=1e-8 nrfld/fgmres_restart=40
   nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles=1
   nrfld/symmetric_rb_sweeps=false nrfld/npresmooth=2 nrfld/npostsmooth=2
   nrfld/omega=1.0 nrfld/smoother=jacobi-rb nrfld/diagnostic_verbosity=0)

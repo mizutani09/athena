@@ -17,6 +17,10 @@ module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
 export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1 ATHENA_PERFORMANCE_WARMUP=1
+# This multilevel convection family has no validated conservative operator in
+# the current source. Reproduce the prior legacy-operator timing as a diagnostic
+# A/B only; do not treat its fields as a production acceptance gate.
+export ATHENA_NRFLD_LEGACY_INTERFACE=1
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
 binary="$root/convection-athena"
