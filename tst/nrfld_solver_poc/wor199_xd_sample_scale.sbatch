@@ -16,8 +16,7 @@ module purge >/dev/null 2>&1
 module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
-export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1
-export ATHENA_PERFORMANCE_WARMUP=1 ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+export OMP_NUM_THREADS=1
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
 variant=${WOR199_VARIANT:-hd}

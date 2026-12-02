@@ -16,7 +16,7 @@ module purge >/dev/null 2>&1
 module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
-export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1 ATHENA_PERFORMANCE_WARMUP=1
+export OMP_NUM_THREADS=1
 # This multilevel convection family has no validated conservative operator in
 # the current source. Reproduce the prior legacy-operator timing as a diagnostic
 # A/B only; do not treat its fields as a production acceptance gate.
@@ -52,13 +52,11 @@ printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nranks=%s\ncycles=%s\nreps=%s
 outputs=(output1/dt=-1 output1/dcycle=0)
 for n in 2 3 4 5 6 7 8; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
 if (( fields == 1 )); then
-  export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=0
   outputs=(output1/dt=-1 output1/dcycle=1
     output2/dt=-1 output2/dcycle="$cycles"
     output3/dt=-1 output3/dcycle="$cycles")
   for n in 4 5 6 7 8; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
 else
-  export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 fi
 fixed=(problem/refine_all_one_level=true
   nrfld/fgmres_threshold=1e-8 nrfld/npresmooth=2 nrfld/npostsmooth=2

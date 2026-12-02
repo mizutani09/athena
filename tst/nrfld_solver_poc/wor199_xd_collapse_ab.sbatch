@@ -16,7 +16,7 @@ module purge >/dev/null 2>&1
 module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
-export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1 ATHENA_PERFORMANCE_WARMUP=1
+export OMP_NUM_THREADS=1
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
 binary="$root/collapse-athena"
@@ -72,13 +72,11 @@ export ATHENA_NRFLD_INPLACE_RESIDUAL=0
 outputs=(output1/dt=-1 output1/dcycle=0)
 for n in 2 3 4 5 6; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
 if (( fields == 1 )); then
-  export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=0
   outputs=(output1/dt=-1 output1/dcycle=1
     output2/dt=-1 output2/dcycle="$cycles"
     output3/dt=-1 output3/dcycle="$cycles")
   for n in 4 5 6; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
 else
-  export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 fi
 fixed=(mesh/numlevel="$seed_numlevel" time/cfl_number=0.3 time/xorder=2
   nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
