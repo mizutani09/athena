@@ -40,7 +40,10 @@ cycles=${WOR199_CYCLES:-30}
 reps=${WOR199_REPS:-3}
 lis_method=${WOR199_LIS_METHOD:-fgmres}
 lis_pc=${WOR199_LIS_PRECONDITIONER:-mg_vcycle}
-case "$lis_method" in fgmres|gmres|bicgstab) ;; *) echo "Unsupported method: $lis_method" >&2; exit 2;; esac
+case "$lis_method" in
+  fgmres|gmres|bicgstab|cgs|bicgstabl|gpbicg|tfqmr|bicgsafe|idr1|idrs|orthomin) ;;
+  *) echo "Unsupported method: $lis_method" >&2; exit 2;;
+esac
 case "$lis_pc" in mg_vcycle|jacobi|none) ;; *) echo "Unsupported preconditioner: $lis_pc" >&2; exit 2;; esac
 suffix=
 if [[ "$lis_method/$lis_pc" != fgmres/mg_vcycle ]]; then
@@ -58,12 +61,15 @@ if [[ -n "$suffix" ]]; then
     printf 'lis_allow_fixed_mg_bicgstab = true\n' >> "$run_input"
   fi
 fi
-printf 'source=%s\nvariant=%s\nlis_method=%s\nlis_preconditioner=%s\nbinary=%s\ninput=%s\nrun_input=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
-  "$WOR199_SOURCE_SHA" "$variant" "$lis_method" "$lis_pc" "$(sha256sum "$binary")" \
+lis_only=${WOR199_LIS_ONLY:-0}
+case "$lis_only" in 0) solvers=(native lis);; 1) solvers=(lis);;
+  *) echo "WOR199_LIS_ONLY must be 0 or 1" >&2; exit 2;; esac
+printf 'source=%s\nvariant=%s\nlis_method=%s\nlis_preconditioner=%s\nlis_only=%s\nbinary=%s\ninput=%s\nrun_input=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
+  "$WOR199_SOURCE_SHA" "$variant" "$lis_method" "$lis_pc" "$lis_only" "$(sha256sum "$binary")" \
   "$(sha256sum "$input")" "$(sha256sum "$run_input")" \
   "$nodes" "$ranks" "$cycles" "$reps" > "$runroot/manifest.txt"
 for rep in $(seq 1 "$reps"); do
-  for solver in native lis; do
+  for solver in "${solvers[@]}"; do
     run="$runroot/${solver}_r${rep}"
     mkdir -p "$run"
     cd "$run"
