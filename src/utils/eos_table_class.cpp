@@ -27,11 +27,6 @@
 #include "../parameter_input.hpp"
 #include "interp_table.hpp"
 
-// Order of datafields for HDF5 EOS tables
-const char *var_names[] = {"p/e(e/rho,rho)", "e/p(p/rho,rho)",
-                           "asq*rho/p(p/rho,rho)", "T(e/rho,rho)",
-                           "dlnT_dlnEgas(rho,e)"};
-
 //----------------------------------------------------------------------------------------
 //! \fn void ReadBinaryTable(std::string fn, EosTable *peos_table)
 //! \brief Read data from binary EOS table and initialize interpolated table.
@@ -75,13 +70,15 @@ void ReadBinaryTable(std::string fn, EosTable *peos_table) {
 
 void ReadHDF5Table(std::string fn, EosTable *peos_table, ParameterInput *pin) {
 #ifndef HDF5OUTPUT
-  {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in EosTable::EosTable, ReadHDF5Table" << std::endl
-        << "HDF5 EOS table specified, but HDF5 flag is not enabled."  << std::endl;
-    ATHENA_ERROR(msg);
-  }
-#endif
+  std::stringstream msg;
+  msg << "### FATAL ERROR in EosTable::EosTable, ReadHDF5Table" << std::endl
+      << "HDF5 EOS table specified, but HDF5 flag is not enabled." << std::endl;
+  ATHENA_ERROR(msg);
+#else
+  // Keep the FLD table fields while matching upstream's HDF5-only declaration scope.
+  static const char *var_names[] = {"p/e(e/rho,rho)", "e/p(p/rho,rho)",
+                                    "asq*rho/p(p/rho,rho)", "T(e/rho,rho)",
+                                    "dlnT_dlnEgas(rho,e)"};
   bool read_ratios = pin->GetOrAddBoolean("hydro", "eos_read_ratios", true);
   std::string dens_lim_field =
       pin->GetOrAddString("hydro", "EOS_dens_lim_field", "LogDensLim");
@@ -109,6 +106,7 @@ void ReadHDF5Table(std::string fn, EosTable *peos_table, ParameterInput *pin) {
   } else {
     for (int i=0; i<peos_table->nVar; ++i) peos_table->EosRatios(i) = 1.0;
   }
+#endif  // HDF5OUTPUT
 }
 
 //----------------------------------------------------------------------------------------
