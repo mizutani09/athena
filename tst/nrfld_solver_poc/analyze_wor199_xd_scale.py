@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize paired XD native/Lis sample or fixed-restart collapse runs."""
+"""Summarize paired XD native/Lis sample or fixed-restart 3D runs."""
 from __future__ import annotations
 
 import argparse
@@ -20,7 +20,7 @@ def run_row(folder: Path, workload: str, nodes: int, ranks: int,
     method = folder.name.split("_r")[0]
     log = (folder / "stdout.log").read_text(errors="replace")
     err = (folder / "stderr.log").read_text(errors="replace")
-    locations = (folder / "output") if workload == "collapse" else folder
+    locations = (folder / "output") if workload in ("collapse", "convection") else folder
     profiles = sorted(locations.glob("performance_rank*.json"))
     rank_data = [json.loads(path.read_text()) for path in profiles]
     walls = [float(row["wall_seconds"]) for row in rank_data]
@@ -68,7 +68,7 @@ def run_row(folder: Path, workload: str, nodes: int, ranks: int,
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("runroot", type=Path)
-    p.add_argument("--workload", choices=("sample", "collapse"), required=True)
+    p.add_argument("--workload", choices=("sample", "collapse", "convection"), required=True)
     p.add_argument("--nodes", type=int, required=True)
     p.add_argument("--ranks", type=int, required=True)
     p.add_argument("--linear-tol", type=float, default=1e-8)
