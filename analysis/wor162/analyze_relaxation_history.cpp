@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -117,6 +118,48 @@ double NormRatio(double error_squared, double norm_squared) {
       ? std::sqrt(std::max(0.0, error_squared/norm_squared)) : 0.0;
 }
 
+struct WindowStats {
+  std::size_t samples = 0;
+  double mean = 0.0;
+  double fractional_standard_deviation = 0.0;
+  double relative_slope_per_window = 0.0;
+};
+
+WindowStats SummarizeWindow(const std::vector<double>& times,
+                            const std::vector<double>& values,
+                            double start_time, double window_width) {
+  if (times.size() != values.size() || times.empty() || !(window_width > 0.0)) {
+    throw std::invalid_argument("invalid late-time window");
+  }
+  const auto begin = std::lower_bound(times.begin(), times.end(), start_time);
+  const std::size_t first = static_cast<std::size_t>(begin-times.begin());
+  WindowStats result;
+  result.samples = times.size()-first;
+  if (result.samples == 0) return result;
+  double mean_time = 0.0;
+  for (std::size_t i = first; i < times.size(); ++i) {
+    mean_time += times[i]/result.samples;
+    result.mean += values[i]/result.samples;
+  }
+  double variance = 0.0;
+  double time_variance = 0.0;
+  double covariance = 0.0;
+  for (std::size_t i = first; i < times.size(); ++i) {
+    const double dt = times[i]-mean_time;
+    const double dv = values[i]-result.mean;
+    variance += dv*dv/result.samples;
+    time_variance += dt*dt;
+    covariance += dt*dv;
+  }
+  const double normalization = std::abs(result.mean);
+  result.fractional_standard_deviation = normalization > 0.0
+      ? std::sqrt(variance)/normalization : 0.0;
+  result.relative_slope_per_window = normalization > 0.0
+      && time_variance > 0.0
+      ? covariance/time_variance*window_width/normalization : 0.0;
+  return result;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -142,6 +185,8 @@ int main(int argc, char** argv) {
         h, "gas_internal_energy_erg");
     const std::size_t self_energy = Column(h, "self_potential_energy_erg");
     const std::size_t core_energy = Column(h, "core_potential_energy_erg");
+    const std::size_t radial_momentum = Column(
+        h, "stellar_radial_momentum_g_cm_s");
     const std::size_t radial_ke = Column(h, "stellar_radial_ke_erg");
     const std::size_t nonradial_ke = Column(h, "stellar_nonradial_perturbation_ke_erg");
     const std::size_t mach2_mass = Column(h, "stellar_radial_mach2_mass_g");
@@ -252,7 +297,8 @@ int main(int argc, char** argv) {
            "radiation_energy_erg,"
            "gas_internal_energy_erg,radiation_to_gas_internal_energy,"
            "radial_mach_rms,radial_mach_max,"
-           "radial_ke_over_abs_W,nonradial_perturbation_ke_over_abs_W,"
+           "radial_ke_over_abs_W,coherent_radial_ke_over_radial_ke,"
+           "nonradial_perturbation_ke_over_abs_W,"
            "mean_radius_cm,rms_radius_cm,virial_relative_residual,"
            "outside_initial_surface_mass_fraction,mean_ellipsoidal_radius,"
            "max_ellipsoidal_radius,radial_mach_max_interior,"
@@ -291,6 +337,7 @@ int main(int argc, char** argv) {
     double maximum_mach_gt_0p3_mass_fraction = 0.0;
     double maximum_virial = 0.0;
     double maximum_radial_ke_fraction = 0.0;
+    double maximum_coherent_radial_ke_fraction = 0.0;
     double maximum_nonradial_ke_fraction = 0.0;
     double maximum_mean_radius_drift = 0.0;
     double maximum_rms_radius_drift = 0.0;
@@ -308,6 +355,20 @@ int main(int argc, char** argv) {
     double maximum_material_force_l2 = 0.0;
     double maximum_full_force_l2 = 0.0;
     double maximum_core_full_force_l2 = 0.0;
+    std::vector<double> sample_times;
+    std::vector<double> radial_ke_series;
+    std::vector<double> nonradial_ke_series;
+    std::vector<double> total_perturbation_ke_series;
+    std::vector<double> mach_rms_series;
+    std::vector<double> mean_radius_series;
+    std::vector<double> full_force_series;
+    sample_times.reserve(h.rows.size());
+    radial_ke_series.reserve(h.rows.size());
+    nonradial_ke_series.reserve(h.rows.size());
+    total_perturbation_ke_series.reserve(h.rows.size());
+    mach_rms_series.reserve(h.rows.size());
+    mean_radius_series.reserve(h.rows.size());
+    full_force_series.reserve(h.rows.size());
     for (std::size_t row_index = 0; row_index < h.rows.size(); ++row_index) {
       const std::vector<double>& row = h.rows[row_index];
       if (has_core_luminosity && row_index > 0) {
@@ -333,6 +394,10 @@ int main(int argc, char** argv) {
           /std::abs(gravity_virial);
       const double binding = std::abs(gravity_virial);
       const double radial_ke_fraction = row[radial_ke]/binding;
+      const double coherent_radial_ke = row[radial_momentum]*row[radial_momentum]
+          /(2.0*row[mass]);
+      const double coherent_radial_ke_fraction = row[radial_ke] > 0.0
+          ? coherent_radial_ke/row[radial_ke] : 0.0;
       const double nonradial_ke_fraction = row[nonradial_ke]/binding;
       const double mean_radius = row[r_mass]/row[mass];
       const double rms_radius = std::sqrt(row[r2_mass]/row[mass]);
@@ -401,6 +466,14 @@ int main(int argc, char** argv) {
           ? NormRatio(row[full_force_error], row[full_force_norm]) : 0.0;
       const double core_full_force_l2 = has_core_full_force
           ? NormRatio(row[core_full_force_error], row[core_full_force_norm]) : 0.0;
+      sample_times.push_back(row[time]);
+      radial_ke_series.push_back(radial_ke_fraction);
+      nonradial_ke_series.push_back(nonradial_ke_fraction);
+      total_perturbation_ke_series.push_back(
+          radial_ke_fraction+nonradial_ke_fraction);
+      mach_rms_series.push_back(mach_rms);
+      mean_radius_series.push_back(mean_radius);
+      full_force_series.push_back(full_force_l2);
       csv << row[time] << ',' << row[time]*kCodeTimeSeconds/kDay << ','
           << row[time]*kCodeTimeSeconds/dynamical_time << ','
           << mass_drift << ',' << j_drift << ',' << row[angular_momentum] << ','
@@ -412,6 +485,7 @@ int main(int argc, char** argv) {
           << gas_internal << ','
           << (gas_internal != 0.0 ? radiation/gas_internal : 0.0) << ','
           << mach_rms << ',' << row[mach_max] << ',' << radial_ke_fraction << ','
+          << coherent_radial_ke_fraction << ','
           << nonradial_ke_fraction << ',' << mean_radius << ','
           << rms_radius << ',' << virial << ','
           << row[outside_mass]/row[mass] << ',' << row[q_mass]/row[mass] << ','
@@ -457,6 +531,8 @@ int main(int argc, char** argv) {
       maximum_virial = std::max(maximum_virial, std::abs(virial));
       maximum_radial_ke_fraction = std::max(
           maximum_radial_ke_fraction, radial_ke_fraction);
+      maximum_coherent_radial_ke_fraction = std::max(
+          maximum_coherent_radial_ke_fraction, coherent_radial_ke_fraction);
       maximum_nonradial_ke_fraction = std::max(
           maximum_nonradial_ke_fraction, nonradial_ke_fraction);
       maximum_mean_radius_drift = std::max(
@@ -516,6 +592,24 @@ int main(int argc, char** argv) {
         ? NormRatio(final[full_force_error], final[full_force_norm]) : 0.0;
     const double final_core_full_force_l2 = has_core_full_force
         ? NormRatio(final[core_full_force_error], final[core_full_force_norm]) : 0.0;
+    const double dynamical_time_code = dynamical_time/kCodeTimeSeconds;
+    const double late_window_start = std::max(
+        sample_times.front(), sample_times.back()-dynamical_time_code);
+    const double late_window_duration_tdyn =
+        (sample_times.back()-late_window_start)/dynamical_time_code;
+    const WindowStats late_radial_ke = SummarizeWindow(
+        sample_times, radial_ke_series, late_window_start, dynamical_time_code);
+    const WindowStats late_nonradial_ke = SummarizeWindow(
+        sample_times, nonradial_ke_series, late_window_start, dynamical_time_code);
+    const WindowStats late_total_perturbation_ke = SummarizeWindow(
+        sample_times, total_perturbation_ke_series,
+        late_window_start, dynamical_time_code);
+    const WindowStats late_mach_rms = SummarizeWindow(
+        sample_times, mach_rms_series, late_window_start, dynamical_time_code);
+    const WindowStats late_mean_radius = SummarizeWindow(
+        sample_times, mean_radius_series, late_window_start, dynamical_time_code);
+    const WindowStats late_full_force = SummarizeWindow(
+        sample_times, full_force_series, late_window_start, dynamical_time_code);
     double initial_meshblock_total = 0.0;
     double final_meshblock_total = 0.0;
     if (has_meshblocks) {
@@ -592,6 +686,10 @@ int main(int argc, char** argv) {
              ? final[mach_gt_0p3_mass]/final[mass] : 0.0) << ",\n"
          << "  \"final_radial_ke_over_abs_W\": "
          << final[radial_ke]/final_binding << ",\n"
+         << "  \"final_coherent_radial_ke_over_radial_ke\": "
+         << (final[radial_ke] > 0.0
+             ? final[radial_momentum]*final[radial_momentum]
+                 /(2.0*final[mass]*final[radial_ke]) : 0.0) << ",\n"
          << "  \"final_nonradial_perturbation_ke_over_abs_W\": "
          << final[nonradial_ke]/final_binding << ",\n"
          << "  \"final_mean_radius_relative_drift\": "
@@ -612,6 +710,42 @@ int main(int argc, char** argv) {
          << ",\n"
          << "  \"final_core_region_full_force_l2_relative\": "
          << final_core_full_force_l2 << ",\n"
+         << "  \"late_window_duration_tdyn\": "
+         << late_window_duration_tdyn << ",\n"
+         << "  \"late_window_samples\": " << late_radial_ke.samples << ",\n"
+         << "  \"late_radial_ke_mean_over_abs_W\": "
+         << late_radial_ke.mean << ",\n"
+         << "  \"late_radial_ke_fractional_stddev\": "
+         << late_radial_ke.fractional_standard_deviation << ",\n"
+         << "  \"late_radial_ke_relative_slope_per_tdyn\": "
+         << late_radial_ke.relative_slope_per_window << ",\n"
+         << "  \"late_nonradial_ke_mean_over_abs_W\": "
+         << late_nonradial_ke.mean << ",\n"
+         << "  \"late_nonradial_ke_fractional_stddev\": "
+         << late_nonradial_ke.fractional_standard_deviation << ",\n"
+         << "  \"late_nonradial_ke_relative_slope_per_tdyn\": "
+         << late_nonradial_ke.relative_slope_per_window << ",\n"
+         << "  \"late_total_perturbation_ke_mean_over_abs_W\": "
+         << late_total_perturbation_ke.mean << ",\n"
+         << "  \"late_total_perturbation_ke_fractional_stddev\": "
+         << late_total_perturbation_ke.fractional_standard_deviation << ",\n"
+         << "  \"late_total_perturbation_ke_relative_slope_per_tdyn\": "
+         << late_total_perturbation_ke.relative_slope_per_window << ",\n"
+         << "  \"late_radial_mach_rms_mean\": " << late_mach_rms.mean << ",\n"
+         << "  \"late_radial_mach_rms_fractional_stddev\": "
+         << late_mach_rms.fractional_standard_deviation << ",\n"
+         << "  \"late_radial_mach_rms_relative_slope_per_tdyn\": "
+         << late_mach_rms.relative_slope_per_window << ",\n"
+         << "  \"late_mean_radius_cm\": " << late_mean_radius.mean << ",\n"
+         << "  \"late_mean_radius_fractional_stddev\": "
+         << late_mean_radius.fractional_standard_deviation << ",\n"
+         << "  \"late_mean_radius_relative_slope_per_tdyn\": "
+         << late_mean_radius.relative_slope_per_window << ",\n"
+         << "  \"late_full_force_l2_mean\": " << late_full_force.mean << ",\n"
+         << "  \"late_full_force_l2_fractional_stddev\": "
+         << late_full_force.fractional_standard_deviation << ",\n"
+         << "  \"late_full_force_l2_relative_slope_per_tdyn\": "
+         << late_full_force.relative_slope_per_window << ",\n"
          << "  \"initial_meshblocks\": " << initial_meshblock_total << ",\n"
          << "  \"final_meshblocks\": " << final_meshblock_total << ",\n"
          << "  \"maximum_meshblocks\": " << maximum_meshblocks << ",\n";
@@ -681,6 +815,8 @@ int main(int argc, char** argv) {
          << "  \"maximum_abs_virial_relative_residual\": " << maximum_virial << ",\n"
          << "  \"maximum_radial_ke_over_abs_W\": "
          << maximum_radial_ke_fraction << ",\n"
+         << "  \"maximum_coherent_radial_ke_over_radial_ke\": "
+         << maximum_coherent_radial_ke_fraction << ",\n"
          << "  \"maximum_nonradial_perturbation_ke_over_abs_W\": "
          << maximum_nonradial_ke_fraction << ",\n"
          << "  \"maximum_abs_mean_radius_relative_drift\": "

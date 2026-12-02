@@ -62,6 +62,11 @@ relaxation_core_radius=${WOR182_RELAXATION_CORE_RADIUS:--1.0}
 relaxation_core_taper_width=${WOR182_RELAXATION_CORE_TAPER_WIDTH:-0.0}
 relaxation_core_strength=${WOR182_RELAXATION_CORE_STRENGTH:-1.0}
 relaxation_core_tau=${WOR182_RELAXATION_CORE_TAU:-$relaxation_velocity_tau}
+core_luminosity_lsun=${WOR182_CORE_LUMINOSITY_LSUN:-input}
+luminosity_arguments=()
+if [[ -n ${WOR182_CORE_LUMINOSITY_LSUN+x} ]]; then
+  luminosity_arguments+=(problem/core_luminosity_lsun="$core_luminosity_lsun")
+fi
 core_relaxation_arguments=(
   problem/relaxation_core_radius_cm="$relaxation_core_radius")
 # Always forward the radius so a negative disabled sentinel overrides any
@@ -117,7 +122,7 @@ git status --short > "$run/git_status.txt"
 sha256sum "$athena_binary" "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
   "$athena_binary" "$restart" "$input" "$preflight_job" \
   "$restart_input_overlay" "$model_tag" \
   "$target_time" "$cfl" "$nlim" "$integrator" "$xorder" \
@@ -137,6 +142,7 @@ printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_
   "$relaxation_taper_end" "$relaxation_core_radius" \
   "$relaxation_core_taper_width" "$relaxation_core_strength" \
   "$relaxation_core_tau" \
+  "$core_luminosity_lsun" \
   "$tasks_per_node" "$job_nodes" "$launch_tasks" \
   "$slurm_ntasks_environment" \
   > "$run/run_config.txt"
@@ -177,6 +183,7 @@ fi
   problem/relaxation_velocity_tau="$relaxation_velocity_tau" \
   problem/relaxation_taper_start="$relaxation_taper_start" \
   problem/relaxation_taper_end="$relaxation_taper_end" \
+  "${luminosity_arguments[@]}" \
   "${core_relaxation_arguments[@]}" \
   output1/dcycle="$history_dcycle" output2/dcycle="$restart_dcycle" \
   output3/dt="$slice_output_dt" output4/dt="$slice_output_dt" \
