@@ -2238,6 +2238,14 @@ void linearMGDriver::SolveLisUser(int stage) {
   }
   const LIS_INT n = context.local_size;
   const bool csr_matrix = lis_matrix_format_ == "csr";
+#ifdef NRFLD_LIS_MPI
+  if (lis_preconditioner_ == "saamg") {
+    // Lis 2.1.26's Fortran SA-AMG timer treats an MPI_Wtime() value of zero
+    // as an unset start time.  Open MPI returns zero on its first call.
+    // Initialize that clock before Lis enters the SA-AMG setup.
+    MPI_Wtime();
+  }
+#endif
   std::vector<int> root_gid_by_flat;
   if (csr_matrix) {
     // A direct seven-point CSR row is exact only on a uniform periodic mesh.
