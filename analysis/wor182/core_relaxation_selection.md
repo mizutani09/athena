@@ -112,3 +112,46 @@ The next discriminating experiments use identical undamped checkpoints:
 
 The long-run launcher now rejects M/P bulk or large-queue launches unless a
 completed debug/test preflight job is supplied through `WOR182_PREFLIGHT_JOB`.
+
+## Control and damping response (2026-12-03)
+
+The undamped nonrotating control 353583 completed `t=952--1626` on five nodes.
+It is numerically healthy but physically fails the stability gates:
+
+| quantity | start | end |
+|---|---:|---:|
+| RMS radial Mach | 0.155 | 0.286 |
+| stellar mass with radial Mach > 0.1 | 0.0585 | 0.484 |
+| radial KE / abs(W) | 3.30e-4 | 4.73e-3 |
+| nonradial perturbation KE / abs(W) | 7.37e-5 | 1.62e-3 |
+| full-force L2 | 0.0331 | 0.0169 |
+
+The force residual falls while kinetic energy and the participating mass grow.
+Thus a persistent static force error is not the sole driver; a large inherited
+mode survives in a model whose mean force balance improves.  The rotating
+control 353584 shows the same trend while still running: by `t=2331`, RMS
+radial Mach is 0.236, the mass fraction above Mach 0.1 is 0.578, and nonradial
+KE is `4.32e-3 abs(W)`.
+
+Restart-slice localization is also different in the two models.  In the
+nonrotating checkpoint, 57.3% of equatorial radial KE lies inside 100 R_sun,
+mostly between 20 and 65 R_sun.  In the rotating checkpoint only 11.3% lies
+inside 100 R_sun; 43.3% lies between 400 and 800 R_sun.  Force values from
+these restart-only slices are not used because their FLD face state is stale.
+
+Temporary whole-star damping gives a useful discriminant:
+
+| model | tau | final RMS radial Mach | final mass fraction above Mach 0.1 | final radial KE / abs(W) | final full-force L2 |
+|---|---:|---:|---:|---:|---:|
+| nonrotating | 5 | 0.0592 | 0.0380 | 8.08e-5 | 0.0341 |
+| nonrotating | 2 | 0.0146 | 0.00564 | 1.09e-5 | 0.0372 |
+| rotating | 5 | 0.0766 | 0.129 | 4.30e-4 | 0.0184 |
+| rotating | 2 | 0.0178 | 0.00260 | 2.49e-5 | 0.0199 |
+
+Tau=2 removes the large-amplitude velocity field without improving the
+instantaneous full-force residual.  Jobs 353968 and 353969 therefore test the
+on-to-off taper itself on the debug/test queue.  Dependent jobs 353970 and
+353971 perform a 0.5-dynamical-time full-damping phase followed by a
+one-dynamical-time smooth taper and a short undamped handoff.  They are model
+construction runs, not stability acceptance runs; their final checkpoints
+must still pass a new debug gate and at least three undamped dynamical times.
