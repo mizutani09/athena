@@ -1,0 +1,8 @@
+problem,ranks,method,preconditioner,job_id,successful_solves_before_failure,failed_solve_index,lis_status,failed_iterations,failed_true_relative_residual,failed_solve_seconds,cycle_completed,reason
+periodic_HD_3D,112,bicgstab,mg_vcycle,353404,0,1,4,301,2.0022213224219094e-06,54.844961858,False,max_iterations
+periodic_HD_3D,112,bicgstab,jacobi,353442,1,2,4,301,4.9379370631884662e-05,11.122853418,False,max_iterations
+periodic_HD_3D,112,gmres,jacobi,353443,0,1,4,301,1.6819273114116081e-06,7.090236347,False,max_iterations
+periodic_HD_3D,112,bicgstabl,jacobi,353585,1,2,4,302,4.9596188142873674e-05,5.286263272,False,max_iterations
+periodic_HD_3D,112,gpbicg,jacobi,353586,1,2,4,301,2.1470600250604317e-05,7.157472986,False,max_iterations
+periodic_HD_3D,112,tfqmr,jacobi,353587,0,1,4,301,4.3383457009408648e-03,5.517219318,False,max_iterations
+periodic_HD_3D,112,idrs,jacobi,353588,1,2,4,301,2.5260076495797597e-02,3.310074690,False,max_iterations
