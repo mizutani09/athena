@@ -1,5 +1,10 @@
 # WOR-196/199: preconditioners and an eight-times-larger Schur problem
 
+> 2026-12-02追記: 以下はCSR実験経路を追加する前のUSER実験記録。
+> 実Schur系でのCSR ILU/SSOR/SA-AMG比較は
+> [新しい前処理レポート](nrfld_lis_real_schur_preconditioners_20261202.md)を参照。
+> MG付きGMRES/BiCGSTABも後続の明示的な実験フラグでは試験した。
+
 ## Scope and source constraints
 
 This study uses the isolated `exp/wor199-lis-mpi-20261130` branch. It does
