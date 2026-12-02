@@ -58,6 +58,8 @@ if [[ -n "$suffix" ]]; then
     "$lis_method" "$lis_pc" >> "$run_input"
   if [[ "$lis_method/$lis_pc" == bicgstab/mg_vcycle ]]; then
     printf 'lis_allow_fixed_mg_bicgstab = true\n' >> "$run_input"
+  elif [[ "$lis_method/$lis_pc" == gmres/mg_vcycle ]]; then
+    printf 'lis_allow_fixed_mg_gmres = true\n' >> "$run_input"
   fi
 fi
 lis_only=${WOR199_LIS_ONLY:-0}

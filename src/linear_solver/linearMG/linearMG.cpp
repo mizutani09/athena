@@ -217,6 +217,8 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
         "nrfld", "lis_allow_adaptive_amr", false);
     lis_allow_fixed_mg_bicgstab_ = pin->GetOrAddBoolean(
         "nrfld", "lis_allow_fixed_mg_bicgstab", false);
+    lis_allow_fixed_mg_gmres_ = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_fixed_mg_gmres", false);
     const std::vector<std::string> lis_methods = {
         "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
         "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
@@ -240,17 +242,19 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
         "nrfld", "amr_correction_prolongation", "minmod");
     const std::string coarse_solver = pin->GetOrAddString(
         "nrfld", "coarse_solver", "direct");
-    const bool fixed_mg_bicgstab = lis_method_ == "bicgstab"
-        && lis_allow_fixed_mg_bicgstab_ && !ffas_
+    const bool fixed_mg_krylov =
+        ((lis_method_ == "bicgstab" && lis_allow_fixed_mg_bicgstab_)
+         || (lis_method_ == "gmres" && lis_allow_fixed_mg_gmres_))
+        && !ffas_
         && !residual_minimizing_prolongation_
         && (!pmy_mesh_->multilevel
             || (correction_prolongation == "constant"
                 && coarse_solver == "legacy"));
     if (lis_preconditioner_ == "mg_vcycle" && lis_method_ != "fgmres"
-        && !fixed_mg_bicgstab) {
+        && !fixed_mg_krylov) {
       std::stringstream msg;
-      msg << "Lis mg_vcycle requires fgmres, or bicgstab with "
-          << "lis_allow_fixed_mg_bicgstab=true, fas=false, "
+      msg << "Lis mg_vcycle requires fgmres, or bicgstab/gmres with the "
+          << "matching lis_allow_fixed_mg_* flag=true, fas=false, "
           << "residual_minimizing_prolongation=false, and constant "
           << "AMR correction prolongation and coarse_solver=legacy "
           << "on multilevel meshes.";
