@@ -87,10 +87,14 @@ The duration also needs physical context.  For the 21 Msun, 895 Rsun model,
 `sqrt(G M/R) = 6.69e6 cm/s`.  The rotating run's late RMS Mach near 0.24
 corresponds to a characteristic speed near `1.60e6 cm/s`, so one full-radius
 crossing estimate is about `3.76 t_dyn`.  The synchronous rotation period is
-`15.15 t_dyn`.  Consequently, a six-dynamical-time run is long enough to
-reject prompt numerical failure but spans only about 1.6 of these crude
-envelope crossings and less than half a rotation.  Statistical stationarity,
-not elapsed `t_dyn` alone, remains necessary.
+`15.15 t_dyn`.  The target time of job 353584 is about `6 t_dyn` only as an
+absolute simulation clock: its undamped history starts at code time 1996 and
+ends at 2820, so the independently auditable segment is only `1.75 t_dyn`.
+Earlier construction and relaxation time must not be counted as undamped
+validation.  The analyzer now reports history duration separately from the
+absolute final time and labels every segment shorter than `3 t_dyn` as
+`preflight_only`.  Statistical stationarity, not the absolute clock alone,
+remains necessary.
 
 ## Construction experiment
 

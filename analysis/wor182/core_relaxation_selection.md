@@ -155,3 +155,11 @@ on-to-off taper itself on the debug/test queue.  Dependent jobs 353970 and
 one-dynamical-time smooth taper and a short undamped handoff.  They are model
 construction runs, not stability acceptance runs; their final checkpoints
 must still pass a new debug gate and at least three undamped dynamical times.
+
+After the EOS-consistent stratification audit identified the fast bulk
+buoyancy instability in the source profile, unstarted jobs 353970 and 353971
+were cancelled.  Damping the same superadiabatic profile would suppress its
+response without removing the cause.  The replacement path is the separately
+constructed material+radiation mixture-isentrope candidate, first through an
+exact-resolution debug gate and then through at least three continuously
+recorded undamped dynamical times.
