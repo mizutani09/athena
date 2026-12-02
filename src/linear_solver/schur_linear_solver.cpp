@@ -8,6 +8,7 @@
 class MGSchurLinearSolver final : public SchurLinearSolver {
  public:
   MGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
+  bool RequiresMultigrid() const final { return true; }
   CorrectionLocation Solve(linearMGDriver &driver, int) final {
     driver.SolveMG();
     return CorrectionLocation::multigrid;

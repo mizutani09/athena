@@ -19,7 +19,9 @@ NewtonRaphsonDriver
                                                    └─ Lis built-in (CSR)
 ```
 
-FGMRES の MG 固定 lambda を除き、`ApplyNative` から前処理を実行する。Lis も同じ選択オブジェクトから `LisType` と登録処理を取得する。MG は一つの具体的な前処理であり、前処理の基底やsolverの基底ではない。既定の `linear_solver=mg` は独立した MG 線形 solver として維持する。既存のMG階層と境界はdriver内に残り、数値ループを一度に移さないことで既定挙動を保つ。この段階では MG を使用しない場合も driver の MG 準備が走るため、非MG構成のメモリ節約はまだ限定的。
+FGMRES の MG 固定 lambda を除き、`ApplyNative` から前処理を実行する。Lis も同じ選択オブジェクトから `LisType` と登録処理を取得する。MG は一つの具体的な前処理であり、前処理の基底やsolverの基底ではない。既定の `linear_solver=mg` は独立した MG 線形 solver として維持する。既存のMG階層と境界はdriver内に残り、数値ループを一度に移さないことで既定挙動を保つ。
+
+後続の階層準備整理では、solverの `RequiresMultigrid()` と診断フラグで、MG source/係数の転送、階層構築、Galerkin階層更新を実行するか決める。直接MG solverとMG前処理は準備を行い、Identity/Jacobi/Lis内蔵前処理は通常省く。MG行列を参照する係数・handoff診断を有効にした場合は準備を維持する。MeshBlockの補正境界とSchur作用はこの分岐の外にある。MGデータ構造の初期割当はまだ共通driverに残る。
 
 `nrfld/linear_preconditioner` は自前FGMRESとLisに共通の選択キー。省略時、自前FGMRESは従来どおり `mg_vcycle`、Lisは従来の `lis_preconditioner` を使う。両キーを明示して矛盾した場合は設定エラーとする。`mg` と `uniform_pcg` solverにこのキーを指定した場合もエラー。Lis USER は `none/jacobi/mg_vcycle`、CSR は `none/jacobi/ilu/ilut/iluc/ssor/saamg`。Lis は引き続き optional dependency。自前FGMRESの `none/jacobi/mg_vcycle` が動作する。
 
@@ -43,6 +45,19 @@ uniform Test C、64×32×32 セル、2 MPI rank、4 cycle、相対残差目標 1
 
 ## 残る境界
 
-`linearMGDriver` はまだ既存の数値ループを持つため、派生 solver は算法へのadapterである。Schur matrix-free作用と分散ベクトル演算をdriverから独立したcontextへ抜き出すことは可能だが、MPI/AMR境界の同値性を確認しながら段階的に行う。MGを使わない場合のMG階層準備省略は、境界処理との依存を解いてから行う。既存の `uniform_pcg` は単一MeshBlock向けのまま維持し、汎用前処理対象にはしない。
+`linearMGDriver` はまだ既存の数値ループを持つため、派生 solver は算法へのadapterである。Schur matrix-free作用と分散ベクトル演算をdriverから独立したcontextへ抜き出すことは可能だが、MPI/AMR境界の同値性を確認しながら段階的に行う。MGデータ構造そのものの初期割当を完全に除くにはdriverとMeshBlock workspaceの責務をさらに分ける必要がある。既存の `uniform_pcg` は単一MeshBlock向けのまま維持し、汎用前処理対象にはしない。
+
+## 20 cycleの階層準備A/B
+
+uniform Test C、64×32×32セル、2 MPI rank、20 cycle。階層準備を常に行う直前バイナリと、必要なときだけ行う新バイナリを同じ入力で交互に2回ずつ実行した。時間はMPI起動を含む全実行の中央値、RSSはrank最大値の中央値（KiB）。再現ランナーと全16 runの生データは `tst/nrfld_solver_poc/wor199_hierarchy_benchmark.py` と `wor199_hierarchy_20cycle_20261203.csv`。
+
+| solver / 前処理 | 準備前 秒 | 準備後 秒 | 準備前 RSS KiB | 準備後 RSS KiB | 総線形反復数 | 最大真相対残差 |
+|---|---:|---:|---:|---:|---:|---:|
+| native FGMRES / MG | 8.320 | 8.483 | 233876 | 233966 | 100 | 5.88e-10 |
+| native FGMRES / Jacobi | 9.891 | 9.990 | 233470 | 228778 | 360 | 7.24e-9 |
+| Lis FGMRES USER / MG | 8.413 | 7.594 | 234808 | 234584 | 100 | 5.88e-10 |
+| Lis FGMRES CSR / none | 6.832 | 6.636 | 239948 | 235372 | 257 | 9.83e-9 |
+
+全構成で20 cycle完走し、各構成の総反復数とNewton最終L2は前後で文字列一致。4 cycleの各solveの線形残差も前後で一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも反復数、各solve線形残差、Newton最終L2が一致した。単一MeshBlock・1 rankのuniform-PCGは4 cycleで各8反復、反復残差とNewton最終L2が前後で一致した。MG行列を参照する係数・handoff診断を有効にしたFGMRES+Jacobiも `hierarchy_required=1` で完走。LisなしMPIビルドも成功し、既定MGとFGMRES+Jacobiが4 cycle完走した。非MGのrank RSSは約4.5 MiB小さい。ただし時間はMG経路にも大きな揺れがあり、2回ずつの測定から速度向上は主張しない。デフォルト変更や性能順位の判断には使わない。
 
 XDではWOR-199の20ノードMHD試験 `353582` がP-test-aで待機中。2026-12-03 00:52 JST時点、短時間のP系/M系キューに20ノードの空きがなかった。キュー変更で開始が早まる根拠がないため維持した。既存の1/5/10ノードMHDと20ノードHD試験は完了済み。

@@ -507,6 +507,9 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
               << " divergence_patience=" << divergence_patience_
               << " max_transient_growth=" << max_transient_growth_
               << " solver=" << linear_solver
+              << " hierarchy_required="
+              << (solver_->RequiresMultigrid()
+                  || coefficient_diagnostics_ || handoff_diagnostics_)
               << " coarse_operator=" << coarse_operator << std::endl;
     if (linear_solver == "fgmres") {
       std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << fgmres_restart_
@@ -1528,9 +1531,9 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
 //----------------------------------------------------------------------------------------
 //! \brief Restarted right-preconditioned FGMRES on the distributed fine-grid operator.
 //!
-//! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.  One
-//! or more existing V-cycles form a flexible right preconditioner, so a nonstationary or
-//! nonsymmetric MG response is permitted.
+//! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.
+//! The selected SchurPreconditioner supplies a right-preconditioned direction;
+//! FGMRES also permits a nonstationary MG V-cycle response.
 void linearMGDriver::SolveFGMRES(int stage) {
   using BlockVector = FGMRESBlockVector;
   auto make_vector = [&]() {
@@ -2826,45 +2829,53 @@ void linearMGDriver::Solve(int stage, Real dt) {
       : static_cast<linearMG*>(vmg_.front())->pmy_block_->prfld;
   const bool mixed_implicit = mixed_fld != nullptr
       && mixed_fld->MixedFrameCoupled();
+  // Fine-grid Krylov and its MeshBlock correction boundaries do not need the
+  // MG hierarchy unless the selected solver/preconditioner (or an MG-based
+  // diagnostic) actually uses it.
+  const bool prepare_multigrid = solver_->RequiresMultigrid()
+      || coefficient_diagnostics_ || handoff_diagnostics_;
 
-  // load the source
-#pragma omp parallel for num_threads(nthreads_)
-  for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
-    linearMG *pmg = static_cast<linearMG*>(*itr);
-    // assume all the data are located on the same node
-    // FLD *prfld = pmg->pmy_block_->prfld;
-    NewtonRaphson *pnr = pmg->pmy_block_->pnr;
-    pmg->LoadSource(pnr->src_, 0, NGHOST, 1.0);
-    pmg->LoadFinestData(pnr->delta_u_, 0, NGHOST); // caution! should be zero
-    if (mixed_implicit || !cache_coefficient_hierarchy_ || !coefficient_hierarchy_cached_
-        || mode_ == 0 || pmy_mesh_->amr_updated) {
-      pmg->LoadCoefficients(pnr->coeff_, NGHOST);
-    } else {
-      // In NRFLD the face diffusion coefficients and DCCF are fixed during a
-      // hydro step.  Only the local Schur-complement diagonal changes.
-      pmg->LoadCoefficient(pnr->coeff_, linearSolver::DCCS, NGHOST);
+  // Load the MG hierarchy only for a consumer that needs it.  The Newton
+  // source, coefficients and correction remain in their MeshBlock arrays.
+  if (prepare_multigrid) {
+  #pragma omp parallel for num_threads(nthreads_)
+    for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
+      linearMG *pmg = static_cast<linearMG*>(*itr);
+      // assume all the data are located on the same node
+      // FLD *prfld = pmg->pmy_block_->prfld;
+      NewtonRaphson *pnr = pmg->pmy_block_->pnr;
+      pmg->LoadSource(pnr->src_, 0, NGHOST, 1.0);
+      pmg->LoadFinestData(pnr->delta_u_, 0, NGHOST); // caution! should be zero
+      if (mixed_implicit || !cache_coefficient_hierarchy_ || !coefficient_hierarchy_cached_
+          || mode_ == 0 || pmy_mesh_->amr_updated) {
+        pmg->LoadCoefficients(pnr->coeff_, NGHOST);
+      } else {
+        // In NRFLD the face diffusion coefficients and DCCF are fixed during a
+        // hydro step.  Only the local Schur-complement diagonal changes.
+        pmg->LoadCoefficient(pnr->coeff_, linearSolver::DCCS, NGHOST);
+      }
+      // pmg->AddFLDSource(prfld->source, NGHOST, dt_);
     }
-    // pmg->AddFLDSource(prfld->source, NGHOST, dt_);
-  }
 
-  // std::cout << "Source loaded to linearMG. Start to solve... at " << Globals::my_rank << std::endl;
+    // std::cout << "Source loaded to linearMG. Start to solve... at " << Globals::my_rank << std::endl;
 
-  const bool rebuild_coefficients = mixed_implicit || !cache_coefficient_hierarchy_
-                                  || !coefficient_hierarchy_cached_
-                                  || mode_ == 0 || pmy_mesh_->amr_updated;
-  if (rebuild_coefficients) {
-    SetupMultigrid(false);
-    coefficient_hierarchy_cached_ = true;
-  } else {
-    SetupMultigrid(true);
-    SetupCoefficient(linearSolver::DCCS);
-    CalculateMatrixAll();
-  }
-  BuildGalerkinHierarchy();
-  if (coefficient_diagnostics_
-      && coefficient_diagnostic_count_ < coefficient_diagnostic_limit_) {
-    PrintCoefficientDiagnostics();
-    ++coefficient_diagnostic_count_;
+    const bool rebuild_coefficients = mixed_implicit || !cache_coefficient_hierarchy_
+                                    || !coefficient_hierarchy_cached_
+                                    || mode_ == 0 || pmy_mesh_->amr_updated;
+    if (rebuild_coefficients) {
+      SetupMultigrid(false);
+      coefficient_hierarchy_cached_ = true;
+    } else {
+      SetupMultigrid(true);
+      SetupCoefficient(linearSolver::DCCS);
+      CalculateMatrixAll();
+    }
+    BuildGalerkinHierarchy();
+    if (coefficient_diagnostics_
+        && coefficient_diagnostic_count_ < coefficient_diagnostic_limit_) {
+      PrintCoefficientDiagnostics();
+      ++coefficient_diagnostic_count_;
+    }
   }
   // std::cout << "setup done at " << Globals::my_rank << std::endl;
   const bool correction_in_meshblock = solver_->Solve(*this,stage)

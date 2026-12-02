@@ -20,6 +20,9 @@ class SchurLinearSolver {
       : preconditioner_(std::move(preconditioner)) {}
   virtual ~SchurLinearSolver() = default;
   virtual CorrectionLocation Solve(linearMGDriver &driver, int stage) = 0;
+  virtual bool RequiresMultigrid() const {
+    return preconditioner_ != nullptr && preconditioner_->RequiresMultigrid();
+  }
   SchurPreconditioner *Preconditioner() const { return preconditioner_.get(); }
 
  private:
