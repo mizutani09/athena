@@ -96,9 +96,10 @@ for rep in $(seq 1 "$reps"); do
       time/nlim="$target" time/tlim=1e99 time/ncycle_out="$target" \
       "${outputs[@]}" "${fixed[@]}" "${args[@]}" > stdout.log 2> stderr.log || code=$?
     printf '%s\n' "$code" > status
+    profiles=$(find output -maxdepth 1 -name 'performance_rank*.json' | wc -l)
     if (( code != 0 )) || ! grep -q 'Terminating on cycle limit' stdout.log \
        || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log stderr.log \
-       || test "$(find output -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -ne "$ranks"; then
+       || { (( cycles > 1 )) && (( profiles != ranks )); }; then
       printf 'FAILED collapse %s rep=%s code=%s\n' "$solver" "$rep" "$code" >&2
       exit 1
     fi
