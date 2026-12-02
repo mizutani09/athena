@@ -1,5 +1,8 @@
 # NR-FLD solver structure and performance gate (2026-12-01)
 
+> この節のLis/CSR対応範囲は2026-12-01時点の記録です。現在の構成は
+> [2026-12-02の設計図](nrfld_solver_current_architecture_20261202.md)を参照。
+
 This note applies to experimental commit `f498b73ab` and its descendants. It
 does not alter the WOR-114 publication source. The performance questions and
 measurement conventions come from Linear WOR-20, WOR-183, WOR-185, and WOR-187.
