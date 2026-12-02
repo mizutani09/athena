@@ -19,6 +19,12 @@
 namespace {
 
 constexpr double kRadiationConstant = 7.5657e-15;
+constexpr double kDynamicalTimeSeconds = 1.03413107e7;
+
+struct AdiabaticDerivatives {
+  double nabla;
+  double gamma1;
+};
 
 struct MaterialState {
   double pressure;
@@ -128,9 +134,10 @@ class EosTable {
     return FromRhoTemperature(rho, std::pow(10.0, 0.5*(lower+upper)));
   }
 
-  double MixtureNablaAd(double rho, double temperature) const {
+  AdiabaticDerivatives MixtureAdiabaticDerivatives(
+      double rho, double temperature) const {
     const MaterialState center = FromRhoTemperature(rho, temperature);
-    if (!std::isfinite(center.entropy)) return NAN;
+    if (!std::isfinite(center.entropy)) return {NAN, NAN};
     const double target_entropy = center.entropy
         +4.0*kRadiationConstant*std::pow(temperature, 3)/(3.0*rho);
     auto temperature_on_adiabat = [&](double trial_rho) {
@@ -181,8 +188,11 @@ class EosTable {
     const double p_plus = plus.pressure
         +kRadiationConstant*std::pow(t_plus, 4)/3.0;
     if (!(t_minus > 0.0) || !(t_plus > 0.0)
-        || !(p_minus > 0.0) || !(p_plus > 0.0)) return NAN;
-    return std::log(t_plus/t_minus)/std::log(p_plus/p_minus);
+        || !(p_minus > 0.0) || !(p_plus > 0.0)) return {NAN, NAN};
+    const double dlnp = std::log(p_plus/p_minus);
+    return {std::log(t_plus/t_minus)/dlnp,
+            std::log(rho_plus/rho_minus)/dlnp > 0.0
+                ? dlnp/std::log(rho_plus/rho_minus) : NAN};
   }
 
  private:
@@ -263,8 +273,11 @@ struct AuditRow {
   MaterialState material;
   double radiation_pressure_fraction;
   double mixture_nabla_ad;
+  double mixture_gamma1;
   double profile_nabla;
   double gamma_profile;
+  double effective_gravity;
+  double brunt_vaisala_frequency_squared;
 };
 
 std::vector<AuditRow> Audit(const EosTable& eos,
@@ -276,18 +289,29 @@ std::vector<AuditRow> Audit(const EosTable& eos,
     if (!std::isfinite(state.temperature)) continue;
     const double radiation_pressure = kRadiationConstant
         *std::pow(state.temperature, 4)/3.0;
+    const AdiabaticDerivatives adiabatic = eos.MixtureAdiabaticDerivatives(
+        row.density, state.temperature);
     rows.push_back({row, state, radiation_pressure/row.pressure,
-                    eos.MixtureNablaAd(row.density, state.temperature),
-                    NAN, NAN});
+                    adiabatic.nabla, adiabatic.gamma1,
+                    NAN, NAN, NAN, NAN});
   }
   for (std::size_t index = 1; index+1 < rows.size(); ++index) {
     const AuditRow& lower = rows[index-1];
     const AuditRow& upper = rows[index+1];
     const double dlnp = std::log(upper.profile.pressure/lower.profile.pressure);
+    const double dr = upper.profile.radius-lower.profile.radius;
     rows[index].profile_nabla =
         std::log(upper.material.temperature/lower.material.temperature)/dlnp;
     rows[index].gamma_profile = dlnp
         /std::log(upper.profile.density/lower.profile.density);
+    const double dpdr = (upper.profile.pressure-lower.profile.pressure)/dr;
+    rows[index].effective_gravity = -dpdr/rows[index].profile.density;
+    const double dlnpdr = dlnp/dr;
+    const double dlnrhodr = std::log(
+        upper.profile.density/lower.profile.density)/dr;
+    rows[index].brunt_vaisala_frequency_squared =
+        rows[index].effective_gravity
+        *(dlnpdr/rows[index].mixture_gamma1-dlnrhodr);
   }
   return rows;
 }
@@ -298,7 +322,9 @@ void Write(const std::vector<AuditRow>& rows, const std::string& path) {
   output << "radius_cm,mu,density_g_cm3,total_pressure_dyn_cm2,"
       "temperature_k,material_pressure_dyn_cm2,radiation_pressure_fraction,"
       "material_entropy_cgs,material_nabla_ad,mixture_nabla_ad,"
-      "profile_nabla,gamma_profile,superadiabaticity\n"
+      "mixture_gamma1,profile_nabla,gamma_profile,superadiabaticity,"
+      "effective_gravity_cm_s2,brunt_vaisala_frequency_squared_s-2,"
+      "convective_growth_time_s,convective_growth_time_over_tdyn\n"
       << std::scientific << std::setprecision(12);
   for (const AuditRow& row : rows) {
     output << row.profile.radius << ',' << row.profile.mu << ','
@@ -306,14 +332,22 @@ void Write(const std::vector<AuditRow>& rows, const std::string& path) {
         << row.material.temperature << ',' << row.material.pressure << ','
         << row.radiation_pressure_fraction << ',' << row.material.entropy << ','
         << row.material.nabla_ad << ',' << row.mixture_nabla_ad << ','
-        << row.profile_nabla << ',' << row.gamma_profile << ','
-        << row.profile_nabla-row.mixture_nabla_ad << '\n';
+        << row.mixture_gamma1 << ',' << row.profile_nabla << ','
+        << row.gamma_profile << ','
+        << row.profile_nabla-row.mixture_nabla_ad << ','
+        << row.effective_gravity << ','
+        << row.brunt_vaisala_frequency_squared << ',';
+    const double growth_time = row.brunt_vaisala_frequency_squared < 0.0
+        ? 1.0/std::sqrt(-row.brunt_vaisala_frequency_squared) : NAN;
+    output << growth_time << ',' << growth_time/kDynamicalTimeSeconds << '\n';
   }
 }
 
 void Summarize(const std::vector<AuditRow>& rows, const std::string& name) {
   double maximum = -std::numeric_limits<double>::infinity();
   double minimum = std::numeric_limits<double>::infinity();
+  double minimum_growth_time = std::numeric_limits<double>::infinity();
+  double minimum_growth_radius = NAN;
   double unstable_inner = NAN, unstable_outer = NAN;
   std::size_t valid = 0, unstable = 0;
   for (const AuditRow& row : rows) {
@@ -327,6 +361,14 @@ void Summarize(const std::vector<AuditRow>& rows, const std::string& name) {
       if (!std::isfinite(unstable_inner)) unstable_inner = row.profile.radius;
       unstable_outer = row.profile.radius;
     }
+    if (row.brunt_vaisala_frequency_squared < 0.0) {
+      const double growth_time = 1.0/std::sqrt(
+          -row.brunt_vaisala_frequency_squared);
+      if (growth_time < minimum_growth_time) {
+        minimum_growth_time = growth_time;
+        minimum_growth_radius = row.profile.radius;
+      }
+    }
   }
   std::cout << name << " samples=" << rows.size() << " valid_gradient="
       << valid << " unstable_fraction="
@@ -334,7 +376,11 @@ void Summarize(const std::vector<AuditRow>& rows, const std::string& name) {
       << " superadiabaticity_min=" << minimum
       << " superadiabaticity_max=" << maximum
       << " unstable_inner_cm=" << unstable_inner
-      << " unstable_outer_cm=" << unstable_outer << '\n';
+      << " unstable_outer_cm=" << unstable_outer
+      << " minimum_convective_growth_time_s=" << minimum_growth_time
+      << " minimum_convective_growth_time_over_tdyn="
+      << minimum_growth_time/kDynamicalTimeSeconds
+      << " minimum_growth_radius_cm=" << minimum_growth_radius << '\n';
 }
 
 }  // namespace

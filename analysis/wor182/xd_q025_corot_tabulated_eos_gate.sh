@@ -51,6 +51,9 @@ radiative_surface_match_density=${WOR182_RADIATIVE_SURFACE_MATCH_DENSITY:-1.0e-9
 radiative_surface_superadiabatic_peak=${WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK:-0.0}
 radiative_surface_superadiabatic_width=${WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_WIDTH:-0.1}
 pointwise_fld_surface_cells=${WOR182_POINTWISE_FLD_SURFACE_CELLS:-false}
+surface_refinement_level=${WOR182_SURFACE_REFINEMENT_LEVEL:-2}
+surface_refinement_density=${WOR182_SURFACE_REFINEMENT_DENSITY:-3.0e-9}
+surface_refinement_use_tracer=${WOR182_SURFACE_REFINEMENT_USE_TRACER:-false}
 mesh_root_nx=${WOR182_MESH_ROOT_NX:-input}
 mesh_half_width_rsun=${WOR182_MESH_HALF_WIDTH_RSUN:-input}
 mesh_arguments=()
@@ -102,7 +105,7 @@ git status --short > "$run/git_status.txt"
 sha256sum bin/athena "$input" "$profile_file" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\ncore_mass_g=%s\ncore_support_radius_cm=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nmesh_root_nx=%s\nmesh_half_width_rsun=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
+printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\ncore_mass_g=%s\ncore_support_radius_cm=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nmesh_root_nx=%s\nmesh_half_width_rsun=%s\nsurface_refinement_level=%s\nsurface_refinement_density_g_cm3=%s\nsurface_refinement_use_tracer=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
   "$input" "$model_tag" "$profile_file" "$actual_profile_sha256" "$angular_velocity" \
   "$atmosphere_density" "$atmosphere_pressure" \
   "$atmosphere_reference_radius" "$surface_polar_radius" \
@@ -111,6 +114,8 @@ printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velo
   "$planck_taper_radius" \
   "$planck_taper_polar_radius" \
   "$mesh_root_nx" "$mesh_half_width_rsun" \
+  "$surface_refinement_level" "$surface_refinement_density" \
+  "$surface_refinement_use_tracer" \
   "$integrator" "$nlim" "$tlim" "$cfl" \
   "$core_luminosity_lsun" "$luminosity_heating_radius_cm" \
   "$rebuild_radiative_surface" \
@@ -145,6 +150,9 @@ set +e
   problem/core_support_radius_cm="$core_support_radius" \
   problem/atmosphere_planck_taper_radius_cm="$planck_taper_radius" \
   problem/atmosphere_planck_taper_polar_radius_cm="$planck_taper_polar_radius" \
+  problem/surface_refinement_level="$surface_refinement_level" \
+  problem/surface_refinement_density_g_cm3="$surface_refinement_density" \
+  problem/surface_refinement_use_tracer="$surface_refinement_use_tracer" \
   problem/core_luminosity_lsun="$core_luminosity_lsun" \
   problem/luminosity_heating_radius_cm="$luminosity_heating_radius_cm" \
   problem/rebuild_radiative_surface="$rebuild_radiative_surface" \
