@@ -16,25 +16,29 @@ def main() -> None:
     parser.add_argument("--min-steps", type=int, default=20)
     parser.add_argument("--min-reps", type=int, default=3)
     args = parser.parse_args()
-    groups: dict[tuple[str, int, str], list[dict]] = {}
+    groups: dict[tuple[str, str, int, str], list[dict]] = {}
     for root in args.runs.iterdir():
-        match = re.fullmatch(r"sample(_mhd)?_(\d+)n_\d+", root.name)
+        match = re.fullmatch(
+            r"sample(_mhd)?(?:_(fgmres|gmres|bicgstab)_(mg_vcycle|jacobi|none))?_(\d+)n_\d+",
+            root.name)
         if not match or not (root / "summary.csv").exists():
             continue
         variant = "MHD" if match.group(1) else "HD"
-        nodes = int(match.group(2))
+        config = f"{match.group(2) or 'fgmres'}_{match.group(3) or 'mg_vcycle'}"
+        nodes = int(match.group(4))
         for row in csv.DictReader((root / "summary.csv").open()):
             if row["passed"] != "True" or int(row["measured_steps"]) < args.min_steps:
                 continue
-            groups.setdefault((variant, nodes, row["method"]), []).append(row)
+            groups.setdefault((variant, config, nodes, row["method"]), []).append(row)
     result = []
-    for (variant, nodes, method), values in sorted(groups.items()):
+    for (variant, config, nodes, method), values in sorted(groups.items()):
         if len(values) < args.min_reps:
             continue
         times = [float(row["seconds_per_step"]) for row in values]
         iters = {int(row["linear_iterations"]) for row in values}
         result.append({
-            "variant": variant, "nodes": nodes, "ranks": int(values[0]["ranks"]),
+            "variant": variant, "config": config, "nodes": nodes,
+            "ranks": int(values[0]["ranks"]),
             "method": method, "repetitions": len(values),
             "seconds_per_step_median": statistics.median(times),
             "seconds_per_step_min": min(times),
@@ -46,14 +50,15 @@ def main() -> None:
             "weak_efficiency_vs_1n": "",
             "native_over_lis_speedup": "",
         })
-    lookup = {(r["variant"], r["nodes"], r["method"]): r for r in result}
+    lookup = {(r["variant"], r["config"], r["nodes"], r["method"]): r
+              for r in result}
     for row in result:
-        baseline = lookup.get((row["variant"], 1, row["method"]))
+        baseline = lookup.get((row["variant"], row["config"], 1, row["method"]))
         if baseline:
             row["weak_efficiency_vs_1n"] = (
                 baseline["seconds_per_step_median"] / row["seconds_per_step_median"])
-        native = lookup.get((row["variant"], row["nodes"], "native"))
-        lis = lookup.get((row["variant"], row["nodes"], "lis"))
+        native = lookup.get((row["variant"], row["config"], row["nodes"], "native"))
+        lis = lookup.get((row["variant"], row["config"], row["nodes"], "lis"))
         if native and lis:
             row["native_over_lis_speedup"] = (
                 native["seconds_per_step_median"] / lis["seconds_per_step_median"])
@@ -64,7 +69,7 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(result)
     for row in result:
-        print(row["variant"], row["nodes"], row["method"],
+        print(row["variant"], row["config"], row["nodes"], row["method"],
               f'{row["seconds_per_step_median"]:.3f}',
               f'{row["weak_efficiency_vs_1n"]:.3f}'
               if row["weak_efficiency_vs_1n"] != "" else "n/a",

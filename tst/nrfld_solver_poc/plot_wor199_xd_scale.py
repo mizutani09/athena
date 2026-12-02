@@ -16,7 +16,8 @@ def main() -> None:
     parser.add_argument("aggregate", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    rows = list(csv.DictReader(args.aggregate.open()))
+    rows = [row for row in csv.DictReader(args.aggregate.open())
+            if row["config"] == "fgmres_mg_vcycle"]
     if not rows:
         raise SystemExit("No complete replicated measurements")
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.8), layout="constrained")
