@@ -20,7 +20,8 @@ export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1 ATHENA_PERFORMANCE_WARMUP=
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
 binary="$root/collapse-athena"
-seed=/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/debug/job_337766/output/cfl030_flux_precision16_local.final.rst
+seed=${WOR199_SEED:-/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/debug/job_337766/output/cfl030_flux_precision16_local.final.rst}
+seed_cycle=${WOR199_SEED_CYCLE:-14}
 data=/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/bundle/data
 test "$(git -C "$root/source-collapse" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
 test -x "$binary"; test -r "$seed"; test -d "$data"
@@ -28,7 +29,7 @@ sha256sum -c "$root/collapse-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
 case "$nodes" in 1) ranks=64;; 5) ranks=560;; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
 cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
-target=$((14+cycles))
+target=$((seed_cycle+cycles))
 runroot="$root/runs/collapse_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
 cat > "$runroot/lis-overlay.in" <<'EOF'
@@ -38,9 +39,9 @@ lis_preconditioner = mg_vcycle
 lis_allow_static_amr = true
 lis_allow_adaptive_amr = true
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\n' \
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
-  "$(sha256sum "$seed")" "$ranks" "$cycles" "$reps" "$fields" \
+  "$(sha256sum "$seed")" "$seed_cycle" "$ranks" "$cycles" "$reps" "$fields" \
   > "$runroot/manifest.txt"
 export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
 export ATHENA_NRFLD_CONSERVATIVE_SHARED_COEFF=1
