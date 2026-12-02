@@ -61,10 +61,15 @@ relaxation_core_radius=${WOR182_RELAXATION_CORE_RADIUS:--1.0}
 relaxation_core_taper_width=${WOR182_RELAXATION_CORE_TAPER_WIDTH:-0.0}
 relaxation_core_strength=${WOR182_RELAXATION_CORE_STRENGTH:-1.0}
 relaxation_core_tau=${WOR182_RELAXATION_CORE_TAU:-$relaxation_velocity_tau}
-core_relaxation_arguments=()
-if [[ -n ${WOR182_RELAXATION_CORE_RADIUS+x} ]]; then
-  core_relaxation_arguments=(
-    problem/relaxation_core_radius_cm="$relaxation_core_radius"
+core_relaxation_arguments=(
+  problem/relaxation_core_radius_cm="$relaxation_core_radius")
+# Always forward the radius so a negative disabled sentinel overrides any
+# active core-relaxation radius persisted in a restart.  The remaining values
+# only matter when the requested radius is positive.
+if [[ -n ${WOR182_RELAXATION_CORE_RADIUS+x} ]] \
+    && awk -v radius="$relaxation_core_radius" \
+      'BEGIN { exit !(radius > 0.0) }'; then
+  core_relaxation_arguments+=(
     problem/relaxation_core_taper_width_cm="$relaxation_core_taper_width"
     problem/relaxation_core_strength="$relaxation_core_strength"
     problem/relaxation_core_tau="$relaxation_core_tau")
