@@ -95,6 +95,8 @@ class linearMGDriver: public MultigridDriver {
   friend class NativeFGMRESSchurLinearSolver;
   friend class UniformPCGSchurLinearSolver;
   friend class LisSchurLinearSolver;
+  friend class JacobiSchurPreconditioner;
+  friend class MGSchurPreconditioner;
 
  private:
   using FGMRESBlockVector = std::vector<AthenaArray<Real>>;
@@ -108,6 +110,10 @@ class linearMGDriver: public MultigridDriver {
   void SolveMG();
   void SolveUniformPCG(int stage);
   void SolveFGMRES(int stage);
+  void ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
+                             FGMRESBlockVector &out, int &calls);
+  void ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,
+                                 FGMRESBlockVector &out, int &calls);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
   void SolveLisUser(int stage);
   struct LisUserContext {

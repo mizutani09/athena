@@ -1,5 +1,7 @@
 # NR-FLD Newton–Schur線形solverのクラス構成（2026-12-03）
 
+後続の前処理分離と検証結果は [Schur solver と前処理の組み合わせ](nrfld_schur_solver_composition_20261203.md) を参照。この文書はsolver基底導入時の設計・検証記録。
+
 隔離ブランチ `exp/wor199-lis-mpi-20261130`。論文用WOR-114のbranch/worktree、既定solver、収束判定は変更しない。Lisはoptional dependencyを維持する。
 
 ## 方針

@@ -3,6 +3,9 @@
 
 #include <memory>
 #include <string>
+#include <utility>
+
+#include "schur_preconditioner.hpp"
 
 class linearMGDriver;
 
@@ -13,10 +16,17 @@ class SchurLinearSolver {
  public:
   enum class CorrectionLocation { multigrid, meshblock };
 
+  explicit SchurLinearSolver(std::unique_ptr<SchurPreconditioner> preconditioner)
+      : preconditioner_(std::move(preconditioner)) {}
   virtual ~SchurLinearSolver() = default;
   virtual CorrectionLocation Solve(linearMGDriver &driver, int stage) = 0;
+  SchurPreconditioner *Preconditioner() const { return preconditioner_.get(); }
+
+ private:
+  std::unique_ptr<SchurPreconditioner> preconditioner_;
 };
 
-std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(const std::string &name);
+std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
+    const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner);
 
 #endif  // LINEAR_SOLVER_SCHUR_LINEAR_SOLVER_HPP_
