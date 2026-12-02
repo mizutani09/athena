@@ -32,6 +32,25 @@ sha256sum -c "$root/convection-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
 case "$nodes" in 1|5) ranks=$((nodes*112));; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
 cycles=${WOR199_CYCLES:-30}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
+lis_method=${WOR199_LIS_METHOD:-fgmres}
+lis_pc=${WOR199_LIS_PRECONDITIONER:-mg_vcycle}
+lis_only=${WOR199_LIS_ONLY:-0}
+case "$lis_method" in
+  gmres|fgmres|bicgstab|cgs|bicgstabl|gpbicg|tfqmr|bicgsafe|idr1|idrs|orthomin) ;;
+  *) echo "Unsupported Lis method: $lis_method" >&2; exit 2;;
+esac
+case "$lis_pc" in
+  none|jacobi|mg_vcycle) ;;
+  *) echo "Unsupported Lis preconditioner: $lis_pc" >&2; exit 2;;
+esac
+if [[ "$lis_pc" == mg_vcycle && "$lis_method" != fgmres ]]; then
+  echo 'This survey allows MG only with flexible GMRES' >&2; exit 2
+fi
+case "$lis_only" in
+  0) solvers=(native lis);;
+  1) solvers=(lis);;
+  *) echo "Invalid WOR199_LIS_ONLY=$lis_only" >&2; exit 2;;
+esac
 target=$((1651243+cycles))
 runroot="$root/runs/convection_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
@@ -45,9 +64,12 @@ lis_allow_adaptive_amr = true
 enabled = true
 warmup = 1
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\n' \
+printf '\n<nrfld>\nlis_method = %s\nlis_preconditioner = %s\n' \
+  "$lis_method" "$lis_pc" >> "$runroot/lis-overlay.in"
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlis_method=%s\nlis_pc=%s\nlis_only=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
   "$(sha256sum "$seed")" "$ranks" "$cycles" "$reps" "$fields" \
+  "$lis_method" "$lis_pc" "$lis_only" \
   > "$runroot/manifest.txt"
 outputs=(output1/dt=-1 output1/dcycle=0)
 for n in 2 3 4 5 6 7 8; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
@@ -61,14 +83,14 @@ fixed=(problem/refine_all_one_level=true
   nrfld/fgmres_threshold=1e-8 nrfld/npresmooth=2 nrfld/npostsmooth=2
   nrfld/fgmres_mg_vcycles=1 nrfld/omega=1.2 nrfld/diagnostic_verbosity=0)
 for rep in $(seq 1 "$reps"); do
-  for solver in native lis; do
+  for solver in "${solvers[@]}"; do
     run="$runroot/${solver}_r${rep}"; mkdir -p "$run/output"
     ln -s "$data" "$run/data"
     cd "$run"
     args=(nrfld/linear_solver=fgmres)
     if [[ $solver == lis ]]; then
-      args=(nrfld/linear_solver=lis_user nrfld/lis_method=fgmres
-        nrfld/lis_preconditioner=mg_vcycle nrfld/lis_allow_static_amr=true
+      args=(nrfld/linear_solver=lis_user nrfld/lis_method="$lis_method"
+        nrfld/lis_preconditioner="$lis_pc" nrfld/lis_allow_static_amr=true
         nrfld/lis_allow_adaptive_amr=true)
     fi
     export WOR199_RANK_TIME_DIR="$run"
