@@ -67,3 +67,48 @@ The tau=5 controls give:
 
 The comparison jobs are `350509`/`350511` (tau=2) and `350530`/`350531`
 (tau=1).  Job `350522` is the one-code-time schema and solver smoke test.
+
+## Undamped handoff audit (2026-12-02)
+
+The AMR communication stop is resolved, but the resulting checkpoints are not
+yet accepted as stable stars.  The clean, undamped three-node gates give:
+
+| model | interval | RMS radial Mach | interior maximum | mass with radial Mach > 0.1 | radial KE / abs(W) | full-force L2 |
+|---|---:|---:|---:|---:|---:|---:|
+| nonrotating | 950--952 | 0.155 | 3.04 | 0.0585 | 3.26e-4 | 0.0332 |
+| corotating | 1994--1996 | 0.205 | 2.93 | 0.390 | 3.00e-3 | 0.0181 |
+
+These are not surface-only excursions: too much stellar mass participates,
+especially in the rotating model.  They therefore fail the physical gates
+even though Newton--FGMRES, CFL 0.3, AMR rebuilds, mass conservation, and
+restart output are healthy.
+
+The older core-only-damped histories show that simply retaining the existing
+core sink is not a solution.  The nonrotating model remains near RMS Mach
+0.16 between `t=950` and `t=982`.  The rotating model grows from RMS Mach
+0.055 at `t=775` to 0.205 at `t=1994`, while cumulative core damping removes
+about `9.0e-3 abs(W)`.  This is large enough that stronger permanent core
+damping would risk changing the binary dynamics without demonstrating a
+better equilibrium.
+
+The next discriminating experiments use identical undamped checkpoints:
+
+1. Jobs 353591 and 353592 generate equatorial diagnostic slices to localize
+   radial KE, Mach number, and force imbalance by radius.
+2. Jobs 353593--353596 compare temporary whole-star velocity relaxation with
+   tau=5 and tau=2 over the same five-code-time interval.  Core-only damping
+   is disabled so the response of the global mode is isolated.
+3. Jobs 353583 and 353584 are undamped multi-dynamical-time controls.  They
+   require the completed three-node preflights 353434 and 353437 in their
+   launch provenance.
+4. If whole-star damping reduces velocity but the full-force residual remains,
+   the next model change must target the equilibrium map: reconstruct material
+   pressure/radiation energy against the discrete gravity plus FLD force, then
+   repeat a debug gate.  Increasing damping is not a root fix in that case.
+5. If both velocity and force residual fall but the mode returns after damping
+   is removed, compare slower damping tapers and time-averaged relaxed maps.
+   Only an undamped checkpoint that remains within the gates for at least
+   three dynamical times is eligible for the CE handoff.
+
+The long-run launcher now rejects M/P bulk or large-queue launches unless a
+completed debug/test preflight job is supplied through `WOR182_PREFLIGHT_JOB`.
