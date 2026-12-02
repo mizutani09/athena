@@ -61,6 +61,45 @@ namespace {
   std::vector<Real> initial_profile_rho;
   std::vector<Real> initial_profile_pres;
   std::vector<Real> initial_profile_erad;
+  // Opt-in restart-independent initialization from a WOR-91 cell-average dump.
+  std::string import_uniform_volume_file;
+  std::vector<Real> import_uniform_volume;
+  int import_nx = 0, import_ny = 0, import_nz = 0;
+  void LoadUniformVolume(const std::string &path) {
+    if (sizeof(Real) != sizeof(double)) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: imported volume requires 64-bit Real.";
+      ATHENA_ERROR(msg);
+    }
+    std::ifstream stream(path, std::ios::binary);
+    int header[4] = {};
+    stream.read(reinterpret_cast<char *>(header), sizeof(header));
+    const bool known_grid =
+        (header[0] == 64 && header[1] == 64 && header[2] == 40) ||
+        (header[0] == 128 && header[1] == 128 && header[2] == 80) ||
+        (header[0] == 256 && header[1] == 256 && header[2] == 160);
+    if (!stream || !known_grid || header[3] != 7) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: invalid imported WOR-91 volume " << path;
+      ATHENA_ERROR(msg);
+    }
+    import_nx = header[0]; import_ny = header[1]; import_nz = header[2];
+    import_uniform_volume.resize(static_cast<std::size_t>(7)*import_nx*import_ny*import_nz);
+    stream.read(reinterpret_cast<char *>(import_uniform_volume.data()),
+                import_uniform_volume.size()*sizeof(Real));
+    if (!stream || stream.peek() != std::char_traits<char>::eof()) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: truncated/oversized imported WOR-91 volume " << path;
+      ATHENA_ERROR(msg);
+    }
+  }
+  inline Real ImportedValue(int var, int k, int j, int i) {
+    const std::size_t plane = static_cast<std::size_t>(import_nx)*import_ny;
+    const std::size_t cube = plane*import_nz;
+    return import_uniform_volume[static_cast<std::size_t>(var)*cube
+        + static_cast<std::size_t>(k)*plane
+        + static_cast<std::size_t>(j)*import_nx + i];
+  }
   Real noise_lx, noise_ly;
   Real bottom_inflow_speed;
   std::string profile_output;
@@ -1496,6 +1535,17 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   z_ref = pin->GetOrAddReal("problem", "z_ref", 0.0);
   use_initial_profile = pin->GetOrAddBoolean(
       "problem", "use_initial_profile", false);
+  import_uniform_volume_file = pin->GetOrAddString(
+      "problem", "import_uniform_volume_file", "");
+  if (!import_uniform_volume_file.empty()) {
+    LoadUniformVolume(import_uniform_volume_file);
+    const RegionSize &mesh = mesh_size;
+    if (mesh.nx1 != import_nx || mesh.nx2 != import_ny || mesh.nx3 != import_nz) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: imported WOR-91 volume dimensions do not match mesh.";
+      ATHENA_ERROR(msg);
+    }
+  }
   initial_profile_file = pin->GetOrAddString(
       "problem", "initial_profile_file", "");
   if (use_initial_profile) {
@@ -1528,6 +1578,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   ruser_mesh_data[0](kHD2InitialMass) = -1.0;
   ruser_mesh_data[0](kHD2PressureMean1) = 0.0;
   ruser_mesh_data[0](kHD2PressureMean2) = 0.0;
+  if (!import_uniform_volume_file.empty()) {
+    // Preserve the lower-boundary controller state from the volume's parent.
+    ruser_mesh_data[0](kHD2PressureScale) = pin->GetReal("problem", "import_hd2_pressure_scale");
+    ruser_mesh_data[0](kHD2InitialMass) = pin->GetReal("problem", "import_hd2_initial_mass");
+    ruser_mesh_data[0](kHD2PressureMean1) = pin->GetReal("problem", "import_hd2_pressure_mean1");
+    ruser_mesh_data[0](kHD2PressureMean2) = pin->GetReal("problem", "import_hd2_pressure_mean2");
+  }
   eos_dens_pow = pin->GetOrAddReal("hydro", "dens_pow", -1.0);
   bottom_cdmp = pin->GetOrAddReal("problem", "Cdmp", 0.95);
   boundary_diagnostic_verbosity = pin->GetOrAddInteger(
@@ -1753,6 +1810,38 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   for(int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
       for (int i=il; i<=iu; ++i) {
+        if (!import_uniform_volume_file.empty()) {
+          const RegionSize &mesh = pmy_mesh->mesh_size;
+          const Real dx = (mesh.x1max-mesh.x1min)/mesh.nx1;
+          const Real dy = (mesh.x2max-mesh.x2min)/mesh.nx2;
+          const Real dz = (mesh.x3max-mesh.x3min)/mesh.nx3;
+          int ix = static_cast<int>(std::floor((pcoord->x1v(i)-mesh.x1min)/dx));
+          int iy = static_cast<int>(std::floor((pcoord->x2v(j)-mesh.x2min)/dy));
+          int iz = static_cast<int>(std::floor((pcoord->x3v(k)-mesh.x3min)/dz));
+          ix = (ix%import_nx+import_nx)%import_nx;
+          iy = (iy%import_ny+import_ny)%import_ny;
+          iz = std::max(0, std::min(import_nz-1, iz));
+          const Real rho = ImportedValue(0,iz,iy,ix);
+          const Real pres = ImportedValue(1,iz,iy,ix);
+          const Real vx = ImportedValue(2,iz,iy,ix);
+          const Real vy = ImportedValue(3,iz,iy,ix);
+          const Real vz = ImportedValue(4,iz,iy,ix);
+          const Real egas = ImportedValue(5,iz,iy,ix);
+          const Real erad = ImportedValue(6,iz,iy,ix);
+          if (!(rho > 0.0 && pres > 0.0 && egas > 0.0 && erad > 0.0)) {
+            std::stringstream msg;
+            msg << "### FATAL ERROR: nonpositive imported WOR-91 state.";
+            ATHENA_ERROR(msg);
+          }
+          phydro->u(IDN,k,j,i) = rho;
+          phydro->u(IM1,k,j,i) = rho*vx;
+          phydro->u(IM2,k,j,i) = rho*vy;
+          phydro->u(IM3,k,j,i) = rho*vz;
+          phydro->u(IEN,k,j,i) = egas+0.5*rho*(vx*vx+vy*vy+vz*vz);
+          prfld->u_gas(k,j,i) = egas;
+          prfld->u_rad(k,j,i) = erad;
+          continue;
+        }
         Real rho, p, erad;
         SimplePolytrope(pcoord->x3v(k), rho, p, erad);
         const Real x = pcoord->x1v(i);
