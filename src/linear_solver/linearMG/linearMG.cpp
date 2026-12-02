@@ -2316,6 +2316,8 @@ void linearMGDriver::SolveLisUser(int stage) {
     return LIS_SUCCESS;
   };
 
+  const bool lis_timing = std::getenv("ATHENA_NRFLD_LIS_TIMING") != nullptr;
+  const auto bridge_start = std::chrono::steady_clock::now();
   int lis_argc = 0;
   char **lis_argv = nullptr;
 #ifdef NRFLD_LIS_MPI
@@ -2374,15 +2376,23 @@ void linearMGDriver::SolveLisUser(int stage) {
   if (any_setup_failed && !err) err = LIS_FAILS;
 #endif
   const auto start = std::chrono::steady_clock::now();
+  const double setup_seconds = std::chrono::duration<double>(
+      start-bridge_start).count();
   if (!err) err = lis_solve(A,b,x,solver);
   const double seconds = std::chrono::duration<double>(
       std::chrono::steady_clock::now()-start).count();
   LIS_INT status = err, iterations = -1;
   LIS_REAL reported = std::numeric_limits<LIS_REAL>::quiet_NaN();
+  double preconditioner_seconds = 0.0;
   if (!err) {
     lis_solver_get_status(solver,&status);
     lis_solver_get_iter(solver,&iterations);
     lis_solver_get_residualnorm(solver,&reported);
+    if (lis_timing) {
+      double lis_time = 0.0;
+      lis_solver_get_timeex(solver,&lis_time,nullptr,&preconditioner_seconds,
+                            nullptr,nullptr);
+    }
   }
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
   // Test-only fault after Lis's collective solve, before Athena's status vote.
@@ -2486,6 +2496,24 @@ void linearMGDriver::SolveLisUser(int stage) {
   if (b) lis_vector_destroy(b);
   if (A) lis_matrix_destroy(A);
   lis_finalize();
+  if (lis_timing) {
+    const double total_seconds = std::chrono::duration<double>(
+        std::chrono::steady_clock::now()-bridge_start).count();
+    double local[4] = {setup_seconds, seconds, preconditioner_seconds,
+                       total_seconds-setup_seconds-seconds};
+    double rank_max[4] = {};
+#ifdef NRFLD_LIS_MPI
+    MPI_Allreduce(local,rank_max,4,MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
+#else
+    std::copy(local,local+4,rank_max);
+#endif
+    if (Globals::my_rank == 0) {
+      std::cout << "[LINEAR_LIS_PHASES] setup=" << rank_max[0]
+                << " solve=" << rank_max[1]
+                << " preconditioner=" << rank_max[2]
+                << " post_solve=" << rank_max[3] << std::endl;
+    }
+  }
   if (!success) {
     std::stringstream msg;
     msg << "Lis USER solve failed: API=" << err << " status=" << status
