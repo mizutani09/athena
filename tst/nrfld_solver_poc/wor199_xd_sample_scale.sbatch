@@ -38,10 +38,29 @@ fx=7; fy=4; fz=$((4*nodes))
 nx1=$((64*fx)); nx2=$((64*fy)); nx3=$((64*fz))
 cycles=${WOR199_CYCLES:-30}
 reps=${WOR199_REPS:-3}
-runroot="$root/runs/${run_prefix}_${nodes}n_${SLURM_JOB_ID}"
+lis_method=${WOR199_LIS_METHOD:-fgmres}
+lis_pc=${WOR199_LIS_PRECONDITIONER:-mg_vcycle}
+case "$lis_method" in fgmres|gmres|bicgstab) ;; *) echo "Unsupported method: $lis_method" >&2; exit 2;; esac
+case "$lis_pc" in mg_vcycle|jacobi|none) ;; *) echo "Unsupported preconditioner: $lis_pc" >&2; exit 2;; esac
+suffix=
+if [[ "$lis_method/$lis_pc" != fgmres/mg_vcycle ]]; then
+  suffix="_${lis_method}_${lis_pc}"
+fi
+runroot="$root/runs/${run_prefix}${suffix}_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
-printf 'source=%s\nvariant=%s\nbinary=%s\ninput=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
-  "$WOR199_SOURCE_SHA" "$variant" "$(sha256sum "$binary")" "$(sha256sum "$input")" \
+run_input="$input"
+if [[ -n "$suffix" ]]; then
+  run_input="$runroot/input.in"
+  cp "$input" "$run_input"
+  printf '\n<nrfld>\nlis_method = %s\nlis_preconditioner = %s\n' \
+    "$lis_method" "$lis_pc" >> "$run_input"
+  if [[ "$lis_method/$lis_pc" == bicgstab/mg_vcycle ]]; then
+    printf 'lis_allow_fixed_mg_bicgstab = true\n' >> "$run_input"
+  fi
+fi
+printf 'source=%s\nvariant=%s\nlis_method=%s\nlis_preconditioner=%s\nbinary=%s\ninput=%s\nrun_input=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
+  "$WOR199_SOURCE_SHA" "$variant" "$lis_method" "$lis_pc" "$(sha256sum "$binary")" \
+  "$(sha256sum "$input")" "$(sha256sum "$run_input")" \
   "$nodes" "$ranks" "$cycles" "$reps" > "$runroot/manifest.txt"
 for rep in $(seq 1 "$reps"); do
   for solver in native lis; do
@@ -59,7 +78,7 @@ for rep in $(seq 1 "$reps"); do
     srun --mpi=pmi2 --cpu-bind=cores -N "$nodes" -n "$ranks" \
       --ntasks-per-node=112 bash -c \
       'exec /usr/bin/time -f "%e,%U,%S,%M" -o "$WOR199_RANK_TIME_DIR/rank_${SLURM_PROCID}.time" "$@"' \
-      bash "$binary" -i "$input" -d "$run" \
+      bash "$binary" -i "$run_input" -d "$run" \
       mesh/nx1="$nx1" mesh/nx2="$nx2" mesh/nx3="$nx3" \
       mesh/x1max="$fx" mesh/x2max="$fy" mesh/x3max="$fz" \
       time/nlim="$cycles" time/tlim=1.0e99 time/ncycle_out="$cycles" \
