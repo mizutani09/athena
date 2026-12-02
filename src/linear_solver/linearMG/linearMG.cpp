@@ -209,6 +209,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   } else if (linear_solver == "lis_user") {
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
     lis_user_ = true;
+    lis_matrix_format_ = pin->GetOrAddString("nrfld", "lis_matrix_format", "user");
     lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "fgmres");
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
     lis_allow_static_amr_ = pin->GetOrAddBoolean(
@@ -222,16 +223,31 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     const std::vector<std::string> lis_methods = {
         "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
         "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
+    const bool user_preconditioner = lis_preconditioner_ == "none"
+        || lis_preconditioner_ == "jacobi"
+        || lis_preconditioner_ == "mg_vcycle";
+    const bool csr_preconditioner = lis_preconditioner_ == "none"
+        || lis_preconditioner_ == "jacobi" || lis_preconditioner_ == "ilu"
+        || lis_preconditioner_ == "ilut" || lis_preconditioner_ == "iluc"
+        || lis_preconditioner_ == "ssor" || lis_preconditioner_ == "saamg";
     if (std::find(lis_methods.begin(), lis_methods.end(), lis_method_)
             == lis_methods.end()
-        || (lis_preconditioner_ != "none" && lis_preconditioner_ != "jacobi"
-            && lis_preconditioner_ != "mg_vcycle")) {
+        || (lis_matrix_format_ != "user" && lis_matrix_format_ != "csr")
+        || (lis_matrix_format_ == "user" && !user_preconditioner)
+        || (lis_matrix_format_ == "csr" && !csr_preconditioner)) {
       std::stringstream msg;
       msg << "nrfld/lis_method must be one of gmres, fgmres, bicgstab, cgs, "
           << "bicgstabl, gpbicg, tfqmr, bicgsafe, idr1, idrs, orthomin; "
-          << "lis_preconditioner must be none, jacobi, or mg_vcycle.";
+          << "lis_matrix_format=user permits none/jacobi/mg_vcycle; "
+          << "lis_matrix_format=csr permits "
+          << "none/jacobi/ilu/ilut/iluc/ssor/saamg.";
       LisConfigurationError(msg.str());
     }
+#ifndef USE_SAAMG
+    if (lis_preconditioner_ == "saamg") LisConfigurationError(
+        "Lis SA-AMG requires a Lis build with USE_SAAMG=1; "
+        "an inactive identity fallback is not a valid comparison.");
+#endif
     // Standard BiCGSTAB assumes a fixed linear preconditioner.  The MG
     // callback resets its state and applies a fixed number of V-cycles, but
     // FAS, residual-dependent prolongation, and AMR limiters can violate that
@@ -2221,6 +2237,58 @@ void linearMGDriver::SolveLisUser(int stage) {
     context.local_size += static_cast<LIS_INT>(cells);
   }
   const LIS_INT n = context.local_size;
+  const bool csr_matrix = lis_matrix_format_ == "csr";
+  std::vector<int> root_gid_by_flat;
+  if (csr_matrix) {
+    // A direct seven-point CSR row is exact only on a uniform periodic mesh.
+    // This gate keeps coarse/fine transfers and physical boundary stencils in
+    // Athena++'s matrix-free path until they have a separate row audit.
+    const int bx = pmy_mesh_->block_size.nx1;
+    const int by = pmy_mesh_->block_size.nx2;
+    const int bz = pmy_mesh_->block_size.nx3;
+    const std::int64_t cells_per_block = static_cast<std::int64_t>(bx)*by*bz;
+    const std::int64_t root_blocks = static_cast<std::int64_t>(
+        pmy_mesh_->nrbx1)*pmy_mesh_->nrbx2*pmy_mesh_->nrbx3;
+    bool invalid = pmy_mesh_->multilevel || bx < 3 || by < 3 || bz < 3
+        || root_blocks != pmy_mesh_->nbtotal
+        || root_blocks*cells_per_block > std::numeric_limits<LIS_INT>::max();
+    for (int face = 0; face < 6; ++face)
+      invalid = invalid || pmy_mesh_->mesh_bcs[face] != BoundaryFlag::periodic;
+    if (!invalid) {
+      root_gid_by_flat.assign(pmy_mesh_->nbtotal,-1);
+      for (int gid = 0; gid < pmy_mesh_->nbtotal; ++gid) {
+        const LogicalLocation &loc = pmy_mesh_->loclist[gid];
+        if (loc.level != pmy_mesh_->root_level || loc.lx1 < 0 || loc.lx2 < 0
+            || loc.lx3 < 0 || loc.lx1 >= pmy_mesh_->nrbx1
+            || loc.lx2 >= pmy_mesh_->nrbx2 || loc.lx3 >= pmy_mesh_->nrbx3) {
+          invalid = true;
+          break;
+        }
+        const std::int64_t flat =
+            (loc.lx3*pmy_mesh_->nrbx2+loc.lx2)*pmy_mesh_->nrbx1+loc.lx1;
+        if (root_gid_by_flat[flat] != -1) {invalid = true; break;}
+        root_gid_by_flat[flat] = gid;
+      }
+      for (int gid : root_gid_by_flat) invalid = invalid || gid < 0;
+      for (std::size_t block = 0; block < context.blocks.size(); ++block) {
+        MeshBlock *pmb = context.blocks[block]->pmy_block_;
+        invalid = invalid || pmb->gid != pmy_mesh_->nslist[Globals::my_rank]
+                                     + static_cast<int>(block)
+            || pmb->block_size.nx1 != bx || pmb->block_size.nx2 != by
+            || pmb->block_size.nx3 != bz;
+      }
+    }
+#ifdef NRFLD_LIS_MPI
+    const int local_invalid_csr = invalid ? 1 : 0;
+    int any_invalid_csr = 0;
+    MPI_Allreduce(&local_invalid_csr,&any_invalid_csr,1,MPI_INT,MPI_MAX,
+                  MPI_COMM_WORLD);
+    invalid = any_invalid_csr != 0;
+#endif
+    if (invalid) LisConfigurationError(
+        "Lis CSR experiment requires uniform periodic 3D root blocks, "
+        "contiguous rank-owned GIDs, and a supported global LIS_INT range.");
+  }
 
   auto matvec = [](void *opaque, const LIS_SCALAR *x, LIS_SCALAR *y) -> LIS_INT {
     LisUserContext *ctx = static_cast<LisUserContext*>(opaque);
@@ -2343,10 +2411,129 @@ void linearMGDriver::SolveLisUser(int stage) {
 #else
                                       n);
 #endif
-  if (!err) err = lis_matrix_set_user(A,&context,matvec,nullptr);
-  if (!err) err = lis_matrix_set_user_diagonal(A,diagonal);
+  const auto csr_start = std::chrono::steady_clock::now();
+  if (csr_matrix && !err) {
+    const int bx = pmy_mesh_->block_size.nx1;
+    const int by = pmy_mesh_->block_size.nx2;
+    const int bz = pmy_mesh_->block_size.nx3;
+    const LIS_INT cells_per_block = bx*by*bz;
+    const int nx = pmy_mesh_->mesh_size.nx1;
+    const int ny = pmy_mesh_->mesh_size.nx2;
+    const int nz = pmy_mesh_->mesh_size.nx3;
+    auto column = [&](int gi, int gj, int gk) -> LIS_INT {
+      if (gi < 0) gi += nx;
+      if (gi >= nx) gi -= nx;
+      if (gj < 0) gj += ny;
+      if (gj >= ny) gj -= ny;
+      if (gk < 0) gk += nz;
+      if (gk >= nz) gk -= nz;
+      const int flat = ((gk/bz)*pmy_mesh_->nrbx2+gj/by)*pmy_mesh_->nrbx1+gi/bx;
+      const int gid = root_gid_by_flat[flat];
+      return gid*cells_per_block + ((gk%bz)*by+gj%by)*bx+gi%bx;
+    };
+    auto add = [&](LIS_INT row, LIS_INT col, Real value) {
+      if (!err) err = lis_matrix_set_value(LIS_INS_VALUE,row,col,value,A);
+    };
+    for (std::size_t block_index = 0; block_index < context.blocks.size(); ++block_index) {
+      linearMG *pmg = context.blocks[block_index];
+      MeshBlock *block = pmg->pmy_block_;
+      const LogicalLocation &loc = block->loc;
+      const AthenaArray<Real> &c = pmg->pnr_->coeff_;
+      const Real fac = context.factors[block_index];
+      for (int k = block->ks; k <= block->ke; ++k)
+        for (int j = block->js; j <= block->je; ++j)
+          for (int i = block->is; i <= block->ie; ++i) {
+            const int gi = loc.lx1*bx+i-block->is;
+            const int gj = loc.lx2*by+j-block->js;
+            const int gk = loc.lx3*bz+k-block->ks;
+            const LIS_INT row = block->gid*cells_per_block
+                + ((k-block->ks)*by+j-block->js)*bx+i-block->is;
+            add(row,column(gi,gj,gk),
+                fac*c(linearSolver::DCCF,k,j,i)+c(linearSolver::DCCS,k,j,i));
+            add(row,column(gi-1,gj,gk),
+                fac*c(linearSolver::DXMF,k,j,i)+c(linearSolver::DXMS,k,j,i));
+            add(row,column(gi+1,gj,gk),
+                fac*c(linearSolver::DXPF,k,j,i)+c(linearSolver::DXPS,k,j,i));
+            add(row,column(gi,gj-1,gk),
+                fac*c(linearSolver::DYMF,k,j,i)+c(linearSolver::DYMS,k,j,i));
+            add(row,column(gi,gj+1,gk),
+                fac*c(linearSolver::DYPF,k,j,i)+c(linearSolver::DYPS,k,j,i));
+            add(row,column(gi,gj,gk-1),
+                fac*c(linearSolver::DZMF,k,j,i)+c(linearSolver::DZMS,k,j,i));
+            add(row,column(gi,gj,gk+1),
+                fac*c(linearSolver::DZPF,k,j,i)+c(linearSolver::DZPS,k,j,i));
+          }
+    }
+#ifdef NRFLD_LIS_MPI
+    const int local_insert_failed = err != LIS_SUCCESS;
+    int any_insert_failed = 0;
+    MPI_Allreduce(&local_insert_failed,&any_insert_failed,1,MPI_INT,MPI_MAX,
+                  MPI_COMM_WORLD);
+    if (any_insert_failed && !err) err = LIS_FAILS;
+#endif
+    if (!err) err = lis_matrix_assemble(A);
+  } else {
+    if (!err) err = lis_matrix_set_user(A,&context,matvec,nullptr);
+    if (!err) err = lis_matrix_set_user_diagonal(A,diagonal);
+  }
+  const double csr_assembly_seconds = csr_matrix
+      ? std::chrono::duration<double>(std::chrono::steady_clock::now()-csr_start).count()
+      : 0.0;
   if (!err) err = lis_vector_duplicate(A,&b);
   if (!err) err = lis_vector_duplicate(A,&x);
+  double csr_operator_gap = 0.0;
+  if (csr_matrix) {
+    // Verify the assembled operator against Athena++'s matrix-free action
+    // for every refreshed Newton–Schur matrix before using its factors.
+#ifdef NRFLD_LIS_MPI
+    int local_failed = err != LIS_SUCCESS, any_failed = 0;
+    MPI_Allreduce(&local_failed,&any_failed,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+    if (any_failed && !err) err = LIS_FAILS;
+#endif
+    LIS_VECTOR ycsr = nullptr;
+    if (!err) err = lis_vector_duplicate(A,&ycsr);
+#ifdef NRFLD_LIS_MPI
+    local_failed = err != LIS_SUCCESS;
+    MPI_Allreduce(&local_failed,&any_failed,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+    if (any_failed && !err) err = LIS_FAILS;
+#endif
+    if (!err) {
+      const std::int64_t row_start = static_cast<std::int64_t>(
+          pmy_mesh_->nslist[Globals::my_rank])*pmy_mesh_->block_size.nx1
+          *pmy_mesh_->block_size.nx2*pmy_mesh_->block_size.nx3;
+      for (int q = 0; q < n; ++q) {
+        const double row = static_cast<double>(row_start+q+1);
+        x->value[q] = std::sin(0.013*row)+0.5*std::cos(0.017*row);
+      }
+      err = lis_matvec(A,x,ycsr);
+    }
+#ifdef NRFLD_LIS_MPI
+    local_failed = err != LIS_SUCCESS;
+    MPI_Allreduce(&local_failed,&any_failed,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+    if (any_failed && !err) err = LIS_FAILS;
+#endif
+    if (!err) {
+      std::vector<LIS_SCALAR> reference(n);
+      err = matvec(&context,x->value,reference.data());
+      double local_difference = 0.0, local_scale = 0.0;
+      for (int q = 0; q < n; ++q) {
+        local_difference = std::max(local_difference,
+            std::abs(reference[q]-ycsr->value[q]));
+        local_scale = std::max(local_scale,std::abs(reference[q]));
+      }
+#ifdef NRFLD_LIS_MPI
+      double global[2] = {};
+      const double local[2] = {local_difference,local_scale};
+      MPI_Allreduce(local,global,2,MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
+      local_difference = global[0];
+      local_scale = global[1];
+#endif
+      csr_operator_gap = local_difference/std::max(1.0,local_scale);
+      if (!std::isfinite(csr_operator_gap) || csr_operator_gap > 1.0e-10)
+        LisConfigurationError("Lis CSR row action differs from NR-FLD matrix-free action.");
+    }
+    if (ycsr) lis_vector_destroy(ycsr);
+  }
   if (!err) err = lis_solver_create(&solver);
   if (!err) {
     int q = 0;
@@ -2370,6 +2557,7 @@ void linearMGDriver::SolveLisUser(int stage) {
          << " -restart " << fgmres_restart_
          << " -ell 2 -irestart 2"
          << " -scale none -initx_zeros true -print none";
+    if (lis_preconditioner_ == "saamg") opts << " -saamg_unsym true";
     std::string options = opts.str();
     err = lis_solver_set_option(&options[0],solver);
   }
@@ -2465,10 +2653,15 @@ void linearMGDriver::SolveLisUser(int stage) {
   getrusage(RUSAGE_SELF,&usage);
   double reported_seconds = seconds;
   double reported_rss_mib = usage.ru_maxrss/1024.0;
+  double reported_csr_assembly_seconds = csr_assembly_seconds;
 #ifdef NRFLD_LIS_MPI
   MPI_Allreduce(&seconds,&reported_seconds,1,MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
   const double local_rss_mib = reported_rss_mib;
   MPI_Allreduce(&local_rss_mib,&reported_rss_mib,1,MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
+  if (csr_matrix) {
+    MPI_Allreduce(&csr_assembly_seconds,&reported_csr_assembly_seconds,1,
+                  MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
+  }
 #endif
   if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_USER] method=" << lis_method_
             << " preconditioner=" << lis_preconditioner_
@@ -2477,6 +2670,15 @@ void linearMGDriver::SolveLisUser(int stage) {
             << " true_relative_residual=" << true_rel
             << " seconds=" << reported_seconds
             << " peak_rss_mib=" << reported_rss_mib << std::endl;
+  if (csr_matrix && Globals::my_rank == 0)
+    std::cout << "[LINEAR_LIS_CSR] assembly_seconds="
+              << reported_csr_assembly_seconds
+              << " operator_gap=" << csr_operator_gap
+              << " nnz_global=" << static_cast<std::int64_t>(pmy_mesh_->nbtotal)
+                                  *pmy_mesh_->block_size.nx1
+                                  *pmy_mesh_->block_size.nx2
+                                  *pmy_mesh_->block_size.nx3*7
+              << std::endl;
   if (lis_preconditioner_ == "mg_vcycle") {
     if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_MG] preconditioner_calls="
               << context.preconditioner_calls
