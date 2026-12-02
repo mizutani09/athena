@@ -40,6 +40,10 @@ esac
 if (( ranks < 1 || ranks > 112 * nodes )); then
   echo "Invalid ranks=$ranks for nodes=$nodes" >&2; exit 2
 fi
+if (( ranks > ${SLURM_NTASKS:-0} )); then
+  echo "Requested ranks=$ranks exceed allocated SLURM_NTASKS=${SLURM_NTASKS:-unset}" >&2
+  exit 2
+fi
 cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
 linear_tol=${WOR199_LINEAR_TOL:-1e-8}
 mg_vcycles=${WOR199_MG_VCYCLES:-1}

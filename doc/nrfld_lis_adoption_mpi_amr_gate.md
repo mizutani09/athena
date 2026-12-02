@@ -68,6 +68,16 @@ with the other Lis methods. The existing
 [Athena++ AMR multigrid study](https://arxiv.org/abs/2302.13903) motivates
 keeping coarse/fine correction boundaries and task scheduling in Athena++.
 
+An opt-in `lis_allow_fixed_mg_gmres=true` path applies the same fixed-cycle
+conditions to Lis GMRES+MG. It is intended for a stationary correction
+preconditioner; FGMRES+MG remains the general choice when the MG action may
+vary. GMRES+MG completed the 2-rank uniform Test C (4 cycles) and the first
+cycle of a 112-rank periodic 3D HD pilot. A same-binary, same-node 10-cycle
+comparison gave 3.155 s/step and 148 linear iterations for FGMRES+MG versus
+4.656 s/step and 342 iterations for GMRES+MG (three repeats, nine measured
+steps each). This supports keeping FGMRES+MG as the default Lis combination.
+The GMRES flag defaults to false.
+
 ## Implementation boundary
 
 The MPI path is enabled only by `NRFLD_LIS_MPI` and `-mpi`. It packs all local
