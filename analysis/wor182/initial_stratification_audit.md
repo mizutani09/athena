@@ -46,6 +46,14 @@ equatorial radial kinetic energy.  The nonrotating source gives the same
 qualitative result; 99.53% of valid radial samples are superadiabatic and the
 400--800 Rsun bin is fully unstable.
 
+The direct buoyancy audit gives the same timescale conclusion.  Using
+`N^2 = g[(1/Gamma1) dlnP/dr - dlnrho/dr]` with the combined material+radiation
+adiabatic `Gamma1`, the original rotating equatorial source has a minimum
+convective e-folding time of `0.37 t_dyn` over 100--200 Rsun and `0.66 t_dyn`
+over 400--800 Rsun.  The mean over 100--800 Rsun is `1.11 t_dyn`.  Growth over
+the observed few dynamical times is therefore expected from the initial
+stratification, without invoking a numerical failure.
+
 The very large peak near the artificial surface taper is not representative
 of the bulk envelope.  The 100--800 Rsun result does not depend on that peak.
 The shell-mass numbers use one ray and are localization estimates rather than
@@ -104,6 +112,13 @@ reduction from the original bulk mismatch.  A surface-taper scan selects
 `Gamma=1.50`: every rotating ray closes, the mass change is `2.65e-4`, the
 moment-of-inertia change is `3.30e-3`, and the maximum zero-density radius is
 `9.98e13 cm`.
+
+The buoyancy timescale provides an independent discriminator.  In the
+mixture-isentrope rotating equator the shortest formally unstable value over
+100--800 Rsun is `1.55 t_dyn`, and most points are nearly neutral (the mean of
+the finite formal growth times is hundreds of `t_dyn`).  Thus the candidate
+removes the fast bulk instability while leaving the same core approximation,
+mass, radius, rotation rate, EOS, and LTE radiation split.
 
 There is a physical tradeoff.  Extending the core-cut entropy unchanged to
 the photosphere gives a roughly 21000--24000 K outer endpoint rather than the
