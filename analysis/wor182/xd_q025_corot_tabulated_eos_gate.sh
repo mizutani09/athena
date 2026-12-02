@@ -36,6 +36,8 @@ surface_match_radius=${WOR182_SURFACE_MATCH_RADIUS:-6.4517279030778633e13}
 surface_match_polar_radius=${WOR182_SURFACE_MATCH_POLAR_RADIUS:-5.9356292186235469e13}
 rotate_atmosphere=${WOR182_ROTATE_ATMOSPHERE:-true}
 gas_mass=${WOR182_GAS_MASS:-2.8801452052462170e34}
+core_mass=${WOR182_CORE_MASS:-1.2962446564904497e34}
+core_support_radius=${WOR182_CORE_SUPPORT_RADIUS:-4.5207406562668779e12}
 planck_taper_radius=${WOR182_PLANCK_TAPER_RADIUS:-6.4517279030778633e13}
 planck_taper_polar_radius=${WOR182_PLANCK_TAPER_POLAR_RADIUS:-5.9356292186235469e13}
 nlim=${WOR182_NLIM:-0}
@@ -85,12 +87,13 @@ git status --short > "$run/git_status.txt"
 sha256sum bin/athena "$input" "$profile_file" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
+printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\ncore_mass_g=%s\ncore_support_radius_cm=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
   "$input" "$model_tag" "$profile_file" "$actual_profile_sha256" "$angular_velocity" \
   "$atmosphere_density" "$atmosphere_pressure" \
   "$atmosphere_reference_radius" "$surface_polar_radius" \
   "$surface_match_radius" "$surface_match_polar_radius" \
-  "$rotate_atmosphere" "$gas_mass" "$planck_taper_radius" \
+  "$rotate_atmosphere" "$gas_mass" "$core_mass" "$core_support_radius" \
+  "$planck_taper_radius" \
   "$planck_taper_polar_radius" \
   "$integrator" "$nlim" "$tlim" "$cfl" \
   "$core_luminosity_lsun" "$luminosity_heating_radius_cm" \
@@ -121,6 +124,8 @@ set +e
   problem/surface_match_polar_radius_cm="$surface_match_polar_radius" \
   problem/rotate_atmosphere="$rotate_atmosphere" \
   problem/gas_mass_g="$gas_mass" \
+  problem/core_mass_g="$core_mass" \
+  problem/core_support_radius_cm="$core_support_radius" \
   problem/atmosphere_planck_taper_radius_cm="$planck_taper_radius" \
   problem/atmosphere_planck_taper_polar_radius_cm="$planck_taper_polar_radius" \
   problem/core_luminosity_lsun="$core_luminosity_lsun" \
