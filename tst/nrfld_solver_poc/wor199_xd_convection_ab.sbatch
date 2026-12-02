@@ -56,7 +56,6 @@ if (( fields == 1 )); then
     output2/dt=-1 output2/dcycle="$cycles"
     output3/dt=-1 output3/dcycle="$cycles")
   for n in 4 5 6 7 8; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
-else
 fi
 fixed=(problem/refine_all_one_level=true
   nrfld/fgmres_threshold=1e-8 nrfld/npresmooth=2 nrfld/npostsmooth=2
@@ -81,7 +80,7 @@ for rep in $(seq 1 "$reps"); do
       time/nlim="$target" time/tlim=1e99 time/ncycle_out="$target" \
       "${outputs[@]}" "${fixed[@]}" "${args[@]}" > stdout.log 2> stderr.log || code=$?
     printf '%s\n' "$code" > status
-    profiles=$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)
+    profiles=$(find output -maxdepth 1 -name 'performance_rank*.json' | wc -l)
     if (( code != 0 )) || ! grep -q 'Terminating on cycle limit' stdout.log \
        || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log stderr.log \
        || { (( cycles > 1 )) && (( profiles != ranks )); }; then

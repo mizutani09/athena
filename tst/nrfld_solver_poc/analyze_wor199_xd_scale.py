@@ -20,7 +20,8 @@ def run_row(folder: Path, workload: str, nodes: int, ranks: int,
     method = folder.name.split("_r")[0]
     log = (folder / "stdout.log").read_text(errors="replace")
     err = (folder / "stderr.log").read_text(errors="replace")
-    profiles = sorted(folder.glob("performance_rank*.json"))
+    locations = (folder / "output") if workload in ("collapse", "convection") else folder
+    profiles = sorted(locations.glob("performance_rank*.json"))
     rank_data = [json.loads(path.read_text()) for path in profiles]
     walls = [float(row["wall_seconds"]) for row in rank_data]
     steps = len(rank_data[0]["steps"]) if rank_data else 0

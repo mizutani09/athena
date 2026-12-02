@@ -76,7 +76,6 @@ if (( fields == 1 )); then
     output2/dt=-1 output2/dcycle="$cycles"
     output3/dt=-1 output3/dcycle="$cycles")
   for n in 4 5 6; do outputs+=("output${n}/dt=-1" "output${n}/dcycle=0"); done
-else
 fi
 fixed=(mesh/numlevel="$seed_numlevel" time/cfl_number=0.3 time/xorder=2
   nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
@@ -103,7 +102,7 @@ for rep in $(seq 1 "$reps"); do
       time/nlim="$target" time/tlim=1e99 time/ncycle_out="$target" \
       "${outputs[@]}" "${fixed[@]}" "${args[@]}" > stdout.log 2> stderr.log || code=$?
     printf '%s\n' "$code" > status
-    profiles=$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)
+    profiles=$(find output -maxdepth 1 -name 'performance_rank*.json' | wc -l)
     if (( code != 0 )) || ! grep -q 'Terminating on cycle limit' stdout.log \
        || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log stderr.log \
        || { (( cycles > 1 )) && (( profiles != ranks )); }; then
