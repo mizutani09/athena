@@ -75,6 +75,15 @@ convection or multi-mode envelope motion.  The relaxation analyzer now emits
 `coherent_radial_ke_over_radial_ke` so this distinction is preserved in all
 later acceptance reports.
 
+The duration also needs physical context.  For the 21 Msun, 895 Rsun model,
+`sqrt(G M/R) = 6.69e6 cm/s`.  The rotating run's late RMS Mach near 0.24
+corresponds to a characteristic speed near `1.60e6 cm/s`, so one full-radius
+crossing estimate is about `3.76 t_dyn`.  The synchronous rotation period is
+`15.15 t_dyn`.  Consequently, a six-dynamical-time run is long enough to
+reject prompt numerical failure but spans only about 1.6 of these crude
+envelope crossings and less than half a rotation.  Statistical stationarity,
+not elapsed `t_dyn` alone, remains necessary.
+
 ## Construction experiment
 
 A separate repository,

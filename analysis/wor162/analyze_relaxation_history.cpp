@@ -283,9 +283,10 @@ int main(int argc, char** argv) {
     const double initial_rms_radius = std::sqrt(initial[r2_mass]/initial[mass]);
     const double initial_breakup_angular_momentum = initial[mass]*std::sqrt(
         kGravitationalConstant*initial[mass]*initial_mean_radius);
+    const double initial_angular_momentum_breakup_fraction =
+        std::abs(initial[angular_momentum])/initial_breakup_angular_momentum;
     const bool initial_has_significant_angular_momentum =
-        std::abs(initial[angular_momentum])
-            > 1.0e-10*initial_breakup_angular_momentum;
+        initial_angular_momentum_breakup_fraction > 1.0e-4;
     std::ofstream csv(argv[2]);
     if (!csv) throw std::runtime_error("cannot create CSV output");
     csv << "time_code,time_days,time_over_tdyn,mass_relative_drift,J_relative_drift,"
@@ -628,6 +629,11 @@ int main(int argc, char** argv) {
          << h.rows.back()[time]*kCodeTimeSeconds/dynamical_time << ",\n"
          << "  \"final_mass_relative_drift\": "
          << Relative(final[mass], initial[mass]) << ",\n"
+         << "  \"initial_angular_momentum_breakup_fraction\": "
+         << initial_angular_momentum_breakup_fraction << ",\n"
+         << "  \"has_significant_initial_angular_momentum\": "
+         << (initial_has_significant_angular_momentum ? "true" : "false")
+         << ",\n"
          << "  \"final_J_relative_drift\": "
          << (initial_has_significant_angular_momentum
              ? Relative(final[angular_momentum], initial[angular_momentum]) : 0.0)
