@@ -1709,98 +1709,121 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
     else if (SELF_GRAVITY_ENABLED == 2)
       pmgrd->Solve(1);
 
+    const int nmain_boundary_variables =
+        static_cast<int>(my_blocks(0)->pbval->bvars_main_int.size());
 #pragma omp parallel num_threads(nthreads)
     {
       MeshBlock *pmb;
       BoundaryValues *pbval;
 
-      // prepare to receive conserved variables
+      // Select conserved arrays before exchanging the main-integrator variables.
 #pragma omp for private(pmb,pbval)
       for (int i=0; i<nblocal; ++i) {
         pmb = my_blocks(i); pbval = pmb->pbval;
         if (shear_periodic) {
           pbval->ComputeShear(time, time);
         }
-        pbval->StartReceivingSubset(BoundaryCommSubset::mesh_init,
-                                    pbval->bvars_main_int);
-        if (IM_RADIATION_ENABLED)
-          pmb->pnrrad->rad_bvar.StartReceiving(BoundaryCommSubset::radiation);
-        if (NRMGFLD_ENABLED) {
-          pmb->pnr->nrbvar.StartReceiving(BoundaryCommSubset::all);
-        }
-      }
-
-      // send conserved variables
-#pragma omp for private(pmb,pbval)
-      for (int i=0; i<nblocal; ++i) {
-        pmb = my_blocks(i); pbval = pmb->pbval;
         pmb->phydro->hbvar.SwapHydroQuantity(pmb->phydro->u,
-                                               HydroBoundaryQuantity::cons);
-        pmb->phydro->hbvar.SendBoundaryBuffers();
-        if (MAGNETIC_FIELDS_ENABLED)
-          pmb->pfield->fbvar.SendBoundaryBuffers();
-        // and (conserved variable) passive scalar masses:
+                                             HydroBoundaryQuantity::cons);
         if (NSCALARS > 0) {
           pmb->pscalars->sbvar.var_cc = &(pmb->pscalars->s);
           if (pmb->pmy_mesh->multilevel) {
             pmb->pscalars->sbvar.coarse_buf = &(pmb->pscalars->coarse_s_);
           }
-          pmb->pscalars->sbvar.SendBoundaryBuffers();
         }
         if (NRMGFLD_ENABLED) {
           pmb->prfld->u_rad_fldbvar.var_cc = &(pmb->prfld->u_rad);
           if (pmb->pmy_mesh->multilevel) {
             pmb->prfld->u_rad_fldbvar.coarse_buf = &(pmb->prfld->coarse_u_rad);
           }
-          pmb->prfld->u_rad_fldbvar.SendBoundaryBuffers();
-        }
-        if (NRMGFLD_ENABLED) {
-          pmb->pnr->nrbvar.SendBoundaryBuffers();
-        }
-
-
-        if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED) {
-          pmb->pnrrad->rad_bvar.SendBoundaryBuffers();
-        }
-        if (CR_ENABLED) {
-          pmb->pcr->cr_bvar.SendBoundaryBuffers();
         }
       }
-      // wait to receive conserved variables
-#pragma omp for private(pmb,pbval)
-      for (int i=0; i<nblocal; ++i) {
-        pmb = my_blocks(i); pbval = pmb->pbval;
-        pmb->phydro->hbvar.ReceiveAndSetBoundariesWithWait();
-        if (MAGNETIC_FIELDS_ENABLED)
-          pmb->pfield->fbvar.ReceiveAndSetBoundariesWithWait();
-        if (NSCALARS > 0)
-          pmb->pscalars->sbvar.ReceiveAndSetBoundariesWithWait();
 
-        if (NRMGFLD_ENABLED) {
-          pmb->prfld->u_rad_fldbvar.ReceiveAndSetBoundariesWithWait();
+      // Complete one physical variable across all local MeshBlocks before starting the
+      // next.  Large AMR meshes otherwise leave thousands of persistent MPI operations
+      // active per rank during initialization.
+      for (int bvar_idx=0; bvar_idx<nmain_boundary_variables; ++bvar_idx) {
+#pragma omp for private(pmb,pbval)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i); pbval = pmb->pbval;
+          pbval->bvars_main_int[bvar_idx]->StartReceiving(
+              BoundaryCommSubset::mesh_init);
         }
-        if (NRMGFLD_ENABLED) {
+#pragma omp for private(pmb,pbval)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i); pbval = pmb->pbval;
+          pbval->bvars_main_int[bvar_idx]->SendBoundaryBuffers();
+        }
+#pragma omp for private(pmb,pbval)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i); pbval = pmb->pbval;
+          pbval->bvars_main_int[bvar_idx]->ReceiveAndSetBoundariesWithWait();
+        }
+#pragma omp for private(pmb,pbval)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i); pbval = pmb->pbval;
+          pbval->bvars_main_int[bvar_idx]->ClearBoundary(
+              BoundaryCommSubset::mesh_init);
+        }
+      }
+
+      // Implicit transport radiation is not enrolled in bvars_main_int.
+      if (IM_RADIATION_ENABLED && !NR_RADIATION_ENABLED) {
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnrrad->rad_bvar.StartReceiving(BoundaryCommSubset::radiation);
+        }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnrrad->rad_bvar.SendBoundaryBuffers();
+        }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnrrad->rad_bvar.ReceiveAndSetBoundariesWithWait();
+        }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnrrad->rad_bvar.ClearBoundary(BoundaryCommSubset::radiation);
+        }
+      }
+
+      // Newton state is deliberately outside bvars_main_int, but use the same bounded
+      // exchange schedule during NR-FLD initialization.
+      if (NRMGFLD_ENABLED) {
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnr->nrbvar.StartReceiving(BoundaryCommSubset::all);
+        }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnr->nrbvar.SendBoundaryBuffers();
+        }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
           pmb->pnr->nrbvar.ReceiveAndSetBoundariesWithWait();
         }
+#pragma omp for private(pmb)
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i);
+          pmb->pnr->nrbvar.ClearBoundary(BoundaryCommSubset::all);
+        }
+      }
 
-        if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED)
-          pmb->pnrrad->rad_bvar.ReceiveAndSetBoundariesWithWait();
-        if (CR_ENABLED)
-          pmb->pcr->cr_bvar.ReceiveAndSetBoundariesWithWait();
-
+#pragma omp for private(pmb)
+      for (int i=0; i<nblocal; ++i) {
+        pmb = my_blocks(i);
         if (shear_periodic && orbital_advection==0) {
           pmb->phydro->hbvar.AddHydroShearForInit();
 
           if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED)
             pmb->pnrrad->rad_bvar.AddRadShearForInit();
-        }
-        pbval->ClearBoundarySubset(BoundaryCommSubset::mesh_init,
-                                   pbval->bvars_main_int);
-        if (IM_RADIATION_ENABLED)
-          pmb->pnrrad->rad_bvar.ClearBoundary(BoundaryCommSubset::radiation);
-        
-        if (NRMGFLD_ENABLED) {
-          pmb->pnr->nrbvar.ClearBoundary(BoundaryCommSubset::all);
         }
       }
 
