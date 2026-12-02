@@ -43,8 +43,9 @@ for rep in $(seq 1 "$reps"); do
     cd "$run"
     args=(nrfld/linear_solver=fgmres)
     if [[ $solver == lis ]]; then
-      args=(nrfld/linear_solver=lis_user nrfld/lis_method=fgmres
-            nrfld/lis_preconditioner=mg_vcycle)
+      # The source defaults these optional keys to FGMRES+MG. Athena++
+      # command-line overrides require the key to exist in the input file.
+      args=(nrfld/linear_solver=lis_user)
     fi
     export WOR199_RANK_TIME_DIR="$run"
     code=0
@@ -61,7 +62,7 @@ for rep in $(seq 1 "$reps"); do
       > stdout.log 2> stderr.log || code=$?
     printf '%s\n' "$code" > status
     if (( code != 0 )) || ! grep -q 'Terminating on cycle limit' stdout.log \
-       || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log \
+       || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log stderr.log \
        || test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -ne "$ranks"; then
       printf 'FAILED %s rep=%s code=%s\n' "$solver" "$rep" "$code" >&2
       exit 1
