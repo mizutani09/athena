@@ -10,8 +10,10 @@
 #SBATCH --output=/work/mizutaniks/wor199-lis-scale-20261202/build_%j.log
 set -euo pipefail
 source /etc/profile.d/modules.sh
-source /work/opt/local/bin/enable-oneapi.sh
-module load hdf5-parallel/1.14.5
+export MODULEPATH=/work/opt/intel/modulefiles:/work/opt/local_oneapi/modulefiles:/work/opt/local/modulefiles
+module purge >/dev/null 2>&1
+module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
+module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export PATH="${I_MPI_ROOT}/bin:${PATH}"
 for var in CPATH LIBRARY_PATH LD_LIBRARY_PATH; do
   IFS=: read -r -a entries <<< "${!var:-}"
