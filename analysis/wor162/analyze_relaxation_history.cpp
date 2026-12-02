@@ -15,6 +15,7 @@ constexpr double kDay = 86400.0;
 constexpr double kDynamicalTime = 1.03413107e7;
 constexpr double kGravitationalConstant = 6.67430e-8;
 constexpr double kCodeTimeSeconds = 2.19999657e4;
+constexpr double kMinimumStabilityAssessmentDurationTdyn = 3.0;
 
 struct History {
   std::vector<std::string> names;
@@ -594,6 +595,11 @@ int main(int argc, char** argv) {
     const double final_core_full_force_l2 = has_core_full_force
         ? NormRatio(final[core_full_force_error], final[core_full_force_norm]) : 0.0;
     const double dynamical_time_code = dynamical_time/kCodeTimeSeconds;
+    // Restart histories normally begin at the restart's absolute simulation
+    // time.  The final absolute time therefore cannot be used as evidence
+    // that this history itself covers several dynamical times.
+    const double history_duration_tdyn =
+        (sample_times.back()-sample_times.front())/dynamical_time_code;
     const double late_window_start = std::max(
         sample_times.front(), sample_times.back()-dynamical_time_code);
     const double late_window_duration_tdyn =
@@ -627,6 +633,18 @@ int main(int argc, char** argv) {
          << "  \"final_time_code\": " << h.rows.back()[time] << ",\n"
          << "  \"final_time_over_tdyn\": "
          << h.rows.back()[time]*kCodeTimeSeconds/dynamical_time << ",\n"
+         << "  \"history_duration_over_tdyn\": "
+         << history_duration_tdyn << ",\n"
+         << "  \"stability_assessment_minimum_duration_tdyn\": "
+         << kMinimumStabilityAssessmentDurationTdyn << ",\n"
+         << "  \"eligible_for_stability_assessment\": "
+         << (history_duration_tdyn
+                 >= kMinimumStabilityAssessmentDurationTdyn
+             ? "true" : "false") << ",\n"
+         << "  \"stability_assessment_status\": \""
+         << (history_duration_tdyn
+                 >= kMinimumStabilityAssessmentDurationTdyn
+             ? "eligible" : "preflight_only") << "\",\n"
          << "  \"final_mass_relative_drift\": "
          << Relative(final[mass], initial[mass]) << ",\n"
          << "  \"initial_angular_momentum_breakup_fraction\": "
