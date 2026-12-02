@@ -32,7 +32,14 @@ test "$checkpoint_numlevel" = "$seed_numlevel" || {
 }
 sha256sum -c "$root/collapse-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
-case "$nodes" in 1) ranks=64;; 5) ranks=560;; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
+case "$nodes" in
+  1) ranks=${WOR199_RANKS:-64};;
+  5) ranks=${WOR199_RANKS:-560};;
+  *) echo 'Expected 1 or 5 nodes' >&2; exit 2;;
+esac
+if (( ranks < 1 || ranks > 112 * nodes )); then
+  echo "Invalid ranks=$ranks for nodes=$nodes" >&2; exit 2
+fi
 cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
 linear_tol=${WOR199_LINEAR_TOL:-1e-8}
 target=$((seed_cycle+cycles))
