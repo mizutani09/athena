@@ -28,7 +28,7 @@ source_dir="$root/source-collapse"
 test "$(git -C "$source_dir" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
 cd "$source_dir"
 python3 configure.py --prob=protostellar_core_fld --eos=general/eos_table \
-  -b -nrmgfld -hdf5 -h5double -mpi --ccmd=mpicxx \
+  -b --grav=mg -nrmgfld -hdf5 -h5double -mpi --ccmd=mpicxx \
   --include=/work/mizutaniks/wor199-lis-20261130/lis-install/include \
   --lib_path=/work/mizutaniks/wor199-lis-20261130/lis-install/lib \
   --lib=lis '--cflag=-O3 -DNRFLD_LIS_MPI -DMPICH_SKIP_MPICXX' \
