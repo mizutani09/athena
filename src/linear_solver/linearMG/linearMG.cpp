@@ -160,9 +160,9 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
       coarse_diagnostics_(false), coarse_direct_max_cells_(64),
       coarse_diagnostic_limit_(4), coarse_diagnostic_count_(0),
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
-      coefficient_diagnostic_count_(0), uniform_pcg_(false),
+      coefficient_diagnostic_count_(0),
       uniform_pcg_threshold_(1.0e-10), uniform_pcg_max_iterations_(10000),
-      fgmres_(false), fgmres_threshold_(1.0e-8), fgmres_restart_(20),
+      fgmres_threshold_(1.0e-8), fgmres_restart_(20),
       fgmres_max_iterations_(200), fgmres_mg_vcycles_(1),
       galerkin_coarse_operator_(false), experimental_27_point_galerkin_(false) {
   eps_ = pin->GetOrAddReal("nrfld", "threshold", -1.0);
@@ -183,7 +183,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   smoothing_only_ = pin->GetOrAddBoolean("nrfld", "smoothing_only", false);
   residual_minimizing_prolongation_ = pin->GetOrAddBoolean(
       "nrfld", "residual_minimizing_prolongation", false);
-  uniform_pcg_ = pin->GetOrAddBoolean("nrfld", "uniform_pcg", false);
+  const bool legacy_uniform_pcg = pin->GetOrAddBoolean("nrfld", "uniform_pcg", false);
   uniform_pcg_threshold_ = pin->GetOrAddReal(
       "nrfld", "uniform_pcg_threshold", 1.0e-10);
   uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
@@ -191,24 +191,16 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "mg");
   std::transform(linear_solver.begin(), linear_solver.end(), linear_solver.begin(),
                  ::tolower);
-  if (uniform_pcg_ && linear_solver != "mg" && linear_solver != "uniform_pcg") {
+  if (legacy_uniform_pcg && linear_solver != "mg" && linear_solver != "uniform_pcg") {
     std::stringstream msg;
     msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
         << "nrfld/uniform_pcg=true conflicts with nrfld/linear_solver="
         << linear_solver << "." << std::endl;
     ATHENA_ERROR(msg);
   }
-  if (uniform_pcg_) linear_solver = "uniform_pcg";
-  if (linear_solver == "mg") {
-    uniform_pcg_ = false;
-  } else if (linear_solver == "uniform_pcg") {
-    uniform_pcg_ = true;
-  } else if (linear_solver == "fgmres") {
-    fgmres_ = true;
-    uniform_pcg_ = false;
-  } else if (linear_solver == "lis_user") {
+  if (legacy_uniform_pcg) linear_solver = "uniform_pcg";
+  if (linear_solver == "lis_user") {
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-    lis_user_ = true;
     lis_matrix_format_ = pin->GetOrAddString("nrfld", "lis_matrix_format", "user");
     lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "fgmres");
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
@@ -282,12 +274,14 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
         << "or NRFLD_LIS_MPI build.";
     LisConfigurationError(msg.str());
 #endif
-  } else {
+  } else if (linear_solver != "mg" && linear_solver != "fgmres"
+             && linear_solver != "uniform_pcg") {
     std::stringstream msg;
     msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
         << "nrfld/linear_solver must be mg, fgmres, uniform_pcg, or lis_user." << std::endl;
     ATHENA_ERROR(msg);
   }
+  solver_ = MakeSchurLinearSolver(linear_solver);
   fgmres_threshold_ = pin->GetOrAddReal("nrfld", "fgmres_threshold", 1.0e-8);
   fgmres_roundoff_cap_ = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
   fgmres_precision_floor_factor_ = pin->GetOrAddReal(
@@ -487,7 +481,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
               << " max_transient_growth=" << max_transient_growth_
               << " solver=" << linear_solver
               << " coarse_operator=" << coarse_operator << std::endl;
-    if (fgmres_) {
+    if (linear_solver == "fgmres") {
       std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << fgmres_restart_
                 << " max_iterations=" << fgmres_max_iterations_
                 << " mg_vcycles=" << fgmres_mg_vcycles_
@@ -2737,6 +2731,28 @@ void linearMGDriver::SolveLisUser(int stage) {
 }
 #endif
 
+void linearMGDriver::SolveMG() {
+  if (smoothing_only_) {
+    // The NR globalization fallback must not use any coarse-grid correction.
+    // Preserve its neutral correction and the common post-solve handoff.
+#pragma omp parallel for num_threads(nthreads_)
+    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+      linearMG *pmg = static_cast<linearMG*>(*itr);
+      pmg->pnr_->delta_u_.ZeroClear();
+    }
+  } else if (mode_ == 0) {
+    SolveFMGCycle();
+  } else {
+    // Several NR-FLD inputs use threshold=0 and niteration>=0 for a fixed
+    // number of V-cycles.  Preserve that stopping rule.
+    if (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0)) {
+      SolveIterative();
+    } else {
+      SolveIterativeFixedTimes();
+    }
+  }
+}
+
 void linearMGDriver::Solve(int stage, Real dt) {
   // std::cout << "In linearMGDriver::Solve()" << std::endl;
   dt_ = dt;
@@ -2792,45 +2808,15 @@ void linearMGDriver::Solve(int stage, Real dt) {
     ++coefficient_diagnostic_count_;
   }
   // std::cout << "setup done at " << Globals::my_rank << std::endl;
-  const bool used_krylov = uniform_pcg_ || fgmres_ || lis_user_;
-  if (uniform_pcg_) {
-    SolveUniformPCG(stage);
-  } else if (fgmres_) {
-    SolveFGMRES(stage);
-  } else if (lis_user_) {
-#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-    SolveLisUser(stage);
-#endif
-  } else if (smoothing_only_) {
-    // The NR globalization fallback must not use any coarse-grid correction.
-    // Start from a neutral correction and solve with the same fine-grid
-    // boundary operator that is used when the Newton residual is evaluated.
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      pmg->pnr_->delta_u_.ZeroClear();
-    }
-  } else if (mode_ == 0) {
-    SolveFMGCycle();
-  } else {
-    // Interpret threshold == 0.0 with niteration >= 0 as a fixed-count solve.
-    // Several NRFLD inputs rely on this combination to cap the linear solve
-    // without setting a positive absolute residual tolerance.
-    if (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0)) {
-      // std::cout << "linearMG solve with threshold " << eps_ << " at " << Globals::my_rank << std::endl;
-      SolveIterative();
-      // std::cout << "linearMG solve with threshold " << eps_ << " finished at " << Globals::my_rank << std::endl;
-    } else {
-      SolveIterativeFixedTimes();
-    }
-  }
+  const bool correction_in_meshblock = solver_->Solve(*this,stage)
+      == SchurLinearSolver::CorrectionLocation::meshblock;
   // std::cout << "linearMG solve finished at " << Globals::my_rank << std::endl;
 
   // Return the result
-  if (!used_krylov && handoff_diagnostics_
+  if (!correction_in_meshblock && handoff_diagnostics_
       && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("mg_end", true);
-  if (!used_krylov) {
+  if (!correction_in_meshblock) {
 #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
       linearMG *pmg = static_cast<linearMG*>(*itr);

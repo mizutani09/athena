@@ -1,5 +1,8 @@
 # NR-FLD線形solverの現状設計（2026-12-02）
 
+> この文書は12月2日時点の構成。12月3日にsolver選択を抽象クラスへ移した。
+> [現在のクラス構成](nrfld_schur_solver_class_structure_20261203.md)を参照。
+
 対象は隔離ブランチ `exp/wor199-lis-mpi-20261130` の `fbfaa9e0c`。WOR-196の小規模PoCと実際のAthena++経路を区別して記す。WOR-114論文用ソースには変更を加えていない。
 
 ## 1. 呼び出しの流れ

@@ -14,6 +14,7 @@
 #include <cstdint>  // std::int64_t
 #include <cstdio> // std::size_t
 #include <iostream>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -26,6 +27,7 @@
 #include "../../mesh/mesh.hpp"
 #include "../../multigrid/multigrid.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
+#include "../schur_linear_solver.hpp"
 
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 #define LIS_USE_INSTALLED_CONFIG
@@ -89,6 +91,10 @@ class linearMGDriver: public MultigridDriver {
 
   friend class linearMG;
   friend class NewtonRaphsonDriver;
+  friend class MGSchurLinearSolver;
+  friend class NativeFGMRESSchurLinearSolver;
+  friend class UniformPCGSchurLinearSolver;
+  friend class LisSchurLinearSolver;
 
  private:
   using FGMRESBlockVector = std::vector<AthenaArray<Real>>;
@@ -99,6 +105,7 @@ class linearMGDriver: public MultigridDriver {
                                int fk, int fj, int fi) final;
   void PrintCoefficientDiagnostics();
   void PrintHandoffDiagnostic(const char *stage, bool native);
+  void SolveMG();
   void SolveUniformPCG(int stage);
   void SolveFGMRES(int stage);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
@@ -135,11 +142,9 @@ class linearMGDriver: public MultigridDriver {
   bool coefficient_diagnostics_;
   int coefficient_diagnostic_limit_;
   int coefficient_diagnostic_count_;
-  bool uniform_pcg_;
+  std::unique_ptr<SchurLinearSolver> solver_;
   Real uniform_pcg_threshold_;
   int uniform_pcg_max_iterations_;
-  bool fgmres_;
-  bool lis_user_{false};
   bool lis_allow_static_amr_{false};
   bool lis_allow_adaptive_amr_{false};
   bool lis_allow_fixed_mg_bicgstab_{false};
