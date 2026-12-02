@@ -41,6 +41,9 @@ lis_method = fgmres
 lis_preconditioner = mg_vcycle
 lis_allow_static_amr = true
 lis_allow_adaptive_amr = true
+<performance>
+enabled = true
+warmup = 1
 EOF
 printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
@@ -80,7 +83,7 @@ for rep in $(seq 1 "$reps"); do
       time/nlim="$target" time/tlim=1e99 time/ncycle_out="$target" \
       "${outputs[@]}" "${fixed[@]}" "${args[@]}" > stdout.log 2> stderr.log || code=$?
     printf '%s\n' "$code" > status
-    profiles=$(find output -maxdepth 1 -name 'performance_rank*.json' | wc -l)
+    profiles=$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)
     if (( code != 0 )) || ! grep -q 'Terminating on cycle limit' stdout.log \
        || grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log stderr.log \
        || { (( cycles > 1 )) && (( profiles != ranks )); }; then
