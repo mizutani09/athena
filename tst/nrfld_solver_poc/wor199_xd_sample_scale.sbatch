@@ -20,21 +20,28 @@ export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_ENABLED=1
 export ATHENA_PERFORMANCE_WARMUP=1 ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 ulimit -c 0
 root=/work/mizutaniks/wor199-lis-scale-20261202
-binary="$root/sample-athena"
-input="$root/source/inputs/radiation/athinput.nrfld_lis_performance_ideal_64"
-test "$(git -C "$root/source" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
+variant=${WOR199_VARIANT:-hd}
+case "$variant" in
+  hd) source_dir="$root/source"; binary="$root/sample-athena";
+      hash_file="$root/sample-build.sha256"; run_prefix=sample;;
+  mhd) source_dir="$root/source-mhd"; binary="$root/sample-mhd-athena";
+       hash_file="$root/sample-mhd-build.sha256"; run_prefix=sample_mhd;;
+  *) echo "Unknown variant: $variant" >&2; exit 2;;
+esac
+input="$source_dir/inputs/radiation/athinput.nrfld_lis_performance_ideal_64"
+test "$(git -C "$source_dir" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
 test -x "$binary"
-sha256sum -c "$root/sample-build.sha256"
+sha256sum -c "$hash_file"
 nodes=$SLURM_JOB_NUM_NODES
 ranks=$((nodes*112))
 fx=7; fy=4; fz=$((4*nodes))
 nx1=$((64*fx)); nx2=$((64*fy)); nx3=$((64*fz))
 cycles=${WOR199_CYCLES:-30}
 reps=${WOR199_REPS:-3}
-runroot="$root/runs/sample_${nodes}n_${SLURM_JOB_ID}"
+runroot="$root/runs/${run_prefix}_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
-printf 'source=%s\nbinary=%s\ninput=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
-  "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$(sha256sum "$input")" \
+printf 'source=%s\nvariant=%s\nbinary=%s\ninput=%s\nnodes=%s\nranks=%s\ncycles=%s\nreps=%s\n' \
+  "$WOR199_SOURCE_SHA" "$variant" "$(sha256sum "$binary")" "$(sha256sum "$input")" \
   "$nodes" "$ranks" "$cycles" "$reps" > "$runroot/manifest.txt"
 for rep in $(seq 1 "$reps"); do
   for solver in native lis; do
