@@ -5,7 +5,7 @@
 The single **application code candidate** for the already executed
 protostellar-collapse and solar-convection cases is branch
 `codex/wor114-paper-integration-clean-20261130`, `src/` tree
-`7d54c743eab85a87f5642d145a41efc95d494a95`. The full Git commit is
+`1d21dc6fb552db66c146dada1adba0d8e0972561`. The full Git commit is
 recorded by the repository history; documentation commits do not change that
 source tree. This candidate combines the collapse-v2 physics and solver paths
 with the solar 96/48/24 km paths. It is a review freeze, not a statement that
@@ -17,6 +17,11 @@ manuscript candidate (Draft PR #12). Its 24 km continuation is too short to
 establish resolution convergence. No additional long convection run is a
 condition for this code freeze. Lis and the separate WOR-194/199 solver
 framework experiments are excluded; they can be evaluated after this freeze.
+The upstream compatibility change after the XD short gates only moves HDF5
+EOS declarations and calls behind the HDF5 compile guard. It preserves all
+five FLD EOS table fields and passed clean GNU/MPI table-MHD builds with and
+without HDF5. The Princeton upstream overlap and remaining conflicts are in
+[`fld_upstream_readiness_20261202.md`](fld_upstream_readiness_20261202.md).
 
 | Component | Integrated in this `src/` tree | Effective use / provenance |
 | --- | --- | --- |
@@ -76,7 +81,8 @@ relabeling the full history as a run of this unified tree.
 | Rotating table-MHD first-core one cycle, local GNU/MPI, 2 ranks | `51e9eb8...` | Newton converged; two FGMRES true residuals within the `1e-7` bounded-inexact cap (worst `1.95e-8`); relative gas-mass drift `5.42e-13`; no fatal. The only later `src/` change is solar history diagnostics. |
 | 48 km same-restart one cycle, XD 353438 | `51e9eb8...` | Both binaries completed with true residuals below `1e-8`, but restart-step lengths differed (`0.0300598` old versus saved `0.0294545` new), giving rho `1.75e-5` and E_rad `5.40e-5` field-scale differences at unequal times. |
 | 48 km same-restart, identical physical endpoint, XD 353439 | `51e9eb8...` | Both numerical runs completed at `t=118700.02945450845`; rho `3.04e-8`, E_rad `1.82e-6` field-scale differences, true residuals below `1e-8`. Batch exit 1 was solely the original comparator's expectation of two HDF outputs; the updated `--single-output` comparator passed against saved outputs. |
-| 48 km imported-volume initialization plus one cycle, XD 353441 | **Current `7d54c74...`** | Both old/new binaries completed at the same time. Initial rho agreed exactly; after one cycle rho `3.06e-8`, E_rad `5.69e-6` field-scale differences. Both Newton solves converged and true residuals were below `1e-8`. The history headers match all 38 columns; printed mass and gravitational energy match, top total flux differs `3.47e-4` relative. |
+| 48 km imported-volume initialization plus one cycle, XD 353441 | `7d54c74...` before HDF5 compile-guard cleanup | Both old/new binaries completed at the same time. Initial rho agreed exactly; after one cycle rho `3.06e-8`, E_rad `5.69e-6` field-scale differences. Both Newton solves converged and true residuals were below `1e-8`. The history headers match all 38 columns; printed mass and gravitational energy match, top total flux differs `3.47e-4` relative. |
+| Clean GNU/MPI table-MHD builds with and without HDF5 | **Current `1d21dc6...`** | Both build and link. The HDF5 variant retains the same five EOS fields; the no-HDF5 variant no longer emits HDF5 reader calls from the EOS table module. |
 
 The 48 km old executable is SHA-256
 `3e71a12c95472a79d6368e0bb9ce173a9cf3ebfe98c97d3b5eaf53d33ebb1be5`.

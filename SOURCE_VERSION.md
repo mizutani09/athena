@@ -4,13 +4,19 @@
 
 The current combined collapse-v2 and 48 km solar **application-code candidate**
 is branch `codex/wor114-paper-integration-clean-20261130`, with `src/` tree
-`7d54c743eab85a87f5642d145a41efc95d494a95`. Its scope, exact input
+`1d21dc6fb552db66c146dada1adba0d8e0972561`. Its scope, exact input
 and table receipts, XD 48 km same-restart and imported-volume gates, and
 historical figure provenance are in
 [doc/fld_unified_publication_source_20261202.md](doc/fld_unified_publication_source_20261202.md).
 Lis experiments are outside this source. The historical WOR-187 sample
 performance binaries retain separate source identities and are not timing
 measurements of this combined candidate. No official tag or merge exists.
+The prior XD short application gates used `src/` tree
+`7d54c743eab85a87f5642d145a41efc95d494a95`. The only later source
+change is the upstream-compatible HDF5 declaration/reader guard; HDF5 and
+no-HDF5 table-MHD builds passed. See
+[doc/fld_upstream_readiness_20261202.md](doc/fld_upstream_readiness_20261202.md)
+for the current Princeton upstream conflict audit.
 
 ## Historical first-core v1 review record (2026-11-20)
 
