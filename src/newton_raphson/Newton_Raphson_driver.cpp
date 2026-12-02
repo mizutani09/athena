@@ -1056,7 +1056,29 @@ void NewtonRaphsonDriver::SolveOneCycle(bool solve_direction) {
 //! \brief calculate each block defect once and accumulate all active residual norms
 
 void NewtonRaphsonDriver::CalculateDefectNorms(NewtonResidualNorms &norms) {
+  // This routine contains the first collectives after a nonlinear trial is
+  // assembled.  A rank that stalls while evaluating its local residual leaves
+  // every other rank spinning inside the finite-flag MPI_Allreduce, which is
+  // otherwise indistinguishable from an MPI failure.  Keep an opt-in trace
+  // that brackets both the local block work and that first collective.  It is
+  // intentionally controlled by an environment variable so production input
+  // files and restart metadata are unchanged.
+  static long long defect_norm_call = 0;
+  const long long trace_call = ++defect_norm_call;
+  const bool collective_trace =
+      std::getenv("ATHENA_NR_COLLECTIVE_TRACE") != nullptr;
+  const bool block_trace =
+      std::getenv("ATHENA_NR_BLOCK_TRACE") != nullptr;
   const int nblock = static_cast<int>(vnr_.size());
+  if (collective_trace) {
+    std::cerr << "[NR_COLLECTIVE_TRACE] phase=local_enter"
+              << " rank=" << Globals::my_rank
+              << " call=" << trace_call
+              << " cycle=" << pmy_mesh_->ncycle
+              << " time=" << pmy_mesh_->time
+              << " stage=" << stage_
+              << " nblock=" << nblock << std::endl;
+  }
   std::vector<Real> block_primary_l2(nblock*nvar_, 0.0);
   std::vector<Real> block_primary_max(nblock*nvar_, 0.0);
   std::vector<Real> block_gas_l2(nblock, 0.0);
@@ -1069,6 +1091,14 @@ void NewtonRaphsonDriver::CalculateDefectNorms(NewtonResidualNorms &norms) {
 #pragma omp parallel for num_threads(nthreads_)
   for (int b = 0; b < nblock; ++b) {
     NewtonRaphson *pnr = vnr_[b];
+    if (block_trace) {
+#pragma omp critical(nr_block_trace)
+      std::cerr << "[NR_BLOCK_TRACE] phase=begin"
+                << " rank=" << Globals::my_rank
+                << " call=" << trace_call
+                << " block_index=" << b
+                << " gid=" << pnr->pmy_block_->gid << std::endl;
+    }
     pnr->CalculateDefectBlock();
     block_primary_is_gas[b] = pnr->PrimaryDefectIsGas() ? 1 : 0;
     block_primary_is_total_energy[b] = pnr->PrimaryDefectIsTotalEnergy() ? 1 : 0;
@@ -1092,6 +1122,20 @@ void NewtonRaphsonDriver::CalculateDefectNorms(NewtonResidualNorms &norms) {
       gas_finite = false;
     }
     if (!gas_finite) block_finite[b] = 0;
+    if (block_trace) {
+#pragma omp critical(nr_block_trace)
+      std::cerr << "[NR_BLOCK_TRACE] phase=end"
+                << " rank=" << Globals::my_rank
+                << " call=" << trace_call
+                << " block_index=" << b
+                << " gid=" << pnr->pmy_block_->gid << std::endl;
+    }
+  }
+
+  if (collective_trace) {
+    std::cerr << "[NR_COLLECTIVE_TRACE] phase=local_complete"
+              << " rank=" << Globals::my_rank
+              << " call=" << trace_call << std::endl;
   }
 
   Real gas_sum = 0.0;
@@ -1122,8 +1166,20 @@ void NewtonRaphsonDriver::CalculateDefectNorms(NewtonResidualNorms &norms) {
   }
 #ifdef MPI_PARALLEL
   int finite_int = finite ? 1 : 0;
+  if (collective_trace) {
+    std::cerr << "[NR_COLLECTIVE_TRACE] phase=finite_reduce_enter"
+              << " rank=" << Globals::my_rank
+              << " call=" << trace_call
+              << " finite=" << finite_int << std::endl;
+  }
   MPI_Allreduce(MPI_IN_PLACE, &finite_int, 1, MPI_INT, MPI_MIN,
                 MPI_COMM_NEWTON_RAPHSON);
+  if (collective_trace) {
+    std::cerr << "[NR_COLLECTIVE_TRACE] phase=finite_reduce_complete"
+              << " rank=" << Globals::my_rank
+              << " call=" << trace_call
+              << " finite=" << finite_int << std::endl;
+  }
   finite = (finite_int != 0);
 #endif
   const Real vol = (pmy_mesh_->mesh_size.x1max-pmy_mesh_->mesh_size.x1min)
