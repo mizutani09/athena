@@ -10,6 +10,7 @@
 // C headers
 
 // C++ headers
+#include <cstdlib>    // getenv
 #include <cstring>    // std::memcpy
 #include <iostream>   // endl
 #include <sstream>    // stringstream
@@ -400,6 +401,10 @@ void BoundaryVariable::SetCompletedFlagSameProcess(NeighborBlock& nb) {
 void BoundaryVariable::SendBoundaryBuffers() {
   MeshBlock *pmb = pmy_block_;
   int mylevel = pmb->loc.level;
+  const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
+                          && pmy_mesh_->amr_updated
+                          && static_cast<void*>(pbval_->prfldbvar)
+                             == static_cast<void*>(this));
   for (int n=0; n<pbval_->nneighbor; n++) {
     NeighborBlock& nb = pbval_->neighbor[n];
     // if (Globals::my_rank == 0) {
@@ -430,7 +435,22 @@ void BoundaryVariable::SendBoundaryBuffers() {
                         "MPI_Start(req_send)", DebugReqState::kInit,
                         DebugReqState::kCompleted);
 #endif
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE send_start rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " lid=" << pmb->lid
+                  << " level=" << mylevel << " bufid=" << nb.bufid
+                  << " targetid=" << nb.targetid
+                  << " peer_rank=" << nb.snb.rank
+                  << " peer_gid=" << nb.snb.gid << " peer_lid=" << nb.snb.lid
+                  << " peer_level=" << nb.snb.level
+                  << " size=" << ssize << std::endl;
+      }
       MPI_Start(&(bd_var_.req_send[nb.bufid]));
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE send_started rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " bufid=" << nb.bufid
+                  << " peer_rank=" << nb.snb.rank << std::endl;
+      }
 #if defined(DEBUG_PERSISTENT_MPI)
       {
         std::ostringstream extra;
@@ -556,6 +576,10 @@ void BoundaryVariable::SetBoundaries() {
 void BoundaryVariable::ReceiveAndSetBoundariesWithWait() {
   MeshBlock *pmb = pmy_block_;
   int mylevel = pmb->loc.level;
+  const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
+                          && pmy_mesh_->amr_updated
+                          && static_cast<void*>(pbval_->prfldbvar)
+                             == static_cast<void*>(this));
   for (int n=0; n<pbval_->nneighbor; n++) {
     NeighborBlock& nb = pbval_->neighbor[n];
 #ifdef MPI_PARALLEL
@@ -570,8 +594,26 @@ void BoundaryVariable::ReceiveAndSetBoundariesWithWait() {
                           allow_init_wait ? DebugReqState::kInit
                                           : DebugReqState::kInvalid);
 #endif
+        if (trace_fld) {
+          std::cout << "FLD_BVAL_TRACE recv_wait rank=" << Globals::my_rank
+                    << " gid=" << pmb->gid << " lid=" << pmb->lid
+                    << " level=" << mylevel << " bufid=" << nb.bufid
+                    << " targetid=" << nb.targetid
+                    << " peer_rank=" << nb.snb.rank
+                    << " peer_gid=" << nb.snb.gid << " peer_lid=" << nb.snb.lid
+                    << " peer_level=" << nb.snb.level << std::endl;
+        }
         MPI_Status dbg_status;
         MPI_Wait(&(bd_var_.req_recv[nb.bufid]), &dbg_status);
+        if (trace_fld) {
+          int trace_count = 0;
+          MPI_Get_count(&dbg_status, MPI_ATHENA_REAL, &trace_count);
+          std::cout << "FLD_BVAL_TRACE recv_complete rank=" << Globals::my_rank
+                    << " gid=" << pmb->gid << " bufid=" << nb.bufid
+                    << " source=" << dbg_status.MPI_SOURCE
+                    << " tag=" << dbg_status.MPI_TAG
+                    << " count=" << trace_count << std::endl;
+        }
 #if defined(DEBUG_PERSISTENT_MPI)
         int dbg_count = 0;
         MPI_Get_count(&dbg_status, MPI_ATHENA_REAL, &dbg_count);

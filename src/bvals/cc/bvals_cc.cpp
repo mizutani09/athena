@@ -651,6 +651,9 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
 #ifdef MPI_PARALLEL
   MeshBlock* pmb = pmy_block_;
   const int& mylevel = pmb->loc.level;
+  const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
+                          && pmy_mesh_->amr_updated
+                          && pbval_->prfldbvar == this);
 
   int f2 = pmy_mesh_->f2, f3 = pmy_mesh_->f3;
   int cng, cng1, cng2, cng3;
@@ -697,6 +700,16 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
       // Initialize persistent communication requests attached to specific BoundaryData
       // cell-centered hydro: bd_hydro_
       tag = pbval_->CreateBvalsMPITag(nb.snb.lid, nb.targetid, cc_phys_id_);
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE setup_send rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " lid=" << pmb->lid
+                  << " level=" << mylevel << " phys=" << cc_phys_id_
+                  << " bufid=" << nb.bufid << " targetid=" << nb.targetid
+                  << " peer_rank=" << nb.snb.rank
+                  << " peer_gid=" << nb.snb.gid << " peer_lid=" << nb.snb.lid
+                  << " peer_level=" << nb.snb.level
+                  << " tag=" << tag << " size=" << ssize << std::endl;
+      }
       if (bd_var_.req_send[nb.bufid] != MPI_REQUEST_NULL) {
 #if defined(DEBUG_PERSISTENT_MPI)
         DebugCommitState(debug_var_tracker_, true, nb.bufid, DebugReqState::kFreed,
@@ -717,6 +730,16 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
       }
 #endif
       tag = pbval_->CreateBvalsMPITag(pmb->lid, nb.bufid, cc_phys_id_);
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE setup_recv rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " lid=" << pmb->lid
+                  << " level=" << mylevel << " phys=" << cc_phys_id_
+                  << " bufid=" << nb.bufid << " targetid=" << nb.targetid
+                  << " peer_rank=" << nb.snb.rank
+                  << " peer_gid=" << nb.snb.gid << " peer_lid=" << nb.snb.lid
+                  << " peer_level=" << nb.snb.level
+                  << " tag=" << tag << " size=" << rsize << std::endl;
+      }
       if (bd_var_.req_recv[nb.bufid] != MPI_REQUEST_NULL) {
 #if defined(DEBUG_PERSISTENT_MPI)
         DebugCommitState(debug_var_tracker_, false, nb.bufid, DebugReqState::kFreed,
@@ -859,6 +882,9 @@ void CellCenteredBoundaryVariable::StartReceiving(BoundaryCommSubset phase) {
   MeshBlock *pmb = pmy_block_;
 #ifdef MPI_PARALLEL
   int mylevel = pmb->loc.level;
+  const bool trace_fld = (std::getenv("ATHENA_FLD_BVAL_TRACE") != nullptr
+                          && pmy_mesh_->amr_updated
+                          && pbval_->prfldbvar == this);
 #ifdef DEBUG_PERSISTENT_MPI
   DebugLogTrackerSnapshot(debug_var_tracker_, "StartReceiving");
   if (fflux_) DebugLogTrackerSnapshot(debug_flcor_tracker_, "StartReceiving");
@@ -877,7 +903,22 @@ void CellCenteredBoundaryVariable::StartReceiving(BoundaryCommSubset phase) {
                         "MPI_Start(req_recv)", DebugReqState::kInit,
                         DebugReqState::kCompleted);
 #endif
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE recv_start rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " lid=" << pmb->lid
+                  << " level=" << mylevel << " bufid=" << nb.bufid
+                  << " targetid=" << nb.targetid
+                  << " peer_rank=" << nb.snb.rank
+                  << " peer_gid=" << nb.snb.gid << " peer_lid=" << nb.snb.lid
+                  << " peer_level=" << nb.snb.level << std::endl;
+      }
       int res = MPI_Start(&(bd_var_.req_recv[nb.bufid]));
+      if (trace_fld) {
+        std::cout << "FLD_BVAL_TRACE recv_started rank=" << Globals::my_rank
+                  << " gid=" << pmb->gid << " bufid=" << nb.bufid
+                  << " peer_rank=" << nb.snb.rank << " result=" << res
+                  << std::endl;
+      }
       // if (res != MPI_SUCCESS) {
       //   std::cerr << "Error: MPI_Start failed for bd_var_.req_recv[" << nb.bufid << "]"
       //             << " in StartReceiving()" << std::endl;
