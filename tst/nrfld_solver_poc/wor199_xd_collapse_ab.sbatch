@@ -22,9 +22,14 @@ root=/work/mizutaniks/wor199-lis-scale-20261202
 binary="$root/collapse-athena"
 seed=${WOR199_SEED:-/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/debug/job_337766/output/cfl030_flux_precision16_local.final.rst}
 seed_cycle=${WOR199_SEED_CYCLE:-14}
+seed_numlevel=${WOR199_SEED_NUMLEVEL:-6}
 data=/work/mizutaniks/output/fld/collapse/wor92_xd_20261107/bundle/data
 test "$(git -C "$root/source-collapse" rev-parse HEAD)" = "$WOR199_SOURCE_SHA"
 test -x "$binary"; test -r "$seed"; test -d "$data"
+checkpoint_numlevel=$(LC_ALL=C grep -a -m1 '^numlevel' "$seed" | awk '{print $3}')
+test "$checkpoint_numlevel" = "$seed_numlevel" || {
+  echo "Restart numlevel=$checkpoint_numlevel but requested $seed_numlevel" >&2; exit 2;
+}
 sha256sum -c "$root/collapse-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
 case "$nodes" in 1) ranks=64;; 5) ranks=560;; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
@@ -40,9 +45,9 @@ lis_preconditioner = mg_vcycle
 lis_allow_static_amr = true
 lis_allow_adaptive_amr = true
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\n' \
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nseed_numlevel=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
-  "$(sha256sum "$seed")" "$seed_cycle" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" \
+  "$(sha256sum "$seed")" "$seed_cycle" "$seed_numlevel" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" \
   > "$runroot/manifest.txt"
 export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
 export ATHENA_NRFLD_CONSERVATIVE_SHARED_COEFF=1
@@ -72,7 +77,7 @@ if (( fields == 1 )); then
 else
   export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 fi
-fixed=(mesh/numlevel=6 time/cfl_number=0.3 time/xorder=2
+fixed=(mesh/numlevel="$seed_numlevel" time/cfl_number=0.3 time/xorder=2
   nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
   nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles=1
   nrfld/symmetric_rb_sweeps=false nrfld/npresmooth=2 nrfld/npostsmooth=2
