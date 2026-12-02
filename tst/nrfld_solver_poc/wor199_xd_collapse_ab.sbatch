@@ -29,6 +29,7 @@ sha256sum -c "$root/collapse-build.sha256"
 nodes=$SLURM_JOB_NUM_NODES
 case "$nodes" in 1) ranks=64;; 5) ranks=560;; *) echo 'Expected 1 or 5 nodes' >&2; exit 2;; esac
 cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
+linear_tol=${WOR199_LINEAR_TOL:-1e-8}
 target=$((seed_cycle+cycles))
 runroot="$root/runs/collapse_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
@@ -39,9 +40,9 @@ lis_preconditioner = mg_vcycle
 lis_allow_static_amr = true
 lis_allow_adaptive_amr = true
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\n' \
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
-  "$(sha256sum "$seed")" "$seed_cycle" "$ranks" "$cycles" "$reps" "$fields" \
+  "$(sha256sum "$seed")" "$seed_cycle" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" \
   > "$runroot/manifest.txt"
 export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
 export ATHENA_NRFLD_CONSERVATIVE_SHARED_COEFF=1
@@ -72,7 +73,7 @@ else
   export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 fi
 fixed=(mesh/numlevel=6 time/cfl_number=0.3 time/xorder=2
-  nrfld/fgmres_threshold=1e-8 nrfld/fgmres_restart=40
+  nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
   nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles=1
   nrfld/symmetric_rb_sweeps=false nrfld/npresmooth=2 nrfld/npostsmooth=2
   nrfld/omega=1.0 nrfld/smoother=jacobi-rb nrfld/diagnostic_verbosity=0)
