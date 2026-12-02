@@ -44,6 +44,7 @@ cycles=${WOR199_CYCLES:-10}; reps=${WOR199_REPS:-3}; fields=${WOR199_FIELDS:-0}
 linear_tol=${WOR199_LINEAR_TOL:-1e-8}
 mg_vcycles=${WOR199_MG_VCYCLES:-1}
 smoother=${WOR199_SMOOTHER:-jacobi-rb}
+sweeps=${WOR199_SMOOTH_SWEEPS:-2}
 if (( mg_vcycles < 1 || mg_vcycles > 3 )); then
   echo "Invalid mg_vcycles=$mg_vcycles" >&2; exit 2
 fi
@@ -51,6 +52,9 @@ case "$smoother" in
   jacobi|jacobi-rb) ;;
   *) echo "Invalid smoother=$smoother" >&2; exit 2;;
 esac
+if (( sweeps < 1 || sweeps > 3 )); then
+  echo "Invalid smoother sweeps=$sweeps" >&2; exit 2
+fi
 target=$((seed_cycle+cycles))
 runroot="$root/runs/collapse_${nodes}n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
@@ -64,9 +68,9 @@ lis_allow_adaptive_amr = true
 enabled = true
 warmup = 1
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nseed_numlevel=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\nmg_vcycles=%s\nsmoother=%s\n' \
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nseed_numlevel=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\nmg_vcycles=%s\nsmoother=%s\nsweeps=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
-  "$(sha256sum "$seed")" "$seed_cycle" "$seed_numlevel" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" "$mg_vcycles" "$smoother" \
+  "$(sha256sum "$seed")" "$seed_cycle" "$seed_numlevel" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" "$mg_vcycles" "$smoother" "$sweeps" \
   > "$runroot/manifest.txt"
 export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
 export ATHENA_NRFLD_CONSERVATIVE_SHARED_COEFF=1
@@ -96,7 +100,7 @@ fi
 fixed=(mesh/numlevel="$seed_numlevel" time/cfl_number=0.3 time/xorder=2
   nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
   nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles="$mg_vcycles"
-  nrfld/symmetric_rb_sweeps=false nrfld/npresmooth=2 nrfld/npostsmooth=2
+  nrfld/symmetric_rb_sweeps=false nrfld/npresmooth="$sweeps" nrfld/npostsmooth="$sweeps"
   nrfld/omega=1.0 nrfld/smoother="$smoother" nrfld/diagnostic_verbosity=0)
 for rep in $(seq 1 "$reps"); do
   for solver in native lis; do
