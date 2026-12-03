@@ -81,6 +81,10 @@ class linearMGDriver: public MultigridDriver {
   void Solve(int stage, Real dt = 0.0) final;
   void SolveCoarsestGrid() final;
   void BeginTimeStep() { coefficient_hierarchy_cached_ = false; }
+  bool NeedsMultigridStorage() const {
+    return solver_->RequiresMultigrid()
+        || coefficient_diagnostics_ || handoff_diagnostics_;
+  }
   void SetSmoothingOnly(bool value) { smoothing_only_ = value; }
   bool GetSmoothingOnly() const { return smoothing_only_; }
   void SetCoarseCorrectionScale(Real value) { coarse_corr_scale_ = value; }

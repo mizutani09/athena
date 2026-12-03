@@ -19,5 +19,29 @@
 <tr><td>Lis FGMRES USER / MG</td><td class="num">8.413</td><td class="num">7.594</td><td class="num">234808</td><td class="num">234584</td><td class="num">100</td></tr>
 <tr><td>Lis FGMRES CSR / none</td><td class="num">6.832</td><td class="num">6.636</td><td class="num">239948</td><td class="num">235372</td><td class="num">257</td></tr>
 </tbody></table></div><p>非MG構成のrank最大RSSは約4.5 MiB減った。時間はMG構成にもばらつきがあり、2回ずつの測定では速度改善を結論できない。adaptive AMR・2 rank・3 cycleのJacobi経路と単一MeshBlockのuniform-PCGも前後で反復数・残差が一致した。MG行列を参照する診断を有効にした場合は階層を準備して完走。LisなしMPIビルドも確認済み。全16 runの記録は <code>tst/nrfld_solver_poc/wor199_hierarchy_20cycle_20261203.csv</code>。</p>
+<h2>MGなし経路の格子形状</h2><p>MGなしではroot階層とMG専用境界バッファを生成しない。3D・周期境界のuniform-gridでMeshBlockの立方体・2の累乗制約を外した。非周期の物理境界を持つ直方体MeshBlockは未検証。Schur作用の係数は各方向で同じ物理セル幅を前提とするため、dx1=dx2=dx3は維持する。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>MeshBlock</th><th>全格子</th><th>solver / 前処理</th><th>反復数 / solve</th><th>最大相対残差</th><th>結果</th></tr></thead><tbody>
+<tr><td>12³</td><td>24×12×12</td><td>native FGMRES / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>native FGMRES / none</td><td>10,10,10,10</td><td class="num">8.00×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>Lis CSR / none</td><td>10,10,10,10</td><td class="num">8.00×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>Lis CSR / ILU</td><td>8,8,8,8</td><td class="num">1.43×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12×8×8</td><td>24×16×16</td><td>native FGMRES / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12×8×8</td><td>24×16×16</td><td>Lis USER / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>native FGMRES / Jacobi</td><td>11,11,11,11</td><td class="num">6.52×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>native FGMRES / none</td><td>11,11,11,11</td><td class="num">7.21×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis CSR / none</td><td>11,11,11,11</td><td class="num">7.21×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis CSR / ILU</td><td>9,9,8,9,8,9</td><td class="num">9.998×10⁻⁹</td><td>完走・6 solve</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis USER / Jacobi</td><td>11,11,11,11</td><td class="num">6.52×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>15×9×6</td><td>uniform-PCG</td><td>10,10,10,10</td><td class="num">6.06×10⁻¹¹*</td><td>完走</td></tr>
+</tbody></table></div><p><small>*PCGは再帰残差。FGMRES/Lisは真相対残差。奇数格子のLis CSR+ILUはNewtonの追加反復で6回の線形solveを要した。MG指定の非立方体MeshBlockと異方的セル幅は明示的に拒否。1D・2Dは後続の <a href="https://linear.app/work-on-fld/issue/WOR-200">WOR-200</a> に記録した。</small></p>
+<h3>15×9×6 MeshBlock・20 cycle</h3><p>全格子30×18×12（PCGは単一MeshBlock）、2 rank（PCGは1 rank）。すべて完走し、Lis CSR+ILUではNewtonの追加反復で線形solveが23回となった。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>solver / 前処理</th><th>solve数</th><th>総反復数</th><th>最大相対残差</th><th>最終Newton L2</th></tr></thead><tbody>
+<tr><td>native FGMRES / Jacobi</td><td class="num">20</td><td class="num">220</td><td class="num">6.52×10⁻⁹</td><td class="num">2.04×10⁻¹²</td></tr>
+<tr><td>native FGMRES / none</td><td class="num">20</td><td class="num">196</td><td class="num">8.01×10⁻⁹</td><td class="num">1.06×10⁻¹²</td></tr>
+<tr><td>Lis CSR / none</td><td class="num">20</td><td class="num">196</td><td class="num">8.01×10⁻⁹</td><td class="num">1.06×10⁻¹²</td></tr>
+<tr><td>Lis CSR / ILU</td><td class="num">23</td><td class="num">189</td><td class="num">9.998×10⁻⁹</td><td class="num">2.92×10⁻¹²</td></tr>
+<tr><td>Lis USER / Jacobi</td><td class="num">20</td><td class="num">220</td><td class="num">6.52×10⁻⁹</td><td class="num">2.04×10⁻¹²</td></tr>
+<tr><td>uniform-PCG</td><td class="num">20</td><td class="num">202</td><td class="num">9.90×10⁻¹¹*</td><td class="num">1.99×10⁻¹⁴</td></tr>
+</tbody></table></div><p><small>*PCGは再帰残差。ここでの試験は格子形状変更後の継続性確認であり、時間順位の比較ではない。</small></p>
 <h2>XDの待機ジョブ</h2><div class="card"><p>WOR-199の20ノードMHD試験 <code>353582</code> はP-test-aで待機中。2026-12-03 00:52 JST時点ではP系・M系の短時間キューに20ノードの空きがなく、キュー変更で早まる根拠がないため待機を維持した。既存の1/5/10ノードMHDと20ノードHD試験は完了済み。</p></div>
-<h2>次の確認</h2><ul><li>本番3Dで条件付き準備の時間・メモリを繰り返し測定。</li><li>MGデータ構造の初期割当を分離する場合はMeshBlock workspaceの依存を監査。</li></ul><p class="muted">設計の参考：<a href="https://petsc.org/main/manual/ksp/">PETSc KSP/PC</a>、<a href="https://petsc.org/main/manualpages/PC/PCShellSetApply/">PCShellSetApply</a>。詳細は同名Markdownを参照。</p></body></html>
+<h2>次の確認</h2><ul><li>本番3Dで条件付き準備の時間・メモリを繰り返し測定。</li><li>1D・2Dおよび異方的セル幅はWOR-200の別ゲートで演算子と境界を監査。</li></ul><p class="muted">設計の参考：<a href="https://petsc.org/main/manual/ksp/">PETSc KSP/PC</a>、<a href="https://petsc.org/main/manualpages/PC/PCShellSetApply/">PCShellSetApply</a>。詳細は同名Markdownを参照。</p></body></html>

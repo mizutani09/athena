@@ -235,6 +235,9 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   // virtual ~NRFLDDriver();
   NRFLDDriver(Mesh *pm, ParameterInput *pin);
   ~NRFLDDriver();
+  bool RequiresCubicMeshBlock() const final {
+    return plmgd_->NeedsMultigridStorage();
+  }
   void RunJacobianDiagnostics() final;
   void RunDirectionDiagnostic() final;
   void RunCommittedDiagnostic() final;

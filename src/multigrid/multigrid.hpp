@@ -89,7 +89,8 @@ class MGOctet {
 
 class Multigrid {
  public:
-  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost);
+  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+            bool fine_grid_only = false);
   virtual ~Multigrid();
 
   MGBoundaryValues *pmgbval;

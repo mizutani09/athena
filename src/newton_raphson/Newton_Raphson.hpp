@@ -232,6 +232,7 @@ class NewtonRaphsonDriver {
   NewtonRaphsonDriver(Mesh *pm,
                   int invar, int ncoeff, int nmatrix);
   virtual ~NewtonRaphsonDriver();
+  virtual bool RequiresCubicMeshBlock() const { return true; }
   void CheckBoundaryFunctions();
   // pure virtual function
   // virtual void Solve(int step, Real dt = 0.0) = 0;

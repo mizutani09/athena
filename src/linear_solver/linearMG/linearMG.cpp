@@ -570,13 +570,14 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     ATHENA_ERROR(msg);
   }
 
-  CheckBoundaryFunctions();
+  if (NeedsMultigridStorage()) CheckBoundaryFunctions();
   fsubtract_average_ = false; // override the subtract average flag
 
-  mgtlist_ = new MultigridTaskList(this);
+  mgtlist_ = NeedsMultigridStorage() ? new MultigridTaskList(this) : nullptr;
 
-  // Allocate the root multigrid
-  mgroot_ = new linearMG(this, nullptr, pin, nullptr);
+  // Allocate the root multigrid only for a solver or diagnostic that uses it.
+  mgroot_ = NeedsMultigridStorage()
+      ? new linearMG(this, nullptr, pin, nullptr) : nullptr;
 
   linmgtlist_ = new LinearMGBoundaryTaskList(pin, pm);
 
@@ -584,12 +585,14 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
 #ifdef OPENMP_PARALLEL
   nth = omp_get_max_threads();
 #endif
-  temp = new AthenaArray<Real>[nth];
-  int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
-  int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
-  int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
-  for (int n = 0; n < nth; ++n)
-    temp[n].NewAthenaArray(nz, ny, nx);
+  temp = NeedsMultigridStorage() ? new AthenaArray<Real>[nth] : nullptr;
+  if (NeedsMultigridStorage()) {
+    int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
+    int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
+    int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
+    for (int n = 0; n < nth; ++n)
+      temp[n].NewAthenaArray(nz, ny, nx);
+  }
 }
 
 
@@ -1128,12 +1131,13 @@ void linearMGDriver::PrintCoefficientDiagnostics() {
 //! \brief linearMG constructor
 
 linearMG::linearMG(linearMGDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
-  : Multigrid(pmd, pmb, 1),
+  : Multigrid(pmd, pmb, 1, pmb != nullptr && !pmd->NeedsMultigridStorage()),
   // pmd_(pmd),
   omega_(pmd->omega_), fsmoother_(pmd->fsmoother_),
   pnr_(pnr) {
   btype = btypef = BoundaryQuantity::mg;
-  pmgbval = new MGBoundaryValues(this, mg_block_bcs_);
+  pmgbval = pmd->NeedsMultigridStorage()
+      ? new MGBoundaryValues(this, mg_block_bcs_) : nullptr;
 }
 
 
@@ -2832,8 +2836,7 @@ void linearMGDriver::Solve(int stage, Real dt) {
   // Fine-grid Krylov and its MeshBlock correction boundaries do not need the
   // MG hierarchy unless the selected solver/preconditioner (or an MG-based
   // diagnostic) actually uses it.
-  const bool prepare_multigrid = solver_->RequiresMultigrid()
-      || coefficient_diagnostics_ || handoff_diagnostics_;
+  const bool prepare_multigrid = NeedsMultigridStorage();
 
   // Load the MG hierarchy only for a consumer that needs it.  The Newton
   // source, coefficients and correction remain in their MeshBlock arrays.

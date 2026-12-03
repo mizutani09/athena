@@ -21,7 +21,9 @@ NewtonRaphsonDriver
 
 FGMRES の MG 固定 lambda を除き、`ApplyNative` から前処理を実行する。Lis も同じ選択オブジェクトから `LisType` と登録処理を取得する。MG は一つの具体的な前処理であり、前処理の基底やsolverの基底ではない。既定の `linear_solver=mg` は独立した MG 線形 solver として維持する。既存のMG階層と境界はdriver内に残り、数値ループを一度に移さないことで既定挙動を保つ。
 
-後続の階層準備整理では、solverの `RequiresMultigrid()` と診断フラグで、MG source/係数の転送、階層構築、Galerkin階層更新を実行するか決める。直接MG solverとMG前処理は準備を行い、Identity/Jacobi/Lis内蔵前処理は通常省く。MG行列を参照する係数・handoff診断を有効にした場合は準備を維持する。MeshBlockの補正境界とSchur作用はこの分岐の外にある。MGデータ構造の初期割当はまだ共通driverに残る。
+後続の階層準備整理では、solverの `RequiresMultigrid()` と診断フラグで、MG source/係数の転送、階層構築、Galerkin階層更新を実行するか決める。直接MG solverとMG前処理は準備を行い、Identity/Jacobi/Lis内蔵前処理は通常省く。MG行列を参照する係数・handoff診断を有効にした場合は準備を維持する。MeshBlockの補正境界とSchur作用はこの分岐の外にある。
+
+さらにMGなしの場合はroot MG、MG専用境界バッファ、MG各level配列を生成せず、MeshBlockごとに補正後平滑化の作業配列だけを持つ。したがって**MGの反復・前処理・階層を一切実行しない**組み合わせが可能。既存の `MultigridDriver` / `linearMG` 型はdriverとMeshBlockの参照を運ぶため残るが、flat storageでは `nlevel_=0`、`mgroot_` とMG境界オブジェクトはnull。MGを使う構成では従来の割当と制約を維持する。
 
 `nrfld/linear_preconditioner` は自前FGMRESとLisに共通の選択キー。省略時、自前FGMRESは従来どおり `mg_vcycle`、Lisは従来の `lis_preconditioner` を使う。両キーを明示して矛盾した場合は設定エラーとする。`mg` と `uniform_pcg` solverにこのキーを指定した場合もエラー。Lis USER は `none/jacobi/mg_vcycle`、CSR は `none/jacobi/ilu/ilut/iluc/ssor/saamg`。Lis は引き続き optional dependency。自前FGMRESの `none/jacobi/mg_vcycle` が動作する。
 
@@ -45,7 +47,7 @@ uniform Test C、64×32×32 セル、2 MPI rank、4 cycle、相対残差目標 1
 
 ## 残る境界
 
-`linearMGDriver` はまだ既存の数値ループを持つため、派生 solver は算法へのadapterである。Schur matrix-free作用と分散ベクトル演算をdriverから独立したcontextへ抜き出すことは可能だが、MPI/AMR境界の同値性を確認しながら段階的に行う。MGデータ構造そのものの初期割当を完全に除くにはdriverとMeshBlock workspaceの責務をさらに分ける必要がある。既存の `uniform_pcg` は単一MeshBlock向けのまま維持し、汎用前処理対象にはしない。
+`linearMGDriver` はまだ既存の数値ループを持つため、派生 solver は算法へのadapterである。Schur matrix-free作用と分散ベクトル演算をdriverから独立したcontextへ抜き出すことは可能だが、MPI/AMR境界の同値性を確認しながら段階的に行う。MGなし構成でも継承元driverの小さな管理配列・MPI communicatorは残る。`uniform_pcg` は単一MeshBlock向けのまま維持し、汎用前処理対象にはしない。
 
 ## 20 cycleの階層準備A/B
 
@@ -61,3 +63,43 @@ uniform Test C、64×32×32セル、2 MPI rank、20 cycle。階層準備を常�
 全構成で20 cycle完走し、各構成の総反復数とNewton最終L2は前後で文字列一致。4 cycleの各solveの線形残差も前後で一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも反復数、各solve線形残差、Newton最終L2が一致した。単一MeshBlock・1 rankのuniform-PCGは4 cycleで各8反復、反復残差とNewton最終L2が前後で一致した。MG行列を参照する係数・handoff診断を有効にしたFGMRES+Jacobiも `hierarchy_required=1` で完走。LisなしMPIビルドも成功し、既定MGとFGMRES+Jacobiが4 cycle完走した。非MGのrank RSSは約4.5 MiB小さい。ただし時間はMG経路にも大きな揺れがあり、2回ずつの測定から速度向上は主張しない。デフォルト変更や性能順位の判断には使わない。
 
 XDではWOR-199の20ノードMHD試験 `353582` がP-test-aで待機中。2026-12-03 00:52 JST時点、短時間のP系/M系キューに20ノードの空きがなかった。キュー変更で開始が早まる根拠がないため維持した。既存の1/5/10ノードMHDと20ノードHD試験は完了済み。
+
+## MGなしの3D格子形状ゲート
+
+MGなしのsolver/preconditionerを選んだ場合、Newtonの「MeshBlockが論理立方体」制約を外し、`Multigrid` の立方体・2の累乗制約をflat storage経路では適用しない。MGあり構成の制約は変更しない。現行のNR-FLD Schur係数・作用は方向ごとの拡散項にも `dx1` を基準とするので、**物理セル幅 dx1=dx2=dx3**、各方向uniform spacing、3Dを引き続き要求する。異方的セル幅は相対誤差1e-12を超えれば明示的に拒否する。格子形状が直方体でも物理セル幅は等しくできる。
+
+Test C、周期境界、2 MPI rank（PCGのみ1 rank）、4 cycle、目標相対残差1e-8。格子形状はMeshBlockの各方向セル数。すべて物理セル幅が等しくなる領域長に設定した。非周期の物理境界を持つ直方体MeshBlockはこのゲートでは未検証。
+
+| MeshBlock | 全格子 | solver / 前処理 | 各solve反復数 | 最大相対残差 | 結果 |
+|---|---|---|---:|---:|---|
+| 12³ | 24×12×12 | native FGMRES / Jacobi | 10/10/10/10 | 6.87e-9 | 完走 |
+| 12³ | 24×12×12 | native FGMRES / none | 10/10/10/10 | 8.00e-9 | 完走 |
+| 12³ | 24×12×12 | Lis CSR / none | 10/10/10/10 | 8.00e-9 | 完走 |
+| 12³ | 24×12×12 | Lis CSR / ILU | 8/8/8/8 | 1.43e-9 | 完走 |
+| 12×8×8 | 24×16×16 | native FGMRES / Jacobi | 10/10/10/10 | 6.87e-9 | 完走 |
+| 12×8×8 | 24×16×16 | Lis USER / Jacobi | 10/10/10/10 | 6.87e-9 | 完走 |
+| 15×9×6 | 30×18×12 | native FGMRES / Jacobi | 11/11/11/11 | 6.52e-9 | 完走 |
+| 15×9×6 | 30×18×12 | native FGMRES / none | 11/11/11/11 | 7.21e-9 | 完走 |
+| 15×9×6 | 30×18×12 | Lis CSR / none | 11/11/11/11 | 7.21e-9 | 完走 |
+| 15×9×6 | 30×18×12 | Lis CSR / ILU | 9/9/8/9/8/9 | 9.998e-9 | 完走（6 linear solves） |
+| 15×9×6 | 30×18×12 | Lis USER / Jacobi | 11/11/11/11 | 6.52e-9 | 完走 |
+| 15×9×6 | 15×9×6 | uniform-PCG / 内蔵Jacobi | 10/10/10/10 | 6.06e-11* | 完走 |
+
+*PCGの値はログの再帰残差。native FGMRESとLisの値は独立真相対残差。全18ケース（上表以外の組み合わせを含む）の入力生成・実行スクリプトは `tst/nrfld_solver_poc/wor199_flat_grid_gate.py`、結果CSVは `wor199_flat_grid_gate_20261203.csv`。奇数格子のLis CSR+ILUは4 cycle完走したが、Newtonの追加反復により線形solveは6回になった。MG solverを15×9×6に指定した場合と、異方的セル幅のFGMRES+Jacobiは従来どおり明示的に拒否。既存8³ MeshBlockのnative Jacobi、Lis CSR+none、native MGはflat storage変更前後の各solve反復数・真残差・Newton最終L2が文字列一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも同じ項目が一致。8 rankのLis CSR+noneも変更前と完全一致。LisなしMPIビルドで奇数15×9×6のnative Jacobiとuniform-PCGが4 cycle完走し、Lis指定は明示エラー。
+
+1D・2Dの対応はWOR-194配下の [WOR-200](https://linear.app/work-on-fld/issue/WOR-200) に後続タスクとして記録した。Newton/driverの3D制限、各方向の演算子・境界、MPI、異方的セル幅の扱いを別ゲートで検証する。
+
+### 奇数・直方体MeshBlockでの20 cycle継続
+
+15×9×6セルのMeshBlock（全格子30×18×12、PCGのみ単一MeshBlock）、等しい物理セル幅で20 cycleまで延長した。実行時間の比較ではなく、格子形状変更後の継続性確認。
+
+| solver / 前処理 | 線形solve数 | 総反復数 | 最大相対残差 | 最終Newton L2 | 結果 |
+|---|---:|---:|---:|---:|---|
+| native FGMRES / Jacobi | 20 | 220 | 6.52e-9 | 2.04e-12 | 完走 |
+| native FGMRES / none | 20 | 196 | 8.01e-9 | 1.06e-12 | 完走 |
+| Lis CSR / none | 20 | 196 | 8.01e-9 | 1.06e-12 | 完走 |
+| Lis CSR / ILU | 23 | 189 | 9.998e-9 | 2.92e-12 | 完走、Newton追加反復あり |
+| Lis USER / Jacobi | 20 | 220 | 6.52e-9 | 2.04e-12 | 完走 |
+| uniform-PCG / 内蔵Jacobi | 20 | 202 | 9.90e-11* | 1.99e-14 | 完走 |
+
+*PCGは再帰残差。全ケースで `FATAL ERROR` なし、cycle=20を確認した。Lis CSR+ILUのsolve数増加は格子制約由来の失敗ではないが、使用条件を評価する材料として残す。
