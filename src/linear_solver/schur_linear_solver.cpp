@@ -8,6 +8,9 @@
 #include "schur_native_bicgstab.hpp"
 #include "schur_native_fgmres.hpp"
 #include "schur_uniform_pcg.hpp"
+#ifdef NRFLD_PETSC
+#include "schur_petsc_solver.hpp"
+#endif
 
 namespace {
 template <typename Backend>
@@ -42,7 +45,8 @@ class LisSchurLinearSolver final : public SchurLinearSolver {
 #endif
 
 std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
-    const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner) {
+    const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner,
+    const std::string &method) {
   if (name == "mg") return std::unique_ptr<SchurLinearSolver>(new MGSchurLinearSolver);
   if (name == "fgmres")
     return std::unique_ptr<SchurLinearSolver>(
@@ -56,6 +60,11 @@ std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
   if (name == "lis_user")
     return std::unique_ptr<SchurLinearSolver>(
         new LisSchurLinearSolver(std::move(preconditioner)));
+#endif
+#ifdef NRFLD_PETSC
+  if (name == "petsc")
+    return std::unique_ptr<SchurLinearSolver>(
+        new PetscSchurLinearSolver(method,std::move(preconditioner)));
 #endif
   throw std::invalid_argument("unsupported NR-FLD Schur linear solver: " + name);
 }

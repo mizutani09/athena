@@ -54,6 +54,7 @@
 import argparse
 import glob
 import re
+import subprocess
 
 
 # Set template and output filenames
@@ -281,6 +282,8 @@ parser.add_argument('-nrmgfld',
                     action='store_true',
                     default=False,
                     help='enable Newton-Raphson and linear Multigrid for FLD')
+parser.add_argument('--petsc', action='store_true', default=False,
+                    help='enable optional NR-FLD PETSc KSP adapter via pkg-config')
 
 # The main choices for --cxx flag, using "ctype[-suffix]" formatting, where "ctype" is the
 # major family/suite/group of compilers and "suffix" may represent variants of the
@@ -373,6 +376,8 @@ parser.add_argument(
 
 # Parse command-line inputs
 args = vars(parser.parse_args())
+if args['petsc'] and (not args['nrmgfld'] or not args['mpi'] or args['float']):
+    raise SystemExit('### CONFIGURE ERROR: --petsc requires -nrmgfld -mpi and double precision')
 
 # --- Step 2. Test for incompatible arguments ----------------------------
 
@@ -998,6 +1003,17 @@ else:
 # --cflag=[string] argument
 if args['cflag'] is not None:
     makefile_options['COMPILER_FLAGS'] += ' '+args['cflag']
+if args['petsc']:
+    try:
+        petsc_cflags = subprocess.check_output(
+            ['pkg-config', '--cflags', 'PETSc'], text=True).strip()
+        petsc_libs = subprocess.check_output(
+            ['pkg-config', '--libs', 'PETSc'], text=True).strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit('### CONFIGURE ERROR: --petsc needs pkg-config PETSc: '
+                         + str(error))
+    makefile_options['COMPILER_FLAGS'] += ' -DNRFLD_PETSC ' + petsc_cflags
+    makefile_options['LINKER_FLAGS'] += ' ' + petsc_libs
 
 # NR-FLD explicitly relies on runtime NaN/Inf checks.  Keep SIMD and other
 # optimizations available, but reject compiler options that allow the compiler

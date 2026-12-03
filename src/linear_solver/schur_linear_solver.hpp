@@ -30,6 +30,7 @@ class SchurLinearSolver {
 };
 
 std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
-    const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner);
+    const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner,
+    const std::string &method = "fgmres");
 
 #endif  // LINEAR_SOLVER_SCHUR_LINEAR_SOLVER_HPP_

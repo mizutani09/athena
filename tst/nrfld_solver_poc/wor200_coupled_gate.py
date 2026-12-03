@@ -51,7 +51,8 @@ def run(binary, directory, payload, label):
             stdout=log, stderr=subprocess.STDOUT, timeout=90, check=False)
     output = (directory / "run.log").read_text()
     solve_lines = [line for line in output.splitlines() if line.startswith(
-        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]"))]
+        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]",
+         "[LINEAR_PETSC]"))]
     residuals = [float(match.group(1)) for line in solve_lines if (match := re.search(
         r"(?:true_relative_residual|relative_residual)=([\deE+.-]+)", line))]
     nr_lines = [line for line in output.splitlines() if line.startswith(

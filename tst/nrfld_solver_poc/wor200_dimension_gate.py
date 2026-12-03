@@ -52,7 +52,8 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label,
             stdout=log, stderr=subprocess.STDOUT, timeout=90, check=False)
     output = (directory / "run.log").read_text()
     diagnostics = [line for line in output.splitlines() if line.startswith(
-        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]", "[LINEAR_PCG]"))]
+        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]",
+         "[LINEAR_PETSC]", "[LINEAR_PCG]"))]
     matches = re.findall(r"WOR200_TIME ([\d.]+) (\d+)", output)
     row = dict(case=label, axis=axis, mesh="x".join(map(str, mesh)),
                spacing="x".join(f"{e/n:.8g}" for e, n in zip(extent, mesh)),

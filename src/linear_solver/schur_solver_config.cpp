@@ -211,22 +211,44 @@ SchurSolverSelection SelectSchurSolver(ParameterInput *pin, bool low_dimension,
         << "or NRFLD_LIS_MPI build.";
     SchurConfigurationError(msg.str());
 #endif
+  } else if (linear_solver == "petsc") {
+#ifdef NRFLD_PETSC
+    cfg.petsc_method = pin->GetOrAddString("nrfld", "petsc_method", "fgmres");
+    if (cfg.petsc_method != "fgmres" && cfg.petsc_method != "gmres"
+        && cfg.petsc_method != "bcgs")
+      SchurConfigurationError("nrfld/petsc_method must be fgmres, gmres, or bcgs.");
+    const std::string pc_name = has_common_preconditioner
+        ? common_preconditioner : (low_dimension ? "jacobi" : "mg_vcycle");
+    try {
+      preconditioner = MakeSchurPreconditioner(pc_name);
+    } catch (const std::invalid_argument &e) {
+      SchurConfigurationError(e.what());
+    }
+    if (cfg.petsc_method != "fgmres" && !preconditioner->IsFixedLinear())
+      SchurConfigurationError(
+          "PETSc GMRES/BCGS requires a fixed linear preconditioner; use fgmres with MG.");
+#else
+    SchurConfigurationError(
+        "nrfld/linear_solver=petsc requires an opt-in NRFLD_PETSC build.");
+#endif
   } else if (linear_solver != "mg" && linear_solver != "fgmres"
              && linear_solver != "bicgstab"
              && linear_solver != "uniform_pcg") {
     std::stringstream msg;
     msg << "### FATAL ERROR in SelectSchurSolver" << std::endl
         << "nrfld/linear_solver must be mg, fgmres, bicgstab, uniform_pcg, "
-           "or lis_user." << std::endl;
+           "lis_user, or petsc." << std::endl;
     SchurConfigurationError(msg.str());
   }
   if (has_common_preconditioner && linear_solver != "fgmres"
       && linear_solver != "bicgstab"
-      && linear_solver != "lis_user") {
+      && linear_solver != "lis_user"
+      && linear_solver != "petsc") {
     throw std::runtime_error(
-        "nrfld/linear_preconditioner applies to native Krylov or Lis only.");
+        "nrfld/linear_preconditioner applies to a Krylov solver only.");
   }
-  cfg.solver = MakeSchurLinearSolver(linear_solver,std::move(preconditioner));
+  cfg.solver = MakeSchurLinearSolver(
+      linear_solver,std::move(preconditioner),cfg.petsc_method);
   cfg.name = linear_solver;
   return cfg;
 }

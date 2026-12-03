@@ -18,6 +18,7 @@ struct SchurSolverSelection {
   bool lis_allow_fixed_mg_bicgstab{false}, lis_allow_fixed_mg_gmres{false};
   std::string lis_matrix_format{"user"}, lis_method{"fgmres"};
   std::string lis_preconditioner{"mg_vcycle"};
+  std::string petsc_method{"fgmres"};
 };
 
 SchurSolverOptions ReadSchurSolverOptions(ParameterInput *pin);
