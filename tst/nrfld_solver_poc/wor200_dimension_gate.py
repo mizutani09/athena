@@ -17,6 +17,8 @@ LAYOUTS = (
 )
 METHODS = (
     ("native_fgmres", "fgmres", "jacobi", "user"),
+    ("native_bicgstab_jacobi", "bicgstab", "jacobi", "user"),
+    ("native_bicgstab_none", "bicgstab", "none", "user"),
     ("lis_user", "lis_user", "jacobi", "user"),
     ("lis_csr_ilu", "lis_user", "ilu", "csr"),
 )
@@ -50,7 +52,7 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label,
             stdout=log, stderr=subprocess.STDOUT, timeout=90, check=False)
     output = (directory / "run.log").read_text()
     diagnostics = [line for line in output.splitlines() if line.startswith(
-        ("[LINEAR_FGMRES]", "[LINEAR_LIS_USER]", "[LINEAR_PCG]"))]
+        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]", "[LINEAR_PCG]"))]
     matches = re.findall(r"WOR200_TIME ([\d.]+) (\d+)", output)
     row = dict(case=label, axis=axis, mesh="x".join(map(str, mesh)),
                spacing="x".join(f"{e/n:.8g}" for e, n in zip(extent, mesh)),
@@ -113,7 +115,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for name, axis, mesh, block, extent in LAYOUTS:
-        methods = METHODS[:1] if args.no_lis else METHODS[:2 if args.outflow else None]
+        methods = METHODS[:3] if args.no_lis else METHODS[:4 if args.outflow else None]
         for label, solver, preconditioner, fmt in methods:
             case = f"{name}_{label}" + ("_outflow" if args.outflow else "")
             row = run(binary, args.out / case,
@@ -123,7 +125,7 @@ def main():
             rows.append(row)
             print(row, flush=True)
         if args.zero_rhs:
-            for label, solver, preconditioner, fmt in METHODS[:1 if args.no_lis else 2]:
+            for label, solver, preconditioner, fmt in METHODS[:3 if args.no_lis else 4]:
                 case = f"{name}_zero_{label}"
                 row = run(binary, args.out / case,
                           payload(mesh, block, extent, axis, solver,

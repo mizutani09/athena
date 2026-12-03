@@ -25,6 +25,16 @@ class NativeFGMRESSchurLinearSolver final : public SchurLinearSolver {
   }
 };
 
+class NativeBiCGSTABSchurLinearSolver final : public SchurLinearSolver {
+ public:
+  explicit NativeBiCGSTABSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
+      : SchurLinearSolver(std::move(pc)) {}
+  CorrectionLocation Solve(linearMGDriver &driver, int stage) final {
+    driver.SolveBiCGSTAB(stage);
+    return CorrectionLocation::meshblock;
+  }
+};
+
 class UniformPCGSchurLinearSolver final : public SchurLinearSolver {
  public:
   UniformPCGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
@@ -52,6 +62,9 @@ std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
   if (name == "fgmres")
     return std::unique_ptr<SchurLinearSolver>(
         new NativeFGMRESSchurLinearSolver(std::move(preconditioner)));
+  if (name == "bicgstab")
+    return std::unique_ptr<SchurLinearSolver>(
+        new NativeBiCGSTABSchurLinearSolver(std::move(preconditioner)));
   if (name == "uniform_pcg")
     return std::unique_ptr<SchurLinearSolver>(new UniformPCGSchurLinearSolver);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)

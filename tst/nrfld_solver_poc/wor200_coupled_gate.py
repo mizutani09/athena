@@ -51,7 +51,7 @@ def run(binary, directory, payload, label):
             stdout=log, stderr=subprocess.STDOUT, timeout=90, check=False)
     output = (directory / "run.log").read_text()
     solve_lines = [line for line in output.splitlines() if line.startswith(
-        ("[LINEAR_FGMRES]", "[LINEAR_LIS_USER]"))]
+        ("[LINEAR_FGMRES]", "[LINEAR_BICGSTAB]", "[LINEAR_LIS_USER]"))]
     residuals = [float(match.group(1)) for line in solve_lines if (match := re.search(
         r"(?:true_relative_residual|relative_residual)=([\deE+.-]+)", line))]
     nr_lines = [line for line in output.splitlines() if line.startswith(
@@ -83,13 +83,17 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--drift-velocity", type=float, default=0.0)
     parser.add_argument("--outflow", action="store_true")
+    parser.add_argument("--include-native-bicgstab", action="store_true")
     args = parser.parse_args()
     binary = args.binary.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for name, axis, mesh, block, extent in LAYOUTS:
-        for solver, label in (("fgmres", "native_fgmres"),
-                              ("lis_user", "lis_user")):
+        methods = [("fgmres", "native_fgmres"), ("lis_user", "lis_user")]
+        if args.include_native_bicgstab:
+            methods.append(("bicgstab", "native_bicgstab"))
+        start = len(rows)
+        for solver, label in methods:
             case = (f"{name}_{label}" + ("_drift" if args.drift_velocity else "")
                     + ("_outflow" if args.outflow else ""))
             row = run(binary, args.out / case,
@@ -97,10 +101,11 @@ def main():
                                  args.drift_velocity, args.outflow), case)
             rows.append(row)
             print(row, flush=True)
-        native, lis = rows[-2:]
-        if native["status"] == "pass" and lis["status"] == "pass" and abs(
-                native["final_erad_peak"]-lis["final_erad_peak"]) > 1.e-5:
-            lis["status"] = "field_mismatch"
+        native = rows[start]
+        for alternate in rows[start+1:]:
+            if native["status"] == "pass" and alternate["status"] == "pass" and abs(
+                    native["final_erad_peak"]-alternate["final_erad_peak"]) > 1.e-5:
+                alternate["status"] = "field_mismatch"
     with (args.out / "results.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=rows[0].keys(),
                                 lineterminator="\n")

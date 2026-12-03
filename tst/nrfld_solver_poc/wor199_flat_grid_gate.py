@@ -43,7 +43,7 @@ def make_input(mesh, block, extent, solver, pc, fmt, single_block=False):
         if old not in text:
             raise ValueError("input template changed: " + old)
         text = text.replace(old, new)
-    if solver == "fgmres":
+    if solver in ("fgmres", "bicgstab"):
         text += "\n<nrfld>\nlinear_preconditioner = " + pc + "\n"
     return text
 

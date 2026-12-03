@@ -10,7 +10,7 @@
             ├─ native FGMRES ─┬─ Identity / Jacobi / MG V-cycle
             ├─ Lis USER / CSR ┘  └─ Lis内蔵前処理 (CSR)
             ├─ uniform-PCG
-            └─ direct MG (従来の3D制約)</pre><p>MGなしではroot MGとMG階層を生成しない。既定のMG solverの選択と収束判定は維持した。</p></section>
+            └─ direct MG (従来の3D制約)</pre><p>MGなしではroot MGとMG階層を生成しない。この段階では既定MGを維持した。現在のLis任意・内製FGMRES既定構成は<a href="nrfld_native_solver_default_20261203.html">更新レポート</a>を参照。</p></section>
 <section class="card"><h2>方向別の既知解</h2><p>均一不透明度・固定リミタの周期拡散で、各方向にセル平均cosine固有モードを置いた。理論減衰は <code>Aₙ₊₁=Aₙ/(1+Δt·4D·sin²(π/N)/h²)</code>。線は計算値の最大放射エネルギーから求めた振幅比。各方向の数値は理論値と履歴出力の丸め誤差内で一致した。</p><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="561.6pt" height="295.2pt" viewBox="0 0 561.6 295.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">

@@ -44,6 +44,8 @@ class Coordinates;
 class Multigrid;
 class NewtonRaphson;
 class LinearMGBoundaryTaskList;
+class SchurVectorOps;
+class SchurLinearSystem;
 
 class linearMG: public Multigrid {
  public:
@@ -65,6 +67,7 @@ class linearMG: public Multigrid {
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
   friend class linearMGDriver;
+  friend class SchurLinearSystem;
   friend class NewtonRaphson;
 
  private:
@@ -97,10 +100,13 @@ class linearMGDriver: public MultigridDriver {
   friend class NewtonRaphsonDriver;
   friend class MGSchurLinearSolver;
   friend class NativeFGMRESSchurLinearSolver;
+  friend class NativeBiCGSTABSchurLinearSolver;
   friend class UniformPCGSchurLinearSolver;
   friend class LisSchurLinearSolver;
   friend class JacobiSchurPreconditioner;
   friend class MGSchurPreconditioner;
+  friend class SchurLinearSystem;
+  friend int RegisterSchurLisPreconditioner(const std::string &name);
 
  private:
   using FGMRESBlockVector = std::vector<AthenaArray<Real>>;
@@ -114,6 +120,11 @@ class linearMGDriver: public MultigridDriver {
   void SolveMG();
   void SolveUniformPCG(int stage);
   void SolveFGMRES(int stage);
+  void SolveBiCGSTAB(int stage);
+  void LoadSchurCorrection(const FGMRESBlockVector &x,
+                           const SchurVectorOps &vector_ops, int stage);
+  void ApplySchurOperator(const FGMRESBlockVector &x, FGMRESBlockVector &y,
+                          const SchurVectorOps &vector_ops, int stage);
   void ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
                              FGMRESBlockVector &out, int &calls);
   void ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,

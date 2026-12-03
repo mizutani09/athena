@@ -35,6 +35,8 @@
 #include "../../globals.hpp"
 #include "../../hydro/hydro.hpp"
 #include "../../linear_solver/linear_solver.hpp"
+#include "../../linear_solver/schur_lis_adapter.hpp"
+#include "../../linear_solver/schur_linear_system.hpp"
 #include "../../linear_solver/schur_vector_ops.hpp"
 #include "../../linear_solver/schur_stencil.hpp"
 #include "../../mesh/mesh.hpp"
@@ -197,10 +199,15 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
       "nrfld", "uniform_pcg_threshold", 1.0e-10);
   uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
       "nrfld", "uniform_pcg_max_iterations", 10000);
-  std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "mg");
+  const bool explicit_linear_solver =
+      pin->DoesParameterExist("nrfld", "linear_solver") != 0;
+  // The built-in FGMRES/MG pair is the supported Schur default. Lis remains
+  // opt-in; direct MG is still available with linear_solver=mg.
+  std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "fgmres");
   std::transform(linear_solver.begin(), linear_solver.end(), linear_solver.begin(),
                  ::tolower);
-  if (legacy_uniform_pcg && linear_solver != "mg" && linear_solver != "uniform_pcg") {
+  if (legacy_uniform_pcg && explicit_linear_solver
+      && linear_solver != "mg" && linear_solver != "uniform_pcg") {
     std::stringstream msg;
     msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
         << "nrfld/uniform_pcg=true conflicts with nrfld/linear_solver="
@@ -213,18 +220,23 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   const std::string common_preconditioner = has_common_preconditioner
       ? pin->GetString("nrfld", "linear_preconditioner") : "";
   std::unique_ptr<SchurPreconditioner> preconditioner;
-  if (linear_solver == "fgmres") {
-    const std::string fgmres_preconditioner = has_common_preconditioner
-        ? common_preconditioner : "mg_vcycle";
+  if (linear_solver == "fgmres" || linear_solver == "bicgstab") {
+    const bool low_dimension = pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1;
+    const std::string native_preconditioner = has_common_preconditioner
+        ? common_preconditioner
+        : (linear_solver == "fgmres" && !low_dimension ? "mg_vcycle" : "jacobi");
     try {
-      preconditioner = MakeSchurPreconditioner(fgmres_preconditioner);
+      preconditioner = MakeSchurPreconditioner(native_preconditioner);
     } catch (const std::invalid_argument &e) {
       throw std::runtime_error(e.what());
     }
-    if (!preconditioner->SupportsNativeFGMRES()) {
+    if (!preconditioner->SupportsNativeKrylov()) {
       throw std::runtime_error(
-          "nrfld/linear_preconditioner is unavailable for native FGMRES.");
+          "nrfld/linear_preconditioner is unavailable for native Krylov.");
     }
+    if (linear_solver == "bicgstab" && preconditioner->RequiresMultigrid())
+      throw std::runtime_error(
+          "native BiCGSTAB requires a fixed preconditioner: none or jacobi.");
   }
   if (linear_solver == "lis_user") {
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
@@ -239,7 +251,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
                             "nrfld/lis_preconditioner.");
     if (has_common_preconditioner) lis_preconditioner_ = common_preconditioner;
     try {
-      preconditioner = MakeSchurPreconditioner(lis_preconditioner_);
+      preconditioner = MakeSchurLisPreconditioner(lis_preconditioner_);
     } catch (const std::invalid_argument &e) {
       LisConfigurationError(e.what());
     }
@@ -257,7 +269,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     if (std::find(lis_methods.begin(), lis_methods.end(), lis_method_)
             == lis_methods.end()
         || (lis_matrix_format_ != "user" && lis_matrix_format_ != "csr")
-        || !preconditioner->SupportsLisFormat(lis_matrix_format_)) {
+        || !SchurLisSupportsPreconditioner(preconditioner->Name(),lis_matrix_format_)) {
       std::stringstream msg;
       msg << "nrfld/lis_method must be one of gmres, fgmres, bicgstab, cgs, "
           << "bicgstabl, gpbicg, tfqmr, bicgsafe, idr1, idrs, orthomin; "
@@ -306,16 +318,19 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     LisConfigurationError(msg.str());
 #endif
   } else if (linear_solver != "mg" && linear_solver != "fgmres"
+             && linear_solver != "bicgstab"
              && linear_solver != "uniform_pcg") {
     std::stringstream msg;
     msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "nrfld/linear_solver must be mg, fgmres, uniform_pcg, or lis_user." << std::endl;
+        << "nrfld/linear_solver must be mg, fgmres, bicgstab, uniform_pcg, "
+           "or lis_user." << std::endl;
     ATHENA_ERROR(msg);
   }
   if (has_common_preconditioner && linear_solver != "fgmres"
+      && linear_solver != "bicgstab"
       && linear_solver != "lis_user") {
     throw std::runtime_error(
-        "nrfld/linear_preconditioner applies to FGMRES or Lis only.");
+        "nrfld/linear_preconditioner applies to native Krylov or Lis only.");
   }
   solver_ = MakeSchurLinearSolver(linear_solver,std::move(preconditioner));
   if (NeedsMultigridStorage()
@@ -1538,37 +1553,9 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
 //! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.
 //! The selected SchurPreconditioner supplies a right-preconditioned direction;
 //! FGMRES also permits a nonstationary MG V-cycle response.
-void linearMGDriver::SolveFGMRES(int stage) {
-  using BlockVector = FGMRESBlockVector;
-  std::vector<MeshBlock *> blocks;
-  blocks.reserve(vmg_.size());
-  for (auto *base : vmg_)
-    blocks.push_back(static_cast<linearMG*>(base)->pmy_block_);
-  SchurVectorOps vector_ops(std::move(blocks), fgmres_compact_basis_);
-  auto make_vector = [&]() { return vector_ops.Make(); };
-  auto at = [&](BlockVector &x, std::size_t b, int k, int j, int i) -> Real& {
-    return vector_ops.At(x,b,k,j,i);
-  };
-  auto cat = [&](const BlockVector &x, std::size_t b,
-                 int k, int j, int i) -> Real {
-    return vector_ops.At(x,b,k,j,i);
-  };
-  auto copy = [&](BlockVector &dst, const BlockVector &src) { vector_ops.Copy(dst,src); };
-  auto scale = [&](BlockVector &x, Real a) { vector_ops.Scale(x,a); };
-  auto axpy = [&](BlockVector &y, Real a, const BlockVector &x) {
-    vector_ops.Axpy(y,a,x);
-  };
-  auto local_dot = [&](const BlockVector &x, const BlockVector &y) {
-    return vector_ops.LocalDot(x,y);
-  };
-  auto reduce_many = [&](std::vector<long double> &values) {
-    vector_ops.ReduceMany(values);
-  };
-  auto dot = [&](const BlockVector &x, const BlockVector &y) {
-    return vector_ops.Dot(x,y);
-  };
-  auto norm = [&](const BlockVector &x) { return vector_ops.Norm(x); };
-  auto load_delta = [&](const BlockVector &x) {
+void linearMGDriver::LoadSchurCorrection(const FGMRESBlockVector &x,
+                                         const SchurVectorOps &vector_ops,
+                                         int stage) {
     for (std::size_t b = 0; b < x.size(); ++b) {
       linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
       MeshBlock *pmb = pmg->pmy_block_;
@@ -1577,12 +1564,16 @@ void linearMGDriver::SolveFGMRES(int stage) {
       for (int k = pmb->ks; k <= pmb->ke; ++k)
         for (int j = pmb->js; j <= pmb->je; ++j)
           for (int i = pmb->is; i <= pmb->ie; ++i)
-            delta(k,j,i) = cat(x,b,k,j,i);
+            delta(k,j,i) = vector_ops.At(x,b,k,j,i);
     }
     linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-  };
-  auto apply_operator = [&](const BlockVector &x, BlockVector &y) {
-    load_delta(x);
+}
+
+void linearMGDriver::ApplySchurOperator(const FGMRESBlockVector &x,
+                                       FGMRESBlockVector &y,
+                                       const SchurVectorOps &vector_ops,
+                                       int stage) {
+    LoadSchurCorrection(x,vector_ops,stage);
     if (NRFLDPrototype::CenteredFaceTrial())
       static_cast<NRFLDDriver*>(static_cast<linearMG*>(vmg_.front())
           ->pnr_->pmy_driver_)->SyncCorrectionFaceMoments();
@@ -1622,7 +1613,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
                 trial -= fac*d*((neighbor[face]+h*neighbor_direction[face])
                                 -(center+h*direction));
               }
-              at(y,b,k,j,i) = static_cast<Real>((trial-base)/h);
+              vector_ops.At(y,b,k,j,i) = static_cast<Real>((trial-base)/h);
             }
       }
       return;
@@ -1655,7 +1646,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
                     coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
               }
               centered_value += static_cast<long double>(fac)*face_sum*center;
-              at(y,b,k,j,i) = static_cast<Real>(centered_value);
+              vector_ops.At(y,b,k,j,i) = static_cast<Real>(centered_value);
               continue;
             }
             Real value = SchurStencil::Apply(coeff,delta,fac,k,j,i);
@@ -1686,11 +1677,154 @@ void linearMGDriver::SolveFGMRES(int stage) {
               }
               value = static_cast<Real>(local*center + flux_value);
             }
-            at(y,b,k,j,i) = value;
+            vector_ops.At(y,b,k,j,i) = value;
           }
         }
       }
     }
+}
+
+void linearMGDriver::SolveBiCGSTAB(int stage) {
+  SchurLinearSystem system(*this,stage,true);
+  SchurVectorOps &ops = system.Vectors();
+  auto b = ops.Make(), x = ops.Make(), r = ops.Make(), shadow = ops.Make();
+  auto p = ops.Make(), v = ops.Make(), s = ops.Make(), t = ops.Make();
+  auto phat = ops.Make(), shat = ops.Make(), ax = ops.Make();
+  system.ReadRhs(b);
+  ops.Copy(r,b);
+  ops.Copy(shadow,r);
+  const long double bnorm = ops.Norm(b);
+  long double rho_old = 1.0L, alpha = 1.0L, omega = 1.0L;
+  Real true_relative_residual = bnorm == 0.0L ? 0.0 : 1.0;
+  int iterations = 0, preconditioner_calls = 0;
+  std::string failure;
+  const long double tiny = std::numeric_limits<long double>::min();
+  while (true_relative_residual > fgmres_threshold_
+         && iterations < fgmres_max_iterations_) {
+    const long double rho = ops.Dot(shadow,r);
+    if (!std::isfinite(rho) || std::abs(rho) <= tiny) {
+      failure = "rho_breakdown";
+      break;
+    }
+    if (iterations == 0) {
+      ops.Copy(p,r);
+    } else {
+      if (!std::isfinite(omega) || std::abs(omega) <= tiny) {
+        failure = "omega_breakdown";
+        break;
+      }
+      const Real beta = static_cast<Real>((rho/rho_old)*(alpha/omega));
+      ops.Axpy(p,-static_cast<Real>(omega),v);
+      ops.Scale(p,beta);
+      ops.Axpy(p,1.0,r);
+    }
+    system.ApplyPreconditioner(*solver_->Preconditioner(),p,phat,preconditioner_calls);
+    system.Apply(phat,v);
+    const long double denominator = ops.Dot(shadow,v);
+    if (!std::isfinite(denominator) || std::abs(denominator) <= tiny) {
+      failure = "alpha_breakdown";
+      break;
+    }
+    alpha = rho/denominator;
+    ops.Copy(s,r);
+    ops.Axpy(s,-static_cast<Real>(alpha),v);
+    const long double snorm = ops.Norm(s);
+    if (snorm/bnorm <= fgmres_threshold_) {
+      ops.Axpy(x,static_cast<Real>(alpha),phat);
+    } else {
+      system.ApplyPreconditioner(*solver_->Preconditioner(),s,shat,preconditioner_calls);
+      system.Apply(shat,t);
+      const long double tnorm2 = ops.Dot(t,t);
+      if (!std::isfinite(tnorm2) || tnorm2 <= tiny) {
+        failure = "t_breakdown";
+        break;
+      }
+      omega = ops.Dot(t,s)/tnorm2;
+      if (!std::isfinite(omega) || std::abs(omega) <= tiny) {
+        failure = "omega_breakdown";
+        break;
+      }
+      ops.Axpy(x,static_cast<Real>(alpha),phat);
+      ops.Axpy(x,static_cast<Real>(omega),shat);
+      ops.Copy(r,s);
+      ops.Axpy(r,-static_cast<Real>(omega),t);
+    }
+    ++iterations;
+    const long double recursive_relative = ops.Norm(r)/bnorm;
+    if (snorm/bnorm <= fgmres_threshold_
+        || recursive_relative <= fgmres_threshold_) {
+      system.Apply(x,ax);
+      ops.Copy(s,b);
+      ops.Axpy(s,-1.0,ax);
+      true_relative_residual = static_cast<Real>(ops.Norm(s)/bnorm);
+      if (true_relative_residual > fgmres_threshold_) {
+        failure = "recursive_true_residual_gap";
+        break;
+      }
+      break;
+    }
+    rho_old = rho;
+  }
+  if (bnorm != 0.0L && iterations >= fgmres_max_iterations_
+      && true_relative_residual > fgmres_threshold_ && failure.empty())
+    failure = "max_iterations";
+  if (failure.empty() && bnorm != 0.0L && iterations == 0)
+    failure = "no_progress";
+  if (!failure.empty()) {
+    system.Apply(x,ax);
+    ops.Copy(s,b);
+    ops.Axpy(s,-1.0,ax);
+    true_relative_residual = static_cast<Real>(ops.Norm(s)/bnorm);
+  }
+  system.StoreCorrection(x);
+  if (Globals::my_rank == 0)
+    std::cout << "[LINEAR_BICGSTAB] iterations=" << iterations
+              << " true_relative_residual=" << true_relative_residual
+              << " target=" << fgmres_threshold_
+              << " preconditioner=" << solver_->Preconditioner()->Name()
+              << " preconditioner_calls=" << preconditioner_calls
+              << " reduction_calls=" << ops.ReductionCalls()
+              << " failure=" << (failure.empty() ? "none" : failure)
+              << std::endl;
+  if (!failure.empty() || !std::isfinite(true_relative_residual)
+      || true_relative_residual > fgmres_threshold_) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in linearMGDriver::SolveBiCGSTAB\n"
+        << "BiCGSTAB failed: " << failure << ", true relative residual="
+        << true_relative_residual << ", iterations=" << iterations << ".\n";
+    ATHENA_ERROR(msg);
+  }
+}
+
+void linearMGDriver::SolveFGMRES(int stage) {
+  using BlockVector = FGMRESBlockVector;
+  SchurLinearSystem system(*this,stage,fgmres_compact_basis_);
+  SchurVectorOps &vector_ops = system.Vectors();
+  auto make_vector = [&]() { return vector_ops.Make(); };
+  auto at = [&](BlockVector &x, std::size_t b, int k, int j, int i) -> Real& {
+    return vector_ops.At(x,b,k,j,i);
+  };
+  auto cat = [&](const BlockVector &x, std::size_t b,
+                 int k, int j, int i) -> Real {
+    return vector_ops.At(x,b,k,j,i);
+  };
+  auto copy = [&](BlockVector &dst, const BlockVector &src) { vector_ops.Copy(dst,src); };
+  auto scale = [&](BlockVector &x, Real a) { vector_ops.Scale(x,a); };
+  auto axpy = [&](BlockVector &y, Real a, const BlockVector &x) {
+    vector_ops.Axpy(y,a,x);
+  };
+  auto local_dot = [&](const BlockVector &x, const BlockVector &y) {
+    return vector_ops.LocalDot(x,y);
+  };
+  auto reduce_many = [&](std::vector<long double> &values) {
+    vector_ops.ReduceMany(values);
+  };
+  auto dot = [&](const BlockVector &x, const BlockVector &y) {
+    return vector_ops.Dot(x,y);
+  };
+  auto norm = [&](const BlockVector &x) { return vector_ops.Norm(x); };
+  auto apply_operator = [&](const BlockVector &x, BlockVector &y) {
+    system.Apply(x,y);
   };
   if (fgmres_linearity_check_
       && (fgmres_linearity_check_each_solve_ || fgmres_linearity_check_count_ == 0)) {
@@ -1746,7 +1880,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
   }
   int preconditioner_calls = 0;
   auto apply_preconditioner = [&](const BlockVector &rhs, BlockVector &z) {
-    solver_->Preconditioner()->ApplyNative(*this,rhs,z,preconditioner_calls);
+    system.ApplyPreconditioner(*solver_->Preconditioner(),rhs,z,preconditioner_calls);
   };
 
   std::vector<int> current_gids;
@@ -1796,14 +1930,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
   for (const auto &block : x) work_slots += block.GetSize();
   for (const auto &block : r) work_slots += block.GetSize();
   for (const auto &block : ax) work_slots += block.GetSize();
-  for (std::size_t q = 0; q < b.size(); ++q) {
-    linearMG *pmg = static_cast<linearMG*>(vmg_[q]);
-    MeshBlock *pmb = pmg->pmy_block_;
-    for (int k = pmb->ks; k <= pmb->ke; ++k)
-      for (int j = pmb->js; j <= pmb->je; ++j)
-        for (int i = pmb->is; i <= pmb->ie; ++i)
-          at(b,q,k,j,i) = pmg->pnr_->src_(k,j,i);
-  }
+  system.ReadRhs(b);
   copy(r,b);
   const long double bnorm = std::max(norm(b),
       static_cast<long double>(std::numeric_limits<Real>::min()));
@@ -2052,7 +2179,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
   const bool inexact_accept = !breakdown && std::isfinite(relative_residual)
       && std::isfinite(inexact_cap) && inexact_cap > fgmres_threshold_
       && inexact_cap <= 1.0e-6 && relative_residual <= inexact_cap;
-  load_delta(x);
+  system.StoreCorrection(x);
   if (Globals::my_rank == 0) {
     std::cout << "[LINEAR_FGMRES] iterations=" << total_iterations
               << " relative_residual=" << relative_residual
@@ -2385,7 +2512,7 @@ void linearMGDriver::SolveLisUser(int stage) {
   lis_do_not_handle_mpi();
 #endif
   LIS_INT err = lis_initialize(&lis_argc,&lis_argv);
-  if (!err) err = solver_->Preconditioner()->RegisterLis();
+  if (!err) err = RegisterSchurLisPreconditioner(solver_->Preconditioner()->Name());
   LIS_MATRIX A = nullptr;
   LIS_VECTOR b = nullptr, x = nullptr;
   LIS_SOLVER solver = nullptr;
@@ -2537,7 +2664,7 @@ void linearMGDriver::SolveLisUser(int stage) {
     lis_vector_set_all(0.0,x);
     std::stringstream opts;
     opts << "-i " << lis_method_ << " -p "
-         << solver_->Preconditioner()->LisType()
+         << SchurLisPreconditionerType(solver_->Preconditioner()->Name())
          << " -tol " << fgmres_threshold_
          << " -maxiter " << fgmres_max_iterations_
          << " -restart " << fgmres_restart_
