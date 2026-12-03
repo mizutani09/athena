@@ -1,0 +1,302 @@
+{
+  "1": {
+    "mhd": {
+      "repeats": 3,
+      "wall_per_step_s": {
+        "median": 0.46451832801103593,
+        "min": 0.45714843380264936,
+        "max": 0.47080992427654567
+      },
+      "wall_per_cell_update_s": {
+        "median": 1.7719967956963956e-06,
+        "min": 1.7438828804117178e-06,
+        "max": 1.795997330766852e-06
+      },
+      "cell_updates_per_s": {
+        "median": 564335.1062646812,
+        "min": 556793.7005635869,
+        "max": 573433.0047232916
+      },
+      "wall_window_s": {
+        "median": 6.967774920165539,
+        "min": 6.857226507039741,
+        "max": 7.062148864148185
+      },
+      "elapsed_with_setup_s": {
+        "median": 8.6,
+        "min": 8.53,
+        "max": 8.69
+      },
+      "maxrss_kb": {
+        "median": 297964,
+        "min": 296844,
+        "max": 298032
+      },
+      "mean_dt": {
+        "median": 1e-05,
+        "min": 1e-05,
+        "max": 1e-05
+      },
+      "physical_time_timed": {
+        "median": 0.00015000000000000001,
+        "min": 0.00015000000000000001,
+        "max": 0.00015000000000000001
+      },
+      "newton_iterations_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "fgmres_iterations_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "fgmres_calls_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "implicit_solve_share_percent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "all_fld_phases_share_percent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "max_true_nonlinear_residual": {
+        "median": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "mhd_fld": {
+      "repeats": 3,
+      "wall_per_step_s": {
+        "median": 2.9149862754313896,
+        "min": 2.868755130407711,
+        "max": 2.916854961651067
+      },
+      "wall_per_cell_update_s": {
+        "median": 1.1119790174222525e-05,
+        "min": 1.0943432351713986e-05,
+        "max": 1.112691864643504e-05
+      },
+      "cell_updates_per_s": {
+        "median": 89929.75445869131,
+        "min": 89872.14086627573,
+        "max": 91379.00869313435
+      },
+      "wall_window_s": {
+        "median": 43.724794131470844,
+        "min": 43.03132695611566,
+        "max": 43.752824424766004
+      },
+      "elapsed_with_setup_s": {
+        "median": 49.31,
+        "min": 48.69,
+        "max": 49.54
+      },
+      "maxrss_kb": {
+        "median": 721168,
+        "min": 718276,
+        "max": 721196
+      },
+      "mean_dt": {
+        "median": 1e-05,
+        "min": 1e-05,
+        "max": 1e-05
+      },
+      "physical_time_timed": {
+        "median": 0.00015000000000000001,
+        "min": 0.00015000000000000001,
+        "max": 0.00015000000000000001
+      },
+      "newton_iterations_timed": {
+        "median": 15,
+        "min": 15,
+        "max": 15
+      },
+      "fgmres_iterations_timed": {
+        "median": 93,
+        "min": 93,
+        "max": 93
+      },
+      "fgmres_calls_timed": {
+        "median": 15,
+        "min": 15,
+        "max": 15
+      },
+      "implicit_solve_share_percent": {
+        "median": 69.51400735331909,
+        "min": 69.23972480247527,
+        "max": 69.8705142780444
+      },
+      "all_fld_phases_share_percent": {
+        "median": 72.88701244104544,
+        "min": 72.65154226554789,
+        "max": 73.19095264488759
+      },
+      "max_true_nonlinear_residual": {
+        "median": 1.797961822723996e-11,
+        "min": 1.797961822723996e-11,
+        "max": 1.797961822723996e-11
+      }
+    },
+    "mhd_fld_over_mhd_per_step": 6.275287969610827,
+    "mhd_fld_over_mhd_same_physical_time": 6.275287969610827
+  },
+  "8": {
+    "mhd": {
+      "repeats": 3,
+      "wall_per_step_s": {
+        "median": 0.57104743521971,
+        "min": 0.5685314084558437,
+        "max": 0.5884435977010677
+      },
+      "wall_per_cell_update_s": {
+        "median": 2.7229663620934964e-07,
+        "min": 2.710969011573046e-07,
+        "max": 2.8059177289060006e-07
+      },
+      "cell_updates_per_s": {
+        "median": 3672465.4917557286,
+        "min": 3563896.3669469026,
+        "max": 3688717.929755116
+      },
+      "wall_window_s": {
+        "median": 8.565711528295651,
+        "min": 8.527971126837656,
+        "max": 8.826653965516016
+      },
+      "elapsed_with_setup_s": {
+        "median": 10.59,
+        "min": 10.56,
+        "max": 10.93
+      },
+      "maxrss_kb": {
+        "median": 374252,
+        "min": 374212,
+        "max": 376872
+      },
+      "mean_dt": {
+        "median": 1e-05,
+        "min": 1e-05,
+        "max": 1e-05
+      },
+      "physical_time_timed": {
+        "median": 0.00015000000000000001,
+        "min": 0.00015000000000000001,
+        "max": 0.00015000000000000001
+      },
+      "newton_iterations_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "fgmres_iterations_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "fgmres_calls_timed": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "implicit_solve_share_percent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "all_fld_phases_share_percent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "max_true_nonlinear_residual": {
+        "median": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "mhd_fld": {
+      "repeats": 3,
+      "wall_per_step_s": {
+        "median": 3.3128033430160335,
+        "min": 3.309484360056619,
+        "max": 3.3214448087848725
+      },
+      "wall_per_cell_update_s": {
+        "median": 1.5796677317695778e-06,
+        "min": 1.578085117367086e-06,
+        "max": 1.5837883037495005e-06
+      },
+      "cell_updates_per_s": {
+        "median": 633044.5193558385,
+        "min": 631397.5154587105,
+        "max": 633679.3807855076
+      },
+      "wall_window_s": {
+        "median": 49.6920501452405,
+        "min": 49.64226540084928,
+        "max": 49.821672131773084
+      },
+      "elapsed_with_setup_s": {
+        "median": 56.23,
+        "min": 56.15,
+        "max": 56.32
+      },
+      "maxrss_kb": {
+        "median": 794944,
+        "min": 794504,
+        "max": 796936
+      },
+      "mean_dt": {
+        "median": 1e-05,
+        "min": 1e-05,
+        "max": 1e-05
+      },
+      "physical_time_timed": {
+        "median": 0.00015000000000000001,
+        "min": 0.00015000000000000001,
+        "max": 0.00015000000000000001
+      },
+      "newton_iterations_timed": {
+        "median": 15,
+        "min": 15,
+        "max": 15
+      },
+      "fgmres_iterations_timed": {
+        "median": 94,
+        "min": 94,
+        "max": 94
+      },
+      "fgmres_calls_timed": {
+        "median": 15,
+        "min": 15,
+        "max": 15
+      },
+      "implicit_solve_share_percent": {
+        "median": 70.88134875371821,
+        "min": 70.40099793427791,
+        "max": 71.32392120901635
+      },
+      "all_fld_phases_share_percent": {
+        "median": 74.08412591866556,
+        "min": 73.5910281167608,
+        "max": 74.49972298648639
+      },
+      "max_true_nonlinear_residual": {
+        "median": 1.731946495289453e-11,
+        "min": 1.731946495289453e-11,
+        "max": 1.731946495289453e-11
+      }
+    },
+    "mhd_fld_over_mhd_per_step": 5.801275233363819,
+    "mhd_fld_over_mhd_same_physical_time": 5.8012752333638185
+  }
+}
