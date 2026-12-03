@@ -60,12 +60,15 @@ def one_run(path, variant, ranks, rep):
     if variant == "mhd_fld":
         assert solver["fgmres_calls_timed"] > 0, (path, solver)
         assert all(step["newton_reason"] == "converged" for step in steps), path
+    final_times = re.findall(r"^time=([0-9.eE+-]+) cycle=16$",
+                             (path / "stdout.log").read_text(errors="replace"), re.M)
+    assert len(final_times) == 1, (path, final_times)
     return {
         "variant": variant, "ranks": ranks, "rep": rep,
         "source": str(path), "timed_steps": len(steps),
         "total_steps_including_warmup": 16,
         "mean_dt": statistics.mean(dt), "physical_time_timed": sum(dt),
-        "physical_time_total": sum(dt) + 1e-4,
+        "physical_time_total": float(final_times[0]),
         "active_cells_per_step": ranks * 64**3,
         "wall_window_s": wall,
         "wall_per_step_s": wall / len(steps),
@@ -74,9 +77,11 @@ def one_run(path, variant, ranks, rep):
         "node_hour_per_timed_physical_interval": wall / 3600.0,
         "elapsed_with_setup_s": max(elapsed),
         "maxrss_kb": max(rss),
-        "newton_iterations_timed": sum(step["newton_iterations"] for step in steps),
-        "max_true_nonlinear_residual": max(max(step["newton_l2"], step["newton_max"])
-                                            for step in steps),
+        "newton_iterations_timed": (sum(step["newton_iterations"] for step in steps)
+                                     if variant == "mhd_fld" else 0),
+        "max_true_nonlinear_residual": (
+            max(max(step["newton_l2"], step["newton_max"]) for step in steps)
+            if variant == "mhd_fld" else None),
         "phase_s_on_max_wall_rank": seconds,
         "implicit_solve_share_percent": 100 * seconds["fld_solve"] / wall,
         "all_fld_phases_share_percent": 100 * sum(seconds[k] for k in
@@ -95,8 +100,10 @@ def aggregate(rows):
     out = {"repeats": len(rows)}
     for name in names:
         values = [row[name] for row in rows]
-        out[name] = {"median": statistics.median(values),
-                     "min": min(values), "max": max(values)}
+        out[name] = ({"median": None, "min": None, "max": None}
+                     if all(value is None for value in values) else
+                     {"median": statistics.median(values),
+                      "min": min(values), "max": max(values)})
     return out
 
 

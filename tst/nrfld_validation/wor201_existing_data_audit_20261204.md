@@ -50,3 +50,7 @@ Consequently any resulting ratio describes this explicitly recorded compiler
 configuration, not the earlier SIMD-enabled WOR-187 binaries. Each Slurm job
 builds from its own clean `git archive` copy to prevent concurrent build
 artifacts from contaminating the comparison.
+Pilot 355120 then built MHD successfully, but stopped at the configuration
+receipt step because the MPI executable's `-c` query was launched without
+`srun`; Intel MPI requires PMI initialization there. The runner now invokes
+that query under `srun`. Neither pilot produced performance measurements.

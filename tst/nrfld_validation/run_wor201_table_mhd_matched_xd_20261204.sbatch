@@ -51,7 +51,7 @@ for variant in mhd mhd_fld; do
   make -j8 > "$root/build_${variant}.log" 2>&1
   cp bin/athena "$root/bin/$variant"
   sha256sum "$root/bin/$variant" > "$root/bin/${variant}.sha256"
-  "$root/bin/$variant" -c > "$root/bin/${variant}.config.txt"
+  srun --mpi=pmi2 -n 1 "$root/bin/$variant" -c > "$root/bin/${variant}.config.txt"
 done
 
 # Per-rank /usr/bin/time records the executable's own MaxRSS, not srun's.
