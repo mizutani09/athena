@@ -1,6 +1,6 @@
 # NR-FLD Newton–Schur線形solverのクラス構成（2026-12-03）
 
-後続の前処理分離と検証結果は [Schur solver と前処理の組み合わせ](nrfld_schur_solver_composition_20261203.md) を参照。この文書はsolver基底導入時の設計・検証記録。
+後続の前処理分離と検証結果は [Schur solver と前処理の組み合わせ](nrfld_schur_solver_composition_20261203.md) と [1D・2D・異方格子レポート](nrfld_dimension_geometry_20261203.html) を参照。この文書はsolver基底導入時の設計・検証記録。
 
 隔離ブランチ `exp/wor199-lis-mpi-20261130`。論文用WOR-114のbranch/worktree、既定solver、収束判定は変更しない。Lisはoptional dependencyを維持する。
 
@@ -51,9 +51,9 @@ classDiagram
 
 ## 実装の境界と次の整理
 
-この変更では旧算法の数値ループを派生クラスへ大量移動しない。派生クラスは現在、既存の `linearMGDriver` 実装を呼ぶadapterである。大きな移動とsolver切替を同時に行うと、MG/AMR境界や収束判定の差の原因を追えなくなるため、まず選択・ライフサイクルの境界を固定した。今後はこのインターフェースを保ったまま、Schur `Apply` とowned-vector操作を実系contextへ切り出し、solver固有の作業領域を各派生クラスへ移せる。前処理はMG callback、Lis内蔵前処理、CSR組立という現行の選択を維持し、別の汎用階層を急いで加えない。
+この変更では旧算法の数値ループを派生クラスへ大量移動しない。派生クラスは現在、既存の `linearMGDriver` 実装を呼ぶadapterである。大きな移動とsolver切替を同時に行うと、MG/AMR境界や収束判定の差の原因を追えなくなるため、まず選択・ライフサイクルの境界を固定した。その後、`SchurVectorOps` に所有セルのcompact/full配置と分散ベクトル演算を、`SchurStencil` に標準7点行と対角を抽出した。FGMRES、Lis USER、uniform-PCG、Jacobiが同じ行を用いる。境界同期は引き続きoperator側で行い、特殊なcoarse/fine面とflux-form診断は専用経路を保つ。次の段階では境界同期を含む `SchurOperator` の契約を定め、solver固有の作業領域を各派生クラスへ移せる。前処理はMG callback、Lis内蔵前処理、CSR組立という現行の選択を維持する。
 
-現時点ではMGを使わないCSR solverでもdriverのMG階層準備が走る。これを省くにはMG依存の境界・補正後処理を切り分ける必要がある。性能とAMRの同値性を確認してから行う。
+後続変更で `RequiresMultigrid()` と診断フラグに応じて階層準備を条件化し、MGなしの場合はroot階層とMG専用境界バッファの生成も省いた。driverは依然として `MultigridDriver` を継承するため、管理用の小さな配列とcommunicatorは残る。これらを外すためだけの大規模な継承変更は、機能・性能の利点を示してから判断する。
 
 ## 回帰確認
 
