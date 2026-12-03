@@ -1,0 +1,135 @@
+<comment>
+problem   = 3-D smooth periodic NR-FLD weak-scaling benchmark
+configure = --prob=nrfld_performance_table --eos=general/eos_table -nrmgfld -mpi -hdf5 -h5double --cflag=-O3
+layout    = 64^3 cells in one MeshBlock and one MPI rank; tile the root mesh for weak scaling
+
+<job>
+problem_id = nrfld_table64
+
+<time>
+cfl_number = 0.3
+nlim = 2
+tlim = 2.0e-4
+integrator = vl2
+xorder = 2
+ncycle_out = 2
+
+<mesh>
+nx1 = 64
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 64
+x2min = 0.0
+x2max = 1.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 64
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 64
+nx2 = 64
+nx3 = 64
+
+<hydro>
+rho_unit = 1.0e-18
+egas_unit = 1.0e-9
+leng_unit = 1.495978707e13
+mu = 2.381
+density_floor = 1.0e-8
+pressure_floor = 1.0e-10
+temperature_floor = 5.02
+eos_file_name = data/eos/protostellar_tomida2015_material.tab
+eos_file_type = ascii
+eos_read_ratios = true
+eos_rho_unit = 1.0e-18
+eos_egas_unit = 1.0e-9
+eos_temp_unit = 1.0
+T_unit = 1.0
+dens_pow = -1.0
+eos_table_clamp = false
+
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+fixed_flux_limiter = false
+fixed_u_rad = false
+include_mixed_frame_terms = false
+mixed_frame_transport = false
+use_opacity_table = true
+opacity_table_file = data/opacity/protostellar_semenov2003_nrm_c_a.h5
+opacity_table_file_type = hdf5
+opacity_table_axis = trho
+opacity_table_domain_policy = error
+opacity_table_planck_format = log10
+opacity_table_rosseland_format = log10
+
+<nrfld>
+mgmode = MGI
+fas = false
+linear_solver = fgmres
+fgmres_threshold = 1.0e-8
+fgmres_restart = 10
+fgmres_max_iterations = 300
+fgmres_mg_vcycles = 1
+fgmres_mg_predictor_vcycles = 1
+fgmres_mg_predictor_cycle = MGI
+fgmres_mg_predictor_newton_iterations = 0
+fgmres_mg_predictor_max_factor = 0.5
+fgmres_compact_basis = true
+fgmres_reuse_basis = true
+fgmres_batched_reductions = true
+smoother = jacobi-rb
+symmetric_rb_sweeps = true
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1.0e-8
+linear_max_vcycles = 100
+nr_threshold = 1.0e-8
+nr_max_iterations = 100
+diagnostic_verbosity = 0
+failure_policy = abort
+coarse_solver = direct
+coarse_direct_max_cells = 64
+coarse_diagnostics = false
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+
+<problem>
+dt = 1.0e-4
+rho0_phys = 1.0e-15
+temperature0_phys = 20.0
+# constant, eos_control, lookup_control, or table
+opacity_mode = table
+
+<performance>
+enabled = true
+warmup = 1
+
+<output1>
+file_type = hst
+dcycle = 1
+
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dcycle = 2
+
+<output3>
+file_type = hdf5
+id = fld
+variable = uov
+dcycle = 2
