@@ -87,7 +87,7 @@ Test C、周期境界、2 MPI rank（PCGのみ1 rank）、4 cycle、目標相対
 
 *PCGの値はログの再帰残差。native FGMRESとLisの値は独立真相対残差。全18ケース（上表以外の組み合わせを含む）の入力生成・実行スクリプトは `tst/nrfld_solver_poc/wor199_flat_grid_gate.py`、結果CSVは `wor199_flat_grid_gate_20261203.csv`。奇数格子のLis CSR+ILUは4 cycle完走したが、Newtonの追加反復により線形solveは6回になった。MG solverを15×9×6に指定した場合は従来どおり明示的に拒否。異方的セル幅のFGMRES+JacobiはWOR-200で対応した。既存8³ MeshBlockのnative Jacobi、Lis CSR+none、native MGはflat storage変更前後の各solve反復数・真残差・Newton最終L2が文字列一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも同じ項目が一致。8 rankのLis CSR+noneも変更前と完全一致。LisなしMPIビルドで奇数15×9×6のnative Jacobiとuniform-PCGが4 cycle完走し、Lis指定は明示エラー。
 
-1D・2Dと異方的セル幅の進捗はWOR-194配下の [WOR-200](https://linear.app/work-on-fld/issue/WOR-200) と [別レポート](nrfld_dimension_geometry_20261203.html) に記録した。既知固有モードと2 MPI rankで、native FGMRES、Lis USER、Lis CSR+ILU、uniform-PCGを確認した。
+1D・2Dと異方的セル幅の進捗はWOR-194配下の [WOR-200](https://linear.app/work-on-fld/issue/WOR-200) と [別レポート](nrfld_dimension_geometry_20261203.html) に記録した。既知固有モードと2 MPI rankで、native FGMRES、Lis USER、Lis CSR+ILU、uniform-PCGを確認した。ゼロRHSの6ケースでも不要な線形solveを呼ばず4 cycle完走した。
 
 ### 奇数・直方体MeshBlockでの20 cycle継続
 

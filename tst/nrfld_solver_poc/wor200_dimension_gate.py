@@ -22,15 +22,18 @@ METHODS = (
 )
 
 
-def payload(mesh, block, extent, axis, solver, preconditioner, fmt):
+def payload(mesh, block, extent, axis, solver, preconditioner, fmt, zero_rhs=False):
     text = make_input(mesh, block, extent, solver, preconditioner, fmt)
     text = text.replace("density_high   = 1.15", "density_high   = 1.0")
     text = text.replace("exact_cosine_mode = false",
                         f"exact_cosine_mode = true\nprofile_axis = {axis}")
+    if zero_rhs:
+        text = text.replace("erad_amplitude  = 0.1", "erad_amplitude  = 0.0")
     return text
 
 
-def run(binary, directory, text, ranks, axis, mesh, extent, label):
+def run(binary, directory, text, ranks, axis, mesh, extent, label,
+        zero_rhs=False):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "athinput").write_text(text)
     with (directory / "run.log").open("w") as log:
@@ -75,8 +78,13 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label):
     row["peak_error"] = max_error
     # Athena++ history prints six significant figures, giving ~5e-6 absolute
     # rounding on Er_max. This tolerance includes that output quantization.
-    row["status"] = "pass" if (len(diagnostics) >= 4 and residuals
-        and max(residuals) < 1.e-8 and max_error < 1.e-5) else "failed"
+    if zero_rhs:
+        row["status"] = "pass" if (not diagnostics and max_error < 1.e-5
+                                  and all(abs(sample[10]-1.0) < 1.e-5
+                                          for sample in samples[:5])) else "failed"
+    else:
+        row["status"] = "pass" if (len(diagnostics) >= 4 and residuals
+            and max(residuals) < 1.e-8 and max_error < 1.e-5) else "failed"
     return row
 
 
@@ -85,6 +93,8 @@ def main():
     parser.add_argument("--binary", type=Path, default=ROOT / "bin/athena")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--no-lis", action="store_true")
+    parser.add_argument("--zero-rhs", action="store_true",
+                        help="also run constant-state cases with no Schur solve")
     args = parser.parse_args()
     binary = args.binary.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -97,6 +107,15 @@ def main():
                       2, axis, mesh, extent, case)
             rows.append(row)
             print(row, flush=True)
+        if args.zero_rhs:
+            for label, solver, preconditioner, fmt in METHODS[:1 if args.no_lis else 2]:
+                case = f"{name}_zero_{label}"
+                row = run(binary, args.out / case,
+                          payload(mesh, block, extent, axis, solver,
+                                  preconditioner, fmt, True),
+                          2, axis, mesh, extent, case, True)
+                rows.append(row)
+                print(row, flush=True)
     with (args.out / "results.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
         writer.writeheader()
