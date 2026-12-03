@@ -1,0 +1,3 @@
+case,ranks,returncode,expected_reason,rejected
+stretched_2d,2,0,Non-uniform mesh spacing is not supported,True
+static_amr_2d,2,0,Conservative NR-FLD requires either periodic,True

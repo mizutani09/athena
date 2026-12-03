@@ -35,6 +35,8 @@
 #include "../../globals.hpp"
 #include "../../hydro/hydro.hpp"
 #include "../../linear_solver/linear_solver.hpp"
+#include "../../linear_solver/schur_vector_ops.hpp"
+#include "../../linear_solver/schur_stencil.hpp"
 #include "../../mesh/mesh.hpp"
 #include "../../nr_multigrid/NRFLD.hpp"
 #include "../../parameter_input.hpp"
@@ -1218,8 +1220,7 @@ void linearMGDriver::SolveUniformPCG(int stage) {
   for (int k = ks; k <= ke; ++k)
     for (int j = js; j <= je; ++j)
       for (int i = is; i <= ie; ++i) {
-        const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                        + coeff(linearSolver::DCCS,k,j,i);
+        const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
         if (!(diag > 0.0) || !std::isfinite(diag)) {
           std::stringstream msg;
           msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
@@ -1246,20 +1247,7 @@ void linearMGDriver::SolveUniformPCG(int stage) {
     for (int k = ks; k <= ke; ++k)
       for (int j = js; j <= je; ++j)
         for (int i = is; i <= ie; ++i) {
-          Real value = (fac*coeff(linearSolver::DCCF,k,j,i)
-                       + coeff(linearSolver::DCCS,k,j,i))*delta(k,j,i);
-          value += (fac*coeff(linearSolver::DXMF,k,j,i)
-                    + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-          value += (fac*coeff(linearSolver::DXPF,k,j,i)
-                    + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-          value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                    + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
-          value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                    + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
-          value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                    + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
-          value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                    + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
+          const Real value = SchurStencil::Apply(coeff,delta,fac,k,j,i);
           ap(k,j,i) = value;
           pap += static_cast<long double>(p(k,j,i))*value;
         }
@@ -1285,8 +1273,7 @@ void linearMGDriver::SolveUniformPCG(int stage) {
     for (int k = ks; k <= ke; ++k)
       for (int j = js; j <= je; ++j)
         for (int i = is; i <= ie; ++i) {
-          const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                          + coeff(linearSolver::DCCS,k,j,i);
+          const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
           z(k,j,i) = r(k,j,i)/diag;
           rz_new += static_cast<long double>(r(k,j,i))*z(k,j,i);
         }
@@ -1470,8 +1457,7 @@ void linearMGDriver::ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,
     for (int k = pmb->ks; k <= pmb->ke; ++k)
       for (int j = pmb->js; j <= pmb->je; ++j)
         for (int i = pmb->is; i <= pmb->ie; ++i) {
-          const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                          + coeff(linearSolver::DCCS,k,j,i);
+          const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
           if (!std::isfinite(diag) || diag == 0.0)
             throw std::runtime_error("nonfinite or zero NR-FLD Schur Jacobi diagonal");
           if (fgmres_compact_basis_)
@@ -1554,92 +1540,34 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
 //! FGMRES also permits a nonstationary MG V-cycle response.
 void linearMGDriver::SolveFGMRES(int stage) {
   using BlockVector = FGMRESBlockVector;
-  auto make_vector = [&]() {
-    BlockVector value;
-    value.reserve(vmg_.size());
-    for (auto *base : vmg_) {
-      linearMG *pmg = static_cast<linearMG*>(base);
-      MeshBlock *pmb = pmg->pmy_block_;
-      value.emplace_back();
-      if (fgmres_compact_basis_) {
-        value.back().NewAthenaArray(pmb->block_size.nx3,
-                                    pmb->block_size.nx2,
-                                    pmb->block_size.nx1);
-      } else {
-        value.back().NewAthenaArray(pmb->ncells3, pmb->ncells2, pmb->ncells1);
-      }
-      value.back().ZeroClear();
-    }
-    return value;
-  };
+  std::vector<MeshBlock *> blocks;
+  blocks.reserve(vmg_.size());
+  for (auto *base : vmg_)
+    blocks.push_back(static_cast<linearMG*>(base)->pmy_block_);
+  SchurVectorOps vector_ops(std::move(blocks), fgmres_compact_basis_);
+  auto make_vector = [&]() { return vector_ops.Make(); };
   auto at = [&](BlockVector &x, std::size_t b, int k, int j, int i) -> Real& {
-    MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-    if (fgmres_compact_basis_)
-      return x[b](k-pmb->ks,j-pmb->js,i-pmb->is);
-    return x[b](k,j,i);
+    return vector_ops.At(x,b,k,j,i);
   };
   auto cat = [&](const BlockVector &x, std::size_t b,
                  int k, int j, int i) -> Real {
-    MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-    if (fgmres_compact_basis_)
-      return x[b](k-pmb->ks,j-pmb->js,i-pmb->is);
-    return x[b](k,j,i);
+    return vector_ops.At(x,b,k,j,i);
   };
-  auto copy = [&](BlockVector &dst, const BlockVector &src) {
-    for (std::size_t b = 0; b < dst.size(); ++b) dst[b] = src[b];
-  };
-  auto scale = [&](BlockVector &x, Real a) {
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i) at(x,b,k,j,i) *= a;
-    }
-  };
+  auto copy = [&](BlockVector &dst, const BlockVector &src) { vector_ops.Copy(dst,src); };
+  auto scale = [&](BlockVector &x, Real a) { vector_ops.Scale(x,a); };
   auto axpy = [&](BlockVector &y, Real a, const BlockVector &x) {
-    for (std::size_t b = 0; b < y.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            at(y,b,k,j,i) += a*cat(x,b,k,j,i);
-    }
+    vector_ops.Axpy(y,a,x);
   };
   auto local_dot = [&](const BlockVector &x, const BlockVector &y) {
-    long double sum = 0.0L;
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            sum += static_cast<long double>(cat(x,b,k,j,i))*cat(y,b,k,j,i);
-    }
-    return sum;
-  };
-  long long reduction_calls = 0;
-  auto reduce = [&](long double &value) {
-    ++reduction_calls;
-#ifdef MPI_PARALLEL
-    MPI_Allreduce(MPI_IN_PLACE, &value, 1, MPI_LONG_DOUBLE, MPI_SUM,
-                  MPI_COMM_WORLD);
-#endif
+    return vector_ops.LocalDot(x,y);
   };
   auto reduce_many = [&](std::vector<long double> &values) {
-    if (values.empty()) return;
-    ++reduction_calls;
-#ifdef MPI_PARALLEL
-    MPI_Allreduce(MPI_IN_PLACE, values.data(), static_cast<int>(values.size()),
-                  MPI_LONG_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
-#endif
+    vector_ops.ReduceMany(values);
   };
   auto dot = [&](const BlockVector &x, const BlockVector &y) {
-    long double value = local_dot(x,y);
-    reduce(value);
-    return value;
+    return vector_ops.Dot(x,y);
   };
-  auto norm = [&](const BlockVector &x) {
-    return std::sqrt(std::max(dot(x,x), 0.0L));
-  };
+  auto norm = [&](const BlockVector &x) { return vector_ops.Norm(x); };
   auto load_delta = [&](const BlockVector &x) {
     for (std::size_t b = 0; b < x.size(); ++b) {
       linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
@@ -1730,20 +1658,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
               at(y,b,k,j,i) = static_cast<Real>(centered_value);
               continue;
             }
-            Real value = (fac*coeff(linearSolver::DCCF,k,j,i)
-                         + coeff(linearSolver::DCCS,k,j,i))*delta(k,j,i);
-            value += (fac*coeff(linearSolver::DXMF,k,j,i)
-                     + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-            value += (fac*coeff(linearSolver::DXPF,k,j,i)
-                     + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-            value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                     + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
-            value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                     + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
-            value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                     + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
-            value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                     + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
+            Real value = SchurStencil::Apply(coeff,delta,fac,k,j,i);
             if (fgmres_flux_form_matvec_) {
               // Reorder the same seven-point row into center plus neighbor
               // differences. The large diffusion diagonal then cancels its
@@ -2148,7 +2063,7 @@ void linearMGDriver::SolveFGMRES(int stage) {
               << " compact=" << fgmres_compact_basis_
               << " reuse=" << fgmres_reuse_basis_
               << " batched_reductions=" << fgmres_batched_reductions_
-              << " reduction_calls=" << reduction_calls
+              << " reduction_calls=" << vector_ops.ReductionCalls()
               << " basis_bytes=" << basis_slots*sizeof(Real)
               << " workspace_bytes=" << (basis_slots + work_slots)*sizeof(Real)
               << " workspace_rebuilt=" << workspace_rebuilt
@@ -2430,20 +2345,7 @@ void linearMGDriver::SolveLisUser(int stage) {
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i) {
-            Real value = (fac*c(linearSolver::DCCF,k,j,i)
-                          + c(linearSolver::DCCS,k,j,i))*delta(k,j,i);
-            value += (fac*c(linearSolver::DXMF,k,j,i)
-                      + c(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-            value += (fac*c(linearSolver::DXPF,k,j,i)
-                      + c(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-            value += (fac*c(linearSolver::DYMF,k,j,i)
-                      + c(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
-            value += (fac*c(linearSolver::DYPF,k,j,i)
-                      + c(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
-            value += (fac*c(linearSolver::DZMF,k,j,i)
-                      + c(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
-            value += (fac*c(linearSolver::DZPF,k,j,i)
-                      + c(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
+            Real value = SchurStencil::Apply(c,delta,fac,k,j,i);
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
             if (inject_nonfinite && q == 0) {
               value = std::numeric_limits<Real>::quiet_NaN();
@@ -2466,8 +2368,7 @@ void linearMGDriver::SolveLisUser(int stage) {
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i) {
-            const Real value = fac*c(linearSolver::DCCF,k,j,i)
-                             + c(linearSolver::DCCS,k,j,i);
+            const Real value = SchurStencil::Diagonal(c,fac,k,j,i);
             if (!std::isfinite(value)) LisCallbackAbort("nonfinite USER diagonal");
             d[q++] = value;
           }
@@ -2951,8 +2852,7 @@ void linearMGDriver::Solve(int stage, Real dt) {
 #pragma omp simd
           for (int i = pmb->is; i <= pmb->ie; ++i) {
             const int mi = i - pmb->is + pmg->ngh_;
-            const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                            + coeff(linearSolver::DCCS,k,j,i);
+            const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
             Real offdiag = (fac*coeff(linearSolver::DXMF,k,j,i)
                               + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
             offdiag += (fac*coeff(linearSolver::DXPF,k,j,i)

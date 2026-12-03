@@ -12,7 +12,8 @@ from wor200_dimension_gate import LAYOUTS
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def input_text(mesh, block, extent, axis, solver, drift_velocity=0.0):
+def input_text(mesh, block, extent, axis, solver, drift_velocity=0.0,
+               outflow=False):
     text = make_input(mesh, block, extent, solver, "jacobi", "user")
     for old, new in (
         ("density_high   = 1.15", "density_high   = 1.0"),
@@ -31,6 +32,12 @@ def input_text(mesh, block, extent, axis, solver, drift_velocity=0.0):
                             "include_mixed_frame_terms = true")
         text = text.replace(f"profile_axis = {axis}",
                             f"profile_axis = {axis}\ndrift_velocity = {drift_velocity}")
+    if outflow:
+        for face in ("i", "o"):
+            text = re.sub(rf"(?m)^({face}x{axis}_bc\s*=\s*)periodic$",
+                          r"\g<1>outflow", text)
+        text += f"\n<nrfld>\nlinearMG_ix{axis}_bc = zerograd\n"
+        text += f"linearMG_ox{axis}_bc = zerograd\n"
     return text
 
 
@@ -75,6 +82,7 @@ def main():
     parser.add_argument("--binary", type=Path, default=ROOT / "bin/athena")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--drift-velocity", type=float, default=0.0)
+    parser.add_argument("--outflow", action="store_true")
     args = parser.parse_args()
     binary = args.binary.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -82,10 +90,11 @@ def main():
     for name, axis, mesh, block, extent in LAYOUTS:
         for solver, label in (("fgmres", "native_fgmres"),
                               ("lis_user", "lis_user")):
-            case = f"{name}_{label}" + ("_drift" if args.drift_velocity else "")
+            case = (f"{name}_{label}" + ("_drift" if args.drift_velocity else "")
+                    + ("_outflow" if args.outflow else ""))
             row = run(binary, args.out / case,
                       input_text(mesh, block, extent, axis, solver,
-                                 args.drift_velocity), case)
+                                 args.drift_velocity, args.outflow), case)
             rows.append(row)
             print(row, flush=True)
         native, lis = rows[-2:]
