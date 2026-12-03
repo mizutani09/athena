@@ -3,7 +3,7 @@
     "variant": "mhd",
     "ranks": 1,
     "rep": 0,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r0",
+    "source": "mhd_p1_r0",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -17,6 +17,7 @@
     "node_hour_per_timed_physical_interval": 0.0019047851408443724,
     "elapsed_with_setup_s": 8.53,
     "maxrss_kb": 297964,
+    "sum_rank_maxrss_kb_upper_bound": 297964,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -35,6 +36,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -42,7 +45,7 @@
     "variant": "mhd",
     "ranks": 1,
     "rep": 1,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r1",
+    "source": "mhd_p1_r1",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -56,6 +59,7 @@
     "node_hour_per_timed_physical_interval": 0.0019617080178189403,
     "elapsed_with_setup_s": 8.69,
     "maxrss_kb": 298032,
+    "sum_rank_maxrss_kb_upper_bound": 298032,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -74,6 +78,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -81,7 +87,7 @@
     "variant": "mhd",
     "ranks": 1,
     "rep": 2,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r2",
+    "source": "mhd_p1_r2",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -95,6 +101,7 @@
     "node_hour_per_timed_physical_interval": 0.0019354930333793164,
     "elapsed_with_setup_s": 8.6,
     "maxrss_kb": 296844,
+    "sum_rank_maxrss_kb_upper_bound": 296844,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -113,6 +120,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -120,7 +129,7 @@
     "variant": "mhd_fld",
     "ranks": 1,
     "rep": 0,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r0",
+    "source": "mhd_fld_p1_r0",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -134,6 +143,7 @@
     "node_hour_per_timed_physical_interval": 0.011953146376698795,
     "elapsed_with_setup_s": 48.69,
     "maxrss_kb": 718276,
+    "sum_rank_maxrss_kb_upper_bound": 718276,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.797961822723996e-11,
     "phase_s_on_max_wall_rank": {
@@ -198,6 +208,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.992763659620761e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",
@@ -221,7 +233,7 @@
     "variant": "mhd_fld",
     "ranks": 1,
     "rep": 1,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r1",
+    "source": "mhd_fld_p1_r1",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -235,6 +247,7 @@
     "node_hour_per_timed_physical_interval": 0.01214577614763079,
     "elapsed_with_setup_s": 49.31,
     "maxrss_kb": 721168,
+    "sum_rank_maxrss_kb_upper_bound": 721168,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.797961822723996e-11,
     "phase_s_on_max_wall_rank": {
@@ -299,6 +312,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.992763659620761e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",
@@ -322,7 +337,7 @@
     "variant": "mhd_fld",
     "ranks": 1,
     "rep": 2,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r2",
+    "source": "mhd_fld_p1_r2",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -336,6 +351,7 @@
     "node_hour_per_timed_physical_interval": 0.01215356234021278,
     "elapsed_with_setup_s": 49.54,
     "maxrss_kb": 721196,
+    "sum_rank_maxrss_kb_upper_bound": 721196,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.797961822723996e-11,
     "phase_s_on_max_wall_rank": {
@@ -400,6 +416,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.992763659620761e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",
@@ -423,7 +441,7 @@
     "variant": "mhd",
     "ranks": 8,
     "rep": 0,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r0",
+    "source": "mhd_p8_r0",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -437,6 +455,7 @@
     "node_hour_per_timed_physical_interval": 0.002451848323754449,
     "elapsed_with_setup_s": 10.93,
     "maxrss_kb": 374252,
+    "sum_rank_maxrss_kb_upper_bound": 2778080,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -455,6 +474,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -462,7 +483,7 @@
     "variant": "mhd",
     "ranks": 8,
     "rep": 1,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r1",
+    "source": "mhd_p8_r1",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -476,6 +497,7 @@
     "node_hour_per_timed_physical_interval": 0.0023688808685660154,
     "elapsed_with_setup_s": 10.59,
     "maxrss_kb": 374212,
+    "sum_rank_maxrss_kb_upper_bound": 2776596,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -494,6 +516,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -501,7 +525,7 @@
     "variant": "mhd",
     "ranks": 8,
     "rep": 2,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r2",
+    "source": "mhd_p8_r2",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -515,6 +539,7 @@
     "node_hour_per_timed_physical_interval": 0.0023793643134154586,
     "elapsed_with_setup_s": 10.56,
     "maxrss_kb": 376872,
+    "sum_rank_maxrss_kb_upper_bound": 2781316,
     "newton_iterations_timed": 0,
     "max_true_nonlinear_residual": null,
     "phase_s_on_max_wall_rank": {
@@ -533,6 +558,8 @@
     "fgmres_calls_timed": 0,
     "fgmres_iterations_timed": 0,
     "fgmres_by_cycle": {},
+    "max_true_fgmres_relative_residual": null,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {},
     "unassigned_fgmres_iterations": 0
   },
@@ -540,7 +567,7 @@
     "variant": "mhd_fld",
     "ranks": 8,
     "rep": 0,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r0",
+    "source": "mhd_fld_p8_r0",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -554,6 +581,7 @@
     "node_hour_per_timed_physical_interval": 0.01378951816690258,
     "elapsed_with_setup_s": 56.23,
     "maxrss_kb": 794944,
+    "sum_rank_maxrss_kb_upper_bound": 6159044,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.731946495289453e-11,
     "phase_s_on_max_wall_rank": {
@@ -618,6 +646,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.844484420954653e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",
@@ -641,7 +671,7 @@
     "variant": "mhd_fld",
     "ranks": 8,
     "rep": 1,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r1",
+    "source": "mhd_fld_p8_r1",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -655,6 +685,7 @@
     "node_hour_per_timed_physical_interval": 0.013839353369936969,
     "elapsed_with_setup_s": 56.32,
     "maxrss_kb": 794504,
+    "sum_rank_maxrss_kb_upper_bound": 6153488,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.731946495289453e-11,
     "phase_s_on_max_wall_rank": {
@@ -719,6 +750,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.844484420954653e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",
@@ -742,7 +775,7 @@
     "variant": "mhd_fld",
     "ranks": 8,
     "rep": 2,
-    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r2",
+    "source": "mhd_fld_p8_r2",
     "timed_steps": 15,
     "total_steps_including_warmup": 16,
     "mean_dt": 1e-05,
@@ -756,6 +789,7 @@
     "node_hour_per_timed_physical_interval": 0.013803347262566806,
     "elapsed_with_setup_s": 56.15,
     "maxrss_kb": 796936,
+    "sum_rank_maxrss_kb_upper_bound": 6161192,
     "newton_iterations_timed": 15,
     "max_true_nonlinear_residual": 1.731946495289453e-11,
     "phase_s_on_max_wall_rank": {
@@ -820,6 +854,8 @@
         6
       ]
     },
+    "max_true_fgmres_relative_residual": 9.844484420954653e-09,
+    "non_strict_fgmres_accepts": 0,
     "newton_statuses_timed": {
       "1": "converged",
       "2": "converged",

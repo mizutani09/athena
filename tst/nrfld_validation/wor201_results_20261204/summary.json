@@ -57,6 +57,21 @@
         "min": 0,
         "max": 0
       },
+      "max_true_fgmres_relative_residual": {
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "non_strict_fgmres_accepts": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sum_rank_maxrss_kb_upper_bound": {
+        "median": 297964,
+        "min": 296844,
+        "max": 298032
+      },
       "implicit_solve_share_percent": {
         "median": 0.0,
         "min": 0.0,
@@ -129,6 +144,21 @@
         "median": 15,
         "min": 15,
         "max": 15
+      },
+      "max_true_fgmres_relative_residual": {
+        "median": 9.992763659620761e-09,
+        "min": 9.992763659620761e-09,
+        "max": 9.992763659620761e-09
+      },
+      "non_strict_fgmres_accepts": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sum_rank_maxrss_kb_upper_bound": {
+        "median": 721168,
+        "min": 718276,
+        "max": 721196
       },
       "implicit_solve_share_percent": {
         "median": 69.51400735331909,
@@ -207,6 +237,21 @@
         "min": 0,
         "max": 0
       },
+      "max_true_fgmres_relative_residual": {
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "non_strict_fgmres_accepts": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sum_rank_maxrss_kb_upper_bound": {
+        "median": 2778080,
+        "min": 2776596,
+        "max": 2781316
+      },
       "implicit_solve_share_percent": {
         "median": 0.0,
         "min": 0.0,
@@ -279,6 +324,21 @@
         "median": 15,
         "min": 15,
         "max": 15
+      },
+      "max_true_fgmres_relative_residual": {
+        "median": 9.844484420954653e-09,
+        "min": 9.844484420954653e-09,
+        "max": 9.844484420954653e-09
+      },
+      "non_strict_fgmres_accepts": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "sum_rank_maxrss_kb_upper_bound": {
+        "median": 6159044,
+        "min": 6153488,
+        "max": 6161192
       },
       "implicit_solve_share_percent": {
         "median": 70.88134875371821,

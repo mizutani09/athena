@@ -67,3 +67,20 @@ FGMRES reached 300 iterations with relative residual `2.66113e-8` against
 iteration cap, or solver algorithm is changed for WOR-201. The next matched
 short-window pilot uses the same smaller user dt `1e-5` in both variants;
 its cost ratio, if converged, must be labeled with that physical interval.
+
+## Completed matched measurement
+
+The convergent `dt=1e-5` M-debug pilot 355128 completed 1-/8-rank,
+three-repeat comparisons (6.19×/5.77×). The independent M-test-a job
+**355130** completed the same matrix on node `cna017` and is the selected
+result: **6.2753×/5.8013×** for 1/8 ranks. It used 15 timed steps per run
+and advanced the same `1.5e-4` code-time interval per variant. Every timed
+FLD step strictly converged; no non-strict FGMRES acceptance occurred. All
+raw rank timers, rank-local RSS, solver stdout, build receipts, source/input
+hashes and Slurm accounting for 355130 are archived in
+`wor201_results_20261204/`. See
+`wor201_matched_mhd_fld_cost_20261204.md` for the full table and limits.
+The scheduler ignored `--exclusive` for this one-node request; min/max of
+the three interleaved trials are retained instead of claiming exclusive-node
+timing. WOR-202 currently recommends no convergence-code change, but its
+status is still open and any adopted change requires a publication rerun.
