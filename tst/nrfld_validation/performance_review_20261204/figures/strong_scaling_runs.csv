@@ -1,0 +1,17 @@
+case,variant,nodes,ranks,repeat,seconds_per_step,measured_steps,job_id,partition
+collapse,control,1,64,0,9.210355,9,351166,M-test-a
+collapse,control,1,64,1,9.451729,9,351166,M-test-a
+collapse,control,2,224,0,2.974634,9,351176,M-test-a
+collapse,control,2,224,1,2.953544,9,351176,M-test-a
+collapse,control,5,560,0,1.490939,9,351171,M-test-a
+collapse,control,5,560,1,1.512426,9,351171,M-test-a
+collapse,face_fast,1,64,0,7.379570,9,351166,M-test-a
+collapse,face_fast,1,64,1,7.192238,9,351166,M-test-a
+collapse,face_fast,2,224,0,2.597135,9,351176,M-test-a
+collapse,face_fast,2,224,1,2.303042,9,351176,M-test-a
+collapse,face_fast,5,560,0,1.213466,9,351171,M-test-a
+collapse,face_fast,5,560,1,1.214194,9,351171,M-test-a
+convection,control,1,112,0,1.942626,29,351173,M-test-a
+convection,control,1,112,1,1.968653,29,351173,M-test-a
+convection,control,5,560,0,0.485323,29,351174,M-test-a
+convection,control,5,560,1,0.477579,29,351174,M-test-a

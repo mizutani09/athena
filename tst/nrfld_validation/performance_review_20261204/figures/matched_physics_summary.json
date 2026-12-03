@@ -1,0 +1,152 @@
+{
+  "HD": [
+    {
+      "nodes": 1,
+      "seconds_per_step": 0.06804149,
+      "repeat_range": [
+        0.067510005,
+        0.068195096
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x4",
+      "throughput_mzone_s_rank": 3.852708105010634,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "seconds_per_step": 0.070590854,
+      "repeat_range": [
+        0.070417608,
+        0.070827299
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x20",
+      "throughput_mzone_s_rank": 3.7135688994497786,
+      "weak_efficiency_percent": 96.38853497933316
+    },
+    {
+      "nodes": 10,
+      "seconds_per_step": 0.071927868,
+      "repeat_range": [
+        0.071641757,
+        0.076671534
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x40",
+      "throughput_mzone_s_rank": 3.644540110656415,
+      "weak_efficiency_percent": 94.5968397116956
+    },
+    {
+      "nodes": 20,
+      "seconds_per_step": 0.072280334,
+      "repeat_range": [
+        0.071382834,
+        0.077777816
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x80",
+      "throughput_mzone_s_rank": 3.626767967065564,
+      "weak_efficiency_percent": 94.13555006538846
+    }
+  ],
+  "MHD": [
+    {
+      "nodes": 1,
+      "seconds_per_step": 0.173796139,
+      "repeat_range": [
+        0.168969905,
+        0.174917845
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x4",
+      "throughput_mzone_s_rank": 1.508341908562192,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "seconds_per_step": 0.177685842,
+      "repeat_range": [
+        0.17753591,
+        0.178523781
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x20",
+      "throughput_mzone_s_rank": 1.4753229466644842,
+      "weak_efficiency_percent": 97.81090999923336
+    },
+    {
+      "nodes": 10,
+      "seconds_per_step": 0.178938361,
+      "repeat_range": [
+        0.178216814,
+        0.181466272
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x40",
+      "throughput_mzone_s_rank": 1.4649960943813496,
+      "weak_efficiency_percent": 97.12626070158315
+    },
+    {
+      "nodes": 20,
+      "seconds_per_step": 0.180085258,
+      "repeat_range": [
+        0.178728937,
+        0.180921011
+      ],
+      "job_id": "351335",
+      "block_grid": "7x4x80",
+      "throughput_mzone_s_rank": 1.4556660712338818,
+      "weak_efficiency_percent": 96.50769914770036
+    }
+  ],
+  "NR-FLD": [
+    {
+      "nodes": 1,
+      "seconds_per_step": 0.781199756,
+      "repeat_range": [
+        0.770950444,
+        0.785293982
+      ],
+      "job_id": "351232",
+      "block_grid": "7x4x4",
+      "throughput_mzone_s_rank": 0.33556590102160755,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "seconds_per_step": 0.876145813,
+      "repeat_range": [
+        0.845561709,
+        0.92391998
+      ],
+      "job_id": "351237",
+      "block_grid": "7x4x20",
+      "throughput_mzone_s_rank": 0.2992013385333612,
+      "weak_efficiency_percent": 89.1632128361264
+    },
+    {
+      "nodes": 10,
+      "seconds_per_step": 0.914023379,
+      "repeat_range": [
+        0.88549213,
+        0.930230648
+      ],
+      "job_id": "351238",
+      "block_grid": "7x4x40",
+      "throughput_mzone_s_rank": 0.2868022919575671,
+      "weak_efficiency_percent": 85.46824664973914
+    },
+    {
+      "nodes": 20,
+      "seconds_per_step": 0.967093206,
+      "repeat_range": [
+        0.936728361,
+        1.042773373
+      ],
+      "job_id": "351232",
+      "block_grid": "7x4x80",
+      "throughput_mzone_s_rank": 0.2710638420098673,
+      "weak_efficiency_percent": 80.77812470952257
+    }
+  ]
+}
