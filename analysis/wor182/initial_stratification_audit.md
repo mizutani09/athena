@@ -124,6 +124,36 @@ the finite formal growth times is hundreds of `t_dyn`).  Thus the candidate
 removes the fast bulk instability while leaving the same core approximation,
 mass, radius, rotation rate, EOS, and LTE radiation split.
 
+### Fixed-gamma inner continuation
+
+The first mixture-isentrope candidate still continued inward from the
+`7.0026 Msun` cut with one gamma-law tangent.  That approximation is not
+isentropic for the tabulated material+radiation mixture: its effective gamma
+varies with density.  The audit localized the resulting mismatch to the same
+deep envelope that dominates the later kinetic energy.  For the nonrotating
+model, the mean `nabla_profile - nabla_ad,mixture` was `2.02e-3` at 0--20
+Rsun, `1.37e-3` at 20--50 Rsun, and `5.59e-4` at 50--65 Rsun.  The shortest
+formal growth time was `0.12 t_dyn` at 20--50 Rsun.
+
+The corrected BSCF branch tabulates the identical total-entropy curve inward
+to `rho=1e-4 g cm^-3` instead of imposing a constant gamma.  At `nr=16384`,
+the corresponding mean mismatches are `1.91e-7`, `8.55e-7`, and `9.19e-7`;
+the shortest 20--50 Rsun growth time rises to `0.45 t_dyn`.  The rotating
+equator and pole show the same removal of the systematic positive bias.  Its
+SCF virial residuals are `9.58e-7` (nonrotating) and `9.23e-7` (rotating).
+The remaining alternating-sign pointwise excursions are consistent with
+piecewise interpolation and require evolution tests rather than further
+permanent damping.
+
+This also separates the table-smoothing question from the main cause.  The
+material EOS values are continuous and smooth along the deep-envelope state
+path.  Opacity has derivative bends, but the initial 20--200 Rsun envelope is
+deep in the diffusion limit, where the opacity cancels out of the leading
+FLD radiation force.  EOS or opacity smoothing is therefore retained only as
+an A/B diagnostic if the corrected profile still develops a spatially
+correlated table-knot artifact; the source tables are not modified by the
+current correction.
+
 There is a physical tradeoff.  Extending the core-cut entropy unchanged to
 the photosphere gives a roughly 21000--24000 K outer endpoint rather than the
 MESA 3564 K photosphere.  Matching the original total mass and radius requires
