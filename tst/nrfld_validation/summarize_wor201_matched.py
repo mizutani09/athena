@@ -46,7 +46,7 @@ def one_run(path, variant, ranks, rep):
     assert all(len(row["steps"]) == 15 for row in rank_rows)
     assert all(step["global_cells"] == ranks * 64**3 for step in steps)
     dt = [step["dt"] for step in steps]
-    assert all(abs(value - 1e-4) < 1e-10 for value in dt), (path, dt)
+    assert all(abs(value - 1e-5) < 1e-11 for value in dt), (path, dt)
     rss = []
     elapsed = []
     for i in range(ranks):
@@ -125,7 +125,7 @@ def main(root):
             b["wall_per_step_s"]["median"] / a["wall_per_step_s"]["median"])
         summary[str(ranks)]["mhd_fld_over_mhd_same_physical_time"] = (
             b["wall_window_s"]["median"] / a["wall_window_s"]["median"])
-        # The benchmark's fixed user dt means both ratios cover the same 0.0015 code-time.
+        # The benchmark's fixed user dt means both ratios cover the same 0.00015 code-time.
     (root / "raw_runs.json").write_text(json.dumps(runs, indent=2) + "\n")
     (root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps({n: summary[n]["mhd_fld_over_mhd_same_physical_time"]

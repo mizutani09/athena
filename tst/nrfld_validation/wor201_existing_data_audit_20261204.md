@@ -60,3 +60,10 @@ suppressed. The runner now sets both variants' output3 variable to `prim`.
 The pilot also exposed that the copied table benchmark enrolled its fixed
 user timestep only when FLD was enabled; this benchmark-PGen-only oversight
 is corrected so both variants receive exactly the same user dt cap.
+Pilot 355127 then built and started both variants at `dt=1e-4`. MHD-only
+finished its 16-step trial, but MHD+FLD stopped on its third step when native
+FGMRES reached 300 iterations with relative residual `2.66113e-8` against
+`1e-8`. This is a solver failure, not a slow timing point. No tolerance,
+iteration cap, or solver algorithm is changed for WOR-201. The next matched
+short-window pilot uses the same smaller user dt `1e-5` in both variants;
+its cost ratio, if converged, must be labeled with that physical interval.

@@ -75,7 +75,7 @@ run_case() {
     mesh/nx1=$((64*fx)) mesh/nx2=$((64*fy)) mesh/nx3=$((64*fz)) \
     mesh/x1max="$fx" mesh/x2max="$fy" mesh/x3max="$fz" \
     time/nlim=16 time/tlim=1.0e99 time/ncycle_out=1000000 \
-    time/cfl_number=0.3 problem/dt=1.0e-4 \
+    time/cfl_number=0.3 problem/dt=1.0e-5 \
     hydro/eos_file_name="$eos" \
     fld/opacity_table_file="$opacity" problem/opacity_mode=table \
     performance/enabled=true performance/warmup=1 \
