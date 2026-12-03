@@ -234,9 +234,9 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
       throw std::runtime_error(
           "nrfld/linear_preconditioner is unavailable for native Krylov.");
     }
-    if (linear_solver == "bicgstab" && preconditioner->RequiresMultigrid())
+    if (linear_solver == "bicgstab" && !preconditioner->IsFixedLinear())
       throw std::runtime_error(
-          "native BiCGSTAB requires a fixed preconditioner: none or jacobi.");
+          "native BiCGSTAB requires a fixed linear preconditioner.");
   }
   if (linear_solver == "lis_user") {
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)

@@ -13,7 +13,7 @@
 #include "schur_linear_system.hpp"
 
 void linearMGDriver::SolveBiCGSTAB(int stage) {
-  SchurLinearSystem system(*this,stage,true);
+  SchurLinearSystem system(*this,stage,fgmres_compact_basis_);
   SchurVectorOps &ops = system.Vectors();
   auto b = ops.Make(), x = ops.Make(), r = ops.Make(), shadow = ops.Make();
   auto p = ops.Make(), v = ops.Make(), s = ops.Make(), t = ops.Make();

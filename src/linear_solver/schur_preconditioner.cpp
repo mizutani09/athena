@@ -14,6 +14,7 @@ class IdentitySchurPreconditioner final : public SchurPreconditioner {
  public:
   IdentitySchurPreconditioner() : SchurPreconditioner("none") {}
   bool SupportsNativeKrylov() const final { return true; }
+  bool IsFixedLinear() const final { return true; }
   void ApplyNative(linearMGDriver &, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     for (std::size_t block = 0; block < rhs.size(); ++block) out[block] = rhs[block];
@@ -25,6 +26,7 @@ class JacobiSchurPreconditioner final : public SchurPreconditioner {
  public:
   JacobiSchurPreconditioner() : SchurPreconditioner("jacobi") {}
   bool SupportsNativeKrylov() const final { return true; }
+  bool IsFixedLinear() const final { return true; }
   void ApplyNative(linearMGDriver &driver, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     driver.ApplyJacobiPreconditioner(rhs,out,calls);

@@ -20,6 +20,9 @@ class SchurPreconditioner {
 
   const std::string &Name() const { return name_; }
   virtual bool SupportsNativeKrylov() const { return false; }
+  // Nonflexible Krylov methods need a fixed linear application of M^{-1}.
+  // MG may vary between applications, especially at AMR boundaries.
+  virtual bool IsFixedLinear() const { return false; }
   virtual void ApplyNative(linearMGDriver &, const SchurBlockVector &,
                            SchurBlockVector &, int &) const;
   virtual bool RequiresMultigrid() const { return false; }

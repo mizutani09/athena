@@ -110,6 +110,8 @@ def main():
                         help="also run constant-state cases with no Schur solve")
     parser.add_argument("--outflow", action="store_true",
                         help="use zero-gradient physical boundaries on the profile axis")
+    parser.add_argument("--full-basis", action="store_true",
+                        help="store native Krylov vectors with ghost-cell slots")
     args = parser.parse_args()
     binary = args.binary.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -118,18 +120,22 @@ def main():
         methods = METHODS[:3] if args.no_lis else METHODS[:4 if args.outflow else None]
         for label, solver, preconditioner, fmt in methods:
             case = f"{name}_{label}" + ("_outflow" if args.outflow else "")
-            row = run(binary, args.out / case,
-                      payload(mesh, block, extent, axis, solver, preconditioner, fmt,
-                              outflow=args.outflow),
+            text = payload(mesh, block, extent, axis, solver, preconditioner, fmt,
+                           outflow=args.outflow)
+            if args.full_basis:
+                text += "\n<nrfld>\nfgmres_compact_basis = false\n"
+            row = run(binary, args.out / case, text,
                       2, axis, mesh, extent, case, outflow=args.outflow)
             rows.append(row)
             print(row, flush=True)
         if args.zero_rhs:
             for label, solver, preconditioner, fmt in METHODS[:3 if args.no_lis else 4]:
                 case = f"{name}_zero_{label}"
-                row = run(binary, args.out / case,
-                          payload(mesh, block, extent, axis, solver,
-                                  preconditioner, fmt, True),
+                text = payload(mesh, block, extent, axis, solver,
+                               preconditioner, fmt, True)
+                if args.full_basis:
+                    text += "\n<nrfld>\nfgmres_compact_basis = false\n"
+                row = run(binary, args.out / case, text,
                           2, axis, mesh, extent, case, True)
                 rows.append(row)
                 print(row, flush=True)
