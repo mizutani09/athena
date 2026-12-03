@@ -22,18 +22,25 @@ METHODS = (
 )
 
 
-def payload(mesh, block, extent, axis, solver, preconditioner, fmt, zero_rhs=False):
+def payload(mesh, block, extent, axis, solver, preconditioner, fmt,
+            zero_rhs=False, outflow=False):
     text = make_input(mesh, block, extent, solver, preconditioner, fmt)
     text = text.replace("density_high   = 1.15", "density_high   = 1.0")
     text = text.replace("exact_cosine_mode = false",
                         f"exact_cosine_mode = true\nprofile_axis = {axis}")
     if zero_rhs:
         text = text.replace("erad_amplitude  = 0.1", "erad_amplitude  = 0.0")
+    if outflow:
+        for face in ("i", "o"):
+            old = f"{face}x{axis}_bc"
+            text = re.sub(rf"(?m)^({old}\s*=\s*)periodic$", r"\g<1>outflow", text)
+        text += f"\n<nrfld>\nlinearMG_ix{axis}_bc = zerograd\n"
+        text += f"linearMG_ox{axis}_bc = zerograd\n"
     return text
 
 
 def run(binary, directory, text, ranks, axis, mesh, extent, label,
-        zero_rhs=False):
+        zero_rhs=False, outflow=False):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "athinput").write_text(text)
     with (directory / "run.log").open("w") as log:
@@ -51,7 +58,8 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label,
                    re.search(r"iterations=(\d+)", line).group(1)
                    for line in diagnostics), wall_s=matches[-1][0] if matches else "",
                max_rss_kb=matches[-1][1] if matches else "",
-               max_true_relative_residual="", peak_error="", status="failed")
+               max_true_relative_residual="", peak_error="", volume_error="",
+               status="failed")
     residuals = [float(match.group(1)) for line in diagnostics if (match := re.search(
         r"(?:true_relative_residual|relative_residual)=([\deE+.-]+)", line))]
     if residuals:
@@ -76,6 +84,8 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label,
         prediction /= 1.0 + dt*eigenvalue
         max_error = max(max_error, abs(samples[cycle][10]-(1.0+prediction)))
     row["peak_error"] = max_error
+    row["volume_error"] = max(abs(sample[11]-samples[0][11])
+                              for sample in samples[:5])
     # Athena++ history prints six significant figures, giving ~5e-6 absolute
     # rounding on Er_max. This tolerance includes that output quantization.
     if zero_rhs:
@@ -84,7 +94,8 @@ def run(binary, directory, text, ranks, axis, mesh, extent, label,
                                           for sample in samples[:5])) else "failed"
     else:
         row["status"] = "pass" if (len(diagnostics) >= 4 and residuals
-            and max(residuals) < 1.e-8 and max_error < 1.e-5) else "failed"
+            and max(residuals) < 1.e-8 and max_error < 1.e-5
+            and (not outflow or row["volume_error"] < 1.e-7)) else "failed"
     return row
 
 
@@ -95,16 +106,20 @@ def main():
     parser.add_argument("--no-lis", action="store_true")
     parser.add_argument("--zero-rhs", action="store_true",
                         help="also run constant-state cases with no Schur solve")
+    parser.add_argument("--outflow", action="store_true",
+                        help="use zero-gradient physical boundaries on the profile axis")
     args = parser.parse_args()
     binary = args.binary.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for name, axis, mesh, block, extent in LAYOUTS:
-        for label, solver, preconditioner, fmt in METHODS[:1 if args.no_lis else None]:
-            case = f"{name}_{label}"
+        methods = METHODS[:1] if args.no_lis else METHODS[:2 if args.outflow else None]
+        for label, solver, preconditioner, fmt in methods:
+            case = f"{name}_{label}" + ("_outflow" if args.outflow else "")
             row = run(binary, args.out / case,
-                      payload(mesh, block, extent, axis, solver, preconditioner, fmt),
-                      2, axis, mesh, extent, case)
+                      payload(mesh, block, extent, axis, solver, preconditioner, fmt,
+                              outflow=args.outflow),
+                      2, axis, mesh, extent, case, outflow=args.outflow)
             rows.append(row)
             print(row, flush=True)
         if args.zero_rhs:
@@ -117,7 +132,8 @@ def main():
                 rows.append(row)
                 print(row, flush=True)
     with (args.out / "results.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(handle, fieldnames=rows[0].keys(),
+                                lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     if any(row["status"] != "pass" for row in rows):

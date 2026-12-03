@@ -153,22 +153,51 @@ TaskStatus LinearMGBoundaryTaskList::PhysicalBoundary(MeshBlock *pmb, int stage)
   const int js = pmb->js, je = pmb->je;
   const int ks = pmb->ks, ke = pmb->ke;
   const BoundaryFlag *bc = pmb->pbval->block_bcs;
-  if (bc[inner_x1] != BoundaryFlag::block && bc[inner_x1] != BoundaryFlag::periodic)
+  auto outflow_correction = [&](BoundaryFace face) {
+    return !pmb->pmy_mesh->multilevel
+        && pmb->pmy_mesh->mesh_bcs[face] == BoundaryFlag::outflow;
+  };
+  // A zero-gradient full-state outflow boundary has a zero-gradient Newton
+  // correction. Keep the established zero-value correction for other faces.
+  // The direct MG hierarchy retains its own physical boundary callbacks.
+  if (!pmb->pmy_mesh->multilevel) {
+    const BoundaryFlag *mesh_bc = pmb->pmy_mesh->mesh_bcs;
+    auto &bvar = pmb->pnr->delta_bvar;
+    if (bc[inner_x1] != BoundaryFlag::block && mesh_bc[inner_x1] == BoundaryFlag::outflow)
+      bvar.OutflowInnerX1(0, 0, is, js, je, ks, ke, NGHOST);
+    if (bc[outer_x1] != BoundaryFlag::block && mesh_bc[outer_x1] == BoundaryFlag::outflow)
+      bvar.OutflowOuterX1(0, 0, ie, js, je, ks, ke, NGHOST);
+    if (bc[inner_x2] != BoundaryFlag::block && mesh_bc[inner_x2] == BoundaryFlag::outflow)
+      bvar.OutflowInnerX2(0, 0, is, ie, js, ks, ke, NGHOST);
+    if (bc[outer_x2] != BoundaryFlag::block && mesh_bc[outer_x2] == BoundaryFlag::outflow)
+      bvar.OutflowOuterX2(0, 0, is, ie, je, ks, ke, NGHOST);
+    if (bc[inner_x3] != BoundaryFlag::block && mesh_bc[inner_x3] == BoundaryFlag::outflow)
+      bvar.OutflowInnerX3(0, 0, is, ie, js, je, ks, NGHOST);
+    if (bc[outer_x3] != BoundaryFlag::block && mesh_bc[outer_x3] == BoundaryFlag::outflow)
+      bvar.OutflowOuterX3(0, 0, is, ie, js, je, ke, NGHOST);
+  }
+  if (bc[inner_x1] != BoundaryFlag::block && bc[inner_x1] != BoundaryFlag::periodic
+      && !outflow_correction(inner_x1))
     for (int k=0; k<delta.GetDim3(); ++k) for (int j=0; j<delta.GetDim2(); ++j)
       for (int i=0; i<is; ++i) delta(k,j,i) = 0.0;
-  if (bc[outer_x1] != BoundaryFlag::block && bc[outer_x1] != BoundaryFlag::periodic)
+  if (bc[outer_x1] != BoundaryFlag::block && bc[outer_x1] != BoundaryFlag::periodic
+      && !outflow_correction(outer_x1))
     for (int k=0; k<delta.GetDim3(); ++k) for (int j=0; j<delta.GetDim2(); ++j)
       for (int i=ie+1; i<delta.GetDim1(); ++i) delta(k,j,i) = 0.0;
-  if (bc[inner_x2] != BoundaryFlag::block && bc[inner_x2] != BoundaryFlag::periodic)
+  if (bc[inner_x2] != BoundaryFlag::block && bc[inner_x2] != BoundaryFlag::periodic
+      && !outflow_correction(inner_x2))
     for (int k=0; k<delta.GetDim3(); ++k) for (int j=0; j<js; ++j)
       for (int i=0; i<delta.GetDim1(); ++i) delta(k,j,i) = 0.0;
-  if (bc[outer_x2] != BoundaryFlag::block && bc[outer_x2] != BoundaryFlag::periodic)
+  if (bc[outer_x2] != BoundaryFlag::block && bc[outer_x2] != BoundaryFlag::periodic
+      && !outflow_correction(outer_x2))
     for (int k=0; k<delta.GetDim3(); ++k) for (int j=je+1; j<delta.GetDim2(); ++j)
       for (int i=0; i<delta.GetDim1(); ++i) delta(k,j,i) = 0.0;
-  if (bc[inner_x3] != BoundaryFlag::block && bc[inner_x3] != BoundaryFlag::periodic)
+  if (bc[inner_x3] != BoundaryFlag::block && bc[inner_x3] != BoundaryFlag::periodic
+      && !outflow_correction(inner_x3))
     for (int k=0; k<ks; ++k) for (int j=0; j<delta.GetDim2(); ++j)
       for (int i=0; i<delta.GetDim1(); ++i) delta(k,j,i) = 0.0;
-  if (bc[outer_x3] != BoundaryFlag::block && bc[outer_x3] != BoundaryFlag::periodic)
+  if (bc[outer_x3] != BoundaryFlag::block && bc[outer_x3] != BoundaryFlag::periodic
+      && !outflow_correction(outer_x3))
     for (int k=ke+1; k<delta.GetDim3(); ++k) for (int j=0; j<delta.GetDim2(); ++j)
       for (int i=0; i<delta.GetDim1(); ++i) delta(k,j,i) = 0.0;
   return TaskStatus::next;

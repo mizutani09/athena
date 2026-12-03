@@ -2143,8 +2143,32 @@ void NRFLD::ApplyPhysicalBoundary() {
     if (pmy_block_->pbval->block_bcs[dir] == BoundaryFlag::block) continue;
     BoundaryFace face = static_cast<BoundaryFace>(dir);
     BoundaryFlag bflag = pmy_driver_->nr_mesh_bcs_[dir];
-    // To do: add other boundary conditions like outflow
-    if (bflag == BoundaryFlag::user) {
+    if (bflag == BoundaryFlag::outflow) {
+      const int is = pmy_block_->is, ie = pmy_block_->ie;
+      const int js = pmy_block_->js, je = pmy_block_->je;
+      const int ks = pmy_block_->ks, ke = pmy_block_->ke;
+      switch (face) {
+        case inner_x1: nrbvar.OutflowInnerX1(0, 0, is, js, je, ks, ke, NGHOST); break;
+        case outer_x1: nrbvar.OutflowOuterX1(0, 0, ie, js, je, ks, ke, NGHOST); break;
+        case inner_x2: nrbvar.OutflowInnerX2(0, 0, is, ie, js, ks, ke, NGHOST); break;
+        case outer_x2: nrbvar.OutflowOuterX2(0, 0, is, ie, je, ks, ke, NGHOST); break;
+        case inner_x3: nrbvar.OutflowInnerX3(0, 0, is, ie, js, je, ks, NGHOST); break;
+        case outer_x3: nrbvar.OutflowOuterX3(0, 0, is, ie, js, je, ke, NGHOST); break;
+        default: break;
+      }
+      // The eliminated gas equation reads the same ghost state at a physical face.
+      for (int g=1; g<=NGHOST; ++g)
+        for (int k=ks; k<=ke; ++k)
+          for (int j=js; j<=je; ++j)
+            for (int i=is; i<=ie; ++i) {
+              if (face == inner_x1 && i == is) u_gas_(k,j,is-g) = u_gas_(k,j,is);
+              if (face == outer_x1 && i == ie) u_gas_(k,j,ie+g) = u_gas_(k,j,ie);
+              if (face == inner_x2 && j == js) u_gas_(k,js-g,i) = u_gas_(k,js,i);
+              if (face == outer_x2 && j == je) u_gas_(k,je+g,i) = u_gas_(k,je,i);
+              if (face == inner_x3 && k == ks) u_gas_(ks-g,j,i) = u_gas_(ks,j,i);
+              if (face == outer_x3 && k == ke) u_gas_(ke+g,j,i) = u_gas_(ke,j,i);
+            }
+    } else if (bflag == BoundaryFlag::user) {
       pmy_driver_->NRBoundaryFunction_[dir](pmy_block_, u_, u_gas_,
       pmy_block_->pcoord, pmy_block_->phydro->w,
       pmy_block_->pmy_mesh->time, pmy_driver_->dt_,

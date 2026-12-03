@@ -43,6 +43,7 @@ Real pulse_center;
 Real pulse_width;
 int profile_axis;
 Real transverse_amplitude;
+Real drift_velocity;
 int test_regrid_cycle;
 bool test_refine_cuboid;
 Real refine_x2min;
@@ -129,6 +130,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   pulse_width = pin->GetOrAddReal("problem", "pulse_width", 0.08);
   profile_axis = pin->GetOrAddInteger("problem", "profile_axis", 1);
   transverse_amplitude = pin->GetOrAddReal("problem", "transverse_amplitude", 0.0);
+  drift_velocity = pin->GetOrAddReal("problem", "drift_velocity", 0.0);
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   cosine_wavenumber = pin->GetOrAddInteger("problem", "cosine_wavenumber", 1);
   layered_eigen_mode = pin->GetOrAddBoolean("problem", "layered_eigen_mode", false);
@@ -154,6 +156,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
           || !(refine_x2min < refine_x2max)
           || !(refine_x3min < refine_x3max)))
       || std::abs(transverse_amplitude) >= erad_background
+      || !std::isfinite(drift_velocity)
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
       || (exact_cosine_mode && (density_low != density_high
@@ -225,10 +228,12 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
             : profile_axis == 2 ? pcoord->x2v(j) : pcoord->x3v(k);
         const Real rho = DensityProfile(position);
         phydro->u(IDN,k,j,i) = rho;
-        phydro->u(IM1,k,j,i) = 0.0;
-        phydro->u(IM2,k,j,i) = 0.0;
-        phydro->u(IM3,k,j,i) = 0.0;
-        if (NON_BAROTROPIC_EOS) phydro->u(IEN,k,j,i) = gas_energy;
+        phydro->u(IM1,k,j,i) = profile_axis == 1 ? rho*drift_velocity : 0.0;
+        phydro->u(IM2,k,j,i) = profile_axis == 2 ? rho*drift_velocity : 0.0;
+        phydro->u(IM3,k,j,i) = profile_axis == 3 ? rho*drift_velocity : 0.0;
+        if (NON_BAROTROPIC_EOS)
+          phydro->u(IEN,k,j,i) = gas_energy
+              + 0.5*rho*drift_velocity*drift_velocity;
         prfld->u_gas(k,j,i) = gas_energy;
         const int transverse_axis = profile_axis == 3 ? 1 : profile_axis+1;
         const Real transverse_position = transverse_axis == 1 ? pcoord->x1v(i)
