@@ -70,15 +70,12 @@ Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
   if (fine_grid_only) {
     // NR-FLD's non-MG Schur solvers use the MeshBlock arrays directly.  Keep
     // only their fine-grid post-solve workspace; no MG levels or boundaries.
-    const Real spacing_scale = std::max({std::abs(rdx_), std::abs(rdy_),
-                                         std::abs(rdz_)});
-    if (pmy_block_ == nullptr || !std::isfinite(spacing_scale)
-        || !(spacing_scale > 0.0)
-        || std::abs(rdx_-rdy_) > 1.0e-12*spacing_scale
-        || std::abs(rdx_-rdz_) > 1.0e-12*spacing_scale) {
+    if (pmy_block_ == nullptr || !std::isfinite(rdx_) || !(rdx_ > 0.0)
+        || !std::isfinite(rdy_) || !(rdy_ > 0.0)
+        || !std::isfinite(rdz_) || !(rdz_ > 0.0)) {
       std::stringstream msg;
       msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
-          << "NR-FLD fine-grid Schur storage requires isotropic cell spacing."
+          << "NR-FLD fine-grid Schur storage requires finite positive cell widths."
           << std::endl;
       ATHENA_ERROR(msg);
     }

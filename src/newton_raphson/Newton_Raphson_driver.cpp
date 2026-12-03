@@ -159,7 +159,8 @@ void PrintMaxDefectStencil(NewtonRaphson *pnr, int k, int j, int i, Real signed_
 // constructor, initializes data structures and parameters
 
 NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
-                 int invar, int ncoeff, int nmatrix) :
+                 int invar, int ncoeff, int nmatrix,
+                 bool allow_low_dimension) :
     nranks_(Globals::nranks),
     nthreads_(pm->num_mesh_threads_),
     nbtotal_(pm->nbtotal),
@@ -178,7 +179,8 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     {
   std::cout << std::scientific << std::setprecision(15);
 
-  if (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1) {
+  if (!allow_low_dimension &&
+      (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
         << "Currently the Newton-Raphson solver works only in 3D." << std::endl;

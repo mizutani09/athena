@@ -66,7 +66,7 @@ XDではWOR-199の20ノードMHD試験 `353582` がP-test-aで待機中。2026-1
 
 ## MGなしの3D格子形状ゲート
 
-MGなしのsolver/preconditionerを選んだ場合、Newtonの「MeshBlockが論理立方体」制約を外し、`Multigrid` の立方体・2の累乗制約をflat storage経路では適用しない。MGあり構成の制約は変更しない。現行のNR-FLD Schur係数・作用は方向ごとの拡散項にも `dx1` を基準とするので、**物理セル幅 dx1=dx2=dx3**、各方向uniform spacing、3Dを引き続き要求する。異方的セル幅は相対誤差1e-12を超えれば明示的に拒否する。格子形状が直方体でも物理セル幅は等しくできる。
+MGなしのsolver/preconditionerを選んだ場合、Newtonの「MeshBlockが論理立方体」制約を外し、`Multigrid` の立方体・2の累乗制約をflat storage経路では適用しない。MGあり構成の制約は変更しない。WOR-200で方向ごとの拡散係数を `dx1` 基準に正規化した。MGなし構成では **dx1、dx2、dx3が異なるuniform Cartesian格子**と1D・2Dにも対応する。非一様メッシュ生成、MGを用いる低次元・異方格子、低次元AMR/SMRはまだ対象外。
 
 Test C、周期境界、2 MPI rank（PCGのみ1 rank）、4 cycle、目標相対残差1e-8。格子形状はMeshBlockの各方向セル数。すべて物理セル幅が等しくなる領域長に設定した。非周期の物理境界を持つ直方体MeshBlockはこのゲートでは未検証。
 
@@ -85,9 +85,9 @@ Test C、周期境界、2 MPI rank（PCGのみ1 rank）、4 cycle、目標相対
 | 15×9×6 | 30×18×12 | Lis USER / Jacobi | 11/11/11/11 | 6.52e-9 | 完走 |
 | 15×9×6 | 15×9×6 | uniform-PCG / 内蔵Jacobi | 10/10/10/10 | 6.06e-11* | 完走 |
 
-*PCGの値はログの再帰残差。native FGMRESとLisの値は独立真相対残差。全18ケース（上表以外の組み合わせを含む）の入力生成・実行スクリプトは `tst/nrfld_solver_poc/wor199_flat_grid_gate.py`、結果CSVは `wor199_flat_grid_gate_20261203.csv`。奇数格子のLis CSR+ILUは4 cycle完走したが、Newtonの追加反復により線形solveは6回になった。MG solverを15×9×6に指定した場合と、異方的セル幅のFGMRES+Jacobiは従来どおり明示的に拒否。既存8³ MeshBlockのnative Jacobi、Lis CSR+none、native MGはflat storage変更前後の各solve反復数・真残差・Newton最終L2が文字列一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも同じ項目が一致。8 rankのLis CSR+noneも変更前と完全一致。LisなしMPIビルドで奇数15×9×6のnative Jacobiとuniform-PCGが4 cycle完走し、Lis指定は明示エラー。
+*PCGの値はログの再帰残差。native FGMRESとLisの値は独立真相対残差。全18ケース（上表以外の組み合わせを含む）の入力生成・実行スクリプトは `tst/nrfld_solver_poc/wor199_flat_grid_gate.py`、結果CSVは `wor199_flat_grid_gate_20261203.csv`。奇数格子のLis CSR+ILUは4 cycle完走したが、Newtonの追加反復により線形solveは6回になった。MG solverを15×9×6に指定した場合は従来どおり明示的に拒否。異方的セル幅のFGMRES+JacobiはWOR-200で対応した。既存8³ MeshBlockのnative Jacobi、Lis CSR+none、native MGはflat storage変更前後の各solve反復数・真残差・Newton最終L2が文字列一致。adaptive AMR・2 rank・3 cycleのnative/Lis Jacobiでも同じ項目が一致。8 rankのLis CSR+noneも変更前と完全一致。LisなしMPIビルドで奇数15×9×6のnative Jacobiとuniform-PCGが4 cycle完走し、Lis指定は明示エラー。
 
-1D・2Dの対応はWOR-194配下の [WOR-200](https://linear.app/work-on-fld/issue/WOR-200) に後続タスクとして記録した。Newton/driverの3D制限、各方向の演算子・境界、MPI、異方的セル幅の扱いを別ゲートで検証する。
+1D・2Dと異方的セル幅の進捗はWOR-194配下の [WOR-200](https://linear.app/work-on-fld/issue/WOR-200) と [別レポート](nrfld_dimension_geometry_20261203.html) に記録した。既知固有モードと2 MPI rankで、native FGMRES、Lis USER、Lis CSR+ILU、uniform-PCGを確認した。
 
 ### 奇数・直方体MeshBlockでの20 cycle継続
 

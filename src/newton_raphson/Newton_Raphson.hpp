@@ -230,7 +230,8 @@ protected:
 class NewtonRaphsonDriver {
  public:
   NewtonRaphsonDriver(Mesh *pm,
-                  int invar, int ncoeff, int nmatrix);
+                  int invar, int ncoeff, int nmatrix,
+                  bool allow_low_dimension = false);
   virtual ~NewtonRaphsonDriver();
   virtual bool RequiresCubicMeshBlock() const { return true; }
   void CheckBoundaryFunctions();

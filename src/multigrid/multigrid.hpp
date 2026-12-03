@@ -200,7 +200,7 @@ class MultigridDriver {
  public:
   MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary, MGBoundaryFunc *MGCoeffBoundary,
                   MGMaskFunc MGSourceMask, MGMaskFunc MGCoeffMask, int invar, int ncoeff,
-                  int nmatrix);
+                  int nmatrix, bool allow_low_dimension = false);
   virtual ~MultigridDriver();
 
   // pure virtual function

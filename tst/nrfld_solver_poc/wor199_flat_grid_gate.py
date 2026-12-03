@@ -94,8 +94,8 @@ def main():
     rows.append(run(binary, args.out, "odd15x9x6_mg_rejected", mg_payload, 2, False))
     anisotropic = make_input(mesh, block, extent, "fgmres", "jacobi", "csr")
     anisotropic = anisotropic.replace("x2max      = 0.9", "x2max      = 0.5")
-    rows.append(run(binary, args.out, "odd15x9x6_anisotropic_rejected",
-                    anisotropic, 2, False))
+    rows.append(run(binary, args.out, "odd15x9x6_anisotropic_native",
+                    anisotropic, 2))
     with (args.out / "results.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
         writer.writeheader()

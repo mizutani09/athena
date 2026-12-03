@@ -156,8 +156,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || std::abs(transverse_amplitude) >= erad_background
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
-      || (exact_cosine_mode && (profile_axis != 1
-          || density_low != density_high || transverse_amplitude != 0.0))
+      || (exact_cosine_mode && (density_low != density_high
+          || transverse_amplitude != 0.0
+          || (profile_axis == 2 && mesh_size.nx2 == 1)
+          || (profile_axis == 3 && mesh_size.nx3 == 1)))
       || (layered_eigen_mode && (profile_axis != 1 || interface_width != 0.0
           || !(slab_left > 0.0 && slab_left < 0.5)
           || std::abs(slab_left+slab_right-1.0) > 1.0e-12
@@ -170,7 +172,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
         << "Require positive densities/background/pulse_width, non-negative "
         << "interface_width/amplitude, slab_left < slab_right, and "
         << "profile_axis in [1,3], and |transverse_amplitude| < background. "
-        << "exact_cosine_mode additionally requires x1, uniform density, "
+        << "exact_cosine_mode additionally requires an active axis, uniform density, "
         << "zero transverse amplitude, and positive cosine_wavenumber. "
         << "test_refine_cuboid requires profile_axis=1 and x2/x3 refinement "
         << "bounds inside the mesh domain. "
@@ -211,10 +213,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 
   const int il = is - NGHOST;
   const int iu = ie + NGHOST;
-  const int jl = js - NGHOST;
-  const int ju = je + NGHOST;
-  const int kl = ks - NGHOST;
-  const int ku = ke + NGHOST;
+  const int jl = js - (block_size.nx2 > 1 ? NGHOST : 0);
+  const int ju = je + (block_size.nx2 > 1 ? NGHOST : 0);
+  const int kl = ks - (block_size.nx3 > 1 ? NGHOST : 0);
+  const int ku = ke + (block_size.nx3 > 1 ? NGHOST : 0);
 
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
@@ -258,13 +260,18 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           // Cell average of a periodic diffusion eigenmode.  With uniform
           // opacity and lambda=1/3, the backward-Euler continuum solution
           // is known exactly for the same cell average at every later time.
-          const Real length = domain.x1max-domain.x1min;
+          const Real axis_min = profile_axis == 1 ? domain.x1min
+              : profile_axis == 2 ? domain.x2min : domain.x3min;
+          const Real axis_max = profile_axis == 1 ? domain.x1max
+              : profile_axis == 2 ? domain.x2max : domain.x3max;
+          const Real length = axis_max-axis_min;
           const Real wave = 2.0*PI*cosine_wavenumber/length;
-          const Real half_width = 0.5*pcoord->dx1f(i);
+          const Real half_width = 0.5*(profile_axis == 1 ? pcoord->dx1f(i)
+              : profile_axis == 2 ? pcoord->dx2f(j) : pcoord->dx3f(k));
           const Real average = std::sin(wave*half_width)/(wave*half_width);
           prfld->u_rad(k,j,i) = erad_background
               + erad_amplitude*average
-                  *std::cos(wave*(pcoord->x1v(i)-domain.x1min));
+                  *std::cos(wave*(position-axis_min));
         } else {
           prfld->u_rad(k,j,i) = RadiationProfile(position)
               + transverse_amplitude*std::cos(transverse_phase);

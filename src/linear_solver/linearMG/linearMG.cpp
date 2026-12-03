@@ -58,6 +58,13 @@ class MeshBlock;
 namespace {
   AthenaArray<Real> *temp; // temporary data for the Jacobi iteration
 
+inline int ActiveJ(const AthenaArray<Real> &a, int j) {
+  return a.GetDim2() == 1 ? 0 : j;
+}
+inline int ActiveK(const AthenaArray<Real> &a, int k) {
+  return a.GetDim3() == 1 ? 0 : k;
+}
+
 [[noreturn]] void LisConfigurationError(const std::string &message) {
   // Athena++'s constructor exception handler can return process status 0.
   // Make opt-in Lis configuration failures visible to MPI launchers and CI.
@@ -153,7 +160,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
                           pm->LinearMGCoeffBoundaryFunction_,
                           nullptr,
                           nullptr,
-                          1, linearSolver::NCOEFF, LinearMGMatrixCount(pin)),
+                          1, linearSolver::NCOEFF, LinearMGMatrixCount(pin), true),
       pnrd_(pnrd), cache_coefficient_hierarchy_(true),
       coefficient_hierarchy_cached_(false), npostsolve_smooth_(0),
       nsmoothing_only_sweeps_(256), direct_coarse_solve_(true),
@@ -309,6 +316,13 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
         "nrfld/linear_preconditioner applies to FGMRES or Lis only.");
   }
   solver_ = MakeSchurLinearSolver(linear_solver,std::move(preconditioner));
+  if (NeedsMultigridStorage()
+      && (pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1)) {
+    std::cerr << "NR-FLD multigrid requires 3D; choose a solver and "
+                 "preconditioner that do not use MG for 1D or 2D."
+              << std::endl;
+    std::exit(EXIT_FAILURE);
+  }
   fgmres_threshold_ = pin->GetOrAddReal("nrfld", "fgmres_threshold", 1.0e-8);
   fgmres_roundoff_cap_ = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
   fgmres_precision_floor_factor_ = pin->GetOrAddReal(
@@ -1239,13 +1253,13 @@ void linearMGDriver::SolveUniformPCG(int stage) {
           value += (fac*coeff(linearSolver::DXPF,k,j,i)
                     + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
           value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                    + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
+                    + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
           value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                    + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
+                    + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
           value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                    + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
+                    + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
           value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                    + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
+                    + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
           ap(k,j,i) = value;
           pap += static_cast<long double>(p(k,j,i))*value;
         }
@@ -1667,11 +1681,11 @@ void linearMGDriver::SolveFGMRES(int stage) {
               const long double direction = delta(k,j,i);
               const long double old = uold(k,j,i);
               const long double neighbor[6] = {
-                  u(k,j,i-1),u(k,j,i+1),u(k,j-1,i),u(k,j+1,i),
-                  u(k-1,j,i),u(k+1,j,i)};
+                  u(k,j,i-1),u(k,j,i+1),u(k,ActiveJ(u,j-1),i),u(k,ActiveJ(u,j+1),i),
+                  u(ActiveK(u,k-1),j,i),u(ActiveK(u,k+1),j,i)};
               const long double neighbor_direction[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,j-1,i),
-                  delta(k,j+1,i),delta(k-1,j,i),delta(k+1,j,i)};
+                  delta(k,j,i-1),delta(k,j,i+1),delta(k,ActiveJ(delta,j-1),i),
+                  delta(k,ActiveJ(delta,j+1),i),delta(ActiveK(delta,k-1),j,i),delta(ActiveK(delta,k+1),j,i)};
               long double base = center-old;
               long double trial = center+h*direction-old;
               for (int face = 0; face < 6; ++face) {
@@ -1701,8 +1715,8 @@ void linearMGDriver::SolveFGMRES(int stage) {
               long double centered_value = static_cast<long double>(
                   coeff(linearSolver::DCCS,k,j,i))*center;
               const long double neighbor[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,j-1,i),
-                  delta(k,j+1,i),delta(k-1,j,i),delta(k+1,j,i)};
+                  delta(k,j,i-1),delta(k,j,i+1),delta(k,ActiveJ(delta,j-1),i),
+                  delta(k,ActiveJ(delta,j+1),i),delta(ActiveK(delta,k-1),j,i),delta(ActiveK(delta,k+1),j,i)};
               for (int face = 0; face < 6; ++face) {
                 const long double flux = coeff(linearSolver::DXMF+face,k,j,i);
                 face_sum += flux;
@@ -1723,13 +1737,13 @@ void linearMGDriver::SolveFGMRES(int stage) {
             value += (fac*coeff(linearSolver::DXPF,k,j,i)
                      + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
             value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                     + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
+                     + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
             value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                     + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
+                     + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
             value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                     + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
+                     + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
             value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                     + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
+                     + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
             if (fgmres_flux_form_matvec_) {
               // Reorder the same seven-point row into center plus neighbor
               // differences. The large diffusion diagonal then cancels its
@@ -1743,8 +1757,8 @@ void linearMGDriver::SolveFGMRES(int stage) {
                   linearSolver::DYMS, linearSolver::DYPS,
                   linearSolver::DZMS, linearSolver::DZPS};
               const Real neighbors[6] = {
-                  delta(k,j,i-1), delta(k,j,i+1), delta(k,j-1,i),
-                  delta(k,j+1,i), delta(k-1,j,i), delta(k+1,j,i)};
+                  delta(k,j,i-1), delta(k,j,i+1), delta(k,ActiveJ(delta,j-1),i),
+                  delta(k,ActiveJ(delta,j+1),i), delta(ActiveK(delta,k-1),j,i), delta(ActiveK(delta,k+1),j,i)};
               const long double center = delta(k,j,i);
               long double local = coeff(linearSolver::DCCS,k,j,i)
                   + static_cast<long double>(fac)*coeff(linearSolver::DCCF,k,j,i);
@@ -2095,13 +2109,13 @@ void linearMGDriver::SolveFGMRES(int stage) {
                 + std::abs((fac*coeff(linearSolver::DXPF,k,j,i)
                             + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1))
                 + std::abs((fac*coeff(linearSolver::DYMF,k,j,i)
-                            + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i))
+                            + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i))
                 + std::abs((fac*coeff(linearSolver::DYPF,k,j,i)
-                            + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i))
+                            + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i))
                 + std::abs((fac*coeff(linearSolver::DZMF,k,j,i)
-                            + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i))
+                            + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i))
                 + std::abs((fac*coeff(linearSolver::DZPF,k,j,i)
-                            + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i));
+                            + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i));
             const Real residual = std::abs(cat(r,block,k,j,i));
             const Real eta = denominator > 0.0 ? residual/denominator
                 : (residual == 0.0 ? 0.0 : std::numeric_limits<Real>::infinity());
@@ -2320,7 +2334,9 @@ void linearMGDriver::SolveLisUser(int stage) {
     const std::int64_t cells_per_block = static_cast<std::int64_t>(bx)*by*bz;
     const std::int64_t root_blocks = static_cast<std::int64_t>(
         pmy_mesh_->nrbx1)*pmy_mesh_->nrbx2*pmy_mesh_->nrbx3;
-    bool invalid = pmy_mesh_->multilevel || bx < 3 || by < 3 || bz < 3
+    bool invalid = pmy_mesh_->multilevel || bx < 3
+        || (pmy_mesh_->mesh_size.nx2 > 1 && by < 3)
+        || (pmy_mesh_->mesh_size.nx3 > 1 && bz < 3)
         || root_blocks != pmy_mesh_->nbtotal
         || root_blocks*cells_per_block > std::numeric_limits<LIS_INT>::max();
     for (int face = 0; face < 6; ++face)
@@ -2357,7 +2373,7 @@ void linearMGDriver::SolveLisUser(int stage) {
     invalid = any_invalid_csr != 0;
 #endif
     if (invalid) LisConfigurationError(
-        "Lis CSR experiment requires uniform periodic 3D root blocks, "
+        "Lis CSR experiment requires uniform periodic root blocks, "
         "contiguous rank-owned GIDs, and a supported global LIS_INT range.");
   }
 
@@ -2421,13 +2437,13 @@ void linearMGDriver::SolveLisUser(int stage) {
             value += (fac*c(linearSolver::DXPF,k,j,i)
                       + c(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
             value += (fac*c(linearSolver::DYMF,k,j,i)
-                      + c(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
+                      + c(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
             value += (fac*c(linearSolver::DYPF,k,j,i)
-                      + c(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
+                      + c(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
             value += (fac*c(linearSolver::DZMF,k,j,i)
-                      + c(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
+                      + c(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
             value += (fac*c(linearSolver::DZPF,k,j,i)
-                      + c(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
+                      + c(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
             if (inject_nonfinite && q == 0) {
               value = std::numeric_limits<Real>::quiet_NaN();
@@ -2500,7 +2516,8 @@ void linearMGDriver::SolveLisUser(int stage) {
       return gid*cells_per_block + ((gk%bz)*by+gj%by)*bx+gi%bx;
     };
     auto add = [&](LIS_INT row, LIS_INT col, Real value) {
-      if (!err) err = lis_matrix_set_value(LIS_INS_VALUE,row,col,value,A);
+      if (!err && value != 0.0)
+        err = lis_matrix_set_value(LIS_INS_VALUE,row,col,value,A);
     };
     for (std::size_t block_index = 0; block_index < context.blocks.size(); ++block_index) {
       linearMG *pmg = context.blocks[block_index];
@@ -2941,13 +2958,13 @@ void linearMGDriver::Solve(int stage, Real dt) {
             offdiag += (fac*coeff(linearSolver::DXPF,k,j,i)
                               + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
             offdiag += (fac*coeff(linearSolver::DYMF,k,j,i)
-                              + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
+                              + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
             offdiag += (fac*coeff(linearSolver::DYPF,k,j,i)
-                              + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
+                              + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
             offdiag += (fac*coeff(linearSolver::DZMF,k,j,i)
-                              + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
+                              + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
             offdiag += (fac*coeff(linearSolver::DZPF,k,j,i)
-                              + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
+                              + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
             work(0,mk,mj,mi) = (src(k,j,i) - offdiag)/diag;
           }
         }
