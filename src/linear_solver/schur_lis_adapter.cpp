@@ -5,6 +5,7 @@
 
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 #include "linearMG/linearMG.hpp"
+#include "schur_lis_bridge.hpp"
 
 class LisBuiltinSchurPreconditioner final : public SchurPreconditioner {
  public:
@@ -40,7 +41,7 @@ std::string SchurLisPreconditionerType(const std::string &name) {
 int RegisterSchurLisPreconditioner(const std::string &name) {
   if (name != "mg_vcycle") return LIS_SUCCESS;
   char registration_name[] = "nrfld_mg";
-  return lis_precon_register(registration_name, linearMGDriver::LisMgCreate,
-                            linearMGDriver::LisMgApply, nullptr);
+  return lis_precon_register(registration_name, SchurLisBridge::MgCreate,
+                            SchurLisBridge::MgApply, nullptr);
 }
 #endif

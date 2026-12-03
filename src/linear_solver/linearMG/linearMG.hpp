@@ -29,11 +29,6 @@
 #include "../../newton_raphson/Newton_Raphson.hpp"
 #include "../schur_linear_solver.hpp"
 
-#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-#define LIS_USE_INSTALLED_CONFIG
-#include <lis.h>
-#endif
-
 #ifdef MPI_PARALLEL
 #include <mpi.h>
 #endif
@@ -67,8 +62,10 @@ class linearMG: public Multigrid {
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
   friend class linearMGDriver;
+  friend class NativeFGMRESSchurLinearSolver;
   friend class SchurLinearSystem;
   friend class NewtonRaphson;
+  friend class SchurLisBridge;
 
  private:
   NewtonRaphson *pnr_;
@@ -103,6 +100,7 @@ class linearMGDriver: public MultigridDriver {
   friend class NativeBiCGSTABSchurLinearSolver;
   friend class UniformPCGSchurLinearSolver;
   friend class LisSchurLinearSolver;
+  friend class SchurLisBridge;
   friend class JacobiSchurPreconditioner;
   friend class MGSchurPreconditioner;
   friend class SchurLinearSystem;
@@ -119,7 +117,6 @@ class linearMGDriver: public MultigridDriver {
   void PrintHandoffDiagnostic(const char *stage, bool native);
   void SolveMG();
   void SolveUniformPCG(int stage);
-  void SolveFGMRES(int stage);
   void SolveBiCGSTAB(int stage);
   void LoadSchurCorrection(const FGMRESBlockVector &x,
                            const SchurVectorOps &vector_ops, int stage);
@@ -131,16 +128,7 @@ class linearMGDriver: public MultigridDriver {
                                  FGMRESBlockVector &out, int &calls);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
   void SolveLisUser(int stage);
-  struct LisUserContext {
-    linearMGDriver *driver;
-    std::vector<linearMG*> blocks;
-    std::vector<Real> factors;
-    LIS_INT local_size;
-    int stage;
-    int preconditioner_calls;
-  };
-  static LIS_INT LisMgCreate(LIS_SOLVER solver, LIS_PRECON precon);
-  static LIS_INT LisMgApply(LIS_SOLVER solver, LIS_VECTOR rhs, LIS_VECTOR correction);
+  void ResetLisMGState();
 #endif
   void BuildGalerkinHierarchy();
   bool handoff_diagnostics_{false};
@@ -181,14 +169,9 @@ class linearMGDriver: public MultigridDriver {
   bool fgmres_linearity_check_{false};
   bool fgmres_linearity_check_each_solve_{false};
   bool fgmres_backward_error_diagnostics_{false};
-  int fgmres_linearity_check_count_{0};
   bool fgmres_compact_basis_{true};
   bool fgmres_reuse_basis_{true};
   bool fgmres_batched_reductions_{true};
-  std::vector<FGMRESBlockVector> fgmres_v_cache_, fgmres_z_cache_;
-  std::vector<int> fgmres_cache_gids_;
-  bool fgmres_cache_compact_{true};
-  int fgmres_workspace_rebuilds_{0};
   bool galerkin_coarse_operator_;
   bool experimental_27_point_galerkin_;
 };

@@ -70,7 +70,7 @@ def main():
     for name, data in results.items():
         rejected = name.endswith("rejected")
         passed = (not data["completed"] and "Setup complete" not in data["output"]
-                  and "fixed preconditioner" in data["output"] if rejected else
+                  and "fixed linear preconditioner" in data["output"] if rejected else
                   data["returncode"] == 0 and data["completed"]
                   and not data["fatal"] and bool(data["history"]))
         reference = expected if name == "implicit_default" else results.get(
