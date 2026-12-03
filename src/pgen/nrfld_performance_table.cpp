@@ -166,11 +166,12 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       RadFLD::SIGMA_P, rho0_phys, temperature0_phys);
   base_kappa_r = opacity_table->GetOpacity(
       RadFLD::SIGMA_R, rho0_phys, temperature0_phys);
-  EnrollUserTimeStepFunction(FixedStep);
   AllocateUserHistoryOutput(3);
 #else
   AllocateUserHistoryOutput(2);
 #endif
+  // Keep the same user timestep cap in the MHD-only and MHD+FLD builds.
+  EnrollUserTimeStepFunction(FixedStep);
   EnrollUserHistoryOutput(0, Mass, "mass", UserHistoryOperation::sum);
   EnrollUserHistoryOutput(1, GasInternalEnergy, "Egas", UserHistoryOperation::sum);
 #if NRMGFLD_ENABLED

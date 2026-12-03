@@ -80,7 +80,7 @@ run_case() {
     fld/opacity_table_file="$opacity" problem/opacity_mode=table \
     performance/enabled=true performance/warmup=1 \
     output1/dcycle=1000000 output2/dcycle=1000000 \
-    output3/dcycle=1000000 > stdout.log 2> stderr.log
+    output3/dcycle=1000000 output3/variable=prim > stdout.log 2> stderr.log
   grep -q 'Terminating on cycle limit' stdout.log
   ! grep -q 'FATAL ERROR\|accepted_relaxed' stdout.log
   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq "$ranks"

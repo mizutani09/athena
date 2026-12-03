@@ -54,3 +54,9 @@ Pilot 355120 then built MHD successfully, but stopped at the configuration
 receipt step because the MPI executable's `-c` query was launched without
 `srun`; Intel MPI requires PMI initialization there. The runner now invokes
 that query under `srun`. Neither pilot produced performance measurements.
+Pilot 355123 built both binaries, then the MHD-only startup rejected the
+input's FLD-only `uov` output variable even though its output interval was
+suppressed. The runner now sets both variants' output3 variable to `prim`.
+The pilot also exposed that the copied table benchmark enrolled its fixed
+user timestep only when FLD was enabled; this benchmark-PGen-only oversight
+is corrected so both variants receive exactly the same user dt cap.
