@@ -29,7 +29,7 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 }
 }
 
-SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
+void NativeFGMRESSchurLinearSolver::Solve(
     SchurLinearSystem &system) {
   const auto &blocks = system.Blocks();
   const auto fgmres_threshold_ = system.Options().tolerance;
@@ -464,5 +464,5 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
         << "." << std::endl;
     ATHENA_ERROR(msg);
   }
-  return CorrectionLocation::meshblock;
+  return;
 }

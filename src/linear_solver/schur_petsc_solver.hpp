@@ -15,7 +15,7 @@ class PetscSchurLinearSolver final : public SchurLinearSolver {
   PetscSchurLinearSolver(std::string method,
                          std::unique_ptr<SchurPreconditioner> pc)
       : SchurLinearSolver(std::move(pc)), method_(std::move(method)) {}
-  CorrectionLocation Solve(SchurLinearSystem &system) final;
+  void Solve(SchurLinearSystem &system) final;
 
  private:
   std::string method_;

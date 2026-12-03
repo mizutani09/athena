@@ -341,8 +341,8 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
 //     temp[n].NewAthenaArray(nz, ny, nx);
 
   if (NRMGFLD_ENABLED) {
-    plmgd_ = new linearMGDriver(pm, pin, this);
-    pmy_mesh_->pmlmd = plmgd_;
+    pschur_driver_ = new SchurLinearSolverDriver(pm, pin, this);
+    pmy_mesh_->pmlmd = pschur_driver_;
 
     nr_mesh_bcs_[inner_x1] =
                 GetBoundaryFlag(pin->GetOrAddString("nrfld", "ix1_bc", "none"));
@@ -373,8 +373,8 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
 NRFLDDriver::~NRFLDDriver() {
   const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
   if (NRMGFLD_ENABLED) {
-    if (trace_dtor) std::cout << "[DTOR] NRFLDDriver delete plmgd_" << std::endl;
-    delete plmgd_;
+    if (trace_dtor) std::cout << "[DTOR] NRFLDDriver delete pschur_driver_" << std::endl;
+    delete pschur_driver_;
   }
 }
 
@@ -746,10 +746,10 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
           << "NewtonRaphsonDriver pointer is null" << std::endl;
       ATHENA_ERROR(msg);
     }
-    if (pmy_driver_->plmgd_ == nullptr) {
+    if (pmy_driver_->pschur_driver_ == nullptr) {
       std::stringstream msg;
       msg << "### FATAL ERROR in NRFLD::NRFLD" << std::endl
-          << "linearMGDriver pointer is null" << std::endl;
+          << "SchurLinearSolverDriver pointer is null" << std::endl;
       ATHENA_ERROR(msg);
     }
     if (!(jacobian_check_epsilon_ > 0.0) ||
@@ -773,7 +773,7 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
     // nrbvar(pmb, &u_, &coarse_u_, u_flux_, true),
     // plmg_ = new linearMG(pmy_driver_->plinsolver_->Solve(), pmb, pin);
     if (NRMGFLD_ENABLED) {
-      plmg_ = new linearMG(pmy_driver_->plmgd_, pmb, pin, this);
+      plmg_ = new linearMG(pmy_driver_->pschur_driver_, pmb, pin, this);
       pmb->plmg = plmg_;
     }
  }

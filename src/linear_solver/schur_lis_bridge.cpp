@@ -54,7 +54,7 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 // Local owned cells are packed in vmg_ order; the correction boundary task
 // supplies ghosts before each matrix-free stencil application. No Lis object
 // escapes this solve.
-void linearMGDriver::ResetLisMGState() {
+void SchurLinearSolverDriver::ResetLisMGState() {
   current_level_ = fmglevel_ = ntotallevel_ - 1;
   mgroot_->current_level_ = nrootlevel_ - 1;
 }
@@ -74,7 +74,7 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   const LIS_INT err = lis_precon_get_user_data(solver->precon, &opaque);
   if (err || opaque == nullptr) LisCallbackAbort("MG preconditioner data unavailable");
   SchurLisBridge::UserContext *ctx = static_cast<SchurLisBridge::UserContext*>(opaque);
-  linearMGDriver *driver = ctx->driver;
+  SchurLinearSolverDriver *driver = ctx->driver;
   if (rhs->n != ctx->local_size || correction->n != rhs->n) {
     LisCallbackAbort("MG vector size mismatch");
   }
@@ -128,7 +128,8 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   return LIS_SUCCESS;
 }
 
-void linearMGDriver::SolveLisUser(int stage) {
+void SchurLinearSolverDriver::SolveLisUser(
+    int stage, const SchurLisOptions &lis_options) {
   static_assert(sizeof(Real) == sizeof(double),
                 "The experimental Lis USER adapter requires double precision");
   LIS_ABI_INFO client_abi{}, linked_abi{};
@@ -141,15 +142,15 @@ void linearMGDriver::SolveLisUser(int stage) {
     msg << "Lis include/library ABI mismatch in experimental NR-FLD adapter.";
     ATHENA_ERROR(msg);
   }
-  if (lis_preconditioner_ == "mg_vcycle" && solver_options_.mg_vcycles < 1) {
+  if (lis_options.preconditioner == "mg_vcycle" && solver_options_.mg_vcycles < 1) {
     std::stringstream msg;
     msg << "nrfld/fgmres_mg_vcycles must be positive for Lis mg_vcycle.";
     ATHENA_ERROR(msg);
   }
   const bool local_invalid = pmy_mesh_->nblocal < 1
       || (pmy_mesh_->multilevel
-          && (!lis_allow_static_amr_
-              || (pmy_mesh_->adaptive && !lis_allow_adaptive_amr_)))
+          && (!lis_options.allow_static_amr
+              || (pmy_mesh_->adaptive && !lis_options.allow_adaptive_amr)))
       || vmg_.size() != static_cast<std::size_t>(pmy_mesh_->nblocal)
 #ifndef NRFLD_LIS_MPI
       || pmy_mesh_->nbtotal != 1
@@ -185,9 +186,9 @@ void linearMGDriver::SolveLisUser(int stage) {
     context.local_size += static_cast<LIS_INT>(cells);
   }
   const LIS_INT n = context.local_size;
-  const bool csr_matrix = lis_matrix_format_ == "csr";
+  const bool csr_matrix = lis_options.matrix_format == "csr";
 #ifdef NRFLD_LIS_MPI
-  if (lis_preconditioner_ == "saamg") {
+  if (lis_options.preconditioner == "saamg") {
     // Lis 2.1.26's Fortran SA-AMG timer treats an MPI_Wtime() value of zero
     // as an unset start time.  Open MPI returns zero on its first call.
     // Initialize that clock before Lis enters the SA-AMG setup.
@@ -492,14 +493,14 @@ void linearMGDriver::SolveLisUser(int stage) {
     }
     lis_vector_set_all(0.0,x);
     std::stringstream opts;
-    opts << "-i " << lis_method_ << " -p "
+    opts << "-i " << lis_options.method << " -p "
          << SchurLisPreconditionerType(solver_->Preconditioner()->Name())
          << " -tol " << solver_options_.tolerance
          << " -maxiter " << solver_options_.max_iterations
          << " -restart " << solver_options_.restart
          << " -ell 2 -irestart 2"
          << " -scale none -initx_zeros true -print none";
-    if (lis_preconditioner_ == "saamg") opts << " -saamg_unsym true";
+    if (lis_options.preconditioner == "saamg") opts << " -saamg_unsym true";
     std::string options = opts.str();
     err = lis_solver_set_option(&options[0],solver);
   }
@@ -605,8 +606,8 @@ void linearMGDriver::SolveLisUser(int stage) {
                   MPI_DOUBLE,MPI_MAX,MPI_COMM_WORLD);
   }
 #endif
-  if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_USER] method=" << lis_method_
-            << " preconditioner=" << lis_preconditioner_
+  if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_USER] method=" << lis_options.method
+            << " preconditioner=" << lis_options.preconditioner
             << " status=" << status << " iterations=" << iterations
             << " reported_residual=" << reported
             << " true_relative_residual=" << true_rel
@@ -621,7 +622,7 @@ void linearMGDriver::SolveLisUser(int stage) {
                                   *pmy_mesh_->block_size.nx2
                                   *pmy_mesh_->block_size.nx3*7
               << std::endl;
-  if (lis_preconditioner_ == "mg_vcycle") {
+  if (lis_options.preconditioner == "mg_vcycle") {
     if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_MG] preconditioner_calls="
               << context.preconditioner_calls
               << " vcycles_per_call=" << solver_options_.mg_vcycles << std::endl;

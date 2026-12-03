@@ -273,7 +273,7 @@ class NewtonRaphsonDriver {
   NRBoundaryFunc NRBoundaryFunction_[6]; // caution!!
   // NRBoundaryFunc NRCoeffBoundaryFunction_[6];
   Mesh *pmy_mesh_;
-  linearMGDriver *plmgd_; // to be set in derived class constructors
+  SchurLinearSolverDriver *pschur_driver_; // to be set in derived class constructors
 
   std::vector<NewtonRaphson*> vnr_;
   bool needinit_, fshowdef_, use_mg_smoothing_fallback_, abort_on_failure_;

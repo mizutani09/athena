@@ -5,8 +5,10 @@
 #include "schur_linear_solver.hpp"
 #include "schur_backends.hpp"
 #include "schur_linear_system.hpp"
+#include "schur_lis_options.hpp"
 #include "schur_native_bicgstab.hpp"
 #include "schur_native_fgmres.hpp"
+#include "schur_portable_fgmres.hpp"
 #include "schur_uniform_pcg.hpp"
 #ifdef NRFLD_PETSC
 #include "schur_petsc_solver.hpp"
@@ -26,21 +28,24 @@ class MGSchurLinearSolver final : public SchurLinearSolver {
  public:
   MGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
   bool RequiresMultigrid() const final { return true; }
-  CorrectionLocation Solve(SchurLinearSystem &system) final {
+  void Solve(SchurLinearSystem &system) final {
     RequireBackend<SchurDirectMGBackend>(system).SolveDirectMG();
-    return CorrectionLocation::multigrid;
+    return;
   }
 };
 
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 class LisSchurLinearSolver final : public SchurLinearSolver {
  public:
-  explicit LisSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
-      : SchurLinearSolver(std::move(pc)) {}
-  CorrectionLocation Solve(SchurLinearSystem &system) final {
-    RequireBackend<SchurLisBackend>(system).SolveLis();
-    return CorrectionLocation::meshblock;
+  LisSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc,
+                       SchurLisOptions options)
+      : SchurLinearSolver(std::move(pc)), options_(std::move(options)) {}
+  void Solve(SchurLinearSystem &system) final {
+    RequireBackend<SchurLisBackend>(system).SolveLis(options_);
+    return;
   }
+ private:
+  SchurLisOptions options_;
 };
 #endif
 
@@ -51,16 +56,14 @@ std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
   if (name == "fgmres")
     return std::unique_ptr<SchurLinearSolver>(
         new NativeFGMRESSchurLinearSolver(std::move(preconditioner)));
+  if (name == "portable_fgmres")
+    return std::unique_ptr<SchurLinearSolver>(
+        new PortableFGMRESSchurLinearSolver(std::move(preconditioner)));
   if (name == "bicgstab")
     return std::unique_ptr<SchurLinearSolver>(
         new NativeBiCGSTABSchurLinearSolver(std::move(preconditioner)));
   if (name == "uniform_pcg")
     return std::unique_ptr<SchurLinearSolver>(new UniformPCGSchurLinearSolver);
-#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-  if (name == "lis_user")
-    return std::unique_ptr<SchurLinearSolver>(
-        new LisSchurLinearSolver(std::move(preconditioner)));
-#endif
 #ifdef NRFLD_PETSC
   if (name == "petsc")
     return std::unique_ptr<SchurLinearSolver>(
@@ -68,3 +71,11 @@ std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
 #endif
   throw std::invalid_argument("unsupported NR-FLD Schur linear solver: " + name);
 }
+
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+std::unique_ptr<SchurLinearSolver> MakeLisSchurLinearSolver(
+    std::unique_ptr<SchurPreconditioner> preconditioner, SchurLisOptions options) {
+  return std::unique_ptr<SchurLinearSolver>(
+      new LisSchurLinearSolver(std::move(preconditioner),std::move(options)));
+}
+#endif

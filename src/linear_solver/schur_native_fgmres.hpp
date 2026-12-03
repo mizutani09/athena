@@ -14,7 +14,7 @@ class NativeFGMRESSchurLinearSolver final : public SchurLinearSolver {
  public:
   explicit NativeFGMRESSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
       : SchurLinearSolver(std::move(pc)) {}
-  CorrectionLocation Solve(SchurLinearSystem &system) final;
+  void Solve(SchurLinearSystem &system) final;
 
  private:
   using BlockVector = std::vector<AthenaArray<Real>>;

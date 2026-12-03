@@ -39,7 +39,7 @@ class MeshBlock;
 class ParameterInput;
 class Coordinates;
 // class linearMG;
-// class linearMGDriver;
+// class SchurLinearSolverDriver;
 class FLD;
 
 // enum class NRNormType {max, l1, l2};
@@ -80,7 +80,7 @@ namespace NewtonRaphsonFLD {
 //   // friend class linearMG;
 
 //   // linearMG *plinmg;
-//   // linearMGDriver *plinmgdriver;
+//   // SchurLinearSolverDriver *plinmgdriver;
 
 //   CellCenteredBoundaryVariable nrmgfldbvar;
 
@@ -181,7 +181,7 @@ class NRFLD : public NewtonRaphson {
   friend class NRFLDDriver;
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
-  friend class linearMGDriver;
+  friend class SchurLinearSolverDriver;
 
   // for boundaries
   AthenaArray<Real> coarse_u_;
@@ -236,7 +236,7 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   NRFLDDriver(Mesh *pm, ParameterInput *pin);
   ~NRFLDDriver();
   bool RequiresCubicMeshBlock() const final {
-    return plmgd_->NeedsMultigridStorage();
+    return pschur_driver_->NeedsMultigridStorage();
   }
   void RunJacobianDiagnostics() final;
   void RunDirectionDiagnostic() final;
@@ -250,7 +250,7 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
   friend class NRFLD;
-  friend class linearMGDriver;
+  friend class SchurLinearSolverDriver;
   friend class linearMG;
 
   // Single-rank, periodic, uncoupled Test C diagnostics; disabled by default.

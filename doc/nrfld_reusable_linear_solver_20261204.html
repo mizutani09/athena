@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD線形ソルバー構成と共通API（2026-12-04）</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;color:#17233b;background:#f5f7fa;margin:0}
+main{max-width:1080px;margin:auto;padding:38px 24px 80px}
+h1{font-size:2rem;line-height:1.3}h2{margin-top:2.2rem;border-bottom:2px solid #dce3ed;padding-bottom:.3rem}
+.lead,.card{background:white;border:1px solid #dce3ed;border-radius:12px;padding:20px;margin:18px 0}
+.lead{border-left:6px solid #3176c7}.small{font-size:.88rem;color:#53657d}
+table{border-collapse:collapse;width:100%;background:white;font-size:.9rem}
+th,td{padding:9px 11px;border-bottom:1px solid #dce3ed;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{background:#eaf1fa}
+.scroll{overflow-x:auto}.ok{color:#096b42;font-weight:700}
+code{background:#eaf1fa;padding:1px 4px;border-radius:4px}
+svg{display:block;max-width:100%;height:auto;margin:auto}
+</style>
+<main>
+<h1>NR-FLD線形ソルバー構成と共通API</h1>
+<p class="small">2026-12-04 · 実験ブランチ exp/wor199-lis-mpi-20261130 · WOR-194/199/201</p>
+<div class="lead"><strong>結論。</strong> NR-FLDの入口は <code>SchurLinearSolverDriver</code> とし、他モジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開した。既定のnative FGMRES + MGはそのまま。LisとPETScは任意の追加バックエンドである。</div>
+<h2>構成</h2>
+<div class="card">
+<svg viewBox="0 0 960 325" role="img" aria-label="共通FGMRESとNR-FLD接続の構成図">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8" fill="#7591b3"/></marker></defs>
+<g fill="#e7f1ff" stroke="#6696c9" stroke-width="2"><rect x="15" y="18" width="280" height="83" rx="10"/><rect x="340" y="18" width="280" height="83" rx="10"/><rect x="665" y="18" width="280" height="83" rx="10"/></g>
+<g fill="#fff3df" stroke="#d9a047" stroke-width="2"><rect x="15" y="191" width="280" height="106" rx="10"/><rect x="340" y="191" width="280" height="106" rx="10"/><rect x="665" y="191" width="280" height="106" rx="10"/></g>
+<g font-family="system-ui" font-size="18" fill="#17233b" text-anchor="middle"><text x="155" y="51">他モジュール</text><text x="155" y="77" font-size="14">Vector / Operator / PC を提供</text><text x="480" y="51">共通 krylov.hpp</text><text x="480" y="77" font-size="14">行列非依存 FGMRES</text><text x="805" y="51">NR-FLD adapter</text><text x="805" y="77" font-size="14">portable_fgmres</text><text x="155" y="229">Newton–Schur</text><text x="155" y="257" font-size="14">SchurLinearSolverDriver</text><text x="480" y="229">SchurLinearSystem</text><text x="480" y="257" font-size="14">MeshBlock の物理配列と境界交換</text><text x="805" y="226">選択可能な実装</text><text x="805" y="250" font-size="14">native / MG / Lis / PETSc</text><text x="805" y="275" font-size="14">前処理: none / Jacobi / MG 等</text></g>
+<g stroke="#7591b3" stroke-width="3" marker-end="url(#arrow)"><line x1="295" y1="60" x2="335" y2="60"/><line x1="665" y1="60" x2="625" y2="60"/><line x1="155" y1="191" x2="155" y2="106"/><line x1="295" y1="245" x2="335" y2="245"/><line x1="620" y1="245" x2="660" y2="245"/><line x1="805" y1="106" x2="805" y2="185"/></g>
+</svg></div>
+<p>共通APIはベクトル生成・コピー・AXPY・内積、演算子適用、前処理適用だけを要求する。MPIの総和通信やhalo交換は利用モジュール側で実装する。<code>SchurLinearSystem</code> はNR-FLD固有の係数・境界・診断を担当する。</p>
+<h2>検証結果</h2>
+<p>LisをリンクしないビルドでMPI 2rank、各4サイクル。残差は真の相対残差の最大値。実行時間とRSSはジョブ全体の値で、小規模計算のため性能差の判断には使わない。</p>
+<div class="scroll"><table><thead><tr><th>格子・前処理</th><th>solver</th><th>反復/solve</th><th>最大残差</th><th>時間 s</th><th>RSS KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>24×1×1 · Jacobi</td><td>native</td><td>1/1/1/1</td><td>2.20×10⁻¹⁴</td><td>0.48</td><td>26,000</td><td class="ok">pass</td></tr>
+<tr><td>24×1×1 · Jacobi</td><td>portable</td><td>1/1/1/1</td><td>2.19×10⁻¹⁴</td><td>0.53</td><td>26,000</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>native</td><td>1/1/1/1</td><td>2.92×10⁻¹⁵</td><td>0.46</td><td>27,060</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>portable</td><td>1/1/1/1</td><td>2.84×10⁻¹⁵</td><td>0.46</td><td>27,024</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>native</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.69</td><td>41,400</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>portable</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.54</td><td>41,324</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>各ペアの物理履歴はバイト単位で一致した。既定のFGMRES + MG、MG直接解法、legacy PCGもゲートを通過し、既定/明示指定のFGMRES履歴が一致した。独立した7点stencilテストでは、拡散が30反復・残差9.29×10⁻¹¹、移流拡散が37反復・残差9.50×10⁻¹¹で収束した。</p>
+<p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。これらの検証は共通APIの追加後に実施した。</p>
+<h2>残る構造上の境界</h2>
+<p><code>SchurLinearSolverDriver</code> はまだ <code>MultigridDriver</code> を継承し、MG実装と同じ <code>linearMG</code> ソースに置かれている。これはNR-FLDの既存MG階層・粗格子診断・Newton再試行のためであり、共通 <code>krylov.hpp</code> には含まれない。将来これを完全に合成へ変える場合、MG階層の所有と境界更新を別オブジェクトへ移し、AMRと保存済み検証ケースで改めて比較する必要がある。</p>
+<p>共通FGMRESはまだ基底再利用と内積の一括MPI削減を持たない。したがって性能が重要なNR-FLDの既定は最適化済みnative FGMRES + MGに保つ。MGを使う場合だけMGの立方・等間隔制約を受け、Jacobiなどの非MG経路と共通API自体は受けない。</p>
+<h2>再現</h2>
+<p><code>g++ -std=c++11 -O2 tst/linear_solver/krylov_smoke.cpp -o /tmp/krylov_smoke &amp;&amp; /tmp/krylov_smoke</code><br>
+<code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code></p>
+<p class="small">数値CSV: <code>tst/linear_solver/portable_gate_20261204.csv</code>, <code>tst/linear_solver/default_gate_20261204.csv</code>, <code>tst/linear_solver/petsc_gate_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+</main></html>

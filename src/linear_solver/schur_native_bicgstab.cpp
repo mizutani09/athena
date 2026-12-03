@@ -12,7 +12,7 @@
 #include "schur_linear_system.hpp"
 #include "schur_native_bicgstab.hpp"
 
-SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
+void NativeBiCGSTABSchurLinearSolver::Solve(
     SchurLinearSystem &system) {
   SchurVectorOps &ops = system.Vectors();
   auto b = ops.Make(), x = ops.Make(), r = ops.Make(), shadow = ops.Make();
@@ -122,6 +122,6 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
         << true_relative_residual << ", iterations=" << iterations << ".\n";
     ATHENA_ERROR(msg);
   }
-  return CorrectionLocation::meshblock;
+  return;
 }
 

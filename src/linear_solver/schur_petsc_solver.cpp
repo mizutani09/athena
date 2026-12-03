@@ -109,7 +109,7 @@ PetscInt LocalSize(const SchurLinearSystem &system) {
 }
 }  // namespace
 
-SchurLinearSolver::CorrectionLocation PetscSchurLinearSolver::Solve(
+void PetscSchurLinearSolver::Solve(
     SchurLinearSystem &system) {
   static_assert(sizeof(PetscScalar) == sizeof(Real),
                 "PETSc scalar precision must match Athena Real");
@@ -193,6 +193,6 @@ SchurLinearSolver::CorrectionLocation PetscSchurLinearSolver::Solve(
   Check(VecDestroy(&residual),"residual cleanup");
   Check(VecDestroy(&x),"solution cleanup");
   Check(VecDestroy(&rhs),"RHS cleanup");
-  return CorrectionLocation::meshblock;
+  return;
 }
 #endif  // NRFLD_PETSC

@@ -5,6 +5,7 @@
 #include <string>
 
 #include "schur_linear_solver.hpp"
+#include "schur_lis_options.hpp"
 #include "schur_solver_options.hpp"
 
 class ParameterInput;
@@ -14,10 +15,7 @@ class ParameterInput;
 struct SchurSolverSelection {
   std::unique_ptr<SchurLinearSolver> solver;
   std::string name;
-  bool lis_allow_static_amr{false}, lis_allow_adaptive_amr{false};
-  bool lis_allow_fixed_mg_bicgstab{false}, lis_allow_fixed_mg_gmres{false};
-  std::string lis_matrix_format{"user"}, lis_method{"fgmres"};
-  std::string lis_preconditioner{"mg_vcycle"};
+  SchurLisOptions lis_options;
   std::string petsc_method{"fgmres"};
 };
 

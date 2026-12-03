@@ -4,7 +4,7 @@
 #include "schur_linear_system.hpp"
 #include "schur_preconditioner.hpp"
 
-void SchurPreconditioner::ApplyNative(const SchurLinearSystem &,
+void SchurPreconditioner::Apply(const SchurLinearSystem &,
                                      const SchurBlockVector &,
                                      SchurBlockVector &, int &) const {
   throw std::logic_error("preconditioner has no native FGMRES application: " + Name());
@@ -13,9 +13,9 @@ void SchurPreconditioner::ApplyNative(const SchurLinearSystem &,
 class IdentitySchurPreconditioner final : public SchurPreconditioner {
  public:
   IdentitySchurPreconditioner() : SchurPreconditioner("none") {}
-  bool SupportsNativeKrylov() const final { return true; }
+  bool SupportsMatrixFreeKrylov() const final { return true; }
   bool IsFixedLinear() const final { return true; }
-  void ApplyNative(const SchurLinearSystem &, const SchurBlockVector &rhs,
+  void Apply(const SchurLinearSystem &, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     for (std::size_t block = 0; block < rhs.size(); ++block) out[block] = rhs[block];
     ++calls;
@@ -25,9 +25,9 @@ class IdentitySchurPreconditioner final : public SchurPreconditioner {
 class JacobiSchurPreconditioner final : public SchurPreconditioner {
  public:
   JacobiSchurPreconditioner() : SchurPreconditioner("jacobi") {}
-  bool SupportsNativeKrylov() const final { return true; }
+  bool SupportsMatrixFreeKrylov() const final { return true; }
   bool IsFixedLinear() const final { return true; }
-  void ApplyNative(const SchurLinearSystem &system, const SchurBlockVector &rhs,
+  void Apply(const SchurLinearSystem &system, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     system.ApplyBackendPreconditioner(*this,rhs,out,calls);
   }
@@ -36,9 +36,9 @@ class JacobiSchurPreconditioner final : public SchurPreconditioner {
 class MGSchurPreconditioner final : public SchurPreconditioner {
  public:
   MGSchurPreconditioner() : SchurPreconditioner("mg_vcycle") {}
-  bool SupportsNativeKrylov() const final { return true; }
+  bool SupportsMatrixFreeKrylov() const final { return true; }
   bool RequiresMultigrid() const final { return true; }
-  void ApplyNative(const SchurLinearSystem &system, const SchurBlockVector &rhs,
+  void Apply(const SchurLinearSystem &system, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     system.ApplyBackendPreconditioner(*this,rhs,out,calls);
   }

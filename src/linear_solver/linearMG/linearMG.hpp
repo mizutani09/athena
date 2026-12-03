@@ -29,6 +29,7 @@
 #include "../../newton_raphson/Newton_Raphson.hpp"
 #include "../schur_linear_solver.hpp"
 #include "../schur_solver_options.hpp"
+#include "../schur_lis_options.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -45,7 +46,7 @@ class AthenaSchurLinearSystem;
 
 class linearMG: public Multigrid {
  public:
-  linearMG(linearMGDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr);
+  linearMG(SchurLinearSolverDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr);
   ~linearMG();
 
   void Smooth(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
@@ -62,7 +63,7 @@ class linearMG: public Multigrid {
                 const AthenaArray<Real> &src, const AthenaArray<Real> &coeff,
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
-  friend class linearMGDriver;
+  friend class SchurLinearSolverDriver;
   friend class AthenaSchurLinearSystem;
   friend class NewtonRaphson;
   friend class SchurLisBridge;
@@ -74,10 +75,10 @@ class linearMG: public Multigrid {
 
 };
 
-class linearMGDriver: public MultigridDriver {
+class SchurLinearSolverDriver: public MultigridDriver {
  public:
-  linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd);
-  ~linearMGDriver();
+  SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd);
+  ~SchurLinearSolverDriver();
   void Solve(int stage, Real dt = 0.0) final;
   void SolveCoarsestGrid() final;
   void BeginTimeStep() { coefficient_hierarchy_cached_ = false; }
@@ -118,7 +119,7 @@ class linearMGDriver: public MultigridDriver {
   void ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,
                                  FGMRESBlockVector &out, int &calls);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-  void SolveLisUser(int stage);
+  void SolveLisUser(int stage, const SchurLisOptions &options);
   void ResetLisMGState();
 #endif
   void BuildGalerkinHierarchy();
@@ -145,13 +146,6 @@ class linearMGDriver: public MultigridDriver {
   std::unique_ptr<SchurLinearSolver> solver_;
   Real uniform_pcg_threshold_;
   int uniform_pcg_max_iterations_;
-  bool lis_allow_static_amr_{false};
-  bool lis_allow_adaptive_amr_{false};
-  bool lis_allow_fixed_mg_bicgstab_{false};
-  bool lis_allow_fixed_mg_gmres_{false};
-  std::string lis_matrix_format_{"user"};
-  std::string lis_method_{"fgmres"};
-  std::string lis_preconditioner_{"mg_vcycle"};
   SchurSolverOptions solver_options_;
   bool fgmres_flux_form_matvec_{false};
   bool galerkin_coarse_operator_;

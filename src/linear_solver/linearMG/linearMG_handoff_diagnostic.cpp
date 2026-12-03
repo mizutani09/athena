@@ -14,7 +14,7 @@
 #include <mpi.h>
 #endif
 
-void linearMGDriver::PrintHandoffDiagnostic(const char *stage, bool native) {
+void SchurLinearSolverDriver::PrintHandoffDiagnostic(const char *stage, bool native) {
   const int di[6]={-1,1,0,0,0,0}, dj[6]={0,0,-1,1,0,0}, dk[6]={0,0,0,0,-1,1};
   const int cf[6]={linearSolver::DXMF,linearSolver::DXPF,linearSolver::DYMF,
                    linearSolver::DYPF,linearSolver::DZMF,linearSolver::DZPF};

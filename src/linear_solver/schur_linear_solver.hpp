@@ -8,18 +8,17 @@
 #include "schur_preconditioner.hpp"
 
 class SchurLinearSystem;
+struct SchurLisOptions;
 
-// One NR-FLD Newton-Schur solve.  The driver owns coefficients, boundaries,
-// and the MG hierarchy; implementations choose how to solve the prepared
-// system.  This is deliberately scoped to NR-FLD, not an Athena++-wide API.
+// One NR-FLD Newton-Schur solve. The generic solver contract for other
+// modules is in krylov.hpp; this adapter adds Schur-specific backend choices.
 class SchurLinearSolver {
  public:
-  enum class CorrectionLocation { multigrid, meshblock };
 
   explicit SchurLinearSolver(std::unique_ptr<SchurPreconditioner> preconditioner)
       : preconditioner_(std::move(preconditioner)) {}
   virtual ~SchurLinearSolver() = default;
-  virtual CorrectionLocation Solve(SchurLinearSystem &system) = 0;
+  virtual void Solve(SchurLinearSystem &system) = 0;
   virtual bool RequiresMultigrid() const {
     return preconditioner_ != nullptr && preconditioner_->RequiresMultigrid();
   }
@@ -32,5 +31,9 @@ class SchurLinearSolver {
 std::unique_ptr<SchurLinearSolver> MakeSchurLinearSolver(
     const std::string &name, std::unique_ptr<SchurPreconditioner> preconditioner,
     const std::string &method = "fgmres");
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+std::unique_ptr<SchurLinearSolver> MakeLisSchurLinearSolver(
+    std::unique_ptr<SchurPreconditioner> preconditioner, SchurLisOptions options);
+#endif
 
 #endif  // LINEAR_SOLVER_SCHUR_LINEAR_SOLVER_HPP_

@@ -1,5 +1,5 @@
 // Reference uniform PCG for the Athena++ NR-FLD Schur stencil.
-// The numerical loop and stopping rule are preserved from linearMGDriver.
+// The numerical loop and stopping rule are preserved from SchurLinearSolverDriver.
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -17,12 +17,12 @@
 #include "schur_stencil.hpp"
 #include "schur_uniform_pcg.hpp"
 
-SchurLinearSolver::CorrectionLocation UniformPCGSchurLinearSolver::Solve(
+void UniformPCGSchurLinearSolver::Solve(
     SchurLinearSystem &system) {
   auto *adapter = dynamic_cast<AthenaSchurLinearSystem*>(&system);
   if (adapter == nullptr)
     throw std::invalid_argument("uniform-PCG needs the Athena NR-FLD adapter");
-  linearMGDriver &driver = adapter->driver_;
+  SchurLinearSolverDriver &driver = adapter->driver_;
   const int stage = adapter->stage_;
   auto &nranks_ = driver.nranks_;
   auto &pmy_mesh_ = driver.pmy_mesh_;
@@ -144,5 +144,5 @@ SchurLinearSolver::CorrectionLocation UniformPCGSchurLinearSolver::Solve(
               << " target=" << uniform_pcg_threshold_
               << " breakdown=" << breakdown << std::endl;
   }
-  return CorrectionLocation::meshblock;
+  return;
 }

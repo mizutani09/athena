@@ -5,26 +5,26 @@
 #include "linearMG/linearMG.hpp"
 #include "schur_athena_system.hpp"
 
-std::vector<MeshBlock *> AthenaSchurLinearSystem::OwnedBlocks(linearMGDriver &driver) {
+std::vector<MeshBlock *> AthenaSchurLinearSystem::OwnedBlocks(SchurLinearSolverDriver &driver) {
   std::vector<MeshBlock *> blocks;
-  blocks.reserve(driver.vmg_.size());
-  for (auto *base : driver.vmg_)
-    blocks.push_back(static_cast<linearMG*>(base)->pmy_block_);
+  blocks.reserve(driver.pmy_mesh_->nblocal);
+  for (int b = 0; b < driver.pmy_mesh_->nblocal; ++b)
+    blocks.push_back(driver.pmy_mesh_->my_blocks(b));
   return blocks;
 }
 
-AthenaSchurLinearSystem::AthenaSchurLinearSystem(linearMGDriver &driver, int stage,
+AthenaSchurLinearSystem::AthenaSchurLinearSystem(SchurLinearSolverDriver &driver, int stage,
                                                 bool compact)
     : driver_(driver), stage_(stage), blocks_(OwnedBlocks(driver)),
       options_(driver.solver_options_),
       vectors_(blocks_,compact) {}
 
 const AthenaArray<Real> &AthenaSchurLinearSystem::Coefficients(std::size_t block) const {
-  return static_cast<linearMG*>(driver_.vmg_[block])->pnr_->coeff_;
+  return blocks_[block]->pnr->coeff_;
 }
 
 const AthenaArray<Real> &AthenaSchurLinearSystem::Correction(std::size_t block) const {
-  return static_cast<linearMG*>(driver_.vmg_[block])->pnr_->delta_u_;
+  return blocks_[block]->pnr->delta_u_;
 }
 
 Real AthenaSchurLinearSystem::TimeStep() const { return driver_.dt_; }
@@ -33,12 +33,11 @@ bool AthenaSchurLinearSystem::Multilevel() const { return driver_.pmy_mesh_->mul
 
 void AthenaSchurLinearSystem::ReadRhs(SchurBlockVector &rhs) const {
   for (std::size_t q = 0; q < rhs.size(); ++q) {
-    linearMG *pmg = static_cast<linearMG*>(driver_.vmg_[q]);
-    MeshBlock *block = pmg->pmy_block_;
+    MeshBlock *block = blocks_[q];
     for (int k = block->ks; k <= block->ke; ++k)
       for (int j = block->js; j <= block->je; ++j)
         for (int i = block->is; i <= block->ie; ++i)
-          vectors_.At(rhs,q,k,j,i) = pmg->pnr_->src_(k,j,i);
+          vectors_.At(rhs,q,k,j,i) = block->pnr->src_(k,j,i);
   }
 }
 
@@ -64,9 +63,19 @@ void AthenaSchurLinearSystem::ApplyBackendPreconditioner(
   }
 }
 
-void AthenaSchurLinearSystem::SolveDirectMG() const { driver_.SolveMG(); }
+void AthenaSchurLinearSystem::SolveDirectMG() const {
+  driver_.SolveMG();
+  if (driver_.handoff_diagnostics_
+      && driver_.handoff_diagnostic_count_ < driver_.handoff_diagnostic_limit_)
+    driver_.PrintHandoffDiagnostic("mg_end", true);
+#pragma omp parallel for num_threads(driver_.nthreads_)
+  for (auto itr = driver_.vmg_.begin(); itr < driver_.vmg_.end(); ++itr) {
+    linearMG *pmg = static_cast<linearMG*>(*itr);
+    pmg->RetrieveResult(pmg->pnr_->delta_u_, 0, NGHOST);
+  }
+}
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-void AthenaSchurLinearSystem::SolveLis() const {
-  driver_.SolveLisUser(stage_);
+void AthenaSchurLinearSystem::SolveLis(const SchurLisOptions &options) const {
+  driver_.SolveLisUser(stage_,options);
 }
 #endif

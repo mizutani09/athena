@@ -8,7 +8,7 @@
 class UniformPCGSchurLinearSolver final : public SchurLinearSolver {
  public:
   UniformPCGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
-  CorrectionLocation Solve(SchurLinearSystem &system) final;
+  void Solve(SchurLinearSystem &system) final;
 };
 
 #endif  // LINEAR_SOLVER_SCHUR_UNIFORM_PCG_HPP_

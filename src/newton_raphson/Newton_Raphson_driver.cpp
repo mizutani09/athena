@@ -251,7 +251,7 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
 //   }
 
   // if (NRMGFLD_ENABLED) {
-  //   plmgd_ = new linearMGDriver(pm, pin);
+  //   pschur_driver_ = new SchurLinearSolverDriver(pm, pin);
   // } else {
   //   std::stringstream msg;
   //   msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
@@ -438,7 +438,7 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
   vnr_.clear();
   for (int i = 0; i < pmy_mesh_->nblocal; ++i)
     vnr_.push_back(pmy_mesh_->my_blocks(i)->pnr);
-  plmgd_->BeginTimeStep();
+  pschur_driver_->BeginTimeStep();
 
 
   // data load
@@ -589,8 +589,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     Real olddef = def, oldmax = defmax;
     Real trial_scale = 1.0;
     bool accepted = false;
-    const bool base_smoothing_only = plmgd_->GetSmoothingOnly();
-    const Real base_coarse_corr_scale = plmgd_->GetCoarseCorrectionScale();
+    const bool base_smoothing_only = pschur_driver_->GetSmoothingOnly();
+    const Real base_coarse_corr_scale = pschur_driver_->GetCoarseCorrectionScale();
     bool use_smoothing_retry = false;
     Real coarse_corr_trial_scale = base_coarse_corr_scale;
     int nback = 0;
@@ -605,8 +605,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
 
       step_scale_ = trial_scale;
-      plmgd_->SetSmoothingOnly(base_smoothing_only || use_smoothing_retry);
-      plmgd_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
+      pschur_driver_->SetSmoothingOnly(base_smoothing_only || use_smoothing_retry);
+      pschur_driver_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
       // A line search must scale one fixed Newton direction.  Re-solving the
       // linear system at every trial can return a different approximate MG
       // solution (for example when the red/black starting color changes), so
@@ -816,8 +816,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
     }
     step_scale_ = 1.0;
-    plmgd_->SetSmoothingOnly(base_smoothing_only);
-    plmgd_->SetCoarseCorrectionScale(base_coarse_corr_scale);
+    pschur_driver_->SetSmoothingOnly(base_smoothing_only);
+    pschur_driver_->SetCoarseCorrectionScale(base_coarse_corr_scale);
 
     if (!accepted) {
       // Rejected line-search trials have already been rolled back.  The
@@ -984,7 +984,7 @@ void NewtonRaphsonDriver::SolveOneCycle(bool solve_direction) {
 #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vnr_.begin(); itr < vnr_.end(); ++itr)
       (*itr)->delta_u_.ZeroClear();
-    plmgd_->Solve(stage_, dt_);
+    pschur_driver_->Solve(stage_, dt_);
     RunDirectionDiagnostic();
   }
   nrtlist_post_->DoTaskListOneStage(stage_);

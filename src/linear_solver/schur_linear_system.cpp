@@ -4,5 +4,5 @@ void SchurLinearSystem::ApplyPreconditioner(const SchurPreconditioner &pc,
                                             const SchurBlockVector &rhs,
                                             SchurBlockVector &out,
                                             int &calls) const {
-  pc.ApplyNative(*this,rhs,out,calls);
+  pc.Apply(*this,rhs,out,calls);
 }
