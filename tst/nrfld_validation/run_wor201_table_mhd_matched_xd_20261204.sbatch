@@ -24,6 +24,7 @@ export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 
 source_dir=/work/mizutaniks/wor201/source
 root=/work/mizutaniks/wor201/table_${SLURM_JOB_ID}
+build_dir="$root/build_source"
 eos=/work/mizutaniks/wor183/paper64_build/source_nr/data/eos/protostellar_tomida2015_material.tab
 opacity=/work/mizutaniks/wor183/paper64_build/source_nr/data/opacity/protostellar_semenov2003_nrm_c_a.h5
 input="$source_dir/inputs/radiation/athinput.nrfld_performance_table_64"
@@ -33,14 +34,17 @@ git -C "$source_dir" rev-parse HEAD:src > "$root/source_tree.txt"
 sha256sum "$input" "$eos" "$opacity" "$source_dir/src/pgen/nrfld_performance_table.cpp" > "$root/inputs.sha256"
 module list 2> "$root/modules.log"
 
-cd "$source_dir"
+mkdir -p "$build_dir"
+git -C "$source_dir" archive HEAD | tar -x -C "$build_dir"
+cd "$build_dir"
 for variant in mhd mhd_fld; do
   args=(--prob=nrfld_performance_table --eos=general/eos_table -b
-        --flux=hlld -mpi -hdf5 -h5double --cxx=icpx --mpiccmd=mpiicpx)
+        --flux=hlld -mpi -hdf5 -h5double --cxx=icpx --mpiccmd=mpiicpx
+        --cflag=-qno-openmp-simd)
   if [[ "$variant" == mhd_fld ]]; then
     args=(--prob=nrfld_performance_table --eos=general/eos_table -b
           --flux=hlld_fld -nrmgfld -mpi -hdf5 -h5double
-          --cxx=icpx --mpiccmd=mpiicpx)
+          --cxx=icpx --mpiccmd=mpiicpx --cflag=-qno-openmp-simd)
   fi
   python3 configure.py "${args[@]}" > "$root/configure_${variant}.log"
   make clean > "$root/clean_${variant}.log"

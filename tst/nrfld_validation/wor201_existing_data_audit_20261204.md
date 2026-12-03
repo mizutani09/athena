@@ -41,3 +41,12 @@ WOR-202 is currently Todo. If its convergence-criterion audit changes the
 native publication solver, results from this branch remain a pre-change
 comparison and any publication headline must be rerun with the adopted
 criterion. No Lis backend or new solver algorithm is used here.
+
+The first XD build pilot (355119) stopped before measurement: oneAPI's
+`-qopenmp-simd` preset rejects an `ATHENA_ERROR` throw inside the table-MHD
+temperature-floor loop. The follow-up applies `-qno-openmp-simd` to **both**
+builds after the shared oneAPI preset, leaving physics source unchanged.
+Consequently any resulting ratio describes this explicitly recorded compiler
+configuration, not the earlier SIMD-enabled WOR-187 binaries. Each Slurm job
+builds from its own clean `git archive` copy to prevent concurrent build
+artifacts from contaminating the comparison.
