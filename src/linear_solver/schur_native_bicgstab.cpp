@@ -11,9 +11,11 @@
 #include "../globals.hpp"
 #include "linearMG/linearMG.hpp"
 #include "schur_linear_system.hpp"
+#include "schur_native_bicgstab.hpp"
 
-void linearMGDriver::SolveBiCGSTAB(int stage) {
-  SchurLinearSystem system(*this,stage,fgmres_compact_basis_);
+SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
+    linearMGDriver &driver, int stage) {
+  SchurLinearSystem system(driver,stage,driver.fgmres_compact_basis_);
   SchurVectorOps &ops = system.Vectors();
   auto b = ops.Make(), x = ops.Make(), r = ops.Make(), shadow = ops.Make();
   auto p = ops.Make(), v = ops.Make(), s = ops.Make(), t = ops.Make();
@@ -27,8 +29,8 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
   int iterations = 0, preconditioner_calls = 0;
   std::string failure;
   const long double tiny = std::numeric_limits<long double>::min();
-  while (true_relative_residual > fgmres_threshold_
-         && iterations < fgmres_max_iterations_) {
+  while (true_relative_residual > driver.fgmres_threshold_
+         && iterations < driver.fgmres_max_iterations_) {
     const long double rho = ops.Dot(shadow,r);
     if (!std::isfinite(rho) || std::abs(rho) <= tiny) {
       failure = "rho_breakdown";
@@ -46,7 +48,7 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
       ops.Scale(p,beta);
       ops.Axpy(p,1.0,r);
     }
-    system.ApplyPreconditioner(*solver_->Preconditioner(),p,phat,preconditioner_calls);
+    system.ApplyPreconditioner(*Preconditioner(),p,phat,preconditioner_calls);
     system.Apply(phat,v);
     const long double denominator = ops.Dot(shadow,v);
     if (!std::isfinite(denominator) || std::abs(denominator) <= tiny) {
@@ -57,10 +59,10 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
     ops.Copy(s,r);
     ops.Axpy(s,-static_cast<Real>(alpha),v);
     const long double snorm = ops.Norm(s);
-    if (snorm/bnorm <= fgmres_threshold_) {
+    if (snorm/bnorm <= driver.fgmres_threshold_) {
       ops.Axpy(x,static_cast<Real>(alpha),phat);
     } else {
-      system.ApplyPreconditioner(*solver_->Preconditioner(),s,shat,preconditioner_calls);
+      system.ApplyPreconditioner(*Preconditioner(),s,shat,preconditioner_calls);
       system.Apply(shat,t);
       const long double tnorm2 = ops.Dot(t,t);
       if (!std::isfinite(tnorm2) || tnorm2 <= tiny) {
@@ -79,13 +81,13 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
     }
     ++iterations;
     const long double recursive_relative = ops.Norm(r)/bnorm;
-    if (snorm/bnorm <= fgmres_threshold_
-        || recursive_relative <= fgmres_threshold_) {
+    if (snorm/bnorm <= driver.fgmres_threshold_
+        || recursive_relative <= driver.fgmres_threshold_) {
       system.Apply(x,ax);
       ops.Copy(s,b);
       ops.Axpy(s,-1.0,ax);
       true_relative_residual = static_cast<Real>(ops.Norm(s)/bnorm);
-      if (true_relative_residual > fgmres_threshold_) {
+      if (true_relative_residual > driver.fgmres_threshold_) {
         failure = "recursive_true_residual_gap";
         break;
       }
@@ -93,8 +95,8 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
     }
     rho_old = rho;
   }
-  if (bnorm != 0.0L && iterations >= fgmres_max_iterations_
-      && true_relative_residual > fgmres_threshold_ && failure.empty())
+  if (bnorm != 0.0L && iterations >= driver.fgmres_max_iterations_
+      && true_relative_residual > driver.fgmres_threshold_ && failure.empty())
     failure = "max_iterations";
   if (failure.empty() && bnorm != 0.0L && iterations == 0)
     failure = "no_progress";
@@ -108,19 +110,20 @@ void linearMGDriver::SolveBiCGSTAB(int stage) {
   if (Globals::my_rank == 0)
     std::cout << "[LINEAR_BICGSTAB] iterations=" << iterations
               << " true_relative_residual=" << true_relative_residual
-              << " target=" << fgmres_threshold_
-              << " preconditioner=" << solver_->Preconditioner()->Name()
+              << " target=" << driver.fgmres_threshold_
+              << " preconditioner=" << Preconditioner()->Name()
               << " preconditioner_calls=" << preconditioner_calls
               << " reduction_calls=" << ops.ReductionCalls()
               << " failure=" << (failure.empty() ? "none" : failure)
               << std::endl;
   if (!failure.empty() || !std::isfinite(true_relative_residual)
-      || true_relative_residual > fgmres_threshold_) {
+      || true_relative_residual > driver.fgmres_threshold_) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveBiCGSTAB\n"
+    msg << "### FATAL ERROR in NativeBiCGSTABSchurLinearSolver::Solve\n"
         << "BiCGSTAB failed: " << failure << ", true relative residual="
         << true_relative_residual << ", iterations=" << iterations << ".\n";
     ATHENA_ERROR(msg);
   }
+  return CorrectionLocation::meshblock;
 }
 

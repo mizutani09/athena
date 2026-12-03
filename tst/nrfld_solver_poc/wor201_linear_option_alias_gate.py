@@ -30,12 +30,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--no-lis", action="store_true")
     args = parser.parse_args()
     binary = args.binary.resolve()
     rows = []
-    for solver, pc in (("fgmres", "mg_vcycle"),
-                       ("bicgstab", "jacobi"),
-                       ("lis_user", "mg_vcycle")):
+    methods = (("fgmres", "mg_vcycle"), ("bicgstab", "jacobi"))
+    if not args.no_lis:
+        methods += (("lis_user", "mg_vcycle"),)
+    for solver, pc in methods:
         base = make_input((16, 16, 16), (8, 8, 8), (1., 1., 1.),
                           solver, pc, "user")
         results = {}
@@ -61,7 +63,8 @@ def main():
         for mode, marker in (("conflict_tolerance", "linear_tolerance"),
                              ("conflict_iterations", "linear_max_iterations")):
             result = run(binary, args.out / f"{solver}_{mode}", variant(base, mode))
-            passed = (not result["completed"] and marker in result["output"]
+            passed = (result["returncode"] != 0 and not result["completed"]
+                      and marker in result["output"]
                       and "conflicting nrfld/" in result["output"])
             rows.append(dict(solver=solver, mode=mode, status="pass" if passed else "fail",
                              iterations=result["iterations"],

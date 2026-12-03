@@ -63,9 +63,9 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
   return a.GetDim3() == 1 ? 0 : k;
 }
 
-[[noreturn]] void LisConfigurationError(const std::string &message) {
+[[noreturn]] void SchurConfigurationError(const std::string &message) {
   // Athena++'s constructor exception handler can return process status 0.
-  // Make opt-in Lis configuration failures visible to MPI launchers and CI.
+  // Make Schur configuration failures visible to MPI launchers and CI.
   std::cerr << message << std::endl;
   std::exit(EXIT_FAILURE);
 }
@@ -77,8 +77,8 @@ Real ReadLinearRealOption(ParameterInput *pin, const char *name,
   if (!modern_set) return pin->GetOrAddReal("nrfld", legacy, fallback);
   const Real modern = pin->GetReal("nrfld", name);
   if (legacy_set && pin->GetReal("nrfld", legacy) != modern)
-    throw std::runtime_error(std::string("conflicting nrfld/") + name
-                             + " and nrfld/" + legacy);
+    SchurConfigurationError(std::string("conflicting nrfld/") + name
+                            + " and nrfld/" + legacy);
   return modern;
 }
 
@@ -89,8 +89,8 @@ int ReadLinearIntegerOption(ParameterInput *pin, const char *name,
   if (!modern_set) return pin->GetOrAddInteger("nrfld", legacy, fallback);
   const int modern = pin->GetInteger("nrfld", name);
   if (legacy_set && pin->GetInteger("nrfld", legacy) != modern)
-    throw std::runtime_error(std::string("conflicting nrfld/") + name
-                             + " and nrfld/" + legacy);
+    SchurConfigurationError(std::string("conflicting nrfld/") + name
+                            + " and nrfld/" + legacy);
   return modern;
 }
 
@@ -252,13 +252,13 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
     if (has_common_preconditioner && has_legacy_lis_preconditioner
         && common_preconditioner != lis_preconditioner_)
-      LisConfigurationError("nrfld/linear_preconditioner conflicts with "
+      SchurConfigurationError("nrfld/linear_preconditioner conflicts with "
                             "nrfld/lis_preconditioner.");
     if (has_common_preconditioner) lis_preconditioner_ = common_preconditioner;
     try {
       preconditioner = MakeSchurLisPreconditioner(lis_preconditioner_);
     } catch (const std::invalid_argument &e) {
-      LisConfigurationError(e.what());
+      SchurConfigurationError(e.what());
     }
     lis_allow_static_amr_ = pin->GetOrAddBoolean(
         "nrfld", "lis_allow_static_amr", false);
@@ -281,10 +281,10 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
           << "lis_matrix_format=user permits none/jacobi/mg_vcycle; "
           << "lis_matrix_format=csr permits "
           << "none/jacobi/ilu/ilut/iluc/ssor/saamg.";
-      LisConfigurationError(msg.str());
+      SchurConfigurationError(msg.str());
     }
 #ifndef USE_SAAMG
-    if (lis_preconditioner_ == "saamg") LisConfigurationError(
+    if (lis_preconditioner_ == "saamg") SchurConfigurationError(
         "Lis SA-AMG requires a Lis build with USE_SAAMG=1; "
         "an inactive identity fallback is not a valid comparison.");
 #endif
@@ -314,13 +314,13 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
           << "residual_minimizing_prolongation=false, and constant "
           << "AMR correction prolongation and coarse_solver=legacy "
           << "on multilevel meshes.";
-      LisConfigurationError(msg.str());
+      SchurConfigurationError(msg.str());
     }
 #else
     std::stringstream msg;
     msg << "nrfld/linear_solver=lis_user requires an opt-in NRFLD_LIS_SERIAL "
         << "or NRFLD_LIS_MPI build.";
-    LisConfigurationError(msg.str());
+    SchurConfigurationError(msg.str());
 #endif
   } else if (linear_solver != "mg" && linear_solver != "fgmres"
              && linear_solver != "bicgstab"

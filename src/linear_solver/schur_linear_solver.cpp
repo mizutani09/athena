@@ -4,6 +4,7 @@
 
 #include "linearMG/linearMG.hpp"
 #include "schur_linear_solver.hpp"
+#include "schur_native_bicgstab.hpp"
 #include "schur_native_fgmres.hpp"
 
 class MGSchurLinearSolver final : public SchurLinearSolver {
@@ -13,16 +14,6 @@ class MGSchurLinearSolver final : public SchurLinearSolver {
   CorrectionLocation Solve(linearMGDriver &driver, int) final {
     driver.SolveMG();
     return CorrectionLocation::multigrid;
-  }
-};
-
-class NativeBiCGSTABSchurLinearSolver final : public SchurLinearSolver {
- public:
-  explicit NativeBiCGSTABSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
-      : SchurLinearSolver(std::move(pc)) {}
-  CorrectionLocation Solve(linearMGDriver &driver, int stage) final {
-    driver.SolveBiCGSTAB(stage);
-    return CorrectionLocation::meshblock;
   }
 };
 

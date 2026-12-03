@@ -117,7 +117,6 @@ class linearMGDriver: public MultigridDriver {
   void PrintHandoffDiagnostic(const char *stage, bool native);
   void SolveMG();
   void SolveUniformPCG(int stage);
-  void SolveBiCGSTAB(int stage);
   void LoadSchurCorrection(const FGMRESBlockVector &x,
                            const SchurVectorOps &vector_ops, int stage);
   void ApplySchurOperator(const FGMRESBlockVector &x, FGMRESBlockVector &y,

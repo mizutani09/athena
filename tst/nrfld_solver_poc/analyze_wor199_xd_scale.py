@@ -26,9 +26,10 @@ def run_row(folder: Path, workload: str, nodes: int, ranks: int,
     walls = [float(row["wall_seconds"]) for row in rank_data]
     steps = len(rank_data[0]["steps"]) if rank_data else 0
     cells = rank_data[0]["steps"][0]["global_cells"] if steps else None
-    linear_key = "LINEAR_FGMRES" if method == "native" else "LINEAR_LIS_USER"
+    native = method in ("native", "old_native", "arch_native")
+    linear_key = "LINEAR_FGMRES" if native else "LINEAR_LIS_USER"
     linear = [line for line in log.splitlines() if line.startswith(f"[{linear_key}]")]
-    residual_key = "relative_residual" if method == "native" else "true_relative_residual"
+    residual_key = "relative_residual" if native else "true_relative_residual"
     residuals = [extract(line, residual_key) for line in linear]
     iterations = [extract(line, "iterations") for line in linear]
     rss = []
