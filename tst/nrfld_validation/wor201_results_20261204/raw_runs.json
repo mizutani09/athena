@@ -1,0 +1,842 @@
+[
+  {
+    "variant": "mhd",
+    "ranks": 1,
+    "rep": 0,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r0",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 6.857226507039741,
+    "wall_per_step_s": 0.45714843380264936,
+    "wall_per_cell_update_s": 1.7438828804117178e-06,
+    "cell_updates_per_s": 573433.0047232916,
+    "node_hour_per_timed_physical_interval": 0.0019047851408443724,
+    "elapsed_with_setup_s": 8.53,
+    "maxrss_kb": 297964,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 3.6684563383460045e-05,
+      "explicit_integrator": 6.85712014278397,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 3.425637260079384e-06,
+      "output": 1.760898157954216e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd",
+    "ranks": 1,
+    "rep": 1,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r1",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 7.062148864148185,
+    "wall_per_step_s": 0.47080992427654567,
+    "wall_per_cell_update_s": 1.795997330766852e-06,
+    "cell_updates_per_s": 556793.7005635869,
+    "node_hour_per_timed_physical_interval": 0.0019617080178189403,
+    "elapsed_with_setup_s": 8.69,
+    "maxrss_kb": 298032,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 3.998144529759884e-05,
+      "explicit_integrator": 7.062034893082455,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 2.9781367629766464e-06,
+      "output": 1.5870435163378716e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd",
+    "ranks": 1,
+    "rep": 2,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p1_r2",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 6.967774920165539,
+    "wall_per_step_s": 0.46451832801103593,
+    "wall_per_cell_update_s": 1.7719967956963956e-06,
+    "cell_updates_per_s": 564335.1062646812,
+    "node_hour_per_timed_physical_interval": 0.0019354930333793164,
+    "elapsed_with_setup_s": 8.6,
+    "maxrss_kb": 296844,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 3.381306305527687e-05,
+      "explicit_integrator": 6.967665723059326,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 9.748619049787521e-07,
+      "output": 1.6162404790520668e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 1,
+    "rep": 0,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r0",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 43.03132695611566,
+    "wall_per_step_s": 2.868755130407711,
+    "wall_per_cell_update_s": 1.0943432351713986e-05,
+    "cell_updates_per_s": 91379.00869313435,
+    "node_hour_per_timed_physical_interval": 0.011953146376698795,
+    "elapsed_with_setup_s": 48.69,
+    "maxrss_kb": 718276,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.797961822723996e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.222672089934349,
+      "explicit_integrator": 10.545638391049579,
+      "gravity_solve": 0,
+      "fld_prepare": 0.717398410430178,
+      "fld_solve": 29.79477236326784,
+      "fld_sync": 0.024245838169008493,
+      "fld_finish": 0.7265060790814459,
+      "amr": 6.494112312793732e-06,
+      "output": 1.3132812455296516e-05
+    },
+    "implicit_solve_share_percent": 69.23972480247527,
+    "all_fld_phases_share_percent": 72.65154226554789,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 93,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        6
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 1,
+    "rep": 1,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r1",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 43.724794131470844,
+    "wall_per_step_s": 2.9149862754313896,
+    "wall_per_cell_update_s": 1.1119790174222525e-05,
+    "cell_updates_per_s": 89929.75445869131,
+    "node_hour_per_timed_physical_interval": 0.01214577614763079,
+    "elapsed_with_setup_s": 49.31,
+    "maxrss_kb": 721168,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.797961822723996e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.225964380428195,
+      "explicit_integrator": 10.629045602167025,
+      "gravity_solve": 0,
+      "fld_prepare": 0.7348545710556209,
+      "fld_solve": 30.394856607774273,
+      "fld_sync": 0.025198038201779127,
+      "fld_finish": 0.7147869213949889,
+      "amr": 6.295973435044289e-06,
+      "output": 1.6262754797935486e-05
+    },
+    "implicit_solve_share_percent": 69.51400735331909,
+    "all_fld_phases_share_percent": 72.88701244104544,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 93,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        6
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 1,
+    "rep": 2,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p1_r2",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 262144,
+    "wall_window_s": 43.752824424766004,
+    "wall_per_step_s": 2.916854961651067,
+    "wall_per_cell_update_s": 1.112691864643504e-05,
+    "cell_updates_per_s": 89872.14086627573,
+    "node_hour_per_timed_physical_interval": 0.01215356234021278,
+    "elapsed_with_setup_s": 49.54,
+    "maxrss_kb": 721196,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.797961822723996e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.195188491139561,
+      "explicit_integrator": 10.534431063802913,
+      "gravity_solve": 0,
+      "fld_prepare": 0.7258945775683969,
+      "fld_solve": 30.570323436753824,
+      "fld_sync": 0.024189683375880122,
+      "fld_finish": 0.7027013078331947,
+      "amr": 6.203772500157356e-06,
+      "output": 1.4681834727525711e-05
+    },
+    "implicit_solve_share_percent": 69.8705142780444,
+    "all_fld_phases_share_percent": 73.19095264488759,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 93,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        6
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd",
+    "ranks": 8,
+    "rep": 0,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r0",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 8.826653965516016,
+    "wall_per_step_s": 0.5884435977010677,
+    "wall_per_cell_update_s": 2.8059177289060006e-07,
+    "cell_updates_per_s": 3563896.3669469026,
+    "node_hour_per_timed_physical_interval": 0.002451848323754449,
+    "elapsed_with_setup_s": 10.93,
+    "maxrss_kb": 374252,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 0.6087464664597064,
+      "explicit_integrator": 8.217787204543129,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 3.066612407565117e-06,
+      "output": 1.5360303223133087e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd",
+    "ranks": 8,
+    "rep": 1,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r1",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 8.527971126837656,
+    "wall_per_step_s": 0.5685314084558437,
+    "wall_per_cell_update_s": 2.710969011573046e-07,
+    "cell_updates_per_s": 3688717.929755116,
+    "node_hour_per_timed_physical_interval": 0.0023688808685660154,
+    "elapsed_with_setup_s": 10.59,
+    "maxrss_kb": 374212,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 0.361178724328056,
+      "explicit_integrator": 8.16665915818885,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 2.9739458113908768e-06,
+      "output": 1.795496791601181e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd",
+    "ranks": 8,
+    "rep": 2,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_p8_r2",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 8.565711528295651,
+    "wall_per_step_s": 0.57104743521971,
+    "wall_per_cell_update_s": 2.7229663620934964e-07,
+    "cell_updates_per_s": 3672465.4917557286,
+    "node_hour_per_timed_physical_interval": 0.0023793643134154586,
+    "elapsed_with_setup_s": 10.56,
+    "maxrss_kb": 376872,
+    "newton_iterations_timed": 0,
+    "max_true_nonlinear_residual": null,
+    "phase_s_on_max_wall_rank": {
+      "other": 0.6088334806263447,
+      "explicit_integrator": 7.956769110634923,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 1.4167744666337967e-06,
+      "output": 1.7829472199082375e-05
+    },
+    "implicit_solve_share_percent": 0.0,
+    "all_fld_phases_share_percent": 0.0,
+    "fgmres_calls_timed": 0,
+    "fgmres_iterations_timed": 0,
+    "fgmres_by_cycle": {},
+    "newton_statuses_timed": {},
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 8,
+    "rep": 0,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r0",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 49.64226540084928,
+    "wall_per_step_s": 3.309484360056619,
+    "wall_per_cell_update_s": 1.578085117367086e-06,
+    "cell_updates_per_s": 633679.3807855076,
+    "node_hour_per_timed_physical_interval": 0.01378951816690258,
+    "elapsed_with_setup_s": 56.23,
+    "maxrss_kb": 794944,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.731946495289453e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.3450036572758108,
+      "explicit_integrator": 11.520088362507522,
+      "gravity_solve": 0,
+      "fld_prepare": 0.7678664366248995,
+      "fld_solve": 35.18710726802237,
+      "fld_sync": 0.03675928479060531,
+      "fld_finish": 0.7853054190054536,
+      "amr": 6.4338091760873795e-06,
+      "output": 1.8415506929159164e-05
+    },
+    "implicit_solve_share_percent": 70.88134875371821,
+    "all_fld_phases_share_percent": 74.08412591866556,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 94,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        7
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 8,
+    "rep": 1,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r1",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 49.821672131773084,
+    "wall_per_step_s": 3.3214448087848725,
+    "wall_per_cell_update_s": 1.5837883037495005e-06,
+    "cell_updates_per_s": 631397.5154587105,
+    "node_hour_per_timed_physical_interval": 0.013839353369936969,
+    "elapsed_with_setup_s": 56.32,
+    "maxrss_kb": 794504,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.731946495289453e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.3389632618054748,
+      "explicit_integrator": 11.365562515333295,
+      "gravity_solve": 0,
+      "fld_prepare": 0.7662239915225655,
+      "fld_solve": 35.53477017628029,
+      "fld_sync": 0.0369393122382462,
+      "fld_finish": 0.7790742453653365,
+      "amr": 6.95488415658474e-06,
+      "output": 1.710955984890461e-05
+    },
+    "implicit_solve_share_percent": 71.32392120901635,
+    "all_fld_phases_share_percent": 74.49972298648639,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 94,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        7
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  },
+  {
+    "variant": "mhd_fld",
+    "ranks": 8,
+    "rep": 2,
+    "source": "/work/mizutaniks/wor201/table_355130/mhd_fld_p8_r2",
+    "timed_steps": 15,
+    "total_steps_including_warmup": 16,
+    "mean_dt": 1e-05,
+    "physical_time_timed": 0.00015000000000000001,
+    "physical_time_total": 0.00016,
+    "active_cells_per_step": 2097152,
+    "wall_window_s": 49.6920501452405,
+    "wall_per_step_s": 3.3128033430160335,
+    "wall_per_cell_update_s": 1.5796677317695778e-06,
+    "cell_updates_per_s": 633044.5193558385,
+    "node_hour_per_timed_physical_interval": 0.013803347262566806,
+    "elapsed_with_setup_s": 56.15,
+    "maxrss_kb": 796936,
+    "newton_iterations_timed": 15,
+    "max_true_nonlinear_residual": 1.731946495289453e-11,
+    "phase_s_on_max_wall_rank": {
+      "other": 1.3423677254468203,
+      "explicit_integrator": 11.780660005286336,
+      "gravity_solve": 0,
+      "fld_prepare": 0.772355125984177,
+      "fld_solve": 34.98369919625111,
+      "fld_sync": 0.03625780553556979,
+      "fld_finish": 0.7765784664079547,
+      "amr": 7.74068757891655e-06,
+      "output": 1.7027603462338448e-05
+    },
+    "implicit_solve_share_percent": 70.40099793427791,
+    "all_fld_phases_share_percent": 73.5910281167608,
+    "fgmres_calls_timed": 15,
+    "fgmres_iterations_timed": 94,
+    "fgmres_by_cycle": {
+      "1": [
+        8
+      ],
+      "2": [
+        7
+      ],
+      "3": [
+        6
+      ],
+      "4": [
+        6
+      ],
+      "5": [
+        6
+      ],
+      "6": [
+        6
+      ],
+      "7": [
+        6
+      ],
+      "8": [
+        6
+      ],
+      "9": [
+        6
+      ],
+      "10": [
+        6
+      ],
+      "11": [
+        7
+      ],
+      "12": [
+        6
+      ],
+      "13": [
+        6
+      ],
+      "14": [
+        6
+      ],
+      "15": [
+        6
+      ]
+    },
+    "newton_statuses_timed": {
+      "1": "converged",
+      "2": "converged",
+      "3": "converged",
+      "4": "converged",
+      "5": "converged",
+      "6": "converged",
+      "7": "converged",
+      "8": "converged",
+      "9": "converged",
+      "10": "converged",
+      "11": "converged",
+      "12": "converged",
+      "13": "converged",
+      "14": "converged",
+      "15": "converged"
+    },
+    "unassigned_fgmres_iterations": 0
+  }
+]
