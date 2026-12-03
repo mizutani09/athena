@@ -10,6 +10,9 @@ The `MHD+FLD の倍率` section gives the direct, one-rank MHD versus MHD+FLD
 ratio from job 350599. The 20-node NR-FLD/MHD ratio in the separate main
 scaling figure compares nonmagnetic HD+FLD against MHD and is **not** the
 incremental cost of adding FLD to MHD.
+The common-EOS-table 1-rank cost matrix is also shown. Its FLD case is
+nonmagnetic HD+FLD, so there is no matched table-EOS MHD+FLD versus MHD
+cost ratio in the archived measurements.
 
 `figures/` was copied byte-for-byte from the local
 `athena/tst/nrfld_validation/wor183_paper_scaling_draft_20261129/` package.
