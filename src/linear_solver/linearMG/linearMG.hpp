@@ -28,6 +28,7 @@
 #include "../../multigrid/multigrid.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
 #include "../schur_linear_solver.hpp"
+#include "../schur_solver_options.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -96,6 +97,7 @@ class linearMGDriver: public MultigridDriver {
   friend class NewtonRaphsonDriver;
   friend class SchurLisBridge;
   friend class AthenaSchurLinearSystem;
+  friend class UniformPCGSchurLinearSolver;
 
  private:
   using FGMRESBlockVector = std::vector<AthenaArray<Real>>;
@@ -107,7 +109,6 @@ class linearMGDriver: public MultigridDriver {
   void PrintCoefficientDiagnostics();
   void PrintHandoffDiagnostic(const char *stage, bool native);
   void SolveMG();
-  void SolveUniformPCG(int stage);
   void LoadSchurCorrection(const FGMRESBlockVector &x,
                            const SchurVectorOps &vector_ops, int stage);
   void ApplySchurOperator(const FGMRESBlockVector &x, FGMRESBlockVector &y,
@@ -151,17 +152,8 @@ class linearMGDriver: public MultigridDriver {
   std::string lis_matrix_format_{"user"};
   std::string lis_method_{"fgmres"};
   std::string lis_preconditioner_{"mg_vcycle"};
-  Real fgmres_threshold_;
-  Real fgmres_roundoff_cap_{0.0};
-  Real fgmres_precision_floor_factor_{0.0};
+  SchurSolverOptions solver_options_;
   bool fgmres_flux_form_matvec_{false};
-  int fgmres_restart_, fgmres_max_iterations_, fgmres_mg_vcycles_;
-  bool fgmres_linearity_check_{false};
-  bool fgmres_linearity_check_each_solve_{false};
-  bool fgmres_backward_error_diagnostics_{false};
-  bool fgmres_compact_basis_{true};
-  bool fgmres_reuse_basis_{true};
-  bool fgmres_batched_reductions_{true};
   bool galerkin_coarse_operator_;
   bool experimental_27_point_galerkin_;
 };

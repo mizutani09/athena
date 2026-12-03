@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -45,6 +46,47 @@ int ReadSchurIntegerOption(ParameterInput *pin, const char *name,
     SchurConfigurationError(std::string("conflicting nrfld/") + name
                             + " and nrfld/" + legacy);
   return modern;
+}
+
+SchurSolverOptions ReadSchurSolverOptions(ParameterInput *pin) {
+  SchurSolverOptions opts{};
+  opts.tolerance = ReadSchurRealOption(
+      pin, "linear_tolerance", "fgmres_threshold", 1.0e-8);
+  opts.roundoff_cap = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
+  opts.precision_floor_factor = pin->GetOrAddReal(
+      "nrfld", "fgmres_precision_floor_factor", 0.0);
+  opts.restart = pin->GetOrAddInteger("nrfld", "fgmres_restart", 20);
+  opts.max_iterations = ReadSchurIntegerOption(
+      pin, "linear_max_iterations", "fgmres_max_iterations", 200);
+  opts.mg_vcycles = pin->GetOrAddInteger("nrfld", "fgmres_mg_vcycles", 1);
+  opts.linearity_check = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_linearity_check", false);
+  opts.linearity_check_each_solve = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_linearity_check_each_solve", false);
+  opts.backward_error_diagnostics = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_backward_error_diagnostics", false);
+  opts.compact_basis = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_compact_basis", true);
+  opts.reuse_basis = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_reuse_basis", true);
+  opts.batched_reductions = pin->GetOrAddBoolean(
+      "nrfld", "fgmres_batched_reductions", true);
+  if (!std::isfinite(opts.precision_floor_factor)
+      || opts.precision_floor_factor < 0.0)
+    SchurConfigurationError(
+        "nrfld/fgmres_precision_floor_factor must be finite and nonnegative.");
+  if (!(opts.tolerance > 0.0) || !std::isfinite(opts.tolerance)
+      || !std::isfinite(opts.roundoff_cap) || opts.roundoff_cap < 0.0
+      || (opts.roundoff_cap > 0.0
+          && (opts.roundoff_cap < opts.tolerance
+              || opts.roundoff_cap > 10.0*opts.tolerance))
+      || opts.restart <= 0 || opts.max_iterations <= 0
+      || opts.mg_vcycles <= 0)
+    SchurConfigurationError(
+        "Krylov thresholds must be finite and positive, and iteration, "
+        "restart, and MG V-cycle counts must be positive. The opt-in "
+        "roundoff cap must lie in [target, 10*target].");
+  return opts;
 }
 
 SchurSolverSelection SelectSchurSolver(ParameterInput *pin, bool low_dimension,

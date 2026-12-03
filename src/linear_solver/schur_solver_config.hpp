@@ -5,6 +5,7 @@
 #include <string>
 
 #include "schur_linear_solver.hpp"
+#include "schur_solver_options.hpp"
 
 class ParameterInput;
 
@@ -18,6 +19,8 @@ struct SchurSolverSelection {
   std::string lis_matrix_format{"user"}, lis_method{"fgmres"};
   std::string lis_preconditioner{"mg_vcycle"};
 };
+
+SchurSolverOptions ReadSchurSolverOptions(ParameterInput *pin);
 
 SchurSolverSelection SelectSchurSolver(ParameterInput *pin, bool low_dimension,
                                        bool multilevel, bool fas,

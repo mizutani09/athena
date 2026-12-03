@@ -147,8 +147,6 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
       coefficient_diagnostic_count_(0),
       uniform_pcg_threshold_(1.0e-10), uniform_pcg_max_iterations_(10000),
-      fgmres_threshold_(1.0e-8), fgmres_restart_(20),
-      fgmres_max_iterations_(200), fgmres_mg_vcycles_(1),
       galerkin_coarse_operator_(false), experimental_27_point_galerkin_(false) {
   eps_ = pin->GetOrAddReal("nrfld", "threshold", -1.0);
   niter_ = pin->GetOrAddInteger("nrfld", "niteration", -1);
@@ -191,35 +189,9 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
               << std::endl;
     std::exit(EXIT_FAILURE);
   }
-  fgmres_threshold_ = ReadSchurRealOption(
-      pin, "linear_tolerance", "fgmres_threshold", 1.0e-8);
-  fgmres_roundoff_cap_ = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
-  fgmres_precision_floor_factor_ = pin->GetOrAddReal(
-      "nrfld", "fgmres_precision_floor_factor", 0.0);
+  solver_options_ = ReadSchurSolverOptions(pin);
   fgmres_flux_form_matvec_ = pin->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
-  if (!std::isfinite(fgmres_precision_floor_factor_)
-      || fgmres_precision_floor_factor_ < 0.0) {
-    std::stringstream msg;
-    msg << "nrfld/fgmres_precision_floor_factor must be finite and nonnegative.";
-    ATHENA_ERROR(msg);
-  }
-  fgmres_restart_ = pin->GetOrAddInteger("nrfld", "fgmres_restart", 20);
-  fgmres_max_iterations_ = ReadSchurIntegerOption(
-      pin, "linear_max_iterations", "fgmres_max_iterations", 200);
-  fgmres_mg_vcycles_ = pin->GetOrAddInteger("nrfld", "fgmres_mg_vcycles", 1);
-  fgmres_linearity_check_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_linearity_check", false);
-  fgmres_linearity_check_each_solve_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_linearity_check_each_solve", false);
-  fgmres_backward_error_diagnostics_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_backward_error_diagnostics", false);
-  fgmres_compact_basis_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_compact_basis", true);
-  fgmres_reuse_basis_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_reuse_basis", true);
-  fgmres_batched_reductions_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_batched_reductions", true);
   const std::string coarse_operator = pin->GetString("nrfld", "coarse_operator");
   if (coarse_operator == "rediscretized") {
     galerkin_coarse_operator_ = false;
@@ -237,19 +209,10 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   }
   if (!(uniform_pcg_threshold_ > 0.0)
       || !std::isfinite(uniform_pcg_threshold_)
-      || uniform_pcg_max_iterations_ <= 0
-      || !(fgmres_threshold_ > 0.0) || !std::isfinite(fgmres_threshold_)
-      || !std::isfinite(fgmres_roundoff_cap_) || fgmres_roundoff_cap_ < 0.0
-      || (fgmres_roundoff_cap_ > 0.0
-          && (fgmres_roundoff_cap_ < fgmres_threshold_
-              || fgmres_roundoff_cap_ > 10.0*fgmres_threshold_))
-      || fgmres_restart_ <= 0 || fgmres_max_iterations_ <= 0
-      || fgmres_mg_vcycles_ <= 0) {
+      || uniform_pcg_max_iterations_ <= 0) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "Krylov thresholds must be finite and positive, and iteration, "
-        << "restart, and MG V-cycle counts must be positive. The opt-in "
-        << "roundoff cap must lie in [target, 10*target]." << std::endl;
+    msg << "nrfld/uniform_pcg_threshold and "
+        << "uniform_pcg_max_iterations must be positive.";
     ATHENA_ERROR(msg);
   }
   cache_coefficient_hierarchy_ =
@@ -395,13 +358,13 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
                   || coefficient_diagnostics_ || handoff_diagnostics_)
               << " coarse_operator=" << coarse_operator << std::endl;
     if (linear_solver == "fgmres") {
-      std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << fgmres_restart_
-                << " max_iterations=" << fgmres_max_iterations_
+      std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << solver_options_.restart
+                << " max_iterations=" << solver_options_.max_iterations
                 << " preconditioner=" << solver_->Preconditioner()->Name()
-                << " mg_vcycles=" << fgmres_mg_vcycles_
-                << " compact=" << fgmres_compact_basis_
-                << " reuse=" << fgmres_reuse_basis_
-                << " batched_reductions=" << fgmres_batched_reductions_
+                << " mg_vcycles=" << solver_options_.mg_vcycles
+                << " compact=" << solver_options_.compact_basis
+                << " reuse=" << solver_options_.reuse_basis
+                << " batched_reductions=" << solver_options_.batched_reductions
                 << std::endl;
     }
     if (experimental_27_point_galerkin_) {
@@ -1040,133 +1003,6 @@ linearMG::~linearMG() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void linearMGDriver::Solve(int stage, Real dt)
-//! \brief load the data and solve
-
-//----------------------------------------------------------------------------------------
-//! \brief Reference PCG solve for a single uniform MeshBlock.
-//!
-//! This bypasses the coarse hierarchy to distinguish a fine-grid Schur/Jacobian error
-//! from a multigrid-preconditioner failure in strongly diffusive uniform-grid problems.
-void linearMGDriver::SolveUniformPCG(int stage) {
-  if (nranks_ != 1 || pmy_mesh_->nbtotal != 1 || pmy_mesh_->nblocal != 1
-      || pmy_mesh_->multilevel || vmg_.size() != 1) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-        << "nrfld/uniform_pcg requires one MPI rank, one MeshBlock, and no AMR/SMR."
-        << std::endl;
-    ATHENA_ERROR(msg);
-  }
-
-  linearMG *pmg = static_cast<linearMG*>(vmg_.front());
-  NewtonRaphson *pnr = pmg->pnr_;
-  MeshBlock *pmb = pnr->pmy_block_;
-  if (pmb->prfld->MixedFrameCoupled()) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-        << "nrfld/uniform_pcg requires mixed-frame coupling to be off." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-
-  AthenaArray<Real> &delta = pnr->delta_u_;
-  const AthenaArray<Real> &src = pnr->src_;
-  const AthenaArray<Real> &coeff = pnr->coeff_;
-  AthenaArray<Real> x(delta), r(delta), z(delta), p(delta), ap(delta);
-  x.ZeroClear();
-  r.ZeroClear();
-  z.ZeroClear();
-  p.ZeroClear();
-  ap.ZeroClear();
-
-  const int is = pmb->is, ie = pmb->ie;
-  const int js = pmb->js, je = pmb->je;
-  const int ks = pmb->ks, ke = pmb->ke;
-  const Real fac = dt_/SQR(pmb->pcoord->dx1f(is));
-  long double source2 = 0.0L;
-  long double rz = 0.0L;
-  for (int k = ks; k <= ke; ++k)
-    for (int j = js; j <= je; ++j)
-      for (int i = is; i <= ie; ++i) {
-        const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
-        if (!(diag > 0.0) || !std::isfinite(diag)) {
-          std::stringstream msg;
-          msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-              << "Nonpositive or nonfinite diagonal at (k,j,i)=("
-              << k << "," << j << "," << i << ")." << std::endl;
-          ATHENA_ERROR(msg);
-        }
-        r(k,j,i) = src(k,j,i);
-        z(k,j,i) = r(k,j,i)/diag;
-        p(k,j,i) = z(k,j,i);
-        source2 += static_cast<long double>(src(k,j,i))*src(k,j,i);
-        rz += static_cast<long double>(r(k,j,i))*z(k,j,i);
-      }
-  const long double source_norm = std::sqrt(
-      std::max(source2, std::numeric_limits<long double>::min()));
-  Real relative_residual = static_cast<Real>(std::sqrt(source2)/source_norm);
-  int iterations = 0;
-  bool breakdown = false;
-  while (relative_residual > uniform_pcg_threshold_
-         && iterations < uniform_pcg_max_iterations_) {
-    delta = p;
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-    long double pap = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          const Real value = SchurStencil::Apply(coeff,delta,fac,k,j,i);
-          ap(k,j,i) = value;
-          pap += static_cast<long double>(p(k,j,i))*value;
-        }
-    if (!(pap > 0.0L) || !std::isfinite(static_cast<Real>(pap))
-        || !std::isfinite(static_cast<Real>(rz))) {
-      breakdown = true;
-      break;
-    }
-    const Real alpha = static_cast<Real>(rz/pap);
-    long double residual2 = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          x(k,j,i) += alpha*p(k,j,i);
-          r(k,j,i) -= alpha*ap(k,j,i);
-          residual2 += static_cast<long double>(r(k,j,i))*r(k,j,i);
-        }
-    relative_residual = static_cast<Real>(std::sqrt(residual2)/source_norm);
-    ++iterations;
-    if (relative_residual <= uniform_pcg_threshold_) break;
-
-    long double rz_new = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
-          z(k,j,i) = r(k,j,i)/diag;
-          rz_new += static_cast<long double>(r(k,j,i))*z(k,j,i);
-        }
-    if (!(rz_new >= 0.0L) || !std::isfinite(static_cast<Real>(rz_new))) {
-      breakdown = true;
-      break;
-    }
-    const Real beta = static_cast<Real>(rz_new/rz);
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i)
-          p(k,j,i) = z(k,j,i) + beta*p(k,j,i);
-    rz = rz_new;
-  }
-
-  delta = x;
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-  if (Globals::my_rank == 0) {
-    std::cout << "[LINEAR_PCG] iterations=" << iterations
-              << " relative_residual=" << relative_residual
-              << " target=" << uniform_pcg_threshold_
-              << " breakdown=" << breakdown << std::endl;
-  }
-}
-
-//----------------------------------------------------------------------------------------
 //! \brief Build the exact R A_h P hierarchy for a uniform MeshBlock topology.
 //!
 //! Restriction is the existing eight-cell volume average and prolongation is piecewise
@@ -1327,7 +1163,7 @@ void linearMGDriver::ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,
           const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
           if (!std::isfinite(diag) || diag == 0.0)
             throw std::runtime_error("nonfinite or zero NR-FLD Schur Jacobi diagonal");
-          if (fgmres_compact_basis_)
+          if (solver_options_.compact_basis)
             out[b](k-pmb->ks,j-pmb->js,i-pmb->is) =
                 rhs[b](k-pmb->ks,j-pmb->js,i-pmb->is)/diag;
           else
@@ -1359,7 +1195,7 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
         const int mj = j - pmb->js + ngh;
         for (int i = pmb->is; i <= pmb->ie; ++i) {
           const int mi = i - pmb->is + ngh;
-          pmg->src_[pmg->current_level_](0,mk,mj,mi) = (fgmres_compact_basis_
+          pmg->src_[pmg->current_level_](0,mk,mj,mi) = (solver_options_.compact_basis
               ? rhs[b](k-pmb->ks,j-pmb->js,i-pmb->is) : rhs[b](k,j,i));
         }
       }
@@ -1373,7 +1209,7 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
                                   static_cast<Real>(1.0));
   const bool diagnose_first_call = stage_diagnostics_ && preconditioner_calls == 0
       && std::abs(coarse_corr_scale_ - stage_diagnostic_reference_scale_) <= scale_tol;
-  for (int cycle = 0; cycle < fgmres_mg_vcycles_; ++cycle) {
+  for (int cycle = 0; cycle < solver_options_.mg_vcycles; ++cycle) {
     stage_diagnostic_vcycle_ = cycle;
     stage_diagnostics_active_ = diagnose_first_call && cycle <= 1;
     SolveVCycle(npresmooth_, npostsmooth_);
@@ -1391,7 +1227,7 @@ void linearMGDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
         const int mj = j - pmb->js + ngh;
         for (int i = pmb->is; i <= pmb->ie; ++i) {
           const int mi = i - pmb->is + ngh;
-          (fgmres_compact_basis_
+          (solver_options_.compact_basis
               ? z[b](k-pmb->ks,j-pmb->js,i-pmb->is) : z[b](k,j,i)) = pmg->u_[pmg->current_level_](0,mk,mj,mi);
         }
       }
@@ -1622,7 +1458,7 @@ void linearMGDriver::Solve(int stage, Real dt) {
     }
   }
   // std::cout << "setup done at " << Globals::my_rank << std::endl;
-  AthenaSchurLinearSystem system(*this,stage,fgmres_compact_basis_);
+  AthenaSchurLinearSystem system(*this,stage,solver_options_.compact_basis);
   const bool correction_in_meshblock = solver_->Solve(system)
       == SchurLinearSolver::CorrectionLocation::meshblock;
   // std::cout << "linearMG solve finished at " << Globals::my_rank << std::endl;

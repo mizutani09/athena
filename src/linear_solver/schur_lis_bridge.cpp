@@ -99,7 +99,7 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   }
   try {
     driver->stage_diagnostics_active_ = false;
-    for (int cycle = 0; cycle < driver->fgmres_mg_vcycles_; ++cycle) {
+    for (int cycle = 0; cycle < driver->solver_options_.mg_vcycles; ++cycle) {
       driver->SolveVCycle(driver->npresmooth_, driver->npostsmooth_);
     }
   } catch (...) {
@@ -141,7 +141,7 @@ void linearMGDriver::SolveLisUser(int stage) {
     msg << "Lis include/library ABI mismatch in experimental NR-FLD adapter.";
     ATHENA_ERROR(msg);
   }
-  if (lis_preconditioner_ == "mg_vcycle" && fgmres_mg_vcycles_ < 1) {
+  if (lis_preconditioner_ == "mg_vcycle" && solver_options_.mg_vcycles < 1) {
     std::stringstream msg;
     msg << "nrfld/fgmres_mg_vcycles must be positive for Lis mg_vcycle.";
     ATHENA_ERROR(msg);
@@ -494,9 +494,9 @@ void linearMGDriver::SolveLisUser(int stage) {
     std::stringstream opts;
     opts << "-i " << lis_method_ << " -p "
          << SchurLisPreconditionerType(solver_->Preconditioner()->Name())
-         << " -tol " << fgmres_threshold_
-         << " -maxiter " << fgmres_max_iterations_
-         << " -restart " << fgmres_restart_
+         << " -tol " << solver_options_.tolerance
+         << " -maxiter " << solver_options_.max_iterations
+         << " -restart " << solver_options_.restart
          << " -ell 2 -irestart 2"
          << " -scale none -initx_zeros true -print none";
     if (lis_preconditioner_ == "saamg") opts << " -saamg_unsym true";
@@ -624,10 +624,10 @@ void linearMGDriver::SolveLisUser(int stage) {
   if (lis_preconditioner_ == "mg_vcycle") {
     if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_MG] preconditioner_calls="
               << context.preconditioner_calls
-              << " vcycles_per_call=" << fgmres_mg_vcycles_ << std::endl;
+              << " vcycles_per_call=" << solver_options_.mg_vcycles << std::endl;
   }
   const bool success = !err && status == LIS_SUCCESS
-      && std::isfinite(true_rel) && true_rel <= fgmres_threshold_;
+      && std::isfinite(true_rel) && true_rel <= solver_options_.tolerance;
   if (success) {
     int q = 0;
     for (linearMG *pmg : context.blocks) {

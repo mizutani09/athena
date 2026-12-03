@@ -8,8 +8,7 @@ class linearMGDriver;
 
 // Athena++ NR-FLD adapter. The MG driver is a detail of this implementation.
 class AthenaSchurLinearSystem final : public SchurLinearSystem,
-                                      public SchurDirectMGBackend,
-                                      public SchurReferencePCGBackend
+                                      public SchurDirectMGBackend
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
                                       , public SchurLisBackend
 #endif
@@ -32,12 +31,12 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
                                   SchurBlockVector &out,
                                   int &calls) const final;
   void SolveDirectMG() const final;
-  void SolveUniformPCG() const final;
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
   void SolveLis() const final;
 #endif
 
  private:
+  friend class UniformPCGSchurLinearSolver;
   static std::vector<MeshBlock *> OwnedBlocks(linearMGDriver &driver);
   linearMGDriver &driver_;
   int stage_;

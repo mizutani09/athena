@@ -16,13 +16,7 @@ std::vector<MeshBlock *> AthenaSchurLinearSystem::OwnedBlocks(linearMGDriver &dr
 AthenaSchurLinearSystem::AthenaSchurLinearSystem(linearMGDriver &driver, int stage,
                                                 bool compact)
     : driver_(driver), stage_(stage), blocks_(OwnedBlocks(driver)),
-      options_{driver.fgmres_threshold_, driver.fgmres_roundoff_cap_,
-               driver.fgmres_precision_floor_factor_, driver.fgmres_restart_,
-               driver.fgmres_max_iterations_, driver.fgmres_mg_vcycles_,
-               driver.fgmres_linearity_check_,
-               driver.fgmres_linearity_check_each_solve_,
-               driver.fgmres_backward_error_diagnostics_, compact,
-               driver.fgmres_reuse_basis_, driver.fgmres_batched_reductions_},
+      options_(driver.solver_options_),
       vectors_(blocks_,compact) {}
 
 const AthenaArray<Real> &AthenaSchurLinearSystem::Coefficients(std::size_t block) const {
@@ -71,9 +65,8 @@ void AthenaSchurLinearSystem::ApplyBackendPreconditioner(
 }
 
 void AthenaSchurLinearSystem::SolveDirectMG() const { driver_.SolveMG(); }
-void AthenaSchurLinearSystem::SolveUniformPCG() const {
-  driver_.SolveUniformPCG(stage_);
-}
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-void AthenaSchurLinearSystem::SolveLis() const { driver_.SolveLisUser(stage_); }
+void AthenaSchurLinearSystem::SolveLis() const {
+  driver_.SolveLisUser(stage_);
+}
 #endif

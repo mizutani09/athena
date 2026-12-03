@@ -7,6 +7,7 @@
 #include "schur_linear_system.hpp"
 #include "schur_native_bicgstab.hpp"
 #include "schur_native_fgmres.hpp"
+#include "schur_uniform_pcg.hpp"
 
 namespace {
 template <typename Backend>
@@ -25,15 +26,6 @@ class MGSchurLinearSolver final : public SchurLinearSolver {
   CorrectionLocation Solve(SchurLinearSystem &system) final {
     RequireBackend<SchurDirectMGBackend>(system).SolveDirectMG();
     return CorrectionLocation::multigrid;
-  }
-};
-
-class UniformPCGSchurLinearSolver final : public SchurLinearSolver {
- public:
-  UniformPCGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
-  CorrectionLocation Solve(SchurLinearSystem &system) final {
-    RequireBackend<SchurReferencePCGBackend>(system).SolveUniformPCG();
-    return CorrectionLocation::meshblock;
   }
 };
 

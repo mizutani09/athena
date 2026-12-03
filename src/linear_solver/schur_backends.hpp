@@ -9,12 +9,6 @@ class SchurDirectMGBackend {
   virtual void SolveDirectMG() const = 0;
 };
 
-class SchurReferencePCGBackend {
- public:
-  virtual ~SchurReferencePCGBackend() = default;
-  virtual void SolveUniformPCG() const = 0;
-};
-
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 class SchurLisBackend {
  public:

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD Schur solver 構造整理と検証</title>
+<style>
+body{max-width:1050px;margin:0 auto;padding:28px 20px 60px;background:#f5f8fa;color:#173042;font:15px/1.6 system-ui,sans-serif}
+section{background:white;border:1px solid #cfdae1;border-radius:8px;margin:16px 0;padding:20px}
+h1,h2{line-height:1.3}h2{margin-top:0}a{color:#21637d}code{background:#edf3f5;padding:2px 4px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.box{flex:1;min-width:170px;padding:12px;background:#e8f2f5;border:2px solid #397a93;border-radius:7px}.arrow{font-size:24px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6e1e6}th{background:#e8f2f5}.scroll{overflow-x:auto}.ok{color:#15725a;font-weight:bold}.note{border-left:4px solid #397a93;padding:8px 12px;background:#e8f2f5}
+</style></head><body>
+<h1>NR-FLD Schur solver 構造整理と検証</h1>
+<p>2026-12-03 · WOR-194 / 199 / 200 · 隔離ブランチ <code>exp/wor199-lis-mpi-20261130</code></p>
+<section><h2>現在の呼び出し構造</h2>
+<div class="flow"><div class="box">NewtonRaphsonDriver<br>非線形反復</div><span class="arrow">→</span><div class="box">SchurLinearSystem<br>演算子・分散ベクトル・補正</div><span class="arrow">→</span><div class="box">SchurLinearSolver<br>FGMRES / BiCGSTAB / MG / PCG / Lis</div></div>
+<p>物理系の接続は <code>AthenaSchurLinearSystem</code> が担う。前処理は <code>SchurPreconditioner</code> のnone/Jacobi/MGから選ぶ。3Dの既定は内製FGMRES+MG、1D・2Dは内製FGMRES+Jacobi。Lisは明示指定時だけ使用する任意依存。</p>
+<p>今回、uniform-PCGの数値ループを <code>UniformPCGSchurLinearSolver</code> へ移した。PCGは単一rank・単一block・uniform gridの診断solverであり、物理アダプタを通じて既存のstencilと境界更新を使う。共通Krylov設定は <code>SchurSolverOptions</code> にまとめ、従来の入力名と既定値を保った。線形性診断の毎solve設定も旧入力名で正しく読み込む。</p>
+<p class="note">直接MGは物理実装の一候補。Lis USER/CSRの処理は任意ビルドの <code>schur_lis_bridge.cpp</code> にある。Lisの解法ループは現時点でdriver memberとして残る。Meshの非公開MPI分割情報を使うため、そこだけを移す目的でMeshのアクセス範囲を広げなかった。</p></section>
+<section><h2>ローカル回帰</h2><div class="scroll"><table><tr><th>試験</th><th>範囲</th><th>結果</th><th>記録</th></tr>
+<tr><td>既定経路</td><td>3D FGMRES+MG、1D/2D、直接MG、uniform-PCG、MG拒否条件</td><td class="ok">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_default_20261203.csv">CSV</a></td></tr>
+<tr><td>既知解</td><td>1D/2D/異方3D、内製とLis</td><td class="ok">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_dimension_20261203.csv">CSV</a></td></tr>
+<tr><td>結合・drift</td><td>非対称Schur系、内製とLis</td><td class="ok">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_coupled_20261203.csv">CSV</a></td></tr>
+<tr><td>入力名</td><td>新旧aliasと競合拒否</td><td class="ok">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_alias_20261203.csv">CSV</a></td></tr>
+<tr><td>LisなしMPIビルド</td><td>既定・既知解・入力名</td><td class="ok">9/9 + 9/9 + 10/10</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_nolis_default_20261203.csv">既定</a> · <a href="../tst/nrfld_solver_poc/wor201_cleanup_nolis_dimension_20261203.csv">既知解</a> · <a href="../tst/nrfld_solver_poc/wor201_cleanup_nolis_alias_20261203.csv">入力名</a></td></tr>
+<tr><td>4 rank AMR</td><td>静的・適応、内製/Lis、各solve線形性診断</td><td class="ok">4/4</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_amr_20261203.csv">CSV</a></td></tr>
+</table></div>
+<p>uniform-PCGは4 cycleとも8反復で、移動前と一致した。AMRの総反復は静的25、適応39で、それぞれ内製とLisで一致し、最終場の差は0。各solveの線形性診断がログに出力された。適応ケースは短時間試験でleaf block数18のままなので、実際のregridを通る検証とは区別する。</p>
+<p>Lisありの最終MPIバイナリSHA256: <code>b5cb75edbb281c6fcbc167bda907a0f7c5fcce3bd23c4d56258a45fc5a04d2da</code>。Lisなしの全体ビルドでも上記ゲートを確認した。実行時間は単回のローカル測定であり、性能順位の根拠には用いない。</p></section>
+<section><h2>範囲と次の確認</h2>
+<p>数値ループの移動と設定の集約が中心であり、内製FGMRES+MGの演算、既定値、収束規則は維持した。今回の変更に対するXDジョブは投入していない。過去のXD 112 rank結果は<a href="nrfld_schur_backend_refactor_20261203.html">前回の構成整理レポート</a>を参照できるが、今回の変更後の大規模性能を直接測ったものではない。長時間3D collapseと実際のAMR regridの性能・正しさは継続評価する。</p>
+<p>WOR-114の論文用worktreeはcleanのまま。関連タスクが揃うまでPRは作成しない。</p></section>
+</body></html>
