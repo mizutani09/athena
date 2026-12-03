@@ -5,7 +5,7 @@
 #include <iomanip>
 #include <limits>
 #include "../../globals.hpp"
-#include "linearMG.hpp"
+#include "schur_multigrid_backend.hpp"
 #include "../linear_solver.hpp"
 #include "../../coordinates/coordinates.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
@@ -14,7 +14,7 @@
 #include <mpi.h>
 #endif
 
-void SchurLinearSolverDriver::PrintHandoffDiagnostic(const char *stage, bool native) {
+void SchurMultigridBackend::PrintHandoffDiagnostic(const char *stage, bool native) {
   const int di[6]={-1,1,0,0,0,0}, dj[6]={0,0,-1,1,0,0}, dk[6]={0,0,0,0,-1,1};
   const int cf[6]={linearSolver::DXMF,linearSolver::DXPF,linearSolver::DYMF,
                    linearSolver::DYPF,linearSolver::DZMF,linearSolver::DZPF};

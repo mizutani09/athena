@@ -23,6 +23,9 @@ def main():
             text += f"\n<nrfld>\nlinear_preconditioner = {pc}\npetsc_method = {method}\n"
             label = f"{name}_petsc_{method}_{pc}"
             row = run(binary, args.out / label, text, 2, axis, mesh, extent, label)
+            if "[SCHUR_DRIVER] solver=petsc mg_backend=0" not in (
+                    args.out / label / "run.log").read_text():
+                row["status"] = "failed: MG backend created for non-MG PETSc"
             row.update(solver="petsc", method=method, preconditioner=pc)
             rows.append(row)
             print(row, flush=True)
@@ -42,6 +45,7 @@ def main():
              "-np", "2", str(binary), "-i", "athinput"], cwd=directory,
             stdout=log, stderr=subprocess.STDOUT, timeout=120, check=False)
     output = (directory / "run.log").read_text()
+    backend_ok = "[SCHUR_DRIVER] solver=petsc mg_backend=1" in output
     lines = [line for line in output.splitlines()
              if line.startswith("[LINEAR_PETSC]")]
     residuals = [float(re.search(r"relative_residual=([\deE+.-]+)", line).group(1))
@@ -54,7 +58,7 @@ def main():
                      max_rss_kb=timing[-1][1] if timing else "",
                      max_true_relative_residual=max(residuals, default=""),
                      peak_error="", volume_error="",
-                     status=("pass" if result.returncode == 0 and "cycle=4" in output
+                     status=("pass" if backend_ok and result.returncode == 0 and "cycle=4" in output
                              and residuals and max(residuals) < 1.e-8 else "failed"),
                      solver="petsc", method="fgmres", preconditioner="mg_vcycle"))
     print(rows[-1], flush=True)

@@ -1,0 +1,14 @@
+case,axis,mesh,spacing,ranks,solves,iterations,wall_s,max_rss_kb,max_true_relative_residual,peak_error,volume_error,status,solver,method,preconditioner
+one_dim_petsc_fgmres_jacobi,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.80,40344,2.193842409123894e-14,6.2401371014875195e-06,0.0,pass,petsc,fgmres,jacobi
+one_dim_petsc_fgmres_none,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.80,40280,2.1936179866203327e-14,6.2401371014875195e-06,0.0,pass,petsc,fgmres,none
+one_dim_petsc_gmres_jacobi,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.73,42324,2.1947174433949252e-14,6.2401371014875195e-06,0.0,pass,petsc,gmres,jacobi
+one_dim_petsc_bcgs_jacobi,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.78,40296,1.5167843956568178e-15,6.2401371014875195e-06,0.0,pass,petsc,bcgs,jacobi
+two_dim_petsc_fgmres_jacobi,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,0.78,41080,3.60184056480428e-15,6.649899344290944e-06,0.0,pass,petsc,fgmres,jacobi
+two_dim_petsc_fgmres_none,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,1.29,41152,3.382011299781911e-15,6.649899344290944e-06,0.0,pass,petsc,fgmres,none
+two_dim_petsc_gmres_jacobi,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,1.15,43132,3.4666292431433104e-15,6.649899344290944e-06,0.0,pass,petsc,gmres,jacobi
+two_dim_petsc_bcgs_jacobi,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,0.91,40832,5.436037798703658e-16,6.649899344290944e-06,0.0,pass,petsc,bcgs,jacobi
+anisotropic3d_petsc_fgmres_jacobi,3,24x12x8,0.0625x0.075x0.1,2,4,1/1/1/1,1.15,49432,1.5423662862200564e-14,5.876651137715072e-06,0.0,pass,petsc,fgmres,jacobi
+anisotropic3d_petsc_fgmres_none,3,24x12x8,0.0625x0.075x0.1,2,4,1/1/1/1,1.14,49368,1.996139843599402e-14,5.876651137715072e-06,0.0,pass,petsc,fgmres,none
+anisotropic3d_petsc_gmres_jacobi,3,24x12x8,0.0625x0.075x0.1,2,4,1/1/1/1,1.18,51328,1.5407509685809703e-14,5.876651137715072e-06,0.0,pass,petsc,gmres,jacobi
+anisotropic3d_petsc_bcgs_jacobi,3,24x12x8,0.0625x0.075x0.1,2,4,1/1/1/1,1.38,49280,4.0539461532904535e-16,5.876651137715072e-06,0.0,pass,petsc,bcgs,jacobi
+three_dim_petsc_fgmres_mg,3,16x16x16,0.0625x0.0625x0.0625,2,4,4/4/4/4,1.37,55128,1.7154900761593008e-11,,,pass,petsc,fgmres,mg_vcycle

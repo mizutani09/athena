@@ -4,7 +4,7 @@
 #include <utility>
 
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-#include "linearMG/linearMG.hpp"
+#include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_lis_bridge.hpp"
 
 class LisBuiltinSchurPreconditioner final : public SchurPreconditioner {

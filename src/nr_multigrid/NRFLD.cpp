@@ -26,6 +26,7 @@
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
 #include "../linear_solver/linear_solver.hpp"
+#include "../linear_solver/linearMG/linearMG.hpp"
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "../utils/nrfld_face_reconstruction.hpp"
@@ -342,7 +343,6 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
 
   if (NRMGFLD_ENABLED) {
     pschur_driver_ = new SchurLinearSolverDriver(pm, pin, this);
-    pmy_mesh_->pmlmd = pschur_driver_;
 
     nr_mesh_bcs_[inner_x1] =
                 GetBoundaryFlag(pin->GetOrAddString("nrfld", "ix1_bc", "none"));
@@ -772,8 +772,11 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
     //               AthenaArray<Real>::DataStatus::empty)), // ? caution!
     // nrbvar(pmb, &u_, &coarse_u_, u_flux_, true),
     // plmg_ = new linearMG(pmy_driver_->plinsolver_->Solve(), pmb, pin);
-    if (NRMGFLD_ENABLED) {
-      plmg_ = new linearMG(pmy_driver_->pschur_driver_, pmb, pin, this);
+    plmg_ = nullptr;
+    pmb->plmg = nullptr;
+    if (NRMGFLD_ENABLED && pmy_driver_->pschur_driver_->HasMultigridBackend()) {
+      plmg_ = new linearMG(&pmy_driver_->pschur_driver_->MultigridBackend(),
+                          pmb, pin, this);
       pmb->plmg = plmg_;
     }
  }

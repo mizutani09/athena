@@ -27,7 +27,7 @@
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
 #include "../fld/fld.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 // #include "../task_list/nr_task_list.hpp"
 
 #ifdef MPI_PARALLEL
@@ -38,7 +38,8 @@ class Mesh;
 class MeshBlock;
 class ParameterInput;
 class Coordinates;
-// class linearMG;
+class linearMG;
+class SchurMultigridBackend;
 // class SchurLinearSolverDriver;
 class FLD;
 
@@ -182,6 +183,8 @@ class NRFLD : public NewtonRaphson {
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
   friend class SchurLinearSolverDriver;
+  friend class SchurMultigridBackend;
+  friend class AthenaSchurLinearSystem;
 
   // for boundaries
   AthenaArray<Real> coarse_u_;
@@ -236,7 +239,7 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   NRFLDDriver(Mesh *pm, ParameterInput *pin);
   ~NRFLDDriver();
   bool RequiresCubicMeshBlock() const final {
-    return pschur_driver_->NeedsMultigridStorage();
+    return pschur_driver_->RequiresCubicMeshBlock();
   }
   void RunJacobianDiagnostics() final;
   void RunDirectionDiagnostic() final;
@@ -251,6 +254,7 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   friend class NRBoundaryValues;
   friend class NRFLD;
   friend class SchurLinearSolverDriver;
+  friend class SchurMultigridBackend;
   friend class linearMG;
 
   // Single-rank, periodic, uncoupled Test C diagnostics; disabled by default.

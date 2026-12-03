@@ -1,5 +1,5 @@
 // Reference uniform PCG for the Athena++ NR-FLD Schur stencil.
-// The numerical loop and stopping rule are preserved from SchurLinearSolverDriver.
+// The numerical loop and stopping rule are preserved from SchurMultigridBackend.
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -11,8 +11,8 @@
 #include "../globals.hpp"
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
-#include "../task_list/linmg_task_list.hpp"
-#include "linearMG/linearMG.hpp"
+#include "../task_list/schur_boundary_task_list.hpp"
+#include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_athena_system.hpp"
 #include "schur_stencil.hpp"
 #include "schur_uniform_pcg.hpp"
@@ -22,12 +22,12 @@ void UniformPCGSchurLinearSolver::Solve(
   auto *adapter = dynamic_cast<AthenaSchurLinearSystem*>(&system);
   if (adapter == nullptr)
     throw std::invalid_argument("uniform-PCG needs the Athena NR-FLD adapter");
-  SchurLinearSolverDriver &driver = adapter->driver_;
+  SchurMultigridBackend &driver = *adapter->mg_;
   const int stage = adapter->stage_;
   auto &nranks_ = driver.nranks_;
   auto &pmy_mesh_ = driver.pmy_mesh_;
   auto &dt_ = driver.dt_;
-  auto &linmgtlist_ = driver.linmgtlist_;
+  auto &boundary_tasks_ = driver.boundary_tasks_;
   const Real uniform_pcg_threshold_ = driver.uniform_pcg_threshold_;
   const int uniform_pcg_max_iterations_ = driver.uniform_pcg_max_iterations_;
   if (nranks_ != 1 || pmy_mesh_->nbtotal != 1 || pmy_mesh_->nblocal != 1
@@ -89,7 +89,7 @@ void UniformPCGSchurLinearSolver::Solve(
   while (relative_residual > uniform_pcg_threshold_
          && iterations < uniform_pcg_max_iterations_) {
     delta = p;
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+    boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
     long double pap = 0.0L;
     for (int k = ks; k <= ke; ++k)
       for (int j = js; j <= je; ++j)
@@ -137,7 +137,7 @@ void UniformPCGSchurLinearSolver::Solve(
   }
 
   delta = x;
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
   if (Globals::my_rank == 0) {
     std::cout << "[LINEAR_PCG] iterations=" << iterations
               << " relative_residual=" << relative_residual

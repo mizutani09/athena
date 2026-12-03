@@ -2,6 +2,7 @@
 """Exercise the reusable FGMRES through the NR-FLD Schur adapter on MPI."""
 import argparse
 import csv
+import re
 from pathlib import Path
 import sys
 
@@ -24,6 +25,9 @@ def main():
             case = f"{name}_{solver}_{preconditioner}"
             text = payload(mesh,block,extent,axis,solver,preconditioner,"user")
             row = run(binary,args.out / case,text,2,axis,mesh,extent,case)
+            output = (args.out / case / "run.log").read_text()
+            match = re.search(r"\[SCHUR_DRIVER\].*mg_backend=(\d+)",output)
+            row["mg_backend"] = int(match.group(1)) if match else -1
             row["solver"] = solver
             row["preconditioner"] = preconditioner
             rows.append(row)
@@ -41,6 +45,9 @@ def main():
             raise SystemExit(f"physical history differs for axis {axis}")
     if any(row["status"] != "pass" for row in rows):
         raise SystemExit(1)
+    if any(row["mg_backend"] != (1 if row["axis"] == 3 else 0)
+           for row in rows):
+        raise SystemExit("incorrect MG backend selection")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
-#ifndef TASK_LIST_LINMG_TASK_LIST_HPP_
-#define TASK_LIST_LINMG_TASK_LIST_HPP_
+#ifndef TASK_LIST_SCHUR_BOUNDARY_TASK_LIST_HPP_
+#define TASK_LIST_SCHUR_BOUNDARY_TASK_LIST_HPP_
 //========================================================================================
 // Athena++ astrophysical MHD code
 // Copyright(C) 2014 James M. Stone <jmstone@princeton.edu> and other code contributors
 // Licensed under the 3-clause BSD License, see LICENSE file for details
 //========================================================================================
-//! \file linmg_task_list.hpp
-//! \brief define LinearMGTaskList
+//! \file schur_boundary_task_list.hpp
+//! \brief exchange and fill Newton-Schur correction boundaries
 
 // C headers
 
@@ -22,19 +22,19 @@ class Mesh;
 class MeshBlock;
 
 //----------------------------------------------------------------------------------------
-//! \class LinearMGBoundaryTaskList
-//! \brief data and function definitions for LinearMGBoundaryTaskList derived class
+//! \class SchurCorrectionBoundaryTaskList
+//! \brief data and function definitions for SchurCorrectionBoundaryTaskList derived class
 
-class LinearMGBoundaryTaskList : public TaskList {
+class SchurCorrectionBoundaryTaskList : public TaskList {
  public:
-  LinearMGBoundaryTaskList(ParameterInput *pin, Mesh *pm);
+  SchurCorrectionBoundaryTaskList(ParameterInput *pin, Mesh *pm);
 
   // functions
-  TaskStatus ClearLinearMGBoundary(MeshBlock *pmb, int stage);
-  TaskStatus SendLinearMGBoundary(MeshBlock *pmb, int stage);
-  TaskStatus ReceiveLinearMGBoundary(MeshBlock *pmb, int stage);
-  TaskStatus SetLinearMGBoundary(MeshBlock *pmb, int stage);
-  TaskStatus ProlongateLinearMGBoundary(MeshBlock *pmb, int stage);
+  TaskStatus ClearBoundary(MeshBlock *pmb, int stage);
+  TaskStatus SendBoundary(MeshBlock *pmb, int stage);
+  TaskStatus ReceiveBoundary(MeshBlock *pmb, int stage);
+  TaskStatus SetBoundary(MeshBlock *pmb, int stage);
+  TaskStatus ProlongateBoundary(MeshBlock *pmb, int stage);
   TaskStatus PhysicalBoundary(MeshBlock *pmb, int stage);
 
  private:
@@ -47,7 +47,7 @@ class LinearMGBoundaryTaskList : public TaskList {
 
 //----------------------------------------------------------------------------------------
 //! 64-bit integers with "1" in different bit positions used to ID  each hydro task.
-namespace LinearMGBoundaryTaskNames {
+namespace SchurCorrectionBoundaryTaskNames {
 const TaskID NONE(0);
 const TaskID CLEAR_DATA(1);
 
@@ -57,4 +57,4 @@ const TaskID SETB_DATA_BND(4);
 const TaskID PROLONG_DATA_BND(5);
 const TaskID DATA_PHYS_BND(6);
 }
-#endif // TASK_LIST_LINMG_TASK_LIST_HPP_
+#endif // TASK_LIST_SCHUR_BOUNDARY_TASK_LIST_HPP_

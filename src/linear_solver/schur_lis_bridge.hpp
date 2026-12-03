@@ -10,13 +10,13 @@
 #include "../athena.hpp"
 
 class linearMG;
-class SchurLinearSolverDriver;
+class SchurMultigridBackend;
 
 // Lis types and callbacks stay inside the optional backend boundary.
 class SchurLisBridge {
  public:
   struct UserContext {
-    SchurLinearSolverDriver *driver;
+    SchurMultigridBackend *driver;
     std::vector<linearMG*> blocks;
     std::vector<Real> factors;
     LIS_INT local_size;

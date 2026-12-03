@@ -28,7 +28,7 @@
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "Newton_Raphson.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 #include "../linear_solver/linear_solver.hpp"
 #include "../task_list/nr_task_list.hpp"
 #include "../utils/nrfld_prototype_flags.hpp"

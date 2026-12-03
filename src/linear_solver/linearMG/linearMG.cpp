@@ -36,9 +36,10 @@
 #include "../../mesh/mesh.hpp"
 #include "../../nr_multigrid/NRFLD.hpp"
 #include "../../parameter_input.hpp"
-#include "../../task_list/linmg_task_list.hpp"
+#include "../../task_list/schur_boundary_task_list.hpp"
 #include "../../utils/nrfld_prototype_flags.hpp"
-#include "linearMG.hpp"
+#include "schur_multigrid_backend.hpp"
+#include "../schur_linear_solver_driver.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -130,23 +131,29 @@ inline Real ApplyMatrixOffDiagonal(const AthenaArray<Real> &matrix,
 }
 
 //----------------------------------------------------------------------------------------
-//! \fn SchurLinearSolverDriver::linearMGFLDDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
-//! \brief SchurLinearSolverDriver constructor
+//! \fn SchurMultigridBackend::linearMGFLDDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
+//! \brief SchurMultigridBackend constructor
 
-SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
+SchurMultigridBackend::SchurMultigridBackend(
+    Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd,
+    SchurLinearSolverDriver *owner, SchurLinearSolver *solver,
+    SchurSolverOptions options, SchurCorrectionBoundaryTaskList *boundary_tasks,
+    const std::string &solver_name)
     : MultigridDriver(pm, pm->LinearMGBoundaryFunction_,
                           pm->LinearMGCoeffBoundaryFunction_,
                           nullptr,
                           nullptr,
                           1, linearSolver::NCOEFF, LinearMGMatrixCount(pin), true),
-      pnrd_(pnrd), cache_coefficient_hierarchy_(true),
+      boundary_tasks_(boundary_tasks), pnrd_(pnrd), owner_(owner),
+      cache_coefficient_hierarchy_(true),
       coefficient_hierarchy_cached_(false), npostsolve_smooth_(0),
       nsmoothing_only_sweeps_(256), direct_coarse_solve_(true),
       coarse_diagnostics_(false), coarse_direct_max_cells_(64),
       coarse_diagnostic_limit_(4), coarse_diagnostic_count_(0),
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
       coefficient_diagnostic_count_(0),
-      uniform_pcg_threshold_(1.0e-10), uniform_pcg_max_iterations_(10000),
+      solver_(solver), uniform_pcg_threshold_(1.0e-10),
+      uniform_pcg_max_iterations_(10000), solver_options_(options),
       galerkin_coarse_operator_(false), experimental_27_point_galerkin_(false) {
   eps_ = pin->GetOrAddReal("nrfld", "threshold", -1.0);
   niter_ = pin->GetOrAddInteger("nrfld", "niteration", -1);
@@ -170,11 +177,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
       "nrfld", "uniform_pcg_threshold", 1.0e-10);
   uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
       "nrfld", "uniform_pcg_max_iterations", 10000);
-  auto selection = SelectSchurSolver(pin,
-      pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1,
-      pm->multilevel, ffas_, residual_minimizing_prolongation_);
-  const std::string linear_solver = selection.name;
-  solver_ = std::move(selection.solver);
+  const std::string &linear_solver = solver_name;
   if (NeedsMultigridStorage()
       && (pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1)) {
     std::cerr << "NR-FLD multigrid requires 3D; choose a solver and "
@@ -182,7 +185,6 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
               << std::endl;
     std::exit(EXIT_FAILURE);
   }
-  solver_options_ = ReadSchurSolverOptions(pin);
   fgmres_flux_form_matvec_ = pin->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
   const std::string coarse_operator = pin->GetString("nrfld", "coarse_operator");
@@ -195,7 +197,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
     experimental_27_point_galerkin_ = true;
   } else {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator must be rediscretized, galerkin, or "
         << "galerkin_27_experimental." << std::endl;
     ATHENA_ERROR(msg);
@@ -225,7 +227,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
     direct_coarse_solve_ = false;
   } else {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_solver must be direct or legacy." << std::endl;
     ATHENA_ERROR(msg);
   }
@@ -250,7 +252,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
       || coefficient_diagnostic_limit_ < 0 || divergence_patience_ <= 0
       || max_transient_growth_ < 1.0) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "coarse_direct_max_cells and linear_divergence_patience must be positive, "
         << "diagnostic limits must be non-negative, and "
         << "linear_max_transient_growth must be >= 1." << std::endl;
@@ -258,7 +260,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   }
   if (nsmoothing_only_sweeps_ <= 0) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "The nrfld/smoothing_only_sweeps parameter must be positive." << std::endl;
     ATHENA_ERROR(msg);
   }
@@ -285,7 +287,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   if (galerkin_coarse_operator_ && !experimental_27_point_galerkin_
       && fprolongation_ != 2) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator=galerkin requires "
         << "nrfld/prolongation=constant.  The existing volume-average restriction "
         << "is the scaled transpose of constant prolongation; trilinear/tricubic "
@@ -295,7 +297,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   }
   if (experimental_27_point_galerkin_ && fprolongation_ == 1) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator=galerkin_27_experimental supports trilinear "
         << "or constant prolongation, not tricubic.  Its retained RAP builder "
         << "contains trilinear weights only." << std::endl;
@@ -303,7 +305,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   }
   if (galerkin_coarse_operator_ && pm->multilevel) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "The Galerkin hierarchy currently supports uniform MeshBlock "
         << "topology only; AMR/SMR remains outside WOR-53." << std::endl;
     ATHENA_ERROR(msg);
@@ -400,7 +402,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   if (galerkin_coarse_operator_ && has_physical_boundary
       && !galerkin_zero_physical_boundaries) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in SchurLinearSolverDriver::SchurLinearSolverDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "The current Galerkin boundary elimination requires zero correction "
         << "values in physical ghost-cell centres.  Set "
         << "nrfld/galerkin_zero_physical_boundaries=true only when every enrolled "
@@ -417,8 +419,6 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
   // Allocate the root multigrid only for a solver or diagnostic that uses it.
   mgroot_ = NeedsMultigridStorage()
       ? new linearMG(this, nullptr, pin, nullptr) : nullptr;
-
-  linmgtlist_ = new LinearMGBoundaryTaskList(pin, pm);
 
   int nth = 1;
 #ifdef OPENMP_PARALLEL
@@ -438,7 +438,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(Mesh *pm, ParameterInput *pin, 
 //----------------------------------------------------------------------------------------
 //! \brief Restrict the FLD stencil coefficients while preserving their geometry
 
-void SchurLinearSolverDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
+void SchurMultigridBackend::RestrictCoefficientCell(AthenaArray<Real> &dst,
                                              const AthenaArray<Real> &src,
                                              int ck, int cj, int ci,
                                              int fk, int fj, int fi) {
@@ -500,7 +500,7 @@ void SchurLinearSolverDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void SchurLinearSolverDriver::SolveCoarsestGrid()
+//! \fn void SchurMultigridBackend::SolveCoarsestGrid()
 //! \brief Solve the small root-grid system directly, including boundary aliases.
 //!
 //! A one-cell periodic diffusion grid is a particularly important case.  All six
@@ -508,7 +508,7 @@ void SchurLinearSolverDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
 //! Treating those neighbors as lagged Jacobi values instead gives a convergence factor
 //! arbitrarily close to one in diffusion-dominated NR-FLD systems.  Probing the actual
 //! boundary-aware operator also handles two-cell periodic aliases without special cases.
-void SchurLinearSolverDriver::SolveCoarsestGrid() {
+void SchurMultigridBackend::SolveCoarsestGrid() {
   if (!direct_coarse_solve_ || ffas_) {
     MultigridDriver::SolveCoarsestGrid();
     return;
@@ -632,7 +632,7 @@ void SchurLinearSolverDriver::SolveCoarsestGrid() {
       if (!std::isfinite(pivot_abs) || !(row_scale > 0.0)
           || !(pivot_abs > std::numeric_limits<Real>::epsilon()*row_scale)) {
         if (Globals::my_rank == 0)
-          std::cout << "### Warning in SchurLinearSolverDriver::SolveCoarsestGrid\n"
+          std::cout << "### Warning in SchurMultigridBackend::SolveCoarsestGrid\n"
                     << "Direct coarse matrix is singular; using legacy smoother."
                     << std::endl;
         for (int vv = 0; vv < nvar_; ++vv)
@@ -677,30 +677,29 @@ void SchurLinearSolverDriver::SolveCoarsestGrid() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn SchurLinearSolverDriver::~SchurLinearSolverDriver()
-//! \brief SchurLinearSolverDriver destructor
+//! \fn SchurMultigridBackend::~SchurMultigridBackend()
+//! \brief SchurMultigridBackend destructor
 
-SchurLinearSolverDriver::~SchurLinearSolverDriver() {
+SchurMultigridBackend::~SchurMultigridBackend() {
   const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
-  if (trace_dtor) std::cout << "[DTOR] SchurLinearSolverDriver delete linmgtlist_" << std::endl;
-  delete linmgtlist_;
-  if (trace_dtor) std::cout << "[DTOR] SchurLinearSolverDriver delete mgroot_" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend keeps shared boundary tasks" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete mgroot_" << std::endl;
   delete mgroot_;
-  if (trace_dtor) std::cout << "[DTOR] SchurLinearSolverDriver delete mgtlist_" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete mgtlist_" << std::endl;
   delete mgtlist_;
-  if (trace_dtor) std::cout << "[DTOR] SchurLinearSolverDriver delete[] temp" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete[] temp" << std::endl;
   delete [] temp;
 }
 
-void SchurLinearSolverDriver::SynchronizeCorrectionBoundaries(int stage) {
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+void SchurMultigridBackend::SynchronizeCorrectionBoundaries(int stage) {
+  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
 }
 
 
 //----------------------------------------------------------------------------------------
 //! \brief Report coefficient contrast and coarse-operator consistency by MG level.
 
-void SchurLinearSolverDriver::PrintCoefficientDiagnostics() {
+void SchurMultigridBackend::PrintCoefficientDiagnostics() {
   auto fingerprint_value = [](Real value, std::uint64_t address) {
     std::uint64_t bits = 0;
     std::memcpy(&bits, &value, sizeof(Real));
@@ -966,10 +965,10 @@ void SchurLinearSolverDriver::PrintCoefficientDiagnostics() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn linearMG::linearMG(SchurLinearSolverDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
+//! \fn linearMG::linearMG(SchurMultigridBackend *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
 //! \brief linearMG constructor
 
-linearMG::linearMG(SchurLinearSolverDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
+linearMG::linearMG(SchurMultigridBackend *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
   : Multigrid(pmd, pmb, 1, pmb != nullptr && !pmd->NeedsMultigridStorage()),
   // pmd_(pmd),
   omega_(pmd->omega_), fsmoother_(pmd->fsmoother_),
@@ -1002,7 +1001,7 @@ linearMG::~linearMG() {
 //! constant, its scaled transpose, in the production path.  A seven-point fine operator
 //! therefore remains exactly seven-point on every coarse level.  The former wider RAP
 //! builder is retained for explicit galerkin_27_experimental use with trilinear transfer.
-void SchurLinearSolverDriver::BuildGalerkinHierarchy() {
+void SchurMultigridBackend::BuildGalerkinHierarchy() {
   if (!galerkin_coarse_operator_) return;
 
   auto floor_half = [](int q) { return q >= 0 ? q/2 : -((-q + 1)/2); };
@@ -1142,30 +1141,7 @@ void SchurLinearSolverDriver::BuildGalerkinHierarchy() {
   }
 }
 
-void SchurLinearSolverDriver::ApplyJacobiPreconditioner(const FGMRESBlockVector &rhs,
-                                                FGMRESBlockVector &out, int &calls) {
-  for (std::size_t b = 0; b < rhs.size(); ++b) {
-    MeshBlock *pmb = pmy_mesh_->my_blocks(b);
-    const AthenaArray<Real> &coeff = pmb->pnr->coeff_;
-    const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-    out[b].ZeroClear();
-    for (int k = pmb->ks; k <= pmb->ke; ++k)
-      for (int j = pmb->js; j <= pmb->je; ++j)
-        for (int i = pmb->is; i <= pmb->ie; ++i) {
-          const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
-          if (!std::isfinite(diag) || diag == 0.0)
-            throw std::runtime_error("nonfinite or zero NR-FLD Schur Jacobi diagonal");
-          if (solver_options_.compact_basis)
-            out[b](k-pmb->ks,j-pmb->js,i-pmb->is) =
-                rhs[b](k-pmb->ks,j-pmb->js,i-pmb->is)/diag;
-          else
-            out[b](k,j,i) = rhs[b](k,j,i)/diag;
-        }
-  }
-  ++calls;
-}
-
-void SchurLinearSolverDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
+void SchurMultigridBackend::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
                                            FGMRESBlockVector &z,
                                            int &preconditioner_calls) {
   current_level_ = fmglevel_ = ntotallevel_ - 1;
@@ -1233,137 +1209,7 @@ void SchurLinearSolverDriver::ApplyMGPreconditioner(const FGMRESBlockVector &rhs
 //! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.
 //! The selected SchurPreconditioner supplies a right-preconditioned direction;
 //! FGMRES also permits a nonstationary MG V-cycle response.
-void SchurLinearSolverDriver::LoadSchurCorrection(const FGMRESBlockVector &x,
-                                         const SchurVectorOps &vector_ops,
-                                         int stage) {
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      MeshBlock *pmb = pmy_mesh_->my_blocks(b);
-      AthenaArray<Real> &delta = pmb->pnr->delta_u_;
-      delta.ZeroClear();
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            delta(k,j,i) = vector_ops.At(x,b,k,j,i);
-    }
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-}
-
-void SchurLinearSolverDriver::ApplySchurOperator(const FGMRESBlockVector &x,
-                                       FGMRESBlockVector &y,
-                                       const SchurVectorOps &vector_ops,
-                                       int stage) {
-    LoadSchurCorrection(x,vector_ops,stage);
-    if (NRFLDPrototype::CenteredFaceTrial())
-      static_cast<NRFLDDriver*>(pmy_mesh_->my_blocks(0)->pnr->pmy_driver_)
-          ->SyncCorrectionFaceMoments();
-    if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {
-      // A secant of the frozen-coefficient radiation residual.  The Newton
-      // state and Krylov direction already have identical coarse/fine ghost
-      // operators, so this includes the shared interface flux in Jv.  Keep
-      // the subtraction in long double to resolve small Krylov directions.
-      constexpr long double h = 1.0e-4L;
-      for (std::size_t b = 0; b < y.size(); ++b) {
-        MeshBlock *pmb = pmy_mesh_->my_blocks(b);
-        const AthenaArray<Real> &u = pmb->pnr->u_;
-        const AthenaArray<Real> &uold = pmb->pnr->uold_;
-        const AthenaArray<Real> &delta = pmb->pnr->delta_u_;
-        const AthenaArray<Real> &coeff = pmb->pnr->coeff_;
-        const long double fac = static_cast<long double>(dt_)
-            /SQR(static_cast<long double>(pmb->pcoord->dx1f(pmb->is)));
-        y[b].ZeroClear();
-        for (int k = pmb->ks; k <= pmb->ke; ++k)
-          for (int j = pmb->js; j <= pmb->je; ++j)
-            for (int i = pmb->is; i <= pmb->ie; ++i) {
-              const long double center = u(k,j,i);
-              const long double direction = delta(k,j,i);
-              const long double old = uold(k,j,i);
-              const long double neighbor[6] = {
-                  u(k,j,i-1),u(k,j,i+1),u(k,ActiveJ(u,j-1),i),u(k,ActiveJ(u,j+1),i),
-                  u(ActiveK(u,k-1),j,i),u(ActiveK(u,k+1),j,i)};
-              const long double neighbor_direction[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,ActiveJ(delta,j-1),i),
-                  delta(k,ActiveJ(delta,j+1),i),delta(ActiveK(delta,k-1),j,i),delta(ActiveK(delta,k+1),j,i)};
-              long double base = center-old;
-              long double trial = center+h*direction-old;
-              for (int face = 0; face < 6; ++face) {
-                const long double d = -coeff(linearSolver::DXMF+face,k,j,i);
-                base -= fac*d*(neighbor[face]-center);
-                trial -= fac*d*((neighbor[face]+h*neighbor_direction[face])
-                                -(center+h*direction));
-              }
-              vector_ops.At(y,b,k,j,i) = static_cast<Real>((trial-base)/h);
-            }
-      }
-      return;
-    }
-    for (std::size_t b = 0; b < y.size(); ++b) {
-      MeshBlock *pmb = pmy_mesh_->my_blocks(b);
-      const AthenaArray<Real> &delta = pmb->pnr->delta_u_;
-      const AthenaArray<Real> &coeff = pmb->pnr->coeff_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-      y[b].ZeroClear();
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            if (NRFLDPrototype::CenteredFaceTrial()) {
-              const long double center = delta(k,j,i);
-              long double face_sum = coeff(linearSolver::DCCF,k,j,i);
-              long double centered_value = static_cast<long double>(
-                  coeff(linearSolver::DCCS,k,j,i))*center;
-              const long double neighbor[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,ActiveJ(delta,j-1),i),
-                  delta(k,ActiveJ(delta,j+1),i),delta(ActiveK(delta,k-1),j,i),delta(ActiveK(delta,k+1),j,i)};
-              for (int face = 0; face < 6; ++face) {
-                const long double flux = coeff(linearSolver::DXMF+face,k,j,i);
-                face_sum += flux;
-                centered_value -= static_cast<long double>(fac)
-                    *static_cast<NRFLD*>(pmb->pnr)->CenteredInterfaceFaceTerm(
-                        delta,-flux,neighbor[face],center,face,k,j,i);
-                centered_value += static_cast<long double>(
-                    coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
-              }
-              centered_value += static_cast<long double>(fac)*face_sum*center;
-              vector_ops.At(y,b,k,j,i) = static_cast<Real>(centered_value);
-              continue;
-            }
-            Real value = SchurStencil::Apply(coeff,delta,fac,k,j,i);
-            if (fgmres_flux_form_matvec_) {
-              // Reorder the same seven-point row into center plus neighbor
-              // differences. The large diffusion diagonal then cancels its
-              // off-diagonals before multiplication by a nearly uniform x.
-              constexpr int faces[6] = {
-                  linearSolver::DXMF, linearSolver::DXPF,
-                  linearSolver::DYMF, linearSolver::DYPF,
-                  linearSolver::DZMF, linearSolver::DZPF};
-              constexpr int sources[6] = {
-                  linearSolver::DXMS, linearSolver::DXPS,
-                  linearSolver::DYMS, linearSolver::DYPS,
-                  linearSolver::DZMS, linearSolver::DZPS};
-              const Real neighbors[6] = {
-                  delta(k,j,i-1), delta(k,j,i+1), delta(k,ActiveJ(delta,j-1),i),
-                  delta(k,ActiveJ(delta,j+1),i), delta(ActiveK(delta,k-1),j,i), delta(ActiveK(delta,k+1),j,i)};
-              const long double center = delta(k,j,i);
-              long double local = coeff(linearSolver::DCCS,k,j,i)
-                  + static_cast<long double>(fac)*coeff(linearSolver::DCCF,k,j,i);
-              long double flux_value = 0.0L;
-              for (int face=0; face<6; ++face) {
-                const long double off = static_cast<long double>(fac)
-                    *coeff(faces[face],k,j,i) + coeff(sources[face],k,j,i);
-                local += off;
-                flux_value += off*(static_cast<long double>(neighbors[face])-center);
-              }
-              value = static_cast<Real>(local*center + flux_value);
-            }
-            vector_ops.At(y,b,k,j,i) = value;
-          }
-        }
-      }
-    }
-}
-
-
-
-void SchurLinearSolverDriver::SolveMG() {
+void SchurMultigridBackend::SolveMG() {
   if (smoothing_only_) {
     // The NR globalization fallback must not use any coarse-grid correction.
     // Preserve its neutral correction and the common post-solve handoff.
@@ -1385,8 +1231,12 @@ void SchurLinearSolverDriver::SolveMG() {
   }
 }
 
-void SchurLinearSolverDriver::Solve(int stage, Real dt) {
-  // std::cout << "In SchurLinearSolverDriver::Solve()" << std::endl;
+void SchurMultigridBackend::Solve(int stage, Real dt) {
+  owner_->Solve(stage,dt);
+}
+
+void SchurMultigridBackend::Prepare(int stage, Real dt) {
+  // std::cout << "In SchurMultigridBackend::Solve()" << std::endl;
   dt_ = dt;
   // Construct the linearMG array
   vmg_.clear();
@@ -1447,14 +1297,13 @@ void SchurLinearSolverDriver::Solve(int stage, Real dt) {
     }
   }
   // std::cout << "setup done at " << Globals::my_rank << std::endl;
-  AthenaSchurLinearSystem system(*this,stage,solver_options_.compact_basis);
-  solver_->Solve(system);
-  // std::cout << "linearMG solve finished at " << Globals::my_rank << std::endl;
+}
 
+void SchurMultigridBackend::Finish(int stage) {
   // std::cout << "Result retrieved from linearMG at " << Globals::my_rank << std::endl;
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("retrieved", false);
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("boundary", false);
   // MG and MeshRefinement use slightly different coarse/fine ghost
@@ -1519,7 +1368,7 @@ void SchurLinearSolverDriver::Solve(int stage, Real dt) {
         }
       }
     }
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+    boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
   }
   // std::cout << "linearMG boundary conditions applied." << std::endl;
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
@@ -1726,11 +1575,11 @@ void linearMG::CalculateFASRHS(AthenaArray<Real> &src, const AthenaArray<Real> &
 
 //caution, just copied from mg_gravity.cpp
 //----------------------------------------------------------------------------------------
-//! \fn void SchurLinearSolverDriver::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
+//! \fn void SchurMultigridBackend::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
 //!                           AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse)
 //! \brief prolongate octet boundaries using the flux conservation formula
 
-void SchurLinearSolverDriver::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
+void SchurMultigridBackend::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
                       AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse) {
   // std::cout << "In linearMGFLDDriver::ProlongateOctetBoundariesFluxCons" << std::endl;
   constexpr Real ot = 1.0/3.0;

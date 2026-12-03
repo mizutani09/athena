@@ -4,7 +4,9 @@
 #include "schur_linear_system.hpp"
 #include "schur_backends.hpp"
 
-class SchurLinearSolverDriver;
+class SchurMultigridBackend;
+class SchurCorrectionBoundaryTaskList;
+class Mesh;
 
 // Athena++ NR-FLD adapter. The MG driver is a detail of this implementation.
 class AthenaSchurLinearSystem final : public SchurLinearSystem,
@@ -14,7 +16,9 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
 #endif
                                       {
  public:
-  AthenaSchurLinearSystem(SchurLinearSolverDriver &driver, int stage, bool compact);
+  AthenaSchurLinearSystem(Mesh *mesh, SchurMultigridBackend *mg,
+                          SchurCorrectionBoundaryTaskList *boundary_tasks, int stage,
+                          Real dt, SchurSolverOptions options, bool flux_form);
   SchurVectorOps &Vectors() final { return vectors_; }
   const SchurSolverOptions &Options() const final { return options_; }
   const std::vector<MeshBlock *> &Blocks() const final { return blocks_; }
@@ -37,9 +41,15 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
 
  private:
   friend class UniformPCGSchurLinearSolver;
-  static std::vector<MeshBlock *> OwnedBlocks(SchurLinearSolverDriver &driver);
-  SchurLinearSolverDriver &driver_;
+  void ApplyJacobiPreconditioner(const SchurBlockVector &rhs,
+                                 SchurBlockVector &out, int &calls) const;
+  static std::vector<MeshBlock *> OwnedBlocks(Mesh *mesh);
+  Mesh *mesh_;
+  SchurMultigridBackend *mg_;
+  SchurCorrectionBoundaryTaskList *boundary_tasks_;
   int stage_;
+  Real dt_;
+  bool flux_form_matvec_;
   std::vector<MeshBlock *> blocks_;
   SchurSolverOptions options_;
   SchurVectorOps vectors_;

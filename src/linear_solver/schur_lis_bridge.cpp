@@ -18,11 +18,11 @@
 #include "../linear_solver/linear_solver.hpp"
 #include "../mesh/mesh.hpp"
 #include "../nr_multigrid/NRFLD.hpp"
-#include "linearMG/linearMG.hpp"
+#include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_lis_adapter.hpp"
 #include "schur_lis_bridge.hpp"
 #include "schur_stencil.hpp"
-#include "../task_list/linmg_task_list.hpp"
+#include "../task_list/schur_boundary_task_list.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -54,7 +54,7 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 // Local owned cells are packed in vmg_ order; the correction boundary task
 // supplies ghosts before each matrix-free stencil application. No Lis object
 // escapes this solve.
-void SchurLinearSolverDriver::ResetLisMGState() {
+void SchurMultigridBackend::ResetLisMGState() {
   current_level_ = fmglevel_ = ntotallevel_ - 1;
   mgroot_->current_level_ = nrootlevel_ - 1;
 }
@@ -74,7 +74,7 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   const LIS_INT err = lis_precon_get_user_data(solver->precon, &opaque);
   if (err || opaque == nullptr) LisCallbackAbort("MG preconditioner data unavailable");
   SchurLisBridge::UserContext *ctx = static_cast<SchurLisBridge::UserContext*>(opaque);
-  SchurLinearSolverDriver *driver = ctx->driver;
+  SchurMultigridBackend *driver = ctx->driver;
   if (rhs->n != ctx->local_size || correction->n != rhs->n) {
     LisCallbackAbort("MG vector size mismatch");
   }
@@ -128,7 +128,7 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   return LIS_SUCCESS;
 }
 
-void SchurLinearSolverDriver::SolveLisUser(
+void SchurMultigridBackend::SolveLisUser(
     int stage, const SchurLisOptions &lis_options) {
   static_assert(sizeof(Real) == sizeof(double),
                 "The experimental Lis USER adapter requires double precision");
@@ -275,7 +275,7 @@ void SchurLinearSolverDriver::SolveLisUser(
     }
 #endif
     try {
-      ctx->driver->linmgtlist_->DoTaskListOneStage(ctx->driver->pmy_mesh_,
+      ctx->driver->boundary_tasks_->DoTaskListOneStage(ctx->driver->pmy_mesh_,
                                                    ctx->stage);
     } catch (...) {
       LisCallbackAbort("correction boundary task exception");

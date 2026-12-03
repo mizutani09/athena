@@ -238,10 +238,8 @@ class Mesh {
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
   friend class NewtonRaphsonDriver;
-  // friend class LinearSolverDriver;
-  friend class SchurLinearSolverDriver;
+  friend class SchurMultigridBackend;
   friend class Gravity;
-  // friend class LinearSolver;
   friend class HydroDiffusion;
   friend class FieldDiffusion;
   friend class OrbitalAdvection;
@@ -292,7 +290,6 @@ class Mesh {
   MGCRDiffusionDriver *pmcrd;
   // LinearSolverDriver *pmlinsolver;
   NewtonRaphsonDriver *pmnr;
-  SchurLinearSolverDriver *pmlmd;
   Units *punit;
 
   // implicit radiation iteration

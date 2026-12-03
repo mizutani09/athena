@@ -173,7 +173,7 @@ class Multigrid {
   friend class MGGravityBoundaryValues;
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
-  friend class SchurLinearSolverDriver;
+  friend class SchurMultigridBackend;
 
  protected:
   MultigridDriver *pmy_driver_;

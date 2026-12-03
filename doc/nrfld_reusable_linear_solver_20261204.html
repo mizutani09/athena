@@ -16,35 +16,37 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 </style>
 <main>
 <h1>NR-FLD線形ソルバー構成と共通API</h1>
-<p class="small">2026-12-04 · 実験ブランチ exp/wor199-lis-mpi-20261130 · WOR-194/199/201</p>
-<div class="lead"><strong>結論。</strong> NR-FLDの入口は <code>SchurLinearSolverDriver</code> とし、他モジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開した。既定のnative FGMRES + MGはそのまま。LisとPETScは任意の追加バックエンドである。</div>
+<p class="small">2026-12-04 更新 · 実験ブランチ exp/wor199-lis-mpi-20261130 · WOR-194/199</p>
+<div class="lead"><strong>現在の構成。</strong> <code>SchurLinearSolverDriver</code> がsolverと補正境界交換を所有し、必要な設定だけ <code>SchurMultigridBackend</code> を生成する。公開ドライバはMG基底を継承しない。NR-FLD以外のモジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開する。既定はnative FGMRES + MGのまま。</div>
 <h2>構成</h2>
 <div class="card">
 <svg viewBox="0 0 960 325" role="img" aria-label="共通FGMRESとNR-FLD接続の構成図">
 <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8" fill="#7591b3"/></marker></defs>
 <g fill="#e7f1ff" stroke="#6696c9" stroke-width="2"><rect x="15" y="18" width="280" height="83" rx="10"/><rect x="340" y="18" width="280" height="83" rx="10"/><rect x="665" y="18" width="280" height="83" rx="10"/></g>
 <g fill="#fff3df" stroke="#d9a047" stroke-width="2"><rect x="15" y="191" width="280" height="106" rx="10"/><rect x="340" y="191" width="280" height="106" rx="10"/><rect x="665" y="191" width="280" height="106" rx="10"/></g>
-<g font-family="system-ui" font-size="18" fill="#17233b" text-anchor="middle"><text x="155" y="51">他モジュール</text><text x="155" y="77" font-size="14">Vector / Operator / PC を提供</text><text x="480" y="51">共通 krylov.hpp</text><text x="480" y="77" font-size="14">行列非依存 FGMRES</text><text x="805" y="51">NR-FLD adapter</text><text x="805" y="77" font-size="14">portable_fgmres</text><text x="155" y="229">Newton–Schur</text><text x="155" y="257" font-size="14">SchurLinearSolverDriver</text><text x="480" y="229">SchurLinearSystem</text><text x="480" y="257" font-size="14">MeshBlock の物理配列と境界交換</text><text x="805" y="226">選択可能な実装</text><text x="805" y="250" font-size="14">native / MG / Lis / PETSc</text><text x="805" y="275" font-size="14">前処理: none / Jacobi / MG 等</text></g>
+<g font-family="system-ui" font-size="18" fill="#17233b" text-anchor="middle"><text x="155" y="51">他モジュール</text><text x="155" y="77" font-size="14">Vector / Operator / PC を提供</text><text x="480" y="51">共通 krylov.hpp</text><text x="480" y="77" font-size="14">行列非依存 FGMRES</text><text x="805" y="51">NR-FLD adapter</text><text x="805" y="77" font-size="14">portable_fgmres</text><text x="155" y="225">Newton–Schur</text><text x="155" y="250" font-size="14">SchurLinearSolverDriver</text><text x="155" y="276" font-size="13">solver と境界交換を所有</text><text x="480" y="225">AthenaSchurLinearSystem</text><text x="480" y="252" font-size="14">MeshBlock の演算子・Jacobi</text><text x="805" y="226">選択可能な実装</text><text x="805" y="250" font-size="14">native / portable / Lis / PETSc</text><text x="805" y="275" font-size="14">MG階層は必要時のみ生成</text></g>
 <g stroke="#7591b3" stroke-width="3" marker-end="url(#arrow)"><line x1="295" y1="60" x2="335" y2="60"/><line x1="665" y1="60" x2="625" y2="60"/><line x1="155" y1="191" x2="155" y2="106"/><line x1="295" y1="245" x2="335" y2="245"/><line x1="620" y1="245" x2="660" y2="245"/><line x1="805" y1="106" x2="805" y2="185"/></g>
 </svg></div>
-<p>共通APIはベクトル生成・コピー・AXPY・内積、演算子適用、前処理適用だけを要求する。MPIの総和通信やhalo交換は利用モジュール側で実装する。<code>SchurLinearSystem</code> はNR-FLD固有の係数・境界・診断を担当する。</p>
+<p>共通APIはベクトル生成・コピー・AXPY・内積、演算子適用、前処理適用だけを要求する。MPIの総和通信やhalo交換は利用モジュール側で実装する。NR-FLDでは <code>AthenaSchurLinearSystem</code> が係数とmatrix-free演算子・Jacobiを担当し、<code>SchurCorrectionBoundaryTaskList</code> がMGと独立に補正境界を交換する。</p>
 <h2>検証結果</h2>
-<p>LisをリンクしないビルドでMPI 2rank、各4サイクル。残差は真の相対残差の最大値。実行時間とRSSはジョブ全体の値で、小規模計算のため性能差の判断には使わない。</p>
-<div class="scroll"><table><thead><tr><th>格子・前処理</th><th>solver</th><th>反復/solve</th><th>最大残差</th><th>時間 s</th><th>RSS KiB</th><th>結果</th></tr></thead><tbody>
-<tr><td>24×1×1 · Jacobi</td><td>native</td><td>1/1/1/1</td><td>2.20×10⁻¹⁴</td><td>0.48</td><td>26,000</td><td class="ok">pass</td></tr>
-<tr><td>24×1×1 · Jacobi</td><td>portable</td><td>1/1/1/1</td><td>2.19×10⁻¹⁴</td><td>0.53</td><td>26,000</td><td class="ok">pass</td></tr>
-<tr><td>24×12×1 · Jacobi</td><td>native</td><td>1/1/1/1</td><td>2.92×10⁻¹⁵</td><td>0.46</td><td>27,060</td><td class="ok">pass</td></tr>
-<tr><td>24×12×1 · Jacobi</td><td>portable</td><td>1/1/1/1</td><td>2.84×10⁻¹⁵</td><td>0.46</td><td>27,024</td><td class="ok">pass</td></tr>
-<tr><td>16×16×16 · MG V-cycle</td><td>native</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.69</td><td>41,400</td><td class="ok">pass</td></tr>
-<tr><td>16×16×16 · MG V-cycle</td><td>portable</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.54</td><td>41,324</td><td class="ok">pass</td></tr>
+<p>Lis有効ビルドのnative/portable経路をMPI 2rank、各4サイクルで検証した。残差は真の相対残差の最大値。実行時間とRSSはジョブ全体の値で、小規模計算のため性能差の判断には使わない。</p>
+<div class="scroll"><table><thead><tr><th>格子・前処理</th><th>solver</th><th>MG生成</th><th>反復/solve</th><th>最大残差</th><th>時間 s</th><th>RSS KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>24×1×1 · Jacobi</td><td>native</td><td>なし</td><td>1/1/1/1</td><td>2.20×10⁻¹⁴</td><td>0.57</td><td>25,968</td><td class="ok">pass</td></tr>
+<tr><td>24×1×1 · Jacobi</td><td>portable</td><td>なし</td><td>1/1/1/1</td><td>2.19×10⁻¹⁴</td><td>0.52</td><td>26,052</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>native</td><td>なし</td><td>1/1/1/1</td><td>2.92×10⁻¹⁵</td><td>0.55</td><td>26,900</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>portable</td><td>なし</td><td>1/1/1/1</td><td>2.84×10⁻¹⁵</td><td>0.56</td><td>26,808</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>native</td><td>あり</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.61</td><td>41,508</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>portable</td><td>あり</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.59</td><td>41,532</td><td class="ok">pass</td></tr>
 </tbody></table></div>
 <p>各ペアの物理履歴はバイト単位で一致した。既定のFGMRES + MG、MG直接解法、legacy PCGもゲートを通過し、既定/明示指定のFGMRES履歴が一致した。独立した7点stencilテストでは、拡散が30反復・残差9.29×10⁻¹¹、移流拡散が37反復・残差9.50×10⁻¹¹で収束した。</p>
-<p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。これらの検証は共通APIの追加後に実施した。</p>
+<p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
+<p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
 <h2>残る構造上の境界</h2>
-<p><code>SchurLinearSolverDriver</code> はまだ <code>MultigridDriver</code> を継承し、MG実装と同じ <code>linearMG</code> ソースに置かれている。これはNR-FLDの既存MG階層・粗格子診断・Newton再試行のためであり、共通 <code>krylov.hpp</code> には含まれない。将来これを完全に合成へ変える場合、MG階層の所有と境界更新を別オブジェクトへ移し、AMRと保存済み検証ケースで改めて比較する必要がある。</p>
+<p>公開ドライバとnative/portableの非MG経路はMG継承・MGブロック生成から分離した。Lis USER/CSRの現行ブリッジだけは、MG前処理を選ばない場合も既存の <code>linearMG</code> ブロックでベクトルを並べるため内部バックエンドを生成する。LisのUSER入力を <code>SchurLinearSystem</code> のベクトル操作へ直接つなぎ替えることが、残る分離作業である。CSRとMGユーザー前処理はその後も専用アダプタとして保持できる。</p>
 <p>共通FGMRESはまだ基底再利用と内積の一括MPI削減を持たない。したがって性能が重要なNR-FLDの既定は最適化済みnative FGMRES + MGに保つ。MGを使う場合だけMGの立方・等間隔制約を受け、Jacobiなどの非MG経路と共通API自体は受けない。</p>
 <h2>再現</h2>
 <p><code>g++ -std=c++11 -O2 tst/linear_solver/krylov_smoke.cpp -o /tmp/krylov_smoke &amp;&amp; /tmp/krylov_smoke</code><br>
-<code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/portable_gate_20261204.csv</code>, <code>tst/linear_solver/default_gate_20261204.csv</code>, <code>tst/linear_solver/petsc_gate_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code><br>
+<code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code></p>
+<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>

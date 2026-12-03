@@ -3,8 +3,8 @@
 // Copyright(C) 2014 James M. Stone <jmstone@princeton.edu> and other code contributors
 // Licensed under the 3-clause BSD License, see LICENSE file for details
 //========================================================================================
-//! \file linmg_task_list.cpp
-//! \brief function implementation for LinearMGTaskList
+//! \file schur_boundary_task_list.cpp
+//! \brief exchange and fill Newton-Schur correction boundaries
 
 // C headers
 
@@ -20,13 +20,13 @@
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
-#include "linmg_task_list.hpp"
+#include "schur_boundary_task_list.hpp"
 #include "task_list.hpp"
 
 //----------------------------------------------------------------------------------------
-//! LinearMGBoundaryTaskList constructor
+//! SchurCorrectionBoundaryTaskList constructor
 
-LinearMGBoundaryTaskList::LinearMGBoundaryTaskList(ParameterInput *pin, Mesh *pm) {
+SchurCorrectionBoundaryTaskList::SchurCorrectionBoundaryTaskList(ParameterInput *pin, Mesh *pm) {
   std::string correction_prolongation = pin->GetOrAddString(
       "nrfld", "amr_correction_prolongation", "minmod");
   if (correction_prolongation == "constant") {
@@ -35,12 +35,12 @@ LinearMGBoundaryTaskList::LinearMGBoundaryTaskList(ParameterInput *pin, Mesh *pm
     tangent_correction_prolongation_ = true;
   } else if (correction_prolongation != "minmod") {
     std::stringstream msg;
-    msg << "### FATAL ERROR in LinearMGBoundaryTaskList" << std::endl
+    msg << "### FATAL ERROR in SchurCorrectionBoundaryTaskList" << std::endl
         << "nrfld/amr_correction_prolongation must be minmod, constant, or tangent."
         << std::endl;
     ATHENA_ERROR(msg);
   }
-  {using namespace LinearMGBoundaryTaskNames; // NOLINT (build/namespace)
+  {using namespace SchurCorrectionBoundaryTaskNames; // NOLINT (build/namespace)
     AddTask(SEND_DATA_BND,NONE);
     AddTask(RECV_DATA_BND,NONE);
     AddTask(SETB_DATA_BND,(RECV_DATA_BND|SEND_DATA_BND));
@@ -55,42 +55,42 @@ LinearMGBoundaryTaskList::LinearMGBoundaryTaskList(ParameterInput *pin, Mesh *pm
 }
 
 //----------------------------------------------------------------------------------------
-//! \fn void LinearMGBoundaryTaskList::AddTask(const TaskID& id, const TaskID& dep)
+//! \fn void SchurCorrectionBoundaryTaskList::AddTask(const TaskID& id, const TaskID& dep)
 //! \brief Sets id and dependency for "ntask" member of task_list_ array, then iterates
 //! value of ntask.
 
-void LinearMGBoundaryTaskList::AddTask(const TaskID& id, const TaskID& dep) {
+void SchurCorrectionBoundaryTaskList::AddTask(const TaskID& id, const TaskID& dep) {
   task_list_[ntasks].task_id=id;
   task_list_[ntasks].dependency=dep;
 
-  using namespace LinearMGBoundaryTaskNames; // NOLINT (build/namespace)
+  using namespace SchurCorrectionBoundaryTaskNames; // NOLINT (build/namespace)
   if (id == CLEAR_DATA) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::ClearLinearMGBoundary);
+        (&SchurCorrectionBoundaryTaskList::ClearBoundary);
   } else if (id == SEND_DATA_BND) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::SendLinearMGBoundary);
+        (&SchurCorrectionBoundaryTaskList::SendBoundary);
   } else if (id == RECV_DATA_BND) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::ReceiveLinearMGBoundary);
+        (&SchurCorrectionBoundaryTaskList::ReceiveBoundary);
   } else if (id == SETB_DATA_BND) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::SetLinearMGBoundary);
+        (&SchurCorrectionBoundaryTaskList::SetBoundary);
   } else if (id == PROLONG_DATA_BND) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::ProlongateLinearMGBoundary);
+        (&SchurCorrectionBoundaryTaskList::ProlongateBoundary);
   } else if (id == DATA_PHYS_BND) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
-        (&LinearMGBoundaryTaskList::PhysicalBoundary);
+        (&SchurCorrectionBoundaryTaskList::PhysicalBoundary);
   } else {
     std::stringstream msg;
-    msg << "### FATAL ERROR in LinearMGBoundaryTaskList::AddTask" << std::endl
+    msg << "### FATAL ERROR in SchurCorrectionBoundaryTaskList::AddTask" << std::endl
         << "Invalid Task is specified" << std::endl;
     ATHENA_ERROR(msg);
   }
@@ -98,29 +98,29 @@ void LinearMGBoundaryTaskList::AddTask(const TaskID& id, const TaskID& dep) {
   return;
 }
 
-void LinearMGBoundaryTaskList::StartupTaskList(MeshBlock *pmb, int stage) {
-  // std::cout << "In LinearMGBoundaryTaskList::StartupTaskList" << std::endl;
+void SchurCorrectionBoundaryTaskList::StartupTaskList(MeshBlock *pmb, int stage) {
+  // std::cout << "In SchurCorrectionBoundaryTaskList::StartupTaskList" << std::endl;
   pmb->pnr->delta_bvar.StartReceiving(BoundaryCommSubset::all);
-  // std::cout << "LinearMGBoundaryTaskList startup tasks done at " << Globals::my_rank << " gid "
+  // std::cout << "SchurCorrectionBoundaryTaskList startup tasks done at " << Globals::my_rank << " gid "
   //           << pmb->gid << std::endl;
   return;
 }
 
-TaskStatus LinearMGBoundaryTaskList::ClearLinearMGBoundary(MeshBlock *pmb, int stage) {
+TaskStatus SchurCorrectionBoundaryTaskList::ClearBoundary(MeshBlock *pmb, int stage) {
   // std::cout << "Clearing LinearMG boundary buffers." << std::endl;
   pmb->pnr->delta_bvar.ClearBoundary(BoundaryCommSubset::all);
   // std::cout << "LinearMG boundary buffers cleared." << std::endl;
   return TaskStatus::success;
 }
 
-TaskStatus LinearMGBoundaryTaskList::SendLinearMGBoundary(MeshBlock *pmb, int stage) {
+TaskStatus SchurCorrectionBoundaryTaskList::SendBoundary(MeshBlock *pmb, int stage) {
   // std::cout << "Sending LinearMG boundary buffers." << std::endl;
   pmb->pnr->delta_bvar.SendBoundaryBuffers();
   // std::cout << "LinearMG boundary buffers sent." << std::endl;
   return TaskStatus::success;
 }
 
-TaskStatus LinearMGBoundaryTaskList::ReceiveLinearMGBoundary(MeshBlock *pmb,
+TaskStatus SchurCorrectionBoundaryTaskList::ReceiveBoundary(MeshBlock *pmb,
                                                                int stage) {
   // std::cout << "Receiving LinearMG boundary buffers." << std::endl;
   bool ret = pmb->pnr->delta_bvar.ReceiveBoundaryBuffers();
@@ -130,14 +130,14 @@ TaskStatus LinearMGBoundaryTaskList::ReceiveLinearMGBoundary(MeshBlock *pmb,
   return TaskStatus::success;
 }
 
-TaskStatus LinearMGBoundaryTaskList::SetLinearMGBoundary(MeshBlock *pmb, int stage) {
+TaskStatus SchurCorrectionBoundaryTaskList::SetBoundary(MeshBlock *pmb, int stage) {
   // std::cout << "Setting LinearMG boundary." << std::endl;
   pmb->pnr->delta_bvar.SetBoundaries();
   // std::cout << "LinearMG boundary set." <<std::endl;
   return TaskStatus::success;
 }
 
-TaskStatus LinearMGBoundaryTaskList::ProlongateLinearMGBoundary(MeshBlock *pmb,
+TaskStatus SchurCorrectionBoundaryTaskList::ProlongateBoundary(MeshBlock *pmb,
                                                               int stage) {
   // std::cout << "Prolongate LinearMG." << std::endl;
   pmb->pbval->ProlongateBoundariesPostMG(
@@ -147,7 +147,7 @@ TaskStatus LinearMGBoundaryTaskList::ProlongateLinearMGBoundary(MeshBlock *pmb,
   return TaskStatus::success;
 }
 
-TaskStatus LinearMGBoundaryTaskList::PhysicalBoundary(MeshBlock *pmb, int stage) {
+TaskStatus SchurCorrectionBoundaryTaskList::PhysicalBoundary(MeshBlock *pmb, int stage) {
   AthenaArray<Real> &delta = pmb->pnr->delta_u_;
   const int is = pmb->is, ie = pmb->ie;
   const int js = pmb->js, je = pmb->je;
