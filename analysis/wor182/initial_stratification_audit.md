@@ -154,6 +154,16 @@ an A/B diagnostic if the corrected profile still develops a spatially
 correlated table-knot artifact; the source tables are not modified by the
 current correction.
 
+A sampling-only control increased the mixture barotrope from 4096 outer +
+1024 inner nodes to 16384 outer + 4096 inner nodes.  At identical `nr=4096`,
+the 20--50 Rsun mean mismatch remained `9.69e-7`, the maximum changed only
+from `1.518e-4` to `1.516e-4`, and the shortest formal growth time remained
+`0.417 t_dyn`.  Thus further barotrope oversampling does not remove the rare
+pointwise excursion.  Its alternating sign and unchanged amplitude are
+consistent with underlying bilinear-EOS derivative knots and radial finite
+differences, but there is no coherent positive bias.  Smoothing is justified
+only if the evolution localizes persistent grid-scale power at those states.
+
 There is a physical tradeoff.  Extending the core-cut entropy unchanged to
 the photosphere gives a roughly 21000--24000 K outer endpoint rather than the
 MESA 3564 K photosphere.  Matching the original total mass and radius requires
