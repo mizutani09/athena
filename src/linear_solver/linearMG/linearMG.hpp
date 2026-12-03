@@ -40,7 +40,7 @@ class Multigrid;
 class NewtonRaphson;
 class LinearMGBoundaryTaskList;
 class SchurVectorOps;
-class SchurLinearSystem;
+class AthenaSchurLinearSystem;
 
 class linearMG: public Multigrid {
  public:
@@ -62,8 +62,7 @@ class linearMG: public Multigrid {
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
   friend class linearMGDriver;
-  friend class NativeFGMRESSchurLinearSolver;
-  friend class SchurLinearSystem;
+  friend class AthenaSchurLinearSystem;
   friend class NewtonRaphson;
   friend class SchurLisBridge;
 
@@ -95,16 +94,8 @@ class linearMGDriver: public MultigridDriver {
 
   friend class linearMG;
   friend class NewtonRaphsonDriver;
-  friend class MGSchurLinearSolver;
-  friend class NativeFGMRESSchurLinearSolver;
-  friend class NativeBiCGSTABSchurLinearSolver;
-  friend class UniformPCGSchurLinearSolver;
-  friend class LisSchurLinearSolver;
   friend class SchurLisBridge;
-  friend class JacobiSchurPreconditioner;
-  friend class MGSchurPreconditioner;
-  friend class SchurLinearSystem;
-  friend int RegisterSchurLisPreconditioner(const std::string &name);
+  friend class AthenaSchurLinearSystem;
 
  private:
   using FGMRESBlockVector = std::vector<AthenaArray<Real>>;

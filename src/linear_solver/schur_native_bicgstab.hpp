@@ -11,7 +11,7 @@ class NativeBiCGSTABSchurLinearSolver final : public SchurLinearSolver {
  public:
   explicit NativeBiCGSTABSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
       : SchurLinearSolver(std::move(pc)) {}
-  CorrectionLocation Solve(linearMGDriver &driver, int stage) final;
+  CorrectionLocation Solve(SchurLinearSystem &system) final;
 };
 
 #endif  // LINEAR_SOLVER_SCHUR_NATIVE_BICGSTAB_HPP_

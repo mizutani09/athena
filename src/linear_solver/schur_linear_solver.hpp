@@ -7,7 +7,7 @@
 
 #include "schur_preconditioner.hpp"
 
-class linearMGDriver;
+class SchurLinearSystem;
 
 // One NR-FLD Newton-Schur solve.  The driver owns coefficients, boundaries,
 // and the MG hierarchy; implementations choose how to solve the prepared
@@ -19,7 +19,7 @@ class SchurLinearSolver {
   explicit SchurLinearSolver(std::unique_ptr<SchurPreconditioner> preconditioner)
       : preconditioner_(std::move(preconditioner)) {}
   virtual ~SchurLinearSolver() = default;
-  virtual CorrectionLocation Solve(linearMGDriver &driver, int stage) = 0;
+  virtual CorrectionLocation Solve(SchurLinearSystem &system) = 0;
   virtual bool RequiresMultigrid() const {
     return preconditioner_ != nullptr && preconditioner_->RequiresMultigrid();
   }

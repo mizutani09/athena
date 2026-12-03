@@ -1,0 +1,190 @@
+#include "schur_solver_config.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+#include "../parameter_input.hpp"
+#include "schur_lis_adapter.hpp"
+#include "schur_preconditioner.hpp"
+
+namespace {
+[[noreturn]] void SchurConfigurationError(const std::string &message) {
+  // Athena++'s constructor exception handler can return process status 0.
+  // Make Schur configuration failures visible to MPI launchers and CI.
+  std::cerr << message << std::endl;
+  std::exit(EXIT_FAILURE);
+}
+
+}
+
+Real ReadSchurRealOption(ParameterInput *pin, const char *name,
+                         const char *legacy, Real fallback) {
+  const bool modern_set = pin->DoesParameterExist("nrfld", name) != 0;
+  const bool legacy_set = pin->DoesParameterExist("nrfld", legacy) != 0;
+  if (!modern_set) return pin->GetOrAddReal("nrfld", legacy, fallback);
+  const Real modern = pin->GetReal("nrfld", name);
+  if (legacy_set && pin->GetReal("nrfld", legacy) != modern)
+    SchurConfigurationError(std::string("conflicting nrfld/") + name
+                            + " and nrfld/" + legacy);
+  return modern;
+}
+
+int ReadSchurIntegerOption(ParameterInput *pin, const char *name,
+                           const char *legacy, int fallback) {
+  const bool modern_set = pin->DoesParameterExist("nrfld", name) != 0;
+  const bool legacy_set = pin->DoesParameterExist("nrfld", legacy) != 0;
+  if (!modern_set) return pin->GetOrAddInteger("nrfld", legacy, fallback);
+  const int modern = pin->GetInteger("nrfld", name);
+  if (legacy_set && pin->GetInteger("nrfld", legacy) != modern)
+    SchurConfigurationError(std::string("conflicting nrfld/") + name
+                            + " and nrfld/" + legacy);
+  return modern;
+}
+
+SchurSolverSelection SelectSchurSolver(ParameterInput *pin, bool low_dimension,
+                                       bool multilevel, bool fas,
+                                       bool residual_minimizing_prolongation) {
+  SchurSolverSelection cfg;
+  const bool legacy_uniform_pcg = pin->GetOrAddBoolean("nrfld", "uniform_pcg", false);
+  const bool explicit_linear_solver =
+      pin->DoesParameterExist("nrfld", "linear_solver") != 0;
+  // The built-in FGMRES/MG pair is the supported Schur default. Lis remains
+  // opt-in; direct MG is still available with linear_solver=mg.
+  std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "fgmres");
+  std::transform(linear_solver.begin(), linear_solver.end(), linear_solver.begin(),
+                 ::tolower);
+  if (legacy_uniform_pcg && explicit_linear_solver
+      && linear_solver != "mg" && linear_solver != "uniform_pcg") {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in SelectSchurSolver" << std::endl
+        << "nrfld/uniform_pcg=true conflicts with nrfld/linear_solver="
+        << linear_solver << "." << std::endl;
+    SchurConfigurationError(msg.str());
+  }
+  if (legacy_uniform_pcg) linear_solver = "uniform_pcg";
+  const bool has_common_preconditioner =
+      pin->DoesParameterExist("nrfld", "linear_preconditioner") != 0;
+  const std::string common_preconditioner = has_common_preconditioner
+      ? pin->GetString("nrfld", "linear_preconditioner") : "";
+  std::unique_ptr<SchurPreconditioner> preconditioner;
+  if (linear_solver == "fgmres" || linear_solver == "bicgstab") {
+    const std::string native_preconditioner = has_common_preconditioner
+        ? common_preconditioner
+        : (linear_solver == "fgmres" && !low_dimension ? "mg_vcycle" : "jacobi");
+    try {
+      preconditioner = MakeSchurPreconditioner(native_preconditioner);
+    } catch (const std::invalid_argument &e) {
+      throw std::runtime_error(e.what());
+    }
+    if (!preconditioner->SupportsNativeKrylov()) {
+      throw std::runtime_error(
+          "nrfld/linear_preconditioner is unavailable for native Krylov.");
+    }
+    if (linear_solver == "bicgstab" && !preconditioner->IsFixedLinear())
+      throw std::runtime_error(
+          "native BiCGSTAB requires a fixed linear preconditioner.");
+  }
+  if (linear_solver == "lis_user") {
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+    const bool has_legacy_lis_preconditioner =
+        pin->DoesParameterExist("nrfld", "lis_preconditioner") != 0;
+    cfg.lis_matrix_format = pin->GetOrAddString("nrfld", "lis_matrix_format", "user");
+    cfg.lis_method = pin->GetOrAddString("nrfld", "lis_method", "fgmres");
+    cfg.lis_preconditioner = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
+    if (has_common_preconditioner && has_legacy_lis_preconditioner
+        && common_preconditioner != cfg.lis_preconditioner)
+      SchurConfigurationError("nrfld/linear_preconditioner conflicts with "
+                            "nrfld/lis_preconditioner.");
+    if (has_common_preconditioner) cfg.lis_preconditioner = common_preconditioner;
+    try {
+      preconditioner = MakeSchurLisPreconditioner(cfg.lis_preconditioner);
+    } catch (const std::invalid_argument &e) {
+      SchurConfigurationError(e.what());
+    }
+    cfg.lis_allow_static_amr = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_static_amr", false);
+    cfg.lis_allow_adaptive_amr = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_adaptive_amr", false);
+    cfg.lis_allow_fixed_mg_bicgstab = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_fixed_mg_bicgstab", false);
+    cfg.lis_allow_fixed_mg_gmres = pin->GetOrAddBoolean(
+        "nrfld", "lis_allow_fixed_mg_gmres", false);
+    const std::vector<std::string> lis_methods = {
+        "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
+        "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
+    if (std::find(lis_methods.begin(), lis_methods.end(), cfg.lis_method)
+            == lis_methods.end()
+        || (cfg.lis_matrix_format != "user" && cfg.lis_matrix_format != "csr")
+        || !SchurLisSupportsPreconditioner(preconditioner->Name(),cfg.lis_matrix_format)) {
+      std::stringstream msg;
+      msg << "nrfld/lis_method must be one of gmres, fgmres, bicgstab, cgs, "
+          << "bicgstabl, gpbicg, tfqmr, bicgsafe, idr1, idrs, orthomin; "
+          << "lis_matrix_format=user permits none/jacobi/mg_vcycle; "
+          << "lis_matrix_format=csr permits "
+          << "none/jacobi/ilu/ilut/iluc/ssor/saamg.";
+      SchurConfigurationError(msg.str());
+    }
+#ifndef USE_SAAMG
+    if (cfg.lis_preconditioner == "saamg") SchurConfigurationError(
+        "Lis SA-AMG requires a Lis build with USE_SAAMG=1; "
+        "an inactive identity fallback is not a valid comparison.");
+#endif
+    // Standard BiCGSTAB assumes a fixed linear preconditioner.  The MG
+    // callback resets its state and applies a fixed number of V-cycles, but
+    // FAS, residual-dependent prolongation, and AMR limiters can violate that
+    // assumption.  On multilevel meshes the tiny direct coarse solve also
+    // showed a measurable residual gap; the legacy coarse smoother did not.
+    // Keep this narrower path explicitly experimental.
+    const std::string correction_prolongation = pin->GetOrAddString(
+        "nrfld", "amr_correction_prolongation", "minmod");
+    const std::string coarse_solver = pin->GetOrAddString(
+        "nrfld", "coarse_solver", "direct");
+    const bool fixed_mg_krylov =
+        ((cfg.lis_method == "bicgstab" && cfg.lis_allow_fixed_mg_bicgstab)
+         || (cfg.lis_method == "gmres" && cfg.lis_allow_fixed_mg_gmres))
+        && !fas
+        && !residual_minimizing_prolongation
+        && (!multilevel
+            || (correction_prolongation == "constant"
+                && coarse_solver == "legacy"));
+    if (preconditioner->RequiresMultigrid() && cfg.lis_method != "fgmres"
+        && !fixed_mg_krylov) {
+      std::stringstream msg;
+      msg << "Lis mg_vcycle requires fgmres, or bicgstab/gmres with the "
+          << "matching lis_allow_fixed_mg_* flag=true, fas=false, "
+          << "residual_minimizing_prolongation=false, and constant "
+          << "AMR correction prolongation and coarse_solver=legacy "
+          << "on multilevel meshes.";
+      SchurConfigurationError(msg.str());
+    }
+#else
+    std::stringstream msg;
+    msg << "nrfld/linear_solver=lis_user requires an opt-in NRFLD_LIS_SERIAL "
+        << "or NRFLD_LIS_MPI build.";
+    SchurConfigurationError(msg.str());
+#endif
+  } else if (linear_solver != "mg" && linear_solver != "fgmres"
+             && linear_solver != "bicgstab"
+             && linear_solver != "uniform_pcg") {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in SelectSchurSolver" << std::endl
+        << "nrfld/linear_solver must be mg, fgmres, bicgstab, uniform_pcg, "
+           "or lis_user." << std::endl;
+    SchurConfigurationError(msg.str());
+  }
+  if (has_common_preconditioner && linear_solver != "fgmres"
+      && linear_solver != "bicgstab"
+      && linear_solver != "lis_user") {
+    throw std::runtime_error(
+        "nrfld/linear_preconditioner applies to native Krylov or Lis only.");
+  }
+  cfg.solver = MakeSchurLinearSolver(linear_solver,std::move(preconditioner));
+  cfg.name = linear_solver;
+  return cfg;
+}

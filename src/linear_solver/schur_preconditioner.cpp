@@ -1,10 +1,10 @@
 #include <stdexcept>
 #include <utility>
 
-#include "linearMG/linearMG.hpp"
+#include "schur_linear_system.hpp"
 #include "schur_preconditioner.hpp"
 
-void SchurPreconditioner::ApplyNative(linearMGDriver &,
+void SchurPreconditioner::ApplyNative(const SchurLinearSystem &,
                                      const SchurBlockVector &,
                                      SchurBlockVector &, int &) const {
   throw std::logic_error("preconditioner has no native FGMRES application: " + Name());
@@ -15,7 +15,7 @@ class IdentitySchurPreconditioner final : public SchurPreconditioner {
   IdentitySchurPreconditioner() : SchurPreconditioner("none") {}
   bool SupportsNativeKrylov() const final { return true; }
   bool IsFixedLinear() const final { return true; }
-  void ApplyNative(linearMGDriver &, const SchurBlockVector &rhs,
+  void ApplyNative(const SchurLinearSystem &, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
     for (std::size_t block = 0; block < rhs.size(); ++block) out[block] = rhs[block];
     ++calls;
@@ -27,9 +27,9 @@ class JacobiSchurPreconditioner final : public SchurPreconditioner {
   JacobiSchurPreconditioner() : SchurPreconditioner("jacobi") {}
   bool SupportsNativeKrylov() const final { return true; }
   bool IsFixedLinear() const final { return true; }
-  void ApplyNative(linearMGDriver &driver, const SchurBlockVector &rhs,
+  void ApplyNative(const SchurLinearSystem &system, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
-    driver.ApplyJacobiPreconditioner(rhs,out,calls);
+    system.ApplyBackendPreconditioner(*this,rhs,out,calls);
   }
 };
 
@@ -38,9 +38,9 @@ class MGSchurPreconditioner final : public SchurPreconditioner {
   MGSchurPreconditioner() : SchurPreconditioner("mg_vcycle") {}
   bool SupportsNativeKrylov() const final { return true; }
   bool RequiresMultigrid() const final { return true; }
-  void ApplyNative(linearMGDriver &driver, const SchurBlockVector &rhs,
+  void ApplyNative(const SchurLinearSystem &system, const SchurBlockVector &rhs,
                    SchurBlockVector &out, int &calls) const final {
-    driver.ApplyMGPreconditioner(rhs,out,calls);
+    system.ApplyBackendPreconditioner(*this,rhs,out,calls);
   }
 };
 

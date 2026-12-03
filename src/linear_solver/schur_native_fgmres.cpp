@@ -12,7 +12,6 @@
 #include "../linear_solver/linear_solver.hpp"
 #include "../coordinates/coordinates.hpp"
 #include "../mesh/mesh.hpp"
-#include "linearMG/linearMG.hpp"
 #include "schur_linear_system.hpp"
 #include "schur_native_fgmres.hpp"
 #include "schur_vector_ops.hpp"
@@ -31,23 +30,20 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 }
 
 SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
-    linearMGDriver &driver, int stage) {
-  auto &vmg_ = driver.vmg_;
-  auto &pmy_mesh_ = driver.pmy_mesh_;
-  auto &dt_ = driver.dt_;
-  auto &fgmres_threshold_ = driver.fgmres_threshold_;
-  auto &fgmres_roundoff_cap_ = driver.fgmres_roundoff_cap_;
-  auto &fgmres_precision_floor_factor_ = driver.fgmres_precision_floor_factor_;
-  auto &fgmres_restart_ = driver.fgmres_restart_;
-  auto &fgmres_max_iterations_ = driver.fgmres_max_iterations_;
-  auto &fgmres_mg_vcycles_ = driver.fgmres_mg_vcycles_;
-  auto &fgmres_linearity_check_ = driver.fgmres_linearity_check_;
-  auto &fgmres_linearity_check_each_solve_ = driver.fgmres_linearity_check_each_solve_;
-  auto &fgmres_backward_error_diagnostics_ = driver.fgmres_backward_error_diagnostics_;
-  auto &fgmres_compact_basis_ = driver.fgmres_compact_basis_;
-  auto &fgmres_reuse_basis_ = driver.fgmres_reuse_basis_;
-  auto &fgmres_batched_reductions_ = driver.fgmres_batched_reductions_;
-  SchurLinearSystem system(driver,stage,fgmres_compact_basis_);
+    SchurLinearSystem &system) {
+  const auto &blocks = system.Blocks();
+  const auto fgmres_threshold_ = system.Options().tolerance;
+  const auto fgmres_roundoff_cap_ = system.Options().roundoff_cap;
+  const auto fgmres_precision_floor_factor_ = system.Options().precision_floor_factor;
+  const auto fgmres_restart_ = system.Options().restart;
+  const auto fgmres_max_iterations_ = system.Options().max_iterations;
+  const auto fgmres_mg_vcycles_ = system.Options().mg_vcycles;
+  const auto fgmres_linearity_check_ = system.Options().linearity_check;
+  const auto fgmres_linearity_check_each_solve_ = system.Options().linearity_check_each_solve;
+  const auto fgmres_backward_error_diagnostics_ = system.Options().backward_error_diagnostics;
+  const auto fgmres_compact_basis_ = system.Options().compact_basis;
+  const auto fgmres_reuse_basis_ = system.Options().reuse_basis;
+  const auto fgmres_batched_reductions_ = system.Options().batched_reductions;
   SchurVectorOps &vector_ops = system.Vectors();
   auto make_vector = [&]() { return vector_ops.Make(); };
   auto at = [&](BlockVector &x, std::size_t b, int k, int j, int i) -> Real& {
@@ -82,12 +78,11 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
     BlockVector scaled_x = make_vector(), a_scaled_x = make_vector();
     constexpr Real alpha = -0.375;
     for (std::size_t bidx = 0; bidx < lx.size(); ++bidx) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[bidx]);
-      MeshBlock *pmb = pmg->pmy_block_;
+      MeshBlock *pmb = blocks[bidx];
       for (int k = pmb->ks; k <= pmb->ke; ++k) {
         for (int j = pmb->js; j <= pmb->je; ++j) {
           for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const Real key = 0.173*(pmg->pmy_block_->gid + 1)
+            const Real key = 0.173*(pmb->gid + 1)
                            + 0.119*(i - pmb->is + 1)
                            + 0.071*(j - pmb->js + 1)
                            + 0.043*(k - pmb->ks + 1);
@@ -108,7 +103,7 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
     const long double hom_scale = std::max(
         norm(a_scaled_x), std::max(std::abs(alpha)*norm(alx), 1.0e-300L));
     for (std::size_t bidx = 0; bidx < alxy.size(); ++bidx) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[bidx])->pmy_block_;
+      MeshBlock *pmb = blocks[bidx];
       for (int k = pmb->ks; k <= pmb->ke; ++k)
         for (int j = pmb->js; j <= pmb->je; ++j)
           for (int i = pmb->is; i <= pmb->ie; ++i) {
@@ -122,8 +117,8 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
       std::cout << "[LINEAR_FGMRES_LINEARITY] additivity_rel=" << additivity
                 << " homogeneity_rel=" << homogeneity
                 << " alpha=" << alpha
-                << " cycle=" << pmy_mesh_->ncycle
-                << " multilevel=" << pmy_mesh_->multilevel << std::endl;
+                << " cycle=" << system.Cycle()
+                << " multilevel=" << system.Multilevel() << std::endl;
     }
     ++fgmres_linearity_check_count_;
   }
@@ -133,9 +128,8 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
   };
 
   std::vector<int> current_gids;
-  current_gids.reserve(vmg_.size());
-  for (auto *base : vmg_)
-    current_gids.push_back(static_cast<linearMG*>(base)->pmy_block_->gid);
+  current_gids.reserve(blocks.size());
+  for (auto *block : blocks) current_gids.push_back(block->gid);
   const bool cache_matches = fgmres_cache_compact_ == fgmres_compact_basis_
       && current_gids == fgmres_cache_gids_
       && fgmres_v_cache_.size() == static_cast<std::size_t>(fgmres_restart_ + 1)
@@ -313,7 +307,7 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
     long double predicted_rel = 0.0L, amplified_gap_rel = 0.0L;
     if (audit_roundoff) {
       for (std::size_t block = 0; block < x.size(); ++block) {
-        MeshBlock *pmb = static_cast<linearMG*>(vmg_[block])->pmy_block_;
+        MeshBlock *pmb = blocks[block];
         for (int k = pmb->ks; k <= pmb->ke; ++k)
           for (int j = pmb->js; j <= pmb->je; ++j)
             for (int i = pmb->is; i <= pmb->ie; ++i) {
@@ -384,11 +378,10 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
     copy(r, b);
     axpy(r, -1.0, ax);
     for (std::size_t block = 0; block < x.size(); ++block) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[block]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      const AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
-      const AthenaArray<Real> &coeff = pmg->pnr_->coeff_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
+      MeshBlock *pmb = blocks[block];
+      const AthenaArray<Real> &delta = system.Correction(block);
+      const AthenaArray<Real> &coeff = system.Coefficients(block);
+      const Real fac = system.TimeStep()/SQR(pmb->pcoord->dx1f(pmb->is));
       for (int k = pmb->ks; k <= pmb->ke; ++k)
         for (int j = pmb->js; j <= pmb->je; ++j)
           for (int i = pmb->is; i <= pmb->ie; ++i) {
@@ -464,7 +457,7 @@ SchurLinearSolver::CorrectionLocation NativeFGMRESSchurLinearSolver::Solve(
                     && !roundoff_accepted)
       || !std::isfinite(relative_residual)) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveFGMRES" << std::endl
+    msg << "### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve" << std::endl
         << "FGMRES did not reach its requested relative residual: iterations="
         << total_iterations << ", relative_residual=" << relative_residual
         << ", target=" << fgmres_threshold_ << ", breakdown=" << breakdown

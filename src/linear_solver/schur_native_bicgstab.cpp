@@ -9,13 +9,11 @@
 
 #include "../athena.hpp"
 #include "../globals.hpp"
-#include "linearMG/linearMG.hpp"
 #include "schur_linear_system.hpp"
 #include "schur_native_bicgstab.hpp"
 
 SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
-    linearMGDriver &driver, int stage) {
-  SchurLinearSystem system(driver,stage,driver.fgmres_compact_basis_);
+    SchurLinearSystem &system) {
   SchurVectorOps &ops = system.Vectors();
   auto b = ops.Make(), x = ops.Make(), r = ops.Make(), shadow = ops.Make();
   auto p = ops.Make(), v = ops.Make(), s = ops.Make(), t = ops.Make();
@@ -29,8 +27,8 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
   int iterations = 0, preconditioner_calls = 0;
   std::string failure;
   const long double tiny = std::numeric_limits<long double>::min();
-  while (true_relative_residual > driver.fgmres_threshold_
-         && iterations < driver.fgmres_max_iterations_) {
+  while (true_relative_residual > system.Options().tolerance
+         && iterations < system.Options().max_iterations) {
     const long double rho = ops.Dot(shadow,r);
     if (!std::isfinite(rho) || std::abs(rho) <= tiny) {
       failure = "rho_breakdown";
@@ -59,7 +57,7 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
     ops.Copy(s,r);
     ops.Axpy(s,-static_cast<Real>(alpha),v);
     const long double snorm = ops.Norm(s);
-    if (snorm/bnorm <= driver.fgmres_threshold_) {
+    if (snorm/bnorm <= system.Options().tolerance) {
       ops.Axpy(x,static_cast<Real>(alpha),phat);
     } else {
       system.ApplyPreconditioner(*Preconditioner(),s,shat,preconditioner_calls);
@@ -81,13 +79,13 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
     }
     ++iterations;
     const long double recursive_relative = ops.Norm(r)/bnorm;
-    if (snorm/bnorm <= driver.fgmres_threshold_
-        || recursive_relative <= driver.fgmres_threshold_) {
+    if (snorm/bnorm <= system.Options().tolerance
+        || recursive_relative <= system.Options().tolerance) {
       system.Apply(x,ax);
       ops.Copy(s,b);
       ops.Axpy(s,-1.0,ax);
       true_relative_residual = static_cast<Real>(ops.Norm(s)/bnorm);
-      if (true_relative_residual > driver.fgmres_threshold_) {
+      if (true_relative_residual > system.Options().tolerance) {
         failure = "recursive_true_residual_gap";
         break;
       }
@@ -95,8 +93,8 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
     }
     rho_old = rho;
   }
-  if (bnorm != 0.0L && iterations >= driver.fgmres_max_iterations_
-      && true_relative_residual > driver.fgmres_threshold_ && failure.empty())
+  if (bnorm != 0.0L && iterations >= system.Options().max_iterations
+      && true_relative_residual > system.Options().tolerance && failure.empty())
     failure = "max_iterations";
   if (failure.empty() && bnorm != 0.0L && iterations == 0)
     failure = "no_progress";
@@ -110,14 +108,14 @@ SchurLinearSolver::CorrectionLocation NativeBiCGSTABSchurLinearSolver::Solve(
   if (Globals::my_rank == 0)
     std::cout << "[LINEAR_BICGSTAB] iterations=" << iterations
               << " true_relative_residual=" << true_relative_residual
-              << " target=" << driver.fgmres_threshold_
+              << " target=" << system.Options().tolerance
               << " preconditioner=" << Preconditioner()->Name()
               << " preconditioner_calls=" << preconditioner_calls
               << " reduction_calls=" << ops.ReductionCalls()
               << " failure=" << (failure.empty() ? "none" : failure)
               << std::endl;
   if (!failure.empty() || !std::isfinite(true_relative_residual)
-      || true_relative_residual > driver.fgmres_threshold_) {
+      || true_relative_residual > system.Options().tolerance) {
     std::stringstream msg;
     msg << "### FATAL ERROR in NativeBiCGSTABSchurLinearSolver::Solve\n"
         << "BiCGSTAB failed: " << failure << ", true relative residual="

@@ -3,30 +3,40 @@
 
 #include "schur_vector_ops.hpp"
 
-class linearMGDriver;
 class MeshBlock;
 
-// One prepared NR-FLD Newton-Schur system. Solvers and optional library
-// adapters use this narrow facade rather than reaching into MeshBlock data.
-// The driver still owns coefficients, boundary exchange, and MG storage.
+// Solver settings are copied from the physical driver when a system is prepared.
+// They are independent of the multigrid implementation and preserve legacy defaults.
+struct SchurSolverOptions {
+  Real tolerance, roundoff_cap, precision_floor_factor;
+  int restart, max_iterations, mg_vcycles;
+  bool linearity_check, linearity_check_each_solve;
+  bool backward_error_diagnostics, compact_basis, reuse_basis, batched_reductions;
+};
+
+// The solver sees only a prepared Schur problem. This contract has no MG driver
+// type and can be implemented by another operator without changing Krylov code.
 class SchurLinearSystem {
  public:
-  SchurLinearSystem(linearMGDriver &driver, int stage, bool compact);
-
-  SchurVectorOps &Vectors() { return vectors_; }
-  const SchurVectorOps &Vectors() const { return vectors_; }
-  void ReadRhs(SchurBlockVector &rhs) const;
-  void Apply(const SchurBlockVector &x, SchurBlockVector &out) const;
+  virtual ~SchurLinearSystem() = default;
+  virtual SchurVectorOps &Vectors() = 0;
+  virtual const SchurSolverOptions &Options() const = 0;
+  virtual const std::vector<MeshBlock *> &Blocks() const = 0;
+  virtual const AthenaArray<Real> &Coefficients(std::size_t block) const = 0;
+  virtual const AthenaArray<Real> &Correction(std::size_t block) const = 0;
+  virtual Real TimeStep() const = 0;
+  virtual int Cycle() const = 0;
+  virtual bool Multilevel() const = 0;
+  virtual void ReadRhs(SchurBlockVector &rhs) const = 0;
+  virtual void Apply(const SchurBlockVector &x, SchurBlockVector &out) const = 0;
   void ApplyPreconditioner(const SchurPreconditioner &pc,
                            const SchurBlockVector &rhs,
                            SchurBlockVector &out, int &calls) const;
-  void StoreCorrection(const SchurBlockVector &x) const;
-
- private:
-  static std::vector<MeshBlock *> OwnedBlocks(linearMGDriver &driver);
-  linearMGDriver &driver_;
-  int stage_;
-  SchurVectorOps vectors_;
+  virtual void StoreCorrection(const SchurBlockVector &x) const = 0;
+  virtual void ApplyBackendPreconditioner(const SchurPreconditioner &pc,
+                                          const SchurBlockVector &rhs,
+                                          SchurBlockVector &out,
+                                          int &calls) const = 0;
 };
 
 #endif  // LINEAR_SOLVER_SCHUR_LINEAR_SYSTEM_HPP_

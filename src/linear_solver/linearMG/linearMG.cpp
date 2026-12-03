@@ -29,8 +29,8 @@
 #include "../../globals.hpp"
 #include "../../hydro/hydro.hpp"
 #include "../../linear_solver/linear_solver.hpp"
-#include "../../linear_solver/schur_lis_adapter.hpp"
-#include "../../linear_solver/schur_linear_system.hpp"
+#include "../../linear_solver/schur_athena_system.hpp"
+#include "../../linear_solver/schur_solver_config.hpp"
 #include "../../linear_solver/schur_vector_ops.hpp"
 #include "../../linear_solver/schur_stencil.hpp"
 #include "../../mesh/mesh.hpp"
@@ -61,37 +61,6 @@ inline int ActiveJ(const AthenaArray<Real> &a, int j) {
 }
 inline int ActiveK(const AthenaArray<Real> &a, int k) {
   return a.GetDim3() == 1 ? 0 : k;
-}
-
-[[noreturn]] void SchurConfigurationError(const std::string &message) {
-  // Athena++'s constructor exception handler can return process status 0.
-  // Make Schur configuration failures visible to MPI launchers and CI.
-  std::cerr << message << std::endl;
-  std::exit(EXIT_FAILURE);
-}
-
-Real ReadLinearRealOption(ParameterInput *pin, const char *name,
-                          const char *legacy, Real fallback) {
-  const bool modern_set = pin->DoesParameterExist("nrfld", name) != 0;
-  const bool legacy_set = pin->DoesParameterExist("nrfld", legacy) != 0;
-  if (!modern_set) return pin->GetOrAddReal("nrfld", legacy, fallback);
-  const Real modern = pin->GetReal("nrfld", name);
-  if (legacy_set && pin->GetReal("nrfld", legacy) != modern)
-    SchurConfigurationError(std::string("conflicting nrfld/") + name
-                            + " and nrfld/" + legacy);
-  return modern;
-}
-
-int ReadLinearIntegerOption(ParameterInput *pin, const char *name,
-                            const char *legacy, int fallback) {
-  const bool modern_set = pin->DoesParameterExist("nrfld", name) != 0;
-  const bool legacy_set = pin->DoesParameterExist("nrfld", legacy) != 0;
-  if (!modern_set) return pin->GetOrAddInteger("nrfld", legacy, fallback);
-  const int modern = pin->GetInteger("nrfld", name);
-  if (legacy_set && pin->GetInteger("nrfld", legacy) != modern)
-    SchurConfigurationError(std::string("conflicting nrfld/") + name
-                            + " and nrfld/" + legacy);
-  return modern;
 }
 
 Real RestrictFaceX1Minus(const AthenaArray<Real> &src, int v, int fi, int fj, int fk) {
@@ -199,145 +168,22 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   smoothing_only_ = pin->GetOrAddBoolean("nrfld", "smoothing_only", false);
   residual_minimizing_prolongation_ = pin->GetOrAddBoolean(
       "nrfld", "residual_minimizing_prolongation", false);
-  const bool legacy_uniform_pcg = pin->GetOrAddBoolean("nrfld", "uniform_pcg", false);
   uniform_pcg_threshold_ = pin->GetOrAddReal(
       "nrfld", "uniform_pcg_threshold", 1.0e-10);
   uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
       "nrfld", "uniform_pcg_max_iterations", 10000);
-  const bool explicit_linear_solver =
-      pin->DoesParameterExist("nrfld", "linear_solver") != 0;
-  // The built-in FGMRES/MG pair is the supported Schur default. Lis remains
-  // opt-in; direct MG is still available with linear_solver=mg.
-  std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "fgmres");
-  std::transform(linear_solver.begin(), linear_solver.end(), linear_solver.begin(),
-                 ::tolower);
-  if (legacy_uniform_pcg && explicit_linear_solver
-      && linear_solver != "mg" && linear_solver != "uniform_pcg") {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "nrfld/uniform_pcg=true conflicts with nrfld/linear_solver="
-        << linear_solver << "." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (legacy_uniform_pcg) linear_solver = "uniform_pcg";
-  const bool has_common_preconditioner =
-      pin->DoesParameterExist("nrfld", "linear_preconditioner") != 0;
-  const std::string common_preconditioner = has_common_preconditioner
-      ? pin->GetString("nrfld", "linear_preconditioner") : "";
-  std::unique_ptr<SchurPreconditioner> preconditioner;
-  if (linear_solver == "fgmres" || linear_solver == "bicgstab") {
-    const bool low_dimension = pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1;
-    const std::string native_preconditioner = has_common_preconditioner
-        ? common_preconditioner
-        : (linear_solver == "fgmres" && !low_dimension ? "mg_vcycle" : "jacobi");
-    try {
-      preconditioner = MakeSchurPreconditioner(native_preconditioner);
-    } catch (const std::invalid_argument &e) {
-      throw std::runtime_error(e.what());
-    }
-    if (!preconditioner->SupportsNativeKrylov()) {
-      throw std::runtime_error(
-          "nrfld/linear_preconditioner is unavailable for native Krylov.");
-    }
-    if (linear_solver == "bicgstab" && !preconditioner->IsFixedLinear())
-      throw std::runtime_error(
-          "native BiCGSTAB requires a fixed linear preconditioner.");
-  }
-  if (linear_solver == "lis_user") {
-#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-    const bool has_legacy_lis_preconditioner =
-        pin->DoesParameterExist("nrfld", "lis_preconditioner") != 0;
-    lis_matrix_format_ = pin->GetOrAddString("nrfld", "lis_matrix_format", "user");
-    lis_method_ = pin->GetOrAddString("nrfld", "lis_method", "fgmres");
-    lis_preconditioner_ = pin->GetOrAddString("nrfld", "lis_preconditioner", "mg_vcycle");
-    if (has_common_preconditioner && has_legacy_lis_preconditioner
-        && common_preconditioner != lis_preconditioner_)
-      SchurConfigurationError("nrfld/linear_preconditioner conflicts with "
-                            "nrfld/lis_preconditioner.");
-    if (has_common_preconditioner) lis_preconditioner_ = common_preconditioner;
-    try {
-      preconditioner = MakeSchurLisPreconditioner(lis_preconditioner_);
-    } catch (const std::invalid_argument &e) {
-      SchurConfigurationError(e.what());
-    }
-    lis_allow_static_amr_ = pin->GetOrAddBoolean(
-        "nrfld", "lis_allow_static_amr", false);
-    lis_allow_adaptive_amr_ = pin->GetOrAddBoolean(
-        "nrfld", "lis_allow_adaptive_amr", false);
-    lis_allow_fixed_mg_bicgstab_ = pin->GetOrAddBoolean(
-        "nrfld", "lis_allow_fixed_mg_bicgstab", false);
-    lis_allow_fixed_mg_gmres_ = pin->GetOrAddBoolean(
-        "nrfld", "lis_allow_fixed_mg_gmres", false);
-    const std::vector<std::string> lis_methods = {
-        "gmres", "fgmres", "bicgstab", "cgs", "bicgstabl", "gpbicg",
-        "tfqmr", "bicgsafe", "idr1", "idrs", "orthomin"};
-    if (std::find(lis_methods.begin(), lis_methods.end(), lis_method_)
-            == lis_methods.end()
-        || (lis_matrix_format_ != "user" && lis_matrix_format_ != "csr")
-        || !SchurLisSupportsPreconditioner(preconditioner->Name(),lis_matrix_format_)) {
-      std::stringstream msg;
-      msg << "nrfld/lis_method must be one of gmres, fgmres, bicgstab, cgs, "
-          << "bicgstabl, gpbicg, tfqmr, bicgsafe, idr1, idrs, orthomin; "
-          << "lis_matrix_format=user permits none/jacobi/mg_vcycle; "
-          << "lis_matrix_format=csr permits "
-          << "none/jacobi/ilu/ilut/iluc/ssor/saamg.";
-      SchurConfigurationError(msg.str());
-    }
-#ifndef USE_SAAMG
-    if (lis_preconditioner_ == "saamg") SchurConfigurationError(
-        "Lis SA-AMG requires a Lis build with USE_SAAMG=1; "
-        "an inactive identity fallback is not a valid comparison.");
-#endif
-    // Standard BiCGSTAB assumes a fixed linear preconditioner.  The MG
-    // callback resets its state and applies a fixed number of V-cycles, but
-    // FAS, residual-dependent prolongation, and AMR limiters can violate that
-    // assumption.  On multilevel meshes the tiny direct coarse solve also
-    // showed a measurable residual gap; the legacy coarse smoother did not.
-    // Keep this narrower path explicitly experimental.
-    const std::string correction_prolongation = pin->GetOrAddString(
-        "nrfld", "amr_correction_prolongation", "minmod");
-    const std::string coarse_solver = pin->GetOrAddString(
-        "nrfld", "coarse_solver", "direct");
-    const bool fixed_mg_krylov =
-        ((lis_method_ == "bicgstab" && lis_allow_fixed_mg_bicgstab_)
-         || (lis_method_ == "gmres" && lis_allow_fixed_mg_gmres_))
-        && !ffas_
-        && !residual_minimizing_prolongation_
-        && (!pmy_mesh_->multilevel
-            || (correction_prolongation == "constant"
-                && coarse_solver == "legacy"));
-    if (preconditioner->RequiresMultigrid() && lis_method_ != "fgmres"
-        && !fixed_mg_krylov) {
-      std::stringstream msg;
-      msg << "Lis mg_vcycle requires fgmres, or bicgstab/gmres with the "
-          << "matching lis_allow_fixed_mg_* flag=true, fas=false, "
-          << "residual_minimizing_prolongation=false, and constant "
-          << "AMR correction prolongation and coarse_solver=legacy "
-          << "on multilevel meshes.";
-      SchurConfigurationError(msg.str());
-    }
-#else
-    std::stringstream msg;
-    msg << "nrfld/linear_solver=lis_user requires an opt-in NRFLD_LIS_SERIAL "
-        << "or NRFLD_LIS_MPI build.";
-    SchurConfigurationError(msg.str());
-#endif
-  } else if (linear_solver != "mg" && linear_solver != "fgmres"
-             && linear_solver != "bicgstab"
-             && linear_solver != "uniform_pcg") {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "nrfld/linear_solver must be mg, fgmres, bicgstab, uniform_pcg, "
-           "or lis_user." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (has_common_preconditioner && linear_solver != "fgmres"
-      && linear_solver != "bicgstab"
-      && linear_solver != "lis_user") {
-    throw std::runtime_error(
-        "nrfld/linear_preconditioner applies to native Krylov or Lis only.");
-  }
-  solver_ = MakeSchurLinearSolver(linear_solver,std::move(preconditioner));
+  auto selection = SelectSchurSolver(pin,
+      pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1,
+      pm->multilevel, ffas_, residual_minimizing_prolongation_);
+  const std::string linear_solver = selection.name;
+  solver_ = std::move(selection.solver);
+  lis_allow_static_amr_ = selection.lis_allow_static_amr;
+  lis_allow_adaptive_amr_ = selection.lis_allow_adaptive_amr;
+  lis_allow_fixed_mg_bicgstab_ = selection.lis_allow_fixed_mg_bicgstab;
+  lis_allow_fixed_mg_gmres_ = selection.lis_allow_fixed_mg_gmres;
+  lis_matrix_format_ = std::move(selection.lis_matrix_format);
+  lis_method_ = std::move(selection.lis_method);
+  lis_preconditioner_ = std::move(selection.lis_preconditioner);
   if (NeedsMultigridStorage()
       && (pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1)) {
     std::cerr << "NR-FLD multigrid requires 3D; choose a solver and "
@@ -345,7 +191,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
               << std::endl;
     std::exit(EXIT_FAILURE);
   }
-  fgmres_threshold_ = ReadLinearRealOption(
+  fgmres_threshold_ = ReadSchurRealOption(
       pin, "linear_tolerance", "fgmres_threshold", 1.0e-8);
   fgmres_roundoff_cap_ = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
   fgmres_precision_floor_factor_ = pin->GetOrAddReal(
@@ -359,7 +205,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     ATHENA_ERROR(msg);
   }
   fgmres_restart_ = pin->GetOrAddInteger("nrfld", "fgmres_restart", 20);
-  fgmres_max_iterations_ = ReadLinearIntegerOption(
+  fgmres_max_iterations_ = ReadSchurIntegerOption(
       pin, "linear_max_iterations", "fgmres_max_iterations", 200);
   fgmres_mg_vcycles_ = pin->GetOrAddInteger("nrfld", "fgmres_mg_vcycles", 1);
   fgmres_linearity_check_ = pin->GetOrAddBoolean(
@@ -1776,7 +1622,8 @@ void linearMGDriver::Solve(int stage, Real dt) {
     }
   }
   // std::cout << "setup done at " << Globals::my_rank << std::endl;
-  const bool correction_in_meshblock = solver_->Solve(*this,stage)
+  AthenaSchurLinearSystem system(*this,stage,fgmres_compact_basis_);
+  const bool correction_in_meshblock = solver_->Solve(system)
       == SchurLinearSolver::CorrectionLocation::meshblock;
   // std::cout << "linearMG solve finished at " << Globals::my_rank << std::endl;
 

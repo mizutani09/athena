@@ -2,17 +2,28 @@
 #include <stdexcept>
 #include <string>
 
-#include "linearMG/linearMG.hpp"
 #include "schur_linear_solver.hpp"
+#include "schur_backends.hpp"
+#include "schur_linear_system.hpp"
 #include "schur_native_bicgstab.hpp"
 #include "schur_native_fgmres.hpp"
+
+namespace {
+template <typename Backend>
+Backend &RequireBackend(SchurLinearSystem &system) {
+  auto *backend = dynamic_cast<Backend*>(&system);
+  if (backend == nullptr)
+    throw std::invalid_argument("selected Schur backend capability is unavailable");
+  return *backend;
+}
+}
 
 class MGSchurLinearSolver final : public SchurLinearSolver {
  public:
   MGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
   bool RequiresMultigrid() const final { return true; }
-  CorrectionLocation Solve(linearMGDriver &driver, int) final {
-    driver.SolveMG();
+  CorrectionLocation Solve(SchurLinearSystem &system) final {
+    RequireBackend<SchurDirectMGBackend>(system).SolveDirectMG();
     return CorrectionLocation::multigrid;
   }
 };
@@ -20,8 +31,8 @@ class MGSchurLinearSolver final : public SchurLinearSolver {
 class UniformPCGSchurLinearSolver final : public SchurLinearSolver {
  public:
   UniformPCGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
-  CorrectionLocation Solve(linearMGDriver &driver, int stage) final {
-    driver.SolveUniformPCG(stage);
+  CorrectionLocation Solve(SchurLinearSystem &system) final {
+    RequireBackend<SchurReferencePCGBackend>(system).SolveUniformPCG();
     return CorrectionLocation::meshblock;
   }
 };
@@ -31,8 +42,8 @@ class LisSchurLinearSolver final : public SchurLinearSolver {
  public:
   explicit LisSchurLinearSolver(std::unique_ptr<SchurPreconditioner> pc)
       : SchurLinearSolver(std::move(pc)) {}
-  CorrectionLocation Solve(linearMGDriver &driver, int stage) final {
-    driver.SolveLisUser(stage);
+  CorrectionLocation Solve(SchurLinearSystem &system) final {
+    RequireBackend<SchurLisBackend>(system).SolveLis();
     return CorrectionLocation::meshblock;
   }
 };

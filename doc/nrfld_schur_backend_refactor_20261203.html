@@ -15,7 +15,7 @@ a{color:var(--blue)}.pass{color:var(--good);font-weight:700}.note{background:var
 small{color:#526674}
 </style></head><body><main>
 <h1>NR-FLD Schur solver 構成整理と回帰検証</h1>
-<p class="sub">2026-12-03 · 独立ブランチ <code>exp/wor199-lis-mpi-20261130</code> · WOR-194 / 199 / 200。WOR-114の論文用worktreeとソースは変更していない。</p>
+<p class="sub">2026-12-03 · 独立ブランチ <code>exp/wor199-lis-mpi-20261130</code> · WOR-194 / 199 / 200。WOR-114の論文用worktreeとソースは変更していない。<strong>抽象契約の独立化と最新の回帰は<a href="nrfld_schur_interface_and_lookback_20261203.html">更新レポート</a>を参照。</strong></p>
 
 <section><h2>現在の構成</h2>
 <div class="flow"><div class="box"><strong>NewtonRaphsonDriver</strong>Newton更新、物理的な収束判定</div><div class="arrow">→</div><div class="box"><strong>SchurLinearSystem</strong>RHS、matrix-free A(x)、前処理、補正の受け渡し。MPIと境界交換は既存実装を利用</div><div class="arrow">→</div><div class="box"><strong>SchurLinearSolver</strong>内製FGMRES、内製BiCGSTAB、直接MG、uniform-PCG、任意のLis</div></div>

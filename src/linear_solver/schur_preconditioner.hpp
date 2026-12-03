@@ -6,9 +6,10 @@
 #include <utility>
 #include <vector>
 
+#include "../athena.hpp"
 #include "../athena_arrays.hpp"
 
-class linearMGDriver;
+class SchurLinearSystem;
 using SchurBlockVector = std::vector<AthenaArray<Real>>;
 
 // A preconditioner choice belongs to a Schur solver, not to the MG driver.
@@ -23,7 +24,7 @@ class SchurPreconditioner {
   // Nonflexible Krylov methods need a fixed linear application of M^{-1}.
   // MG may vary between applications, especially at AMR boundaries.
   virtual bool IsFixedLinear() const { return false; }
-  virtual void ApplyNative(linearMGDriver &, const SchurBlockVector &,
+  virtual void ApplyNative(const SchurLinearSystem &, const SchurBlockVector &,
                            SchurBlockVector &, int &) const;
   virtual bool RequiresMultigrid() const { return false; }
 
