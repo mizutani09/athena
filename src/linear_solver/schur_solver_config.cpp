@@ -48,6 +48,18 @@ int ReadSchurIntegerOption(ParameterInput *pin, const char *name,
   return modern;
 }
 
+bool ReadSchurBooleanOption(ParameterInput *pin, const char *name,
+                            const char *legacy, bool fallback) {
+  const bool modern_set = pin->DoesParameterExist("nrfld", name) != 0;
+  const bool legacy_set = pin->DoesParameterExist("nrfld", legacy) != 0;
+  if (!modern_set) return pin->GetOrAddBoolean("nrfld", legacy, fallback);
+  const bool modern = pin->GetBoolean("nrfld", name);
+  if (legacy_set && pin->GetBoolean("nrfld", legacy) != modern)
+    SchurConfigurationError(std::string("conflicting nrfld/") + name
+                            + " and nrfld/" + legacy);
+  return modern;
+}
+
 SchurSolverOptions ReadSchurSolverOptions(ParameterInput *pin) {
   SchurSolverOptions opts{};
   opts.tolerance = ReadSchurRealOption(

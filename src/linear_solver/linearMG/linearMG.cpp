@@ -136,7 +136,7 @@ inline Real ApplyMatrixOffDiagonal(const AthenaArray<Real> &matrix,
 //! \brief SchurMultigridBackend constructor
 
 SchurMultigridBackend::SchurMultigridBackend(
-    Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd,
+    Mesh *pm, ParameterInput *pin,
     SchurLinearSolverDriver *owner, SchurLinearSolver *solver,
     SchurSolverOptions options, SchurCorrectionBoundaryTaskList *boundary_tasks,
     SchurCorrectionSmoother *correction_smoother,
@@ -147,7 +147,7 @@ SchurMultigridBackend::SchurMultigridBackend(
                           nullptr,
                           1, linearSolver::NCOEFF, LinearMGMatrixCount(pin), true),
       boundary_tasks_(boundary_tasks), correction_smoother_(correction_smoother),
-      pnrd_(pnrd), owner_(owner),
+      owner_(owner),
       cache_coefficient_hierarchy_(true),
       coefficient_hierarchy_cached_(false), direct_coarse_solve_(true),
       coarse_diagnostics_(false), coarse_direct_max_cells_(64),
@@ -1216,8 +1216,8 @@ void SchurMultigridBackend::SolveMG() {
   }
 }
 
-void SchurMultigridBackend::SolveDirect(bool smoothing_only) {
-  if (smoothing_only) {
+void SchurMultigridBackend::SolveDirect(bool replace_solve_with_jacobi) {
+  if (replace_solve_with_jacobi) {
     // Preserve the direct-MG fallback's neutral starting correction.
 #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {

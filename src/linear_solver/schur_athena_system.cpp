@@ -237,7 +237,7 @@ void AthenaSchurLinearSystem::ApplyBackendPreconditioner(
 
 void AthenaSchurLinearSystem::SolveDirectMG() const {
   if (mg_ == nullptr) throw std::logic_error("direct MG backend is unavailable");
-  mg_->SolveDirect(correction_smoother_->SmoothingOnly());
+  mg_->SolveDirect(correction_smoother_->ExtendedSmoothing());
 }
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 void AthenaSchurLinearSystem::SolveLis(const SchurLisOptions &options) const {

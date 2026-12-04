@@ -133,7 +133,8 @@ void SchurMultigridBackend::PrintHandoffDiagnostic(const char *stage, bool nativ
               << " delta_mean=" << s.delta_integral/s.volume
               << " rhs_mean=" << s.rhs_integral/s.volume
               << " full_step_min=" << s.updated_min << " nonpositive=" << s.nonpositive
-              << " smoothing_only=" << correction_smoother_->SmoothingOnly()
+              << " extended_schur_smoothing="
+              << correction_smoother_->ExtendedSmoothing()
               << " max_abs=" << s.maximum << " gid=" << s.gid << " level=" << s.level
               << " x=" << s.x << " y=" << s.y << " z=" << s.z << std::endl;
   }

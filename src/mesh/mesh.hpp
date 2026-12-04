@@ -55,7 +55,6 @@ class FLD;
 // class LinearSolverDriver;
 class NewtonRaphson;
 class NewtonRaphsonDriver;
-class linearMG;
 class SchurLinearSolverDriver;
 class EquationOfState;
 class Field;

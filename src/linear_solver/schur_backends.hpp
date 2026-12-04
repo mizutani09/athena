@@ -11,7 +11,7 @@ class SchurMGOperations {
   virtual ~SchurMGOperations() = default;
   virtual void ApplyVcycle(const SchurBlockVector &rhs,
                            SchurBlockVector &out, int &calls) = 0;
-  virtual void SolveDirect(bool smoothing_only) = 0;
+  virtual void SolveDirect(bool replace_solve_with_jacobi) = 0;
 };
 
 class SchurDirectMGBackend {

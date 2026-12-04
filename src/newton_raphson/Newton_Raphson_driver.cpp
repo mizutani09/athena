@@ -589,7 +589,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     Real olddef = def, oldmax = defmax;
     Real trial_scale = 1.0;
     bool accepted = false;
-    const bool base_smoothing_only = pschur_driver_->GetSmoothingOnly();
+    const bool base_extended_smoothing =
+        pschur_driver_->ExtendedCorrectionSmoothing();
     const Real base_coarse_corr_scale = pschur_driver_->GetCoarseCorrectionScale();
     bool use_smoothing_retry = false;
     Real coarse_corr_trial_scale = base_coarse_corr_scale;
@@ -605,7 +606,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
 
       step_scale_ = trial_scale;
-      pschur_driver_->SetSmoothingOnly(base_smoothing_only || use_smoothing_retry);
+      pschur_driver_->SetExtendedCorrectionSmoothing(
+          base_extended_smoothing || use_smoothing_retry);
       pschur_driver_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
       // A line search must scale one fixed Newton direction.  Re-solving the
       // linear system at every trial can return a different approximate MG
@@ -639,8 +641,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
                   << " finite=" << norms.finite
                   << " step_scale=" << step_scale_
                   << " coarse_correction_scale=" << coarse_corr_trial_scale
-                  << " smoothing_only="
-                  << (base_smoothing_only || use_smoothing_retry)
+                  << " correction_strategy="
+                  << pschur_driver_->CorrectionStrategyName(
+                         base_extended_smoothing || use_smoothing_retry)
                   << " l2=" << def << " l2_factor=" << conv
                   << " max=" << defmax << " max_factor=" << convmax
                   << " gas_l2=" << norms.gas_l2_norm
@@ -748,7 +751,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       // AMR correction.  With zero retries this falls through to ordinary
       // backtracking of the same Newton direction.
       if (pmy_mesh_->multilevel
-          && !base_smoothing_only && !use_smoothing_retry
+          && pschur_driver_->SupportsCoarseCorrectionScale()
+          && !base_extended_smoothing && !use_smoothing_retry
           && ncoarse_retry < mg_coarse_retry_max_
           && coarse_corr_trial_scale*mg_coarse_retry_factor_
                  >= mg_coarse_retry_min_scale_) {
@@ -771,7 +775,7 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       // SMR/AMR transfer mismatch, but must not replace the Newton direction
       // before ordinary backtracking unless explicitly requested.
       if (pmy_mesh_->multilevel && use_correction_smoothing_fallback_
-          && !base_smoothing_only && !use_smoothing_retry) {
+          && !base_extended_smoothing && !use_smoothing_retry) {
         use_smoothing_retry = true;
         solve_direction = true;
         if (diagnostic_verbosity_ >= 1 && Globals::my_rank == 0) {
@@ -816,7 +820,7 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
     }
     step_scale_ = 1.0;
-    pschur_driver_->SetSmoothingOnly(base_smoothing_only);
+    pschur_driver_->SetExtendedCorrectionSmoothing(base_extended_smoothing);
     pschur_driver_->SetCoarseCorrectionScale(base_coarse_corr_scale);
 
     if (!accepted) {

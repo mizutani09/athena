@@ -51,6 +51,10 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>Lis USER/CSR · Jacobi/none/ILU/MG</td><td>MG設定のみ</td><td>7設定が通過</td><td class="ok">pass</td></tr>
 <tr><td>Lisなしの別ビルド · 既定/AMR/平滑化</td><td>必要時のみ</td><td>ビルド、既定8設定、AMR4設定、平滑化ゲート通過</td><td class="ok">pass</td></tr>
 </tbody></table></div>
+<h2>AMR再格子化と再試行の整理</h2>
+<p>2rankの制御付きAMRで、4→18→4ブロックのrefine/derefineを4サイクルで実行した。MGありではNRブロック22個とMGブロック22個が対応して破棄され、Jacobi前処理＋事後Schur平滑化ではNRブロック22個に対してMGブロックの生成は0件だった。各経路は完走した。これを <code>run_schur_regrid_lifecycle_gate.py</code> に固定した。</p>
+<p>旧 <code>smoothing_only</code> はsolverによって意味が違う。MG直接解法ではV-cycleを省略してJacobi反復し、Krylov解法ではsolve後のJacobi反復回数を増やす。新しい設定名 <code>extended_schur_smoothing</code>・<code>extended_schur_sweeps</code> と診断項目 <code>correction_strategy</code> で区別し、旧名を互換aliasとして受け付ける。MG粗格子補正の倍率再試行は、選択solverがMGを使う場合だけ有効にした。MGなしで再試行回数を指定した場合は、無視する旨を起動時に表示する。<code>coarse_scale_supported</code> を起動ログに記録する。</p>
+<p>不要な <code>NRFLD</code> からMG具象型へのfriend権限、<code>Mesh</code> の使われない型宣言、SchurドライバからNewtonドライバへの未使用参照を除去した。Schur補正平滑化の作業配列は、AMRでブロックのポインタまたは形状が変われば再作成する。</p>
 <p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
 <p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
 <h2>LisブリッジのMG分離</h2>
@@ -75,6 +79,7 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code><br>
 <code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_smoothing_gate.py --binary bin/athena --out /tmp/smoothing_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_regrid_lifecycle_gate.py --binary bin/athena --out /tmp/regrid_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
 <p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>

@@ -16,10 +16,10 @@ class SchurCorrectionSmoother {
  public:
   SchurCorrectionSmoother(Mesh *mesh,
                           SchurCorrectionBoundaryTaskList *boundary_tasks,
-                          int post_sweeps, int retry_sweeps, bool smoothing_only);
+                          int post_sweeps, int retry_sweeps, bool extended_smoothing);
   void Apply(int stage, Real dt);
-  void SetSmoothingOnly(bool value) { smoothing_only_ = value; }
-  bool SmoothingOnly() const { return smoothing_only_; }
+  void SetExtendedSmoothing(bool value) { extended_smoothing_ = value; }
+  bool ExtendedSmoothing() const { return extended_smoothing_; }
   int PostSweeps() const { return post_sweeps_; }
 
  private:
@@ -28,7 +28,7 @@ class SchurCorrectionSmoother {
   SchurCorrectionBoundaryTaskList *boundary_tasks_;
   int post_sweeps_;
   int retry_sweeps_;
-  bool smoothing_only_;
+  bool extended_smoothing_;
   std::vector<MeshBlock *> blocks_;
   std::vector<AthenaArray<Real>> work_;
 };

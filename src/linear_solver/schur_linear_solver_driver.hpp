@@ -10,7 +10,6 @@
 class Mesh;
 class MeshBlock;
 class ParameterInput;
-class NewtonRaphsonDriver;
 class NewtonRaphson;
 class SchurMultigridBackend;
 class SchurLinearSolver;
@@ -22,8 +21,7 @@ class NRFLD;
 // owned by this object, rather than a base class of the public driver.
 class SchurLinearSolverDriver {
  public:
-  SchurLinearSolverDriver(Mesh *mesh, ParameterInput *input,
-                          NewtonRaphsonDriver *newton);
+  SchurLinearSolverDriver(Mesh *mesh, ParameterInput *input);
   ~SchurLinearSolverDriver();
   SchurLinearSolverDriver(const SchurLinearSolverDriver &) = delete;
   SchurLinearSolverDriver &operator=(const SchurLinearSolverDriver &) = delete;
@@ -31,8 +29,10 @@ class SchurLinearSolverDriver {
   void Solve(int stage, Real dt);
   void BeginTimeStep();
   bool RequiresCubicMeshBlock() const;
-  void SetSmoothingOnly(bool value);
-  bool GetSmoothingOnly() const;
+  void SetExtendedCorrectionSmoothing(bool value);
+  bool ExtendedCorrectionSmoothing() const;
+  const char *CorrectionStrategyName(bool extended_smoothing) const;
+  bool SupportsCoarseCorrectionScale() const;
   void SetCoarseCorrectionScale(Real value);
   Real GetCoarseCorrectionScale() const;
   void SynchronizeCorrectionBoundaries(int stage);

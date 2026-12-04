@@ -28,5 +28,7 @@ Real ReadSchurRealOption(ParameterInput *pin, const char *name,
                          const char *legacy, Real fallback);
 int ReadSchurIntegerOption(ParameterInput *pin, const char *name,
                            const char *legacy, int fallback);
+bool ReadSchurBooleanOption(ParameterInput *pin, const char *name,
+                            const char *legacy, bool fallback);
 
 #endif  // LINEAR_SOLVER_SCHUR_SOLVER_CONFIG_HPP_

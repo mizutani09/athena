@@ -341,21 +341,13 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
         << "\"nr_mg_coarse_retry_min_scale\" must satisfy 0 < scale <= 1." << std::endl;
     ATHENA_ERROR(msg);
   }
-//   fldtlist_ = new FLDBoundaryTaskList(pin, pm);
-
-//   int nth = 1;
-// #ifdef OPENMP_PARALLEL
-//   nth = omp_get_max_threads();
-// #endif
-//   temp = new AthenaArray<Real>[nth];
-//   int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
-//   int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
-//   int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
-//   for (int n = 0; n < nth; ++n)
-//     temp[n].NewAthenaArray(nz, ny, nx);
-
   if (NRMGFLD_ENABLED) {
-    pschur_driver_ = new SchurLinearSolverDriver(pm, pin, this);
+    pschur_driver_ = new SchurLinearSolverDriver(pm, pin);
+    if (mg_coarse_retry_max_ > 0
+        && !pschur_driver_->SupportsCoarseCorrectionScale()
+        && Globals::my_rank == 0)
+      std::cout << "[NR] nr_mg_coarse_retry_max is ignored: the selected "
+                   "Schur solver does not use MG coarse correction." << std::endl;
 
     nr_mesh_bcs_[inner_x1] =
                 GetBoundaryFlag(pin->GetOrAddString("nrfld", "ix1_bc", "none"));

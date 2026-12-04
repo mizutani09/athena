@@ -22,6 +22,7 @@ class SchurLinearSolver {
   virtual bool RequiresMultigrid() const {
     return preconditioner_ != nullptr && preconditioner_->RequiresMultigrid();
   }
+  virtual bool ExtendedSmoothingReplacesSolve() const { return false; }
   SchurPreconditioner *Preconditioner() const { return preconditioner_.get(); }
 
  private:

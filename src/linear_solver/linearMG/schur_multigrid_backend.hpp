@@ -10,7 +10,7 @@ class SchurCorrectionSmoother;
 
 class SchurMultigridBackend: public MultigridDriver, public SchurMGOperations {
  public:
-  SchurMultigridBackend(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd,
+  SchurMultigridBackend(Mesh *pm, ParameterInput *pin,
                         SchurLinearSolverDriver *owner, SchurLinearSolver *solver,
                         SchurSolverOptions options,
                         SchurCorrectionBoundaryTaskList *boundary_tasks,
@@ -27,7 +27,7 @@ class SchurMultigridBackend: public MultigridDriver, public SchurMGOperations {
                    SchurBlockVector &out, int &calls) final {
     ApplyMGPreconditioner(rhs,out,calls);
   }
-  void SolveDirect(bool smoothing_only) final;
+  void SolveDirect(bool replace_solve_with_jacobi) final;
   void BeginTimeStep() { coefficient_hierarchy_cached_ = false; }
   bool NeedsMultigridStorage() const {
     return solver_->RequiresMultigrid()
@@ -40,7 +40,6 @@ class SchurMultigridBackend: public MultigridDriver, public SchurMGOperations {
                  AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse) final;
 
   friend class linearMG;
-  friend class NewtonRaphsonDriver;
   friend class SchurLisBridge;
 
  private:
@@ -64,7 +63,6 @@ class SchurMultigridBackend: public MultigridDriver, public SchurMGOperations {
 
   SchurCorrectionBoundaryTaskList *boundary_tasks_;
   SchurCorrectionSmoother *correction_smoother_;
-  NewtonRaphsonDriver *pnrd_;
   SchurLinearSolverDriver *owner_;
   Real omega_;
   int fsmoother_;

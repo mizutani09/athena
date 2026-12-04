@@ -13,7 +13,7 @@
 #include <sstream>
 
 SchurLinearSolverDriver::SchurLinearSolverDriver(
-    Mesh *mesh, ParameterInput *input, NewtonRaphsonDriver *newton)
+    Mesh *mesh, ParameterInput *input)
     : mesh_(mesh), solver_(nullptr), multigrid_backend_(nullptr) {
   const bool low_dimension = mesh->mesh_size.nx2 == 1 || mesh->mesh_size.nx3 == 1;
   const bool fas = input->GetOrAddBoolean("nrfld", "fas", mesh->multilevel);
@@ -29,17 +29,17 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
   const int post_smooth = ReadSchurIntegerOption(
       input,"post_schur_smooth","post_mg_smooth",mesh->multilevel ? 16 : 0);
-  const int retry_sweeps = input->GetOrAddInteger(
-      "nrfld", "smoothing_only_sweeps", 256);
+  const int retry_sweeps = ReadSchurIntegerOption(
+      input,"extended_schur_sweeps","smoothing_only_sweeps",256);
   if (retry_sweeps <= 0) {
     std::stringstream msg;
-    msg << "nrfld/smoothing_only_sweeps must be positive.";
+    msg << "nrfld/extended_schur_sweeps must be positive.";
     ATHENA_ERROR(msg);
   }
-  const bool smoothing_only = input->GetOrAddBoolean(
-      "nrfld", "smoothing_only", false);
+  const bool extended_smoothing = ReadSchurBooleanOption(
+      input,"extended_schur_smoothing","smoothing_only",false);
   correction_smoother_.reset(new SchurCorrectionSmoother(
-      mesh,boundary_tasks_.get(),post_smooth,retry_sweeps,smoothing_only));
+      mesh,boundary_tasks_.get(),post_smooth,retry_sweeps,extended_smoothing));
   const bool coefficient_diagnostics = input->GetOrAddBoolean(
       "nrfld", "coefficient_diagnostics", false);
   const bool handoff_diagnostics = input->GetOrAddBoolean(
@@ -52,7 +52,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   if (handoff_diagnostics) backend_reasons.push_back("handoff_diagnostics");
   if (!backend_reasons.empty())
     multigrid_backend_.reset(new SchurMultigridBackend(
-        mesh,input,newton,this,solver_.get(),solver_options_,
+        mesh,input,this,solver_.get(),solver_options_,
         boundary_tasks_.get(),correction_smoother_.get(),selection.name));
   if (Globals::my_rank == 0) {
     std::cout << "[SCHUR_DRIVER] solver=" << selection.name
@@ -64,7 +64,10 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
     if (backend_reasons.empty()) std::cout << "none";
     for (std::size_t i = 0; i < backend_reasons.size(); ++i)
       std::cout << (i ? "," : "") << backend_reasons[i];
-    std::cout
+    std::cout << " coarse_scale_supported="
+              << (multigrid_backend_ && solver_->RequiresMultigrid())
+              << " correction_strategy="
+              << CorrectionStrategyName(extended_smoothing)
               << std::endl;
   }
 }
@@ -91,11 +94,19 @@ void SchurLinearSolverDriver::BeginTimeStep() {
 bool SchurLinearSolverDriver::RequiresCubicMeshBlock() const {
   return multigrid_backend_ && multigrid_backend_->NeedsMultigridStorage();
 }
-void SchurLinearSolverDriver::SetSmoothingOnly(bool value) {
-  correction_smoother_->SetSmoothingOnly(value);
+void SchurLinearSolverDriver::SetExtendedCorrectionSmoothing(bool value) {
+  correction_smoother_->SetExtendedSmoothing(value);
 }
-bool SchurLinearSolverDriver::GetSmoothingOnly() const {
-  return correction_smoother_->SmoothingOnly();
+bool SchurLinearSolverDriver::ExtendedCorrectionSmoothing() const {
+  return correction_smoother_->ExtendedSmoothing();
+}
+const char *SchurLinearSolverDriver::CorrectionStrategyName(bool extended) const {
+  if (!extended) return "normal";
+  return solver_->ExtendedSmoothingReplacesSolve()
+      ? "jacobi_instead_of_direct_mg" : "solve_then_extended_jacobi";
+}
+bool SchurLinearSolverDriver::SupportsCoarseCorrectionScale() const {
+  return multigrid_backend_ && solver_->RequiresMultigrid();
 }
 void SchurLinearSolverDriver::SetCoarseCorrectionScale(Real value) {
   coarse_scale_ = value;

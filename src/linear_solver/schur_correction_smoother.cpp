@@ -20,14 +20,18 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 
 SchurCorrectionSmoother::SchurCorrectionSmoother(
     Mesh *mesh, SchurCorrectionBoundaryTaskList *boundary_tasks,
-    int post_sweeps, int retry_sweeps, bool smoothing_only)
+    int post_sweeps, int retry_sweeps, bool extended_smoothing)
     : mesh_(mesh), boundary_tasks_(boundary_tasks), post_sweeps_(post_sweeps),
-      retry_sweeps_(retry_sweeps), smoothing_only_(smoothing_only) {}
+      retry_sweeps_(retry_sweeps), extended_smoothing_(extended_smoothing) {}
 
 void SchurCorrectionSmoother::PrepareWork() {
   bool refresh = blocks_.size() != static_cast<std::size_t>(mesh_->nblocal);
-  for (int b = 0; !refresh && b < mesh_->nblocal; ++b)
-    refresh = blocks_[b] != mesh_->my_blocks(b);
+  for (int b = 0; !refresh && b < mesh_->nblocal; ++b) {
+    MeshBlock *block = mesh_->my_blocks(b);
+    refresh = blocks_[b] != block || work_[b].GetDim1() != block->ncells1
+        || work_[b].GetDim2() != block->ncells2
+        || work_[b].GetDim3() != block->ncells3;
+  }
   if (!refresh) return;
   blocks_.clear();
   work_.clear();
@@ -42,7 +46,7 @@ void SchurCorrectionSmoother::PrepareWork() {
 }
 
 void SchurCorrectionSmoother::Apply(int stage, Real dt) {
-  const int sweeps = smoothing_only_ ? std::max(post_sweeps_,retry_sweeps_)
+  const int sweeps = extended_smoothing_ ? std::max(post_sweeps_,retry_sweeps_)
                                      : post_sweeps_;
   if (sweeps <= 0) return;
   PrepareWork();

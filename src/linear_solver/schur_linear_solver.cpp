@@ -28,6 +28,7 @@ class MGSchurLinearSolver final : public SchurLinearSolver {
  public:
   MGSchurLinearSolver() : SchurLinearSolver(nullptr) {}
   bool RequiresMultigrid() const final { return true; }
+  bool ExtendedSmoothingReplacesSolve() const final { return true; }
   void Solve(SchurLinearSystem &system) final {
     RequireBackend<SchurDirectMGBackend>(system).SolveDirectMG();
     return;
