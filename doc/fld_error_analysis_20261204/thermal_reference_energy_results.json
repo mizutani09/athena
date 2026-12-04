@@ -1,0 +1,32 @@
+{
+  "initial": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_fixed_355945/thermal256_fixed.full3d.00000.athdf",
+    "sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f",
+    "time_s": 0.0,
+    "max_Tgas_K": 1338.87646484375,
+    "max_Erad_over_egas": 0.00036316221980757567,
+    "sum_Erad_over_sum_egas": 0.0001420671790717806,
+    "front_Tgas_range_K": [
+      9,
+      11
+    ],
+    "front_cell_count": 0,
+    "front_Erad_over_egas_median": null,
+    "front_Erad_over_egas_max": null
+  },
+  "final": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_fixed_355945/thermal256_fixed.full3d.00001.athdf",
+    "sha256": "b14d210faa947160f0a1ee0a0206adda2b9c1e640e87674589c673047216241b",
+    "time_s": 1.0000000116860974e-07,
+    "max_Tgas_K": 1299.270263671875,
+    "max_Erad_over_egas": 0.00033187735842152776,
+    "sum_Erad_over_sum_egas": 0.00012980673984065377,
+    "front_Tgas_range_K": [
+      9,
+      11
+    ],
+    "front_cell_count": 288,
+    "front_Erad_over_egas_median": 9.04152320261487e-10,
+    "front_Erad_over_egas_max": 9.464826846849861e-10
+  }
+}

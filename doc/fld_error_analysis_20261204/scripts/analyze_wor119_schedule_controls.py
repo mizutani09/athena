@@ -18,6 +18,7 @@ def main():
     for name in ("candidate","old","schedule_all","rad_eos"):
         parser.add_argument("--"+name.replace("_","-"),type=Path,required=True)
     parser.add_argument("--send-only",type=Path)
+    parser.add_argument("--time-label",default="t050")
     parser.add_argument("--out",type=Path,required=True)
     a=parser.parse_args()
     paths={"candidate":a.candidate,"old":a.old,"schedule_all":a.schedule_all,
@@ -46,7 +47,8 @@ def main():
                     "local_velocity_L1_to_phase_fitted_candidate":float(np.mean(abs(v[near]-vcf[near])))}
     result={"window_code":[.59,.69],"cases":rows}
     a.out.mkdir(parents=True,exist_ok=True)
-    (a.out/"wor119_schedule_controls_t050.json").write_text(json.dumps(result,indent=2)+"\n")
+    stem=f"wor119_schedule_controls_{a.time_label}"
+    (a.out/f"{stem}.json").write_text(json.dumps(result,indent=2)+"\n")
     fig,axes=plt.subplots(2,1,figsize=(8,6),sharex=True,constrained_layout=True)
     for name,d in data.items():
         if name=="RadEoS_N4096":continue
@@ -61,7 +63,7 @@ def main():
     axes[1].axhline(0,color="black",lw=.7)
     axes[0].legend(fontsize=8)
     for ax in axes:ax.grid(alpha=.25)
-    fig.savefig(a.out/"wor119_schedule_controls_t050.png",dpi=180)
+    fig.savefig(a.out/f"{stem}.png",dpi=180)
     print(json.dumps(result,indent=2))
 
 

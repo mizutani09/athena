@@ -895,5 +895,13 @@
       "wor119_thin_time_series.png": "d7779330026c711c048aa738b44124444868539151264c3d494b61adb27dc87a",
       "logs/wor119_thin_time_series_analysis.log.gz": "b32752e3e595c83682b9fe5ec4fcc15ac5cb14d4ad30a9903097495aa52033f6"
     }
+  },
+  "thermal_reference_energy": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "scripts/analyze_thermal_reference_energy.py": "62a3377a64257c4ea3aaf24e24cbc13f93507688b1d7908051df61d7f198b9a1",
+      "thermal_reference_energy_results.json": "fdfa1a59764f87b67beae50349dd62a1ba2a745d3205539b8369c2d2a8c468d2",
+      "logs/thermal_reference_energy_analysis.log.gz": "f9c559d2425670f3c103d233f318c27605d9c001dc83e39264de4a857f002417"
+    }
   }
 }
