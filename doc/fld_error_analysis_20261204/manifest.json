@@ -739,7 +739,8 @@
     "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69",
     "logs/wor119_fld_baseline_checkpoint.input": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9",
     "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98",
-    "scripts/wor119_send_only_thin.sbatch": "68946c614a3311beb54012c681d86f3b8a48e9c143918ee7ce7a342b4fbd38f9"
+    "scripts/wor119_send_only_thin.sbatch": "68946c614a3311beb54012c681d86f3b8a48e9c143918ee7ce7a342b4fbd38f9",
+    "scripts/wor119_schedule_continuation.sbatch": "aab72425080ea19be9ef7d46c5a8b51ecac9dfc5a095964ff5c3189f93fe6c56"
   },
   "closed_schedule_factorial": {
     "base_source_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_energy_fixed_src",
@@ -821,5 +822,24 @@
       "logs/wor119_thin_t100_analysis.log.gz": "97008b09a22b123174493c8896df72202cd31b2830934cb56b7f8c3da8842baf",
       "logs/wor119_thin8_t100_baselines_355968_355969.tar.gz": "758010d0b6524291956f72d3d86fc7af178bf301e531b8561400ddf167cc914f"
     }
+  },
+  "wor119_schedule_all_t050": {
+    "job": "355975",
+    "candidate_source_archive_sha256": "a2eecd4356c18fe7a7d3fbdf9b934f561d87c5d78641b5165eaa2022f4ecfe4a",
+    "schedule_patch_sha256": "a25d81649f262d0596dd9fefd1cca2e122e759863020ab2f6fa888733a8d6bdf",
+    "binary_sha256": "42aca8a99543094a6a91a6531fe419514db577ff8765e5e3dcadf40cde8cef3b",
+    "field_sha256": "e02361b9572999e00054aa3e6181e771e2ebbb9d6d66a756588d2e1a069090e4",
+    "artifact_hashes": {
+      "scripts/analyze_wor119_schedule_controls.py": "05b4c04f16eadc09f270e9e642a9a1fb969bb1c9114da63d1cdf77e30fc95c58",
+      "wor119_schedule_controls_t050.json": "a10f03ffd802646405b5b4f06db1564dfaa66d9cd280c058e7da575449863afd",
+      "wor119_schedule_controls_t050.png": "568c2980e3fae914c0a737d08ef5b718c82d425f95515cefdf0e9e696baa25ea",
+      "logs/wor119_schedule_all_355975.tar.gz": "65c004ef6c303a7c0ee6a162128d1ab5a54d43d782a1c23c97d09d6503599e3d",
+      "logs/wor119_schedule_analysis.log.gz": "588e792d74595d1646c1450d40913914c06856a0f5aaef5587b33879becc395b"
+    }
+  },
+  "wor119_schedule_all_t100_pending": {
+    "job": "355988",
+    "restart_job": "355975",
+    "script": "scripts/wor119_schedule_continuation.sbatch"
   }
 }
