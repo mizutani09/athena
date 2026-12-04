@@ -573,7 +573,7 @@
   "queued_jobs": {
     "wor119_candidate_N1024": "355974 P-large-a pending, 12-hour exact-layout full run with restart checkpoints",
     "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure",
-    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959\u2013355961)",
+    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959–355961)",
     "thermal128_cell_average": "355973 M-test-a pending, 12-rank XD run; P-test-a job 355972 canceled because nodes unavailable",
     "wor119_schedule_reversal": "355975 M-test-a pending, frozen candidate with only three historical RK dependencies restored",
     "wor119_candidate_exact_segment_1": "355976 M-test-a pending, exact original transverse layout, t=0 to 0.005"
@@ -1032,7 +1032,7 @@
     }
   },
   "wor119_short_chain_pending": {
-    "jobs": "356037\u2013356065",
+    "jobs": "356037–356065",
     "time_step_code": 0.003,
     "backup_held_job": "356033",
     "artifact_hashes": {
@@ -1069,7 +1069,7 @@
   "wor119_short_chain_t018": {
     "completed_job": "356037",
     "failed_hold_release_job": "356038",
-    "resubmitted_jobs": "356076\u2013356104",
+    "resubmitted_jobs": "356076–356104",
     "restart_sha256": "48da53c79018d9d8513ef87cf5698917fdbe2244bcc81521f7fa4fb3a3396040",
     "artifact_hashes": {
       "logs/wor119_exact_short01_356037.tar.gz": "9fae210c2de46e7ccf356e01709500da811d833137e7202289e6f15d7b5435e1",
@@ -1112,6 +1112,47 @@
       "scripts/analyze_thermal_radial_cancellation.py": "4083a558e9c62de129b1d4a96dca414f3ae7ff635f341b46d33533751d67e0eb",
       "thermal_radial_cancellation_results.json": "d2e1c55bfc3782224f06e09b8a390b19666ef26579b5884cb1be512626337a38",
       "thermal_radial_cancellation.png": "b42250e6417a4d22092042f055f160ba6ba99891eb708c91384b7b848d873b36"
+    }
+  },
+  "thermal_radial_ambient_control": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "equation": "independent spherical LTE gas-only nonlinear diffusion; frozen Athena source not edited",
+    "dr_cm": [
+      0.2,
+      0.1,
+      0.05,
+      0.025,
+      0.0125,
+      0.00625
+    ],
+    "dt_s": [
+      1e-09,
+      5e-10,
+      2.5e-10
+    ],
+    "artifact_hashes": {
+      "scripts/thermal_radial_ambient_control.py": "f8fcba8c870693f6ba92e5686cd73487bf84812b4b1465db838e7e10a20404ef",
+      "thermal_radial_ambient_control_dr0.00625.npz": "bbcbf918b31ea7b43b4be73e585dc8982f61af8d78dac71efcd936258d9452d4",
+      "thermal_radial_ambient_control_dr0.0125.npz": "b72370a87f6ee1f6edf61c8921e160c4619a8458756dced6d3b7fa742ec771bc",
+      "thermal_radial_ambient_control_dr0.025.npz": "c21601f86f5ea3bdc9b4b184bb26539e58f6dafe70990421654a9d094d397381",
+      "thermal_radial_ambient_control_dr0.05.npz": "214ba27071e41cf112c8df0f82733a4e70093aa78049ce2189f16e294b0e02ae",
+      "thermal_radial_ambient_control_dr0.1.npz": "9189bd563cad4ffec0b321e0eaf15eb2099c974250c6e2e5d0521958b509d665",
+      "thermal_radial_ambient_control_dr0.2.npz": "09ae1889a77f83b36640d8a460c30d3ce63ca35682c9fb1447168aeed899e311",
+      "thermal_radial_ambient_control.png": "61a5b4c368fd54a18fccf48f8b2317bba70b62410fd1137642542f8922749fd3",
+      "thermal_radial_ambient_control_results.json": "3a4b1723dcd0076791b1c79027f1d7f85f30dfeaaaaa6e994d85e17e66f8a5bd",
+      "logs/thermal_radial_ambient_control.log.gz": "3dc6c51cdd39984b32cc86018ef239b2882e2cf1d64ec74ad94aae006e026644",
+      "thermal_radial_ambient_dt_half_dr0.00625.npz": "09deee6c716e6df42620e0f936deaf4f7a19ead5ef7deff8f650a39e122295d0",
+      "thermal_radial_ambient_dt_half_dr0.0125.npz": "3b570d1978914032af294fb3a7d1e6daabe10d6587611fbf0ed425cb4410ebb1",
+      "thermal_radial_ambient_dt_half_dr0.025.npz": "9263d9daf2165ed53252cd4a9eb4f131cff06a94461a3bae4bc0ac560595138c",
+      "thermal_radial_ambient_dt_half.png": "92863e331b82dd8116e9cdee5dc31fae7111a5f9582e2a543283407c3fcbae48",
+      "thermal_radial_ambient_dt_half_results.json": "63259003f1a5de1d33c2700dbdf9c16045afd4a5fbf0cbf1c9564a9fd639c292",
+      "logs/thermal_radial_ambient_dt_half.log.gz": "f35fd5c4eacd0669521ba7233fc9c024803dd732266a63a3f21138291810afc7",
+      "thermal_radial_ambient_dt_quarter_dr0.00625.npz": "231c8320ae0b4e283a0a8bb96231f702362470e83f14147ffd26767b7f95be3b",
+      "thermal_radial_ambient_dt_quarter_dr0.0125.npz": "60eef9deb5318e71e555708c6ff77bc52696e7828d4745648b6394e4f60d58fb",
+      "thermal_radial_ambient_dt_quarter_dr0.025.npz": "e2401e0e561292007cf35c7b656b20e0d4abc652e72eddd61ca562090428d49d",
+      "thermal_radial_ambient_dt_quarter.png": "44af5af694fddc5f82bfd2139f530f82fda3decfae278f95b467f8b333df019f",
+      "thermal_radial_ambient_dt_quarter_results.json": "40a18629470aca52e33841f0f994f0e60ff1bdd3d67957ef515594117e31f4d7",
+      "logs/thermal_radial_ambient_dt_quarter.log.gz": "dafd7ca467b680391a0afce1784a63a4b09880bcf15b763be6f9f5e0dd83bb02"
     }
   }
 }

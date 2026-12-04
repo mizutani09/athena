@@ -1,0 +1,74 @@
+{
+  "0.025": {
+    "dr_cm": 0.025,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "zero_background": {
+      "newton_total_iterations": 1198,
+      "maximum_accepted_newton_residual_K": 9.839219217155915e-09,
+      "gas_excess_energy_initial_erg": 29999999.999999955,
+      "gas_excess_energy_final_erg": 29999999.99999996,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "one_kelvin_background": {
+      "newton_total_iterations": 1199,
+      "maximum_accepted_newton_residual_K": 8.771416037944846e-09,
+      "gas_excess_energy_initial_erg": 29965293.625639036,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 0.0
+    },
+    "zero_numerical_to_similarity_L1": 1.4880117937341879e-05,
+    "floor_numerical_to_clipped_similarity_L1": 3.9493649141829295e-05,
+    "floor_minus_clipped_zero_numerical_L1_initial": 1.4743359109502431e-06,
+    "floor_minus_clipped_zero_numerical_L1_final": 3.6653347842158034e-05,
+    "floor_minus_clipped_zero_analytic_L1_final": 1.2565584175195914e-06
+  },
+  "0.0125": {
+    "dr_cm": 0.0125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "zero_background": {
+      "newton_total_iterations": 1200,
+      "maximum_accepted_newton_residual_K": 5.418419185554413e-10,
+      "gas_excess_energy_initial_erg": 29999999.99999996,
+      "gas_excess_energy_final_erg": 29999999.99999996,
+      "energy_relative_drift": 0.0
+    },
+    "one_kelvin_background": {
+      "newton_total_iterations": 1200,
+      "maximum_accepted_newton_residual_K": 5.418419185554413e-10,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": -1.1102230246251565e-16
+    },
+    "zero_numerical_to_similarity_L1": 1.5039004653934903e-05,
+    "floor_numerical_to_clipped_similarity_L1": 3.956023891881553e-05,
+    "floor_minus_clipped_zero_numerical_L1_initial": 6.830684434743701e-07,
+    "floor_minus_clipped_zero_numerical_L1_final": 3.5918421479919424e-05,
+    "floor_minus_clipped_zero_analytic_L1_final": 4.4937011033156817e-07
+  },
+  "0.00625": {
+    "dr_cm": 0.00625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "zero_background": {
+      "newton_total_iterations": 1458,
+      "maximum_accepted_newton_residual_K": 9.934939981803836e-09,
+      "gas_excess_energy_initial_erg": 29999999.999999955,
+      "gas_excess_energy_final_erg": 29999999.99999996,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "one_kelvin_background": {
+      "newton_total_iterations": 1435,
+      "maximum_accepted_newton_residual_K": 9.990900551315463e-09,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "zero_numerical_to_similarity_L1": 1.5115063035914489e-05,
+    "floor_numerical_to_clipped_similarity_L1": 3.957293995925898e-05,
+    "floor_minus_clipped_zero_numerical_L1_initial": 2.8756971271577486e-07,
+    "floor_minus_clipped_zero_numerical_L1_final": 3.584099399579668e-05,
+    "floor_minus_clipped_zero_analytic_L1_final": 4.591231123058539e-08
+  }
+}
