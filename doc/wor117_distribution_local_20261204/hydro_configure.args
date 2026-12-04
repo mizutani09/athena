@@ -1,0 +1,1 @@
+--prob=shock_tube --coord=cartesian -mpi -hdf5 --ccmd=mpicxx

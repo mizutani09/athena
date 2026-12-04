@@ -1,0 +1,32 @@
+four_pi_G 88.8264
+lambda 0.333333
+period 0.3849
+angle2 41.8103 0.666667 0.745356
+angle3 63.4349 0.894427 0.447214
+### Warning in Multigrid::Multigrid
+The root grid can not be reduced to a single cell.
+Multigrid should still work, but this is not the most efficient configuration as the coarsest level is not solved exactly but iteratively.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.194589877646288e-01, final defect norm = 7.422559574923520e-14.
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=1.8749993870091821e-02
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.5497311829823961e-01, final defect norm = 9.2162840765039100e-14.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.5521594998381198e-01, final defect norm = 9.4410487034234549e-14.
+cycle=1 time=1.8749993870091821e-02 dt=1.8749993939824589e-02
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.9819127014465336e-01, final defect norm = 4.6429517103663791e-14.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.9635381362247299e-01, final defect norm = 3.8381290787976759e-15.
+cycle=2 time=3.7499987809916410e-02 dt=1.8749992224352627e-02
+
+Terminating on cycle limit
+time=3.7499987809916410e-02 cycle=2
+tlim=2.0000000000000000e+00 nlim=2
+
+zone-cycles = 2048
+cpu time used  = 2.8752000000000000e-02
+zone-cycles/cpu_second = 7.1229827490261552e+04

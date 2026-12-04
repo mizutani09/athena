@@ -1,0 +1,1 @@
+--prob=orszag_tang --coord=cartesian -b --flux=hlld -mpi --ccmd=mpicxx

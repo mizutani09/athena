@@ -1,0 +1,11 @@
+# Exact-source local FLD-disabled smoke run
+
+Source snapshot: distribution code commit `07a56f059cef8e60bbd9589ed574e3636e6fc353`; `src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`. The isolated source was extracted with `git archive` into `/tmp/wor117-final-nofld-src`; run results are in `/tmp/wor117-final-nofld-results`. Runner: `tst/nrfld_validation/run_wor117_nonfld_smoke.sh`, GNU `mpicxx` (GCC 15.2.0), Open MPI 4.1.6, two ranks, FLD disabled. The build commands, binary hashes, input hashes and terminal logs are copied here for each case.
+
+| Case | Result and comparison with pinned upstream `1395e2f0` |
+| --- | --- |
+| Sod HD, HDF5, 5 cycles | Completed. Input SHA-256 `85aad458135888b62d645bcb3cd434f481e4789a7237f77c3ed0a8cf53469acd`; binary `e106280d90023c8fa5966bff1cfb567354eb2545b1ba20deba9b4a15ee0a13cc`. The final source uses `output1/dcycle=1`; the earlier upstream run omitted that output-only key and printed duplicate HST rows. Unique physical history rows match exactly. |
+| Orszag–Tang MHD/CT, 5 cycles | Completed. Input SHA-256 `9e8923288126d3f5732217443b529989e3624e476ac2c50ef59bfad0ec95d746`; binary `5c306c19ea385a67120363f54c3a5f4ee6fd79b5b546d8e5b59f86e65655e8c2`. All four final VTK blocks and the HST are byte-identical to the earlier integrated research source's run. Versus upstream, final field differences normalized by upstream field maximum: density `4.95e-6`, pressure `9.55e-6`, velocity `4.92e-6`, cell-centered B `3.51e-6`; all fields finite. |
+| Jeans MG self-gravity, 2 cycles | Completed. Input SHA-256 `86fe3eecd2f7ab8edf872ddd2bad85fca57cf85e0ef98c1bae6130e49dac2880`; binary `5db97910c6a72fec5d9866ed2f39fe27a942e7ecbd540c875c8d706e71be198a`. HST byte-identical to upstream, SHA-256 `f6f07eeae2cd876ca8e387e7045b9a8ac0516cf3fe2ecb9771b7a3ba26924cb9`. |
+
+The quantitative MHD comparison is a smoke test, not proof of bytewise equivalence across the full Athena++ feature set. The adaptive MHD/CT restart result on the earlier integrated research source is in `../wor117_nonfld_regression_20261204.md`; the current source change only removes RSG pgens and alters comments/build wording. Upstream PR qualification should rerun its standard convergence suite on the actual ported patch series.

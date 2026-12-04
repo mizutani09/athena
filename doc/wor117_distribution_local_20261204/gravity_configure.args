@@ -1,0 +1,1 @@
+--prob=jeans --coord=cartesian --grav=mg -mpi --ccmd=mpicxx
