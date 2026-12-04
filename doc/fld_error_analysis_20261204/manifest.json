@@ -1347,5 +1347,18 @@
       "scripts/run_thermal128_low_rad_floor.sh": "7566e6a2db99798c5bf62a84a70c606ed7f7eae0ab8726f761345351949ad2e4",
       "logs/thermal_low_rad_floor_n128_runs.tar.gz": "3bedbe9d1b4a7c3604bee31ec494f4e18a4274c9764baa4f8245250f294d22d5"
     }
+  },
+  "solar_face_10s_pending": {
+    "jobs": [
+      "356115",
+      "356116",
+      "356117",
+      "356118"
+    ],
+    "dependency": "afterany:356110 then serial afterany",
+    "artifact_hashes": {
+      "scripts/solar_face_ten_second_ab.sbatch": "e0e8734f5933a9875ce71dd22722ee8a3eb11f2986526d15d597c9cf3eeb8fc3",
+      "logs/solar_face_10s_submission.log": "bb5540247456e52ee3ba3f3fd53f2c2d4ca1ba63950ca0d6f721c7c2ac7841e0"
+    }
   }
 }
