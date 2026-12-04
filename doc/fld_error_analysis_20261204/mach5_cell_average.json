@@ -1,0 +1,10 @@
+{
+  "peak_x_cm": 0.7324218750000073,
+  "peak_numerical_K": 1045.4794921875,
+  "reference_point_at_peak_K": 1066.758161731548,
+  "reference_cell_mean_at_peak_K": 1062.8548569286897,
+  "point_gap_K": 21.278669544047943,
+  "cell_mean_gap_K": 17.375364741189742,
+  "cell_averaging_explained_fraction_of_same_cell_gap": 0.18343744634870895,
+  "reference_point_max_K": 1077.1014476648656
+}

@@ -1,0 +1,65 @@
+diff --git a/src/hydro/add_flux_divergence.cpp b/src/hydro/add_flux_divergence.cpp
+index 2ad30d3e6..a22fad1ca 100644
+--- a/src/hydro/add_flux_divergence.cpp
++++ b/src/hydro/add_flux_divergence.cpp
+@@ -11,6 +11,8 @@
+ 
+ // C++ headers
+ #include <algorithm>  // std::binary_search
++#include <iomanip>
++#include <iostream>
+ #include <vector>     // std::vector
+ 
+ // Athena++ headers
+@@ -47,6 +49,31 @@ void Hydro::AddFluxDivergence(const Real wght, AthenaArray<Real> &u_out) {
+                  &x2area_p1 = x2face_area_p1_, &x3area = x3face_area_,
+                  &x3area_p1 = x3face_area_p1_, &vol = cell_volume_, &dflx = dflx_;
+ 
++  const bool audit = pmb->pmy_mesh->ncycle < 2 && pmb->block_size.nx1 == 8
++      && pmb->block_size.nx2 == 8 && pmb->block_size.nx3 == 8;
++  long double before = 0.0L, net = 0.0L;
++  if (audit) {
++    for (int k=ks; k<=ke; ++k) for (int j=js; j<=je; ++j)
++      for (int i=is; i<=ie; ++i)
++        before += static_cast<long double>(u_out(IDN,k,j,i))
++                  *pmb->pcoord->GetCellVolume(k,j,i);
++    for (int k=ks; k<=ke; ++k) for (int j=js; j<=je; ++j)
++      net += static_cast<long double>(x1flux(IDN,k,j,ie+1))
++             *pmb->pcoord->GetFace1Area(k,j,ie+1)
++           - static_cast<long double>(x1flux(IDN,k,j,is))
++             *pmb->pcoord->GetFace1Area(k,j,is);
++    for (int k=ks; k<=ke; ++k) for (int i=is; i<=ie; ++i)
++      net += static_cast<long double>(x2flux(IDN,k,je+1,i))
++             *pmb->pcoord->GetFace2Area(k,je+1,i)
++           - static_cast<long double>(x2flux(IDN,k,js,i))
++             *pmb->pcoord->GetFace2Area(k,js,i);
++    for (int j=js; j<=je; ++j) for (int i=is; i<=ie; ++i)
++      net += static_cast<long double>(x3flux(IDN,ke+1,j,i))
++             *pmb->pcoord->GetFace3Area(ke+1,j,i)
++           - static_cast<long double>(x3flux(IDN,ks,j,i))
++             *pmb->pcoord->GetFace3Area(ks,j,i);
++  }
++
+   for (int k=ks; k<=ke; ++k) {
+     for (int j=js; j<=je; ++j) {
+       // calculate x1-flux divergence
+@@ -92,6 +119,19 @@ void Hydro::AddFluxDivergence(const Real wght, AthenaArray<Real> &u_out) {
+       }
+     }
+   }
++  if (audit) {
++    long double after = 0.0L;
++    for (int k=ks; k<=ke; ++k) for (int j=js; j<=je; ++j)
++      for (int i=is; i<=ie; ++i)
++        after += static_cast<long double>(u_out(IDN,k,j,i))
++                 *pmb->pcoord->GetCellVolume(k,j,i);
++    std::cout << std::scientific << std::setprecision(18)
++              << "[CLOSED_BOX_MASS_LEDGER] cycle=" << pmb->pmy_mesh->ncycle
++              << " wght=" << wght << " before=" << before
++              << " net_face_flux=" << net << " predicted_delta=" << -wght*net
++              << " observed_delta=" << after-before << " after=" << after
++              << std::endl;
++  }
+   return;
+ }
+ 

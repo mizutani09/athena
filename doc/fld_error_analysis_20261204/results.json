@@ -1,0 +1,166 @@
+{
+  "closed_box": {
+    "archived WOR-64": {
+      "history": "/mnt/d/output/rad/closed_box_report_dt_sweep_20261103/tol_1e-08/output/closed_box_tol_1e-08.hst",
+      "cycles": 28,
+      "final_time": 1.0,
+      "mass_final_relative": 9.188043622228767e-08,
+      "energy_final_relative": 1.4961880955099377e-07,
+      "mass_max_absolute_relative": 1.0567928199201049e-07,
+      "energy_max_absolute_relative": 1.7203041536565323e-07
+    },
+    "archived old source 2 cycles": {
+      "history": "/home/kosuke/simulation/fld_error_runs_20261204/closed_box_old_2cycle/nrfld_closed_box.hst",
+      "cycles": 2,
+      "final_time": 0.06932769703434223,
+      "mass_final_relative": 3.8955621136279227e-08,
+      "energy_final_relative": 6.356133341705564e-08,
+      "mass_max_absolute_relative": 3.8955621136279227e-08,
+      "energy_max_absolute_relative": 6.356133341705564e-08
+    },
+    "frozen schedule": {
+      "history": "/home/kosuke/simulation/fld_error_runs_20261204/closed_box_frozen_28cycle/nrfld_closed_box.hst",
+      "cycles": 28,
+      "final_time": 1.0,
+      "mass_final_relative": 1.8503717077085943e-16,
+      "energy_final_relative": -2.52099214317236e-15,
+      "mass_max_absolute_relative": 7.586524001605237e-15,
+      "energy_max_absolute_relative": 7.56297642951708e-15
+    },
+    "old schedule A/B": {
+      "history": "/home/kosuke/simulation/fld_error_runs_20261204/closed_box_old_schedule_28cycle/nrfld_closed_box.hst",
+      "cycles": 28,
+      "final_time": 1.0,
+      "mass_final_relative": 9.342356462512433e-08,
+      "energy_final_relative": 1.521371527616717e-07,
+      "mass_max_absolute_relative": 1.0722918368048322e-07,
+      "energy_max_absolute_relative": 1.7455977294856667e-07
+    },
+    "stage_ledger": [
+      {
+        "cycle": 0,
+        "weight": 0.034700434562719464,
+        "before": 8.0,
+        "net_face_flux": 0.0,
+        "predicted_delta": -0.0,
+        "observed_delta": 2.220446049250313e-16
+      },
+      {
+        "cycle": 0,
+        "weight": 0.017350217281359732,
+        "before": 8.0,
+        "net_face_flux": 0.0,
+        "predicted_delta": -0.0,
+        "observed_delta": -4.440892098500626e-16
+      },
+      {
+        "cycle": 1,
+        "weight": 0.03539369370664295,
+        "before": 8.0,
+        "net_face_flux": 0.0,
+        "predicted_delta": -0.0,
+        "observed_delta": 3.469446951953614e-18
+      },
+      {
+        "cycle": 1,
+        "weight": 0.017696846853321475,
+        "before": 8.0,
+        "net_face_flux": -1.83982681976305e-05,
+        "predicted_delta": 3.255913346598019e-07,
+        "observed_delta": 3.2559133452542133e-07
+      }
+    ]
+  },
+  "thermal_wave": {
+    "archived N32": {
+      "files": [
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform32_final/output/uniform32_final.full3d.00000.athdf",
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform32_final/output/uniform32_final.full3d.00001.athdf"
+      ],
+      "cycles": 101,
+      "time_s": 1.0000000116860974e-07,
+      "front_shell_cm": 68.91904303945562,
+      "front_sampled_analytic_cm": 68.87971919349056,
+      "front_continuous_analytic_cm": 55.4803947119707,
+      "front_evolution_residual_cm": 0.03932384596505756,
+      "front_estimator_bias_cm": 13.399324481519855,
+      "temperature_l1_normalized": 0.01471817187015673,
+      "temperature_contrast_l1_normalized": 0.0162963821584794,
+      "near_front_abs_Tgas_Trad_p95_K": 3.7438897005240577,
+      "near_front_cells": 24,
+      "energy_relative_drift": 1.24131564729993e-16
+    },
+    "archived N64": {
+      "files": [
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/output/uniform64_final.full3d.00000.athdf",
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/output/uniform64_final.full3d.00001.athdf"
+      ],
+      "cycles": 101,
+      "time_s": 1.0000000116860974e-07,
+      "front_shell_cm": 59.718447288336904,
+      "front_sampled_analytic_cm": 59.605003604479165,
+      "front_continuous_analytic_cm": 55.4803947119707,
+      "front_evolution_residual_cm": 0.11344368385773862,
+      "front_estimator_bias_cm": 4.124608892508462,
+      "temperature_l1_normalized": 0.00784534565327887,
+      "temperature_contrast_l1_normalized": 0.008682991666673662,
+      "near_front_abs_Tgas_Trad_p95_K": 5.172988102925725,
+      "near_front_cells": 288,
+      "energy_relative_drift": -3.8099131997604993e-07
+    },
+    "frozen N32": {
+      "files": [
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_baseline/uniform32_final.full3d.00000.athdf",
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_baseline/uniform32_final.full3d.00001.athdf"
+      ],
+      "cycles": 101,
+      "time_s": 1.0000000116860974e-07,
+      "front_shell_cm": 68.91904303945562,
+      "front_sampled_analytic_cm": 68.87971919349056,
+      "front_continuous_analytic_cm": 55.4803947119707,
+      "front_evolution_residual_cm": 0.03932384596505756,
+      "front_estimator_bias_cm": 13.399324481519855,
+      "temperature_l1_normalized": 0.01471817187015673,
+      "temperature_contrast_l1_normalized": 0.0162963821584794,
+      "near_front_abs_Tgas_Trad_p95_K": 3.7438897005240577,
+      "near_front_cells": 24,
+      "energy_relative_drift": 1.24131564729993e-16
+    },
+    "frozen N32 dt/2": {
+      "files": [
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_dt_half/uniform32_final.full3d.00000.athdf",
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_dt_half/uniform32_final.full3d.00001.athdf"
+      ],
+      "cycles": 201,
+      "time_s": 1.0000000116860974e-07,
+      "front_shell_cm": 68.9190464686224,
+      "front_sampled_analytic_cm": 68.87971919349056,
+      "front_continuous_analytic_cm": 55.4803947119707,
+      "front_evolution_residual_cm": 0.0393272751318392,
+      "front_estimator_bias_cm": 13.399324481519855,
+      "temperature_l1_normalized": 0.014715814823515262,
+      "temperature_contrast_l1_normalized": 0.016293772368814383,
+      "near_front_abs_Tgas_Trad_p95_K": 3.745190828030859,
+      "near_front_cells": 24,
+      "energy_relative_drift": 6.20657823649965e-16
+    },
+    "frozen N32 kappaP*10": {
+      "files": [
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_kappa10/uniform32_final.full3d.00000.athdf",
+        "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_kappa10/uniform32_final.full3d.00001.athdf"
+      ],
+      "cycles": 101,
+      "time_s": 1.0000000116860974e-07,
+      "front_shell_cm": 68.91904279412866,
+      "front_sampled_analytic_cm": 68.87971919349056,
+      "front_continuous_analytic_cm": 55.4803947119707,
+      "front_evolution_residual_cm": 0.03932360063809881,
+      "front_estimator_bias_cm": 13.399324481519855,
+      "temperature_l1_normalized": 0.014718170598995035,
+      "temperature_contrast_l1_normalized": 0.016296380751012703,
+      "near_front_abs_Tgas_Trad_p95_K": 0.6288059584858079,
+      "near_front_cells": 24,
+      "energy_relative_drift": 4.96526258919972e-16
+    }
+  }
+}

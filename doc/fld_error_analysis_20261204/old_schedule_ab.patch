@@ -1,0 +1,28 @@
+diff --git a/src/task_list/time_integrator.cpp b/src/task_list/time_integrator.cpp
+index 578bd8d14..949f9c256 100644
+--- a/src/task_list/time_integrator.cpp
++++ b/src/task_list/time_integrator.cpp
+@@ -986,7 +986,7 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
+     // retains the original exchange before the source.
+     const bool rad_source_before_boundary =
+         pin->GetOrAddBoolean("fld", "implicit_mixed_frame_drift", true);
+-    if (rad_source_before_boundary) fldadv_ready = INT_FLDADV;
++    if (rad_source_before_boundary) fldadv_ready = SETPHYSB_FLDADV;
+     else if (pm->multilevel) fldadv_ready = PROLONG_FLDADV;
+ #else
+     if (pm->multilevel) fldadv_ready = PROLONG_FLDADV;
+@@ -1074,12 +1074,12 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
+           AddTask(INT_FLDADV,CALC_FLDADVFLX);
+       }
+ #if NRMGFLD_ENABLED
+-      AddTask(SEND_FLDADV,rad_source_before_boundary ? SRC_TERM : INT_FLDADV);
++      AddTask(SEND_FLDADV,INT_FLDADV);
+ #else
+       AddTask(SEND_FLDADV,INT_FLDADV);
+ #endif
+       AddTask(RECV_FLDADV,NONE);
+-      AddTask(SETB_FLDADV,(RECV_FLDADV|SEND_FLDADV));
++      AddTask(SETB_FLDADV,RECV_FLDADV);
+       AddTask(SETPHYSB_FLDADV,SETB_FLDADV);
+       if (pm->multilevel) {
+         AddTask(PROLONG_FLDADV,SETPHYSB_FLDADV);
