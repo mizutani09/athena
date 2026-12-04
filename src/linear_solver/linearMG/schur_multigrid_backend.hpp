@@ -72,8 +72,6 @@ class SchurMultigridBackend: public MultigridDriver {
   int coefficient_diagnostic_limit_;
   int coefficient_diagnostic_count_;
   SchurLinearSolver *solver_;  // owned by SchurLinearSolverDriver
-  Real uniform_pcg_threshold_;
-  int uniform_pcg_max_iterations_;
   SchurSolverOptions solver_options_;
   bool fgmres_flux_form_matvec_{false};
   bool galerkin_coarse_operator_;

@@ -79,6 +79,10 @@ def main():
             passed = passed and data["history"] == reference["history"]
             passed = passed and data["iterations"] == reference["iterations"]
             passed = passed and "preconditioner=" in data["output"]
+        if name == "legacy_uniform_pcg":
+            passed = passed and ("[SCHUR_DRIVER] solver=uniform_pcg "
+                                 "mg_backend=0 mg_hierarchy=0 reasons=none"
+                                 in data["output"])
         row = dict(case=name, cycles=4 if data["completed"] else 0,
                    iterations=data["iterations"],
                    max_relative_residual=data["max_relative_residual"],

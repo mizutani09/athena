@@ -12,7 +12,6 @@
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
 #include "../task_list/schur_boundary_task_list.hpp"
-#include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_athena_system.hpp"
 #include "schur_stencil.hpp"
 #include "schur_uniform_pcg.hpp"
@@ -22,16 +21,21 @@ void UniformPCGSchurLinearSolver::Solve(
   auto *adapter = dynamic_cast<AthenaSchurLinearSystem*>(&system);
   if (adapter == nullptr)
     throw std::invalid_argument("uniform-PCG needs the Athena NR-FLD adapter");
-  SchurMultigridBackend &driver = *adapter->mg_;
+  if (system.Options().uniform_pcg_threshold <= 0.0
+      || !std::isfinite(system.Options().uniform_pcg_threshold)
+      || system.Options().uniform_pcg_max_iterations <= 0) {
+    std::stringstream msg;
+    msg << "nrfld/uniform_pcg_threshold and "
+        << "uniform_pcg_max_iterations must be positive.";
+    ATHENA_ERROR(msg);
+  }
   const int stage = adapter->stage_;
-  auto &nranks_ = driver.nranks_;
-  auto &pmy_mesh_ = driver.pmy_mesh_;
-  auto &dt_ = driver.dt_;
-  auto &boundary_tasks_ = driver.boundary_tasks_;
-  const Real uniform_pcg_threshold_ = driver.uniform_pcg_threshold_;
-  const int uniform_pcg_max_iterations_ = driver.uniform_pcg_max_iterations_;
-  if (nranks_ != 1 || pmy_mesh_->nbtotal != 1 || pmy_mesh_->nblocal != 1
-      || pmy_mesh_->multilevel || system.Blocks().size() != 1) {
+  Mesh *mesh = adapter->mesh_;
+  const Real dt = system.TimeStep();
+  const Real threshold = system.Options().uniform_pcg_threshold;
+  const int max_iterations = system.Options().uniform_pcg_max_iterations;
+  if (Globals::nranks != 1 || mesh->nbtotal != 1 || mesh->nblocal != 1
+      || mesh->multilevel || system.Blocks().size() != 1) {
     std::stringstream msg;
     msg << "### FATAL ERROR in UniformPCGSchurLinearSolver::Solve" << std::endl
         << "nrfld/uniform_pcg requires one MPI rank, one MeshBlock, and no AMR/SMR."
@@ -61,7 +65,7 @@ void UniformPCGSchurLinearSolver::Solve(
   const int is = pmb->is, ie = pmb->ie;
   const int js = pmb->js, je = pmb->je;
   const int ks = pmb->ks, ke = pmb->ke;
-  const Real fac = dt_/SQR(pmb->pcoord->dx1f(is));
+  const Real fac = dt/SQR(pmb->pcoord->dx1f(is));
   long double source2 = 0.0L;
   long double rz = 0.0L;
   for (int k = ks; k <= ke; ++k)
@@ -86,10 +90,10 @@ void UniformPCGSchurLinearSolver::Solve(
   Real relative_residual = static_cast<Real>(std::sqrt(source2)/source_norm);
   int iterations = 0;
   bool breakdown = false;
-  while (relative_residual > uniform_pcg_threshold_
-         && iterations < uniform_pcg_max_iterations_) {
+  while (relative_residual > threshold
+         && iterations < max_iterations) {
     delta = p;
-    boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
+    adapter->boundary_tasks_->DoTaskListOneStage(mesh, stage);
     long double pap = 0.0L;
     for (int k = ks; k <= ke; ++k)
       for (int j = js; j <= je; ++j)
@@ -114,7 +118,7 @@ void UniformPCGSchurLinearSolver::Solve(
         }
     relative_residual = static_cast<Real>(std::sqrt(residual2)/source_norm);
     ++iterations;
-    if (relative_residual <= uniform_pcg_threshold_) break;
+    if (relative_residual <= threshold) break;
 
     long double rz_new = 0.0L;
     for (int k = ks; k <= ke; ++k)
@@ -137,11 +141,11 @@ void UniformPCGSchurLinearSolver::Solve(
   }
 
   delta = x;
-  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
+  adapter->boundary_tasks_->DoTaskListOneStage(mesh, stage);
   if (Globals::my_rank == 0) {
     std::cout << "[LINEAR_PCG] iterations=" << iterations
               << " relative_residual=" << relative_residual
-              << " target=" << uniform_pcg_threshold_
+              << " target=" << threshold
               << " breakdown=" << breakdown << std::endl;
   }
   return;

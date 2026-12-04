@@ -6,6 +6,7 @@
 #include <lis.h>
 
 #include <vector>
+#include <string>
 
 #include "../athena.hpp"
 #include "schur_preconditioner.hpp"
@@ -14,6 +15,7 @@ class linearMG;
 class SchurMultigridBackend;
 class AthenaSchurLinearSystem;
 class MeshBlock;
+class Mesh;
 struct SchurLisOptions;
 
 // Lis types and callbacks stay inside the optional backend boundary.
@@ -34,6 +36,16 @@ class SchurLisBridge {
   static LIS_INT MgApply(LIS_SOLVER solver, LIS_VECTOR rhs, LIS_VECTOR correction);
   static void Solve(const AthenaSchurLinearSystem &system,
                     const SchurLisOptions &options);
+ private:
+  [[noreturn]] static void ConfigurationError(const std::string &message);
+  [[noreturn]] static void CallbackAbort(const char *reason);
+  static LIS_INT Matvec(void *opaque, const LIS_SCALAR *x, LIS_SCALAR *y);
+  static LIS_INT Diagonal(void *opaque, LIS_SCALAR *d);
+  static std::vector<int> ValidateCsrLayout(Mesh *mesh,
+                                            const UserContext &context);
+  static LIS_INT AssembleCsr(Mesh *mesh, const UserContext &context,
+                             const std::vector<int> &root_gid_by_flat,
+                             LIS_MATRIX matrix);
 };
 #endif
 

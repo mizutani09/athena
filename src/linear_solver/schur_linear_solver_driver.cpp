@@ -8,6 +8,7 @@
 #include "schur_solver_config.hpp"
 #include <stdexcept>
 #include <iostream>
+#include <vector>
 
 SchurLinearSolverDriver::SchurLinearSolverDriver(
     Mesh *mesh, ParameterInput *input, NewtonRaphsonDriver *newton)
@@ -24,22 +25,41 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   flux_form_matvec_ = input->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
-  const bool needs_backend = solver_->RequiresMultigrid()
-      || selection.name == "uniform_pcg"
-      || input->GetOrAddInteger("nrfld", "post_mg_smooth",
-                                mesh->multilevel ? 16 : 0) > 0
-      || input->GetOrAddBoolean("nrfld", "smoothing_only", false)
-      || input->GetOrAddBoolean("nrfld", "nr_use_mg_smoothing_fallback", false)
-      || input->GetOrAddBoolean("nrfld", "coefficient_diagnostics", false)
-      || input->GetOrAddBoolean("nrfld", "handoff_diagnostics", false);
-  if (needs_backend)
+  const int post_smooth = input->GetOrAddInteger(
+      "nrfld", "post_mg_smooth", mesh->multilevel ? 16 : 0);
+  const bool smoothing_only = input->GetOrAddBoolean(
+      "nrfld", "smoothing_only", false);
+  const bool smoothing_fallback = input->GetOrAddBoolean(
+      "nrfld", "nr_use_mg_smoothing_fallback", false);
+  const bool coefficient_diagnostics = input->GetOrAddBoolean(
+      "nrfld", "coefficient_diagnostics", false);
+  const bool handoff_diagnostics = input->GetOrAddBoolean(
+      "nrfld", "handoff_diagnostics", false);
+  std::vector<std::string> backend_reasons;
+  if (solver_->RequiresMultigrid())
+    backend_reasons.push_back(solver_->Preconditioner()
+        ? "preconditioner=" + solver_->Preconditioner()->Name() : "solver=mg");
+  if (post_smooth > 0) backend_reasons.push_back("post_mg_smooth");
+  if (smoothing_only) backend_reasons.push_back("smoothing_only");
+  if (smoothing_fallback) backend_reasons.push_back("nr_use_mg_smoothing_fallback");
+  if (coefficient_diagnostics) backend_reasons.push_back("coefficient_diagnostics");
+  if (handoff_diagnostics) backend_reasons.push_back("handoff_diagnostics");
+  if (!backend_reasons.empty())
     multigrid_backend_.reset(new SchurMultigridBackend(
         mesh,input,newton,this,solver_.get(),solver_options_,
         boundary_tasks_.get(),selection.name));
-  if (Globals::my_rank == 0)
+  if (Globals::my_rank == 0) {
     std::cout << "[SCHUR_DRIVER] solver=" << selection.name
               << " mg_backend=" << (multigrid_backend_ ? 1 : 0)
+              << " mg_hierarchy=" << (multigrid_backend_
+                  && multigrid_backend_->NeedsMultigridStorage() ? 1 : 0)
+              << " reasons=";
+    if (backend_reasons.empty()) std::cout << "none";
+    for (std::size_t i = 0; i < backend_reasons.size(); ++i)
+      std::cout << (i ? "," : "") << backend_reasons[i];
+    std::cout
               << std::endl;
+  }
 }
 
 SchurLinearSolverDriver::~SchurLinearSolverDriver() = default;

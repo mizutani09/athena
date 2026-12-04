@@ -59,6 +59,10 @@ SchurSolverOptions ReadSchurSolverOptions(ParameterInput *pin) {
   opts.max_iterations = ReadSchurIntegerOption(
       pin, "linear_max_iterations", "fgmres_max_iterations", 200);
   opts.mg_vcycles = pin->GetOrAddInteger("nrfld", "fgmres_mg_vcycles", 1);
+  opts.uniform_pcg_threshold = pin->GetOrAddReal(
+      "nrfld", "uniform_pcg_threshold", 1.0e-10);
+  opts.uniform_pcg_max_iterations = pin->GetOrAddInteger(
+      "nrfld", "uniform_pcg_max_iterations", 10000);
   opts.linearity_check = pin->GetOrAddBoolean(
       "nrfld", "fgmres_linearity_check", false);
   opts.linearity_check_each_solve = pin->GetOrAddBoolean(

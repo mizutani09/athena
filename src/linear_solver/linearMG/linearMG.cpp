@@ -152,8 +152,7 @@ SchurMultigridBackend::SchurMultigridBackend(
       coarse_diagnostic_limit_(4), coarse_diagnostic_count_(0),
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
       coefficient_diagnostic_count_(0),
-      solver_(solver), uniform_pcg_threshold_(1.0e-10),
-      uniform_pcg_max_iterations_(10000), solver_options_(options),
+      solver_(solver), solver_options_(options),
       galerkin_coarse_operator_(false), experimental_27_point_galerkin_(false) {
   eps_ = pin->GetOrAddReal("nrfld", "threshold", -1.0);
   niter_ = pin->GetOrAddInteger("nrfld", "niteration", -1);
@@ -173,10 +172,6 @@ SchurMultigridBackend::SchurMultigridBackend(
   smoothing_only_ = pin->GetOrAddBoolean("nrfld", "smoothing_only", false);
   residual_minimizing_prolongation_ = pin->GetOrAddBoolean(
       "nrfld", "residual_minimizing_prolongation", false);
-  uniform_pcg_threshold_ = pin->GetOrAddReal(
-      "nrfld", "uniform_pcg_threshold", 1.0e-10);
-  uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
-      "nrfld", "uniform_pcg_max_iterations", 10000);
   const std::string &linear_solver = solver_name;
   if (NeedsMultigridStorage()
       && (pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1)) {
@@ -200,14 +195,6 @@ SchurMultigridBackend::SchurMultigridBackend(
     msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator must be rediscretized, galerkin, or "
         << "galerkin_27_experimental." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (!(uniform_pcg_threshold_ > 0.0)
-      || !std::isfinite(uniform_pcg_threshold_)
-      || uniform_pcg_max_iterations_ <= 0) {
-    std::stringstream msg;
-    msg << "nrfld/uniform_pcg_threshold and "
-        << "uniform_pcg_max_iterations must be positive.";
     ATHENA_ERROR(msg);
   }
   cache_coefficient_hierarchy_ =
