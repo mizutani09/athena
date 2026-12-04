@@ -77,6 +77,7 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>なし（一時比較ビルド）</td><td>21.77 / 12.03 / 13.03</td><td>13.03</td><td>11.21</td><td>169,800</td><td class="ok">pass</td></tr>
 </tbody></table></div>
 <p>全実行時間には起動、通信、非線形計算も含まれ、外れ値がある。チェックの追加コストはこの測定から分離できず、速度改善も主張しない。比較バイナリと入力のSHA-256は結果CSVに記録した。</p>
+<p>追加の一時ビルドで対角チェックの直前・直後だけを計時した。同じ2rank連成AMR入力のrank 0では、13回のチェック合計が3試行で1.356/1.600/1.374 ms、1回の中央値は約0.11～0.12 msだった。最終場は通常ビルドと完全一致した。これはrank 0の局所計時で、他rankの最大時間や通信待ちは含まない。全実行時間の差を説明するほどの値ではない。</p>
 <h2>LisブリッジのMG分離</h2>
 <p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
 <p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
@@ -103,5 +104,5 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <code>python3 tst/linear_solver/run_schur_regrid_restart_gate.py --binary bin/athena --out /tmp/regrid_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_coupled_amr_restart_gate.py --binary bin/athena --out /tmp/coupled_amr_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>
