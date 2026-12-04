@@ -78,6 +78,15 @@ paths must be recorded in each run manifest.
 
 ## Known limits
 
+The paper inputs select `time/xorder=2` (PLM), which is also the Athena++
+default. FLD face-state code still has a PPM path for `xorder=3`; that path
+requires a build with at least three ghost zones and has not been qualified
+for this paper distribution. The generic Athena++ `xorder=4` machinery is
+also present, but the FLD face-state dispatch uses its PPM path for orders
+above two; do not describe this as a validated fourth-order FLD method.
+The separate WOR-120/122 RSG high-order/SMR research line is excluded.
+Athena++ itself warns that general EOS with `xorder>2` has documented bugs.
+
 The RSG-free source tree has passed local builds and small solver tests. The
 earlier research merge's saved-restart collapse short gate passed. Its solar 30-cycle continuation
 strictly converged but exceeded the provisional `1e-8` final-field matching
