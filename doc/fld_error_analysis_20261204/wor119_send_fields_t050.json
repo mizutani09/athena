@@ -1,0 +1,35 @@
+{
+  "window_code": [
+    0.59,
+    0.69
+  ],
+  "candidate_HDF_sha256": "282df5993141c7df450b81b7ca6feb0ee90af730a9f902f58f3d1f2e34eae6f8",
+  "early_send_HDF_sha256": "d726ae1a5dbb97e9390797bfe75f0c63bfdc2d8e7102c826a09d00abb9e6c6ab",
+  "fields": {
+    "rho": {
+      "local_L1_difference": 0.037044625837826035,
+      "local_L1_relative_to_candidate_mean": 0.018300143677704057,
+      "global_max_absolute_difference": 0.6645283699035645,
+      "global_max_difference_x": 0.64501953125
+    },
+    "press": {
+      "local_L1_difference": 0.03364240341973536,
+      "local_L1_relative_to_candidate_mean": 0.022548695250603473,
+      "global_max_absolute_difference": 0.6121745109558105,
+      "global_max_difference_x": 0.64501953125
+    },
+    "vel1": {
+      "local_L1_difference": 0.024431593672009994,
+      "local_L1_relative_to_candidate_mean": 0.019835056765800982,
+      "global_max_absolute_difference": 0.2642531394958496,
+      "global_max_difference_x": 0.64501953125
+    },
+    "Er": {
+      "local_L1_difference": 0.036646164411190646,
+      "local_L1_relative_to_candidate_mean": 0.005305511231603114,
+      "global_max_absolute_difference": 1.2435932159423828,
+      "global_max_difference_x": 0.64501953125
+    }
+  },
+  "time_code": 0.05000000074505806
+}
