@@ -36,6 +36,8 @@ public fork release.
 The [RSG-free source receipt](doc/fld_distribution_source_receipt_20261204.md)
 and [pre-tag checks](doc/fld_pretag_readiness_20261204.md) identify the
 distribution tree and the remaining validation steps.
+The [contributor provenance draft](doc/fld_contributor_provenance_20261204.md)
+links this compact snapshot to the preserved development history.
 
 Please read [our contributing guidelines](./CONTRIBUTING.md) for details on how to participate.
 
