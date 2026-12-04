@@ -1,0 +1,66 @@
+{
+  "cases": {
+    "old_full_32x32": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_pilot_355937/wor119_fld_xd_baseline.prim_x_slice.00001.athdf",
+      "sha256": "bdfa95a13550a3e3b3c995e866fb48c636f1acedf1dd1e239e120b80ab922442",
+      "time_code": 0.004999999888241291,
+      "n": 1024
+    },
+    "old_thin_8x8": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_pilots/old_t005.athdf",
+      "sha256": "d663e433ea8acd29b751321440a7ba2f5099accfad42bfef7c22b58ce2f4c512",
+      "time_code": 0.004999999888241291,
+      "n": 1024
+    },
+    "candidate_thin_8x8": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_pilots/candidate_t005.athdf",
+      "sha256": "ef3db0a6c9c2a4e05b55fe4e4a04627a9a5d601ff6017df4f6269c63b7f3620f",
+      "time_code": 0.004999999888241291,
+      "n": 1024
+    }
+  },
+  "comparisons": {
+    "old_thin_8x8_minus_old_full": {
+      "rho": {
+        "mean_absolute": 9.837851393967867e-06,
+        "maximum_absolute": 0.0031890869140625
+      },
+      "velocity": {
+        "mean_absolute": 1.2192768105657364e-05,
+        "maximum_absolute": 0.0022003650665283203
+      },
+      "pressure": {
+        "mean_absolute": 1.034312299452722e-05,
+        "maximum_absolute": 0.0032012462615966797
+      }
+    },
+    "candidate_thin_8x8_minus_old_full": {
+      "rho": {
+        "mean_absolute": 4.241301212459803e-06,
+        "maximum_absolute": 0.001157522201538086
+      },
+      "velocity": {
+        "mean_absolute": 5.997323566164834e-06,
+        "maximum_absolute": 0.0007439851760864258
+      },
+      "pressure": {
+        "mean_absolute": 4.499524948187172e-06,
+        "maximum_absolute": 0.001112222671508789
+      }
+    },
+    "candidate_thin_minus_old_thin": {
+      "rho": {
+        "mean_absolute": 1.3944227248430252e-05,
+        "maximum_absolute": 0.004346609115600586
+      },
+      "velocity": {
+        "mean_absolute": 1.67072696035488e-05,
+        "maximum_absolute": 0.002944350242614746
+      },
+      "pressure": {
+        "mean_absolute": 1.4662087778560817e-05,
+        "maximum_absolute": 0.004313468933105469
+      }
+    }
+  }
+}

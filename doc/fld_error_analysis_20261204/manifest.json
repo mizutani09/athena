@@ -571,7 +571,8 @@
     "sbatch": "scripts/solar_face_pair.sbatch"
   },
   "queued_jobs": {
-    "wor119_candidate_N1024": "355952 (P-large-a pending)"
+    "wor119_candidate_N1024": "355952 (P-large-a pending)",
+    "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure"
   },
   "solar_face_reconstruction_ab": {
     "xd_job": "355944",
@@ -599,5 +600,42 @@
     "binary_sha256": "744394db47054ddaf63d28e3a6e24dfd2a04b6d02e1a0a496f192cd618cc804b",
     "build_script": "scripts/wor119_candidate_build.sh",
     "full_run_job": "355952"
+  },
+  "thermal_cell_average": {
+    "analysis_script": "scripts/analyze_thermal_cell_average.py",
+    "analysis_script_sha256": "8e26c9f36b0a33ac175c2fe96541bb00c0be481cda4c24307ab89a453635efea",
+    "results": "thermal_cell_average_results.json",
+    "results_sha256": "cc0d23374e487f4a1f090cfd870d247ed796b33e389bf56a205bb89ad4621aff",
+    "figure": "thermal_cell_average_front.png",
+    "figure_sha256": "0c704b94d6e096529651fef1aa86147dc145107356ef0c5f514a431ee7d551e8",
+    "analysis_log": "logs/thermal_cell_average_analysis.log.gz",
+    "analysis_log_sha256": "94f0025e7f91c235a76613ad81355ffcdd20adfc552a341f50534c4da3f2ca2a",
+    "initial_N256_HDF_sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f"
+  },
+  "wor119_thin8_pilots": {
+    "jobs": [
+      "355957",
+      "355958"
+    ],
+    "candidate_binary_sha256": "744394db47054ddaf63d28e3a6e24dfd2a04b6d02e1a0a496f192cd618cc804b",
+    "old_binary_sha256": "b33a7c499880286e30949ac340700863e689a5fe0a1612d9d796b802e09ff515",
+    "input_sha256": "3d14138a6149daada3603ca142b0987d843bde88d746508f7dbe818a3bfb59b0",
+    "raw_HDF_directory": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_pilots",
+    "analysis": "wor119_thin_pilot.json",
+    "analysis_sha256": "1cbade16a4c07444d333e5e575310f79062bfb2a2b1bf48a2814fda08c08d342",
+    "script": "scripts/analyze_wor119_thin_pilot.py",
+    "script_sha256": "d38f5eba88ae6554c5aac25d60a560f1a630bfa020be3db97c6eefefd9630c33",
+    "raw_logs": "logs/wor119_thin8_pilots_355957_355958.tar.gz",
+    "raw_logs_sha256": "815d4e76aa0b2a9cff6160a670ccdfd5092df119b544c8d7e94460c53a897817"
+  },
+  "wor119_failed_thin4": {
+    "raw_logs": "logs/wor119_failed_thin4_355955_355956.tar.gz",
+    "raw_logs_sha256": "e5a5590d09b109dfb2c04ad3a581ce3ed831aa87b137ea5aee71417e9b0b0145",
+    "reason": "Newton/MG requires logically cubic MeshBlock; 32x4x4 trial rejected before evolution."
+  },
+  "wor119_cancelled_segment": {
+    "raw_logs": "logs/wor119_cancelled_segment_355954.tar.gz",
+    "raw_logs_sha256": "5052db16f186639964e110ce4fe95508aca260fb8a3ed0048eba20a43aa68de9",
+    "reason": "Original 32x32 transverse candidate segment was canceled after measured runtime indicated 0.02 would exceed M-test-a 30-minute limit."
   }
 }
