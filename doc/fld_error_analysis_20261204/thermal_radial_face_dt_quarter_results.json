@@ -1,0 +1,184 @@
+{
+  "6.25": {
+    "dr_cm": 6.25,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.036538042479969245,
+    "minimum_face_cap_cm_inv": 0.21333333333333335,
+    "conservative": {
+      "newton_total_iterations": 400,
+      "maximum_accepted_newton_residual_K": 8.893850891866784e-09,
+      "gas_excess_energy_initial_erg": 29965293.625638943,
+      "gas_excess_energy_final_erg": 29965293.62563895,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 572,
+      "maximum_accepted_newton_residual_K": 9.97743918040861e-09,
+      "gas_excess_energy_initial_erg": 29965293.625638943,
+      "gas_excess_energy_final_erg": 29965293.625638943,
+      "energy_relative_drift": 0.0
+    },
+    "conservative_to_clipped_similarity_L1": 0.00405736234644659,
+    "athena_like_face_to_clipped_similarity_L1": 0.0063472465551582796,
+    "athena_like_minus_conservative_L1": 0.0023368711460017124,
+    "signed_integrated_difference_K_cm3": -1.832377165555954e-07,
+    "maximum_pointwise_difference_K": 2.5456541993039536
+  },
+  "3.125": {
+    "dr_cm": 3.125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.03658087698705901,
+    "minimum_face_cap_cm_inv": 0.4266666666666667,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.2197187704288126e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639055,
+      "gas_excess_energy_final_erg": 29965293.625639062,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.1972367541801532e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639055,
+      "gas_excess_energy_final_erg": 29965293.625639062,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.0017887571934110545,
+    "athena_like_face_to_clipped_similarity_L1": 0.0017907698868460606,
+    "athena_like_minus_conservative_L1": 0.0021657170245386152,
+    "signed_integrated_difference_K_cm3": 1.0506482794880867e-08,
+    "maximum_pointwise_difference_K": 4.61251647031429
+  },
+  "1.5625": {
+    "dr_cm": 1.5625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.03659154984905056,
+    "minimum_face_cap_cm_inv": 0.8533333333333334,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.423722251203685e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": -1.1102230246251565e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.4030443473700416e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.62563904,
+      "energy_relative_drift": 4.440892098500626e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.002443451938983113,
+    "athena_like_face_to_clipped_similarity_L1": 0.00029280277273258234,
+    "athena_like_minus_conservative_L1": 0.0026399134327495465,
+    "signed_integrated_difference_K_cm3": 3.07856680592522e-07,
+    "maximum_pointwise_difference_K": 12.826228215571945
+  },
+  "0.78125": {
+    "dr_cm": 0.78125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.03659421584192446,
+    "minimum_face_cap_cm_inv": 1.7066666666666668,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.475797344914099e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.1797841309734167e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.0011338680516815227,
+    "athena_like_face_to_clipped_similarity_L1": 0.001641873901483106,
+    "athena_like_minus_conservative_L1": 0.0007787392508714357,
+    "signed_integrated_difference_K_cm3": 3.844616003334522e-08,
+    "maximum_pointwise_difference_K": 6.260853858662879
+  },
+  "0.390625": {
+    "dr_cm": 0.390625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.036594882201425594,
+    "minimum_face_cap_cm_inv": 3.4133333333333336,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 6.107891969975299e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639025,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": 0.0
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 5.620781617921011e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639025,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 4.440892098500626e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.0004018665325096737,
+    "athena_like_face_to_clipped_similarity_L1": 0.0007054210474462305,
+    "athena_like_minus_conservative_L1": 0.0004501748036087637,
+    "signed_integrated_difference_K_cm3": 9.694895197753794e-08,
+    "maximum_pointwise_difference_K": 6.391669832801828
+  },
+  "0.1953125": {
+    "dr_cm": 0.1953125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.0365950487826341,
+    "minimum_face_cap_cm_inv": 6.826666666666667,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 3.071320975323033e-12,
+      "gas_excess_energy_initial_erg": 29965293.625639036,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 0.0
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 4.139577569617359e-12,
+      "gas_excess_energy_initial_erg": 29965293.625639036,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": -3.3306690738754696e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.00014405583524855113,
+    "athena_like_face_to_clipped_similarity_L1": 0.00028539778190726436,
+    "athena_like_minus_conservative_L1": 0.00022917326003549324,
+    "signed_integrated_difference_K_cm3": 9.487962415732909e-09,
+    "maximum_pointwise_difference_K": 6.328115714340335
+  },
+  "0.09765625": {
+    "dr_cm": 0.09765625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "maximum_sigma_R_cm_inv": 0.03659509042739461,
+    "minimum_face_cap_cm_inv": 13.653333333333334,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.991202840973983e-10,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 4.209046444714204e-10,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.62563903,
+      "energy_relative_drift": 0.0
+    },
+    "conservative_to_clipped_similarity_L1": 4.471007871470468e-05,
+    "athena_like_face_to_clipped_similarity_L1": 0.00012700801431262502,
+    "athena_like_minus_conservative_L1": 0.00010212656641797736,
+    "signed_integrated_difference_K_cm3": 2.510273588995915e-08,
+    "maximum_pointwise_difference_K": 6.442610813936282
+  }
+}

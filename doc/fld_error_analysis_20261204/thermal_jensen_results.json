@@ -1,0 +1,198 @@
+{
+  "n64_center": {
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_center/out/thermal64_initial_center.full3d.00000.athdf",
+    "sha256": "6c5ddd9c4f6b107985aa2dd383b621b36bd7f3c780ec2cf20b0707a9f90ae9ee",
+    "cells": 262144,
+    "thermalization_equivalent_signed_K_cell_sum": -1.2487836561129706e-05,
+    "thermalization_equivalent_contrast_L1": 1.1294765256334753e-11,
+    "radiation_equivalent_contrast_sum_ratio": 0.0001569032498825283,
+    "near_9_11K_Tgas_Trad_abs_p95_K": null,
+    "near_9_11K_count": 0,
+    "hot_front_Tgas_Trad_abs_p95_K": 2.3703544798081566e-05,
+    "hot_front_count": 696,
+    "radial_bands": {
+      "0-40": {
+        "count": 1088,
+        "thermalization_abs_sum_K": 2.2095011502354378e-05,
+        "fraction_of_total_abs_thermalization": 0.7952795482819349
+      },
+      "40-50": {
+        "count": 1088,
+        "thermalization_abs_sum_K": 4.879163644985751e-06,
+        "fraction_of_total_abs_thermalization": 0.17561878431991015
+      },
+      "50-52": {
+        "count": 264,
+        "thermalization_abs_sum_K": 6.818005168253427e-07,
+        "fraction_of_total_abs_thermalization": 0.024540471815616426
+      },
+      "52-54": {
+        "count": 168,
+        "thermalization_abs_sum_K": 7.01845891040026e-08,
+        "fraction_of_total_abs_thermalization": 0.002526197748891725
+      },
+      "54-56": {
+        "count": 408,
+        "thermalization_abs_sum_K": 5.6537730099889067e-08,
+        "fraction_of_total_abs_thermalization": 0.0020349978297107734
+      },
+      "56-60": {
+        "count": 632,
+        "thermalization_abs_sum_K": 2.661819112137441e-19,
+        "fraction_of_total_abs_thermalization": 9.580851772280434e-15
+      },
+      "60-100": {
+        "count": 13608,
+        "thermalization_abs_sum_K": 5.731334569298465e-18,
+        "fraction_of_total_abs_thermalization": 2.0629150461581037e-13
+      }
+    }
+  },
+  "n64_average": {
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_cell_average/out/thermal64_initial_cell_average.full3d.00000.athdf",
+    "sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+    "cells": 262144,
+    "thermalization_equivalent_signed_K_cell_sum": 6.920300861537426,
+    "thermalization_equivalent_contrast_L1": 2.819266625848902e-06,
+    "radiation_equivalent_contrast_sum_ratio": 0.00015725967885137453,
+    "near_9_11K_Tgas_Trad_abs_p95_K": null,
+    "near_9_11K_count": 0,
+    "hot_front_Tgas_Trad_abs_p95_K": 188.1176968839564,
+    "hot_front_count": 936,
+    "radial_bands": {
+      "0-40": {
+        "count": 1088,
+        "thermalization_abs_sum_K": 0.8502354599027628,
+        "fraction_of_total_abs_thermalization": 0.12286105429726549
+      },
+      "40-50": {
+        "count": 1088,
+        "thermalization_abs_sum_K": 2.582690053931301,
+        "fraction_of_total_abs_thermalization": 0.37320488019324727
+      },
+      "50-52": {
+        "count": 264,
+        "thermalization_abs_sum_K": 1.2446770924348731,
+        "fraction_of_total_abs_thermalization": 0.1798588121150492
+      },
+      "52-54": {
+        "count": 168,
+        "thermalization_abs_sum_K": 0.9261800019323061,
+        "fraction_of_total_abs_thermalization": 0.13383522197422848
+      },
+      "54-56": {
+        "count": 408,
+        "thermalization_abs_sum_K": 1.2054407592802705,
+        "fraction_of_total_abs_thermalization": 0.1741890682788129
+      },
+      "56-60": {
+        "count": 632,
+        "thermalization_abs_sum_K": 0.11107749405591094,
+        "fraction_of_total_abs_thermalization": 0.016050963141396393
+      },
+      "60-100": {
+        "count": 13608,
+        "thermalization_abs_sum_K": 5.731334569298465e-18,
+        "fraction_of_total_abs_thermalization": 8.281915315492774e-19
+      }
+    }
+  },
+  "n128_average": {
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_average_xd_355973/out/thermal128_initial_cell_average.full3d.00000.athdf",
+    "sha256": "72981c35c6f6c2f4c2e34bf0f2b9dd010a67ff5bc4c9ab5b1478ae484e4ef679",
+    "cells": 2097152,
+    "thermalization_equivalent_signed_K_cell_sum": 14.442233544674027,
+    "thermalization_equivalent_contrast_L1": 7.354255159366973e-07,
+    "radiation_equivalent_contrast_sum_ratio": 0.00015725349765635278,
+    "near_9_11K_Tgas_Trad_abs_p95_K": 91.29803828692579,
+    "near_9_11K_count": 72,
+    "hot_front_Tgas_Trad_abs_p95_K": 139.32004985156144,
+    "hot_front_count": 6488,
+    "radial_bands": {
+      "0-40": {
+        "count": 8744,
+        "thermalization_abs_sum_K": 1.7087195768412646,
+        "fraction_of_total_abs_thermalization": 0.11831408012865173
+      },
+      "40-50": {
+        "count": 8512,
+        "thermalization_abs_sum_K": 4.8901590232932,
+        "fraction_of_total_abs_thermalization": 0.338601297934043
+      },
+      "50-52": {
+        "count": 2144,
+        "thermalization_abs_sum_K": 2.1663721842507546,
+        "fraction_of_total_abs_thermalization": 0.15000257249334292
+      },
+      "52-54": {
+        "count": 2184,
+        "thermalization_abs_sum_K": 3.560258370554762,
+        "fraction_of_total_abs_thermalization": 0.24651715813498293
+      },
+      "54-56": {
+        "count": 2664,
+        "thermalization_abs_sum_K": 2.099190263224214,
+        "fraction_of_total_abs_thermalization": 0.14535080441199127
+      },
+      "56-60": {
+        "count": 5216,
+        "thermalization_abs_sum_K": 0.01753412650983774,
+        "fraction_of_total_abs_thermalization": 0.0012140868969885848
+      },
+      "60-100": {
+        "count": 107912,
+        "thermalization_abs_sum_K": 4.544971899192651e-17,
+        "fraction_of_total_abs_thermalization": 3.1470006942719297e-18
+      }
+    }
+  },
+  "n256_average": {
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00000.athdf",
+    "sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+    "cells": 16777216,
+    "thermalization_equivalent_signed_K_cell_sum": 29.738172737541042,
+    "thermalization_equivalent_contrast_L1": 1.892893016210056e-07,
+    "radiation_equivalent_contrast_sum_ratio": 0.00015725260123861058,
+    "near_9_11K_Tgas_Trad_abs_p95_K": 83.02870728946604,
+    "near_9_11K_count": 336,
+    "hot_front_Tgas_Trad_abs_p95_K": 101.59907187065079,
+    "hot_front_count": 47704,
+    "radial_bands": {
+      "0-40": {
+        "count": 70320,
+        "thermalization_abs_sum_K": 3.4449530752862794,
+        "fraction_of_total_abs_thermalization": 0.11584279591386662
+      },
+      "40-50": {
+        "count": 67056,
+        "thermalization_abs_sum_K": 9.5565747704251,
+        "fraction_of_total_abs_thermalization": 0.32135716120718527
+      },
+      "50-52": {
+        "count": 17096,
+        "thermalization_abs_sum_K": 4.172984497252282,
+        "fraction_of_total_abs_thermalization": 0.14032417304457867
+      },
+      "52-54": {
+        "count": 18008,
+        "thermalization_abs_sum_K": 6.589542961479757,
+        "fraction_of_total_abs_thermalization": 0.22158533476944978
+      },
+      "54-56": {
+        "count": 20192,
+        "thermalization_abs_sum_K": 5.974085336849118,
+        "fraction_of_total_abs_thermalization": 0.20088945577034456
+      },
+      "56-60": {
+        "count": 44312,
+        "thermalization_abs_sum_K": 3.209624850388529e-05,
+        "fraction_of_total_abs_thermalization": 1.079294574927512e-06
+      },
+      "60-100": {
+        "count": 862152,
+        "thermalization_abs_sum_K": 3.631159289822024e-16,
+        "fraction_of_total_abs_thermalization": 1.2210431763475839e-17
+      }
+    }
+  }
+}

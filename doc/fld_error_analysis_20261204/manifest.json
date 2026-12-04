@@ -1154,5 +1154,38 @@
       "thermal_radial_ambient_dt_quarter_results.json": "40a18629470aca52e33841f0f994f0e60ff1bdd3d67957ef515594117e31f4d7",
       "logs/thermal_radial_ambient_dt_quarter.log.gz": "dafd7ca467b680391a0afce1784a63a4b09880bcf15b763be6f9f5e0dd83bb02"
     }
+  },
+  "thermal_radial_face_operator": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "thermal_radial_face_operator_dr0.195312.npz": "b7eb6693ed17301d6ba508c15738fd261b5bc80d75880ad896ffaa57de198f94",
+      "thermal_radial_face_operator_dr0.390625.npz": "081ee1bc6b8bebc3be8519e4cb6510a717dc3a475637ee72c0c2800b14ed197e",
+      "thermal_radial_face_operator_dr0.78125.npz": "c3d96bb6ae4595861baa2c2c692b03ec650d1f717233870ff099ff0881463254",
+      "thermal_radial_face_operator_dr1.5625.npz": "602cb3f50823ff3a2f0e0489530e005ecd0642d235e574a5f90b91063603d952",
+      "thermal_radial_face_operator_dr3.125.npz": "d31ae5fc091b7b7a6da75418ec329a42c1a2278322943b7ed93c88579fbffd24",
+      "thermal_radial_face_operator_dr6.25.npz": "6031c12f7024fe994c486936cb8dd9ff1fac1829227c56580ea4f7c62eb4a810",
+      "thermal_radial_face_operator.png": "5c9f9c2369ad108e9edf19a2fbffebe38a2c837940bbce396b2a791ce8517e45",
+      "thermal_radial_face_operator_results.json": "75786887c2835752aebb158437658dc7b4d824e5db539ba093997aed1aef8f13",
+      "logs/thermal_radial_face_operator.log.gz": "3542b12582c7c91cba99250c1d981778828990f50590e8414287224a8a514437",
+      "thermal_radial_face_dt_quarter_dr0.0976562.npz": "d3cc29add23635072a49af10840ed277a429e8ea40f1c60a55529dba957dcf3f",
+      "thermal_radial_face_dt_quarter_dr0.195312.npz": "b3d0a941ab00140a3828a2563156d68de9386c5d952ec9538150c84655d27c22",
+      "thermal_radial_face_dt_quarter_dr0.390625.npz": "88125d157ff73d4db5fd57b20294a0a1a63410d4423930094b0bb1ee854e159d",
+      "thermal_radial_face_dt_quarter_dr0.78125.npz": "8ea200103886d40c4e2e7801720abe4d39803225e7f606390d3c0bb954b392b2",
+      "thermal_radial_face_dt_quarter_dr1.5625.npz": "d36a4aeec381f892f21ac8c0c7aeea7f0c5c430f0d5889a3c3a0cf528e7421c3",
+      "thermal_radial_face_dt_quarter_dr3.125.npz": "cd4cde3d292bf3a3124c2d5b60e73e6d202fc18cfa6e7b4b08982ffb8dce866c",
+      "thermal_radial_face_dt_quarter_dr6.25.npz": "f5271544e9ed3560b2250a0aa791ddce6c8d6d75082f311889e16d96866b5840",
+      "thermal_radial_face_dt_quarter.png": "66ba8e13548fae2d811890e0b690ac7df30153215f4c9eb716fceb6daf15ec73",
+      "thermal_radial_face_dt_quarter_results.json": "2b265e50e9f275c2b835bdf384c8fb085cf9e27777018df6a1fc1a6d5c7c0542",
+      "logs/thermal_radial_face_dt_quarter.log.gz": "452622b61b7662df6c52ac691e084fa882f4a79147955535da91434e4c3c8e49",
+      "scripts/thermal_radial_face_operator.py": "cc6fdc808fc087d5f5bc7648820dcfab67ae91358dc70c0a634e2af34cec9764"
+    }
+  },
+  "thermal_jensen": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "thermal_jensen_results.json": "e83737cf5f955d1e0e3087006d76fb57ab69d6de0262f9966978a02d68578c84",
+      "logs/thermal_jensen.log.gz": "1ade519434b0829f6e87d093fe0bfb3a7fb3457a5d99df78a40853f6c70980c3",
+      "scripts/analyze_thermal_jensen.py": "f1e67c1e3a89c1918d7298460a46b415f9cf3d009ad65e3855cc80ca4adb2755"
+    }
   }
 }
