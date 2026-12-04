@@ -1,0 +1,27 @@
+diff --git a/src/pgen/nrfld_thermal_wave.cpp b/src/pgen/nrfld_thermal_wave.cpp
+index 1f5417316..c7f5dbee1 100644
+--- a/src/pgen/nrfld_thermal_wave.cpp
++++ b/src/pgen/nrfld_thermal_wave.cpp
+@@ -378,7 +378,6 @@ void CopyHydroBoundary(AthenaArray<Real> &prim, int axis, bool inner,
+ 
+ void ThermalWaveOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Real> &prim) {
+   (void)u_fld;
+-  (void)prim;
+   FLD *prfld = pmb->prfld;
+   int kl = pmb->ks;
+   int ku = pmb->ke;
+@@ -400,7 +399,13 @@ void ThermalWaveOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Re
+     for (int j = jl; j <= ju; ++j) {
+ #pragma omp simd
+       for (int i = il; i <= iu; ++i) {
+-        Real temp_phys = TemperaturePhysFromGasEnergyCode(prfld->u_gas(k, j, i));
++        const bool active = k >= pmb->ks && k <= pmb->ke
++                         && j >= pmb->js && j <= pmb->je
++                         && i >= pmb->is && i <= pmb->ie;
++        const Real egas = active ? prfld->u_gas(k, j, i)
++            : pmb->peos->EgasFromRhoP(
++                  prim(IDN, k, j, i), prim(IPR, k, j, i));
++        Real temp_phys = TemperaturePhysFromGasEnergyCode(egas);
+         Real sigma_r_code = std::max(RosselandOpacityPhysFromTemp(temp_phys),
+                                      sigma_r_floor_phys) * leng_unit;
+         prfld->sigma_p(k, j, i) = (prfld->is_couple ? sigma_p_code : 0.0);

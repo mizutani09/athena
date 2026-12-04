@@ -1,0 +1,90 @@
+{
+  "archived N64": {
+    "history": "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/output/uniform64_final.hst",
+    "history_sha256": "bcf0d8244d1d7a45c74c299e42f3f3a7307d83a4ae31071c3131a163c08eed18",
+    "cycles": 101,
+    "energy_delta_erg": -11.441697977483273,
+    "energy_relative_drift": -3.8099131997604993e-07,
+    "step2_energy_delta_erg": -0.13279467448592186,
+    "field": "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/output/uniform64_final.full3d.00001.athdf",
+    "field_sha256": "d0b3a73500a7e1ed71329270d777591ccba803e8ff2a7d6e2c10d476036f2a74",
+    "front_shell_cm": 59.718447288336904,
+    "temperature_contrast_l1_normalized": 0.008682991666673662
+  },
+  "frozen N64": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_frozen/uniform64_final.hst",
+    "history_sha256": "128dbe0ac99a40f0eb8208d1d8491b1469e01036a132e6e33e3c91c3be66efc8",
+    "cycles": 101,
+    "energy_delta_erg": -11.441697958856821,
+    "energy_relative_drift": -3.809913193558172e-07,
+    "step2_energy_delta_erg": -0.13279468193650246,
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_frozen/uniform64_final.full3d.00001.athdf",
+    "field_sha256": "dc6fd2bdcecdc6f8b7cd2602bdb060cbac645aa90c8c91745abdc829099ab1f5",
+    "front_shell_cm": 59.718447288336904,
+    "temperature_contrast_l1_normalized": 0.008682991666673662
+  },
+  "N64 ghost-only opacity diagnostic": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.hst",
+    "history_sha256": "ae1803d444a7660c64495f06ec160df6e0c97ab7c224f3d72f69f1a458bd92b3",
+    "cycles": 101,
+    "energy_delta_erg": 2.1979212760925293e-07,
+    "energy_relative_drift": 7.318747006168833e-15,
+    "step2_energy_delta_erg": 4.842877388000488e-08,
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.full3d.00001.athdf",
+    "field_sha256": "f6979813720b775e03af35f3622fbbf4183dd91d0e226fbf6d14e0a58cd1a943",
+    "front_shell_cm": 59.71844000459941,
+    "temperature_contrast_l1_normalized": 0.008682298089208352
+  },
+  "N64 16^3 blocks, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block16_2cycle_hdf/uniform64_final.hst",
+    "history_sha256": "45c8c4001b21bc4e269bfc6d19c56bb93857226a11b0dbf5de97b2b75d0e5f18",
+    "cycles": 2,
+    "energy_delta_erg": 1.4901161193847656e-08,
+    "energy_relative_drift": 4.961862377063613e-16,
+    "step2_energy_delta_erg": 1.4901161193847656e-08,
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block16_2cycle_hdf/uniform64_final.full3d.00002.athdf",
+    "field_sha256": "6278ac90a425d00b34ab377aecae95c658f38d0a2b51b5e248fcf741ae86ea4d",
+    "front_shell_cm": 59.589152895211534,
+    "temperature_contrast_l1_normalized": 0.0002925844650141114
+  },
+  "N64 64^3 block, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_oneblock_2cycle/uniform64_final.hst",
+    "history_sha256": "aba73a0aacc7ca75499bde5495abc4b7113b58dd9a3ba7586e46cab73f712b02",
+    "cycles": 2,
+    "energy_delta_erg": 1.601874828338623e-07,
+    "energy_relative_drift": 5.334002055343386e-15,
+    "step2_energy_delta_erg": 1.601874828338623e-07
+  },
+  "N64 8^3 blocks, diffusion off, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block8_cutdiff_2cycle/uniform64_final.hst",
+    "history_sha256": "e5711bf4a31c204212755152d3db36ac4d89025f6ddabbefb2954b959a056968",
+    "cycles": 2,
+    "energy_delta_erg": -3.725290298461914e-09,
+    "energy_relative_drift": -1.2404655942659039e-16,
+    "step2_energy_delta_erg": -3.725290298461914e-09
+  },
+  "N64 8^3 blocks, fixed opacity, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block8_fixedsigma_2cycle/uniform64_final.hst",
+    "history_sha256": "89b2e8f766b4df46ea39a75895f8bd5b1075feca49e7bd08102e869035d4b641",
+    "cycles": 2,
+    "energy_delta_erg": 3.725290298461914e-08,
+    "energy_relative_drift": 1.240465594265904e-15,
+    "step2_energy_delta_erg": 3.725290298461914e-08
+  },
+  "N64 8^3 blocks, initial NR boundary trial, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_boundary_trial_2cycle/uniform64_final.hst",
+    "history_sha256": "556aa630cbae73246900ba99b416dc7ee51cdeb0dd95a094f86fe415aac703dd",
+    "cycles": 2,
+    "energy_delta_erg": -0.13279468193650246,
+    "energy_relative_drift": -4.421863018614342e-09,
+    "step2_energy_delta_erg": -0.13279468193650246
+  },
+  "N64 8^3 blocks, ghost-only opacity diagnostic, 2 cycles": {
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_2cycle/uniform64_final.hst",
+    "history_sha256": "353a19fe62b69707d26b3d569b7aa383ab08c772312b5435b3a1b0240d1edf5a",
+    "cycles": 2,
+    "energy_delta_erg": 4.842877388000488e-08,
+    "energy_relative_drift": 1.612605272545675e-15,
+    "step2_energy_delta_erg": 4.842877388000488e-08
+  }
+}

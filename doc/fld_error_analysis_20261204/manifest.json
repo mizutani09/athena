@@ -73,13 +73,95 @@
         "uniform32_final.full3d.00001.athdf": "fa540d2d7404d531f4aaecd87b6fd0e343daeeac19167e11744c0c42a325ce17",
         "uniform32_final.full3d.00000.athdf": "a8126221a942c6042e522ce7cc20205f02c626989644de7c9538c76a9ee6f92d"
       }
+    },
+    "thermal64_frozen": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_frozen",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "9cdcdea1f23cac0e47ee7098be974746e3cb03c0273f5e19d2921898b3e64a27",
+      "history_sha256": "128dbe0ac99a40f0eb8208d1d8491b1469e01036a132e6e33e3c91c3be66efc8",
+      "final_field_sha256": "dc6fd2bdcecdc6f8b7cd2602bdb060cbac645aa90c8c91745abdc829099ab1f5"
+    },
+    "thermal64_block8_2cycle_hdf": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block8_2cycle_hdf",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2 output5/dt=1e-9",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "fd764724c857a071ee3949edc3b1ea852da6c8b4677b0d9814e07d5d2e4e6514",
+      "history_sha256": "556aa630cbae73246900ba99b416dc7ee51cdeb0dd95a094f86fe415aac703dd",
+      "final_field_sha256": "c5fd1471489ad541ea0db8203464de5b00368272f04815cb5564fa1d3db6081a"
+    },
+    "thermal64_block16_2cycle_hdf": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block16_2cycle_hdf",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2 meshblock/nx1=16 meshblock/nx2=16 meshblock/nx3=16 output5/dt=1e-9",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "8f6a7a9a447be39427866d6827597b55ddc6941d8d14bd5fe4be043d3ec2413b",
+      "history_sha256": "45c8c4001b21bc4e269bfc6d19c56bb93857226a11b0dbf5de97b2b75d0e5f18",
+      "final_field_sha256": "6278ac90a425d00b34ab377aecae95c658f38d0a2b51b5e248fcf741ae86ea4d"
+    },
+    "thermal64_oneblock_2cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_oneblock_2cycle",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2 meshblock/nx1=64 meshblock/nx2=64 meshblock/nx3=64",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "bc03748a381822b0c062559429de6d6a3a4b3105eb861a5a318cd622528bd5d1",
+      "history_sha256": "aba73a0aacc7ca75499bde5495abc4b7113b58dd9a3ba7586e46cab73f712b02",
+      "final_field_sha256": null
+    },
+    "thermal64_block8_cutdiff_2cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block8_cutdiff_2cycle",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2 problem/allow_debug_toggles=true fld/cut_diff=true",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "133393eee86bbf5757502b344f459960472183c6483da1c0720f971b28fb081e",
+      "history_sha256": "e5711bf4a31c204212755152d3db36ac4d89025f6ddabbefb2954b959a056968",
+      "final_field_sha256": null
+    },
+    "thermal64_block8_fixedsigma_2cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_block8_fixedsigma_2cycle",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2 problem/sigma_r_floor=0.1",
+      "binary_sha256": "be2c790e2264cf7b36a7cb80ca1595001ba9106c03f913b468ecda9478b05fde",
+      "log_sha256": "0784494c8115adfa629c748f44c972ca65ee468c9873b00ddbf8f4cc1df1db55",
+      "history_sha256": "89b2e8f766b4df46ea39a75895f8bd5b1075feca49e7bd08102e869035d4b641",
+      "final_field_sha256": null
+    },
+    "thermal64_initial_boundary_trial_2cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_boundary_trial_2cycle",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2; temporary initial-NR-boundary source trial",
+      "binary_sha256": "dac7ea3a2a15dbfbac8d66aa5cb65dbc4abb6e58e35acc343417fdf7b4ebd929",
+      "log_sha256": "4729c076b58e793fb934ffc335ea992635e5dc9e4fb4c5de17b5e5c12a39599f",
+      "history_sha256": "556aa630cbae73246900ba99b416dc7ee51cdeb0dd95a094f86fe415aac703dd",
+      "final_field_sha256": null
+    },
+    "thermal64_ghost_only_trial_2cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_2cycle",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "time/nlim=2; ghost-only opacity diagnostic patch",
+      "binary_sha256": "9dfef86da5dcf89bcf07cb80ca07c68764f8319630e0fa0b52515b4bcda35886",
+      "log_sha256": "c27cdc34cbe3706241df29ac737d5bdfb0a63842ecb2604547d58c3a293d5a54",
+      "history_sha256": "353a19fe62b69707d26b3d569b7aa383ab08c772312b5435b3a1b0240d1edf5a",
+      "final_field_sha256": null
+    },
+    "thermal64_ghost_only_trial_full": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full",
+      "input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+      "overrides": "ghost-only opacity diagnostic patch",
+      "binary_sha256": "9dfef86da5dcf89bcf07cb80ca07c68764f8319630e0fa0b52515b4bcda35886",
+      "log_sha256": "613047e6e254aa032ae6a3615ab7394fba6ad7162ced6363ea53f0a9be390fd3",
+      "history_sha256": "ae1803d444a7660c64495f06ec160df6e0c97ab7c224f3d72f69f1a458bd92b3",
+      "final_field_sha256": "f6979813720b775e03af35f3622fbbf4183dd91d0e226fbf6d14e0a58cd1a943"
     }
   },
   "analysis_scripts_sha256": {
     "fld_error_audit_20261204.py": "11fef4f082ebd5c78ceb92b82cce4a780f37a8853ffeaa4f13a0b3f6c5b892e1",
     "solar_snapshot_opacity_audit_20261204.py": "2952176295444866442a07ff129dfa3f3763ea508d99c8e152eedbe4a9ec3cf4",
     "shock_reference_cell_average_20261204.py": "a2117a6737585a621350c8caade81d34bdaeb9257cdb776bc9a5364aacf8f3ee",
-    "plot_saved_error_summaries_20261204.py": "c4f0f040333d7b67137199d22fac8f804aab8caf0d46d85edbf9b61b2cb0cf71"
+    "plot_saved_error_summaries_20261204.py": "c4f0f040333d7b67137199d22fac8f804aab8caf0d46d85edbf9b61b2cb0cf71",
+    "thermal_wave_ghost_audit_20261204.py": "36b38ab69d4ff5fed0a6104f480e58d9a6e6ef209aacadca335870f1c0d873f1"
   },
   "archived_inputs": {
     "wor59_summary_sha256": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120",
@@ -98,6 +180,16 @@
     "logs/thermal32_baseline.log.gz": "4fb29419a1ec1257eb6d7311924320f60e68e8da56102fcdbc343ef958cb8b31",
     "logs/thermal32_dt_half.log.gz": "d889c39a5b695895f151d3792182d419728d2842f323c5738bbff0efc48e01ca",
     "logs/thermal32_kappa10.log.gz": "8d2a249aa3196e7b7303d84f3b18e0ecd67a4d2b1716a6b2bdcead75145a2874",
+    "logs/thermal64.input": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+    "logs/thermal64_block16_2cycle_hdf.log.gz": "7a769b1a818e86a11de305eb90bfa6d0ab00b925c5491881ef578d0e3dd5dfd5",
+    "logs/thermal64_block8_2cycle_hdf.log.gz": "718b68cc43c69c112d3b78ee13b9984a5bdf3a6cbc34e68784260f0c761ff64b",
+    "logs/thermal64_block8_cutdiff_2cycle.log.gz": "1cc1bf7841bf741d7751118c0451f4b2dd8c39dcae559d0db4231b48240be8e2",
+    "logs/thermal64_block8_fixedsigma_2cycle.log.gz": "2d7367a7bdcc5bb565e38d71af5c2e104e740b6172483a5555a3378871ccbc9e",
+    "logs/thermal64_frozen.log.gz": "85b2df18728226968d1cffaaaccaf486c44a468ec6b89bafe60df654856861f3",
+    "logs/thermal64_ghost_only_trial_2cycle.log.gz": "1bdb6ca690f747df3ff2e01e1b89f95734999f55ef0811a29aba65d93d5eecb7",
+    "logs/thermal64_ghost_only_trial_full.log.gz": "cdd90147995a33b73d0ad65adcdc8f04a352267beaf20956397e3e7e0ded4f8a",
+    "logs/thermal64_initial_boundary_trial_2cycle.log.gz": "ebf5a0bf56a7c0d3cb74cd56f2bdba2bb7f2e1a3f573ffe752b32cda8e688f35",
+    "logs/thermal64_oneblock_2cycle.log.gz": "c02a363a5c0e5f490740f8883e30b0109d36b139a8e7d62914225588b59ef5da",
     "mach5_cell_average.json": "93a02d3082ab1b4e92a526cdfa81c98d4d4380a7c89b45f507c97d4843c24865",
     "mach5_cell_average.png": "4d398e836d6aeadebefe245b35f731975dd5d0ca53de50c931f2cfe1ae13c827",
     "mass_ledger_diagnostic.patch": "21691590a3abef5f04c2e7c000c64e1e2667603c6b3a0900e8989212abe2cc9c",
@@ -111,6 +203,10 @@
     "solar_tau_mean.png": "52f85afdfab836d50a7c9c7b37c1a8fe0240cc2ea8429b2eef03ae42d87d8ab2",
     "streaming_saved_profiles.png": "94a293a7856501c4fd40d4257d3117f92e3e625be0daac7b6d311ca245c81397",
     "streaming_timestep_delay.png": "813b78c640d3a49c9ab72f614d4cc2eb60c100b68f86d67bd0db46ca7f984124",
-    "thermal_wave_front_controls.png": "d305f3cdacee47c07d1a7986eb3d1af62fed6e642946537829749c9ee3ae8ea3"
-  }
+    "thermal64_ghost_energy_ab.png": "0c43e187e3eaf1d38d92e07ad533e00615535f79ad010a7dfb71e9820e9450ff",
+    "thermal64_ghost_results.json": "bbe336cbd5adccf500a80c1ce24c974a458a8781bdd4edb1c33884698fa6e68d",
+    "thermal_wave_front_controls.png": "d305f3cdacee47c07d1a7986eb3d1af62fed6e642946537829749c9ee3ae8ea3",
+    "thermal_wave_ghost_opacity_diagnostic.patch": "d769e4361a902441b919a24dc16942086042c77bcfdca1301b58df1c799678a9"
+  },
+  "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd"
 }
