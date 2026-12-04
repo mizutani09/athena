@@ -288,6 +288,7 @@
     "scripts/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
     "scripts/analyze_mach5_layout.py": "ef4fd3f9208fdc6354af9b752de19906de5b378cf69c049c183e6b8d1d4e7d4d",
     "scripts/analyze_solar_face_pair.py": "50ca85309b00e9c52ea91d731c967135682fab4738a5b2829ca017265f5c2729",
+    "scripts/analyze_solar_face_reconstruction_ab.py": "94ac288d03fc5115527ac24eb44a0d8951335efffa85f46934d0eaec950fc005",
     "scripts/analyze_streaming_one_step.py": "72065aee7aaf64ef4683634fb40343b0d5b9b075ff704876027feda6d84572f6",
     "scripts/analyze_thermal64_controls.py": "eb7218982f34c56d8182dea552903692773ec8ec7b46ec7f29c64a8d061b86ff",
     "scripts/analyze_thermal_spatial.py": "acb55732ac01c02e30c3ba3cb7f87beb690f05531d5842e14646dcd2f71b9a60",
@@ -296,10 +297,12 @@
     "scripts/plot_streaming_lag_decomposition.py": "be0a212e78a9cef356a21c7e4cfa07f94f1b93fc6205b81cda7136a80b359aa6",
     "scripts/reproduce_streaming_full_stage.py": "b8e0627c599b100aecdeda1712cd039ca70cd359f3a55d3bdfe9a7871191ae9b",
     "scripts/solar_face_pair.sbatch": "93a5e0067d15b8becf477b315acd2fa0e3e273f7d104eba2c5991de05807fa3c",
+    "scripts/solar_face_reconstruction_ab.sbatch": "58319649be66162503f2a79585441da65317cf5df89758101ecb809533e5dc9e",
     "scripts/streaming_full_stage_control.py": "ab2405ce97e058a7926a445c9a529bc6fd59478661942dfa1433a3901186bd4c",
     "scripts/streaming_nonlinear_stage_control.py": "3dd7c1c1fc8a064116f6b600d3c33284203cbc7ea4962c17a49d26ae93ddfa50",
     "scripts/thermal128_fixed.sbatch": "3977ba6208ca151ad801a46b5a317f568613308dc06986bc695e559a714a6f77",
     "scripts/thermal256_fixed.sbatch": "e2826dfeef73d9e05906375f2d7ae90268c1b8280a5c79d429b6e22eacd3769c",
+    "scripts/thermal256_test.sbatch": "b6bbf041ec4fc01407d5028594686250ddb219cee2205cf344c5a0f0149e8b3c",
     "scripts/wor119_pilot.sbatch": "dccde6c2c92068e6acc31d339e4f482af36aa1dbec2b6f7dc9964636947fbc45",
     "scripts/wor119_pressure_riemann_ab.sbatch": "e268bf9d17994438e32148a3d8d47a188f4b4c595702dbfce8cf5e1aa2f99d5f",
     "scripts/wor119_pressure_variant.sbatch": "36e5a5d5578b47b5cfdb773f5ccd216c0bc7a14eadf40621867f06817cffbaa3",
@@ -349,6 +352,7 @@
     "logs/shock_reference_1024_new.input": "5e77dcc1786f790180494f16c15c936295f682bbe86486964d983c8915e443f9",
     "logs/shock_reference_1024_new.log.gz": "4f9025ee1db322b5fd33d29fa50bd759775cd2683ce5e6c8cf10edb2bde3f673",
     "logs/solar_effective_restart_params.txt": "146c208045483845000340661544ebed59004107adffe4b201d6191152e70c9c",
+    "logs/solar_face_opacity_ab_355944.tar.gz": "69067201b692339684364a18289c30b0c371068ca85395d28f4afbd3b89f451b",
     "logs/solar_face_pair_355920.tar.gz": "03379ce2fe69b6dd1e8de00d4d65ce0da7d0fb1422bfac69b5c0f2962c9b6798",
     "logs/solar_refinement_seed_metadata.json": "634aa912c7b3df36054b38fb5e8b3ff02c0507b4c2116a3442a0032c1c664bdb",
     "logs/solar_source_48.patch": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88",
@@ -365,7 +369,7 @@
     "logs/thermal128_fixed.input": "feb5e5a0a88d769605b046e6eea27adf35636f66e4789c9d801dd741e74afba0",
     "logs/thermal128_fixed_355933.log.gz": "acd5b8794c3295adf4baab7a74c846aff6662292c28a4bbba222885c3cedce5c",
     "logs/thermal128_ghost_source.tar.gz": "7ccb9183486abb18c463ae64d6efb951de3ee9709fbe3190f31f7d7000530931",
-    "logs/thermal256_fixed.input": "5e6d0475c049e88c20082dd6ab20a2ed7d964f5147a7b682e3805ead2590635d",
+    "logs/thermal256_fixed.input": "70bcf6ab3d1e08dfb4a4b8231fbba665e028707c62f26ed4c3681ce29a7feaca",
     "logs/thermal32.input": "eae0ca81cf5b6b3dd5b07b45183da4ba460a36ae51109944aa44a964a644c0cc",
     "logs/thermal32_baseline.log.gz": "4fb29419a1ec1257eb6d7311924320f60e68e8da56102fcdbc343ef958cb8b31",
     "logs/thermal32_dt_half.log.gz": "d889c39a5b695895f151d3792182d419728d2842f323c5738bbff0efc48e01ca",
@@ -400,6 +404,8 @@
     "solar_face_coefficient_dump.patch": "a4db65e0c22bd60c30a1eab18dfcd34aad829d01699b7fd19ebddb4202d86048",
     "solar_face_pair.png": "3d2c4131f5fe46e16b347207a86ecdf3f80034f93115f4f7916ea91f559b585f",
     "solar_face_pair_results.json": "b04ba435f485cb8009d7a9110893746300a07e48df232d8ebaea2f6ce76701f0",
+    "solar_face_reconstruction_ab.json": "a706ef3487f4f3b7aa66fffe9a9424e506277afbf15887c099f1a6b2d5b841d3",
+    "solar_face_reconstruction_ab.png": "5c02b9bd4a9e403be86cde6f5d191fcc3aa746d28ed07778833ae94adec5b5b7",
     "solar_refinement_transition.png": "3ad85cb5db6eb0eab0c15cfcc5045723566920384df069b44f8c3e03de38ad87",
     "solar_refinement_transition_results.json": "4de8d8f0223526a96467bb8d95695dc3d0b42cac2595526110bc11ae9bcddf82",
     "solar_rho_mean_cgs.png": "570af0e0454c1c2a86cd46d4c70c002270794ce81b7ceac0d6a283d3e9f7bed6",
@@ -506,5 +512,16 @@
   "queued_jobs": {
     "thermal256_fixed_ghost": "355935",
     "wor119_no_riemann_pressure": "355939"
+  },
+  "solar_face_reconstruction_ab": {
+    "xd_job": "355944",
+    "source_and_binary": "same as solar_face_pair",
+    "seed_post_remap_restart_sha256": {
+      "96": "2b66dd7178ca9cdcb04ea42727e394d9751da3073a97d4d385e655986b6dedb5",
+      "48": "d457b0ab949f06839ad56364522783aff9de8e34a0113666a9491ab5fe1d3481"
+    },
+    "raw_csv_log_archive": "logs/solar_face_opacity_ab_355944.tar.gz",
+    "raw_csv_log_archive_sha256": "69067201b692339684364a18289c30b0c371068ca85395d28f4afbd3b89f451b",
+    "script": "scripts/solar_face_reconstruction_ab.sbatch"
   }
 }

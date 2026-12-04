@@ -1,0 +1,59 @@
+{
+  "job": 355944,
+  "cycle": 1362143,
+  "cases": {
+    "96_on": {
+      "metadata": "# cycle=1362143 time=9.00000200000000041e+04 dt=6.21833051478771215e-02",
+      "top_block_files": 16,
+      "n_faces": 4096,
+      "mean_flux": 0.056482898831250704,
+      "mean_top_erad": 1.1193273494457055e-05,
+      "mean_face_opacity": 2.1022443501518775,
+      "mean_face_diffusion": 1626.6086080941104,
+      "mean_effective_conductance": 5143.207824347399,
+      "mean_half_cell_tau": 0.3653687492721527
+    },
+    "96_off": {
+      "metadata": "# cycle=1362143 time=9.00000200000000041e+04 dt=6.21833051478771215e-02",
+      "top_block_files": 16,
+      "n_faces": 4096,
+      "mean_flux": 0.04848066470637904,
+      "mean_top_erad": 1.1198391360071151e-05,
+      "mean_face_opacity": 3.8059266910661536,
+      "mean_face_diffusion": 1133.8286569366626,
+      "mean_effective_conductance": 4479.466730288685,
+      "mean_half_cell_tau": 0.3653689623423507
+    },
+    "48_on": {
+      "metadata": "# cycle=1362143 time=9.00000200000000041e+04 dt=3.10301901511481071e-02",
+      "top_block_files": 64,
+      "n_faces": 16384,
+      "mean_flux": 0.049386117388443035,
+      "mean_top_erad": 9.021930906319153e-06,
+      "mean_face_opacity": 2.9866366187868687,
+      "mean_face_diffusion": 1142.8178359958756,
+      "mean_effective_conductance": 5589.9999614345,
+      "mean_half_cell_tau": 0.1547706594432338
+    },
+    "48_off": {
+      "metadata": "# cycle=1362143 time=9.00000200000000041e+04 dt=3.10301901511481071e-02",
+      "top_block_files": 64,
+      "n_faces": 16384,
+      "mean_flux": 0.048826322829931934,
+      "mean_top_erad": 9.022072417381807e-06,
+      "mean_face_opacity": 3.224388759122862,
+      "mean_face_diffusion": 1099.8507335774807,
+      "mean_effective_conductance": 5531.7511163610525,
+      "mean_half_cell_tau": 0.1547706604378974
+    }
+  },
+  "on_over_off_flux_ratio_96": 1.1650603219517892,
+  "on_over_off_top_erad_ratio_96": 0.9995429820721979,
+  "on_over_off_face_opacity_ratio_96": 0.5523607049727425,
+  "on_over_off_flux_ratio_48": 1.0114650157141862,
+  "on_over_off_top_erad_ratio_48": 0.9999843150158733,
+  "on_over_off_face_opacity_ratio_48": 0.9262644308434231,
+  "fine_over_coarse_flux_ratio_on": 0.8743552191963423,
+  "fine_over_coarse_flux_ratio_off": 1.0071298140330038,
+  "reconstruction_effect_on_resolution_contrast_percentage_points": -13.277459483666155
+}
