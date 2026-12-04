@@ -792,5 +792,18 @@
     "job": "355969",
     "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/old_t100.athdf",
     "field_sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e"
+  },
+  "mach5_N1024_CFL_pair": {
+    "source": "WOR-67 archived CFL 0.30/0.15 N1024 HDF; common WOR-100 semianalytic reference",
+    "artifact_hashes": {
+      "scripts/analyze_mach5_dt_pair.py": "e89a9fb7a0ce69c71d6278063f92fd2f130f10d8881ade592ff192097a41476d",
+      "mach5_dt_pair_results.json": "fe59d3b95635efa7666205629ba646c2c7a1958c13622426b144d3a58f43ffd9",
+      "mach5_dt_pair.png": "408616fc9d2fb4f77ca1d80fbe371b93e9658a34d15605f99bb79871fd5f42f0",
+      "logs/mach5_dt_pair_analysis.log.gz": "c877297ea565ac763eb8c6d68f7adfc1f16887fcc09caf360e2c543a2fad70f8"
+    },
+    "HDF_hashes": {
+      "CFL 0.30": "acc392765022a3dbd335fa9e2b547b0b11edd2e6628ab8c420b875ca5821f9d1",
+      "CFL 0.15": "dd85181da5d586188b7c7501853677453af0643cd0c8f73bee3b6724d235ec64"
+    }
   }
 }

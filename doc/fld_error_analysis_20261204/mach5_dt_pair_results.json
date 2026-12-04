@@ -1,0 +1,40 @@
+{
+  "cases": {
+    "CFL 0.30": {
+      "file": "/mnt/d/output/rad/wor67_uniform_n1024_cfl030_20261104/output/wor67_mach5_n1024.uov_x.00020.athdf",
+      "sha256": "acc392765022a3dbd335fa9e2b547b0b11edd2e6628ab8c420b875ca5821f9d1",
+      "time_s": 0.03999999910593033,
+      "shock_cell_width_cm": 5.859375,
+      "numerical_peak_K": 955.08544921875,
+      "numerical_peak_x_from_registered_shock_cm": 2.9296875000000075,
+      "reference_FV_at_same_peak_cell_K": 982.14162761062,
+      "reference_FV_at_density_fitted_phase_K": 1004.2460120817487,
+      "reference_FV_phase_range_peak_K": [
+        945.7408397390471,
+        1008.5311947884557
+      ],
+      "density_fitted_phase_cm": -1.3916015625,
+      "density_fit_score_ratio_to_zero_phase": 0.00040235770769657105,
+      "residual_after_density_phase_fit_K": 49.160562862998745
+    },
+    "CFL 0.15": {
+      "file": "/mnt/d/output/rad/wor67_uniform_n1024_cfl015_20261104/output/wor67_mach5_n1024_cfl015.uov_x.00020.athdf",
+      "sha256": "dd85181da5d586188b7c7501853677453af0643cd0c8f73bee3b6724d235ec64",
+      "time_s": 0.03999999910593033,
+      "shock_cell_width_cm": 5.859375,
+      "numerical_peak_K": 951.5702514648438,
+      "numerical_peak_x_from_registered_shock_cm": 2.9296875000000075,
+      "reference_FV_at_same_peak_cell_K": 982.14162761062,
+      "reference_FV_at_density_fitted_phase_K": 1006.8040738712834,
+      "reference_FV_phase_range_peak_K": [
+        945.7408397390471,
+        1008.5311947884557
+      ],
+      "density_fitted_phase_cm": -1.6845703125,
+      "density_fit_score_ratio_to_zero_phase": 0.00033802677481376545,
+      "residual_after_density_phase_fit_K": 55.233822406439685
+    }
+  },
+  "half_CFL_change_in_numerical_peak_K": -3.51519775390625,
+  "half_CFL_change_in_density_registered_residual_K": 6.07325954344094
+}
