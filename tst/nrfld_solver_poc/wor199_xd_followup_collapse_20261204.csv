@@ -1,0 +1,9 @@
+job,seed_cycle,ranks,linear_tolerance,max_iterations,solver,preconditioner,completed,strict_linear_pass,linear_solves,linear_iterations,max_true_relative_residual,wall_max_seconds,rss_rank_max_kib,seconds_per_measured_step,reason
+355475,14,64,1e-8,300,native,mg_vcycle,true,false,8,1002,1.335020226997352e-8,49.08,301120,,inexact_accept_below_1e-7
+355475,14,64,1e-8,300,lis_fgmres,mg_vcycle,false,false,2,384,1.329778091029001e-8,20.72,218640,,max_iterations_at_second_solve
+355487,14,64,1e-8,600,native,mg_vcycle,true,false,2,198,1.335020226997352e-8,14.77,338408,,inexact_accept_below_1e-7
+355487,14,64,1e-8,600,lis_fgmres,mg_vcycle,false,false,2,684,1.326978360762189e-8,38.77,219100,,max_iterations_at_second_solve
+355489,1001,64,1e-7,300,native,mg_vcycle,true,true,12,108,6.632569418699632e-8,41.23,519584,8.759213469767323,passed
+355489,1001,64,1e-7,300,lis_fgmres,mg_vcycle,true,true,12,108,6.632569417342831e-8,38.35,523076,8.788106307620183,passed
+355501,14,64,2e-8,300,native,mg_vcycle,true,true,2,180,1.774103009933577e-8,13.52,333656,,passed_hst_identical_pair_field_relative_gap_8.09e-12
+355501,14,64,2e-8,300,lis_fgmres,mg_vcycle,true,true,2,178,1.938403125916868e-8,11.53,337572,,passed_hst_identical_pair_field_relative_gap_8.09e-12

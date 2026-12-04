@@ -1,0 +1,42 @@
+{
+  "problem": "table",
+  "steps": 2,
+  "ranks": 2,
+  "tolerance": 1e-05,
+  "maxiter": 300,
+  "mg_vcycles": null,
+  "quiet_diagnostics": true,
+  "amr_constant": true,
+  "binary_sha256": "373b174162c1158b693b43d4396640b39238e94f9d9e4c86f1c25a236eef7aa4",
+  "source_commit": "83d6e99be94ba96a58582f8ed42b10af8582849d",
+  "build_root": "/tmp/wor199-bicg-mg-table-20261201",
+  "runs": [
+    {
+      "passed": true,
+      "failure": "",
+      "completed_newton_calls": 2,
+      "newton_iterations": 6,
+      "linear_solves": 6,
+      "linear_iterations": 372,
+      "last_reported_residual": 9.329007216118585e-06,
+      "max_true_linear_residual": 9.878446214699707e-06,
+      "lis_solve_seconds": 39.363181457,
+      "mg_vcycle_limit_events": 0,
+      "case": "lis_bicgstab_mg",
+      "solver": "lis_user",
+      "method": "bicgstab",
+      "preconditioner": "mg_vcycle",
+      "exit_code": 0,
+      "elapsed_seconds": 48.89688567304984,
+      "seconds_per_step": 24.44844283652492,
+      "input_sha256": "a12ba12a997d493fe291fc7678b084457d93e7b690c08fb65acdc31a2591144b",
+      "log_sha256": "ee32e9c69476b96bff320e2dd81f0bd670ec8ffb25627927bf47873cde54bac7",
+      "peak_process_rss_mib": 403.921875,
+      "final_field_finite": true,
+      "final_rho_min": 0.04801186475558611,
+      "final_press_min": 0.02326665162229511,
+      "final_Er_min": 0.28947425038043806,
+      "final_thermodynamic_positive": true
+    }
+  ]
+}

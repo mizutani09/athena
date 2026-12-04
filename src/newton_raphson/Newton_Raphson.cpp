@@ -63,7 +63,8 @@ NewtonRaphson::NewtonRaphson(NewtonRaphsonDriver *pmd, MeshBlock *pmb, int nghos
   if (pmy_block_ != nullptr) {
     loc_ = pmy_block_->loc;
     size_ = pmy_block_->block_size;
-    if (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3) {
+    if (pmy_driver_->RequiresCubicMeshBlock()
+        && (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3)) {
       std::stringstream msg;
       msg << "### FATAL ERROR in NewtonRaphson::NewtonRaphson" << std::endl
           << "The NewtonRaphson solver requires logically cubic MeshBlock." << std::endl;

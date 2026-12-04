@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD Schur solver の独立化と Look-Back FGMRES の評価</title>
+<style>
+body{font:15px/1.65 system-ui,sans-serif;color:#193246;background:#f3f7f9;margin:0}main{max-width:1050px;margin:auto;padding:24px}h1{line-height:1.3}section{background:white;border:1px solid #cbdbe2;border-radius:9px;padding:18px;margin:16px 0}.sub{color:#526674}pre{background:#17344a;color:white;overflow:auto;padding:15px;border-radius:6px}table{width:100%;border-collapse:collapse}td,th{padding:7px 9px;border-bottom:1px solid #d8e3e8;text-align:left}th{background:#e8f1f5}.scroll{overflow:auto}a{color:#246781}code{background:#edf3f5;padding:1px 4px}.ok{color:#18705d;font-weight:700}.note{background:#eaf3f7;padding:10px 13px;border-left:4px solid #246781}
+</style></head><body><main>
+<h1>NR-FLD Schur solver の独立化と Look-Back FGMRES の評価</h1>
+<p class="sub">2026-12-03 · 隔離ブランチ <code>exp/wor199-lis-mpi-20261130</code>。WOR-114の論文用ソースは変更していない。前段階の結果は<a href="nrfld_schur_backend_refactor_20261203.html">前回のレポート</a>。</p>
+<section><h2>構成</h2><pre>NewtonRaphsonDriver
+  └─ AthenaSchurLinearSystem : SchurLinearSystem
+       ├─ SchurLinearSolver → NativeFGMRES / NativeBiCGSTAB
+       ├─ SchurPreconditioner → identity / Jacobi / MG V-cycle
+       └─ backend能力 → direct MG / reference uniform-PCG / optional Lis
+
+物理側の linearMGDriver → 係数、境界交換、MG階層、既存PCG実装
+solver側の SchurLinearSystem → RHS、A(x)、前処理、補正、ベクトル演算</pre>
+<p>抽象の<a href="../src/linear_solver/schur_linear_solver.hpp">solver契約</a>と<a href="../src/linear_solver/schur_linear_system.hpp">Schur問題契約</a>は<code>linearMGDriver</code>型を参照しない。内製FGMRES・BiCGSTABの数値ループも同型を参照しない。Athena++固有の接続は<a href="../src/linear_solver/schur_athena_system.hpp">Athena adapter</a>に置いた。直接MG、uniform-PCG、Lisは<a href="../src/linear_solver/schur_backends.hpp">別々のbackend能力</a>として選択する。MGは共通問題契約の必須要素ではない。</p>
+<p>solverとpreconditionerの選択、Lis固有の制約、旧<code>fgmres_*</code>入力との互換判定は<a href="../src/linear_solver/schur_solver_config.cpp">設定モジュール</a>に移した。3Dの暗黙defaultは内製FGMRES+MG、1D/2Dは内製FGMRES+Jacobiを維持する。<code>linearMGDriver</code>には物理係数・境界・MG階層と歴史的な直接MG/uniform-PCG計算本体が残る。これらの数値式は変更していない。</p></section>
+<section><h2>最終構成の小規模回帰</h2><div class="scroll"><table><tr><th>ゲート</th><th>結果</th><th>根拠</th></tr>
+<tr><td>既定経路・直接MG・uniform-PCG</td><td class="ok">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_default_20261203.csv">CSV</a></td></tr>
+<tr><td>1D/2D/異方3Dの既知解、内製/Lis</td><td class="ok">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_dimension_20261203.csv">CSV</a></td></tr>
+<tr><td>結合・非対称drift、内製/Lis</td><td class="ok">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_coupled_20261203.csv">CSV</a></td></tr>
+<tr><td>設定新旧名・競合拒否</td><td class="ok">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_alias_20261203.csv">CSV</a></td></tr>
+<tr><td>LisなしMPIビルド：既定・既知解・設定</td><td class="ok">9/9・9/9・10/10</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_nolis_default_20261203.csv">既定</a> · <a href="../tst/nrfld_solver_poc/wor201_interface_nolis_dimension_20261203.csv">既知解</a> · <a href="../tst/nrfld_solver_poc/wor201_interface_nolis_alias_20261203.csv">設定</a></td></tr>
+<tr><td>静的・適応設定3D AMR、内製/Lis</td><td class="ok">4/4</td><td><a href="../tst/nrfld_solver_poc/wor201_interface_amr_physics_20261203.csv">CSV</a></td></tr>
+</table></div><p>AMR試験は4 MPI rank、静的4 cycle・適応設定6 cycle。どちらも内製/Lisの総反復数が25/25、39/39で一致し、最大真相対残差は7.73×10<sup>−9</sup>、最終放射場のスケール差は0。適応設定の短い試験では最終leaf数が静的試験と同じ18で、実際の再分割を含む保証ではない。入力は<a href="../tst/nrfld_solver_poc/athinput.wor201_interface_amr_static_20261203">静的</a>・<a href="../tst/nrfld_solver_poc/athinput.wor201_interface_amr_adaptive_20261203">適応</a>。AMR計測時のLisありバイナリSHA256は<code>a342fa0f0e17965cefd5d996aeb0fd235668fc440db8ccd90f6d2e8ae1ebfd26</code>。最後の診断文整理後のLisありビルドは<code>e8c0c9a7042301b6a4538be2395115741d2de53ce62aec49fda53906406a6522</code>、Lisなしビルドは<code>912d78751b988e37488120b25570018cec1bd5ae283a3c14066ed6ba3aef9d03</code>。wallは単回ローカル測定なので速度順位には用いない。</p></section>
+<section><h2>Look-Back FGMRES 論文の適用判断</h2><p><a href="https://doi.org/10.11540/jsiamt.22.4_319">尾上・藤野、2012、JSIAM Transactions 22(4), 319–340</a> は、外側の複数restart情報と内側Krylov反復情報を再利用するFlexible GMRES(k,m)を提案する。<a href="https://www.jstage.jst.go.jp/browse/jsiamt/22/4/_contents/-char/en">J-STAGE英語表示</a>には英語題名・要旨がある。確認した<a href="https://www.jstage.jst.go.jp/article/jsiamt/22/4/22_KJ00008514760/_pdf/-char/ja">本文PDF</a>は日本語で、独立した英語全文は確認できなかった。</p>
+<p>論文の主な比較は小さな外側restart長（例: k=2）と内側GMRES反復を使う疎行列問題であり、現在の「FGMRES restart=20＋MG V-cycle」をそのまま置換する根拠にはならない。Look-Backは過去の方向を保持するためメモリと内積・MPI reductionが増える。通常の短いSchur solveでは利益が出にくい一方、<a href="nrfld_dimension_geometry_20261203.html">Marshak短時間ゲート</a>には101反復まで要するsolveがあり、restartを跨ぐ条件として候補になる。</p>
+<p class="note">次の実験は既定solverを変えず、Marshakと難しいcollapseの各solveでrestart回数・matvec・前処理・reduction・RSSを記録する。そのうえで外側restartだけの小さなLook-Backをopt-inで試し、既存FGMRESと同じ真残差・Newton結果で時間とメモリを比較する。論文の内側Look-Backは現在のMG前処理に直接対応しないため、初回の実装対象にしない。</p></section>
+<section><h2>残る確認</h2><p>抽象化後の112 rank繰返し性能と長時間collapseは再測定していない。今回の低次元・AMRゲートは数学的回帰を示すが、本番3D性能の順位は確定しない。直接MG・uniform-PCGの数値ループは物理driverに残しており、将来移す場合も同じ収束履歴を確認してから行う。PRは関連タスクが一通り完了するまで作らない。</p></section>
+</main></body></html>

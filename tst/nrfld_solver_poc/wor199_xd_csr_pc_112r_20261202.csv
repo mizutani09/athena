@@ -1,0 +1,4 @@
+workload,source_commit,job_id,nodes,ranks,cells_per_rank,solver,matrix,preconditioner,cycles_attempted,linear_solve_index,iterations,status,maxiter,true_relative_residual,solve_seconds,csr_assembly_seconds,operator_gap,rss_rank_max_kib,success,failure_reason
+periodic_hd,6ac3706be,353681,1,112,32768,fgmres,csr,none,1,1,301,4,300,2.1226067378791997e-04,0.31780165199999999,0.052010272000000003,0,385932,false,LIS_MAXITER
+periodic_hd,6ac3706be,353682,1,112,32768,fgmres,csr,ilu,1,1,301,4,300,1.9765494483033418e-06,0.67862330900000001,0.056554395000000000,0,388332,false,LIS_MAXITER
+periodic_hd,6ac3706be,353683,1,112,32768,fgmres,csr,ssor,1,1,301,4,300,1.8551487348358267e-06,0.42345159399999999,0.051813258000000000,0,391876,false,LIS_MAXITER

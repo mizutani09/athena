@@ -1,0 +1,5 @@
+refinement,preconditioner,ranks,mg_backend,solves,max_true_relative_residual,final_erad_peak,status
+static,mg_vcycle,2,1,3,7.729229291464753e-09,1.0906,pass
+static,jacobi,2,0,3,4.697054124456114e-09,1.0906,pass
+adaptive,mg_vcycle,2,1,3,7.729229291464753e-09,1.0906,pass
+adaptive,jacobi,2,0,3,4.697054124456114e-09,1.0906,pass

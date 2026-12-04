@@ -215,7 +215,6 @@ class NewtonRaphson {
   AthenaArray<Real> interface_moments_, coarse_interface_moments_;
   std::unique_ptr<CellCenteredBoundaryVariable> interface_bvar_;
   BoundaryFlag nr_block_bcs_[6];
-  linearMG *plmg_; // to be set in derived class constructors
 protected:
   Real rdx_, rdy_, rdz_;
   Real defscale_;
@@ -233,8 +232,10 @@ protected:
 class NewtonRaphsonDriver {
  public:
   NewtonRaphsonDriver(Mesh *pm,
-                  int invar, int ncoeff, int nmatrix);
+                  int invar, int ncoeff, int nmatrix,
+                  bool allow_low_dimension = false);
   virtual ~NewtonRaphsonDriver();
+  virtual bool RequiresCubicMeshBlock() const { return true; }
   void CheckBoundaryFunctions();
   // pure virtual function
   // virtual void Solve(int step, Real dt = 0.0) = 0;
@@ -278,10 +279,10 @@ class NewtonRaphsonDriver {
   NRBoundaryFunc NRBoundaryFunction_[6]; // caution!!
   // NRBoundaryFunc NRCoeffBoundaryFunction_[6];
   Mesh *pmy_mesh_;
-  linearMGDriver *plmgd_; // to be set in derived class constructors
+  SchurLinearSolverDriver *pschur_driver_; // to be set in derived class constructors
 
   std::vector<NewtonRaphson*> vnr_;
-  bool needinit_, fshowdef_, use_mg_smoothing_fallback_, abort_on_failure_;
+  bool needinit_, fshowdef_, use_correction_smoothing_fallback_, abort_on_failure_;
   bool full_solve_retry_requested_;
   bool backward_retry_enabled_{false}, backward_retry_active_{false};
   bool backward_retry_requested_{false};

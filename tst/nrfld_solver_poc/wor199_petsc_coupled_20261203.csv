@@ -1,0 +1,10 @@
+case,solves,iterations,max_true_relative_residual,max_nr_final_l2,final_erad_peak,wall_s,max_rss_kb,status,solver,method,preconditioner
+one_dim_fgmres_native_drift,13,8/10/11/12/9/11/13/9/11/13/9/11/13,7.504696695201106e-09,2.3367674603602864e-11,1.08387,0.46,27632,pass,fgmres,native,jacobi
+one_dim_petsc_fgmres_drift,13,8/10/11/12/9/11/13/9/11/13/9/11/13,7.504696725563083e-09,2.3367674603602864e-11,1.08387,0.46,30440,pass,petsc,fgmres,jacobi
+one_dim_petsc_bcgs_drift,13,5/6/7/8/6/7/8/6/7/8/6/7/8,8.409817999988954e-09,2.679404474131363e-11,1.08387,0.51,30424,pass,petsc,bcgs,jacobi
+two_dim_fgmres_native_drift,13,7/7/7/7/6/7/7/7/7/7/7/7/7,4.495788521194944e-09,3.437915160131979e-11,1.06336,0.48,28588,pass,fgmres,native,jacobi
+two_dim_petsc_fgmres_drift,13,7/7/7/7/6/7/7/7/7/7/7/7/7,4.49578814124124e-09,3.437915160131979e-11,1.06336,0.74,31496,pass,petsc,fgmres,jacobi
+two_dim_petsc_bcgs_drift,13,5/5/6/6/4/6/6/5/6/6/5/6/6,4.505308971854648e-09,2.8577768852498185e-11,1.06336,0.47,31264,pass,petsc,bcgs,jacobi
+anisotropic3d_fgmres_native_drift,13,5/5/5/5/5/5/5/5/5/5/5/5/5,2.498163307303955e-09,3.808674286079872e-11,1.05516,0.66,36936,pass,fgmres,native,jacobi
+anisotropic3d_petsc_fgmres_drift,13,5/5/5/5/5/5/5/5/5/5/5/5/5,2.4981632703654516e-09,3.9258923187265975e-11,1.05516,0.57,39480,pass,petsc,fgmres,jacobi
+anisotropic3d_petsc_bcgs_drift,13,4/4/4/4/4/5/4/4/5/4/4/5/4,6.895424745895155e-09,3.8570958266266977e-11,1.05516,0.68,39252,pass,petsc,bcgs,jacobi

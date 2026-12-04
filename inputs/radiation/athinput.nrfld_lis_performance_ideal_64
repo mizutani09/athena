@@ -1,0 +1,126 @@
+<comment>
+problem   = 3-D smooth periodic ideal-gas HD/NR-FLD cost benchmark
+HD build  = --prob=nrfld_lis_performance_ideal --eos=adiabatic -mpi --cflag=-O3
+FLD build = --prob=nrfld_lis_performance_ideal --eos=adiabatic -nrmgfld -mpi --cflag=-O3
+layout    = 64^3 cells in one MeshBlock and one MPI rank; tile for weak scaling
+
+<job>
+problem_id = nrfld_ideal64
+
+<time>
+cfl_number = 0.3
+nlim = 2
+tlim = 2.0e-4
+integrator = vl2
+xorder = 2
+ncycle_out = 2
+
+<mesh>
+num_threads = 1
+nx1 = 64
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 64
+x2min = 0.0
+x2max = 1.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 64
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 64
+nx2 = 64
+nx3 = 64
+
+<hydro>
+gamma = 1.6666666666666667
+rho_unit = 1.0e-18
+egas_unit = 1.0e-9
+leng_unit = 1.495978707e13
+mu = 2.381
+dfloor = 1.0e-8
+pfloor = 1.0e-10
+
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+fixed_flux_limiter = false
+fixed_u_rad = false
+include_mixed_frame_terms = false
+mixed_frame_transport = false
+
+<nrfld>
+mgmode = MGI
+fas = false
+linear_solver = fgmres
+fgmres_threshold = 1.0e-8
+fgmres_restart = 10
+fgmres_max_iterations = 300
+fgmres_mg_vcycles = 1
+fgmres_mg_predictor_vcycles = 1
+fgmres_mg_predictor_cycle = MGI
+fgmres_mg_predictor_newton_iterations = 0
+fgmres_mg_predictor_max_factor = 0.5
+fgmres_compact_basis = true
+fgmres_reuse_basis = true
+fgmres_batched_reductions = true
+fgmres_one_sync_reorthogonalization = false
+fgmres_extended_dot_precision = true
+fgmres_fused_mgs_updates = false
+fgmres_skip_vector_clear = false
+fgmres_flux_form_matvec = false
+smoother = jacobi-rb
+symmetric_rb_sweeps = true
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1.0e-8
+linear_max_vcycles = 100
+nr_threshold = 1.0e-8
+nr_max_iterations = 100
+diagnostic_verbosity = 0
+failure_policy = abort
+coarse_solver = direct
+coarse_direct_max_cells = 64
+coarse_diagnostics = false
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+
+<problem>
+dt = 1.0e-4
+rho0 = 1.0e3
+p0 = 6.0e2
+density_amplitude = 0.05
+pressure_amplitude = 0.02
+kappa_p = 1.0
+kappa_r = 1.0
+b1 = 1.7320508075688772
+b2 = 1.0
+b3 = 0.0
+
+<performance>
+enabled = true
+warmup = 1
+
+<output1>
+file_type = hst
+dcycle = 1
+data_format = %.17e
+
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dcycle = 2

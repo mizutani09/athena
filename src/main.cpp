@@ -31,6 +31,9 @@
 #include <limits>     // max_digits10
 #include <new>        // bad_alloc
 #include <string>     // string
+#ifdef NRFLD_PETSC
+#include <petscsys.h>
+#endif
 
 // Athena++ headers
 #include "athena.hpp"
@@ -793,6 +796,12 @@ int main(int argc, char *argv[]) {
   delete pouts;
   delete pchemradlist;
 
+#ifdef NRFLD_PETSC
+  PetscBool petsc_initialized = PETSC_FALSE, petsc_finalized = PETSC_FALSE;
+  PetscInitialized(&petsc_initialized);
+  PetscFinalized(&petsc_finalized);
+  if (petsc_initialized && !petsc_finalized) PetscFinalize();
+#endif
 #ifdef MPI_PARALLEL
   MPI_Finalize();
 #endif

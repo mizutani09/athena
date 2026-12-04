@@ -2,6 +2,9 @@
 
 See the [2026-10-22 pilot results](wor20_performance_20261022.md) for actual
 measurements, reproducibility commands and limitations of the first experiment.
+The later [WOR-199 experimental solver study](../../doc/nrfld_solver_architecture_and_performance_20261201.md)
+uses this runner for 64³ HD/MHD/FLD strong and weak scaling, native FGMRES,
+and optional Lis USER A/B; it is separate from the WOR-114 paper source.
 
 Run from any directory with an absolute path to the runner. A fresh
 `performance_run_<timestamp>_JST/` directory is created in the launch directory.
@@ -31,6 +34,14 @@ this condition without confusing statistical quality with numerical failure.
 Add any of `hd_gravity hd_fld_gravity mhd mhd_fld mhd_gravity mhd_fld_gravity`
 to `--cases`. Each configuration has its own executable. Nonzero uniform B is
 divergence-free; smooth gas density and radiation fields vary in all 3 directions.
+For experimental NR-FLD Schur comparisons, run the same FLD case and grid with
+`--linear-solver mg` (default), `--linear-solver fgmres`, or
+`--linear-solver lis_user`. A fresh Lis build also needs an isolated install,
+for example `--lis-prefix /tmp/wor196-lis-install`; `--lis-method` and
+`--lis-preconditioner` default to `fgmres` and `mg_vcycle`. The Lis choice has
+no effect on HD/MHD-only builds. Compare true Schur residual, Newton status,
+and final fields as well as timings; each invocation writes a separate result
+root. Reused Lis builds are checked for the opt-in compile flag.
 Coupling and radiation force are enabled. Periodic MG gravity uses G=0.01 and
 threshold 1e-10. FLD uses Newton threshold 1e-8, linear threshold 1e-10 and aborts
 on failure. Requested dt=1e-4 is a user timestep upper bound: the runner rejects

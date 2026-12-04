@@ -1,0 +1,4 @@
+method,status,completed,linear_solves,total_iterations,max_true_relative_residual,wall_rank_max_s,rss_rank_max_kib,scaled_field_difference_from_native,failure_reason
+lis_fgmres_mg,PASS,True,3,27,4.704027421926595e-09,0.89,165016,1.0580812394243454e-19,
+native_bicgstab,PASS,True,3,217,8.507202941502273e-09,1.31,164000,4.900320212339435e-13,
+native_fgmres_mg,PASS,True,3,27,4.7037655095786506e-09,2.18,164440,0.0,

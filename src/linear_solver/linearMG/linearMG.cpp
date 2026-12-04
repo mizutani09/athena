@@ -29,21 +29,41 @@
 #include "../../globals.hpp"
 #include "../../hydro/hydro.hpp"
 #include "../../linear_solver/linear_solver.hpp"
+#include "../../linear_solver/schur_athena_system.hpp"
+#include "../../linear_solver/schur_solver_config.hpp"
+#include "../../linear_solver/schur_vector_ops.hpp"
+#include "../../linear_solver/schur_stencil.hpp"
 #include "../../mesh/mesh.hpp"
 #include "../../nr_multigrid/NRFLD.hpp"
 #include "../../parameter_input.hpp"
-#include "../../task_list/linmg_task_list.hpp"
+#include "../../task_list/schur_boundary_task_list.hpp"
 #include "../../utils/nrfld_prototype_flags.hpp"
-#include "linearMG.hpp"
+#include "schur_multigrid_backend.hpp"
+#include "../schur_linear_solver_driver.hpp"
+#include "../schur_correction_smoother.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
+#endif
+
+#if defined(NRFLD_LIS_SERIAL) && defined(MPI_PARALLEL)
+#error NRFLD_LIS_SERIAL is for the serial Athena++ experimental build only
+#endif
+#if defined(NRFLD_LIS_MPI) && !defined(MPI_PARALLEL)
+#error NRFLD_LIS_MPI requires the MPI Athena++ experimental build
 #endif
 
 class MeshBlock;
 
 namespace {
   AthenaArray<Real> *temp; // temporary data for the Jacobi iteration
+
+inline int ActiveJ(const AthenaArray<Real> &a, int j) {
+  return a.GetDim2() == 1 ? 0 : j;
+}
+inline int ActiveK(const AthenaArray<Real> &a, int k) {
+  return a.GetDim3() == 1 ? 0 : k;
+}
 
 Real RestrictFaceX1Minus(const AthenaArray<Real> &src, int v, int fi, int fj, int fk) {
   return 0.25*(src(v, fk,   fj,   fi) + src(v, fk,   fj+1, fi)
@@ -112,25 +132,29 @@ inline Real ApplyMatrixOffDiagonal(const AthenaArray<Real> &matrix,
 }
 
 //----------------------------------------------------------------------------------------
-//! \fn linearMGDriver::linearMGFLDDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
-//! \brief linearMGDriver constructor
+//! \fn SchurMultigridBackend::linearMGFLDDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
+//! \brief SchurMultigridBackend constructor
 
-linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd)
+SchurMultigridBackend::SchurMultigridBackend(
+    Mesh *pm, ParameterInput *pin,
+    SchurLinearSolverDriver *owner, SchurLinearSolver *solver,
+    SchurSolverOptions options, SchurCorrectionBoundaryTaskList *boundary_tasks,
+    SchurCorrectionSmoother *correction_smoother,
+    const std::string &solver_name)
     : MultigridDriver(pm, pm->LinearMGBoundaryFunction_,
                           pm->LinearMGCoeffBoundaryFunction_,
                           nullptr,
                           nullptr,
-                          1, linearSolver::NCOEFF, LinearMGMatrixCount(pin)),
-      pnrd_(pnrd), cache_coefficient_hierarchy_(true),
-      coefficient_hierarchy_cached_(false), npostsolve_smooth_(0),
-      nsmoothing_only_sweeps_(256), direct_coarse_solve_(true),
+                          1, linearSolver::NCOEFF, LinearMGMatrixCount(pin), true),
+      boundary_tasks_(boundary_tasks), correction_smoother_(correction_smoother),
+      owner_(owner),
+      cache_coefficient_hierarchy_(true),
+      coefficient_hierarchy_cached_(false), direct_coarse_solve_(true),
       coarse_diagnostics_(false), coarse_direct_max_cells_(64),
       coarse_diagnostic_limit_(4), coarse_diagnostic_count_(0),
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
-      coefficient_diagnostic_count_(0), uniform_pcg_(false),
-      uniform_pcg_threshold_(1.0e-10), uniform_pcg_max_iterations_(10000),
-      fgmres_(false), fgmres_threshold_(1.0e-8), fgmres_restart_(20),
-      fgmres_max_iterations_(200), fgmres_mg_vcycles_(1),
+      coefficient_diagnostic_count_(0),
+      solver_(solver), solver_options_(options),
       galerkin_coarse_operator_(false), experimental_27_point_galerkin_(false) {
   eps_ = pin->GetOrAddReal("nrfld", "threshold", -1.0);
   niter_ = pin->GetOrAddInteger("nrfld", "niteration", -1);
@@ -147,66 +171,18 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   fshowdef_ = pin->GetOrAddBoolean("nrfld", "show_defect", fshowdef_);
   stage_diagnostics_ = pin->GetOrAddInteger(
       "nrfld", "diagnostic_verbosity", 0) >= 1;
-  smoothing_only_ = pin->GetOrAddBoolean("nrfld", "smoothing_only", false);
   residual_minimizing_prolongation_ = pin->GetOrAddBoolean(
       "nrfld", "residual_minimizing_prolongation", false);
-  uniform_pcg_ = pin->GetOrAddBoolean("nrfld", "uniform_pcg", false);
-  uniform_pcg_threshold_ = pin->GetOrAddReal(
-      "nrfld", "uniform_pcg_threshold", 1.0e-10);
-  uniform_pcg_max_iterations_ = pin->GetOrAddInteger(
-      "nrfld", "uniform_pcg_max_iterations", 10000);
-  std::string linear_solver = pin->GetOrAddString("nrfld", "linear_solver", "mg");
-  std::transform(linear_solver.begin(), linear_solver.end(), linear_solver.begin(),
-                 ::tolower);
-  if (uniform_pcg_ && linear_solver != "mg" && linear_solver != "uniform_pcg") {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "nrfld/uniform_pcg=true conflicts with nrfld/linear_solver="
-        << linear_solver << "." << std::endl;
-    ATHENA_ERROR(msg);
+  const std::string &linear_solver = solver_name;
+  if (NeedsMultigridStorage()
+      && (pm->mesh_size.nx2 == 1 || pm->mesh_size.nx3 == 1)) {
+    std::cerr << "NR-FLD multigrid requires 3D; choose a solver and "
+                 "preconditioner that do not use MG for 1D or 2D."
+              << std::endl;
+    std::exit(EXIT_FAILURE);
   }
-  if (uniform_pcg_) linear_solver = "uniform_pcg";
-  if (linear_solver == "mg") {
-    uniform_pcg_ = false;
-  } else if (linear_solver == "uniform_pcg") {
-    uniform_pcg_ = true;
-  } else if (linear_solver == "fgmres") {
-    fgmres_ = true;
-    uniform_pcg_ = false;
-  } else {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "nrfld/linear_solver must be mg, fgmres, or uniform_pcg." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  fgmres_threshold_ = pin->GetOrAddReal("nrfld", "fgmres_threshold", 1.0e-8);
-  fgmres_roundoff_cap_ = pin->GetOrAddReal("nrfld", "fgmres_roundoff_cap", 0.0);
-  fgmres_precision_floor_factor_ = pin->GetOrAddReal(
-      "nrfld", "fgmres_precision_floor_factor", 0.0);
   fgmres_flux_form_matvec_ = pin->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
-  if (!std::isfinite(fgmres_precision_floor_factor_)
-      || fgmres_precision_floor_factor_ < 0.0) {
-    std::stringstream msg;
-    msg << "nrfld/fgmres_precision_floor_factor must be finite and nonnegative.";
-    ATHENA_ERROR(msg);
-  }
-  fgmres_restart_ = pin->GetOrAddInteger("nrfld", "fgmres_restart", 20);
-  fgmres_max_iterations_ = pin->GetOrAddInteger(
-      "nrfld", "fgmres_max_iterations", 200);
-  fgmres_mg_vcycles_ = pin->GetOrAddInteger("nrfld", "fgmres_mg_vcycles", 1);
-  fgmres_linearity_check_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_linearity_check", false);
-  fgmres_linearity_check_each_solve_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_linearity_check_each_solve", false);
-  fgmres_backward_error_diagnostics_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_backward_error_diagnostics", false);
-  fgmres_compact_basis_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_compact_basis", true);
-  fgmres_reuse_basis_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_reuse_basis", true);
-  fgmres_batched_reductions_ = pin->GetOrAddBoolean(
-      "nrfld", "fgmres_batched_reductions", true);
   const std::string coarse_operator = pin->GetString("nrfld", "coarse_operator");
   if (coarse_operator == "rediscretized") {
     galerkin_coarse_operator_ = false;
@@ -217,26 +193,9 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     experimental_27_point_galerkin_ = true;
   } else {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator must be rediscretized, galerkin, or "
         << "galerkin_27_experimental." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (!(uniform_pcg_threshold_ > 0.0)
-      || !std::isfinite(uniform_pcg_threshold_)
-      || uniform_pcg_max_iterations_ <= 0
-      || !(fgmres_threshold_ > 0.0) || !std::isfinite(fgmres_threshold_)
-      || !std::isfinite(fgmres_roundoff_cap_) || fgmres_roundoff_cap_ < 0.0
-      || (fgmres_roundoff_cap_ > 0.0
-          && (fgmres_roundoff_cap_ < fgmres_threshold_
-              || fgmres_roundoff_cap_ > 10.0*fgmres_threshold_))
-      || fgmres_restart_ <= 0 || fgmres_max_iterations_ <= 0
-      || fgmres_mg_vcycles_ <= 0) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "Krylov thresholds must be finite and positive, and iteration, "
-        << "restart, and MG V-cycle counts must be positive. The opt-in "
-        << "roundoff cap must lie in [target, 10*target]." << std::endl;
     ATHENA_ERROR(msg);
   }
   cache_coefficient_hierarchy_ =
@@ -244,10 +203,6 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   relative_defect_ = true;
   coarse_corr_scale_ = pin->GetOrAddReal("nrfld", "coarse_correction_scale", 1.0);
   stage_diagnostic_reference_scale_ = coarse_corr_scale_;
-  npostsolve_smooth_ = pin->GetOrAddInteger(
-      "nrfld", "post_mg_smooth", pm->multilevel ? 16 : 0);
-  nsmoothing_only_sweeps_ = pin->GetOrAddInteger(
-      "nrfld", "smoothing_only_sweeps", 256);
   const std::string coarse_solver = pin->GetOrAddString(
       "nrfld", "coarse_solver", "direct");
   if (coarse_solver == "direct") {
@@ -256,7 +211,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     direct_coarse_solve_ = false;
   } else {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_solver must be direct or legacy." << std::endl;
     ATHENA_ERROR(msg);
   }
@@ -281,16 +236,10 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
       || coefficient_diagnostic_limit_ < 0 || divergence_patience_ <= 0
       || max_transient_growth_ < 1.0) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "coarse_direct_max_cells and linear_divergence_patience must be positive, "
         << "diagnostic limits must be non-negative, and "
         << "linear_max_transient_growth must be >= 1." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (nsmoothing_only_sweeps_ <= 0) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
-        << "The nrfld/smoothing_only_sweeps parameter must be positive." << std::endl;
     ATHENA_ERROR(msg);
   }
   std::string smoother = pin->GetOrAddString("nrfld", "smoother", "jacobi-rb");
@@ -316,7 +265,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   if (galerkin_coarse_operator_ && !experimental_27_point_galerkin_
       && fprolongation_ != 2) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator=galerkin requires "
         << "nrfld/prolongation=constant.  The existing volume-average restriction "
         << "is the scaled transpose of constant prolongation; trilinear/tricubic "
@@ -326,7 +275,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   }
   if (experimental_27_point_galerkin_ && fprolongation_ == 1) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "nrfld/coarse_operator=galerkin_27_experimental supports trilinear "
         << "or constant prolongation, not tricubic.  Its retained RAP builder "
         << "contains trilinear weights only." << std::endl;
@@ -334,7 +283,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   }
   if (galerkin_coarse_operator_ && pm->multilevel) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "The Galerkin hierarchy currently supports uniform MeshBlock "
         << "topology only; AMR/SMR remains outside WOR-53." << std::endl;
     ATHENA_ERROR(msg);
@@ -377,14 +326,18 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
               << " divergence_patience=" << divergence_patience_
               << " max_transient_growth=" << max_transient_growth_
               << " solver=" << linear_solver
+              << " hierarchy_required="
+              << (solver_->RequiresMultigrid()
+                  || coefficient_diagnostics_ || handoff_diagnostics_)
               << " coarse_operator=" << coarse_operator << std::endl;
-    if (fgmres_) {
-      std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << fgmres_restart_
-                << " max_iterations=" << fgmres_max_iterations_
-                << " mg_vcycles=" << fgmres_mg_vcycles_
-                << " compact=" << fgmres_compact_basis_
-                << " reuse=" << fgmres_reuse_basis_
-                << " batched_reductions=" << fgmres_batched_reductions_
+    if (linear_solver == "fgmres") {
+      std::cout << "[LINEAR_FGMRES_CONFIG] restart=" << solver_options_.restart
+                << " max_iterations=" << solver_options_.max_iterations
+                << " preconditioner=" << solver_->Preconditioner()->Name()
+                << " mg_vcycles=" << solver_options_.mg_vcycles
+                << " compact=" << solver_options_.compact_basis
+                << " reuse=" << solver_options_.reuse_basis
+                << " batched_reductions=" << solver_options_.batched_reductions
                 << std::endl;
     }
     if (experimental_27_point_galerkin_) {
@@ -427,7 +380,7 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
   if (galerkin_coarse_operator_ && has_physical_boundary
       && !galerkin_zero_physical_boundaries) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::linearMGDriver" << std::endl
+    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
         << "The current Galerkin boundary elimination requires zero correction "
         << "values in physical ghost-cell centres.  Set "
         << "nrfld/galerkin_zero_physical_boundaries=true only when every enrolled "
@@ -436,33 +389,34 @@ linearMGDriver::linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDrive
     ATHENA_ERROR(msg);
   }
 
-  CheckBoundaryFunctions();
+  if (NeedsMultigridStorage()) CheckBoundaryFunctions();
   fsubtract_average_ = false; // override the subtract average flag
 
-  mgtlist_ = new MultigridTaskList(this);
+  mgtlist_ = NeedsMultigridStorage() ? new MultigridTaskList(this) : nullptr;
 
-  // Allocate the root multigrid
-  mgroot_ = new linearMG(this, nullptr, pin, nullptr);
-
-  linmgtlist_ = new LinearMGBoundaryTaskList(pin, pm);
+  // Allocate the root multigrid only for a solver or diagnostic that uses it.
+  mgroot_ = NeedsMultigridStorage()
+      ? new linearMG(this, nullptr, pin, nullptr) : nullptr;
 
   int nth = 1;
 #ifdef OPENMP_PARALLEL
   nth = omp_get_max_threads();
 #endif
-  temp = new AthenaArray<Real>[nth];
-  int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
-  int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
-  int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
-  for (int n = 0; n < nth; ++n)
-    temp[n].NewAthenaArray(nz, ny, nx);
+  temp = NeedsMultigridStorage() ? new AthenaArray<Real>[nth] : nullptr;
+  if (NeedsMultigridStorage()) {
+    int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
+    int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
+    int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
+    for (int n = 0; n < nth; ++n)
+      temp[n].NewAthenaArray(nz, ny, nx);
+  }
 }
 
 
 //----------------------------------------------------------------------------------------
 //! \brief Restrict the FLD stencil coefficients while preserving their geometry
 
-void linearMGDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
+void SchurMultigridBackend::RestrictCoefficientCell(AthenaArray<Real> &dst,
                                              const AthenaArray<Real> &src,
                                              int ck, int cj, int ci,
                                              int fk, int fj, int fi) {
@@ -524,7 +478,7 @@ void linearMGDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void linearMGDriver::SolveCoarsestGrid()
+//! \fn void SchurMultigridBackend::SolveCoarsestGrid()
 //! \brief Solve the small root-grid system directly, including boundary aliases.
 //!
 //! A one-cell periodic diffusion grid is a particularly important case.  All six
@@ -532,7 +486,7 @@ void linearMGDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
 //! Treating those neighbors as lagged Jacobi values instead gives a convergence factor
 //! arbitrarily close to one in diffusion-dominated NR-FLD systems.  Probing the actual
 //! boundary-aware operator also handles two-cell periodic aliases without special cases.
-void linearMGDriver::SolveCoarsestGrid() {
+void SchurMultigridBackend::SolveCoarsestGrid() {
   if (!direct_coarse_solve_ || ffas_) {
     MultigridDriver::SolveCoarsestGrid();
     return;
@@ -656,7 +610,7 @@ void linearMGDriver::SolveCoarsestGrid() {
       if (!std::isfinite(pivot_abs) || !(row_scale > 0.0)
           || !(pivot_abs > std::numeric_limits<Real>::epsilon()*row_scale)) {
         if (Globals::my_rank == 0)
-          std::cout << "### Warning in linearMGDriver::SolveCoarsestGrid\n"
+          std::cout << "### Warning in SchurMultigridBackend::SolveCoarsestGrid\n"
                     << "Direct coarse matrix is singular; using legacy smoother."
                     << std::endl;
         for (int vv = 0; vv < nvar_; ++vv)
@@ -701,30 +655,44 @@ void linearMGDriver::SolveCoarsestGrid() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn linearMGDriver::~linearMGDriver()
-//! \brief linearMGDriver destructor
+//! \fn SchurMultigridBackend::~SchurMultigridBackend()
+//! \brief SchurMultigridBackend destructor
 
-linearMGDriver::~linearMGDriver() {
+SchurMultigridBackend::~SchurMultigridBackend() {
   const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
-  if (trace_dtor) std::cout << "[DTOR] linearMGDriver delete linmgtlist_" << std::endl;
-  delete linmgtlist_;
-  if (trace_dtor) std::cout << "[DTOR] linearMGDriver delete mgroot_" << std::endl;
+  vmg_.clear();
+  block_storage_.clear();
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend keeps shared boundary tasks" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete mgroot_" << std::endl;
   delete mgroot_;
-  if (trace_dtor) std::cout << "[DTOR] linearMGDriver delete mgtlist_" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete mgtlist_" << std::endl;
   delete mgtlist_;
-  if (trace_dtor) std::cout << "[DTOR] linearMGDriver delete[] temp" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete[] temp" << std::endl;
   delete [] temp;
 }
 
-void linearMGDriver::SynchronizeCorrectionBoundaries(int stage) {
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+void SchurMultigridBackend::AttachBlock(
+    MeshBlock *block, ParameterInput *input, NewtonRaphson *newton) {
+  if (block_storage_.count(block) != 0)
+    throw std::logic_error("Schur MG block storage was already attached");
+  block_storage_.emplace(block,
+      std::unique_ptr<linearMG>(new linearMG(this,block,input,newton)));
+}
+
+void SchurMultigridBackend::DetachBlock(MeshBlock *block) {
+  vmg_.clear();
+  block_storage_.erase(block);
+}
+
+void SchurMultigridBackend::SynchronizeCorrectionBoundaries(int stage) {
+  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
 }
 
 
 //----------------------------------------------------------------------------------------
 //! \brief Report coefficient contrast and coarse-operator consistency by MG level.
 
-void linearMGDriver::PrintCoefficientDiagnostics() {
+void SchurMultigridBackend::PrintCoefficientDiagnostics() {
   auto fingerprint_value = [](Real value, std::uint64_t address) {
     std::uint64_t bits = 0;
     std::memcpy(&bits, &value, sizeof(Real));
@@ -990,16 +958,17 @@ void linearMGDriver::PrintCoefficientDiagnostics() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn linearMG::linearMG(linearMGDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
+//! \fn linearMG::linearMG(SchurMultigridBackend *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
 //! \brief linearMG constructor
 
-linearMG::linearMG(linearMGDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
-  : Multigrid(pmd, pmb, 1),
+linearMG::linearMG(SchurMultigridBackend *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr)
+  : Multigrid(pmd, pmb, 1, pmb != nullptr && !pmd->NeedsMultigridStorage()),
   // pmd_(pmd),
   omega_(pmd->omega_), fsmoother_(pmd->fsmoother_),
   pnr_(pnr) {
   btype = btypef = BoundaryQuantity::mg;
-  pmgbval = new MGBoundaryValues(this, mg_block_bcs_);
+  pmgbval = pmd->NeedsMultigridStorage()
+      ? new MGBoundaryValues(this, mg_block_bcs_) : nullptr;
 }
 
 
@@ -1019,155 +988,13 @@ linearMG::~linearMG() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void linearMGDriver::Solve(int stage, Real dt)
-//! \brief load the data and solve
-
-//----------------------------------------------------------------------------------------
-//! \brief Reference PCG solve for a single uniform MeshBlock.
-//!
-//! This bypasses the coarse hierarchy to distinguish a fine-grid Schur/Jacobian error
-//! from a multigrid-preconditioner failure in strongly diffusive uniform-grid problems.
-void linearMGDriver::SolveUniformPCG(int stage) {
-  if (nranks_ != 1 || pmy_mesh_->nbtotal != 1 || pmy_mesh_->nblocal != 1
-      || pmy_mesh_->multilevel || vmg_.size() != 1) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-        << "nrfld/uniform_pcg requires one MPI rank, one MeshBlock, and no AMR/SMR."
-        << std::endl;
-    ATHENA_ERROR(msg);
-  }
-
-  linearMG *pmg = static_cast<linearMG*>(vmg_.front());
-  NewtonRaphson *pnr = pmg->pnr_;
-  MeshBlock *pmb = pnr->pmy_block_;
-  if (pmb->prfld->MixedFrameCoupled()) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-        << "nrfld/uniform_pcg requires mixed-frame coupling to be off." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-
-  AthenaArray<Real> &delta = pnr->delta_u_;
-  const AthenaArray<Real> &src = pnr->src_;
-  const AthenaArray<Real> &coeff = pnr->coeff_;
-  AthenaArray<Real> x(delta), r(delta), z(delta), p(delta), ap(delta);
-  x.ZeroClear();
-  r.ZeroClear();
-  z.ZeroClear();
-  p.ZeroClear();
-  ap.ZeroClear();
-
-  const int is = pmb->is, ie = pmb->ie;
-  const int js = pmb->js, je = pmb->je;
-  const int ks = pmb->ks, ke = pmb->ke;
-  const Real fac = dt_/SQR(pmb->pcoord->dx1f(is));
-  long double source2 = 0.0L;
-  long double rz = 0.0L;
-  for (int k = ks; k <= ke; ++k)
-    for (int j = js; j <= je; ++j)
-      for (int i = is; i <= ie; ++i) {
-        const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                        + coeff(linearSolver::DCCS,k,j,i);
-        if (!(diag > 0.0) || !std::isfinite(diag)) {
-          std::stringstream msg;
-          msg << "### FATAL ERROR in linearMGDriver::SolveUniformPCG" << std::endl
-              << "Nonpositive or nonfinite diagonal at (k,j,i)=("
-              << k << "," << j << "," << i << ")." << std::endl;
-          ATHENA_ERROR(msg);
-        }
-        r(k,j,i) = src(k,j,i);
-        z(k,j,i) = r(k,j,i)/diag;
-        p(k,j,i) = z(k,j,i);
-        source2 += static_cast<long double>(src(k,j,i))*src(k,j,i);
-        rz += static_cast<long double>(r(k,j,i))*z(k,j,i);
-      }
-  const long double source_norm = std::sqrt(
-      std::max(source2, std::numeric_limits<long double>::min()));
-  Real relative_residual = static_cast<Real>(std::sqrt(source2)/source_norm);
-  int iterations = 0;
-  bool breakdown = false;
-  while (relative_residual > uniform_pcg_threshold_
-         && iterations < uniform_pcg_max_iterations_) {
-    delta = p;
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-    long double pap = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          Real value = (fac*coeff(linearSolver::DCCF,k,j,i)
-                       + coeff(linearSolver::DCCS,k,j,i))*delta(k,j,i);
-          value += (fac*coeff(linearSolver::DXMF,k,j,i)
-                    + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-          value += (fac*coeff(linearSolver::DXPF,k,j,i)
-                    + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-          value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                    + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
-          value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                    + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
-          value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                    + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
-          value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                    + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
-          ap(k,j,i) = value;
-          pap += static_cast<long double>(p(k,j,i))*value;
-        }
-    if (!(pap > 0.0L) || !std::isfinite(static_cast<Real>(pap))
-        || !std::isfinite(static_cast<Real>(rz))) {
-      breakdown = true;
-      break;
-    }
-    const Real alpha = static_cast<Real>(rz/pap);
-    long double residual2 = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          x(k,j,i) += alpha*p(k,j,i);
-          r(k,j,i) -= alpha*ap(k,j,i);
-          residual2 += static_cast<long double>(r(k,j,i))*r(k,j,i);
-        }
-    relative_residual = static_cast<Real>(std::sqrt(residual2)/source_norm);
-    ++iterations;
-    if (relative_residual <= uniform_pcg_threshold_) break;
-
-    long double rz_new = 0.0L;
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i) {
-          const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                          + coeff(linearSolver::DCCS,k,j,i);
-          z(k,j,i) = r(k,j,i)/diag;
-          rz_new += static_cast<long double>(r(k,j,i))*z(k,j,i);
-        }
-    if (!(rz_new >= 0.0L) || !std::isfinite(static_cast<Real>(rz_new))) {
-      breakdown = true;
-      break;
-    }
-    const Real beta = static_cast<Real>(rz_new/rz);
-    for (int k = ks; k <= ke; ++k)
-      for (int j = js; j <= je; ++j)
-        for (int i = is; i <= ie; ++i)
-          p(k,j,i) = z(k,j,i) + beta*p(k,j,i);
-    rz = rz_new;
-  }
-
-  delta = x;
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-  if (Globals::my_rank == 0) {
-    std::cout << "[LINEAR_PCG] iterations=" << iterations
-              << " relative_residual=" << relative_residual
-              << " target=" << uniform_pcg_threshold_
-              << " breakdown=" << breakdown << std::endl;
-  }
-}
-
-//----------------------------------------------------------------------------------------
 //! \brief Build the exact R A_h P hierarchy for a uniform MeshBlock topology.
 //!
 //! Restriction is the existing eight-cell volume average and prolongation is piecewise
 //! constant, its scaled transpose, in the production path.  A seven-point fine operator
 //! therefore remains exactly seven-point on every coarse level.  The former wider RAP
 //! builder is retained for explicit galerkin_27_experimental use with trilinear transfer.
-void linearMGDriver::BuildGalerkinHierarchy() {
+void SchurMultigridBackend::BuildGalerkinHierarchy() {
   if (!galerkin_coarse_operator_) return;
 
   auto floor_half = [](int q) { return q >= 0 ? q/2 : -((-q + 1)/2); };
@@ -1307,702 +1134,125 @@ void linearMGDriver::BuildGalerkinHierarchy() {
   }
 }
 
-//----------------------------------------------------------------------------------------
-//! \brief Restarted right-preconditioned FGMRES on the distributed fine-grid operator.
-//!
-//! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.  One
-//! or more existing V-cycles form a flexible right preconditioner, so a nonstationary or
-//! nonsymmetric MG response is permitted.
-void linearMGDriver::SolveFGMRES(int stage) {
-  using BlockVector = FGMRESBlockVector;
-  auto make_vector = [&]() {
-    BlockVector value;
-    value.reserve(vmg_.size());
-    for (auto *base : vmg_) {
-      linearMG *pmg = static_cast<linearMG*>(base);
-      MeshBlock *pmb = pmg->pmy_block_;
-      value.emplace_back();
-      if (fgmres_compact_basis_) {
-        value.back().NewAthenaArray(pmb->block_size.nx3,
-                                    pmb->block_size.nx2,
-                                    pmb->block_size.nx1);
-      } else {
-        value.back().NewAthenaArray(pmb->ncells3, pmb->ncells2, pmb->ncells1);
-      }
-      value.back().ZeroClear();
-    }
-    return value;
-  };
-  auto at = [&](BlockVector &x, std::size_t b, int k, int j, int i) -> Real& {
-    MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-    if (fgmres_compact_basis_)
-      return x[b](k-pmb->ks,j-pmb->js,i-pmb->is);
-    return x[b](k,j,i);
-  };
-  auto cat = [&](const BlockVector &x, std::size_t b,
-                 int k, int j, int i) -> Real {
-    MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-    if (fgmres_compact_basis_)
-      return x[b](k-pmb->ks,j-pmb->js,i-pmb->is);
-    return x[b](k,j,i);
-  };
-  auto copy = [&](BlockVector &dst, const BlockVector &src) {
-    for (std::size_t b = 0; b < dst.size(); ++b) dst[b] = src[b];
-  };
-  auto scale = [&](BlockVector &x, Real a) {
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i) at(x,b,k,j,i) *= a;
-    }
-  };
-  auto axpy = [&](BlockVector &y, Real a, const BlockVector &x) {
-    for (std::size_t b = 0; b < y.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            at(y,b,k,j,i) += a*cat(x,b,k,j,i);
-    }
-  };
-  auto local_dot = [&](const BlockVector &x, const BlockVector &y) {
-    long double sum = 0.0L;
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[b])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            sum += static_cast<long double>(cat(x,b,k,j,i))*cat(y,b,k,j,i);
-    }
-    return sum;
-  };
-  long long reduction_calls = 0;
-  auto reduce = [&](long double &value) {
-    ++reduction_calls;
-#ifdef MPI_PARALLEL
-    MPI_Allreduce(MPI_IN_PLACE, &value, 1, MPI_LONG_DOUBLE, MPI_SUM,
-                  MPI_COMM_WORLD);
-#endif
-  };
-  auto reduce_many = [&](std::vector<long double> &values) {
-    if (values.empty()) return;
-    ++reduction_calls;
-#ifdef MPI_PARALLEL
-    MPI_Allreduce(MPI_IN_PLACE, values.data(), static_cast<int>(values.size()),
-                  MPI_LONG_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
-#endif
-  };
-  auto dot = [&](const BlockVector &x, const BlockVector &y) {
-    long double value = local_dot(x,y);
-    reduce(value);
-    return value;
-  };
-  auto norm = [&](const BlockVector &x) {
-    return std::sqrt(std::max(dot(x,x), 0.0L));
-  };
-  auto load_delta = [&](const BlockVector &x) {
-    for (std::size_t b = 0; b < x.size(); ++b) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
-      delta.ZeroClear();
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i)
-            delta(k,j,i) = cat(x,b,k,j,i);
-    }
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-  };
-  auto apply_operator = [&](const BlockVector &x, BlockVector &y) {
-    load_delta(x);
-    if (NRFLDPrototype::CenteredFaceTrial())
-      static_cast<NRFLDDriver*>(static_cast<linearMG*>(vmg_.front())
-          ->pnr_->pmy_driver_)->SyncCorrectionFaceMoments();
-    if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {
-      // A secant of the frozen-coefficient radiation residual.  The Newton
-      // state and Krylov direction already have identical coarse/fine ghost
-      // operators, so this includes the shared interface flux in Jv.  Keep
-      // the subtraction in long double to resolve small Krylov directions.
-      constexpr long double h = 1.0e-4L;
-      for (std::size_t b = 0; b < y.size(); ++b) {
-        linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
-        MeshBlock *pmb = pmg->pmy_block_;
-        const AthenaArray<Real> &u = pmg->pnr_->u_;
-        const AthenaArray<Real> &uold = pmg->pnr_->uold_;
-        const AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
-        const AthenaArray<Real> &coeff = pmg->pnr_->coeff_;
-        const long double fac = static_cast<long double>(dt_)
-            /SQR(static_cast<long double>(pmb->pcoord->dx1f(pmb->is)));
-        y[b].ZeroClear();
-        for (int k = pmb->ks; k <= pmb->ke; ++k)
-          for (int j = pmb->js; j <= pmb->je; ++j)
-            for (int i = pmb->is; i <= pmb->ie; ++i) {
-              const long double center = u(k,j,i);
-              const long double direction = delta(k,j,i);
-              const long double old = uold(k,j,i);
-              const long double neighbor[6] = {
-                  u(k,j,i-1),u(k,j,i+1),u(k,j-1,i),u(k,j+1,i),
-                  u(k-1,j,i),u(k+1,j,i)};
-              const long double neighbor_direction[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,j-1,i),
-                  delta(k,j+1,i),delta(k-1,j,i),delta(k+1,j,i)};
-              long double base = center-old;
-              long double trial = center+h*direction-old;
-              for (int face = 0; face < 6; ++face) {
-                const long double d = -coeff(linearSolver::DXMF+face,k,j,i);
-                base -= fac*d*(neighbor[face]-center);
-                trial -= fac*d*((neighbor[face]+h*neighbor_direction[face])
-                                -(center+h*direction));
-              }
-              at(y,b,k,j,i) = static_cast<Real>((trial-base)/h);
-            }
-      }
-      return;
-    }
-    for (std::size_t b = 0; b < y.size(); ++b) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      const AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
-      const AthenaArray<Real> &coeff = pmg->pnr_->coeff_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-      y[b].ZeroClear();
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            if (NRFLDPrototype::CenteredFaceTrial()) {
-              const long double center = delta(k,j,i);
-              long double face_sum = coeff(linearSolver::DCCF,k,j,i);
-              long double centered_value = static_cast<long double>(
-                  coeff(linearSolver::DCCS,k,j,i))*center;
-              const long double neighbor[6] = {
-                  delta(k,j,i-1),delta(k,j,i+1),delta(k,j-1,i),
-                  delta(k,j+1,i),delta(k-1,j,i),delta(k+1,j,i)};
-              for (int face = 0; face < 6; ++face) {
-                const long double flux = coeff(linearSolver::DXMF+face,k,j,i);
-                face_sum += flux;
-                centered_value -= static_cast<long double>(fac)
-                    *static_cast<NRFLD*>(pmg->pnr_)->CenteredInterfaceFaceTerm(
-                        delta,-flux,neighbor[face],center,face,k,j,i);
-                centered_value += static_cast<long double>(
-                    coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
-              }
-              centered_value += static_cast<long double>(fac)*face_sum*center;
-              at(y,b,k,j,i) = static_cast<Real>(centered_value);
-              continue;
-            }
-            Real value = (fac*coeff(linearSolver::DCCF,k,j,i)
-                         + coeff(linearSolver::DCCS,k,j,i))*delta(k,j,i);
-            value += (fac*coeff(linearSolver::DXMF,k,j,i)
-                     + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-            value += (fac*coeff(linearSolver::DXPF,k,j,i)
-                     + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-            value += (fac*coeff(linearSolver::DYMF,k,j,i)
-                     + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
-            value += (fac*coeff(linearSolver::DYPF,k,j,i)
-                     + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
-            value += (fac*coeff(linearSolver::DZMF,k,j,i)
-                     + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
-            value += (fac*coeff(linearSolver::DZPF,k,j,i)
-                     + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
-            if (fgmres_flux_form_matvec_) {
-              // Reorder the same seven-point row into center plus neighbor
-              // differences. The large diffusion diagonal then cancels its
-              // off-diagonals before multiplication by a nearly uniform x.
-              constexpr int faces[6] = {
-                  linearSolver::DXMF, linearSolver::DXPF,
-                  linearSolver::DYMF, linearSolver::DYPF,
-                  linearSolver::DZMF, linearSolver::DZPF};
-              constexpr int sources[6] = {
-                  linearSolver::DXMS, linearSolver::DXPS,
-                  linearSolver::DYMS, linearSolver::DYPS,
-                  linearSolver::DZMS, linearSolver::DZPS};
-              const Real neighbors[6] = {
-                  delta(k,j,i-1), delta(k,j,i+1), delta(k,j-1,i),
-                  delta(k,j+1,i), delta(k-1,j,i), delta(k+1,j,i)};
-              const long double center = delta(k,j,i);
-              long double local = coeff(linearSolver::DCCS,k,j,i)
-                  + static_cast<long double>(fac)*coeff(linearSolver::DCCF,k,j,i);
-              long double flux_value = 0.0L;
-              for (int face=0; face<6; ++face) {
-                const long double off = static_cast<long double>(fac)
-                    *coeff(faces[face],k,j,i) + coeff(sources[face],k,j,i);
-                local += off;
-                flux_value += off*(static_cast<long double>(neighbors[face])-center);
-              }
-              value = static_cast<Real>(local*center + flux_value);
-            }
-            at(y,b,k,j,i) = value;
-          }
-        }
-      }
-    }
-  };
-  if (fgmres_linearity_check_
-      && (fgmres_linearity_check_each_solve_ || fgmres_linearity_check_count_ == 0)) {
-    BlockVector lx = make_vector(), ly = make_vector(), lxy = make_vector();
-    BlockVector alx = make_vector(), aly = make_vector(), alxy = make_vector();
-    BlockVector scaled_x = make_vector(), a_scaled_x = make_vector();
-    constexpr Real alpha = -0.375;
-    for (std::size_t bidx = 0; bidx < lx.size(); ++bidx) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[bidx]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const Real key = 0.173*(pmg->pmy_block_->gid + 1)
-                           + 0.119*(i - pmb->is + 1)
-                           + 0.071*(j - pmb->js + 1)
-                           + 0.043*(k - pmb->ks + 1);
-            at(lx,bidx,k,j,i) = std::sin(key) + 0.1*std::cos(2.3*key);
-            at(ly,bidx,k,j,i) = std::cos(1.7*key) - 0.2*std::sin(0.7*key);
-            at(lxy,bidx,k,j,i) = at(lx,bidx,k,j,i) + at(ly,bidx,k,j,i);
-            at(scaled_x,bidx,k,j,i) = alpha*at(lx,bidx,k,j,i);
-          }
-        }
-      }
-    }
-    apply_operator(lx, alx);
-    apply_operator(ly, aly);
-    apply_operator(lxy, alxy);
-    apply_operator(scaled_x, a_scaled_x);
-    const long double add_scale = std::max(
-        norm(alxy), std::max(norm(alx) + norm(aly), 1.0e-300L));
-    const long double hom_scale = std::max(
-        norm(a_scaled_x), std::max(std::abs(alpha)*norm(alx), 1.0e-300L));
-    for (std::size_t bidx = 0; bidx < alxy.size(); ++bidx) {
-      MeshBlock *pmb = static_cast<linearMG*>(vmg_[bidx])->pmy_block_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            at(alxy,bidx,k,j,i) -= at(alx,bidx,k,j,i) + at(aly,bidx,k,j,i);
-            at(a_scaled_x,bidx,k,j,i) -= alpha*at(alx,bidx,k,j,i);
-          }
-    }
-    const Real additivity = static_cast<Real>(norm(alxy)/add_scale);
-    const Real homogeneity = static_cast<Real>(norm(a_scaled_x)/hom_scale);
-    if (Globals::my_rank == 0) {
-      std::cout << "[LINEAR_FGMRES_LINEARITY] additivity_rel=" << additivity
-                << " homogeneity_rel=" << homogeneity
-                << " alpha=" << alpha
-                << " cycle=" << pmy_mesh_->ncycle
-                << " multilevel=" << pmy_mesh_->multilevel << std::endl;
-    }
-    ++fgmres_linearity_check_count_;
-  }
-  int preconditioner_calls = 0;
-  auto apply_preconditioner = [&](const BlockVector &rhs, BlockVector &z) {
-    current_level_ = fmglevel_ = ntotallevel_ - 1;
-    // The initial residual/operator setup can leave the root MG object at its
-    // coarsest level.  A V-cycle starts from the finest root level; otherwise
-    // RestrictBlock() decrements it below zero and the coarse boundary update
-    // dereferences an unallocated AthenaArray.
-    mgroot_->current_level_ = nrootlevel_ - 1;
-    for (std::size_t b = 0; b < rhs.size(); ++b) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
-      pmg->current_level_ = pmg->nlevel_ - 1;
-      pmg->u_[pmg->current_level_].ZeroClear();
-      pmg->src_[pmg->current_level_].ZeroClear();
-      MeshBlock *pmb = pmg->pmy_block_;
-      const int ngh = pmg->ngh_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + ngh;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + ngh;
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + ngh;
-            pmg->src_[pmg->current_level_](0,mk,mj,mi) = cat(rhs,b,k,j,i);
-          }
-        }
-      }
-    }
-    // FGMRES invokes the V-cycle directly rather than through
-    // SolveIterativeFixedTimes().  Diagnose only the first preconditioner
-    // application in each linear solve to bound the log and diagnostic cost.
-    const Real scale_tol = 16.0*std::numeric_limits<Real>::epsilon()
-                         * std::max(std::abs(stage_diagnostic_reference_scale_),
-                                    static_cast<Real>(1.0));
-    const bool diagnose_first_call = stage_diagnostics_ && preconditioner_calls == 0
-        && std::abs(coarse_corr_scale_ - stage_diagnostic_reference_scale_) <= scale_tol;
-    for (int cycle = 0; cycle < fgmres_mg_vcycles_; ++cycle) {
-      stage_diagnostic_vcycle_ = cycle;
-      stage_diagnostics_active_ = diagnose_first_call && cycle <= 1;
-      SolveVCycle(npresmooth_, npostsmooth_);
-      stage_diagnostics_active_ = false;
-    }
-    ++preconditioner_calls;
-    for (std::size_t b = 0; b < z.size(); ++b) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      const int ngh = pmg->ngh_;
-      z[b].ZeroClear();
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + ngh;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + ngh;
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + ngh;
-            at(z,b,k,j,i) = pmg->u_[pmg->current_level_](0,mk,mj,mi);
-          }
-        }
-      }
-    }
-  };
-
-  std::vector<int> current_gids;
-  current_gids.reserve(vmg_.size());
-  for (auto *base : vmg_)
-    current_gids.push_back(static_cast<linearMG*>(base)->pmy_block_->gid);
-  const bool cache_matches = fgmres_cache_compact_ == fgmres_compact_basis_
-      && current_gids == fgmres_cache_gids_
-      && fgmres_v_cache_.size() == static_cast<std::size_t>(fgmres_restart_ + 1)
-      && fgmres_z_cache_.size() == static_cast<std::size_t>(fgmres_restart_);
-  bool workspace_rebuilt = false;
-  if (fgmres_reuse_basis_ && !cache_matches) {
-    fgmres_v_cache_.clear();
-    fgmres_z_cache_.clear();
-    fgmres_v_cache_.reserve(fgmres_restart_ + 1);
-    fgmres_z_cache_.reserve(fgmres_restart_);
-    for (int n = 0; n <= fgmres_restart_; ++n)
-      fgmres_v_cache_.emplace_back(make_vector());
-    for (int n = 0; n < fgmres_restart_; ++n)
-      fgmres_z_cache_.emplace_back(make_vector());
-    fgmres_cache_gids_ = current_gids;
-    fgmres_cache_compact_ = fgmres_compact_basis_;
-    ++fgmres_workspace_rebuilds_;
-    workspace_rebuilt = true;
-  }
-  std::vector<BlockVector> local_v, local_z;
-  if (!fgmres_reuse_basis_) {
-    local_v.reserve(fgmres_restart_ + 1);
-    local_z.reserve(fgmres_restart_);
-    for (int n = 0; n <= fgmres_restart_; ++n)
-      local_v.emplace_back(make_vector());
-    for (int n = 0; n < fgmres_restart_; ++n)
-      local_z.emplace_back(make_vector());
-    workspace_rebuilt = true;
-  }
-  std::vector<BlockVector> &v = fgmres_reuse_basis_ ? fgmres_v_cache_ : local_v;
-  std::vector<BlockVector> &z = fgmres_reuse_basis_ ? fgmres_z_cache_ : local_z;
-  std::size_t basis_slots = 0;
-  for (const auto &basis : v)
-    for (const auto &block : basis) basis_slots += block.GetSize();
-  for (const auto &basis : z)
-    for (const auto &block : basis) basis_slots += block.GetSize();
-
-  BlockVector b = make_vector(), x = make_vector(), r = make_vector(), ax = make_vector();
-  std::size_t work_slots = 0;
-  for (const auto &block : b) work_slots += block.GetSize();
-  for (const auto &block : x) work_slots += block.GetSize();
-  for (const auto &block : r) work_slots += block.GetSize();
-  for (const auto &block : ax) work_slots += block.GetSize();
-  for (std::size_t q = 0; q < b.size(); ++q) {
-    linearMG *pmg = static_cast<linearMG*>(vmg_[q]);
+void SchurMultigridBackend::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
+                                           FGMRESBlockVector &z,
+                                           int &preconditioner_calls) {
+  current_level_ = fmglevel_ = ntotallevel_ - 1;
+  // The initial residual/operator setup can leave the root MG object at its
+  // coarsest level.  A V-cycle starts from the finest root level; otherwise
+  // RestrictBlock() decrements it below zero and the coarse boundary update
+  // dereferences an unallocated AthenaArray.
+  mgroot_->current_level_ = nrootlevel_ - 1;
+  for (std::size_t b = 0; b < rhs.size(); ++b) {
+    linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
+    pmg->current_level_ = pmg->nlevel_ - 1;
+    pmg->u_[pmg->current_level_].ZeroClear();
+    pmg->src_[pmg->current_level_].ZeroClear();
     MeshBlock *pmb = pmg->pmy_block_;
-    for (int k = pmb->ks; k <= pmb->ke; ++k)
-      for (int j = pmb->js; j <= pmb->je; ++j)
-        for (int i = pmb->is; i <= pmb->ie; ++i)
-          at(b,q,k,j,i) = pmg->pnr_->src_(k,j,i);
-  }
-  copy(r,b);
-  const long double bnorm = std::max(norm(b),
-      static_cast<long double>(std::numeric_limits<Real>::min()));
-  long double beta = norm(r);
-  Real relative_residual = static_cast<Real>(beta/bnorm);
-  int total_iterations = 0;
-  bool breakdown = false;
-  bool roundoff_accepted = false;
-  long double accepted_predicted_rel = 0.0L;
-  long double accepted_gap_rel = 0.0L;
-  long double accepted_closure_rel = 0.0L;
-  // Optional WOR-92 experiment: stop an unproductive restarted Krylov solve
-  // only after independently checking the true residual against the bounded
-  // inexact-Newton cap.  The default path is unchanged.
-  const char *inexact_text = std::getenv("ATHENA_WOR92_INEXACT_TRUE_CAP");
-  const Real inexact_cap = inexact_text != nullptr ? std::strtod(inexact_text, nullptr) : 0.0;
-  const char *stagnation_text = std::getenv("ATHENA_WOR92_INEXACT_STAGNATION_RATIO");
-  const Real stagnation_ratio = stagnation_text != nullptr
-      ? std::strtod(stagnation_text, nullptr) : 0.0;
-  const bool stagnation_enabled = std::isfinite(inexact_cap)
-      && inexact_cap > fgmres_threshold_ && inexact_cap <= 1.0e-6
-      && std::isfinite(stagnation_ratio)
-      && stagnation_ratio > 0.0 && stagnation_ratio < 1.0;
-  bool stagnation_stop = false;
-  Real previous_true_residual = relative_residual;
-
-  while (relative_residual > fgmres_threshold_
-         && total_iterations < fgmres_max_iterations_) {
-    const int width = std::min(fgmres_restart_,
-                               fgmres_max_iterations_ - total_iterations);
-    copy(v[0], r);
-    scale(v[0], static_cast<Real>(1.0L/beta));
-    std::vector<Real> h(static_cast<std::size_t>(width + 1)*width, 0.0);
-    std::vector<Real> cs(width, 0.0), sn(width, 0.0), g(width + 1, 0.0);
-    g[0] = static_cast<Real>(beta);
-    int used = 0;
-    for (int j = 0; j < width; ++j) {
-      apply_preconditioner(v[j], z[j]);
-      apply_operator(z[j], v[j+1]);
-      if (fgmres_batched_reductions_) {
-        std::vector<long double> products(j + 1, 0.0L);
-        for (int i = 0; i <= j; ++i) products[i] = local_dot(v[j+1],v[i]);
-        reduce_many(products);
-        for (int i = 0; i <= j; ++i) {
-          h[static_cast<std::size_t>(i)*width + j] =
-              static_cast<Real>(products[i]);
-          axpy(v[j+1], -h[static_cast<std::size_t>(i)*width + j], v[i]);
-        }
-      } else {
-        for (int i = 0; i <= j; ++i) {
-          h[static_cast<std::size_t>(i)*width + j] =
-              static_cast<Real>(dot(v[j+1], v[i]));
-          axpy(v[j+1], -h[static_cast<std::size_t>(i)*width + j], v[i]);
+    const int ngh = pmg->ngh_;
+    for (int k = pmb->ks; k <= pmb->ke; ++k) {
+      const int mk = k - pmb->ks + ngh;
+      for (int j = pmb->js; j <= pmb->je; ++j) {
+        const int mj = j - pmb->js + ngh;
+        for (int i = pmb->is; i <= pmb->ie; ++i) {
+          const int mi = i - pmb->is + ngh;
+          pmg->src_[pmg->current_level_](0,mk,mj,mi) = (solver_options_.compact_basis
+              ? rhs[b](k-pmb->ks,j-pmb->js,i-pmb->is) : rhs[b](k,j,i));
         }
       }
-      // A second MGS pass prevents loss of orthogonality for the 1e11-scale
-      // coefficient contrasts present in the RSG Schur operator.
-      if (fgmres_batched_reductions_) {
-        std::vector<long double> products(j + 1, 0.0L);
-        for (int i = 0; i <= j; ++i) products[i] = local_dot(v[j+1],v[i]);
-        reduce_many(products);
-        for (int i = 0; i <= j; ++i) {
-          const Real correction = static_cast<Real>(products[i]);
-          h[static_cast<std::size_t>(i)*width + j] += correction;
-          axpy(v[j+1], -correction, v[i]);
+    }
+  }
+  // FGMRES invokes the V-cycle directly rather than through
+  // SolveIterativeFixedTimes().  Diagnose only the first preconditioner
+  // application in each linear solve to bound the log and diagnostic cost.
+  const Real scale_tol = 16.0*std::numeric_limits<Real>::epsilon()
+                       * std::max(std::abs(stage_diagnostic_reference_scale_),
+                                  static_cast<Real>(1.0));
+  const bool diagnose_first_call = stage_diagnostics_ && preconditioner_calls == 0
+      && std::abs(coarse_corr_scale_ - stage_diagnostic_reference_scale_) <= scale_tol;
+  for (int cycle = 0; cycle < solver_options_.mg_vcycles; ++cycle) {
+    stage_diagnostic_vcycle_ = cycle;
+    stage_diagnostics_active_ = diagnose_first_call && cycle <= 1;
+    SolveVCycle(npresmooth_, npostsmooth_);
+    stage_diagnostics_active_ = false;
+  }
+  ++preconditioner_calls;
+  for (std::size_t b = 0; b < z.size(); ++b) {
+    linearMG *pmg = static_cast<linearMG*>(vmg_[b]);
+    MeshBlock *pmb = pmg->pmy_block_;
+    const int ngh = pmg->ngh_;
+    z[b].ZeroClear();
+    for (int k = pmb->ks; k <= pmb->ke; ++k) {
+      const int mk = k - pmb->ks + ngh;
+      for (int j = pmb->js; j <= pmb->je; ++j) {
+        const int mj = j - pmb->js + ngh;
+        for (int i = pmb->is; i <= pmb->ie; ++i) {
+          const int mi = i - pmb->is + ngh;
+          (solver_options_.compact_basis
+              ? z[b](k-pmb->ks,j-pmb->js,i-pmb->is) : z[b](k,j,i)) = pmg->u_[pmg->current_level_](0,mk,mj,mi);
         }
-      } else {
-        for (int i = 0; i <= j; ++i) {
-          const Real correction = static_cast<Real>(dot(v[j+1], v[i]));
-          h[static_cast<std::size_t>(i)*width + j] += correction;
-          axpy(v[j+1], -correction, v[i]);
-        }
-      }
-      const long double hnext = norm(v[j+1]);
-      h[static_cast<std::size_t>(j + 1)*width + j] = static_cast<Real>(hnext);
-      if (hnext > std::numeric_limits<Real>::epsilon()*bnorm)
-        scale(v[j+1], static_cast<Real>(1.0L/hnext));
-
-      for (int i = 0; i < j; ++i) {
-        const Real hij = h[static_cast<std::size_t>(i)*width + j];
-        const Real hip = h[static_cast<std::size_t>(i + 1)*width + j];
-        h[static_cast<std::size_t>(i)*width + j] = cs[i]*hij + sn[i]*hip;
-        h[static_cast<std::size_t>(i + 1)*width + j] = -sn[i]*hij + cs[i]*hip;
-      }
-      const Real hjj = h[static_cast<std::size_t>(j)*width + j];
-      const Real hjp = h[static_cast<std::size_t>(j + 1)*width + j];
-      const Real rho = std::hypot(hjj, hjp);
-      if (!(rho > 0.0) || !std::isfinite(rho)) {
-        breakdown = true;
-        break;
-      }
-      cs[j] = hjj/rho;
-      sn[j] = hjp/rho;
-      h[static_cast<std::size_t>(j)*width + j] = rho;
-      h[static_cast<std::size_t>(j + 1)*width + j] = 0.0;
-      g[j+1] = -sn[j]*g[j];
-      g[j] = cs[j]*g[j];
-      used = j + 1;
-      ++total_iterations;
-      relative_residual = std::abs(g[j+1])/static_cast<Real>(bnorm);
-      if (relative_residual <= fgmres_threshold_
-          || hnext <= std::numeric_limits<Real>::epsilon()*bnorm) break;
-    }
-    if (used == 0) {
-      breakdown = true;
-      break;
-    }
-    std::vector<Real> y(used, 0.0);
-    for (int row = used - 1; row >= 0; --row) {
-      Real value = g[row];
-      for (int col = row + 1; col < used; ++col)
-        value -= h[static_cast<std::size_t>(row)*width + col]*y[col];
-      const Real diag = h[static_cast<std::size_t>(row)*width + row];
-      if (!(std::abs(diag) > std::numeric_limits<Real>::min())) {
-        breakdown = true;
-        break;
-      }
-      y[row] = value/diag;
-    }
-    const bool audit_roundoff = fgmres_roundoff_cap_ > 0.0;
-    BlockVector x_before, requested, r_before, a_requested, update_gap, a_gap;
-    if (audit_roundoff) {
-      x_before = make_vector(); requested = make_vector();
-      r_before = make_vector(); a_requested = make_vector();
-      update_gap = make_vector(); a_gap = make_vector();
-      copy(x_before, x);
-      copy(r_before, r);
-      for (int j = 0; j < used; ++j) axpy(requested, y[j], z[j]);
-    }
-    for (int j = 0; j < used; ++j) axpy(x, y[j], z[j]);
-    long double predicted_rel = 0.0L, amplified_gap_rel = 0.0L;
-    if (audit_roundoff) {
-      for (std::size_t block = 0; block < x.size(); ++block) {
-        MeshBlock *pmb = static_cast<linearMG*>(vmg_[block])->pmy_block_;
-        for (int k = pmb->ks; k <= pmb->ke; ++k)
-          for (int j = pmb->js; j <= pmb->je; ++j)
-            for (int i = pmb->is; i <= pmb->ie; ++i) {
-              const long double wanted = cat(requested,block,k,j,i);
-              const long double realized = static_cast<long double>(
-                  cat(x,block,k,j,i)) - cat(x_before,block,k,j,i);
-              at(update_gap,block,k,j,i) = static_cast<Real>(wanted-realized);
-            }
-      }
-      apply_operator(requested, a_requested);
-      apply_operator(update_gap, a_gap);
-      axpy(r_before, -1.0, a_requested);
-      predicted_rel = norm(r_before)/bnorm;
-      amplified_gap_rel = norm(a_gap)/bnorm;
-    }
-    apply_operator(x, ax);
-    copy(r,b);
-    axpy(r, -1.0, ax);
-    beta = norm(r);
-    relative_residual = static_cast<Real>(beta/bnorm);
-    if (audit_roundoff && !breakdown && std::isfinite(relative_residual)) {
-      BlockVector closure = make_vector();
-      copy(closure, r);
-      axpy(closure, -1.0, r_before);
-      axpy(closure, -1.0, a_gap);
-      const long double closure_rel = norm(closure)/bnorm;
-      const bool projected_ok = std::abs(g[used])/bnorm <= fgmres_threshold_;
-      if (relative_residual > fgmres_threshold_
-          && relative_residual <= fgmres_roundoff_cap_
-          && projected_ok && predicted_rel <= fgmres_threshold_
-          && amplified_gap_rel >= 0.5L*relative_residual
-          && closure_rel <= 0.25L*relative_residual
-          && std::isfinite(predicted_rel)
-          && std::isfinite(amplified_gap_rel)
-          && std::isfinite(closure_rel)) {
-        roundoff_accepted = true;
-        accepted_predicted_rel = predicted_rel;
-        accepted_gap_rel = amplified_gap_rel;
-        accepted_closure_rel = closure_rel;
       }
     }
-    if (stagnation_enabled && !breakdown) {
-      const Real progress_ratio = relative_residual/previous_true_residual;
-      if (Globals::my_rank == 0) {
-        std::cout << "[LINEAR_FGMRES_RESTART] iterations=" << total_iterations
-                  << " true_relative_residual=" << relative_residual
-                  << " progress_ratio=" << progress_ratio
-                  << " inexact_cap=" << inexact_cap
-                  << " stagnation_ratio=" << stagnation_ratio << std::endl;
-      }
-      // A slow restart alone is not sufficient: the true residual must
-      // already meet the explicit inexact limit before Newton sees it.
-      stagnation_stop = total_iterations > width
-          && relative_residual > fgmres_threshold_
-          && relative_residual <= inexact_cap
-          && progress_ratio >= stagnation_ratio;
-      previous_true_residual = relative_residual;
-    }
-    if (breakdown) break;
-    if (roundoff_accepted) break;
-    if (stagnation_stop) break;
-  }
-  Real componentwise_backward_error_max = 0.0;
-  if (fgmres_backward_error_diagnostics_ || fgmres_precision_floor_factor_ > 0.0) {
-    // At an AMR face the ghost correction is interpolated, so this measures
-    // the local stencil rather than an assembled global-matrix row.
-    apply_operator(x, ax);
-    copy(r, b);
-    axpy(r, -1.0, ax);
-    for (std::size_t block = 0; block < x.size(); ++block) {
-      linearMG *pmg = static_cast<linearMG*>(vmg_[block]);
-      MeshBlock *pmb = pmg->pmy_block_;
-      const AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
-      const AthenaArray<Real> &coeff = pmg->pnr_->coeff_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-      for (int k = pmb->ks; k <= pmb->ke; ++k)
-        for (int j = pmb->js; j <= pmb->je; ++j)
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const Real denominator = std::abs(cat(b,block,k,j,i))
-                + std::abs((fac*coeff(linearSolver::DCCF,k,j,i)
-                            + coeff(linearSolver::DCCS,k,j,i))*delta(k,j,i))
-                + std::abs((fac*coeff(linearSolver::DXMF,k,j,i)
-                            + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1))
-                + std::abs((fac*coeff(linearSolver::DXPF,k,j,i)
-                            + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1))
-                + std::abs((fac*coeff(linearSolver::DYMF,k,j,i)
-                            + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i))
-                + std::abs((fac*coeff(linearSolver::DYPF,k,j,i)
-                            + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i))
-                + std::abs((fac*coeff(linearSolver::DZMF,k,j,i)
-                            + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i))
-                + std::abs((fac*coeff(linearSolver::DZPF,k,j,i)
-                            + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i));
-            const Real residual = std::abs(cat(r,block,k,j,i));
-            const Real eta = denominator > 0.0 ? residual/denominator
-                : (residual == 0.0 ? 0.0 : std::numeric_limits<Real>::infinity());
-            componentwise_backward_error_max = std::max(
-                componentwise_backward_error_max, eta);
-          }
-    }
-#ifdef MPI_PARALLEL
-    MPI_Allreduce(MPI_IN_PLACE, &componentwise_backward_error_max, 1,
-                  MPI_ATHENA_REAL, MPI_MAX, MPI_COMM_WORLD);
-#endif
-  }
-  const bool precision_floor_accept = !breakdown
-      && fgmres_precision_floor_factor_ > 0.0
-      && std::isfinite(relative_residual)
-      && relative_residual > fgmres_threshold_
-      && componentwise_backward_error_max
-          <= fgmres_precision_floor_factor_*std::numeric_limits<Real>::epsilon();
-  const bool inexact_accept = !breakdown && std::isfinite(relative_residual)
-      && std::isfinite(inexact_cap) && inexact_cap > fgmres_threshold_
-      && inexact_cap <= 1.0e-6 && relative_residual <= inexact_cap;
-  load_delta(x);
-  if (Globals::my_rank == 0) {
-    std::cout << "[LINEAR_FGMRES] iterations=" << total_iterations
-              << " relative_residual=" << relative_residual
-              << " target=" << fgmres_threshold_
-              << " restart=" << fgmres_restart_
-              << " mg_vcycles=" << fgmres_mg_vcycles_
-              << " compact=" << fgmres_compact_basis_
-              << " reuse=" << fgmres_reuse_basis_
-              << " batched_reductions=" << fgmres_batched_reductions_
-              << " reduction_calls=" << reduction_calls
-              << " basis_bytes=" << basis_slots*sizeof(Real)
-              << " workspace_bytes=" << (basis_slots + work_slots)*sizeof(Real)
-              << " workspace_rebuilt=" << workspace_rebuilt
-              << " workspace_rebuilds=" << fgmres_workspace_rebuilds_
-              << " precision_floor_accept=" << precision_floor_accept
-              << " inexact_accept=" << inexact_accept
-              << " inexact_cap=" << inexact_cap
-              << " stagnation_stop=" << stagnation_stop
-              << " roundoff_accepted=" << roundoff_accepted
-              << " roundoff_cap=" << fgmres_roundoff_cap_
-              << " roundoff_predicted_rel=" << accepted_predicted_rel
-              << " roundoff_gap_rel=" << accepted_gap_rel
-              << " roundoff_closure_rel=" << accepted_closure_rel
-              << " breakdown=" << breakdown << std::endl;
-    if (fgmres_backward_error_diagnostics_)
-      std::cout << "[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max="
-                << componentwise_backward_error_max
-                << " note=AMR_ghosts_are_interpolated" << std::endl;
-  }
-  if (breakdown || (!(relative_residual <= fgmres_threshold_)
-                    && !precision_floor_accept && !inexact_accept
-                    && !roundoff_accepted)
-      || !std::isfinite(relative_residual)) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in linearMGDriver::SolveFGMRES" << std::endl
-        << "FGMRES did not reach its requested relative residual: iterations="
-        << total_iterations << ", relative_residual=" << relative_residual
-        << ", target=" << fgmres_threshold_ << ", breakdown=" << breakdown
-        << "." << std::endl;
-    ATHENA_ERROR(msg);
   }
 }
 
-void linearMGDriver::Solve(int stage, Real dt) {
-  // std::cout << "In linearMGDriver::Solve()" << std::endl;
+//----------------------------------------------------------------------------------------
+//! \brief Restarted right-preconditioned FGMRES on the distributed fine-grid operator.
+//!
+//! Fine-grid matvecs use the same MeshBlock correction boundary exchange as NRFLD.
+//! The selected SchurPreconditioner supplies a right-preconditioned direction;
+//! FGMRES also permits a nonstationary MG V-cycle response.
+void SchurMultigridBackend::SolveMG() {
+  if (mode_ == 0) {
+    SolveFMGCycle();
+  } else {
+    // Several NR-FLD inputs use threshold=0 and niteration>=0 for a fixed
+    // number of V-cycles.  Preserve that stopping rule.
+    if (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0)) {
+      SolveIterative();
+    } else {
+      SolveIterativeFixedTimes();
+    }
+  }
+}
+
+void SchurMultigridBackend::SolveDirect(bool replace_solve_with_jacobi) {
+  if (replace_solve_with_jacobi) {
+    // Preserve the direct-MG fallback's neutral starting correction.
+#pragma omp parallel for num_threads(nthreads_)
+    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+      linearMG *pmg = static_cast<linearMG*>(*itr);
+      pmg->pnr_->delta_u_.ZeroClear();
+    }
+  } else {
+    SolveMG();
+  }
+  if (handoff_diagnostics_
+      && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
+    PrintHandoffDiagnostic("mg_end", true);
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+    linearMG *pmg = static_cast<linearMG*>(*itr);
+    pmg->RetrieveResult(pmg->pnr_->delta_u_, 0, NGHOST);
+  }
+}
+
+void SchurMultigridBackend::Solve(int stage, Real dt) {
+  owner_->Solve(stage,dt);
+}
+
+void SchurMultigridBackend::Prepare(int stage, Real dt) {
+  // std::cout << "In SchurMultigridBackend::Solve()" << std::endl;
   dt_ = dt;
-  // Construct the linearMG array
+  // Collect current block storage after any AMR reconstruction.
   vmg_.clear();
-  for (int i = 0; i < pmy_mesh_->nblocal; ++i)
-    vmg_.push_back(pmy_mesh_->my_blocks(i)->pnr->plmg_);
+  for (int i = 0; i < pmy_mesh_->nblocal; ++i) {
+    MeshBlock *block = pmy_mesh_->my_blocks(i);
+    auto found = block_storage_.find(block);
+    if (found == block_storage_.end())
+      throw std::logic_error("Schur MG block storage was not attached");
+    vmg_.push_back(found->second.get());
+  }
   // The implicit q*v.grad(Er) Schur coefficients vary with the local
   // matter/radiation Jacobian, so the full nonsymmetric matrix must be
   // refreshed at each Newton iteration.
@@ -2010,177 +1260,67 @@ void linearMGDriver::Solve(int stage, Real dt) {
       : static_cast<linearMG*>(vmg_.front())->pmy_block_->prfld;
   const bool mixed_implicit = mixed_fld != nullptr
       && mixed_fld->MixedFrameCoupled();
+  // Fine-grid Krylov and its MeshBlock correction boundaries do not need the
+  // MG hierarchy unless the selected solver/preconditioner (or an MG-based
+  // diagnostic) actually uses it.
+  const bool prepare_multigrid = NeedsMultigridStorage();
 
-  // load the source
-#pragma omp parallel for num_threads(nthreads_)
-  for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
-    linearMG *pmg = static_cast<linearMG*>(*itr);
-    // assume all the data are located on the same node
-    // FLD *prfld = pmg->pmy_block_->prfld;
-    NewtonRaphson *pnr = pmg->pmy_block_->pnr;
-    pmg->LoadSource(pnr->src_, 0, NGHOST, 1.0);
-    pmg->LoadFinestData(pnr->delta_u_, 0, NGHOST); // caution! should be zero
-    if (mixed_implicit || !cache_coefficient_hierarchy_ || !coefficient_hierarchy_cached_
-        || mode_ == 0 || pmy_mesh_->amr_updated) {
-      pmg->LoadCoefficients(pnr->coeff_, NGHOST);
-    } else {
-      // In NRFLD the face diffusion coefficients and DCCF are fixed during a
-      // hydro step.  Only the local Schur-complement diagonal changes.
-      pmg->LoadCoefficient(pnr->coeff_, linearSolver::DCCS, NGHOST);
-    }
-    // pmg->AddFLDSource(prfld->source, NGHOST, dt_);
-  }
-
-  // std::cout << "Source loaded to linearMG. Start to solve... at " << Globals::my_rank << std::endl;
-
-  const bool rebuild_coefficients = mixed_implicit || !cache_coefficient_hierarchy_
-                                  || !coefficient_hierarchy_cached_
-                                  || mode_ == 0 || pmy_mesh_->amr_updated;
-  if (rebuild_coefficients) {
-    SetupMultigrid(false);
-    coefficient_hierarchy_cached_ = true;
-  } else {
-    SetupMultigrid(true);
-    SetupCoefficient(linearSolver::DCCS);
-    CalculateMatrixAll();
-  }
-  BuildGalerkinHierarchy();
-  if (coefficient_diagnostics_
-      && coefficient_diagnostic_count_ < coefficient_diagnostic_limit_) {
-    PrintCoefficientDiagnostics();
-    ++coefficient_diagnostic_count_;
-  }
-  // std::cout << "setup done at " << Globals::my_rank << std::endl;
-  const bool used_krylov = uniform_pcg_ || fgmres_;
-  if (uniform_pcg_) {
-    SolveUniformPCG(stage);
-  } else if (fgmres_) {
-    SolveFGMRES(stage);
-  } else if (smoothing_only_) {
-    // The NR globalization fallback must not use any coarse-grid correction.
-    // Start from a neutral correction and solve with the same fine-grid
-    // boundary operator that is used when the Newton residual is evaluated.
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      pmg->pnr_->delta_u_.ZeroClear();
-    }
-  } else if (mode_ == 0) {
-    SolveFMGCycle();
-  } else {
-    // Interpret threshold == 0.0 with niteration >= 0 as a fixed-count solve.
-    // Several NRFLD inputs rely on this combination to cap the linear solve
-    // without setting a positive absolute residual tolerance.
-    if (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0)) {
-      // std::cout << "linearMG solve with threshold " << eps_ << " at " << Globals::my_rank << std::endl;
-      SolveIterative();
-      // std::cout << "linearMG solve with threshold " << eps_ << " finished at " << Globals::my_rank << std::endl;
-    } else {
-      SolveIterativeFixedTimes();
-    }
-  }
-  // std::cout << "linearMG solve finished at " << Globals::my_rank << std::endl;
-
-  // Return the result
-  if (!used_krylov && handoff_diagnostics_
-      && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
-    PrintHandoffDiagnostic("mg_end", true);
-  if (!used_krylov) {
-#pragma omp parallel for num_threads(nthreads_)
+  // Load the MG hierarchy only for a consumer that needs it.  The Newton
+  // source, coefficients and correction remain in their MeshBlock arrays.
+  if (prepare_multigrid) {
+  #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
       linearMG *pmg = static_cast<linearMG*>(*itr);
+      // assume all the data are located on the same node
       // FLD *prfld = pmg->pmy_block_->prfld;
-      NewtonRaphson *pnr = pmg->pnr_;
-      // Hydro *phydro = pmg->pmy_block_->phydro;
-      pmg->RetrieveResult(pnr->delta_u_, 0, NGHOST);
-      // if (pnr->output_defect)
-      //   pmg->RetrieveDefect(pnr->def_, 0, NGHOST);
+      NewtonRaphson *pnr = pmg->pmy_block_->pnr;
+      pmg->LoadSource(pnr->src_, 0, NGHOST, 1.0);
+      pmg->LoadFinestData(pnr->delta_u_, 0, NGHOST); // caution! should be zero
+      if (mixed_implicit || !cache_coefficient_hierarchy_ || !coefficient_hierarchy_cached_
+          || mode_ == 0 || pmy_mesh_->amr_updated) {
+        pmg->LoadCoefficients(pnr->coeff_, NGHOST);
+      } else {
+        // In NRFLD the face diffusion coefficients and DCCF are fixed during a
+        // hydro step.  Only the local Schur-complement diagonal changes.
+        pmg->LoadCoefficient(pnr->coeff_, linearSolver::DCCS, NGHOST);
+      }
+      // pmg->AddFLDSource(prfld->source, NGHOST, dt_);
+    }
+
+    // std::cout << "Source loaded to linearMG. Start to solve... at " << Globals::my_rank << std::endl;
+
+    const bool rebuild_coefficients = mixed_implicit || !cache_coefficient_hierarchy_
+                                    || !coefficient_hierarchy_cached_
+                                    || mode_ == 0 || pmy_mesh_->amr_updated;
+    if (rebuild_coefficients) {
+      SetupMultigrid(false);
+      coefficient_hierarchy_cached_ = true;
+    } else {
+      SetupMultigrid(true);
+      SetupCoefficient(linearSolver::DCCS);
+      CalculateMatrixAll();
+    }
+    BuildGalerkinHierarchy();
+    if (coefficient_diagnostics_
+        && coefficient_diagnostic_count_ < coefficient_diagnostic_limit_) {
+      PrintCoefficientDiagnostics();
+      ++coefficient_diagnostic_count_;
     }
   }
+  // std::cout << "setup done at " << Globals::my_rank << std::endl;
+}
 
+void SchurMultigridBackend::Finish(int stage) {
   // std::cout << "Result retrieved from linearMG at " << Globals::my_rank << std::endl;
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("retrieved", false);
-  linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
+  boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("boundary", false);
-  // MG and MeshRefinement use slightly different coarse/fine ghost
-  // interpolation.  Polish the returned correction with the exact
-  // MeshBlock boundary operator used by NRFLD, so the Newton step satisfies
-  // the same discrete Jacobian that will be used to evaluate the residual.
-  const int fine_sweeps = smoothing_only_
-                                           ? std::max(npostsolve_smooth_,
-                                                      nsmoothing_only_sweeps_)
-                                           : npostsolve_smooth_;
-  for (int sweep = 0; sweep < fine_sweeps; ++sweep) {
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      NewtonRaphson *pnr = pmg->pnr_;
-      MeshBlock *pmb = pmg->pmy_block_;
-      AthenaArray<Real> &work = pmg->iteration_backup_;
-      const AthenaArray<Real> &delta = pnr->delta_u_;
-      const AthenaArray<Real> &coeff = pnr->coeff_;
-      const AthenaArray<Real> &src = pnr->src_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + pmg->ngh_;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + pmg->ngh_;
-#pragma omp simd
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + pmg->ngh_;
-            const Real diag = fac*coeff(linearSolver::DCCF,k,j,i)
-                            + coeff(linearSolver::DCCS,k,j,i);
-            Real offdiag = (fac*coeff(linearSolver::DXMF,k,j,i)
-                              + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-            offdiag += (fac*coeff(linearSolver::DXPF,k,j,i)
-                              + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-            offdiag += (fac*coeff(linearSolver::DYMF,k,j,i)
-                              + coeff(linearSolver::DYMS,k,j,i))*delta(k,j-1,i);
-            offdiag += (fac*coeff(linearSolver::DYPF,k,j,i)
-                              + coeff(linearSolver::DYPS,k,j,i))*delta(k,j+1,i);
-            offdiag += (fac*coeff(linearSolver::DZMF,k,j,i)
-                              + coeff(linearSolver::DZMS,k,j,i))*delta(k-1,j,i);
-            offdiag += (fac*coeff(linearSolver::DZPF,k,j,i)
-                              + coeff(linearSolver::DZPS,k,j,i))*delta(k+1,j,i);
-            work(0,mk,mj,mi) = (src(k,j,i) - offdiag)/diag;
-          }
-        }
-      }
-    }
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      NewtonRaphson *pnr = pmg->pnr_;
-      MeshBlock *pmb = pmg->pmy_block_;
-      const AthenaArray<Real> &work = pmg->iteration_backup_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + pmg->ngh_;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + pmg->ngh_;
-#pragma omp simd
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + pmg->ngh_;
-            pnr->delta_u_(k,j,i) = work(0,mk,mj,mi);
-          }
-        }
-      }
-    }
-    linmgtlist_->DoTaskListOneStage(pmy_mesh_, stage);
-  }
-  // std::cout << "linearMG boundary conditions applied." << std::endl;
+  correction_smoother_->Apply(stage,dt_);
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("fine_sweeps", false);
   ++handoff_diagnostic_count_;
-// #pragma omp parallel for num_threads(nthreads_)
-//   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
-//     linearMG *pmg = static_cast<linearMG*>(*itr);
-//     FLD *prfld = pmg->pmy_block_->prfld;
-//     Hydro *phydro = pmg->pmy_block_->phydro;
-//     // if (!prfld->only_rad)
-//     //   prfld->UpdateHydroVariables(phydro->w, phydro->u, prfld->u);
-//   }
   return;
 }
 
@@ -2374,11 +1514,11 @@ void linearMG::CalculateFASRHS(AthenaArray<Real> &src, const AthenaArray<Real> &
 
 //caution, just copied from mg_gravity.cpp
 //----------------------------------------------------------------------------------------
-//! \fn void linearMGDriver::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
+//! \fn void SchurMultigridBackend::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
 //!                           AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse)
 //! \brief prolongate octet boundaries using the flux conservation formula
 
-void linearMGDriver::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
+void SchurMultigridBackend::ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
                       AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse) {
   // std::cout << "In linearMGFLDDriver::ProlongateOctetBoundariesFluxCons" << std::endl;
   constexpr Real ot = 1.0/3.0;

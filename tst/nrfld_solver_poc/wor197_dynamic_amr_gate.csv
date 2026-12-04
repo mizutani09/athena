@@ -1,0 +1,5 @@
+solver,ranks,steps,initial_blocks,initial_levels,final_blocks,final_levels,linear_solves,inner_iterations_sum,max_relative_residual,residual_kind,field_scaled_diff_vs_native,direct_restart_field_diff,result
+native_fgmres,2,6,18,0;1,4,0,6,30,8.061078497e-09,native_reported,0.00000000000000000e+00,0.00000000000000000e+00,PASS
+lis_fgmres,2,6,18,0;1,4,0,6,30,8.061078620e-09,independent_true,0.00000000000000000e+00,0.00000000000000000e+00,PASS
+lis_bicgstab,2,6,18,0;1,4,0,6,58,9.761088937e-09,independent_true,1.10247903786429815e-12,,PASS
+lis_orthomin,2,6,18,0;1,4,0,6,91,7.065162437e-09,independent_true,5.83241663861754966e-13,,PASS

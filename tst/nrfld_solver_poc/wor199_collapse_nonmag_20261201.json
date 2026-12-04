@@ -1,0 +1,88 @@
+{
+  "git_commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+  "binary_sha256": "06d7e70a1a722e3249167c97a6102e692c996324ad46d39b1e8e2938ce8698ea",
+  "assets_sha256": {
+    "data/eos/protostellar_tomida2015_material.tab": "742a3456923d4c7056c3705accbcc793af3e0c79408a2f597a0cd9271b13ba43",
+    "data/opacity/protostellar_semenov2003_nrm_c_a.h5": "6c42445452bca6aeca1253f31ab049b2ff107dea3601f946b4c61c93db022f94"
+  },
+  "wor112_magnetic_energy_patch_sha256": "60938b945e6f326938ac913a238c78314038b8757289a60db68a5ff26305477c",
+  "ranks": 2,
+  "steps": 2,
+  "runs": {
+    "nonmag": {
+      "native_fgmres": {
+        "passed": true,
+        "elapsed_seconds": 77.41,
+        "newton_calls": 2,
+        "linear_calls": 4,
+        "linear_iterations": 447,
+        "inexact_above_target": 1,
+        "max_true_linear_residual": 5.7348670354221436e-08,
+        "input_sha256": "966256879ea66a067788b06b6da46fa5e5ea73a8d71aae98f4eae141e736cc1c",
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/tmp/wor199-collapse-20261201/nonmag/native_fgmres/resources.txt",
+          "mpirun",
+          "--bind-to",
+          "core",
+          "-np",
+          "2",
+          "/tmp/wor199-collapse-20261201/source/bin/athena",
+          "-i",
+          "/tmp/wor199-collapse-20261201/nonmag/native_fgmres/input.used",
+          "-d",
+          "/tmp/wor199-collapse-20261201/nonmag/native_fgmres/output",
+          "time/nlim=2",
+          "time/ncycle_out=2"
+        ],
+        "output": "/tmp/wor199-collapse-20261201/nonmag/native_fgmres/output"
+      },
+      "lis_fgmres_mg": {
+        "passed": true,
+        "elapsed_seconds": 32.23,
+        "newton_calls": 2,
+        "linear_calls": 7,
+        "linear_iterations": 478,
+        "inexact_above_target": 0,
+        "max_true_linear_residual": 9.92555869965452e-07,
+        "input_sha256": "bd4bff826091e44a13495bb43f3b435aacc2e35d732a35661d56e61f561651d9",
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/tmp/wor199-collapse-20261201/nonmag/lis_fgmres_mg/resources.txt",
+          "mpirun",
+          "--bind-to",
+          "core",
+          "-np",
+          "2",
+          "/tmp/wor199-collapse-20261201/source/bin/athena",
+          "-i",
+          "/tmp/wor199-collapse-20261201/nonmag/lis_fgmres_mg/input.used",
+          "-d",
+          "/tmp/wor199-collapse-20261201/nonmag/lis_fgmres_mg/output",
+          "time/nlim=2",
+          "time/ncycle_out=2"
+        ],
+        "output": "/tmp/wor199-collapse-20261201/nonmag/lis_fgmres_mg/output"
+      }
+    }
+  },
+  "comparisons": {
+    "nonmag": {
+      "field_scaled_differences": {
+        "prim_time": 1.340802923491952e-09,
+        "prim/prim": 5.527133101358728e-10,
+        "prim/B": 0.0,
+        "fld_time": 1.340802923491952e-09,
+        "fld/user_out_var": 1.1351938017807435e-09
+      },
+      "max_field_scaled_difference": 1.1351938017807435e-09,
+      "final_time_absolute_difference": 7.98798112100485e-08
+    }
+  },
+  "scope": "Two early collapse steps, 32^3 root, adaptive refinement; not first-core benchmark",
+  "magnetized_table_eos": "PGen rejects nonzero B before integration; guarded input retained under rotating_mhd/native_fgmres"
+}

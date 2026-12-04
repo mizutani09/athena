@@ -89,7 +89,8 @@ class MGOctet {
 
 class Multigrid {
  public:
-  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost);
+  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+            bool fine_grid_only = false);
   virtual ~Multigrid();
 
   MGBoundaryValues *pmgbval;
@@ -172,7 +173,7 @@ class Multigrid {
   friend class MGGravityBoundaryValues;
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
-  friend class linearMGDriver;
+  friend class SchurMultigridBackend;
 
  protected:
   MultigridDriver *pmy_driver_;
@@ -199,7 +200,7 @@ class MultigridDriver {
  public:
   MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary, MGBoundaryFunc *MGCoeffBoundary,
                   MGMaskFunc MGSourceMask, MGMaskFunc MGCoeffMask, int invar, int ncoeff,
-                  int nmatrix);
+                  int nmatrix, bool allow_low_dimension = false);
   virtual ~MultigridDriver();
 
   // pure virtual function

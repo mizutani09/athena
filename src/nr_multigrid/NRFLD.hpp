@@ -5,8 +5,8 @@
 // Copyright(C) 2014 James M. Stone <jmstone@princeton.edu> and other code contributors
 // Licensed under the 3-clause BSD License, see LICENSE file for details
 //========================================================================================
-//! \file Newton_Raphson.hpp
-//  \brief defines the Newton-Raphson solver class
+//! \file NRFLD.hpp
+//  \brief defines the NR-FLD Newton problem and driver
 
 // C headers
 
@@ -27,8 +27,7 @@
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
 #include "../fld/fld.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
-// #include "../task_list/nr_task_list.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -38,11 +37,8 @@ class Mesh;
 class MeshBlock;
 class ParameterInput;
 class Coordinates;
-// class linearMG;
-// class linearMGDriver;
 class FLD;
 
-// enum class NRNormType {max, l1, l2};
 
 namespace NewtonRaphsonFLD {
   constexpr int NNRDIV = 12, NDCOEFF = 2;
@@ -63,42 +59,6 @@ namespace NewtonRaphsonFLD {
   enum CoeffIndex {DRHO=0, DCOUPLE=1};
 }
 
-// class NewtonRaphson {
-//  public:
-//   // NewtonRaphson(MeshBlock *pmb, ParameterInput *pin);
-//   NewtonRaphson(Mesh *pm, ParameterInput *pin);
-//   ~NewtonRaphson();
-//   void Solve(int stage, Real dt);
-//   void CalculateCoefficients(const AthenaArray<Real> &u_work,
-//                              const AthenaArray<Real> &u_pre,
-//                              const AthenaArray<Real> &w_hydro, Real dt);
-//   void UpdateHydroVariables(const AthenaArray<Real> &w, AthenaArray<Real> &u,
-//                              const AthenaArray<Real> &u_fld);
-//   void UpdateRadEnergy(AthenaArray<Real> &u_work, const AthenaArray<Real> &delta_u);
-//   Real CalculateDefectNorm(NRNormType nrm, int n);
-
-//   // friend class linearMG;
-
-//   // linearMG *plinmg;
-//   // linearMGDriver *plinmgdriver;
-
-//   CellCenteredBoundaryVariable nrmgfldbvar;
-
-//   AthenaArray<Real> u_pre; // previous radiation energy density
-//   AthenaArray<Real> u_work; // radiation energy density in work
-//   AthenaArray<Real> delta_u; // correction of radiation energy density
-//   AthenaArray<Real> coeff; // coefficients
-//   AthenaArray<Real> rhs; // right-hand side
-//   bool only_rad = false;
-
-//   AthenaArray<Real> sigma_p, sigma_r;
-
-//  private:
-//   MeshBlock* pmy_block;
-//   int max_iter_;
-// };
-
-
 //! \class NRFLD
 //  \brief NewtonRaphson object for FLD
 
@@ -108,7 +68,6 @@ class NRFLD : public NewtonRaphson {
   ~NRFLD();
 
   FLD *pfld;
-  // NRBoundaryValues *pnrbval;
   BoundaryQuantity btype, btypef;
 
   void LoadVariables() final;
@@ -132,28 +91,6 @@ class NRFLD : public NewtonRaphson {
   void StoreIterate() final;
   void RestoreIterate() final;
 
-  // void LoadSource(const AthenaArray<Real> &src, int ns, int ngh, Real fac);
-  // void LoadCoefficients(const AthenaArray<Real> &coeff, int ngh);
-  // void RetrieveResult(AthenaArray<Real> &dst, int ns, int ngh);
-  // void RetrieveDefect(AthenaArray<Real> &dst, int ns, int ngh);
-  // void ZeroClearData();
-  // void SmoothBlock(int color);
-  // void CalculateDefectBlock();
-  // void CalculateFASRHSBlock();
-  // void CalculateMatrixBlockCurrent();
-  // void CalculateMatrixBlockAll();
-  // Real CalculateDefectNorm(MGNormType nrm, int n);
-  // Real CalculateTotal(MGVariable type, int n);
-  // void SubtractAverage(MGVariable type, int n, Real ave);
-  // void StoreOldData();
-  // Real GetCoarsestData(MGVariable type, int n);
-  // void SetData(MGVariable type, int n, int k, int j, int i, Real v);
-
-  // physics-dependent virtual functions
-  // void Smooth(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
-  //                     const AthenaArray<Real> &coeff, const AthenaArray<Real> &matrx,
-  //                     int rlev, int il, int iu, int jl, int ju, int kl, int ku,
-  //                     int color, bool th) final;
   void CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
                        const AthenaArray<Real> &u_old, const AthenaArray<Real> &coeff,
                        const AthenaArray<Real> &def_coeff,
@@ -166,12 +103,6 @@ class NRFLD : public NewtonRaphson {
   bool PrimaryDefectIsGas() const final;
   bool PrimaryDefectIsTotalEnergy() const final;
   void RunJacobianDiagnostic(Real dt) final;
-  // void CalculateFASRHS(AthenaArray<Real> &def, const AthenaArray<Real> &src,
-  //                const AthenaArray<Real> &coeff, const AthenaArray<Real> &matrix,
-  //                int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
-  // void CalculateMatrix(AthenaArray<Real> &matrix, const AthenaArray<Real> &u,
-  //              const AthenaArray<Real> &src, const AthenaArray<Real> &coeff,
-  //              int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
   void AddDifference(AthenaArray<Real> &dst,
                      AthenaArray<Real> &delta,
@@ -181,7 +112,6 @@ class NRFLD : public NewtonRaphson {
   friend class NRFLDDriver;
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
-  friend class linearMGDriver;
 
   // for boundaries
   AthenaArray<Real> coarse_u_;
@@ -206,20 +136,16 @@ class NRFLD : public NewtonRaphson {
   bool jacobian_check_each_cycle_{false};
   int jacobian_check_last_cycle_{-1};
   Real jacobian_check_epsilon_;
-  // AthenaArray<Real> *u_, *def_, *src_, *uold_, *coeff_, *matrix_;
-  // AthenaArray<Real> delta_u_;
   AthenaArray<Real> u_gas_, u_gas_iter_backup_;
   AthenaArray<Real> gas_defect_;
   // Frozen face-centered q*v coefficients (x-, x+, y-, y+, z-, z+).
   AthenaArray<Real> mixed_drift_;
   AthenaArray<Real> last_delta_rad_;
   std::vector<std::uint64_t> user_diagnostic_counters_iter_backup_;
-  // MGCoordinates *coord_, *ccoord_;
 
 
  private:
   TaskStates ts_;
-  // linearMG *plmg_;
 };
 
 
@@ -235,6 +161,9 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   // virtual ~NRFLDDriver();
   NRFLDDriver(Mesh *pm, ParameterInput *pin);
   ~NRFLDDriver();
+  bool RequiresCubicMeshBlock() const final {
+    return pschur_driver_->RequiresCubicMeshBlock();
+  }
   void RunJacobianDiagnostics() final;
   void RunDirectionDiagnostic() final;
   bool DirectionRequiresFullRetry() final;
@@ -248,8 +177,6 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
   friend class NRFLD;
-  friend class linearMGDriver;
-  friend class linearMG;
 
   // Single-rank, periodic, uncoupled Test C diagnostics; disabled by default.
   void CheckGlobalJacobian(bool actual_direction);

@@ -1,0 +1,26 @@
+{
+  "native_root": "/tmp/wor199-default-gate-20261201/performance_run_20261201_140051_141104_JST",
+  "lis_root": "/tmp/wor199-default-gate-20261201/performance_run_20261201_140513_080874_JST",
+  "native_commit": "83d6e99be94ba96a58582f8ed42b10af8582849d",
+  "lis_commit": "83d6e99be94ba96a58582f8ed42b10af8582849d",
+  "conditions": {
+    "cases": [
+      "hd_fld",
+      "mhd_fld"
+    ],
+    "ranks": [
+      2
+    ],
+    "resolution": 64,
+    "block": 16,
+    "steps": 16,
+    "warmup": 2,
+    "repeat": 2,
+    "dt": 0.0001,
+    "mode": "strong"
+  },
+  "speedup_median_by_case": {
+    "hd_fld": 1.3684544883260867,
+    "mhd_fld": 1.2787616184565858
+  }
+}

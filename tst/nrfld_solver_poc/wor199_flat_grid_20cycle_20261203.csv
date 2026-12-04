@@ -1,0 +1,7 @@
+case,ranks,cycles,linear_solves,linear_iterations,max_relative_residual,residual_type,last_newton_l2,passed
+odd15x9x6_native_jacobi,2,20,20,220,6.5191172450748646e-09,true,2.0369068684465326e-12,True
+odd15x9x6_native_none,2,20,20,196,8.013281069737047e-09,true,1.0604070571360894e-12,True
+odd15x9x6_lis_csr_none,2,20,20,196,8.013281034265736e-09,true,1.0604138747816247e-12,True
+odd15x9x6_lis_csr_ilu,2,20,23,189,9.997512863506206e-09,true,2.9189744464941555e-12,True
+odd15x9x6_lis_user_jacobi,2,20,20,220,6.5191172362965385e-09,true,2.0369098659751970e-12,True
+odd15x9x6_uniform_pcg,1,20,20,202,9.901620343377476e-11,recursive,1.9934935718300823e-14,True

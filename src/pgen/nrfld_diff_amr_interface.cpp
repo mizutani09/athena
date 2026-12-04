@@ -43,7 +43,13 @@ Real pulse_center;
 Real pulse_width;
 int profile_axis;
 Real transverse_amplitude;
+Real drift_velocity;
 int test_regrid_cycle;
+bool test_refine_cuboid;
+Real refine_x2min;
+Real refine_x2max;
+Real refine_x3min;
+Real refine_x3max;
 bool exact_cosine_mode;
 int cosine_wavenumber;
 bool layered_eigen_mode;
@@ -55,6 +61,12 @@ int ControlledRefinement(MeshBlock *pmb) {
   // The pulse region is refined initially, then every fine block is removed.
   if (test_regrid_cycle < 0) return 0;
   if (pmb->pmy_mesh->ncycle >= test_regrid_cycle) return -1;
+  if (test_refine_cuboid) {
+    const auto &size = pmb->block_size;
+    return (size.x1max > slab_left && size.x1min < slab_right
+            && size.x2max > refine_x2min && size.x2min < refine_x2max
+            && size.x3max > refine_x3min && size.x3min < refine_x3max) ? 1 : -1;
+  }
   const Real lower = profile_axis == 1 ? pmb->block_size.x1min
       : profile_axis == 2 ? pmb->block_size.x2min : pmb->block_size.x3min;
   const Real upper = profile_axis == 1 ? pmb->block_size.x1max
@@ -118,12 +130,18 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   pulse_width = pin->GetOrAddReal("problem", "pulse_width", 0.08);
   profile_axis = pin->GetOrAddInteger("problem", "profile_axis", 1);
   transverse_amplitude = pin->GetOrAddReal("problem", "transverse_amplitude", 0.0);
+  drift_velocity = pin->GetOrAddReal("problem", "drift_velocity", 0.0);
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   cosine_wavenumber = pin->GetOrAddInteger("problem", "cosine_wavenumber", 1);
   layered_eigen_mode = pin->GetOrAddBoolean("problem", "layered_eigen_mode", false);
   eigen_outer_wave = pin->GetOrAddReal("problem", "eigen_outer_wave", 1.0);
   eigen_inner_amplitude = pin->GetOrAddReal("problem", "eigen_inner_amplitude", -1.0);
   test_regrid_cycle = pin->GetOrAddInteger("problem", "test_regrid_cycle", -1);
+  test_refine_cuboid = pin->GetOrAddBoolean("problem", "test_refine_cuboid", false);
+  refine_x2min = pin->GetOrAddReal("problem", "refine_x2min", mesh_size.x2min);
+  refine_x2max = pin->GetOrAddReal("problem", "refine_x2max", mesh_size.x2max);
+  refine_x3min = pin->GetOrAddReal("problem", "refine_x3min", mesh_size.x3min);
+  refine_x3max = pin->GetOrAddReal("problem", "refine_x3max", mesh_size.x3max);
   if (adaptive && test_regrid_cycle >= 0) {
     EnrollUserRefinementCondition(ControlledRefinement);
   }
@@ -132,11 +150,19 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || !(slab_left < slab_right) || interface_width < 0.0
       || !(erad_background > 0.0) || erad_amplitude < 0.0
       || !(pulse_width > 0.0) || profile_axis < 1 || profile_axis > 3
+      || (test_refine_cuboid && (profile_axis != 1
+          || refine_x2min < mesh_size.x2min || refine_x2max > mesh_size.x2max
+          || refine_x3min < mesh_size.x3min || refine_x3max > mesh_size.x3max
+          || !(refine_x2min < refine_x2max)
+          || !(refine_x3min < refine_x3max)))
       || std::abs(transverse_amplitude) >= erad_background
+      || !std::isfinite(drift_velocity)
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
-      || (exact_cosine_mode && (profile_axis != 1
-          || density_low != density_high || transverse_amplitude != 0.0))
+      || (exact_cosine_mode && (density_low != density_high
+          || transverse_amplitude != 0.0
+          || (profile_axis == 2 && mesh_size.nx2 == 1)
+          || (profile_axis == 3 && mesh_size.nx3 == 1)))
       || (layered_eigen_mode && (profile_axis != 1 || interface_width != 0.0
           || !(slab_left > 0.0 && slab_left < 0.5)
           || std::abs(slab_left+slab_right-1.0) > 1.0e-12
@@ -149,8 +175,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
         << "Require positive densities/background/pulse_width, non-negative "
         << "interface_width/amplitude, slab_left < slab_right, and "
         << "profile_axis in [1,3], and |transverse_amplitude| < background. "
-        << "exact_cosine_mode additionally requires x1, uniform density, "
+        << "exact_cosine_mode additionally requires an active axis, uniform density, "
         << "zero transverse amplitude, and positive cosine_wavenumber. "
+        << "test_refine_cuboid requires profile_axis=1 and x2/x3 refinement "
+        << "bounds inside the mesh domain. "
         << "layered_eigen_mode requires x1 in [0,1], a sharp slab "
         << "symmetric about x1=0.5 and aligned with root cell faces, "
         << "zero transverse amplitude, and positive eigen_outer_wave.";
@@ -188,10 +216,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 
   const int il = is - NGHOST;
   const int iu = ie + NGHOST;
-  const int jl = js - NGHOST;
-  const int ju = je + NGHOST;
-  const int kl = ks - NGHOST;
-  const int ku = ke + NGHOST;
+  const int jl = js - (block_size.nx2 > 1 ? NGHOST : 0);
+  const int ju = je + (block_size.nx2 > 1 ? NGHOST : 0);
+  const int kl = ks - (block_size.nx3 > 1 ? NGHOST : 0);
+  const int ku = ke + (block_size.nx3 > 1 ? NGHOST : 0);
 
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
@@ -200,10 +228,12 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
             : profile_axis == 2 ? pcoord->x2v(j) : pcoord->x3v(k);
         const Real rho = DensityProfile(position);
         phydro->u(IDN,k,j,i) = rho;
-        phydro->u(IM1,k,j,i) = 0.0;
-        phydro->u(IM2,k,j,i) = 0.0;
-        phydro->u(IM3,k,j,i) = 0.0;
-        if (NON_BAROTROPIC_EOS) phydro->u(IEN,k,j,i) = gas_energy;
+        phydro->u(IM1,k,j,i) = profile_axis == 1 ? rho*drift_velocity : 0.0;
+        phydro->u(IM2,k,j,i) = profile_axis == 2 ? rho*drift_velocity : 0.0;
+        phydro->u(IM3,k,j,i) = profile_axis == 3 ? rho*drift_velocity : 0.0;
+        if (NON_BAROTROPIC_EOS)
+          phydro->u(IEN,k,j,i) = gas_energy
+              + 0.5*rho*drift_velocity*drift_velocity;
         prfld->u_gas(k,j,i) = gas_energy;
         const int transverse_axis = profile_axis == 3 ? 1 : profile_axis+1;
         const Real transverse_position = transverse_axis == 1 ? pcoord->x1v(i)
@@ -235,13 +265,18 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           // Cell average of a periodic diffusion eigenmode.  With uniform
           // opacity and lambda=1/3, the backward-Euler continuum solution
           // is known exactly for the same cell average at every later time.
-          const Real length = domain.x1max-domain.x1min;
+          const Real axis_min = profile_axis == 1 ? domain.x1min
+              : profile_axis == 2 ? domain.x2min : domain.x3min;
+          const Real axis_max = profile_axis == 1 ? domain.x1max
+              : profile_axis == 2 ? domain.x2max : domain.x3max;
+          const Real length = axis_max-axis_min;
           const Real wave = 2.0*PI*cosine_wavenumber/length;
-          const Real half_width = 0.5*pcoord->dx1f(i);
+          const Real half_width = 0.5*(profile_axis == 1 ? pcoord->dx1f(i)
+              : profile_axis == 2 ? pcoord->dx2f(j) : pcoord->dx3f(k));
           const Real average = std::sin(wave*half_width)/(wave*half_width);
           prfld->u_rad(k,j,i) = erad_background
               + erad_amplitude*average
-                  *std::cos(wave*(pcoord->x1v(i)-domain.x1min));
+                  *std::cos(wave*(position-axis_min));
         } else {
           prfld->u_rad(k,j,i) = RadiationProfile(position)
               + transverse_amplitude*std::cos(transverse_phase);

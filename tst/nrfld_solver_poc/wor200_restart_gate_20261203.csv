@@ -1,0 +1,5 @@
+case,ranks,cycles,time_difference,topology_equal,max_scaled_field_error,status
+one_dim_native,2,2+2 vs 4,0.0,True,0.0,pass
+one_dim_lis_user,2,2+2 vs 4,0.0,True,0.0,pass
+two_dim_native,2,2+2 vs 4,0.0,True,0.0,pass
+two_dim_lis_user,2,2+2 vs 4,0.0,True,0.0,pass

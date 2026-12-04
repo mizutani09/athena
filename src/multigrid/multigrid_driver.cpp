@@ -41,7 +41,8 @@
 
 MultigridDriver::MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary,
                  MGBoundaryFunc *MGCoeffBoundary, MGMaskFunc MGSourceMask,
-                 MGMaskFunc MGCoeffMask, int invar, int ncoeff, int nmatrix) :
+                 MGMaskFunc MGCoeffMask, int invar, int ncoeff, int nmatrix,
+                 bool allow_low_dimension) :
     nranks_(Globals::nranks), nthreads_(pm->num_mesh_threads_), nbtotal_(pm->nbtotal),
     nvar_(invar), ncoeff_(ncoeff), nmatrix_(nmatrix), mode_(0), // 0: FMG+V, 1: V-cycle
     maxreflevel_(pm->multilevel?pm->max_level-pm->root_level:0),
@@ -61,7 +62,8 @@ MultigridDriver::MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary,
     nodipole_(false), nb_rank_(0) {
   std::cout << std::scientific << std::setprecision(15);
 
-  if (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1) {
+  if (!allow_low_dimension &&
+      (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in MultigridDriver::MultigridDriver" << std::endl
         << "Currently the Multigrid solver works only in 3D." << std::endl;

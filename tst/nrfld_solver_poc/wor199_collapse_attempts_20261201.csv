@@ -1,0 +1,7 @@
+case,relative_run_path,lis_tolerance,max_iterations,reason,lis_solve_statuses,lis_iterations,log_sha256
+lis_missing_static_amr,nonmag/lis_fgmres_mg_guard_v2,2e-8,300,missing lis_allow_static_amr,,,ab0243f22f398e2c48d838d38e8f3344161bfba4662e010731c4d58a2a6a13dc
+lis_maxiter_300,nonmag/lis_fgmres_mg_tol2e8_max300,2e-8,300,LIS_MAXITER,0;4,142;301,8bf483c3047ad64d2b78a95a676b921cfc8339af308868138e1d10878f25f366
+lis_maxiter_600,nonmag/lis_fgmres_mg_max600,2e-8,600,LIS_MAXITER,0;4,142;601,0b4eb72b2c27f72145427e08ca867052a56b6c9faada589a7431953462b4477f
+lis_tol_1e-7,nonmag/lis_fgmres_mg_tol1e7,1e-7,300,LIS_MAXITER,0;4,120;301,8e9a12286025d9ba7a05c772680479463229041370735a91949fef0bf3f9627f
+lis_tol_1e-6,nonmag/lis_fgmres_mg,1e-6,300,passed,0;0;0;0;0;0;0,108;103;136;42;27;33;29,b87bd362137c2fa88902a1b5630669c5c5a9f546da546ee8c975d0b13eeda91b
+magnetized_table_guard,rotating_mhd/native_fgmres,2e-8,300,PGen table-EOS B=0 guard,,,bd0a5c25259b0ec07775e0833bedb2c676bb69bc680e3c541e5817bdb98bd298

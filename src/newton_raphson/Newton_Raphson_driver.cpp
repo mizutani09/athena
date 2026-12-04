@@ -28,7 +28,7 @@
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "Newton_Raphson.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 #include "../linear_solver/linear_solver.hpp"
 #include "../task_list/nr_task_list.hpp"
 #include "../utils/nrfld_prototype_flags.hpp"
@@ -163,7 +163,8 @@ void PrintMaxDefectStencil(NewtonRaphson *pnr, int k, int j, int i, Real signed_
 // constructor, initializes data structures and parameters
 
 NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
-                 int invar, int ncoeff, int nmatrix) :
+                 int invar, int ncoeff, int nmatrix,
+                 bool allow_low_dimension) :
     nranks_(Globals::nranks),
     nthreads_(pm->num_mesh_threads_),
     nbtotal_(pm->nbtotal),
@@ -171,7 +172,7 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     // matrixmode_(0), // 0: fixed, 1: update after every V-cycle
     // nrbx1_(pm->nrbx1), nrbx2_(pm->nrbx2), nrbx3_(pm->nrbx3),
     pmy_mesh_(pm),
-    needinit_(true), fshowdef_(false), use_mg_smoothing_fallback_(false),
+    needinit_(true), fshowdef_(false), use_correction_smoothing_fallback_(false),
     abort_on_failure_(true), full_solve_retry_requested_(false),
     diagnostic_verbosity_(0),
     eps_(-1.0), relaxed_l2_eps_(-1.0), relaxed_max_eps_(-1.0), dt_(0.0),
@@ -182,7 +183,8 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     {
   std::cout << std::scientific << std::setprecision(15);
 
-  if (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1) {
+  if (!allow_low_dimension &&
+      (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
         << "Currently the Newton-Raphson solver works only in 3D." << std::endl;
@@ -253,7 +255,7 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
 //   }
 
   // if (NRMGFLD_ENABLED) {
-  //   plmgd_ = new linearMGDriver(pm, pin);
+  //   pschur_driver_ = new SchurLinearSolverDriver(pm, pin);
   // } else {
   //   std::stringstream msg;
   //   msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
@@ -559,7 +561,7 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
   vnr_.clear();
   for (int i = 0; i < pmy_mesh_->nblocal; ++i)
     vnr_.push_back(pmy_mesh_->my_blocks(i)->pnr);
-  plmgd_->BeginTimeStep();
+  pschur_driver_->BeginTimeStep();
 
 
   // data load
@@ -711,8 +713,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
     Real olddef = def, oldmax = defmax;
     Real trial_scale = 1.0;
     bool accepted = false;
-    const bool base_smoothing_only = plmgd_->GetSmoothingOnly();
-    const Real base_coarse_corr_scale = plmgd_->GetCoarseCorrectionScale();
+    const bool base_extended_smoothing =
+        pschur_driver_->ExtendedCorrectionSmoothing();
+    const Real base_coarse_corr_scale = pschur_driver_->GetCoarseCorrectionScale();
     bool use_smoothing_retry = false;
     Real coarse_corr_trial_scale = base_coarse_corr_scale;
     int nback = 0;
@@ -727,8 +730,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
       }
 
       step_scale_ = trial_scale;
-      plmgd_->SetSmoothingOnly(base_smoothing_only || use_smoothing_retry);
-      plmgd_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
+      pschur_driver_->SetExtendedCorrectionSmoothing(
+          base_extended_smoothing || use_smoothing_retry);
+      pschur_driver_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
       // A line search must scale one fixed Newton direction.  Re-solving the
       // linear system at every trial can return a different approximate MG
       // solution (for example when the red/black starting color changes), so
@@ -768,8 +772,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
                   << " finite=" << norms.finite
                   << " step_scale=" << step_scale_
                   << " coarse_correction_scale=" << coarse_corr_trial_scale
-                  << " smoothing_only="
-                  << (base_smoothing_only || use_smoothing_retry)
+                  << " correction_strategy="
+                  << pschur_driver_->CorrectionStrategyName(
+                         base_extended_smoothing || use_smoothing_retry)
                   << " l2=" << def << " l2_factor=" << conv
                   << " max=" << defmax << " max_factor=" << convmax
                   << " gas_l2=" << norms.gas_l2_norm
@@ -877,7 +882,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
       // AMR correction.  With zero retries this falls through to ordinary
       // backtracking of the same Newton direction.
       if (pmy_mesh_->multilevel
-          && !base_smoothing_only && !use_smoothing_retry
+          && pschur_driver_->SupportsCoarseCorrectionScale()
+          && !base_extended_smoothing && !use_smoothing_retry
           && ncoarse_retry < mg_coarse_retry_max_
           && coarse_corr_trial_scale*mg_coarse_retry_factor_
                  >= mg_coarse_retry_min_scale_) {
@@ -899,13 +905,13 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
       // The fine-grid-only fallback is also opt-in.  It can diagnose an
       // SMR/AMR transfer mismatch, but must not replace the Newton direction
       // before ordinary backtracking unless explicitly requested.
-      if (pmy_mesh_->multilevel && use_mg_smoothing_fallback_
-          && !base_smoothing_only && !use_smoothing_retry) {
+      if (pmy_mesh_->multilevel && use_correction_smoothing_fallback_
+          && !base_extended_smoothing && !use_smoothing_retry) {
         use_smoothing_retry = true;
         solve_direction = true;
         if (diagnostic_verbosity_ >= 1 && Globals::my_rank == 0) {
           std::cout << "### Warning in NewtonRaphsonDriver::SolveIterative" << std::endl
-                    << "Retrying Newton-Raphson iterate with smoothing-only linear MG: "
+                    << "Retrying Newton-Raphson iterate with Schur correction smoothing: "
                     << "previous defect norm = " << olddef
                     << ", rejected defect norm = " << def
                     << ", step scale = " << trial_scale
@@ -945,8 +951,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
       }
     }
     step_scale_ = 1.0;
-    plmgd_->SetSmoothingOnly(base_smoothing_only);
-    plmgd_->SetCoarseCorrectionScale(base_coarse_corr_scale);
+    pschur_driver_->SetExtendedCorrectionSmoothing(base_extended_smoothing);
+    pschur_driver_->SetCoarseCorrectionScale(base_coarse_corr_scale);
 
     if (full_solve_retry_requested_) break;
 
@@ -1142,7 +1148,7 @@ void NewtonRaphsonDriver::SolveOneCycle(bool solve_direction) {
 #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vnr_.begin(); itr < vnr_.end(); ++itr)
       (*itr)->delta_u_.ZeroClear();
-    plmgd_->Solve(stage_, dt_);
+    pschur_driver_->Solve(stage_, dt_);
     RunDirectionDiagnostic();
     if (DirectionRequiresFullRetry()) {
       full_solve_retry_requested_ = true;

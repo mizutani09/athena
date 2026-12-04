@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD Schur solver 構成と検証 — 2026-12-03</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#172334;background:#f6f8fb}body{max-width:1120px;margin:auto;padding:32px 20px 70px}h1{font-size:2rem;margin-bottom:8px}h2{margin-top:36px;font-size:1.25rem}p{line-height:1.75}small,.muted{color:#5b6a7b}.card{background:white;border:1px solid #dbe3eb;border-radius:12px;padding:22px;margin:18px 0;box-shadow:0 2px 8px #1b31400a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box{border:1px solid #b7c8d7;border-radius:9px;padding:13px 16px;margin:9px 0;background:#f8fbff}.base{border-color:#557da8;background:#e8f2ff}.mg{border-color:#45a68c;background:#e8f7f1}.badge{display:inline-block;padding:3px 9px;border-radius:20px;background:#e5edfb;color:#234f8b;font-size:.8rem}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{padding:10px;border-bottom:1px solid #dce5ee;text-align:left}th{background:#edf3f9}td.num{text-align:right;font-variant-numeric:tabular-nums}code{background:#eef2f6;padding:2px 5px;border-radius:4px}ul{line-height:1.8}a{color:#155e9b}@media(max-width:750px){.grid{grid-template-columns:1fr}table{font-size:.78rem}th,td{padding:7px}}</style></head><body>
+<h1>NR-FLD Schur solver の構成と検証</h1><p class="muted">2026-12-03 · 実験ブランチ <code>exp/wor199-lis-mpi-20261130</code></p>
+<div class="card"><p><strong>設計方針</strong>：線形解法と前処理を別の抽象基底にし、MG V-cycleを具体的な前処理の一つとして扱う。対象はNR-FLDのNewton–Schur系。既定の直接MG solverと論文用WOR-114ソースには変更を加えない。</p></div>
+<h2>クラス構成</h2><div class="grid"><div class="card"><span class="badge">線形解法</span><div class="box base"><strong>SchurLinearSolver</strong><br><small>Solve(driver, stage)、前処理を所有</small></div><div class="box">MGSchurLinearSolver</div><div class="box">NativeFGMRESSchurLinearSolver</div><div class="box">UniformPCGSchurLinearSolver</div><div class="box">LisSchurLinearSolver</div></div><div class="card"><span class="badge">前処理</span><div class="box base"><strong>SchurPreconditioner</strong><br><small>ApplyNative / LisType / RegisterLis</small></div><div class="box">Identity</div><div class="box">Jacobi</div><div class="box mg">MG V-cycle</div><div class="box">Lis built-in: ILU, ILUT, ILUC, SSOR, SA-AMG</div></div></div>
+<p><code>linearMGDriver</code> はSchur係数、MPI/AMR境界、MG階層、補正の受け渡しを保持する。MGが前処理の基底になることはない。既存の数値ループはdriverに残すため、派生solverは現段階では算法adapterである。</p>
+<h2>入力設定</h2><div class="card"><p><code>nrfld/linear_solver = fgmres | lis_user | mg | uniform_pcg</code><br><code>nrfld/linear_preconditioner = none | jacobi | mg_vcycle | ilu | ilut | iluc | ssor | saamg</code></p><p>共通の前処理キーはFGMRESとLisに適用。省略時は従来の設定を使う。LisのUSER形式はnone/Jacobi/MG、CSR形式はnone/Jacobi/ILU系/SSOR/SA-AMGに対応。矛盾する新旧キーは設定エラー。</p></div>
+<h2>小規模の機能回帰</h2><p>uniform Test C、64×32×32セル、2 MPI rank、4 cycle、相対残差目標10⁻⁸。残差は4 solveの最大真相対残差。秒数はLisの線形solve合計で、native側の同種の計測値はない。</p><div class="card" style="overflow:auto"><table><thead><tr><th>solver</th><th>前処理</th><th>反復数 / solve</th><th>最大真相対残差</th><th>Lis秒合計</th><th>結果</th></tr></thead><tbody><tr><td>native FGMRES</td><td>MG V-cycle</td><td>5, 5, 5, 5</td><td class="num">5.88×10⁻¹⁰</td><td class="num">—</td><td>完走</td></tr><tr><td>native FGMRES</td><td>Jacobi</td><td>18, 18, 18, 18</td><td class="num">7.24×10⁻⁹</td><td class="num">—</td><td>完走</td></tr><tr><td>native FGMRES</td><td>none</td><td>18, 17, 17, 16</td><td class="num">9.83×10⁻⁹</td><td class="num">—</td><td>完走</td></tr><tr><td>Lis FGMRES USER</td><td>MG V-cycle</td><td>5, 5, 5, 5</td><td class="num">5.88×10⁻¹⁰</td><td class="num">0.401</td><td>完走</td></tr><tr><td>Lis FGMRES USER</td><td>Jacobi</td><td>18, 18, 18, 18</td><td class="num">7.24×10⁻⁹</td><td class="num">0.223</td><td>完走</td></tr></tbody></table></div>
+<p>この表は構造変更の機能確認。大規模性能の再比較ではない。追加で8 rank・65,536セル・4 cycleのLis USER+MGとCSR+noneを再実行し、構造変更前と反復数・各solveの真相対残差が完全一致した。adaptive AMR・2 rank・3 cycleではnative FGMRESとLis USERのMG/Jacobi組み合わせがいずれも完走。LisなしMPIビルドも成功し、既定MGとnative FGMRESのMG/Jacobi経路が4 cycle完走した。</p>
+<h2>MG階層準備の条件化と20 cycle比較</h2>
+<p>solverがMGを要求する場合、またはMG行列を使う診断が有効な場合に限り、MG source・係数の転送と階層更新を行う。Schurのmatrix-free作用とMPI/AMR補正境界はMeshBlock側のまま実行する。</p>
+<p>uniform Test C、64×32×32セル、2 rank、20 cycle。前後のバイナリを交互に2回ずつ実行。時間とrank最大RSSは中央値。各構成の総反復数とNewton最終L2は前後で一致した。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>solver / 前処理</th><th>準備前 秒</th><th>準備後 秒</th><th>準備前 RSS KiB</th><th>準備後 RSS KiB</th><th>総反復数</th></tr></thead><tbody>
+<tr><td>native FGMRES / MG</td><td class="num">8.320</td><td class="num">8.483</td><td class="num">233876</td><td class="num">233966</td><td class="num">100</td></tr>
+<tr><td>native FGMRES / Jacobi</td><td class="num">9.891</td><td class="num">9.990</td><td class="num">233470</td><td class="num">228778</td><td class="num">360</td></tr>
+<tr><td>Lis FGMRES USER / MG</td><td class="num">8.413</td><td class="num">7.594</td><td class="num">234808</td><td class="num">234584</td><td class="num">100</td></tr>
+<tr><td>Lis FGMRES CSR / none</td><td class="num">6.832</td><td class="num">6.636</td><td class="num">239948</td><td class="num">235372</td><td class="num">257</td></tr>
+</tbody></table></div><p>非MG構成のrank最大RSSは約4.5 MiB減った。時間はMG構成にもばらつきがあり、2回ずつの測定では速度改善を結論できない。adaptive AMR・2 rank・3 cycleのJacobi経路と単一MeshBlockのuniform-PCGも前後で反復数・残差が一致した。MG行列を参照する診断を有効にした場合は階層を準備して完走。LisなしMPIビルドも確認済み。全16 runの記録は <code>tst/nrfld_solver_poc/wor199_hierarchy_20cycle_20261203.csv</code>。</p>
+<h2>MGなし経路の格子形状</h2><p>MGなしではroot階層とMG専用境界バッファを生成しない。3D・周期境界のuniform-gridでMeshBlockの立方体・2の累乗制約を外した。非周期の物理境界を持つ直方体MeshBlockは未検証。Schur作用の係数は各方向で同じ物理セル幅を前提とするため、dx1=dx2=dx3は維持する。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>MeshBlock</th><th>全格子</th><th>solver / 前処理</th><th>反復数 / solve</th><th>最大相対残差</th><th>結果</th></tr></thead><tbody>
+<tr><td>12³</td><td>24×12×12</td><td>native FGMRES / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>native FGMRES / none</td><td>10,10,10,10</td><td class="num">8.00×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>Lis CSR / none</td><td>10,10,10,10</td><td class="num">8.00×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12³</td><td>24×12×12</td><td>Lis CSR / ILU</td><td>8,8,8,8</td><td class="num">1.43×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12×8×8</td><td>24×16×16</td><td>native FGMRES / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>12×8×8</td><td>24×16×16</td><td>Lis USER / Jacobi</td><td>10,10,10,10</td><td class="num">6.87×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>native FGMRES / Jacobi</td><td>11,11,11,11</td><td class="num">6.52×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>native FGMRES / none</td><td>11,11,11,11</td><td class="num">7.21×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis CSR / none</td><td>11,11,11,11</td><td class="num">7.21×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis CSR / ILU</td><td>9,9,8,9,8,9</td><td class="num">9.998×10⁻⁹</td><td>完走・6 solve</td></tr>
+<tr><td>15×9×6</td><td>30×18×12</td><td>Lis USER / Jacobi</td><td>11,11,11,11</td><td class="num">6.52×10⁻⁹</td><td>完走</td></tr>
+<tr><td>15×9×6</td><td>15×9×6</td><td>uniform-PCG</td><td>10,10,10,10</td><td class="num">6.06×10⁻¹¹*</td><td>完走</td></tr>
+</tbody></table></div><p><small>*PCGは再帰残差。FGMRES/Lisは真相対残差。奇数格子のLis CSR+ILUはNewtonの追加反復で6回の線形solveを要した。MG指定の非立方体MeshBlockは明示的に拒否。MGなしの異方格子と1D・2Dは<a href="nrfld_dimension_geometry_20261203.html">WOR-200レポート</a>を参照。</small></p>
+<h3>15×9×6 MeshBlock・20 cycle</h3><p>全格子30×18×12（PCGは単一MeshBlock）、2 rank（PCGは1 rank）。すべて完走し、Lis CSR+ILUではNewtonの追加反復で線形solveが23回となった。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>solver / 前処理</th><th>solve数</th><th>総反復数</th><th>最大相対残差</th><th>最終Newton L2</th></tr></thead><tbody>
+<tr><td>native FGMRES / Jacobi</td><td class="num">20</td><td class="num">220</td><td class="num">6.52×10⁻⁹</td><td class="num">2.04×10⁻¹²</td></tr>
+<tr><td>native FGMRES / none</td><td class="num">20</td><td class="num">196</td><td class="num">8.01×10⁻⁹</td><td class="num">1.06×10⁻¹²</td></tr>
+<tr><td>Lis CSR / none</td><td class="num">20</td><td class="num">196</td><td class="num">8.01×10⁻⁹</td><td class="num">1.06×10⁻¹²</td></tr>
+<tr><td>Lis CSR / ILU</td><td class="num">23</td><td class="num">189</td><td class="num">9.998×10⁻⁹</td><td class="num">2.92×10⁻¹²</td></tr>
+<tr><td>Lis USER / Jacobi</td><td class="num">20</td><td class="num">220</td><td class="num">6.52×10⁻⁹</td><td class="num">2.04×10⁻¹²</td></tr>
+<tr><td>uniform-PCG</td><td class="num">20</td><td class="num">202</td><td class="num">9.90×10⁻¹¹*</td><td class="num">1.99×10⁻¹⁴</td></tr>
+</tbody></table></div><p><small>*PCGは再帰残差。ここでの試験は格子形状変更後の継続性確認であり、時間順位の比較ではない。</small></p>
+<h2>XDの待機ジョブ</h2><div class="card"><p>WOR-199の20ノードMHD試験 <code>353582</code> はP-test-aで待機中。2026-12-03 00:52 JST時点ではP系・M系の短時間キューに20ノードの空きがなく、キュー変更で早まる根拠がないため待機を維持した。既存の1/5/10ノードMHDと20ノードHD試験は完了済み。</p></div>
+<h2>次の確認</h2><ul><li>本番3Dで条件付き準備の時間・メモリを繰り返し測定。</li><li>1D・2Dおよび異方的セル幅はWOR-200の別ゲートで検証済み。低次元AMR・mixed-frame・Marshak境界の検証を継続。</li></ul><p class="muted">設計の参考：<a href="https://petsc.org/main/manual/ksp/">PETSc KSP/PC</a>、<a href="https://petsc.org/main/manualpages/PC/PCShellSetApply/">PCShellSetApply</a>。詳細は同名Markdownを参照。</p></body></html>

@@ -1,0 +1,10 @@
+case,cycles,iterations,max_relative_residual,same_history_as_explicit_fgmres,status
+implicit_default,4,4/4/4/4,1.7154821019413265e-11,True,pass
+explicit_fgmres_mg,4,4/4/4/4,1.7154821019413265e-11,,pass
+explicit_direct_mg,4,,,,pass
+bicgstab_mg_rejected,0,,,,pass
+explicit_one_dim,4,1/1/1/1,2.1988878502721387e-14,,pass
+implicit_one_dim,4,1/1/1/1,2.1988878502721387e-14,True,pass
+explicit_two_dim,4,1/1/1/1,2.9245746612373836e-15,,pass
+implicit_two_dim,4,1/1/1/1,2.9245746612373836e-15,True,pass
+legacy_uniform_pcg,4,8/8/8/8,2.6856637298921055e-23,,pass

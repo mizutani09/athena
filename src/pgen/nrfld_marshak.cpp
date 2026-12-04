@@ -139,8 +139,10 @@ void SetHydroStaticBoundary(AthenaArray<Real> &prim, int ngh, bool inner,
 
 void ConstantOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Real> &prim) {
   FLD *prfld = pmb->prfld;
-  int kl = pmb->ks - NGHOST, ku = pmb->ke + NGHOST;
-  int jl = pmb->js - NGHOST, ju = pmb->je + NGHOST;
+  int kl = pmb->ks, ku = pmb->ke;
+  int jl = pmb->js, ju = pmb->je;
+  if (pmb->block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (pmb->block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = pmb->is - NGHOST, iu = pmb->ie + NGHOST;
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
@@ -321,8 +323,10 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
 
 void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   constexpr Real c_ph_dim = 2.99792458e10;
-  int kl = ks - NGHOST, ku = ke + NGHOST;
-  int jl = js - NGHOST, ju = je + NGHOST;
+  int kl = ks, ku = ke;
+  int jl = js, ju = je;
+  if (block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = is - NGHOST, iu = ie + NGHOST;
 
   for (int k = kl; k <= ku; ++k) {
@@ -420,8 +424,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 void MeshBlock::UserWorkBeforeOutput(ParameterInput *pin) {
   constexpr Real c_ph_dim = 2.99792458e10;
   Real u_norm = 4.0 * std::max(finc_phys, TINY_NUMBER);
-  int kl = ks - NGHOST, ku = ke + NGHOST;
-  int jl = js - NGHOST, ju = je + NGHOST;
+  int kl = ks, ku = ke;
+  int jl = js, ju = je;
+  if (block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = is - NGHOST, iu = ie + NGHOST;
 
   for (int k = kl; k <= ku; ++k) {
