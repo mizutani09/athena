@@ -573,7 +573,7 @@
   "queued_jobs": {
     "wor119_candidate_N1024": "355974 P-large-a pending, 12-hour exact-layout full run with restart checkpoints",
     "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure",
-    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959\u2013355961)",
+    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959–355961)",
     "thermal128_cell_average": "355973 M-test-a pending, 12-rank XD run; P-test-a job 355972 canceled because nodes unavailable",
     "wor119_schedule_reversal": "355975 M-test-a pending, frozen candidate with only three historical RK dependencies restored",
     "wor119_candidate_exact_segment_1": "355976 M-test-a pending, exact original transverse layout, t=0 to 0.005"
@@ -885,5 +885,15 @@
     "job": "356016",
     "dependency": "afterok:355984",
     "script": "scripts/wor119_schedule_continuation.sbatch"
+  },
+  "wor119_thin_time_series": {
+    "snapshots": 11,
+    "raw_HDF_directory": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_series",
+    "artifact_hashes": {
+      "scripts/analyze_wor119_thin_time_series.py": "526cda26d065462754c52a52c6d0996d07dae217c795f3e2b340d566b997a2cd",
+      "wor119_thin_time_series_results.json": "81b4a0cf4cfe922afcab3393bbbc8acd892d79dd75824b26e8469675cbe1960f",
+      "wor119_thin_time_series.png": "d7779330026c711c048aa738b44124444868539151264c3d494b61adb27dc87a",
+      "logs/wor119_thin_time_series_analysis.log.gz": "b32752e3e595c83682b9fe5ec4fcc15ac5cb14d4ad30a9903097495aa52033f6"
+    }
   }
 }

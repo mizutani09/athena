@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "index": 0,
+      "time_code": 0.0,
+      "candidate_shock_x": 0.4814453125,
+      "window": [
+        0.4214453125,
+        0.5114453125
+      ],
+      "HDF_sha256": {
+        "candidate": "9fee960f523589ddec71fa8bd6602b8a2592b3b09e740def02fcc4a0c9fd6fb3",
+        "old": "b5fb883e6c6e4b070b114a636f2435e4f6873bacb4b6459b5fe7495e51193272",
+        "schedule_all": "5d7b325175508e47e7cc522dc796f232b9962a34594206cb7c4ca2ce81ea1852"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 0.0,
+      "old_local_velocity_L1_to_candidate": 0.0,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.0,
+      "old_whole_velocity_L1_to_candidate": 0.0,
+      "old_density_phase_shift_to_candidate": 0.004999994710716216,
+      "schedule_all_time_minus_candidate_code": 0.0,
+      "schedule_all_local_velocity_L1_to_candidate": 0.0,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.0,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.0,
+      "schedule_all_density_phase_shift_to_candidate": 0.004999994710716216,
+      "schedule_all_local_velocity_L1_to_old": 0.0
+    },
+    {
+      "index": 1,
+      "time_code": 0.005000910721719265,
+      "candidate_shock_x": 0.515625,
+      "window": [
+        0.455625,
+        0.545625
+      ],
+      "HDF_sha256": {
+        "candidate": "549f761d08f6bb42710a85ccb42064d64dfa98ad4f443517c770d4c54aaedf03",
+        "old": "ccf117e5bddbec5027638a43cda532d0935b8682532f02c737011c45b64f9161",
+        "schedule_all": "704c44ae211b472066eee692629372da5c115a5152f0c9371eae17fb2a252d55"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 1.969747245311737e-07,
+      "old_local_velocity_L1_to_candidate": 0.00018505923807371618,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.00011734672291993076,
+      "old_whole_velocity_L1_to_candidate": 1.662641592068544e-05,
+      "old_density_phase_shift_to_candidate": 2.351107345077014e-06,
+      "schedule_all_time_minus_candidate_code": 1.8952414393424988e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.0001851344911734476,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00011702809237065426,
+      "schedule_all_whole_velocity_L1_to_candidate": 1.6633176941364438e-05,
+      "schedule_all_density_phase_shift_to_candidate": 2.3340236698463793e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.1491067322710266e-06
+    },
+    {
+      "index": 2,
+      "time_code": 0.010002905502915382,
+      "candidate_shock_x": 0.5302734375,
+      "window": [
+        0.4702734375,
+        0.5602734375
+      ],
+      "HDF_sha256": {
+        "candidate": "49408df676e588f02fee00466192448d9119b8c558a708475e449664e38fddae",
+        "old": "85dc9e4ab33d49043d3e5d15cd603ca1aa7619c6d8b3925c1436365aacd4ad5e",
+        "schedule_all": "885ce8d35bb6979c0f869d6d8861972aa784a7efe7b3f6e9cc64e09408832400"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 3.2316893339157104e-07,
+      "old_local_velocity_L1_to_candidate": 0.00030324366838616474,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.00020610435857094434,
+      "old_whole_velocity_L1_to_candidate": 3.0184425595668666e-05,
+      "old_density_phase_shift_to_candidate": 4.441174548600754e-06,
+      "schedule_all_time_minus_candidate_code": 2.998858690261841e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.00030223137933387467,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00020636109688864875,
+      "schedule_all_whole_velocity_L1_to_candidate": 3.018549127162101e-05,
+      "schedule_all_density_phase_shift_to_candidate": 4.383435916482811e-06,
+      "schedule_all_local_velocity_L1_to_old": 2.4039279324807184e-06
+    },
+    {
+      "index": 3,
+      "time_code": 0.015000135637819767,
+      "candidate_shock_x": 0.5439453125,
+      "window": [
+        0.4839453125,
+        0.5739453125
+      ],
+      "HDF_sha256": {
+        "candidate": "fe4e7f3c7d1780ca0dea1a2dd22167ea29d31eb1ee3910da36c5d789445229b3",
+        "old": "4c53e95898d0367142952f61442b57bc39564cb890bdfc3fb1ea7d575625503b",
+        "schedule_all": "6a30e9bb18c278e8ad90b927d6c0405ebfbd8b8a2ed6590b4509ede21c2ca606"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 4.1909515857696533e-07,
+      "old_local_velocity_L1_to_candidate": 0.0003130107285923586,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.0002392124528072072,
+      "old_whole_velocity_L1_to_candidate": 4.51480063373306e-05,
+      "old_density_phase_shift_to_candidate": 6.465107708538442e-06,
+      "schedule_all_time_minus_candidate_code": 3.9301812648773193e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.0003111121886416903,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00023805358010901362,
+      "schedule_all_whole_velocity_L1_to_candidate": 4.513818268703953e-05,
+      "schedule_all_density_phase_shift_to_candidate": 6.399743478741562e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.955553089149102e-06
+    },
+    {
+      "index": 4,
+      "time_code": 0.020003067329525948,
+      "candidate_shock_x": 0.55859375,
+      "window": [
+        0.49859375,
+        0.58859375
+      ],
+      "HDF_sha256": {
+        "candidate": "49d47c2732a25d1682899d873790f8197569c1dcc45f90e909f6ccfd16f9f050",
+        "old": "fba3a8b70f4b12b6be3cc6047086c6d2ac336bb372f8d92ee9f50e67819ddbfd",
+        "schedule_all": "a2266ca71af1dc562f041fb76f73c58a2b54ed9a43012f47dcf77ba44d4ee369"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 5.010515451431274e-07,
+      "old_local_velocity_L1_to_candidate": 0.0005289512163717145,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.0003959865052214195,
+      "old_whole_velocity_L1_to_candidate": 7.280124542818558e-05,
+      "old_density_phase_shift_to_candidate": 8.33683029933717e-06,
+      "schedule_all_time_minus_candidate_code": 4.7497451305389404e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.0005273010714206361,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00039538457690587977,
+      "schedule_all_whole_velocity_L1_to_candidate": 7.281460191798788e-05,
+      "schedule_all_density_phase_shift_to_candidate": 8.269977143334452e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.9144785931257444e-06
+    },
+    {
+      "index": 5,
+      "time_code": 0.02500169165432453,
+      "candidate_shock_x": 0.5732421875,
+      "window": [
+        0.5132421875,
+        0.6032421875
+      ],
+      "HDF_sha256": {
+        "candidate": "acc3d40cda8abd87f5594124cbc4f0bc6712c2eef0326d1597e44d1c0d24165c",
+        "old": "f2d33cba92d5ef5e6d3cbdf78458f8188aa12b35db20f0e1955934f338287003",
+        "schedule_all": "3109eb65127dbeb7fc85e111eefc1af8f2b05d5dce65e039994ae1559611ce84"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 5.774199962615967e-07,
+      "old_local_velocity_L1_to_candidate": 0.001367754269276047,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.0011628543382402661,
+      "old_whole_velocity_L1_to_candidate": 0.0001545759477480496,
+      "old_density_phase_shift_to_candidate": 1.0040955853195493e-05,
+      "schedule_all_time_minus_candidate_code": 5.494803190231323e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.0013670948652129435,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.0011635594247594839,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.00015467438107174734,
+      "schedule_all_density_phase_shift_to_candidate": 9.973200792290685e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.92924214744883e-06
+    },
+    {
+      "index": 6,
+      "time_code": 0.030000600963830948,
+      "candidate_shock_x": 0.587890625,
+      "window": [
+        0.527890625,
+        0.617890625
+      ],
+      "HDF_sha256": {
+        "candidate": "6792dc48adfd6e32fbc07685378debffbb599e9a1a3d83d111f6f0da5c50d35e",
+        "old": "86a26790952595ba00e60d73250d0ee10c2b3399914cc82d65a4d493845f45cb",
+        "schedule_all": "32ad70bb604b3266da0f89bdebfb9cf68dfc69c0141d8a00ca2bdfc33fd3da5d"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 6.48200511932373e-07,
+      "old_local_velocity_L1_to_candidate": 0.0040976631369890075,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.003786225948136131,
+      "old_whole_velocity_L1_to_candidate": 0.00040545433513271127,
+      "old_density_phase_shift_to_candidate": 1.3433509193907394e-05,
+      "schedule_all_time_minus_candidate_code": 6.202608346939087e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.004099403728203086,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.003789398215468781,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.00040577109350544457,
+      "schedule_all_density_phase_shift_to_candidate": 1.3371411397090874e-05,
+      "schedule_all_local_velocity_L1_to_old": 2.8930220406340545e-06
+    },
+    {
+      "index": 7,
+      "time_code": 0.03500446304678917,
+      "candidate_shock_x": 0.6015625,
+      "window": [
+        0.5415625,
+        0.6315625
+      ],
+      "HDF_sha256": {
+        "candidate": "a3a7c278b8a1ca4d251d3f37a695c10900c00fb7ab2276b49b4c66182aac3550",
+        "old": "d2f2e30e0258d9cfc8dd60ef1d2581dfaf1299d6c03f224c29726cdfc568adfd",
+        "schedule_all": "69997bba9ee52f08407afa428a2cd2ef7abf34ebd086b0b2a674018ea4c8a404"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": -3.9711594581604e-06,
+      "old_local_velocity_L1_to_candidate": 0.00992951753378058,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.010786608701713602,
+      "old_whole_velocity_L1_to_candidate": 0.0009662143176119215,
+      "old_density_phase_shift_to_candidate": -3.425981961795782e-05,
+      "schedule_all_time_minus_candidate_code": -3.997236490249634e-06,
+      "schedule_all_local_velocity_L1_to_candidate": 0.009933275676331793,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.010791429967187115,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.0009667386614931276,
+      "schedule_all_density_phase_shift_to_candidate": -3.430231497999712e-05,
+      "schedule_all_local_velocity_L1_to_old": 4.037108382889836e-06
+    },
+    {
+      "index": 8,
+      "time_code": 0.04000389575958252,
+      "candidate_shock_x": 0.6162109375,
+      "window": [
+        0.5562109375,
+        0.6462109375
+      ],
+      "HDF_sha256": {
+        "candidate": "507d8685b16378356a8d2ec89cac315dfe4f16d9513ca751bf4b72ab01c61839",
+        "old": "f5be0c2e2890ba9820c4042d63b8ecd978d747d7198fc91eec7a685b11f025fa",
+        "schedule_all": "146385ab3b9b267938015502c5242d0fa2423e1c142a7db99b446b3714b49ed4"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 7.860362529754639e-07,
+      "old_local_velocity_L1_to_candidate": 0.019072288066324335,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.017797391264649253,
+      "old_whole_velocity_L1_to_candidate": 0.0017610317454037439,
+      "old_density_phase_shift_to_candidate": 6.496654975337671e-05,
+      "schedule_all_time_minus_candidate_code": 7.562339305877686e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.019072204333911272,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.01779704563646676,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.0017611888958655962,
+      "schedule_all_density_phase_shift_to_candidate": 6.499330721153085e-05,
+      "schedule_all_local_velocity_L1_to_old": 1.1880269066001858e-05
+    },
+    {
+      "index": 9,
+      "time_code": 0.04500357806682587,
+      "candidate_shock_x": 0.630859375,
+      "window": [
+        0.570859375,
+        0.660859375
+      ],
+      "HDF_sha256": {
+        "candidate": "87ad6e1f7783c4d3ececfb0e48cf589510eefe01a81fc50f4f2225289bc9cd1e",
+        "old": "b70276cb0989ee3e8f1a1b746b797e2d7640454384b86afd633dc2796e7ecfe6",
+        "schedule_all": "a035d449d01d2b8fb3dcd1635f2ed8e00b248368b50aef5df7d75d519f8616d1"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 8.530914783477783e-07,
+      "old_local_velocity_L1_to_candidate": 0.026236494754369403,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.02334333921779714,
+      "old_whole_velocity_L1_to_candidate": 0.0024110790492977243,
+      "old_density_phase_shift_to_candidate": 0.00014172750344631753,
+      "schedule_all_time_minus_candidate_code": 8.23289155960083e-07,
+      "schedule_all_local_velocity_L1_to_candidate": 0.026229460080098705,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.023338405114044357,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.0024106173303383043,
+      "schedule_all_density_phase_shift_to_candidate": 0.0001416298125990892,
+      "schedule_all_local_velocity_L1_to_old": 2.611852662399996e-05
+    },
+    {
+      "index": 10,
+      "time_code": 0.05000000074505806,
+      "candidate_shock_x": 0.6455078125,
+      "window": [
+        0.5855078125,
+        0.6755078125
+      ],
+      "HDF_sha256": {
+        "candidate": "282df5993141c7df450b81b7ca6feb0ee90af730a9f902f58f3d1f2e34eae6f8",
+        "old": "cd72ef3c768dd2fa5721ff8626d3f444bc9b424c4e4e9015aa5c6f9562f6ebae",
+        "schedule_all": "e02361b9572999e00054aa3e6181e771e2ebbb9d6d66a756588d2e1a069090e4"
+      },
+      "candidate_time_minus_candidate_code": 0.0,
+      "old_time_minus_candidate_code": 0.0,
+      "old_local_velocity_L1_to_candidate": 0.027413402091276785,
+      "old_local_velocity_L1_to_candidate_phase_fitted": 0.024802166162635347,
+      "old_whole_velocity_L1_to_candidate": 0.0025387658867536533,
+      "old_density_phase_shift_to_candidate": 0.0002526197851930008,
+      "schedule_all_time_minus_candidate_code": 0.0,
+      "schedule_all_local_velocity_L1_to_candidate": 0.02739847406015002,
+      "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.024782359486173414,
+      "schedule_all_whole_velocity_L1_to_candidate": 0.0025374507649316464,
+      "schedule_all_density_phase_shift_to_candidate": 0.0002520817216756292,
+      "schedule_all_local_velocity_L1_to_old": 5.847120319565426e-05
+    }
+  ],
+  "note": "The shock window tracks the steepest candidate velocity drop and spans -0.06/+0.03 code lengths."
+}
