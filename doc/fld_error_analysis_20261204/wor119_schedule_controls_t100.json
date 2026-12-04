@@ -11,6 +11,8 @@
       "local_velocity_L1_to_candidate": 0.0,
       "local_velocity_L1_to_old": 0.18674077468065972,
       "local_velocity_L1_to_RadEoS": 0.01930645791887604,
+      "global_velocity_relative_L1_to_RadEoS": 0.0021639131065772275,
+      "global_density_relative_L1_to_RadEoS": 0.009482984015019314,
       "density_phase_fit_to_candidate": -1.1822696857780838e-11,
       "local_velocity_L1_to_phase_fitted_candidate": 2.958846783978813e-10
     },
@@ -21,6 +23,8 @@
       "local_velocity_L1_to_candidate": 0.18674077468065972,
       "local_velocity_L1_to_old": 0.0,
       "local_velocity_L1_to_RadEoS": 0.20600323659717268,
+      "global_velocity_relative_L1_to_RadEoS": 0.015361331591901506,
+      "global_density_relative_L1_to_RadEoS": 0.019369102291793068,
       "density_phase_fit_to_candidate": 0.0012056277787130271,
       "local_velocity_L1_to_phase_fitted_candidate": 0.17195007317563735
     },
@@ -31,6 +35,8 @@
       "local_velocity_L1_to_candidate": 0.1867520441626789,
       "local_velocity_L1_to_old": 0.00022622133782893643,
       "local_velocity_L1_to_RadEoS": 0.20601450607919186,
+      "global_velocity_relative_L1_to_RadEoS": 0.01536281014619146,
+      "global_density_relative_L1_to_RadEoS": 0.01936879899269024,
       "density_phase_fit_to_candidate": 0.00120571149606361,
       "local_velocity_L1_to_phase_fitted_candidate": 0.1719564925168053
     },
@@ -41,6 +47,8 @@
       "local_velocity_L1_to_candidate": 0.019522438434307586,
       "local_velocity_L1_to_old": 0.20513031347704322,
       "local_velocity_L1_to_RadEoS": 0.0,
+      "global_velocity_relative_L1_to_RadEoS": 0.0,
+      "global_density_relative_L1_to_RadEoS": 0.0,
       "density_phase_fit_to_candidate": -0.0005835906603890422,
       "local_velocity_L1_to_phase_fitted_candidate": 0.012786138118408591
     }

@@ -11,6 +11,8 @@
       "local_velocity_L1_to_candidate": 0.0,
       "local_velocity_L1_to_old": 0.024445017722381324,
       "local_velocity_L1_to_RadEoS": 0.013808179738069278,
+      "global_velocity_relative_L1_to_RadEoS": 0.0038324564004138984,
+      "global_density_relative_L1_to_RadEoS": 0.00770855164601111,
       "density_phase_fit_to_candidate": -1.0393162025446046e-15,
       "local_velocity_L1_to_phase_fitted_candidate": 2.233057540632147e-14
     },
@@ -21,6 +23,8 @@
       "local_velocity_L1_to_candidate": 0.024445017722381324,
       "local_velocity_L1_to_old": 0.0,
       "local_velocity_L1_to_RadEoS": 0.03822011283179916,
+      "global_velocity_relative_L1_to_RadEoS": 0.007603737883144146,
+      "global_density_relative_L1_to_RadEoS": 0.010951873159140162,
       "density_phase_fit_to_candidate": 0.0002526197849765266,
       "local_velocity_L1_to_phase_fitted_candidate": 0.02211264865497067
     },
@@ -31,6 +35,8 @@
       "local_velocity_L1_to_candidate": 0.024431593672009994,
       "local_velocity_L1_to_old": 5.213643077102166e-05,
       "local_velocity_L1_to_RadEoS": 0.038206573044253504,
+      "global_velocity_relative_L1_to_RadEoS": 0.007601750618756682,
+      "global_density_relative_L1_to_RadEoS": 0.010950169163019175,
       "density_phase_fit_to_candidate": 0.00025208172145881774,
       "local_velocity_L1_to_phase_fitted_candidate": 0.022094866986014684
     },
@@ -41,6 +47,8 @@
       "local_velocity_L1_to_candidate": 0.016665437069008075,
       "local_velocity_L1_to_old": 0.04071121967855277,
       "local_velocity_L1_to_RadEoS": 0.0,
+      "global_velocity_relative_L1_to_RadEoS": 0.0,
+      "global_density_relative_L1_to_RadEoS": 0.0,
       "density_phase_fit_to_candidate": -0.00045677663268227624,
       "local_velocity_L1_to_phase_fitted_candidate": 0.012271273091346409
     },
@@ -51,6 +59,8 @@
       "local_velocity_L1_to_candidate": 0.024431593672009994,
       "local_velocity_L1_to_old": 5.213643077102166e-05,
       "local_velocity_L1_to_RadEoS": 0.038206573044253504,
+      "global_velocity_relative_L1_to_RadEoS": 0.007601750618756682,
+      "global_density_relative_L1_to_RadEoS": 0.010950169163019175,
       "density_phase_fit_to_candidate": 0.00025208172145881774,
       "local_velocity_L1_to_phase_fitted_candidate": 0.022094866986014684
     }

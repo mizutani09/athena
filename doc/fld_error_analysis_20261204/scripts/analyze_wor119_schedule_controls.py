@@ -36,6 +36,7 @@ def main():
         v=d["vel"]
         vc=np.interp(x,baseline["x"],baseline["vel"])
         vr=np.interp(x,ref["x"],ref["vel"])
+        rr=np.interp(x,ref["x"],ref["rho"])
         vo=np.interp(x,data["old"]["x"],data["old"]["vel"])
         fit=minimize_scalar(lambda shift:np.mean((d["rho"][near]-np.interp(
             x[near]-shift,baseline["x"],baseline["rho"]))**2),
@@ -45,6 +46,8 @@ def main():
                     "local_velocity_L1_to_candidate":float(np.mean(abs(v[near]-vc[near]))),
                     "local_velocity_L1_to_old":float(np.mean(abs(v[near]-vo[near]))),
                     "local_velocity_L1_to_RadEoS":float(np.mean(abs(v[near]-vr[near]))),
+                    "global_velocity_relative_L1_to_RadEoS":float(np.mean(abs(v-vr))/np.mean(abs(vr))),
+                    "global_density_relative_L1_to_RadEoS":float(np.mean(abs(d["rho"]-rr))/np.mean(abs(rr))),
                     "density_phase_fit_to_candidate":float(fit.x),
                     "local_velocity_L1_to_phase_fitted_candidate":float(np.mean(abs(v[near]-vcf[near])))}
     result={"window_code":list(a.window),"cases":rows}

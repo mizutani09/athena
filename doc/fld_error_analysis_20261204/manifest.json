@@ -850,9 +850,9 @@
     "binary_sha256": "42aca8a99543094a6a91a6531fe419514db577ff8765e5e3dcadf40cde8cef3b",
     "field_sha256": "e02361b9572999e00054aa3e6181e771e2ebbb9d6d66a756588d2e1a069090e4",
     "artifact_hashes": {
-      "scripts/analyze_wor119_schedule_controls.py": "bf0c7e025eb2d46484e3407d95089f9c05eeb6eac1cc358ed880a7e24c042932",
-      "wor119_schedule_controls_t050.json": "c4e5a3408a598f4dc544a8e29e27a227bbc88ca726dccb7ca67dbebb8ea425d3",
-      "wor119_schedule_controls_t050.png": "1260a45d5eceee51a0c2cae3457368d238b50dcf1cac6d1975c731c5be34b626",
+      "scripts/analyze_wor119_schedule_controls.py": "906228e2c58b9a700799e799a367d2d6089f774b647f565bd5de35c447c3c919",
+      "wor119_schedule_controls_t050.json": "7fdc759a025de1dd7122abe41f62e5a0d0e51798cc2bc75f0c9b48dd5a78ed12",
+      "wor119_schedule_controls_t050.png": "c06632bf9d182733bc8bf5924c5de79c1f8abda3cfefc150da84d52a248255cc",
       "logs/wor119_schedule_all_355975.tar.gz": "65c004ef6c303a7c0ee6a162128d1ab5a54d43d782a1c23c97d09d6503599e3d",
       "logs/wor119_schedule_analysis.log.gz": "588e792d74595d1646c1450d40913914c06856a0f5aaef5587b33879becc395b"
     }
@@ -902,7 +902,7 @@
       "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98",
       "scripts/wor119_send_only_thin.sbatch": "68946c614a3311beb54012c681d86f3b8a48e9c143918ee7ce7a342b4fbd38f9",
       "logs/wor119_send_only_355984.tar.gz": "63289a0f40c7db6662762fdab1911517592921119d9c02b7313e1835b50b5deb",
-      "logs/wor119_send_only_t050_analysis.log.gz": "ae605089f4c04eb696383c2adbd07910a98955477cd076329c5840c6160080d7"
+      "logs/wor119_send_only_t050_analysis.log.gz": "b939bff2fc703ca72db42b65d00a69849c70cba5c340f84fde0e249044fbb26b"
     }
   },
   "thermal_initial_ab_N256": {
@@ -946,11 +946,11 @@
     "field_sha256": "ee4309f0af5c81fb6a54c073a551e40b028528c80c1cfe04b3106db9382136ce",
     "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
     "artifact_hashes": {
-      "scripts/analyze_wor119_schedule_controls.py": "bf0c7e025eb2d46484e3407d95089f9c05eeb6eac1cc358ed880a7e24c042932",
-      "wor119_schedule_controls_t100.json": "fed27691d04f10265188bf855ea160ebcfc7f0bcc982850cefe505d94aeb9a26",
+      "scripts/analyze_wor119_schedule_controls.py": "906228e2c58b9a700799e799a367d2d6089f774b647f565bd5de35c447c3c919",
+      "wor119_schedule_controls_t100.json": "56b6450724a77beca4ac93c43300537f657367722937e612f7096519f668b688",
       "wor119_schedule_controls_t100.png": "c9b1a2c35d9b31341c883a2b4788aee74be35fbcd179731ae8d6250a90af383b",
       "logs/wor119_schedule_all_t100_355988.tar.gz": "b51e7e5a4db92a36dda1fefd3a2fabfa56e42ee10af34ee957d263a3f1e20b00",
-      "logs/wor119_schedule_t100_analysis.log.gz": "000a5468e83b488c16b18bbb1090f569a6e95bdc26efb8461ab2a2de28effd22"
+      "logs/wor119_schedule_t100_analysis.log.gz": "dd88223a319c29c79442901618beadcaafbfbd38351043bbc22059ef7f1b9d09"
     }
   },
   "wor119_send_fields_t050": {
@@ -969,6 +969,11 @@
       "wor119_send_fields_t100_schedule_all.json": "403d75e28c4fc38c19a56496ab498a535b2d85c3ece359d4b557234fc88da695",
       "wor119_send_fields_t100_schedule_all.png": "d6f009a13f09778240d21032b67e6a2c969a30d248362c6a9ce90fc35155079b",
       "logs/wor119_send_fields_t100_analysis.log.gz": "429f6d5ebf89c78261bf9e0f117eb34afdb0e1b19484c00b626d47fbeaaa38f4"
+    }
+  },
+  "report_validation": {
+    "artifact_hashes": {
+      "scripts/validate_report.py": "dac14976cab9358a54a5f94279c0c521e5eed01b0f9bdc0f4c8ed5a8f4e90ae6"
     }
   }
 }
