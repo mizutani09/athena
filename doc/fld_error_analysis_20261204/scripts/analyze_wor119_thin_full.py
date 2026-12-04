@@ -28,6 +28,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archive", type=Path, required=True)
     p.add_argument("--candidate", type=Path, required=True)
+    p.add_argument("--candidate-full", type=Path)
     p.add_argument("--old-thin", type=Path, required=True)
     p.add_argument("--pressure-off", type=Path)
     p.add_argument("--index", type=int, choices=(10, 20), required=True)
@@ -43,6 +44,8 @@ def main():
     }
     if a.pressure_off:
         paths["candidate_pressure_off_N1024"] = a.pressure_off
+    if a.candidate_full:
+        paths["candidate_full_N1024"] = a.candidate_full
     cases = {key: read(path) for key, path in paths.items()}
     reference, old_full = cases["RadEoS_N4096"], cases["old_full_N1024"]
     rows = {}
@@ -71,6 +74,11 @@ def main():
     ]
     if a.pressure_off:
         pair_names.append(("candidate_pressure_off_N1024", "candidate_thin_N1024"))
+    if a.candidate_full:
+        pair_names.extend([
+            ("candidate_full_N1024", "candidate_thin_N1024"),
+            ("candidate_full_N1024", "old_full_N1024"),
+        ])
     for left, right in pair_names:
         aa, bb = cases[left], cases[right]
         x, rho, vel = aa["x"], aa["rho"], aa["vel"]
@@ -91,7 +99,7 @@ def main():
         }
     result = {"index":a.index,"window":a.window,"cases":rows,"pairwise":pairs}
     a.out.mkdir(parents=True,exist_ok=True)
-    stem=f"wor119_thin_full_{index}"
+    stem=f"wor119_thin_full_{index}"+("_exact" if a.candidate_full else "")
     (a.out/f"{stem}.json").write_text(json.dumps(result,indent=2)+"\n")
     fig,axes=plt.subplots(2,1,figsize=(8,6),sharex=True,constrained_layout=True)
     for key,d in cases.items():

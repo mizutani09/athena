@@ -936,5 +936,13 @@
       "logs/thermal256_average_355985.tar.gz": "3f6bd0ed30130dfee7a967c96adb3f968f804f9f97c57dab7e0e769851d0d152",
       "logs/thermal256_initial_ab_analysis.log.gz": "0079188e1d082e876242e9a49f356c25b6a5c99c31c7555fa143a5f170f590fd"
     }
+  },
+  "thermal128_dt_half_pending": {
+    "job": "356026",
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "logs/thermal128_dt_half.input": "47f381b3a6428f575d1687d683c0569951d7b1d5018a2a9da147ec591f0c168f",
+      "scripts/thermal128_dt_half_xd.sbatch": "af1a179fa6d83ab7f5798659bf9a5f7e9b7ea10fdb86596809c9146b9b9a2550"
+    }
   }
 }
