@@ -1,0 +1,17 @@
+{
+  "path": "/work/mizutaniks/wor91/eos_material_20261120/nata_material96_long_344177/out/wor91_nata_material96_long_344177.final.rst",
+  "file_size": 18455480,
+  "parameter_bytes": 22044,
+  "meshblocks": 32,
+  "root_level": 2,
+  "root_grid": [
+    64,
+    64,
+    32
+  ],
+  "time": 90000.0,
+  "dt": 0.06216531291437691,
+  "cycle": 1362142,
+  "meshblock_data_bytes": 576000,
+  "minimum_expected_bytes": 18455448
+}

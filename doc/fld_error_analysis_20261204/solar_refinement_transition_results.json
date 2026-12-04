@@ -1,0 +1,95 @@
+{
+  "lineage": "48 km smoke restart seeded directly from 96 km job 344177 at t=90000",
+  "lineage_proof": "logs/solar_refinement_seed_metadata.json",
+  "snapshots": {
+    "96": {
+      "time": 90000.0,
+      "dz": 9600000.0,
+      "prim_sha256": "2fc5cf904a0ea0d685f7b068aaa5c1dc01c0794d4874ff68533d042e3a850b51",
+      "uov_sha256": "98e49f2917ea43aec486a83714d9e3a9747b2cee03299eea19f41b962815ce71"
+    },
+    "48_smoke": {
+      "time": 90001.0,
+      "dz": 4800000.0,
+      "prim_sha256": "78079410e3b9b705f0ee9e6a4eb61052eb83be38c55af099dcec83c575fa1aa2",
+      "uov_sha256": "45d83ca0fff0d93f69dedbe63c56b095def575aa8455eada2d829a94d3328d60"
+    }
+  },
+  "histories_sha256": {
+    "96": "0cbcd47563387609b0c7a151023a7991c40b5bd31d4c0884b0bb9907572765ae",
+    "48_smoke": "fc20324b27d25640ca4dc6fb6473c1151da7db27639f36a95c06dac124392577",
+    "48_long": "73d661e0f1fc22936b5b37c42c9c698b50562a60ad5ad3c2be4aebb1ad2c0cea"
+  },
+  "windows": {
+    "96_last_10s": {
+      "n": 21,
+      "mean_top_radiative_flux_cgs": 63264723809.52381,
+      "mean_top_total_flux_cgs": 63300804761.90476,
+      "mean_bottom_total_flux_cgs": 71971518157.33333
+    },
+    "48_smoke_first_1s": {
+      "n": 2,
+      "mean_top_radiative_flux_cgs": 49913600000.0,
+      "mean_top_total_flux_cgs": 50249050000.0,
+      "mean_bottom_total_flux_cgs": -1455280338686.0
+    },
+    "48_long_first_10s": {
+      "n": 20,
+      "mean_top_radiative_flux_cgs": 54918205000.0,
+      "mean_top_total_flux_cgs": 55611030000.0,
+      "mean_bottom_total_flux_cgs": 122466414040.95
+    },
+    "48_long_final_10s": {
+      "n": 21,
+      "mean_top_radiative_flux_cgs": 54796390476.190475,
+      "mean_top_total_flux_cgs": 55570595238.09524,
+      "mean_bottom_total_flux_cgs": 62441144344.7619
+    }
+  },
+  "one_second_radiative_flux_drop": -0.19128566032105798,
+  "first_10s_vs_96_last_10s_radiative_flux_drop": -0.13193006002291807,
+  "snapshot_flux_reconstruction": {
+    "96_native": {
+      "mean_flux_cgs": 62840004250.06807,
+      "mean_face_sigma_cm_inv": 4.295674696489579e-08,
+      "mean_face_lambda": 0.2391938877267228,
+      "aux_ghost_fallback_fraction": 0.997314453125,
+      "opacity_ghost_floor_fraction": 0.1015625
+    },
+    "48_smoke_native": {
+      "mean_flux_cgs": 50944620973.45302,
+      "mean_face_sigma_cm_inv": 2.928654679082672e-08,
+      "mean_face_lambda": 0.13651050426531725,
+      "aux_ghost_fallback_fraction": 0.01483154296875,
+      "opacity_ghost_floor_fraction": 0.0
+    },
+    "48_smoke_coarsened_to_96": {
+      "mean_flux_cgs": 56586619318.41414,
+      "mean_face_sigma_cm_inv": 4.320274094796616e-08,
+      "mean_face_lambda": 0.2328280899982964,
+      "aux_ghost_fallback_fraction": 0.97998046875,
+      "opacity_ghost_floor_fraction": 0.30615234375
+    }
+  },
+  "coarse_48_smoke_vs_96_state": {
+    "rho": {
+      "all_relative_l1": 0.0015263981231521577,
+      "top_relative_l1": 0.06730265612133976,
+      "top_mean_change": 0.059101601112732105,
+      "fine_top_mean_change": -0.18985911018484558
+    },
+    "temperature": {
+      "all_relative_l1": 0.002903440745552281,
+      "top_relative_l1": 0.030211040348711412,
+      "top_mean_change": -0.027756509775530902,
+      "fine_top_mean_change": -0.08041779340160216
+    },
+    "erad": {
+      "all_relative_l1": 0.0028426750061096833,
+      "top_relative_l1": 0.1042599413523088,
+      "top_mean_change": -0.0889491422485611,
+      "fine_top_mean_change": -0.2953668015287987
+    }
+  },
+  "interpretation_limit": "The 48 km field is one second after refinement, not the exact t=90000 prolongated state. Restart transients and physical evolution are therefore inseparable from static grid effects."
+}

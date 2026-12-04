@@ -192,7 +192,8 @@
     "mach5_saved_phase_audit_20261204.py": "c61857190a85a80c6d3fe18991f3e29d033d19e6dc6f4ef6782bd8df083a0c17",
     "solar_saved_top_flux_audit_20261204.py": "43c6257bdc92739736621cbe63f143427f8b6f53e783cd9ee73b0185f8249a23",
     "streaming_archived_extrapolation_20261204.py": "c3993a57a5e064b3f3938ea43c800e99ca26c2b61a058a21b31f2dc4f1086b7d",
-    "wor119_saved_shock_phase_audit_20261204.py": "85df54d6cc0ab47be6d83c34a083ea4deb62c8dfc16335075dbe29d5a62d46da"
+    "wor119_saved_shock_phase_audit_20261204.py": "85df54d6cc0ab47be6d83c34a083ea4deb62c8dfc16335075dbe29d5a62d46da",
+    "solar_refinement_transition_audit_20261204.py": "9263bef9572ea19d0b427a8b18eaf336190f8e495ab0c3741a847aca81d9c738"
   },
   "archived_inputs": {
     "wor59_summary_sha256": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120",
@@ -268,7 +269,10 @@
     "logs/solar_source_96.patch": "57e4dfdfd580c8c4329c784959ef84cdbccded37ef27d01a92feb134053fe70f",
     "logs/solar_source_48.patch": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88",
     "wor119_saved_shock_phase_results.json": "4fbbbac8388858410c87ad52cd9cf9c99997688681ba575d9af1ee566e34c355",
-    "wor119_saved_shock_phase.png": "3d91902341a400a5a5790958cf1507d73f7388e48a64c1dc7cd90350a4fb2766"
+    "wor119_saved_shock_phase.png": "3d91902341a400a5a5790958cf1507d73f7388e48a64c1dc7cd90350a4fb2766",
+    "solar_refinement_transition_results.json": "4de8d8f0223526a96467bb8d95695dc3d0b42cac2595526110bc11ae9bcddf82",
+    "solar_refinement_transition.png": "3ad85cb5db6eb0eab0c15cfcc5045723566920384df069b44f8c3e03de38ad87",
+    "logs/solar_refinement_seed_metadata.json": "634aa912c7b3df36054b38fb5e8b3ff02c0507b4c2116a3442a0032c1c664bdb"
   },
   "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
   "solar_source_inspection": {
@@ -296,5 +300,14 @@
       "working_src_diff_path": "logs/solar_source_48.patch",
       "working_src_diff_sha256": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88"
     }
+  },
+  "solar_refinement_transition": {
+    "smoke_job": "344421",
+    "source_job": "344177",
+    "seed_restart_time_code": 90000,
+    "first_48km_snapshot_time_code": 90001,
+    "source_binary_sha256": "6042c75d01535e9273e532cb905d51574a0629f99680b8164b3bf93e9da28f65",
+    "local_raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/solar_raw_344421",
+    "smoke_hst_sha256": "fc20324b27d25640ca4dc6fb6473c1151da7db27639f36a95c06dac124392577"
   }
 }
