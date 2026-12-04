@@ -1,0 +1,41 @@
+{
+  "runs": {
+    "one_kelvin": {
+      "initial_HDF_sha256": "74876bb6c037a1dde1512bc4efea2dd78465e74c36c26efd69c278d4442663b0",
+      "final_HDF_sha256": "93594d870d0deb2470246dd1f8a13d0c71ef34fee68bc5287b4a54d8203b3485",
+      "input_sha256": "c407e1c8aab0bc978afe7982980ac4048c73863b12296838714fbbe033bf0613",
+      "log_sha256": "71c4e967ca8deaf11caf7cf693fca4ebf5976247172fe3c8eb6a76d550b04f33",
+      "history_sha256": "d6410acfecedcfb6b25ffb0e98aa020149b13bbbf1408cb9279bb699148f4a1e",
+      "time_s": 1.0000000116860974e-07,
+      "initial_excess_energy_erg": 29969812.605292663,
+      "final_excess_energy_erg": 29969812.60529261,
+      "energy_relative_drift": -1.7763568394002505e-15,
+      "initial_front_10K_cm": 57.72990274159699,
+      "final_front_10K_cm": 57.825204379964674,
+      "matched_analytic_cell_mean_front_10K_cm": 57.82683107621285,
+      "contrast_L1_to_matched_analytic_cell_means": 0.0021574066808063832,
+      "matched_front_residual_cm": -0.0016266962481736869
+    },
+    "microkelvin": {
+      "initial_HDF_sha256": "95466c1afde67822a9efe46b5f21687ded6896a955de5b2758aa20f77436e581",
+      "final_HDF_sha256": "9d07bc4c28fbb73670a58b6d64bf5235330523c3ae7a11ace338ed9d68fb7820",
+      "input_sha256": "46edb251056069669bda1a23ace058d27bf6376edd427f91a770218efb77e30a",
+      "log_sha256": "032d46e728019e18cb69ea3c123be11721b45346478d79af02fdf071d1b60878",
+      "history_sha256": "57717c9217d853f6d9308e37194a20a26ff3d5ccf3a8ac62de05db4c9b731c38",
+      "time_s": 1.0000000116860974e-07,
+      "initial_excess_energy_erg": 30004527.282034375,
+      "final_excess_energy_erg": 30004527.283923227,
+      "energy_relative_drift": 6.295231003150548e-11,
+      "initial_front_10K_cm": 57.713417974023926,
+      "final_front_10K_cm": 57.81268001301656,
+      "matched_analytic_cell_mean_front_10K_cm": 57.81462099882404,
+      "contrast_L1_to_matched_analytic_cell_means": 0.0021618634355208676,
+      "matched_front_residual_cm": -0.0019409858074794784
+    }
+  },
+  "initial_excess_profile_difference_L1": 0.0011585036034761317,
+  "final_excess_profile_difference_L1": 0.00116204317366591,
+  "evolution_only_excess_profile_difference_L1": 1.6808765730084723e-05,
+  "final_front_shift_micro_minus_one_K_cm": -0.012524366948113652,
+  "initial_front_shift_micro_minus_one_K_cm": -0.016484767573061276
+}

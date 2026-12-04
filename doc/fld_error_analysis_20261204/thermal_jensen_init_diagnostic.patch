@@ -1,0 +1,30 @@
+--- a/src/pgen/nrfld_thermal_wave.cpp
++++ b/src/pgen/nrfld_thermal_wave.cpp
+@@ -61,6 +61,7 @@
+ Real similarity_alpha, similarity_beta, similarity_A, similarity_B, similarity_K;
+ bool use_discrete_hot_volume, use_amr_dt, allow_debug_toggles;
+ bool use_analytic_profile_init, analytic_init_lte, analytic_init_cell_average;
++bool analytic_init_cell_average_radiation_lte;
+ std::string hot_init_mode;
+ 
+ Real FixedTimeStep(MeshBlock *pmb);
+@@ -611,6 +612,8 @@
+       pin->GetOrAddBoolean("problem", "use_analytic_profile_init", false);
+   analytic_init_lte = pin->GetOrAddBoolean("problem", "analytic_init_lte", true);
+   analytic_init_cell_average = pin->GetOrAddBoolean("problem", "analytic_init_cell_average", false);
++  analytic_init_cell_average_radiation_lte = pin->GetOrAddBoolean(
++      "problem", "analytic_init_cell_average_radiation_lte", false);
+   hot_init_mode = pin->GetOrAddString("problem", "hot_init_mode", "gas_total");
+   analytic_init_front_radius_phys =
+       pin->GetOrAddReal("problem", "init_front_radius", 50.0);
+@@ -768,7 +771,9 @@
+             }
+             egas_code = std::max(GasEnergyCodeFromTemp(mean_t), egas_floor);
+             if (analytic_init_lte) {
+-              erad_code = std::max(kRadiationConst*mean_t4/egas_unit, erad_floor);
++              erad_code = std::max(analytic_init_cell_average_radiation_lte
++                  ? RadiationEnergyCodeFromTemp(mean_t)
++                  : kRadiationConst*mean_t4/egas_unit, erad_floor);
+             }
+           } else {
+             egas_code = std::max(GasEnergyCodeFromTemp(temp_phys), egas_floor);

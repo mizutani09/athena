@@ -1,0 +1,86 @@
+{
+  "6.25": {
+    "dr_cm": 6.25,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "f5271544e9ed3560b2250a0aa791ddce6c8d6d75082f311889e16d96866b5840",
+    "floor_profile_sha256": "19696022736e29720d9b0f99f936524e9321e8c133de2fcaccd62a9ba15c6e3e",
+    "floor_minus_no_floor_L1": 0.0016588800414458215,
+    "no_floor_to_clipped_similarity_L1": 0.0063472465551582796,
+    "floor_to_clipped_similarity_L1": 0.0046883866862203315,
+    "no_floor_10K_interpolated_front_cm": 59.45086571609407,
+    "floor_10K_interpolated_front_cm": 59.423103315873,
+    "maximum_pointwise_floor_effect_K": 2.1795242290976375
+  },
+  "3.125": {
+    "dr_cm": 3.125,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "cd4cde3d292bf3a3124c2d5b60e73e6d202fc18cfa6e7b4b08982ffb8dce866c",
+    "floor_profile_sha256": "94cce24142a084c308478caeee6175b5354bac456b7fcc701e143dc2249e3a3e",
+    "floor_minus_no_floor_L1": 0.0005889019313091208,
+    "no_floor_to_clipped_similarity_L1": 0.0017907698868460606,
+    "floor_to_clipped_similarity_L1": 0.0014717442189803116,
+    "no_floor_10K_interpolated_front_cm": 57.77960364225108,
+    "floor_10K_interpolated_front_cm": 57.76357167656693,
+    "maximum_pointwise_floor_effect_K": 1.4458371288301635
+  },
+  "1.5625": {
+    "dr_cm": 1.5625,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "d36a4aeec381f892f21ac8c0c7aeea7f0c5c430f0d5889a3c3a0cf528e7421c3",
+    "floor_profile_sha256": "a9933e519460905f14393682b34293057e9fd6b753af4cf66ad00b47464c977f",
+    "floor_minus_no_floor_L1": 0.0007346055566389359,
+    "no_floor_to_clipped_similarity_L1": 0.00029280277273258234,
+    "floor_to_clipped_similarity_L1": 0.0006075657515024056,
+    "no_floor_10K_interpolated_front_cm": 56.918298286592865,
+    "floor_10K_interpolated_front_cm": 56.91141081203378,
+    "maximum_pointwise_floor_effect_K": 3.394798984959408
+  },
+  "0.78125": {
+    "dr_cm": 0.78125,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "8ea200103886d40c4e2e7801720abe4d39803225e7f606390d3c0bb954b392b2",
+    "floor_profile_sha256": "104832bd421c28d03b6e127a8889aaa26900b178de1c1955aca0fb849c31687c",
+    "floor_minus_no_floor_L1": 0.0004970800719028097,
+    "no_floor_to_clipped_similarity_L1": 0.001641873901483106,
+    "floor_to_clipped_similarity_L1": 0.0011448000694921157,
+    "no_floor_10K_interpolated_front_cm": 56.22817082047147,
+    "floor_10K_interpolated_front_cm": 56.06186290600698,
+    "maximum_pointwise_floor_effect_K": 4.861397319360902
+  },
+  "0.390625": {
+    "dr_cm": 0.390625,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "88125d157ff73d4db5fd57b20294a0a1a63410d4423930094b0bb1ee854e159d",
+    "floor_profile_sha256": "5cf6041a0af00ff5ed3dcce7d5f83cdf16c532f98fa3ac97ae4c6384428dc40b",
+    "floor_minus_no_floor_L1": 0.0002891179757847082,
+    "no_floor_to_clipped_similarity_L1": 0.0007054210474462305,
+    "floor_to_clipped_similarity_L1": 0.00041630517587740016,
+    "no_floor_10K_interpolated_front_cm": 55.8317282132991,
+    "floor_10K_interpolated_front_cm": 55.70499476984822,
+    "maximum_pointwise_floor_effect_K": 5.694465964668813
+  },
+  "0.195312": {
+    "dr_cm": 0.1953125,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "b3d0a941ab00140a3828a2563156d68de9386c5d952ec9538150c84655d27c22",
+    "floor_profile_sha256": "cc1898bf245847daa5fcd05fef0cbf0c5a2276d238a2073fdd7fb8786a9346cd",
+    "floor_minus_no_floor_L1": 0.00016791526828135214,
+    "no_floor_to_clipped_similarity_L1": 0.00028539778190726436,
+    "floor_to_clipped_similarity_L1": 0.0001174992704286316,
+    "no_floor_10K_interpolated_front_cm": 55.644384730381034,
+    "floor_10K_interpolated_front_cm": 55.56547859834685,
+    "maximum_pointwise_floor_effect_K": 6.636801733776151
+  },
+  "0.0976562": {
+    "dr_cm": 0.09765625,
+    "dt_s": 2.5e-10,
+    "no_floor_profile_sha256": "d3cc29add23635072a49af10840ed277a429e8ea40f1c60a55529dba957dcf3f",
+    "floor_profile_sha256": "06ca664758819f98b9685f60bdab4bffa520c759cbfeca56d1b3ad4bf83e2d23",
+    "floor_minus_no_floor_L1": 0.00011360266511864973,
+    "no_floor_to_clipped_similarity_L1": 0.00012700801431262502,
+    "floor_to_clipped_similarity_L1": 4.05502499017153e-05,
+    "no_floor_10K_interpolated_front_cm": 55.56102563680952,
+    "floor_10K_interpolated_front_cm": 55.516515710322636,
+    "maximum_pointwise_floor_effect_K": 8.318424103438797
+  }
+}

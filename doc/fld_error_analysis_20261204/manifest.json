@@ -1165,7 +1165,7 @@
       "thermal_radial_face_operator_dr3.125.npz": "d31ae5fc091b7b7a6da75418ec329a42c1a2278322943b7ed93c88579fbffd24",
       "thermal_radial_face_operator_dr6.25.npz": "6031c12f7024fe994c486936cb8dd9ff1fac1829227c56580ea4f7c62eb4a810",
       "thermal_radial_face_operator.png": "5c9f9c2369ad108e9edf19a2fbffebe38a2c837940bbce396b2a791ce8517e45",
-      "thermal_radial_face_operator_results.json": "75786887c2835752aebb158437658dc7b4d824e5db539ba093997aed1aef8f13",
+      "thermal_radial_face_operator_results.json": "a5ae7804d924d05b0aa89f93ae57f31341609305df46024efbdb3ccdfd41d64c",
       "logs/thermal_radial_face_operator.log.gz": "3542b12582c7c91cba99250c1d981778828990f50590e8414287224a8a514437",
       "thermal_radial_face_dt_quarter_dr0.0976562.npz": "d3cc29add23635072a49af10840ed277a429e8ea40f1c60a55529dba957dcf3f",
       "thermal_radial_face_dt_quarter_dr0.195312.npz": "b3d0a941ab00140a3828a2563156d68de9386c5d952ec9538150c84655d27c22",
@@ -1175,9 +1175,9 @@
       "thermal_radial_face_dt_quarter_dr3.125.npz": "cd4cde3d292bf3a3124c2d5b60e73e6d202fc18cfa6e7b4b08982ffb8dce866c",
       "thermal_radial_face_dt_quarter_dr6.25.npz": "f5271544e9ed3560b2250a0aa791ddce6c8d6d75082f311889e16d96866b5840",
       "thermal_radial_face_dt_quarter.png": "66ba8e13548fae2d811890e0b690ac7df30153215f4c9eb716fceb6daf15ec73",
-      "thermal_radial_face_dt_quarter_results.json": "2b265e50e9f275c2b835bdf384c8fb085cf9e27777018df6a1fc1a6d5c7c0542",
+      "thermal_radial_face_dt_quarter_results.json": "c3dda9b379d74b16d013bb9a7d82c274f9bb35ea2bc5ac3d2ba398f842918469",
       "logs/thermal_radial_face_dt_quarter.log.gz": "452622b61b7662df6c52ac691e084fa882f4a79147955535da91434e4c3c8e49",
-      "scripts/thermal_radial_face_operator.py": "cc6fdc808fc087d5f5bc7648820dcfab67ae91358dc70c0a634e2af34cec9764"
+      "scripts/thermal_radial_face_operator.py": "1a701ab924e12db0a15979736ab97c9b71c896e47450ca2cfe3b449dc1f040aa"
     }
   },
   "thermal_jensen": {
@@ -1185,7 +1185,79 @@
     "artifact_hashes": {
       "thermal_jensen_results.json": "e83737cf5f955d1e0e3087006d76fb57ab69d6de0262f9966978a02d68578c84",
       "logs/thermal_jensen.log.gz": "1ade519434b0829f6e87d093fe0bfb3a7fb3457a5d99df78a40853f6c70980c3",
-      "scripts/analyze_thermal_jensen.py": "f1e67c1e3a89c1918d7298460a46b415f9cf3d009ad65e3855cc80ca4adb2755"
+      "scripts/analyze_thermal_jensen.py": "f1e67c1e3a89c1918d7298460a46b415f9cf3d009ad65e3855cc80ca4adb2755",
+      "thermal_jensen_init_diagnostic.patch": "2f48a59a904f5d66dbdb9a92c274c008ec7175bb63d288bfc35f8a4d494e43dd",
+      "scripts/run_thermal_jensen_ab.sh": "6c6c861ce5c87f85d2fd792639d45c822d9ada72670496ea1d203f274a58d011",
+      "scripts/analyze_thermal_variant_ab.py": "92f6923370212adee515d7254009c283cfd4f35ec16b3e62653658e0bebcc7b2",
+      "thermal_jensen_n64_ab_results.json": "c2313ead97255954fbd9bb2119d0de2e61bef17a8af28360ad0e7d1f4d1c2c3f",
+      "thermal_jensen_n64_ab.png": "ea762b21c47aa2059471dd129719fb1ba368a20d325093c9ed3e46424cbfeb16",
+      "logs/thermal_init_jensen_build.log.gz": "98d845309cd54c999b50f84d1bf172fcc887ea2b27133560e7923c210be47787"
+    },
+    "diagnostic_binary_sha256": "94d6f31f56b712c5424c6f9ebe3e57e0d836177d6d8e09377c1095867cd98403",
+    "original_cell_average_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c"
+  },
+  "thermal_opacity_floor_controls": {
+    "frozen_source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "local_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "local_input_sha256": {
+      "thermal64_opacity_floor_zero": "abe1852fb0d64f4dd9a27f43a3cc9ed11f8057507d24af3a15e370c6240f9331",
+      "thermal128_opacity_floor_on": "c407e1c8aab0bc978afe7982980ac4048c73863b12296838714fbbe033bf0613",
+      "thermal128_opacity_floor_off_retry": "ac53eee15301fae5c1f7d7c43ae046c1b0a23798e5f87022e76be90a1447cb9e"
+    },
+    "n256_xd_job": "356110 afterok:356104",
+    "artifact_hashes": {
+      "thermal_radial_face_opacity_floor_dr1.5625.npz": "a9933e519460905f14393682b34293057e9fd6b753af4cf66ad00b47464c977f",
+      "thermal_radial_face_opacity_floor_dr3.125.npz": "94cce24142a084c308478caeee6175b5354bac456b7fcc701e143dc2249e3a3e",
+      "thermal_radial_face_opacity_floor_dr0.390625.npz": "5cf6041a0af00ff5ed3dcce7d5f83cdf16c532f98fa3ac97ae4c6384428dc40b",
+      "thermal_radial_face_opacity_floor_dr0.78125.npz": "104832bd421c28d03b6e127a8889aaa26900b178de1c1955aca0fb849c31687c",
+      "thermal_radial_face_opacity_floor_dr0.0976562.npz": "06ca664758819f98b9685f60bdab4bffa520c759cbfeca56d1b3ad4bf83e2d23",
+      "thermal_radial_face_opacity_floor_dr6.25.npz": "19696022736e29720d9b0f99f936524e9321e8c133de2fcaccd62a9ba15c6e3e",
+      "thermal_radial_face_opacity_floor_dr0.195312.npz": "cc1898bf245847daa5fcd05fef0cbf0c5a2276d238a2073fdd7fb8786a9346cd",
+      "thermal_radial_face_opacity_floor.png": "e3d377c1aa27a201f36cd0411e085c480e3d583d1a9ad4caa1acd3646f39ad8c",
+      "thermal_radial_face_opacity_floor_results.json": "20316e2ad3bc940c16196a7d47fdbf9dbbf4b9f3e40d19b464722a8c98bf3fad",
+      "thermal_radial_opacity_floor_comparison.png": "7066024942dc5b16686f910634d1c16a23f52fe6f7e0df355c43ea36caf94d5b",
+      "thermal_radial_opacity_floor_comparison_results.json": "f3373b8cf0e7e9357f150f4492c337b55ffb82d57f3a006e32e80ff0fbd79b62",
+      "thermal_opacity_face_snapshot.png": "8a6dfebf0c09fc100ed0c00efe7bd0e5e00b831c60a776902795028f1c0f0bb7",
+      "thermal_opacity_face_snapshot_results.json": "67086f52c028349632e399180ee38a148daffeba4c915bc02bb86131fc0a0d91",
+      "thermal_opacity_floor_n64_ab.png": "b772210c1c137f02e78ffc569891e78388d349e213dfe5dc4ddf3dd3d35ed1a0",
+      "thermal_opacity_floor_n64_ab_results.json": "8558c474bd94aeaf8ac5f6054f4dcd61d47115ece8885295ca464bd87aacc893",
+      "thermal_opacity_floor_n128_ab.png": "33e2e09cfa1ee15e3c2d7a74c33efcc13265535ba9b6adc434b982b294c8e024",
+      "thermal_opacity_floor_n128_ab_results.json": "6c5231c8c1bd66cc1f0c671abe7e44ae7fb1d81041a7d4d5fd386d58166ff812",
+      "scripts/analyze_thermal_opacity_face_snapshot.py": "14c55272524645db4d24b41b4142711bb7978c398a285a6fbccb5d4a05e49287",
+      "scripts/analyze_thermal_radial_opacity_floor.py": "df0b4e978f13bd801fdbc25f01b5b35622379082ed91b33dc57746a0550e15fa",
+      "scripts/run_thermal_opacity_floor_ab.sh": "b1134718f94067bf9977fe14d97e7de1a8765dc17154319da94d07a329265575",
+      "scripts/run_thermal128_opacity_floor_ab.sh": "6b68775b5dc73b0a48f2b46aae72f7078c11a8724ce3d91a4942d24a58f30731",
+      "scripts/analyze_thermal_variant_ab.py": "92f6923370212adee515d7254009c283cfd4f35ec16b3e62653658e0bebcc7b2",
+      "scripts/thermal256_opacity_floor_zero_xd.sbatch": "f4dfd7828414f27bab25d739d500a4c458ca2bd7578d73b14ba888d7ebdb934b",
+      "logs/thermal256_opacity_floor_zero.input": "a5454b4160effdca669df20aea028a38c437e6e8dc7d38612c5a18cae8f5d912",
+      "logs/thermal256_opacity_floor_zero_submission.txt": "0cc5dfcd6543b04bef5464b470d283d6640ecad7c5934ac533348ac1fea8f9b5",
+      "logs/thermal_local_control_runs.tar.gz": "9143acf62c584c1999b090acb77df9f74dac78af42dbf0f9e23d03d0c5ee1a54"
+    }
+  },
+  "thermal_ambient_controls": {
+    "local_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "local_input_sha256": {
+      "thermal64_ambient_microkelvin": "479c953503e4e5c4a27ef463999a6c458073e97203ea21690652cd1eec6dd19c",
+      "thermal64_ambient_microkelvin_backward": "a07d723b9b9c1e73ad57d0ea67f62a474fd35eb5cc711b98136f7a931f1117f5",
+      "thermal64_ambient_microkelvin_relaxed": "75bedeb2f5a1c31c50e8cda74da7ef52c2206ec6e8707ce963637d69ce741819",
+      "thermal64_ambient_baseline_relaxed": "0299cc42bf1490fde676c57d8f9b5810499e501771f6ef9eb60c641814ab9500",
+      "thermal128_ambient_microkelvin_relaxed": "46edb251056069669bda1a23ace058d27bf6376edd427f91a770218efb77e30a"
+    },
+    "artifact_hashes": {
+      "thermal_ambient_n64_ab.png": "196a8762bcadf909df0e7e4fec20bd5236cd44e9a71b91c679634f693844bd38",
+      "thermal_ambient_n64_ab_results.json": "34b621756ef435306720c49795c444194e54c4201ca32eef679440050df9a847",
+      "thermal_ambient_n128_ab.png": "39b81a0ff650bc1160a87d6d3999775c3b7479a1b099bb2c083b89b3d15fb914",
+      "thermal_ambient_n128_ab_results.json": "5f7f2c60c83ec5ebc41a4726390386781c039406729ccab057ffa1d7f277c6ed",
+      "scripts/analyze_thermal_ambient_ab.py": "c80c870cd653c0652ddc17946505af405e7173d78ce533fb201f42cae3a7a48f",
+      "scripts/run_thermal64_ambient_microkelvin.sh": "0b72c64a20f4f405b73768b9bb8e97d36bc9faa2196aab04da2c6a2961479b8b",
+      "scripts/run_thermal64_ambient_microkelvin_relaxed.sh": "8a84c22f8128421ce466bf41d14780baea558a9d4e088443ebe5fefe349a6f9a",
+      "scripts/run_thermal64_ambient_baseline_relaxed.sh": "10d0ddde8a1e6660b9574e49fe6e441ad31c655510ade6f7e18a32c5e76619f5",
+      "scripts/run_thermal128_ambient_microkelvin_relaxed.sh": "a0579269cfcfdb47188ec6876f35b4226015e7fae5786524b31247e60b879f72",
+      "logs/thermal64_ambient_microkelvin.log.gz": "8e2de043bf1f373b49be08a50edab428d7d64ad7f29633eff53be4fa1b6f3f65",
+      "logs/thermal64_ambient_microkelvin_backward.log.gz": "c94a4924a5f13d800ae72dca1f6244531c6f1917b018d86f5a944a3827884427",
+      "logs/thermal64_ambient_microkelvin_relaxed.log.gz": "b8ca8c0ccdb6d61964d07b29c4d0bf567b4fd08f89d98df4da777d3e2dcc125f",
+      "logs/thermal128_ambient_microkelvin_relaxed.log.gz": "7b969c1311ddb545f5f630d0fb97b66a22ec3d1cf3aeaa82a5344d0ee925e1fb",
+      "logs/thermal_local_control_runs.tar.gz": "9143acf62c584c1999b090acb77df9f74dac78af42dbf0f9e23d03d0c5ee1a54"
     }
   }
 }

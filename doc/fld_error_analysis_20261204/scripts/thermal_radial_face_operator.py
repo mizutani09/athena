@@ -14,24 +14,28 @@ from scipy.linalg import solve_banded
 from thermal_radial_ambient_control import A_RAD,C_LIGHT,CV,T0,T1,coefficients,reference,evolve
 
 
-def face_flux_and_derivatives(left,right):
+def face_flux_and_derivatives(left,right,opacity_floor):
     """(T_R^4-T_L^4)/[0.5(sqrt(T_L)+sqrt(T_R))] and its derivatives."""
-    sl=np.sqrt(left); sr=np.sqrt(right)
+    raw_sl=np.sqrt(left); raw_sr=np.sqrt(right)
+    floor_s=opacity_floor/1e-3
+    sl=np.maximum(raw_sl,floor_s); sr=np.maximum(raw_sr,floor_s)
+    dsl=np.where(raw_sl>floor_s,.5/raw_sl,0.)
+    dsr=np.where(raw_sr>floor_s,.5/raw_sr,0.)
     sig=.5*(sl+sr)
     e=right**4-left**4
     q=e/sig
-    dq_left=-4*left**3/sig-e*.25/(sl*sig**2)
-    dq_right=4*right**3/sig-e*.25/(sr*sig**2)
+    dq_left=-4*left**3/sig-e*.5*dsl/sig**2
+    dq_right=4*right**3/sig-e*.5*dsr/sig**2
     return q,dq_left,dq_right
 
 
-def face_residual(temp,old,dt,vol,area,width):
+def face_residual(temp,old,dt,vol,area,width,opacity_floor):
     n=len(temp)
     # At every tested resolution sigma_R < Howell-Greenough cap, so the
     # frozen Athena face rule reduces exactly to arithmetic mean opacity.
     g=A_RAD*C_LIGHT/(3*1e-3*CV)
     factor=dt*g*area[1:-1]/width
-    q,dleft,dright=face_flux_and_derivatives(temp[:-1],temp[1:])
+    q,dleft,dright=face_flux_and_derivatives(temp[:-1],temp[1:],opacity_floor)
     flux=factor*q
     res=temp-old
     res[:-1]-=flux/vol[:-1]
@@ -47,7 +51,7 @@ def face_residual(temp,old,dt,vol,area,width):
     return res,ab
 
 
-def evolve_face(initial,edges,dt,nstep):
+def evolve_face(initial,edges,dt,nstep,opacity_floor=0.):
     width=edges[1]-edges[0]
     vol=(edges[1:]**3-edges[:-1]**3)/3
     area=edges**2
@@ -56,7 +60,7 @@ def evolve_face(initial,edges,dt,nstep):
     for _ in range(nstep):
         old=temp.copy()
         for iteration in range(30):
-            res,ab=face_residual(temp,old,dt,vol,area,width)
+            res,ab=face_residual(temp,old,dt,vol,area,width,opacity_floor)
             norm=float(np.max(np.abs(res)))
             if norm<1e-8:
                 total_iters+=iteration; worst=max(worst,norm)
@@ -68,7 +72,7 @@ def evolve_face(initial,edges,dt,nstep):
             for _line in range(20):
                 trial=temp+lam*delta
                 if np.all(trial>0):
-                    trial_res,_=face_residual(trial,old,dt,vol,area,width)
+                    trial_res,_=face_residual(trial,old,dt,vol,area,width,opacity_floor)
                     if np.max(np.abs(trial_res))<norm:
                         temp=trial; break
                 lam*=.5
@@ -88,6 +92,8 @@ def main():
     p.add_argument("--dt",type=float,default=1e-9)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--stem",default="thermal_radial_face_operator")
+    p.add_argument("--sigma-floor",type=float,default=0.,
+                   help="Rosseland opacity floor in cm^-1; default is none")
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
     rows={}
@@ -100,16 +106,17 @@ def main():
         initial=reference(edges,T0,True)
         ref=reference(edges,T1,True)
         conservative,conservative_log=evolve(initial,edges,dt,nstep)
-        face,face_log=evolve_face(initial,edges,dt,nstep)
+        face,face_log=evolve_face(initial,edges,dt,nstep,a.sigma_floor)
         vol=4*math.pi*(edges[1:]**3-edges[:-1]**3)/3
         den=float(np.sum((ref-1.)*vol))
         l1=lambda x,y:float(np.sum(np.abs(x-y)*vol)/den)
         diff=face-conservative
         radius=(edges[1:]**4-edges[:-1]**4)/(4*(edges[1:]**3-edges[:-1]**3)/3)
-        sigma=.001*np.sqrt(max(float(face.max()),float(initial.max())))
+        sigma=max(a.sigma_floor,.001*np.sqrt(max(float(face.max()),float(initial.max()))))
         cap=4/(3*width)
         assert sigma<cap,(width,sigma,cap)
         rows[str(width)]={"dr_cm":width,"dt_s":dt,"steps":nstep,
+                          "rosseland_opacity_floor_cm_inv":a.sigma_floor,
                           "maximum_sigma_R_cm_inv":sigma,"minimum_face_cap_cm_inv":cap,
                           "conservative":conservative_log,"athena_like_face":face_log,
                           "conservative_to_clipped_similarity_L1":l1(conservative,ref),

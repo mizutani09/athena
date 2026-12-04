@@ -1,0 +1,51 @@
+{
+  "runs": {
+    "one_kelvin": {
+      "initial_HDF_sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+      "final_HDF_sha256": "79013cec2c7f47bd35574def8032cf2fe518443fa3cf135e94594558db3f2cad",
+      "input_sha256": "77c5565787e60e28ec92a6d0c29da3716147a970cfe29b487f442df192b70f0a",
+      "log_sha256": "ca9428642c7143acb59d61ed8f22e80a2d88218c3c9e11dcb919d23dabe88638",
+      "history_sha256": "fc9af367dc4d2c5db8472f2aaa5259f67655572fb798d08e13c97f4f2ed446ab",
+      "time_s": 1.0000000116860974e-07,
+      "initial_excess_energy_erg": 29968649.666971773,
+      "final_excess_energy_erg": 29968649.66697192,
+      "energy_relative_drift": 4.884981308350689e-15,
+      "initial_front_10K_cm": 59.69856564623149,
+      "final_front_10K_cm": 60.75429256139995,
+      "matched_analytic_cell_mean_front_10K_cm": 61.22006751568556,
+      "contrast_L1_to_matched_analytic_cell_means": 0.003402652577219181,
+      "matched_front_residual_cm": -0.46577495428560667
+    },
+    "microkelvin": {
+      "initial_HDF_sha256": "f1ac232fd3222b5a7dcab7551c5b3a05c836b482ea2f218ed576bfbbe11108e9",
+      "final_HDF_sha256": "8eeabb6b9cb15179b0bf5024e56373377cbbf69476e616f0a3bf41f005d307b0",
+      "input_sha256": "75bedeb2f5a1c31c50e8cda74da7ef52c2206ec6e8707ce963637d69ce741819",
+      "log_sha256": "5aa40ee34a09d883029830cad639f99cdf733c3c084db03a85e9d6caddcff4b4",
+      "history_sha256": "b5747685d6b9993536c6c0e2978065a935d4577987eeb79dd0765b7bf7d0894f",
+      "time_s": 1.0000000116860974e-07,
+      "initial_excess_energy_erg": 30003350.020399876,
+      "final_excess_energy_erg": 30003350.022280242,
+      "energy_relative_drift": 6.267186769548516e-11,
+      "initial_front_10K_cm": 59.68003737032532,
+      "final_front_10K_cm": 60.19076548278251,
+      "matched_analytic_cell_mean_front_10K_cm": 60.71955635563721,
+      "contrast_L1_to_matched_analytic_cell_means": 0.003412155593175869,
+      "matched_front_residual_cm": -0.5287908728546995
+    }
+  },
+  "initial_excess_profile_difference_L1": 0.0011580718287428089,
+  "final_excess_profile_difference_L1": 0.0011605037979349755,
+  "evolution_only_excess_profile_difference_L1": 1.762843772935635e-05,
+  "final_front_shift_micro_minus_one_K_cm": -0.5635270786174402,
+  "initial_front_shift_micro_minus_one_K_cm": -0.018528275906170677,
+  "relaxed_gate_one_kelvin_reproduction": {
+    "initial_HDF_sha256": "365bc02bc84a8299c214b7fc72e5e982b18d4bf88bef096583fbadda5c2f31ff",
+    "final_HDF_sha256": "e24dc712663d2ce57b4b2d45a7783a5804ac151af3bc0a33f48a2de9f876c645",
+    "input_sha256": "0299cc42bf1490fde676c57d8f9b5810499e501771f6ef9eb60c641814ab9500",
+    "log_sha256": "841bf152b393021ae2ffe4484baf230ca71dc9d2c9157e7a8235552a26a4a137",
+    "initial_Tgas_identical": true,
+    "initial_Erad_identical": true,
+    "final_Tgas_identical": true,
+    "final_Erad_identical": true
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "6.25": {
+    "dr_cm": 6.25,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.036538042479969245,
+    "minimum_face_cap_cm_inv": 0.21333333333333335,
+    "conservative": {
+      "newton_total_iterations": 400,
+      "maximum_accepted_newton_residual_K": 8.893850891866784e-09,
+      "gas_excess_energy_initial_erg": 29965293.625638943,
+      "gas_excess_energy_final_erg": 29965293.62563895,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 400,
+      "maximum_accepted_newton_residual_K": 8.886990754408686e-09,
+      "gas_excess_energy_initial_erg": 29965293.625638943,
+      "gas_excess_energy_final_erg": 29965293.62563895,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.00405736234644659,
+    "athena_like_face_to_clipped_similarity_L1": 0.0046883866862203315,
+    "athena_like_minus_conservative_L1": 0.0017290753063083628,
+    "signed_integrated_difference_K_cm3": -2.852175384759903e-09,
+    "maximum_pointwise_difference_K": 2.473255215677
+  },
+  "3.125": {
+    "dr_cm": 3.125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.03658087698705901,
+    "minimum_face_cap_cm_inv": 0.4266666666666667,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.2197187704288126e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639055,
+      "gas_excess_energy_final_erg": 29965293.625639062,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.1972367541801532e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639055,
+      "gas_excess_energy_final_erg": 29965293.625639055,
+      "energy_relative_drift": 0.0
+    },
+    "conservative_to_clipped_similarity_L1": 0.0017887571934110545,
+    "athena_like_face_to_clipped_similarity_L1": 0.0014717442189803116,
+    "athena_like_minus_conservative_L1": 0.0021436681378550104,
+    "signed_integrated_difference_K_cm3": -2.0273728296160698e-07,
+    "maximum_pointwise_difference_K": 5.160473429893386
+  },
+  "1.5625": {
+    "dr_cm": 1.5625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.03659154984905056,
+    "minimum_face_cap_cm_inv": 0.8533333333333334,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.423722251203685e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": -1.1102230246251565e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 1.4030443473700416e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.002443451938983113,
+    "athena_like_face_to_clipped_similarity_L1": 0.0006075657515024056,
+    "athena_like_minus_conservative_L1": 0.0019053078781040473,
+    "signed_integrated_difference_K_cm3": 2.0204970496706665e-07,
+    "maximum_pointwise_difference_K": 9.431429230612537
+  },
+  "0.78125": {
+    "dr_cm": 0.78125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.03659421584192446,
+    "minimum_face_cap_cm_inv": 1.7066666666666668,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.475797344914099e-13,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 6.075251413051319e-12,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.0011338680516815227,
+    "athena_like_face_to_clipped_similarity_L1": 0.0011448000694921157,
+    "athena_like_minus_conservative_L1": 0.0006446662512135681,
+    "signed_integrated_difference_K_cm3": 3.3098331186920404e-08,
+    "maximum_pointwise_difference_K": 5.0464972716041245
+  },
+  "0.390625": {
+    "dr_cm": 0.390625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.036594882201425594,
+    "minimum_face_cap_cm_inv": 3.4133333333333336,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 6.107891969975299e-13,
+      "gas_excess_energy_initial_erg": 29965293.625639025,
+      "gas_excess_energy_final_erg": 29965293.625639025,
+      "energy_relative_drift": 0.0
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 4.264366637585226e-12,
+      "gas_excess_energy_initial_erg": 29965293.625639025,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 4.440892098500626e-16
+    },
+    "conservative_to_clipped_similarity_L1": 0.0004018665325096737,
+    "athena_like_face_to_clipped_similarity_L1": 0.00041630517587740016,
+    "athena_like_minus_conservative_L1": 0.0002593686405179596,
+    "signed_integrated_difference_K_cm3": 1.0673966244212352e-07,
+    "maximum_pointwise_difference_K": 4.475128454676934
+  },
+  "0.1953125": {
+    "dr_cm": 0.1953125,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.0365950487826341,
+    "minimum_face_cap_cm_inv": 6.826666666666667,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 3.071320975323033e-12,
+      "gas_excess_energy_initial_erg": 29965293.625639036,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 0.0
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.77772382872854e-09,
+      "gas_excess_energy_initial_erg": 29965293.625639036,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 0.0
+    },
+    "conservative_to_clipped_similarity_L1": 0.00014405583524855113,
+    "athena_like_face_to_clipped_similarity_L1": 0.0001174992704286316,
+    "athena_like_minus_conservative_L1": 7.590842237795576e-05,
+    "signed_integrated_difference_K_cm3": 2.5717895368870813e-08,
+    "maximum_pointwise_difference_K": 3.022641044536499
+  },
+  "0.09765625": {
+    "dr_cm": 0.09765625,
+    "dt_s": 2.5000000000000027e-10,
+    "steps": 400,
+    "rosseland_opacity_floor_cm_inv": 0.01,
+    "maximum_sigma_R_cm_inv": 0.03659509042739461,
+    "minimum_face_cap_cm_inv": 13.653333333333334,
+    "conservative": {
+      "newton_total_iterations": 800,
+      "maximum_accepted_newton_residual_K": 2.991202840973983e-10,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.625639036,
+      "energy_relative_drift": 2.220446049250313e-16
+    },
+    "athena_like_face": {
+      "newton_total_iterations": 801,
+      "maximum_accepted_newton_residual_K": 3.1524356458589864e-09,
+      "gas_excess_energy_initial_erg": 29965293.62563903,
+      "gas_excess_energy_final_erg": 29965293.62563903,
+      "energy_relative_drift": 0.0
+    },
+    "conservative_to_clipped_similarity_L1": 4.471007871470468e-05,
+    "athena_like_face_to_clipped_similarity_L1": 4.05502499017153e-05,
+    "athena_like_minus_conservative_L1": 2.4944818506818103e-05,
+    "signed_integrated_difference_K_cm3": 4.9649784727989754e-08,
+    "maximum_pointwise_difference_K": 1.8758132895025152
+  }
+}

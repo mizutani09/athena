@@ -1,0 +1,61 @@
+{
+  "runs": {
+    "floor_on": {
+      "initial_HDF_sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+      "final_HDF_sha256": "79013cec2c7f47bd35574def8032cf2fe518443fa3cf135e94594558db3f2cad",
+      "history_sha256": "fc9af367dc4d2c5db8472f2aaa5259f67655572fb798d08e13c97f4f2ed446ab",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 60.75429256139995,
+      "final_contrast_L1_to_cell_average_reference": 0.0034026525772191795,
+      "initial_excess_energy_erg": 29968649.666971773,
+      "final_excess_energy_erg": 29968649.66697192,
+      "energy_relative_drift": 4.884981308350689e-15
+    },
+    "floor_off": {
+      "initial_HDF_sha256": "808a3c36e19ea17f8cbb7c8b212a3b2c4d2163e70a729c2eae1be797663469c4",
+      "final_HDF_sha256": "39e47a761e5065e341c9072380a6c6dc53c377e3040619c8f7775050196cd9fb",
+      "history_sha256": "a33928d5f6a45eb4c36db126c96a447cee7b36d82270bace74f81b8e63411f4a",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 61.16610503994103,
+      "final_contrast_L1_to_cell_average_reference": 0.0029613941596029285,
+      "initial_excess_energy_erg": 29968649.666971773,
+      "final_excess_energy_erg": 29968649.66697193,
+      "energy_relative_drift": 5.329070518200751e-15
+    }
+  },
+  "cell_average_reference_order": 7,
+  "initial_gas_profile_difference_L1": 0.0,
+  "initial_radiation_gas_equivalent_difference_L1": 0.0,
+  "final_gas_profile_difference_L1": 0.0008490904546980797,
+  "final_radiation_gas_equivalent_difference_L1": 2.577524319752985e-08,
+  "front_shift_alter_minus_base_cm": 0.41181247854107994,
+  "initial_gas_max_abs_difference_K": 0.0,
+  "initial_radiation_max_abs_difference_erg_cm3": 0.0,
+  "final_gas_max_abs_difference_K": 2.9848594665527344,
+  "final_gas_difference_by_radius": {
+    "0-40_cm": {
+      "fraction_of_pair_L1": 0.00027408499559370076,
+      "contrast_L1_contribution": 2.3272295353457652e-07
+    },
+    "40-50_cm": {
+      "fraction_of_pair_L1": 0.02373388653297453,
+      "contrast_L1_contribution": 2.0152216508035973e-05
+    },
+    "50-55_cm": {
+      "fraction_of_pair_L1": 0.4497957910990324,
+      "contrast_L1_contribution": 0.0003819173127855599
+    },
+    "55-60_cm": {
+      "fraction_of_pair_L1": 0.4724828092043673,
+      "contrast_L1_contribution": 0.00040118064330436226
+    },
+    "60-70_cm": {
+      "fraction_of_pair_L1": 0.053713428168032075,
+      "contrast_L1_contribution": 4.5607559146586995e-05
+    },
+    "70-100_cm": {
+      "fraction_of_pair_L1": 0.0,
+      "contrast_L1_contribution": 0.0
+    }
+  }
+}

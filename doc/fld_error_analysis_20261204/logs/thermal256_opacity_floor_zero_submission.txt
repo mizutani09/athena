@@ -1,0 +1,6 @@
+job=356110
+dependency=afterok:356104
+partition=M-test-a
+ntasks=12
+input_sha256=a5454b4160effdca669df20aea028a38c437e6e8dc7d38612c5a18cae8f5d912
+batch_sha256=f4dfd7828414f27bab25d739d500a4c458ca2bd7578d73b14ba888d7ebdb934b
