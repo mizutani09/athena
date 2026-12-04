@@ -46,6 +46,10 @@ if (( ranks > ${SLURM_NTASKS:-0} )); then
 fi
 cycles=${WOR199_CYCLES:-4}; reps=${WOR199_REPS:-1}; fields=${WOR199_FIELDS:-1}
 linear_tol=${WOR199_LINEAR_TOL:-1e-8}
+max_iterations=${WOR199_MAX_ITERATIONS:-300}
+if (( max_iterations < 1 || max_iterations > 1000 )); then
+  echo "Invalid Krylov iteration cap=$max_iterations" >&2; exit 2
+fi
 mg_vcycles=${WOR199_MG_VCYCLES:-1}
 smoother=${WOR199_SMOOTHER:-jacobi-rb}
 sweeps=${WOR199_SMOOTH_SWEEPS:-2}
@@ -72,9 +76,9 @@ lis_allow_adaptive_amr = true
 enabled = true
 warmup = 1
 EOF
-printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nseed_numlevel=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\nmg_vcycles=%s\nsmoother=%s\nsweeps=%s\n' \
+printf 'source=%s\nbinary=%s\nseed=%s\nseed_sha=%s\nseed_cycle=%s\nseed_numlevel=%s\nranks=%s\ncycles=%s\nreps=%s\nfields=%s\nlinear_tol=%s\nmax_iterations=%s\nmg_vcycles=%s\nsmoother=%s\nsweeps=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" "$seed" \
-  "$(sha256sum "$seed")" "$seed_cycle" "$seed_numlevel" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" "$mg_vcycles" "$smoother" "$sweeps" \
+  "$(sha256sum "$seed")" "$seed_cycle" "$seed_numlevel" "$ranks" "$cycles" "$reps" "$fields" "$linear_tol" "$max_iterations" "$mg_vcycles" "$smoother" "$sweeps" \
   > "$runroot/manifest.txt"
 printf 'overlay_sha=%s\n' "$(sha256sum "$runroot/lis-overlay.in")" >> "$runroot/manifest.txt"
 export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
@@ -104,7 +108,7 @@ if (( fields == 1 )); then
 fi
 fixed=(mesh/numlevel="$seed_numlevel" time/cfl_number=0.3 time/xorder=2
   nrfld/fgmres_threshold="$linear_tol" nrfld/fgmres_restart=40
-  nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles="$mg_vcycles"
+  nrfld/fgmres_max_iterations="$max_iterations" nrfld/fgmres_mg_vcycles="$mg_vcycles"
   nrfld/symmetric_rb_sweeps=false nrfld/npresmooth="$sweeps" nrfld/npostsmooth="$sweeps"
   nrfld/omega=1.0 nrfld/smoother="$smoother" nrfld/diagnostic_verbosity=0)
 for rep in $(seq 1 "$reps"); do

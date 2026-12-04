@@ -78,6 +78,33 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 </tbody></table></div>
 <p>全実行時間には起動、通信、非線形計算も含まれ、外れ値がある。チェックの追加コストはこの測定から分離できず、速度改善も主張しない。比較バイナリと入力のSHA-256は結果CSVに記録した。</p>
 <p>追加の一時ビルドで対角チェックの直前・直後だけを計時した。同じ2rank連成AMR入力のrank 0では、13回のチェック合計が3試行で1.356/1.600/1.374 ms、1回の中央値は約0.11～0.12 msだった。最終場は通常ビルドと完全一致した。これはrank 0の局所計時で、他rankの最大時間や通信待ちは含まない。全実行時間の差を説明するほどの値ではない。</p>
+<h2>XD追試：連成AMRと本番collapse</h2>
+<p>XD2000ではソースcommit <code>b2ba64688</code>を独立ディレクトリに固定し、既存のControlMaster接続を再利用した。M-debugでビルドし、M-test-aで32×16×16の連成AMRを実行した。入力・再起動・バイナリのSHA-256とジョブIDはジョブ別manifestに記録した。</p>
+<div class="scroll"><table><thead><tr><th>XD試験</th><th>結果</th><th>反復合計</th><th>最大相対残差</th><th>解釈</th></tr></thead><tbody>
+<tr><td>16rank · FGMRES+MG · job 355472</td><td class="ok">4 cycle完走</td><td>83 / 13 solve</td><td>5.15×10⁻⁹</td><td>最終放射・流体場はローカル2rank基準と差0</td></tr>
+<tr><td>16rank · FGMRES+Jacobi · job 355472</td><td class="ok">4 cycle完走</td><td>256 / 13 solve</td><td>9.89×10⁻⁹</td><td>最終放射・流体場はローカル2rank基準と差0</td></tr>
+<tr><td>32rank · 初期16ブロック · job 355472</td><td>Mesh生成時に拒否</td><td>—</td><td>—</td><td><code>nbtotal (16) &lt; nranks (32)</code></td></tr>
+<tr><td>32rank · 72ブロックcheckpoint→16ブロック · job 355485</td><td>再格子化時に拒否</td><td>—</td><td>—</td><td><code>CalculateLoadBalance</code> のMeshBlock数制約</td></tr>
+</tbody></table></div>
+<p>32rankでブロックを持たないrankを試すと、MG/Jacobiの両方でAthena++本体のMesh構築または負荷分散が先に停止する。これは現行Schur solver固有の失敗ではなく、各rankに少なくとも1 MeshBlockを要求する基盤の制約。初期格子がrank数未満の試験では、Athena++が致命メッセージを出してもプロセス終了コードが0だったため、ゲートは終了コードだけでなく完走文言とFATAL行を検査する。</p>
+<p>表EOS・adaptive collapseの初期cycle 14 checkpointを64rankで再開した短いA/Bでは、native FGMRES+MGは4 cycleを完走した。nativeには既存のinexact受理上限1×10⁻⁷が働く。Lis FGMRES+MGは最初のcycleの2番目の線形solveで300反復上限に達し、真の相対残差1.33×10⁻⁸で設定目標1×10⁻⁸に届かず停止した。上限600でも1.33×10⁻⁸付近に停滞した。これは異なる受理条件を含む比較であり、ソルバーの速度順位には使わない。以前のLis完走例は別のcycle 1001 checkpoint・目標1×10⁻⁷なので、直接の回帰比較ではない。</p>
+<p>同じ表EOSの後期cycle 1001 checkpoint（SHA-256 <code>3a4d3042…</code>）からは、64rank、4 cycle、線形目標10⁻⁷で両者とも完走した（job 355489）。いずれも12 solve・反復合計108、最大真相対残差6.63×10⁻⁸。最初の1 stepを除いた3 step平均はnative 8.759秒、Lis 8.788秒で、この短い試験では同程度だった。rank最大RSSはnative 519,584 KiB、Lis 523,076 KiB。非線形残差の最大L2は約9.04×10⁻⁷で、実効的な非線形閾値10⁻⁶以内だった。この試験は物理場のHDF5出力を無効にしており、最終場の一致は確認していない。</p>
+<h2>XD追試：現在のソースでのHD/MHDスケーリング</h2>
+<p>同じソースcommit・同じバイナリをvariantごとに使用し、HD/MHDの3D性能問題を1ノードの8/16/32rankで各8サイクル実行した。最初の2サイクルを除く6サイクルのrank別wall時間からstep時間を計算した。強スケーリングは8,388,608セル固定、弱スケーリングは各rank 64³セル。各設定は1回のpilotで、native/Lisの反復合計はともに70回、12ペアの物理履歴はバイト単位で一致した。</p>
+<img src="nrfld_xd_followup_scaling_20261204.svg" alt="HDとMHDの8/16/32rank強弱スケーリング: nativeとLisのstep時間" style="width:100%;height:auto;background:white;border:1px solid #dce3ed;border-radius:12px">
+<div class="scroll"><table><thead><tr><th>問題・方式</th><th>native 8→32rank s/step</th><th>Lis 8→32rank s/step</th><th>32rank効率 native / Lis</th><th>32rankでのLis/native</th></tr></thead><tbody>
+<tr><td>HD · strong</td><td>9.252 → 2.590</td><td>9.744 → 2.689</td><td>0.893 / 0.906</td><td>1.038</td></tr>
+<tr><td>HD · weak</td><td>2.332 → 2.576</td><td>2.464 → 2.687</td><td>0.905 / 0.917</td><td>1.043</td></tr>
+<tr><td>MHD · strong</td><td>9.939 → 2.721</td><td>10.367 → 2.852</td><td>0.913 / 0.909</td><td>1.048</td></tr>
+<tr><td>MHD · weak</td><td>2.514 → 2.758</td><td>2.610 → 2.841</td><td>0.912 / 0.918</td><td>1.030</td></tr>
+</tbody></table></div>
+<p>効率はstrongで <code>(T₈/T₃₂)×(8/32)</code>、weakで <code>T₈/T₃₂</code>。この1ノード内の単回計測ではLisが3～6%遅い。過去の112rank以上の結果と条件・ソースが違うため、全rank範囲での優劣は112/224rankの同一ソース追試を見て判断する。</p>
+<p>追加したHDの弱スケーリングは各rank 64³セル、112rank/1ノードと224rank/2ノードを8 cycleずつ2回測定した。各実行でnative/Lisはともに126反復、真相対残差は約7.04×10⁻⁹（112rank）と4.46×10⁻⁹（224rank）、物理履歴は同一設定のペアでバイト一致した。</p>
+<div class="scroll"><table><thead><tr><th>HD弱スケーリング</th><th>native s/step</th><th>Lis s/step</th><th>native/Lis速度比</th><th>効率 native / Lis</th><th>rank最大RSS KiB native / Lis</th></tr></thead><tbody>
+<tr><td>112rank · 1ノード</td><td>3.693（3.640–3.747）</td><td>4.202（3.929–4.476）</td><td>0.879</td><td>基準</td><td>1,029,228 / 1,050,544</td></tr>
+<tr><td>224rank · 2ノード</td><td>3.738（3.728–3.748）</td><td>3.832（3.822–3.842）</td><td>0.975</td><td>0.988 / 1.097</td><td>1,140,808 / 1,151,036</td></tr>
+</tbody></table></div>
+<p>括弧内は2試行の範囲、中央は中央値。Lisの112rankの2試行差が大きく、効率が1を超える値は安定した超線形スケーリングを意味しない。現在のソースと短い実行条件では、Lisへの置換による速度改善は確認できていない。</p>
 <h2>LisブリッジのMG分離</h2>
 <p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
 <p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
@@ -104,5 +131,5 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <code>python3 tst/linear_solver/run_schur_regrid_restart_gate.py --binary bin/athena --out /tmp/regrid_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_coupled_amr_restart_gate.py --binary bin/athena --out /tmp/coupled_amr_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_hd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_mhd_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>

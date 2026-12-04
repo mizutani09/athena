@@ -56,7 +56,8 @@ def summarize(runroot):
                          rss_rank_max_kib=max(rss, default=""),
                          rank_profiles=len(data), status=status,
                          passed=passed, efficiency_vs_8rank="",
-                         native_over_lis="", source=meta["source"],
+                         native_over_lis="", history_byte_equal="",
+                         source=meta["source"],
                          binary_sha256=meta["binary"].split()[0],
                          input_sha256=meta["input"].split()[0]))
     lookup = {(r["scaling"], r["ranks"], r["solver"]): r for r in rows}
@@ -72,6 +73,13 @@ def summarize(runroot):
         if native and lis and native["passed"] and lis["passed"]:
             row["native_over_lis"] = (native["seconds_per_step"]
                                       / lis["seconds_per_step"])
+            native_history = (runroot / f"{row['scaling']}_{row['ranks']}rank_native" /
+                              "nrfld_ideal64.hst")
+            lis_history = (runroot / f"{row['scaling']}_{row['ranks']}rank_lis" /
+                           "nrfld_ideal64.hst")
+            if native_history.exists() and lis_history.exists():
+                row["history_byte_equal"] = (native_history.read_bytes()
+                                             == lis_history.read_bytes())
     return rows
 
 
