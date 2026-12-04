@@ -1054,6 +1054,8 @@
       "logs/thermal128_block32.input": "14dcd8bbc397865c5e89de54b5dba83262f2034bcb562aee68fc722399b2a7bb",
       "scripts/thermal128_block32_xd.sbatch": "ba7f00f80036fc19b2f543e97c75bd6333e162e3d1aa690f31e0c12ce868dbf6",
       "scripts/analyze_thermal128_block32.py": "88ba63ee667ac1e90b8979bf6a41b50d709517c90bb79a1f026be992b57b1b55"
-    }
+    },
+    "job": "356066",
+    "dependency": "afterok:356026"
   }
 }
