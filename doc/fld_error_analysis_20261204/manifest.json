@@ -975,5 +975,15 @@
     "artifact_hashes": {
       "scripts/validate_report.py": "dac14976cab9358a54a5f94279c0c521e5eed01b0f9bdc0f4c8ed5a8f4e90ae6"
     }
+  },
+  "wor119_candidate_exact_segment2": {
+    "job": "355991",
+    "end_time_code": 0.01,
+    "restart_sha256": "62dfb7b34fba56cf5a9295de5e8749b4830b0bb6f9efb87cde773ba01e52eda1",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_exact_segments/candidate_exact_t010.athdf",
+    "field_sha256": "b6e46c7625291220a88768888ec5961f020d32e0a6a195fe201b98b859c20edc",
+    "artifact_hashes": {
+      "logs/wor119_exact_segment2_355991.tar.gz": "130dec26ac1e5e56558455e93e6bfdb30fe9c35aa4e682a03bf703138c01ed3b"
+    }
   }
 }
