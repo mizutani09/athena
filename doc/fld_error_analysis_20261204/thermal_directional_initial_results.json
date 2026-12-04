@@ -1,0 +1,118 @@
+{
+  "N128-center-t0": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_fixed_355933/thermal128_fixed.full3d.00000.athdf",
+    "sha256": "f493b4be0b2ddb3ca12539d1da9ebe160278a4f10ebd1b4a9c7f005fdf5ec877",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 0.0,
+    "dx_cm": 3.125,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 57.69967882295664,
+        "sampled_analytic_front_cm": 57.69967906513879,
+        "matched_front_residual_cm": -2.421821463371998e-07,
+        "front_shell_cell_count": 4304
+      },
+      "axis": {
+        "numerical_front_cm": 57.630090050342915,
+        "sampled_analytic_front_cm": 57.63009038140744,
+        "matched_front_residual_cm": -3.310645269039014e-07,
+        "front_shell_cell_count": 720
+      },
+      "diagonal": {
+        "numerical_front_cm": 57.947112408703056,
+        "sampled_analytic_front_cm": 57.94711240459321,
+        "matched_front_residual_cm": 4.109843132482638e-09,
+        "front_shell_cell_count": 176
+      }
+    },
+    "axis_minus_diagonal_residual_cm": -3.3517437003638406e-07
+  },
+  "N128-average-t0": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_average_xd_355973/out/thermal128_initial_cell_average.full3d.00000.athdf",
+    "sha256": "72981c35c6f6c2f4c2e34bf0f2b9dd010a67ff5bc4c9ab5b1478ae484e4ef679",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 0.0,
+    "dx_cm": 3.125,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 57.72990320971977,
+        "sampled_analytic_front_cm": 57.69967906513879,
+        "matched_front_residual_cm": 0.030224144580984103,
+        "front_shell_cell_count": 4304
+      },
+      "axis": {
+        "numerical_front_cm": 57.66152196855852,
+        "sampled_analytic_front_cm": 57.63009038140744,
+        "matched_front_residual_cm": 0.031431587151075746,
+        "front_shell_cell_count": 720
+      },
+      "diagonal": {
+        "numerical_front_cm": 57.95563512995923,
+        "sampled_analytic_front_cm": 57.94711240459321,
+        "matched_front_residual_cm": 0.008522725366013617,
+        "front_shell_cell_count": 176
+      }
+    },
+    "axis_minus_diagonal_residual_cm": 0.02290886178506213
+  },
+  "N256-center-t0": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_fixed_355945/thermal256_fixed.full3d.00000.athdf",
+    "sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 0.0,
+    "dx_cm": 1.5625,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 56.266368889336945,
+        "sampled_analytic_front_cm": 56.26637065376108,
+        "matched_front_residual_cm": -1.7644241339098699e-06,
+        "front_shell_cell_count": 17112
+      },
+      "axis": {
+        "numerical_front_cm": 56.33221956118032,
+        "sampled_analytic_front_cm": 56.33222134479567,
+        "matched_front_residual_cm": -1.783615353190271e-06,
+        "front_shell_cell_count": 2448
+      },
+      "diagonal": {
+        "numerical_front_cm": 56.467422895509905,
+        "sampled_analytic_front_cm": 56.4674229802141,
+        "matched_front_residual_cm": -8.470419743389357e-08,
+        "front_shell_cell_count": 768
+      }
+    },
+    "axis_minus_diagonal_residual_cm": -1.6989111557563774e-06
+  },
+  "N256-average-t0": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00000.athdf",
+    "sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 0.0,
+    "dx_cm": 1.5625,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 56.70277368107263,
+        "sampled_analytic_front_cm": 56.26637065376108,
+        "matched_front_residual_cm": 0.4364030273115489,
+        "front_shell_cell_count": 17112
+      },
+      "axis": {
+        "numerical_front_cm": 56.703525702863494,
+        "sampled_analytic_front_cm": 56.33222134479567,
+        "matched_front_residual_cm": 0.3713043580678246,
+        "front_shell_cell_count": 2448
+      },
+      "diagonal": {
+        "numerical_front_cm": 56.662698194131806,
+        "sampled_analytic_front_cm": 56.4674229802141,
+        "matched_front_residual_cm": 0.19527521391770364,
+        "front_shell_cell_count": 768
+      }
+    },
+    "axis_minus_diagonal_residual_cm": 0.17602914415012094
+  }
+}
