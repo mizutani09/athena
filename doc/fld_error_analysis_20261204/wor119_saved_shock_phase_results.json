@@ -1,0 +1,69 @@
+{
+  "reference_file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00020.athdf",
+  "reference_sha256": "f0180aa0736c036e76091757243f1a03d3be1c61f4da1bb91b74ac83bdcf256d",
+  "cases": {
+    "n512": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n512/output/shock_fld_n512_full.prim_x_slice.00020.athdf",
+      "sha256": "26c3055aebcb38c97ba2e3ce5160749ca1d6d0705a41280c113a21e570934439",
+      "time_code": 0.10000000149011612,
+      "dx_code": 0.001953125,
+      "density_fitted_shift_code": 0.0015518992203618505,
+      "density_score_reduction": 0.31994508593786153,
+      "velocity_all_l1_unshifted_code": 0.005729097326204807,
+      "velocity_all_l1_after_density_shift_code": 0.005416820166531078,
+      "velocity_local_l1_unshifted_code": 0.034345193646580445,
+      "velocity_local_l1_after_density_shift_code": 0.012303148302453987,
+      "velocity_at_x_0p78_code": 2.237728033065796
+    },
+    "n512_cfl0p015": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n512_cfl0p015/output/shock_fld_n512_full_cfl0p015.prim_x_slice.00020.athdf",
+      "sha256": "00e9485727a669f5f12ef92d902a4eb86e173b773f52d411b304d17bc97f07b0",
+      "time_code": 0.10000000149011612,
+      "dx_code": 0.001953125,
+      "density_fitted_shift_code": 0.001550181173787133,
+      "density_score_reduction": 0.31375547031459305,
+      "velocity_all_l1_unshifted_code": 0.005564860809799243,
+      "velocity_all_l1_after_density_shift_code": 0.005185929675219117,
+      "velocity_local_l1_unshifted_code": 0.03271927158405494,
+      "velocity_local_l1_after_density_shift_code": 0.00978948982737485,
+      "velocity_at_x_0p78_code": 2.2442742824554442
+    },
+    "n1024": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00020.athdf",
+      "sha256": "f304b2a6a6c7c916934b1167c6be5ace91d81978d1d4eb3670a6b7788d988ced",
+      "time_code": 0.10000000149011612,
+      "dx_code": 0.0009765625,
+      "density_fitted_shift_code": 0.0012634895605648706,
+      "density_score_reduction": 0.6541120568029526,
+      "velocity_all_l1_unshifted_code": 0.01531538842179836,
+      "velocity_all_l1_after_density_shift_code": 0.015948528161563287,
+      "velocity_local_l1_unshifted_code": 0.15442783036883295,
+      "velocity_local_l1_after_density_shift_code": 0.1392641343343652,
+      "velocity_at_x_0p78_code": 1.8347041511535642
+    },
+    "n1024_cfl0p015": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024_cfl0p015/output/shock_fld_n1024_full_cfl0p015.prim_x_slice.00020.athdf",
+      "sha256": "aa9a3119042c775536bb2e39df8011be380c4d4e608900ad0861abeee4f8e8bb",
+      "time_code": 0.10000000149011612,
+      "dx_code": 0.0009765625,
+      "density_fitted_shift_code": 0.0012430966108424443,
+      "density_score_reduction": 0.6647626852987296,
+      "velocity_all_l1_unshifted_code": 0.014052461306099747,
+      "velocity_all_l1_after_density_shift_code": 0.01466831672852269,
+      "velocity_local_l1_unshifted_code": 0.14069776141709156,
+      "velocity_local_l1_after_density_shift_code": 0.12561130347055832,
+      "velocity_at_x_0p78_code": 1.8592403340339658
+    }
+  },
+  "fixed_limiter_diffusion_scale": {
+    "c_code": 2997.92,
+    "sigma_R_code": 10000000000.0,
+    "time_code": 0.1,
+    "sqrt_2Dt_code": 0.0001413723216663479,
+    "sqrt_2Dt_cm": 0.014137232166634789,
+    "sqrt_2Dt_in_N1024_cells": 0.14476525738634025,
+    "source": "Archived n1024/problem_parameters.txt; D=c/(3 sigma_R).",
+    "caveat": "A continuum diffusion-length scale, not a bound on every difference between the FLD and Rad EoS equations or on shock capture."
+  },
+  "reference_velocity_at_x_0p78_code": 2.2478291988372803
+}

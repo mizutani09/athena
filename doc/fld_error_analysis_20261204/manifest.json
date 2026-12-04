@@ -191,7 +191,8 @@
     "closed_global_energy_ledger_audit.py": "088d61704ee56bd340fdd8bd5fa9adac1258055204d51e1ad0b13f52b2ca0e96",
     "mach5_saved_phase_audit_20261204.py": "c61857190a85a80c6d3fe18991f3e29d033d19e6dc6f4ef6782bd8df083a0c17",
     "solar_saved_top_flux_audit_20261204.py": "43c6257bdc92739736621cbe63f143427f8b6f53e783cd9ee73b0185f8249a23",
-    "streaming_archived_extrapolation_20261204.py": "c3993a57a5e064b3f3938ea43c800e99ca26c2b61a058a21b31f2dc4f1086b7d"
+    "streaming_archived_extrapolation_20261204.py": "c3993a57a5e064b3f3938ea43c800e99ca26c2b61a058a21b31f2dc4f1086b7d",
+    "wor119_saved_shock_phase_audit_20261204.py": "85df54d6cc0ab47be6d83c34a083ea4deb62c8dfc16335075dbe29d5a62d46da"
   },
   "archived_inputs": {
     "wor59_summary_sha256": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120",
@@ -204,6 +205,10 @@
     "mach5_reference": {
       "path": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/reference/mach5_semianalytic.csv",
       "sha256": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46"
+    },
+    "wor119_summary": {
+      "path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/summary.json",
+      "sha256": "58316a17c4332a5fe8814b4a6ad539a8b479fc834ddd7dc935157c68a3dafde5"
     }
   },
   "saved_artifacts_sha256": {
@@ -261,7 +266,9 @@
     "logs/closed_energy_fixed_28cycle_stages.csv.gz": "9b296a779b76f41676b3cd98c95c7e169633f88410073fa1f6ebd1f2c476e432",
     "logs/solar_effective_restart_params.txt": "146c208045483845000340661544ebed59004107adffe4b201d6191152e70c9c",
     "logs/solar_source_96.patch": "57e4dfdfd580c8c4329c784959ef84cdbccded37ef27d01a92feb134053fe70f",
-    "logs/solar_source_48.patch": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88"
+    "logs/solar_source_48.patch": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88",
+    "wor119_saved_shock_phase_results.json": "4fbbbac8388858410c87ad52cd9cf9c99997688681ba575d9af1ee566e34c355",
+    "wor119_saved_shock_phase.png": "3d91902341a400a5a5790958cf1507d73f7388e48a64c1dc7cd90350a4fb2766"
   },
   "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
   "solar_source_inspection": {
