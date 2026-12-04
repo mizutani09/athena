@@ -1,0 +1,30 @@
+{
+  "domain_cm": 100.0,
+  "physical_step_face_cm": 10.15625,
+  "nominal_reported_x0_cm": 10.0,
+  "tlim_s": 2e-09,
+  "cases": {
+    "8192": {
+      "n": 8192,
+      "dx_cm": 0.01220703125,
+      "courant": 0.05,
+      "dt_nominal_s": 2.0359136669809087e-14,
+      "nonlinear_absolute_tolerance_erg_cm3": 2e-09,
+      "cycles": 98236,
+      "time_s": 2e-09,
+      "wall_seconds": 86.88138435303699,
+      "max_newton_iterations": 20,
+      "max_stage_residual_erg_cm3": 1.999823270544055e-09,
+      "front_x10_cm": 70.366234097459,
+      "front_x50_cm": 70.0496299123579,
+      "front_x90_cm": 69.8004140662341,
+      "front_width_10_90_cm": 0.5658200312249022,
+      "x50_delay_from_nominal_x0_plus_ct_cm": -0.0911383123578986,
+      "x50_delay_from_aligned_face_plus_ct_cm": 0.0651116876421014,
+      "initial_face_flux_over_cE_upwind": 0.49999999974482423,
+      "initial_face_limiter_lambda_R": 0.9999999993896485,
+      "final_face_near_x50_flux_over_cE_left": 0.9789951906640596,
+      "integrated_energy_erg_cm2": 69.94287071585303
+    }
+  }
+}

@@ -571,10 +571,12 @@
     "sbatch": "scripts/solar_face_pair.sbatch"
   },
   "queued_jobs": {
-    "wor119_candidate_N1024": "355952 (P-large-a pending)",
+    "wor119_candidate_N1024": "355974 P-large-a pending, 12-hour exact-layout full run with restart checkpoints",
     "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure",
     "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959\u2013355961)",
-    "thermal128_cell_average": "local one-rank run in progress, exact same diagnostic binary"
+    "thermal128_cell_average": "355973 M-test-a pending, 12-rank XD run; P-test-a job 355972 canceled because nodes unavailable",
+    "wor119_schedule_reversal": "355975 M-test-a pending, frozen candidate with only three historical RK dependencies restored",
+    "wor119_candidate_exact_segment_1": "355976 M-test-a pending, exact original transverse layout, t=0 to 0.005"
   },
   "solar_face_reconstruction_ab": {
     "xd_job": "355944",
@@ -601,17 +603,23 @@
     "source_archive_sha256": "a2eecd4356c18fe7a7d3fbdf9b934f561d87c5d78641b5165eaa2022f4ecfe4a",
     "binary_sha256": "744394db47054ddaf63d28e3a6e24dfd2a04b6d02e1a0a496f192cd618cc804b",
     "build_script": "scripts/wor119_candidate_build.sh",
-    "full_run_job": "355952"
+    "full_run_job": "355974",
+    "full_run_input": "logs/wor119_fld_baseline_checkpoint.input",
+    "full_run_input_sha256": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9",
+    "full_run_script": "scripts/wor119_candidate_full_plarge_long.sbatch",
+    "old_short_job": "355952 canceled before start; three-hour limit was too short",
+    "exact_segment_script": "scripts/wor119_candidate_exact_segment.sbatch",
+    "exact_segment_1_job": "355976"
   },
   "thermal_cell_average": {
     "analysis_script": "scripts/analyze_thermal_cell_average.py",
-    "analysis_script_sha256": "8e26c9f36b0a33ac175c2fe96541bb00c0be481cda4c24307ab89a453635efea",
+    "analysis_script_sha256": "f1d806cd2f80965c23e4afb97ef2db2e7f13965efd58ff1fa3c6480c40c49411",
     "results": "thermal_cell_average_results.json",
     "results_sha256": "cc0d23374e487f4a1f090cfd870d247ed796b33e389bf56a205bb89ad4621aff",
     "figure": "thermal_cell_average_front.png",
-    "figure_sha256": "0c704b94d6e096529651fef1aa86147dc145107356ef0c5f514a431ee7d551e8",
+    "figure_sha256": "99d4d1af80b9044eaec1b32cadf226c5d9c339b5accc41af0bf304c1a91f5769",
     "analysis_log": "logs/thermal_cell_average_analysis.log.gz",
-    "analysis_log_sha256": "94f0025e7f91c235a76613ad81355ffcdd20adfc552a341f50534c4da3f2ca2a",
+    "analysis_log_sha256": "46c2d0a1239f584acdb0b5b6e61a4a9cb03910b4366387406d4ecc0b64ac9d35",
     "initial_N256_HDF_sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f"
   },
   "wor119_thin8_pilots": {
@@ -659,5 +667,76 @@
     "analysis_log": "logs/thermal_initial_ab_analysis.log.gz",
     "analysis_log_sha256": "24d87ca07393f72d8ec983cc5718560255c6ff75e89c60b16ceee42deffdae94",
     "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_{center,cell_average}"
+  },
+  "wor119_thin8_half_runs": {
+    "jobs": [
+      "355959",
+      "355960",
+      "355961"
+    ],
+    "local_half_HDF_directory": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half",
+    "candidate_half_HDF_sha256": "282df5993141c7df450b81b7ca6feb0ee90af730a9f902f58f3d1f2e34eae6f8",
+    "old_half_HDF_sha256": "cd72ef3c768dd2fa5721ff8626d3f444bc9b424c4e4e9015aa5c6f9562f6ebae",
+    "input_baseline": "logs/wor119_fld_thin8_baseline.input",
+    "input_pressure_off": "logs/wor119_fld_thin8_no_riemann_pressure.input",
+    "pressure_off_half_HDF_sha256": "cd19606f4c83524fd8e929f5ff6bba34931672182d95764bb20c06c19470cce3",
+    "analysis": "wor119_thin_full_00010.json",
+    "analysis_sha256": "6b3be84eac192af912dfa6903aa84bc3fc23b178469a981dedc0763813cadbc8",
+    "figure": "wor119_thin_full_00010.png",
+    "figure_sha256": "454e11e3b21d582c7fae072b9adc09c88a2fc4a9148c08617491b7b9674adee7",
+    "analysis_script": "scripts/analyze_wor119_thin_full.py",
+    "analysis_script_sha256": "430c801dee91df8ec8ccc9c437180065e882e3ed16c5852695bc3a728d30c260",
+    "raw_logs": "logs/wor119_thin8_half_355959_355961.tar.gz",
+    "raw_logs_sha256": "544a2a530fe43ee40d51fdb9661dc09d76823fcaa52d6eae66c5cfd7fe9840ca",
+    "analysis_log": "logs/wor119_thin_half_analysis.log.gz",
+    "analysis_log_sha256": "42322e3923e5370f44b4565a863f5fe210e3ba4582f3d650d1ac4a0cd11ed0d7"
+  },
+  "streaming_nonlinear_refinement": {
+    "source_validation": "The N128/N256 frozen-coefficient independent operator reproduces Athena++ double-precision one-step fields; seven final frozen profiles agree at HDF single precision (see streaming_lag_decomposition).",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204",
+    "scripts": {
+      "scripts/streaming_nonlinear_refinement.py": "a2010db9322bd93168e72a7046454909a677f39988974d0509d0a90cc5399f7e",
+      "scripts/merge_streaming_refinement.py": "fce010a794a8db2d10ac52d67a91fea68c76003667826235d7747d01631fbd9c",
+      "scripts/streaming_nonlinear_timestep.py": "1edfca3d1f6f0f200d2eaf243a8c87926fe259fdaacb34ed4bc691488ef8da56"
+    },
+    "results": {
+      "streaming_nonlinear_refinement.json": "2551b64b1381bf0365f8e3853a3b5a20675ec498bed2cf97ca331bbdff232bcc",
+      "streaming_nonlinear_refinement.png": "545a190daabd2776fae8d75460abc89827c0b0667aca18346511f895cd651c14",
+      "streaming_nonlinear_refinement_n8192_tol2e9.json": "67be00ec95270c34aa4c7a517d4f4c0790264398616928753ca92d084df06993",
+      "streaming_nonlinear_refinement_n8192_tol2e9.png": "a82a0aecf08c98620103b7b863d5e9679661133b15b06f18d989ed392d589708",
+      "streaming_nonlinear_refinement_n8192_tol5e9.json": "7f04348dd202f9c8fc3d1def6e0d9f8ac24a1a2aef5d6a6e47c418eb939bd249",
+      "streaming_nonlinear_refinement_n8192_tol5e9.png": "a82a0aecf08c98620103b7b863d5e9679661133b15b06f18d989ed392d589708",
+      "streaming_nonlinear_refinement_full.json": "6c5c9f6a979de22581c6ce57d531da293407e85f1ec9f1e25cf0b80c5f5cdae5",
+      "streaming_nonlinear_refinement_full.png": "a29dd86a7e63645983ee86e1aee3f827e79e0510d8f75a0b7f7841139a0128c8",
+      "streaming_nonlinear_timestep.json": "ba1cfa14697e07c76b80da7bf23cfb79b68a674d332e03a1ffbb84d5d211bd6e",
+      "streaming_nonlinear_timestep.png": "4e265e9eec2b873073b1bf7d7ccb8dec436ced70655d4c9eb457de86360907a2"
+    },
+    "logs": {
+      "logs/streaming_nonlinear_refinement_rerun.log.gz": "ee9921c8075e522b50fc4bd129ba95f83dfe1a1cab086d29deb431d9fa507430",
+      "logs/streaming_n8192_tol2e9.log.gz": "2963a5b03f2b92bc585c52cbbf7a61088c912287150fdf0d43c727c5e6c4bc06",
+      "logs/streaming_nonlinear_refinement_n8192_tol5e9.log.gz": "1716f37753283ef441cdad39be2d2895ae51c4311133ab5914d13d7554f1b9e0",
+      "logs/streaming_nonlinear_timestep.log.gz": "2cf4fad269640cb2845fd759d9c08dea6409295d3195c7f9e2f2876740d936ee"
+    }
+  },
+  "solar_early_late48": {
+    "script": "scripts/analyze_solar_early_late48.py",
+    "script_sha256": "7af0e7b7592250ffc661ee2a253810da62a5a272331627a64cf1c429cf2084bb",
+    "results": "solar_early_late48_results.json",
+    "results_sha256": "37ccf88a654207c340c2ffde225f4db29c4ec32fbeb0fbdbcaca24fa131bfce0",
+    "figure": "solar_early_late48.png",
+    "figure_sha256": "3a8e537bdc51d416e781f86baf7f6ea3aeecdc049b845fe26817208ad9ec1699",
+    "raw_jobs": [
+      "355944",
+      "355947"
+    ]
+  },
+  "new_control_scripts": {
+    "scripts/analyze_wor119_thin_full.py": "430c801dee91df8ec8ccc9c437180065e882e3ed16c5852695bc3a728d30c260",
+    "scripts/wor119_candidate_exact_segment.sbatch": "b7cdaf21274aec700fe173deb192cb5df8b198ab5a615065d60a29de1b3284ae",
+    "scripts/wor119_candidate_full_plarge_long.sbatch": "4aa8fe58a98ae880dfc61df65a473f72518b8f5ff2793d767163f717bea22cc7",
+    "scripts/submit_wor119_exact_chain.sh": "ed1195a6768973808df4e6dbe39cd3ca16f7b05d56d299324511ce4e3591f18f",
+    "scripts/wor119_schedule_ab_thin.sbatch": "1c2e4626c745cdd959700350b5aa8272321ac76e61a571c6e2148296103c6003",
+    "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69",
+    "logs/wor119_fld_baseline_checkpoint.input": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9"
   }
 }

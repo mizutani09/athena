@@ -1,0 +1,27 @@
+{
+  "early_time_s": 90000.02,
+  "late_time_s": 97000.0,
+  "note": "Ratios of area-mean F/E are descriptive; mean of local F/E can differ.",
+  "cases": {
+    "on": {
+      "early_flux_code": 0.049386117388443035,
+      "late_flux_code": 0.04925913734322164,
+      "late_over_early_flux": 0.9974288311789599,
+      "late_over_early_top_erad": 1.0445770670747418,
+      "late_over_early_mean_effective_conductance": 0.9548638033689394,
+      "early_face_opacity_code": 2.9866366187868687,
+      "late_face_opacity_code": 2.584079139378075,
+      "late_over_early_face_opacity": 0.8652137736219456
+    },
+    "off": {
+      "early_flux_code": 0.048826322829931934,
+      "late_flux_code": 0.04717025160172565,
+      "late_over_early_flux": 0.9660824094008762,
+      "late_over_early_top_erad": 1.0447099524300332,
+      "late_over_early_mean_effective_conductance": 0.9247374423434309,
+      "early_face_opacity_code": 3.224388759122862,
+      "late_face_opacity_code": 3.5919881179854105,
+      "late_over_early_face_opacity": 1.114005905095187
+    }
+  }
+}

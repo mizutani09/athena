@@ -62,7 +62,31 @@ def main():
                      "local_velocity_L1_from_old_full": float(np.mean(np.abs(vel[near]-vold[near]))),
                      "whole_velocity_L1_from_old_full": float(np.mean(np.abs(vel-vold))),
                      "velocity_at_x0p78": float(np.interp(.78,x,vel))}
-    result = {"index":a.index,"window":a.window,"cases":rows}
+    pairs = {}
+    for left, right in (
+        ("old_thin_N1024", "candidate_thin_N1024"),
+        ("old_thin_N1024", "old_full_N1024"),
+        ("candidate_thin_N1024", "old_full_N1024"),
+        ("candidate_pressure_off_N1024", "candidate_thin_N1024"),
+    ):
+        aa, bb = cases[left], cases[right]
+        x, rho, vel = aa["x"], aa["rho"], aa["vel"]
+        near = (x > a.window[0]) & (x < a.window[1])
+        fit = minimize_scalar(lambda shift: np.mean((rho[near]-np.interp(
+            x[near]-shift, bb["x"], bb["rho"]))**2),
+            bounds=(-.005,.005), method="bounded", options={"xatol":1e-8})
+        base_vel = np.interp(x, bb["x"], bb["vel"])
+        shifted_vel = np.interp(x-fit.x, bb["x"], bb["vel"])
+        pairs[left+"_minus_"+right] = {
+            "time_difference_code": aa["time"]-bb["time"],
+            "density_phase_shift_code": float(fit.x),
+            "local_velocity_L1_raw": float(np.mean(np.abs(vel[near]-base_vel[near]))),
+            "local_velocity_L1_after_density_phase_fit": float(np.mean(
+                np.abs(vel[near]-shifted_vel[near]))),
+            "local_density_L1_raw": float(np.mean(np.abs(rho[near]-np.interp(
+                x[near], bb["x"], bb["rho"])))),
+        }
+    result = {"index":a.index,"window":a.window,"cases":rows,"pairwise":pairs}
     a.out.mkdir(parents=True,exist_ok=True)
     stem=f"wor119_thin_full_{index}"
     (a.out/f"{stem}.json").write_text(json.dumps(result,indent=2)+"\n")

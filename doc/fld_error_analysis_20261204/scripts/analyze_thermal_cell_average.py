@@ -153,11 +153,16 @@ def main():
     (a.out/"thermal_cell_average_results.json").write_text(json.dumps(rows, indent=2)+"\n")
     ns = np.array(sorted(paths))
     fig, ax = plt.subplots(figsize=(6.5, 4.3), constrained_layout=True)
-    for key, label, mark in [
-        ("front_residual_to_center_sampled_cm", "center-sampled reference", "o-"),
-        ("front_residual_to_cell_average_cm", "cell-averaged reference", "s--"),
-    ]:
-        ax.plot(400/ns, [rows[str(n)][key] for n in ns], mark, label=label)
+    ax.plot(400/ns, [rows[str(n)]["front_residual_to_center_sampled_cm"] for n in ns],
+            "o-", label="center-sampled reference")
+    best = {
+        32: "cell_average_order7_reference_front_cm",
+        64: "cell_average_order7_reference_front_cm",
+        128: "cell_average_order5_reference_front_cm",
+        256: "cell_average_order7_front_shell_reference_cm",
+    }
+    ax.plot(400/ns, [rows[str(n)]["numerical_front_cm"]-rows[str(n)][best[n]] for n in ns],
+            "s--", label="cell-averaged reference, higher-order quadrature")
     ax.axhline(0, color="black", lw=.8)
     ax.set_xlabel("Cell width (cm)")
     ax.set_ylabel("Numerical 10 K shell-front residual (cm)")

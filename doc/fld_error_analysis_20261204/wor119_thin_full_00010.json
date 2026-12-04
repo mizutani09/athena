@@ -1,0 +1,99 @@
+{
+  "index": 10,
+  "window": [
+    0.59,
+    0.69
+  ],
+  "cases": {
+    "RadEoS_N4096": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00010.athdf",
+      "sha256": "a8cb2a0d304d1a8d6db7a4da825d5845d445905b1aedc4f802762e3a799ae580",
+      "time_code": 0.050011634826660156,
+      "n": 4096,
+      "local_velocity_L1_from_RadEoS": 0.0,
+      "local_velocity_L1_after_density_phase_fit": 0.0,
+      "density_phase_fit_shift": -2.3852447794681098e-18,
+      "local_velocity_L1_from_old_full": 0.017720666118680367,
+      "whole_velocity_L1_from_old_full": 0.0029417043149208054,
+      "velocity_at_x0p78": 0.0
+    },
+    "old_full_N1024": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00010.athdf",
+      "sha256": "a75d0620c3d92de272e43ff463cc9ad4daa1c2e79fec6e6fa51565c2a294ea96",
+      "time_code": 0.05000359192490578,
+      "n": 1024,
+      "local_velocity_L1_from_RadEoS": 0.014925499406680717,
+      "local_velocity_L1_after_density_phase_fit": 0.005216471573119919,
+      "density_phase_fit_shift": 0.0006400570960016889,
+      "local_velocity_L1_from_old_full": 0.0,
+      "whole_velocity_L1_from_old_full": 0.0,
+      "velocity_at_x0p78": 0.0
+    },
+    "old_thin_N1024": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/old_t050.athdf",
+      "sha256": "cd72ef3c768dd2fa5721ff8626d3f444bc9b424c4e4e9015aa5c6f9562f6ebae",
+      "time_code": 0.05000000074505806,
+      "n": 1024,
+      "local_velocity_L1_from_RadEoS": 0.03822011283179916,
+      "local_velocity_L1_after_density_phase_fit": 0.02638046226824239,
+      "density_phase_fit_shift": 0.0007266732927322104,
+      "local_velocity_L1_from_old_full": 0.024256451841801304,
+      "whole_velocity_L1_from_old_full": 0.0025251371160365903,
+      "velocity_at_x0p78": 0.0
+    },
+    "candidate_thin_N1024": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/candidate_t050.athdf",
+      "sha256": "282df5993141c7df450b81b7ca6feb0ee90af730a9f902f58f3d1f2e34eae6f8",
+      "time_code": 0.05000000074505806,
+      "n": 1024,
+      "local_velocity_L1_from_RadEoS": 0.013808179738069278,
+      "local_velocity_L1_after_density_phase_fit": 0.0039890890585901565,
+      "density_phase_fit_shift": 0.0006369108145776764,
+      "local_velocity_L1_from_old_full": 0.0011986736431852613,
+      "whole_velocity_L1_from_old_full": 0.00014301664584636317,
+      "velocity_at_x0p78": 0.0
+    },
+    "candidate_pressure_off_N1024": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/pressure_off_t050.athdf",
+      "sha256": "cd19606f4c83524fd8e929f5ff6bba34931672182d95764bb20c06c19470cce3",
+      "time_code": 0.05000000074505806,
+      "n": 1024,
+      "local_velocity_L1_from_RadEoS": 0.01440942606333909,
+      "local_velocity_L1_after_density_phase_fit": 0.004234999749720622,
+      "density_phase_fit_shift": 0.0006470612561969306,
+      "local_velocity_L1_from_old_full": 0.0021761284191818392,
+      "whole_velocity_L1_from_old_full": 0.010819923690173617,
+      "velocity_at_x0p78": 0.0
+    }
+  },
+  "pairwise": {
+    "old_thin_N1024_minus_candidate_thin_N1024": {
+      "time_difference_code": 0.0,
+      "density_phase_shift_code": 0.0002526197849765266,
+      "local_velocity_L1_raw": 0.024445017722381324,
+      "local_velocity_L1_after_density_phase_fit": 0.02211264865497067,
+      "local_density_L1_raw": 0.0370621415017878
+    },
+    "old_thin_N1024_minus_old_full_N1024": {
+      "time_difference_code": -3.591179847717285e-06,
+      "density_phase_shift_code": 0.00024001352591192045,
+      "local_velocity_L1_raw": 0.024256451841801304,
+      "local_velocity_L1_after_density_phase_fit": 0.021867164537090224,
+      "local_density_L1_raw": 0.03606904652512189
+    },
+    "candidate_thin_N1024_minus_old_full_N1024": {
+      "time_difference_code": -3.591179847717285e-06,
+      "density_phase_shift_code": -1.7991517652152234e-05,
+      "local_velocity_L1_raw": 0.0011986736431852613,
+      "local_velocity_L1_after_density_phase_fit": 0.0015774304122288718,
+      "local_density_L1_raw": 0.0022867889080232786
+    },
+    "candidate_pressure_off_N1024_minus_candidate_thin_N1024": {
+      "time_difference_code": 0.0,
+      "density_phase_shift_code": 1.935283861015999e-05,
+      "local_velocity_L1_raw": 0.0010424248600645939,
+      "local_velocity_L1_after_density_phase_fit": 0.0007410672539773028,
+      "local_density_L1_raw": 0.005371898123361532
+    }
+  }
+}
