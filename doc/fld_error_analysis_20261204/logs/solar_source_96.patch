@@ -1,0 +1,218 @@
+diff --git a/src/fld/fld.cpp b/src/fld/fld.cpp
+index e23f1222b..5dcc222e7 100644
+--- a/src/fld/fld.cpp
++++ b/src/fld/fld.cpp
+@@ -146,7 +146,11 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
+   marshak_dface.NewAthenaArray(pmb->ncells3, pmb->ncells2, pmb->ncells1);
+   marshak_dface_all.NewAthenaArray(6, pmb->ncells3, pmb->ncells2,
+                                   pmb->ncells1);
+-  for (int face=0; face<6; ++face) marshak_face_boundary[face] = false;
++  for (int face=0; face<6; ++face) {
++    marshak_face_boundary[face] = false;
++    fixed_face_flux_boundary[face] = false;
++    fixed_face_flux_outward[face] = 0.0;
++  }
+   is_couple = pin->GetOrAddBoolean("fld", "is_couple", true);
+   only_rad = pin->GetOrAddBoolean("fld", "only_rad", false);
+   cut_diff = pin->GetOrAddBoolean("fld", "cut_diff", false);
+diff --git a/src/fld/fld.hpp b/src/fld/fld.hpp
+index addcbbbf9..7ef4cb1ef 100644
+--- a/src/fld/fld.hpp
++++ b/src/fld/fld.hpp
+@@ -277,6 +277,11 @@ class FLD {
+   // all six entries so the imposed condition is a face flux, not a ghost-cell
+   // radiation bath.  Face order is x-,x+,y-,y+,z-,z+.
+   bool marshak_face_boundary[6];
++  // Optional prescribed outward diffusive flux on a physical face.  The
++  // implicit NR residual applies this flux directly, so it is independent of
++  // the lagged ghost-cell opacity and limiter.  Face order is x-,x+,y-,y+,z-,z+.
++  bool fixed_face_flux_boundary[6];
++  Real fixed_face_flux_outward[6];
+   AthenaArray<Real> marshak_dface_all;
+ 
+   // Problem generators may keep inexpensive diagnostic counters here.  The
+diff --git a/src/nr_multigrid/NRFLD.cpp b/src/nr_multigrid/NRFLD.cpp
+index 944da6207..d5e9b192d 100644
+--- a/src/nr_multigrid/NRFLD.cpp
++++ b/src/nr_multigrid/NRFLD.cpp
+@@ -85,6 +85,7 @@ inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
+   // exchange problem and defeats its total-energy cancellation.
+   if (fld->cut_diff) return false;
+   const bool enabled = fld->marshak_face_boundary[face]
++      || fld->fixed_face_flux_boundary[face]
+       || (face == ZPlus && fld->marshak_top_boundary);
+   if (!enabled) return false;
+   const RegionSize &block = pmb->block_size;
+@@ -100,6 +101,10 @@ inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
+ inline Real MarshakFlux(const FLD *fld, const int face, const int k,
+                         const int j, const int i, const Real erad,
+                         const Real dx, Real *derivative) {
++  if (fld->fixed_face_flux_boundary[face]) {
++    if (derivative != nullptr) *derivative = 0.0;
++    return fld->fixed_face_flux_outward[face];
++  }
+   const Real dface = std::max(fld->marshak_dface_all(face,k,j,i), TINY_NUMBER);
+   const Real acoef = fld->marshak_top_alpha*fld->c_ph*0.5*dx;
+   const Real denom = std::max(dface + acoef, TINY_NUMBER);
+diff --git a/src/pgen/simple_convection_lhllc_fld.cpp b/src/pgen/simple_convection_lhllc_fld.cpp
+index cc866b447..61b1880e4 100644
+--- a/src/pgen/simple_convection_lhllc_fld.cpp
++++ b/src/pgen/simple_convection_lhllc_fld.cpp
+@@ -71,6 +71,7 @@ namespace {
+   std::string bottom_bc_mode;
+   Real bottom_pbnd = 0.0;
+   Real bottom_s_in = 0.0;
++  Real bottom_heating_cgs = 0.0;
+   bool bottom_s_in_from_profile = true;
+   Real eos_dens_pow = -1.0;
+   Real bottom_cdmp = 0.95;
+@@ -88,7 +89,9 @@ namespace {
+   bool top_impenetrable;
+   std::string top_bc_mode;
+   bool verify_opacity_temperature = false;
++  bool reconstruct_top_face_opacity = false;
+   Real rad_flux_cgs;
++  bool exact_bottom_radiative_flux = false;
+   Real rad_top_alpha;
+   Real rad_top_erad_ext;
+   Real HistoryTg(MeshBlock *pmb, int iout);
+@@ -722,6 +725,34 @@ static void SimpleHydroBoundary(MeshBlock *pmb, Coordinates *pco,
+     SimpleHD2Bottom(pmb, prim, is, ie, js, je, ks, ke, ngh);
+     return;
+   }
++  if (inner && bottom_bc_mode == "reflective_heated") {
++    // The finite-volume Riemann solver needs identical thermodynamic states
++    // across a reflecting face to enforce zero mass flux. The pressure
++    // extrapolation in Rempel's centered scheme does not provide this here.
++    for (int j = js; j <= je; ++j) {
++      for (int i = is; i <= ie; ++i) {
++        for (int n = 1; n <= ngh; ++n) {
++          const int kg = ks - n;
++          const int ka = ks + n - 1;
++          const Real rho_g = prim(IDN,ka,j,i);
++          const Real p_g = prim(IPR,ka,j,i);
++          const Real egas_g = GasEgasFromRhoP(pmb->peos,rho_g,p_g);
++          const Real temp_g = GasTempFromRhoEg(pmb->peos,rho_g,egas_g);
++          const Real vx_g = prim(IVX,ka,j,i);
++          const Real vy_g = prim(IVY,ka,j,i);
++          const Real vz_g = -prim(IVZ,ka,j,i);
++          prim(IDN,kg,j,i) = rho_g;
++          prim(IPR,kg,j,i) = p_g;
++          prim(IVX,kg,j,i) = vx_g;
++          prim(IVY,kg,j,i) = vy_g;
++          prim(IVZ,kg,j,i) = vz_g;
++          SetHydroGhostConserved(pmb,kg,j,i,rho_g,p_g,vx_g,vy_g,vz_g,
++                                 egas_g,temp_g);
++        }
++      }
++    }
++    return;
++  }
+   for (int n = 1; n <= ngh; ++n) {
+     const int kg = inner ? ks - n : ke + n;
+     const Real z = pmb->pcoord->x3v(kg);
+@@ -1346,7 +1377,7 @@ void TableOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
+   // Keep the production loop free of per-cell diagnostic branches.  This
+   // opt-in pass is used by the focused regression test; a temperature-
+   // dependent table makes the legacy P/rho expression fail this comparison.
+-  if (!verify_opacity_temperature) return;
++  if (verify_opacity_temperature) {
+   Real max_opacity_error = 0.0;
+   for (int k=kl; k<=ku; ++k) {
+     for (int j=jl; j<=ju; ++j) {
+@@ -1377,6 +1408,29 @@ void TableOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
+         << max_opacity_error << ").";
+     ATHENA_ERROR(msg);
+   }
++  }
++
++  // The copied hydro ghost has the top cell's opacity, which overestimates
++  // the optical depth of the upper half-cell when opacity falls sharply.
++  // Reconstruct its integrated opacity from the two active cell centers.
++  // This changes only the Rosseland ghost used for the top FLD face.
++  if (reconstruct_top_face_opacity && IsPhysicalUpperBoundary(pmb)
++      && pmb->block_size.nx3 > 1) {
++    const int ke = pmb->ke;
++    for (int j = jl; j <= ju; ++j) {
++      for (int i = il; i <= iu; ++i) {
++        const Real q0 = std::max(prfld->sigma_r(ke,j,i), TINY_NUMBER);
++        const Real qm = std::max(prfld->sigma_r(ke-1,j,i), TINY_NUMBER);
++        const Real slope = std::log(q0/qm);
++        const Real factor = std::abs(slope) < 1.0e-8
++            ? 1.0 : 2.0*std::expm1(0.5*slope)/slope;
++        const Real qeff = q0*factor;
++        const Real qghost = std::max(2.0*qeff-q0, TINY_NUMBER);
++        for (int n = 1; n <= NGHOST; ++n)
++          prfld->sigma_r(ke+n,j,i) = qghost;
++      }
++    }
++  }
+ }
+ 
+ //========================================================================================
+@@ -1467,6 +1521,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
+   top_bc_mode = pin->GetOrAddString("problem", "top_bc_mode", "rempel_outflow");
+   verify_opacity_temperature = pin->GetOrAddBoolean(
+       "problem", "verify_opacity_temperature", false);
++  reconstruct_top_face_opacity = pin->GetOrAddBoolean(
++      "problem", "reconstruct_top_face_opacity", false);
+   bottom_inflow_speed = pin->GetOrAddReal("problem", "bottom_inflow_speed", 0.0);
+   bottom_bc_mode = pin->GetOrAddString("problem", "bottom_bc_mode", "rempel_hd2");
+   profile_output = pin->GetOrAddString("problem", "profile_output",
+@@ -1494,6 +1550,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
+   bottom_s_in_from_profile = pin->GetOrAddBoolean(
+       "problem", "s_in_from_profile", true);
+   bottom_s_in = pin->GetOrAddReal("problem", "s_in", 0.0);
++  bottom_heating_cgs = pin->GetOrAddReal(
++      "problem", "bottom_heating_cgs", 0.0);
++  if (!std::isfinite(bottom_heating_cgs) || bottom_heating_cgs < 0.0) {
++    std::stringstream msg;
++    msg << "### FATAL ERROR: problem/bottom_heating_cgs must be finite and nonnegative.";
++    ATHENA_ERROR(msg);
++  }
+   bottom_pbnd = pin->GetOrAddReal("problem", "PBND", 0.0);
+   hd2_mass_balance_on = pin->GetOrAddBoolean("problem", "mass_balance_on", true);
+   hd2_mass_balance_relax_time = pin->GetOrAddReal(
+@@ -1522,6 +1585,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
+     ATHENA_ERROR(msg);
+   }
+   rad_flux_cgs = pin->GetOrAddReal("problem", "rad_flux_cgs", 6.3e10);
++  exact_bottom_radiative_flux = pin->GetOrAddBoolean(
++      "problem", "exact_bottom_radiative_flux", false);
++  if (!std::isfinite(rad_flux_cgs) || rad_flux_cgs < 0.0) {
++    std::stringstream msg;
++    msg << "### FATAL ERROR: problem/rad_flux_cgs must be finite and nonnegative.";
++    ATHENA_ERROR(msg);
++  }
+   rad_top_alpha = pin->GetOrAddReal("problem", "rad_top_alpha", 0.5);
+   rad_top_erad_ext = pin->GetOrAddReal("problem", "rad_top_erad_ext", 0.0);
+   if (!(rad_top_alpha > 0.0) || !std::isfinite(rad_top_alpha)) {
+@@ -1604,6 +1674,9 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
+   prfld->marshak_top_boundary = (top_bc_mode == "rempel_outflow");
+   prfld->marshak_top_alpha = rad_top_alpha;
+   prfld->marshak_top_erad_ext = rad_top_erad_ext;
++  prfld->fixed_face_flux_boundary[4] = exact_bottom_radiative_flux;
++  prfld->fixed_face_flux_outward[4] =
++      -rad_flux_cgs/(egas_unit*leng_unit/time_unit);
+   InitializeHD2BoundaryState(this);
+   return;
+ }
+@@ -1914,6 +1987,18 @@ void AddRadiativeForceAndWork(MeshBlock *pmb, const Real time, const Real dt,
+           } else {
+             cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+           }
++          if (bottom_heating_cgs > 0.0) {
++            const Real zmin = pmb->pmy_mesh->mesh_size.x3min;
++            const Real height = pmb->pmy_mesh->mesh_size.x3max-zmin;
++            const Real heated_depth = 0.1*height;
++            const Real lower = pmb->pcoord->x3f(k);
++            const Real upper = pmb->pcoord->x3f(k+1);
++            const Real overlap = std::max(0.0,
++                std::min(upper,zmin+heated_depth)-std::max(lower,zmin));
++            const Real q_code = bottom_heating_cgs*time_unit/
++                (egas_unit*leng_unit*heated_depth);
++            cons(IEN,k,j,i) += dt*q_code*overlap/(upper-lower);
++          }
+         }
+       }
+     }

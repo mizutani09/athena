@@ -259,7 +259,35 @@
     "logs/closed_energy_fixed_28cycle.log.gz": "3457733b07dbda56563bdbabe1d9e7d9361f95520a25760d6688c44d2c74eca6",
     "logs/closed_energy_old_28cycle_stages.csv.gz": "1e0b09c9337472b6792b31d9fef4f16276b80b8cc2f7968b8a3cbd62d6539573",
     "logs/closed_energy_fixed_28cycle_stages.csv.gz": "9b296a779b76f41676b3cd98c95c7e169633f88410073fa1f6ebd1f2c476e432",
-    "logs/solar_effective_restart_params.txt": "146c208045483845000340661544ebed59004107adffe4b201d6191152e70c9c"
+    "logs/solar_effective_restart_params.txt": "146c208045483845000340661544ebed59004107adffe4b201d6191152e70c9c",
+    "logs/solar_source_96.patch": "57e4dfdfd580c8c4329c784959ef84cdbccded37ef27d01a92feb134053fe70f",
+    "logs/solar_source_48.patch": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88"
   },
-  "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd"
+  "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+  "solar_source_inspection": {
+    "344177": {
+      "src_base_commit": "1924314e611eca8e89e451860032e4363dd0f9e3",
+      "src_base_tree": "a2473792b31a91d497f17d301adbfdca8adaf7f2",
+      "fld_cpp_sha256": "969a2569179f3dc8b5bb12699904718d6bfa8a574850c23dc88efde92225ea9f",
+      "fld_hpp_sha256": "c19381b6bfc0db52e36f6a3d4d1ce7755897adbb7cd648bda39424d3b7f2c32d",
+      "nrfld_cpp_sha256": "20577b572969dd4e37694f55333ca4aaac9b1f1bfec4215e4e6efe2ab7b472bc",
+      "provenance_note": "Source-file hashes were inspected after the run; binary hash is archived execution identity.",
+      "binary_sha256": "203a72c932d944ac510faa8ab5621b91cb438c45cbd087366dd67662e4d9b232",
+      "pgen_cpp_sha256": "cf045b866babbefd0bbcb46a9b06e60b68831ffa748a674ee34a4d36ab3f4350",
+      "working_src_diff_path": "logs/solar_source_96.patch",
+      "working_src_diff_sha256": "57e4dfdfd580c8c4329c784959ef84cdbccded37ef27d01a92feb134053fe70f"
+    },
+    "344424": {
+      "src_base_commit": "1924314e611eca8e89e451860032e4363dd0f9e3",
+      "src_base_tree": "a2473792b31a91d497f17d301adbfdca8adaf7f2",
+      "fld_cpp_sha256": "969a2569179f3dc8b5bb12699904718d6bfa8a574850c23dc88efde92225ea9f",
+      "fld_hpp_sha256": "c19381b6bfc0db52e36f6a3d4d1ce7755897adbb7cd648bda39424d3b7f2c32d",
+      "nrfld_cpp_sha256": "20577b572969dd4e37694f55333ca4aaac9b1f1bfec4215e4e6efe2ab7b472bc",
+      "provenance_note": "Source-file hashes were inspected after the run; binary hash is archived execution identity.",
+      "binary_sha256": "6042c75d01535e9273e532cb905d51574a0629f99680b8164b3bf93e9da28f65",
+      "pgen_cpp_sha256": "f2ac15d05bc737f150ffb8c6482ae25424b43cfce19d4378e8151f231f1bcbba",
+      "working_src_diff_path": "logs/solar_source_48.patch",
+      "working_src_diff_sha256": "16170360848aa071b28daa2033472a32f57a43649f0a003b713b5e0393a30c88"
+    }
+  }
 }
