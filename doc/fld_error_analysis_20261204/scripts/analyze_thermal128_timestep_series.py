@@ -74,6 +74,8 @@ def main():
     diff24=float(np.sum(abs(fields["quarter"][1]["temperature"]-fields["half"][1]["temperature"])*volume)/den)
     ratio=d12/d24 if d24 else None
     p_est=math.log2(ratio) if ratio is not None and ratio>0 else None
+    intercept_base_half=2*runs["half"]["front_cm"]-runs["base"]["front_cm"]
+    intercept_half_quarter=2*runs["quarter"]["front_cm"]-runs["half"]["front_cm"]
     result={"same_initial_Tgas_and_Erad_HDF_values":True,"runs":runs,
             "reference_center_front_cm":float(fcenter),
             "reference_cell_average_order5_front_shell_cm":float(favg),
@@ -81,6 +83,11 @@ def main():
             "front_shift_quarter_minus_half_cm":float(d24),
             "front_difference_ratio_d12_over_d24":None if ratio is None else float(ratio),
             "descriptive_front_order_from_three_steps":None if p_est is None else float(p_est),
+            "first_order_zero_dt_front_from_base_half_cm":float(intercept_base_half),
+            "first_order_zero_dt_front_from_half_quarter_cm":float(intercept_half_quarter),
+            "zero_dt_extrapolation_pair_difference_cm":float(intercept_half_quarter-intercept_base_half),
+            "zero_dt_front_residual_to_center_cm":float(intercept_half_quarter-fcenter),
+            "zero_dt_front_residual_to_cell_average_order5_cm":float(intercept_half_quarter-favg),
             "Tgas_L1_half_minus_base":diff12,
             "Tgas_L1_quarter_minus_half":diff24,
             "Tgas_difference_ratio":diff12/diff24 if diff24 else None}
@@ -88,15 +95,20 @@ def main():
     (a.out/"thermal128_timestep_series_results.json").write_text(json.dumps(result,indent=2)+"\n")
     fig,axes=plt.subplots(2,1,figsize=(8,6),constrained_layout=True)
     for mode,(r,t) in shells.items():
-        for ax in axes:ax.plot(r,t,label=mode)
+        axes[0].plot(r,t,label=mode)
     rr,tt=shell_front(radius,volume,avg_front_field,width)[1:]
-    axes[1].plot(rr,tt,"k:",label="analytic cell means")
+    axes[0].plot(rr,tt,"k:",label="analytic cell means")
+    base_shell=shells["base"][1]
+    for mode in ("half","quarter"):
+        r,t=shells[mode]
+        axes[1].plot(r,t-base_shell,label=f"{mode} minus base")
+    axes[1].axhline(0,color="gray",lw=.7)
     for ax in axes:
-        ax.axhline(10,color="gray",lw=.7)
         ax.grid(alpha=.25)
         ax.legend(fontsize=8)
+    axes[0].axhline(10,color="gray",lw=.7)
     axes[0].set(xlim=(47,70),ylim=(0,30),ylabel="shell-mean Tgas (K)")
-    axes[1].set(xlim=(57.5,58.2),ylim=(8,13),xlabel="radius (cm)",ylabel="shell-mean Tgas (K)")
+    axes[1].set(xlim=(45,70),xlabel="radius (cm)",ylabel="shell-mean ΔTgas (K)")
     fig.savefig(a.out/"thermal128_timestep_series.png",dpi=180)
     print(json.dumps(result,indent=2))
 

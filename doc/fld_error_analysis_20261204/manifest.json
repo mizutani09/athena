@@ -1066,14 +1066,6 @@
       "logs/thermal128_dt_half_356073.tar.gz": "8ed8e8c70ecd5cb159d1e645bd746af7efb8651f9a7df8b8c87b4a9637cec062"
     }
   },
-  "thermal128_dt_quarter_pending": {
-    "job": "356075",
-    "artifact_hashes": {
-      "logs/thermal128_dt_quarter.input": "3c4aee70b505112b6cd2b7a5e53fdf476876756943d0846796a091c95dfe4ecb",
-      "scripts/thermal128_dt_quarter_xd.sbatch": "c067c0aa2966e088f62ce843ddf10f9b697a8ec23c74e450b864b6bb8ffdf131",
-      "scripts/analyze_thermal128_timestep_series.py": "f439d854585b8bb081f16b5a2fe5692700087d2aaf86d33cb45e7ad5fe9fe38f"
-    }
-  },
   "wor119_short_chain_t018": {
     "completed_job": "356037",
     "failed_hold_release_job": "356038",
@@ -1083,6 +1075,36 @@
       "logs/wor119_exact_short01_356037.tar.gz": "9fae210c2de46e7ccf356e01709500da811d833137e7202289e6f15d7b5435e1",
       "logs/wor119_short_chain_hold_release_failure.txt": "8e5769c626686a9eba52c34f12d308f92438e1469d12227a450f12f666de18bb",
       "logs/wor119_short_chain_resubmission.log": "1896880b211c638e8b49e4b02f7cb86de2ae9313690e2e9e3cbd2394e5d08937"
+    }
+  },
+  "thermal128_dt_quarter": {
+    "job": "356075",
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "logs/thermal128_dt_quarter.input": "3c4aee70b505112b6cd2b7a5e53fdf476876756943d0846796a091c95dfe4ecb",
+      "scripts/thermal128_dt_quarter_xd.sbatch": "c067c0aa2966e088f62ce843ddf10f9b697a8ec23c74e450b864b6bb8ffdf131",
+      "scripts/analyze_thermal128_timestep_series.py": "5ff01d8c10246d1d4ab93df5c284a85fc9c30e8fd1e8b0472fadfc8cceb7d9b2",
+      "thermal128_timestep_series_results.json": "29c804fceb7f9f99e0b311370c7803b2a2111194a24f656b724168216af3ec7b",
+      "thermal128_timestep_series.png": "14b1d982ba2942c77e9a62fe9885b7868633f9b433ff2378f2c30058f93d67e2",
+      "logs/thermal128_dt_quarter_356075.tar.gz": "d97a46c4527859d14a9181092864a1c436c676a583f5350643a513f4046a035c"
+    }
+  },
+  "thermal_energy_reference": {
+    "artifact_hashes": {
+      "scripts/analyze_thermal_energy_reference.py": "c2026184a46854db029007a76215125ccee66804259d3f219f2b9d6eba686cde",
+      "thermal_energy_reference_results.json": "54637e1051e8dfe6dcef5720c702e6106881a0d26f044fe9e4d4fe3a4b977d65",
+      "thermal_energy_reference.png": "1ab27da392799d2d059631d7aedd3ae427c6b295f461613ab37b2c14400ff2a0"
+    }
+  },
+  "thermal_residual_regions": {
+    "artifact_hashes": {
+      "scripts/analyze_thermal_residual_regions.py": "ae673ac7b64f088432848d1410bfe8e45eb14404ce9910897d0bf846b45540c3",
+      "thermal_residual_regions_results.json": "fc5fdd5f39eb36beae3411ef4257c167b637d0492244cdd01e33ce16f8ed9fba",
+      "thermal_residual_regions.png": "dff0e4e301f8ac3b6bcbb367077982639eeaf58b51ceba0ad3ae9a6dd654a6c4",
+      "thermal_residual_regions_initial_results.json": "5312b5c0df2087a7cd358bd326c4bf79284ca10d73935d1415f47ed53fdacde5",
+      "thermal_residual_regions_initial.png": "119743c2ce84b4785919b749088e254bd1a689acfba3626a83a7fcaad15aa1e3",
+      "scripts/analyze_thermal256_reference_order5.py": "e72b2464ceb54d8dd8f4d5139639661f67cbb43ec1cd92b91855484d37689dda",
+      "thermal256_reference_order5_results.json": "fe4811251b26fe5254b95606752fb056855aa11ca62214f8edd02a753ecf30cc"
     }
   }
 }

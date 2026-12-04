@@ -1,0 +1,189 @@
+{
+  "cases": {
+    "N32-center-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_baseline/uniform32_final.full3d.00000.athdf",
+      "sha256": "136efdb278905bc2a905480b3862e1a0e61afe32561c320e763ee13c4543991a",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 30006104.516983032,
+      "radiation_excess_erg": 4717.374897490254,
+      "gas_plus_radiation_excess_erg": 30010821.891880523,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": 10821.891880523413,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4717.374897490254,
+      "decomposition_discrete_gas_projection_term_erg": 40810.890778534114,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N64-center-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.full3d.00000.athdf",
+      "sha256": "aef6ca107aad2db34d27b5afbfd0912ddd9a25bcd65234f1e24cb15d766d379b",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 30026676.499843597,
+      "radiation_excess_erg": 4711.2831259968025,
+      "gas_plus_radiation_excess_erg": 30031387.782969594,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": 31387.782969594,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4711.2831259968025,
+      "decomposition_discrete_gas_projection_term_erg": 61382.8736390993,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N64-average-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_cell_average/out/thermal64_initial_cell_average.full3d.00000.athdf",
+      "sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 29963937.46574177,
+      "radiation_excess_erg": 4712.119182985222,
+      "gas_plus_radiation_excess_erg": 29968649.584924754,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -31350.415075246245,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4712.119182985222,
+      "decomposition_discrete_gas_projection_term_erg": -1356.1604627296329,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N128-center-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_fixed_355933/thermal128_fixed.full3d.00000.athdf",
+      "sha256": "f493b4be0b2ddb3ca12539d1da9ebe160278a4f10ebd1b4a9c7f005fdf5ec877",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 29950595.692172647,
+      "radiation_excess_erg": 4712.1980879081675,
+      "gas_plus_radiation_excess_erg": 29955307.890260555,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -44692.10973944515,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4712.1980879081675,
+      "decomposition_discrete_gas_projection_term_erg": -14697.93403185159,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N128-average-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_average_xd_355973/out/thermal128_initial_cell_average.full3d.00000.athdf",
+      "sha256": "72981c35c6f6c2f4c2e34bf0f2b9dd010a67ff5bc4c9ab5b1478ae484e4ef679",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 29965100.540312406,
+      "radiation_excess_erg": 4712.116867588392,
+      "gas_plus_radiation_excess_erg": 29969812.657179993,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -30187.342820007354,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4712.116867588392,
+      "decomposition_discrete_gas_projection_term_erg": -193.08589209243655,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N256-center-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_fixed_355945/thermal256_fixed.full3d.00000.athdf",
+      "sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 29968237.002217203,
+      "radiation_excess_erg": 4712.117880394379,
+      "gas_plus_radiation_excess_erg": 29972949.120097596,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -27050.8799024038,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4712.117880394379,
+      "decomposition_discrete_gas_projection_term_erg": 2943.3760127052665,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N256-average-t0": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00000.athdf",
+      "sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+      "saved_time_s": 0.0,
+      "gas_excess_erg": 29965276.762897886,
+      "radiation_excess_erg": 4712.117717800586,
+      "gas_plus_radiation_excess_erg": 29969988.880615685,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -30011.119384314865,
+      "decomposition_analytic_floor_term_erg": -34706.37379550189,
+      "decomposition_radiation_term_erg": 4712.117717800586,
+      "decomposition_discrete_gas_projection_term_erg": -16.863306611776352,
+      "analytic_reference": {
+        "time_s": 1e-06,
+        "support_radius_cm": 54.92670481052637,
+        "one_kelvin_radius_cm": 54.926704392081156,
+        "pure_zero_ambient_energy_erg": 29999999.99999997,
+        "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+        "floor_subtraction_erg": 34706.373795472085
+      }
+    },
+    "N256-average-final": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00001.athdf",
+      "sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+      "saved_time_s": 1.0000000116860974e-07,
+      "gas_excess_erg": 29965689.041615773,
+      "radiation_excess_erg": 4299.796594169457,
+      "gas_plus_radiation_excess_erg": 29969988.838209942,
+      "nominal_zero_ambient_similarity_energy_erg": 30000000.0,
+      "difference_from_nominal_erg": -30011.161790058017,
+      "decomposition_analytic_floor_term_erg": -35766.843416865915,
+      "decomposition_radiation_term_erg": 4299.796594169457,
+      "decomposition_discrete_gas_projection_term_erg": 1455.8850326389074,
+      "analytic_reference": {
+        "time_s": 1.1000000011686097e-06,
+        "support_radius_cm": 55.48053881553656,
+        "one_kelvin_radius_cm": 55.48053835984167,
+        "pure_zero_ambient_energy_erg": 29999999.99999999,
+        "one_kelvin_floored_gas_excess_energy_erg": 29964233.156583134,
+        "floor_subtraction_erg": 35766.84341685474
+      }
+    }
+  },
+  "analytic_floor_initial": {
+    "time_s": 1e-06,
+    "support_radius_cm": 54.92670481052637,
+    "one_kelvin_radius_cm": 54.926704392081156,
+    "pure_zero_ambient_energy_erg": 29999999.99999997,
+    "one_kelvin_floored_gas_excess_energy_erg": 29965293.626204498,
+    "floor_subtraction_erg": 34706.373795472085
+  },
+  "analytic_floor_final": {
+    "time_s": 1.1e-06,
+    "support_radius_cm": 55.48053880933225,
+    "one_kelvin_radius_cm": 55.48053835363736,
+    "pure_zero_ambient_energy_erg": 29999999.99999995,
+    "one_kelvin_floored_gas_excess_energy_erg": 29964233.15658026,
+    "floor_subtraction_erg": 35766.84341969341
+  },
+  "floored_analytic_gas_energy_change_erg": -1060.4696242399514
+}

@@ -1,0 +1,32 @@
+{
+  "initial": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00000.athdf",
+    "sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+    "time_s": 0.0,
+    "order3": {
+      "contrast_L1": 0.00026313841334161083,
+      "hot_above50K_error_fraction": 0.719103495117253,
+      "hot_above50K_contrast_L1_contribution": 0.00018922375273356076
+    },
+    "order5": {
+      "contrast_L1": 2.2057997417897046e-08,
+      "hot_above50K_error_fraction": 0.9991828223099004,
+      "hot_above50K_contrast_L1_contribution": 2.2039972114518866e-08
+    }
+  },
+  "final": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00001.athdf",
+    "sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+    "time_s": 1.0000000116860974e-07,
+    "order3": {
+      "contrast_L1": 0.0013378035958372858,
+      "hot_above50K_error_fraction": 0.8292314765036829,
+      "hot_above50K_contrast_L1_contribution": 0.0011093488510480886
+    },
+    "order5": {
+      "contrast_L1": 0.0013207291270577583,
+      "hot_above50K_error_fraction": 0.8165075293988925,
+      "hot_above50K_contrast_L1_contribution": 0.0010783852765390862
+    }
+  }
+}

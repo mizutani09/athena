@@ -1,0 +1,90 @@
+{
+  "N128": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_average_xd_355973/out/thermal128_initial_cell_average.full3d.00001.athdf",
+    "sha256": "f2c46567d491710fc48dfb265c5bfbab2525bba332da55cfc8461df4ed9340fa",
+    "time_s": 1.0000000116860974e-07,
+    "reference_quadrature_order": 3,
+    "contrast_L1_to_analytic_cell_means": 0.0023244742126879692,
+    "bands": {
+      "1\u20132 K": {
+        "cells": 2071288,
+        "temperature_L1_fraction_of_total": 0.039047406214892666,
+        "normalized_contrast_L1_contribution": 9.076468881886994e-05,
+        "signed_temperature_volume_integral": 54398.67914533688,
+        "median_abs_Tgas_minus_Trad_K": 6.958608134155497e-10
+      },
+      "2\u20135 K": {
+        "cells": 240,
+        "temperature_L1_fraction_of_total": 0.026527171681112405,
+        "normalized_contrast_L1_contribution": 6.166172650829235e-05,
+        "signed_temperature_volume_integral": 22414.968542319195,
+        "median_abs_Tgas_minus_Trad_K": 4.966077367633183
+      },
+      "5\u201315 K": {
+        "cells": 456,
+        "temperature_L1_fraction_of_total": 0.033809746054831745,
+        "normalized_contrast_L1_contribution": 7.85898828419852e-05,
+        "signed_temperature_volume_integral": -27024.431329673822,
+        "median_abs_Tgas_minus_Trad_K": 4.861172916697001
+      },
+      "15\u201350 K": {
+        "cells": 656,
+        "temperature_L1_fraction_of_total": 0.07084111559593063,
+        "normalized_contrast_L1_contribution": 0.00016466834640078826,
+        "signed_temperature_volume_integral": -77232.19425227352,
+        "median_abs_Tgas_minus_Trad_K": 0.7837058813343027
+      },
+      ">50 K": {
+        "cells": 24512,
+        "temperature_L1_fraction_of_total": 0.8297745604532325,
+        "normalized_contrast_L1_contribution": 0.0019287895681180333,
+        "signed_temperature_volume_integral": 548.1363799366577,
+        "median_abs_Tgas_minus_Trad_K": 2.6716798060988367e-05
+      }
+    }
+  },
+  "N256": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00001.athdf",
+    "sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+    "time_s": 1.0000000116860974e-07,
+    "reference_quadrature_order": 3,
+    "contrast_L1_to_analytic_cell_means": 0.0013378035958372858,
+    "bands": {
+      "1\u20132 K": {
+        "cells": 16580728,
+        "temperature_L1_fraction_of_total": 0.04954114035605355,
+        "normalized_contrast_L1_contribution": 6.627631571020811e-05,
+        "signed_temperature_volume_integral": 39717.9149639696,
+        "median_abs_Tgas_minus_Trad_K": 6.958608134155497e-10
+      },
+      "2\u20135 K": {
+        "cells": 1032,
+        "temperature_L1_fraction_of_total": 0.02020037584302681,
+        "normalized_contrast_L1_contribution": 2.7024135440065912e-05,
+        "signed_temperature_volume_integral": 8672.339660278643,
+        "median_abs_Tgas_minus_Trad_K": 7.446377250856058
+      },
+      "5\u201315 K": {
+        "cells": 1680,
+        "temperature_L1_fraction_of_total": 0.03655404064522186,
+        "normalized_contrast_L1_contribution": 4.890212701756009e-05,
+        "signed_temperature_volume_integral": 1808.5015907049951,
+        "median_abs_Tgas_minus_Trad_K": 5.887495690098492
+      },
+      "15\u201350 K": {
+        "cells": 2808,
+        "temperature_L1_fraction_of_total": 0.06447296665201482,
+        "normalized_contrast_L1_contribution": 8.625216662136284e-05,
+        "signed_temperature_volume_integral": -39437.19752134803,
+        "median_abs_Tgas_minus_Trad_K": 1.2230507927215477
+      },
+      ">50 K": {
+        "cells": 190968,
+        "temperature_L1_fraction_of_total": 0.8292314765036829,
+        "normalized_contrast_L1_contribution": 0.0011093488510480886,
+        "signed_temperature_volume_integral": 25365.73416518599,
+        "median_abs_Tgas_minus_Trad_K": 2.6150114763368038e-05
+      }
+    }
+  }
+}
