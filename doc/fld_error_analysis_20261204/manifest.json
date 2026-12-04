@@ -1259,5 +1259,24 @@
       "logs/thermal128_ambient_microkelvin_relaxed.log.gz": "7b969c1311ddb545f5f630d0fb97b66a22ec3d1cf3aeaa82a5344d0ee925e1fb",
       "logs/thermal_local_control_runs.tar.gz": "9143acf62c584c1999b090acb77df9f74dac78af42dbf0f9e23d03d0c5ee1a54"
     }
+  },
+  "thermal_ambient_floor_factorial": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "local_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "inputs_sha256": {
+      "thermal64_initial_cell_average": "77c5565787e60e28ec92a6d0c29da3716147a970cfe29b487f442df192b70f0a",
+      "thermal64_opacity_floor_zero": "abe1852fb0d64f4dd9a27f43a3cc9ed11f8057507d24af3a15e370c6240f9331",
+      "thermal64_ambient_microkelvin_relaxed": "75bedeb2f5a1c31c50e8cda74da7ef52c2206ec6e8707ce963637d69ce741819",
+      "thermal64_ambient_microkelvin_floor_off": "002cc1b88528c5823fc6589a2a2892d660a098c2ef7e26dcbabba21c4ee4f1eb",
+      "thermal64_opacity_floor_off_relaxed": "1717e639c12b40471c79ee405735b767c0cb55999904d3554e4de5b2606693f8"
+    },
+    "artifact_hashes": {
+      "thermal_ambient_floor_factorial.png": "e1cdf33fd6d720c052b72e2acf37e80e6f7934a7beaa5c8567fd37602d319eaf",
+      "thermal_ambient_floor_factorial_results.json": "081dd0ffb7dee1e96a16d1d1b9689673b358de02f6cb917251c05a1d774aba9f",
+      "scripts/analyze_thermal_ambient_floor_factorial.py": "4fd13a7e2850cf10424daf40bc23b0df56a6858fc553bc6a19fe49e58f065c20",
+      "scripts/run_thermal64_ambient_floor_off.sh": "5fc05699eed771e07bf0fda10d1fb80e3cc8ef70b53bfb42d8de35c8f7db1843",
+      "scripts/run_thermal64_floor_off_relaxed.sh": "79e5c709a9e86f254d0ea76ce8e239bfa3ad76cf318d2bcf724f8fe6f242bb53",
+      "logs/thermal_ambient_floor_factorial_runs.tar.gz": "f11d3ff302c16917ec7bd05b4d8c61b24c77b999e26e589b07eb89460b906575"
+    }
   }
 }

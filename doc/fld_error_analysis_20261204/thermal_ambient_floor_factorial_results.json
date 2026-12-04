@@ -1,0 +1,74 @@
+{
+  "runs": {
+    "one_floor": {
+      "initial_HDF_sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+      "final_HDF_sha256": "79013cec2c7f47bd35574def8032cf2fe518443fa3cf135e94594558db3f2cad",
+      "history_sha256": "fc9af367dc4d2c5db8472f2aaa5259f67655572fb798d08e13c97f4f2ed446ab",
+      "input_sha256": "77c5565787e60e28ec92a6d0c29da3716147a970cfe29b487f442df192b70f0a",
+      "run_log_sha256": "ca9428642c7143acb59d61ed8f22e80a2d88218c3c9e11dcb919d23dabe88638",
+      "final_front_cm": 60.75429256139995,
+      "reference_front_cm": 61.22006751568556,
+      "matched_front_residual_cm": -0.46577495428560667,
+      "final_reference_contrast_L1": 0.003402652577219181,
+      "relative_excess_energy_drift": 4.884981308350689e-15
+    },
+    "one_zero": {
+      "initial_HDF_sha256": "808a3c36e19ea17f8cbb7c8b212a3b2c4d2163e70a729c2eae1be797663469c4",
+      "final_HDF_sha256": "39e47a761e5065e341c9072380a6c6dc53c377e3040619c8f7775050196cd9fb",
+      "history_sha256": "a33928d5f6a45eb4c36db126c96a447cee7b36d82270bace74f81b8e63411f4a",
+      "input_sha256": "abe1852fb0d64f4dd9a27f43a3cc9ed11f8057507d24af3a15e370c6240f9331",
+      "run_log_sha256": "8874dbd8531e523eba3173a5b3b34df1221aa7f0f1646b2240c45585d24e7bfd",
+      "final_front_cm": 61.16610503994103,
+      "reference_front_cm": 61.22006751568556,
+      "matched_front_residual_cm": -0.05396247574452673,
+      "final_reference_contrast_L1": 0.0029613941596029294,
+      "relative_excess_energy_drift": 5.329070518200751e-15
+    },
+    "micro_floor": {
+      "initial_HDF_sha256": "f1ac232fd3222b5a7dcab7551c5b3a05c836b482ea2f218ed576bfbbe11108e9",
+      "final_HDF_sha256": "8eeabb6b9cb15179b0bf5024e56373377cbbf69476e616f0a3bf41f005d307b0",
+      "history_sha256": "b5747685d6b9993536c6c0e2978065a935d4577987eeb79dd0765b7bf7d0894f",
+      "input_sha256": "75bedeb2f5a1c31c50e8cda74da7ef52c2206ec6e8707ce963637d69ce741819",
+      "run_log_sha256": "5aa40ee34a09d883029830cad639f99cdf733c3c084db03a85e9d6caddcff4b4",
+      "final_front_cm": 60.19076548278251,
+      "reference_front_cm": 60.71955635563721,
+      "matched_front_residual_cm": -0.5287908728546995,
+      "final_reference_contrast_L1": 0.003412155593175869,
+      "relative_excess_energy_drift": 6.267186769548516e-11
+    },
+    "micro_zero": {
+      "initial_HDF_sha256": "64f97023f8ec45a48b9719ebff87570cb7311d39eac3a61fec82235001315390",
+      "final_HDF_sha256": "cb94b3ca1e7a33c57878491326b6ba8df6a703397c402f090ed8a6417d5c0b9b",
+      "history_sha256": "e99fbb5d81442a64081e28bfa7c5d1c6ad6ddf40e3fc3bcff5ab66eb03346d20",
+      "input_sha256": "002cc1b88528c5823fc6589a2a2892d660a098c2ef7e26dcbabba21c4ee4f1eb",
+      "run_log_sha256": "14b76ef224a8b49e44f5cdfad68161ce91973c045697ffa651feb3bd1bb883f9",
+      "final_front_cm": 60.66182100052597,
+      "reference_front_cm": 60.71955635563721,
+      "matched_front_residual_cm": -0.05773535511124095,
+      "final_reference_contrast_L1": 0.002966449981565496,
+      "relative_excess_energy_drift": 6.208544789387815e-11
+    }
+  },
+  "one_K_floor_effect_L1": 0.0008490904546980797,
+  "microkelvin_floor_effect_L1": 0.0008789752639229789,
+  "ambient_by_floor_interaction_L1": 3.0000723157525216e-05,
+  "ambient_by_floor_interaction_max_abs_K": 0.08475637435913086,
+  "ambient_by_floor_interaction_signed_integral_K_cm3": -4.262058763471259,
+  "one_K_floor_front_shift_cm": 0.41181247854107994,
+  "microkelvin_floor_front_shift_cm": 0.47105551774345855,
+  "front_shift_interaction_cm": 0.05924303920237861,
+  "initial_fields_identical_within_each_ambient": {
+    "one": true,
+    "micro": true
+  },
+  "one_K_floor_off_relaxed_gate_control": {
+    "initial_HDF_sha256": "61ba399ee81951a613a293dfe7f5623a8b364449b7602aa87a2b09a596c46eab",
+    "final_HDF_sha256": "2e95568d2cb1317b4972a94672a53007fba01cd6f226d631c597b81d34bdbc97",
+    "input_sha256": "1717e639c12b40471c79ee405735b767c0cb55999904d3554e4de5b2606693f8",
+    "run_log_sha256": "f00c63fa69d93ab75b8d7d91df093cf34ad93cb53d3210b8dce678ace819f3b3",
+    "initial_Tgas_identical": true,
+    "initial_Erad_identical": true,
+    "final_Tgas_identical": true,
+    "final_Erad_identical": true
+  }
+}
