@@ -1,0 +1,48 @@
+{
+  "window_code": [
+    0.72,
+    0.81
+  ],
+  "cases": {
+    "candidate": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/candidate_t100.athdf",
+      "sha256": "5bb6d5833a354e647b969ec5ea72faff8739642d568ea8b35fcccd574d38dcf2",
+      "time_code": 0.10000000149011612,
+      "local_velocity_L1_to_candidate": 0.0,
+      "local_velocity_L1_to_old": 0.18674077468065972,
+      "local_velocity_L1_to_RadEoS": 0.01930645791887604,
+      "density_phase_fit_to_candidate": -1.1822696857780838e-11,
+      "local_velocity_L1_to_phase_fitted_candidate": 2.958846783978813e-10
+    },
+    "old": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/old_t100.athdf",
+      "sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e",
+      "time_code": 0.10000000149011612,
+      "local_velocity_L1_to_candidate": 0.18674077468065972,
+      "local_velocity_L1_to_old": 0.0,
+      "local_velocity_L1_to_RadEoS": 0.20600323659717268,
+      "density_phase_fit_to_candidate": 0.0012056277787130271,
+      "local_velocity_L1_to_phase_fitted_candidate": 0.17195007317563735
+    },
+    "schedule_all": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/schedule_all_t100.athdf",
+      "sha256": "ee4309f0af5c81fb6a54c073a551e40b028528c80c1cfe04b3106db9382136ce",
+      "time_code": 0.10000000149011612,
+      "local_velocity_L1_to_candidate": 0.1867520441626789,
+      "local_velocity_L1_to_old": 0.00022622133782893643,
+      "local_velocity_L1_to_RadEoS": 0.20601450607919186,
+      "density_phase_fit_to_candidate": 0.00120571149606361,
+      "local_velocity_L1_to_phase_fitted_candidate": 0.1719564925168053
+    },
+    "RadEoS_N4096": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00020.athdf",
+      "sha256": "f0180aa0736c036e76091757243f1a03d3be1c61f4da1bb91b74ac83bdcf256d",
+      "time_code": 0.10000000149011612,
+      "local_velocity_L1_to_candidate": 0.019522438434307586,
+      "local_velocity_L1_to_old": 0.20513031347704322,
+      "local_velocity_L1_to_RadEoS": 0.0,
+      "density_phase_fit_to_candidate": -0.0005835906603890422,
+      "local_velocity_L1_to_phase_fitted_candidate": 0.012786138118408591
+    }
+  }
+}

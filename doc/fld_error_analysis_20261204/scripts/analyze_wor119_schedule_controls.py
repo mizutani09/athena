@@ -20,6 +20,7 @@ def main():
         parser.add_argument("--"+name.replace("_","-"),type=Path,required=True)
     parser.add_argument("--send-only",type=Path)
     parser.add_argument("--time-label",default="t050")
+    parser.add_argument("--window",type=float,nargs=2,default=(.59,.69))
     parser.add_argument("--out",type=Path,required=True)
     a=parser.parse_args()
     paths={"candidate":a.candidate,"old":a.old,"schedule_all":a.schedule_all,
@@ -31,7 +32,7 @@ def main():
     assert all(abs(d["time"]-baseline["time"])<1e-6 for d in data.values() if d is not ref)
     rows={}
     for name,d in data.items():
-        x=d["x"];near=(x>.59)&(x<.69)
+        x=d["x"];near=(x>a.window[0])&(x<a.window[1])
         v=d["vel"]
         vc=np.interp(x,baseline["x"],baseline["vel"])
         vr=np.interp(x,ref["x"],ref["vel"])
@@ -46,7 +47,7 @@ def main():
                     "local_velocity_L1_to_RadEoS":float(np.mean(abs(v[near]-vr[near]))),
                     "density_phase_fit_to_candidate":float(fit.x),
                     "local_velocity_L1_to_phase_fitted_candidate":float(np.mean(abs(v[near]-vcf[near])))}
-    result={"window_code":[.59,.69],"cases":rows}
+    result={"window_code":list(a.window),"cases":rows}
     if a.send_only:
         with h5py.File(a.schedule_all) as left, h5py.File(a.send_only) as right:
             names=sorted(left.keys())
@@ -67,7 +68,7 @@ def main():
     axes[0].set_ylabel("velocity (code units)")
     axes[1].set_ylabel("velocity minus frozen candidate")
     axes[1].set_xlabel("x (code units)")
-    axes[1].set_xlim(.55,.73)
+    axes[1].set_xlim(a.window[0]-.04,a.window[1]+.04)
     axes[1].axhline(0,color="black",lw=.7)
     axes[0].legend(fontsize=8)
     for ax in axes:ax.grid(alpha=.25)
