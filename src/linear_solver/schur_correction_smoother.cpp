@@ -1,13 +1,21 @@
 #include "schur_correction_smoother.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
 
 #include "../coordinates/coordinates.hpp"
+#include "../globals.hpp"
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
 #include "../task_list/schur_boundary_task_list.hpp"
 #include "linear_solver.hpp"
 #include "schur_stencil.hpp"
+
+#ifdef MPI_PARALLEL
+#include <mpi.h>
+#endif
 
 namespace {
 inline int ActiveJ(const AthenaArray<Real> &a, int j) {
@@ -51,6 +59,43 @@ void SchurCorrectionSmoother::Apply(int stage, Real dt) {
   if (sweeps <= 0) return;
   PrepareWork();
   const int threads = mesh_->GetNumMeshThreads();
+  struct InvalidDiagonal {
+    bool found{false};
+    int k{0}, j{0}, i{0};
+    Real value{0.0};
+  };
+  std::vector<InvalidDiagonal> invalid(mesh_->nblocal);
+#pragma omp parallel for num_threads(threads)
+  for (int b = 0; b < mesh_->nblocal; ++b) {
+    MeshBlock *block = blocks_[b];
+    const AthenaArray<Real> &coeff = block->pnr->coeff_;
+    const Real fac = dt/SQR(block->pcoord->dx1f(block->is));
+    for (int k = block->ks; k <= block->ke && !invalid[b].found; ++k)
+      for (int j = block->js; j <= block->je && !invalid[b].found; ++j)
+        for (int i = block->is; i <= block->ie; ++i) {
+          const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
+          if (!std::isfinite(diag) || diag == 0.0) {
+            invalid[b].found = true;
+            invalid[b].k = k;
+            invalid[b].j = j;
+            invalid[b].i = i;
+            invalid[b].value = diag;
+            break;
+          }
+        }
+  }
+  for (int b = 0; b < mesh_->nblocal; ++b) {
+    if (!invalid[b].found) continue;
+    std::cerr << "[SCHUR_SMOOTH_FATAL] rank=" << Globals::my_rank
+              << " gid=" << blocks_[b]->gid
+              << " (k,j,i)=(" << invalid[b].k << "," << invalid[b].j << ","
+              << invalid[b].i << ") diagonal=" << invalid[b].value
+              << " is zero or nonfinite." << std::endl;
+#ifdef MPI_PARALLEL
+    MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
+#endif
+    std::exit(EXIT_FAILURE);
+  }
   for (int sweep = 0; sweep < sweeps; ++sweep) {
 #pragma omp parallel for num_threads(threads)
     for (int b = 0; b < mesh_->nblocal; ++b) {

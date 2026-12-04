@@ -59,6 +59,9 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <p><code>post_schur_smooth</code> と旧名 <code>post_mg_smooth</code> の負値は入力エラーとして非ゼロ終了させる。正しい値の新旧alias比較、競合値の拒否とともにMPI 2rankゲートへ追加した。</p>
 <p>制御AMRの4→18ブロックでcheckpointを作り、再起動後に18→4へderefineした。MGあり・Jacobiのみの両経路で、連続実行と再起動実行の最終場の規格化差は0、最終時刻・格子配置も一致した。各実行でNRブロックとMGブロックの破棄数が対応し、Jacobi経路のMGブロック数は0だった。再現は <code>run_schur_regrid_restart_gate.py</code>。</p>
 <p>LisとPETScのadapterを比較した。PETScは公開SchurLinearSystem契約を使用する。LisもUSER/CSRの通常経路では共通Schurベクトルと演算子を使用し、MGユーザー前処理のコールバックだけが <code>SchurMultigridBackend</code> の内部階層を必要とする。したがって具体MG型への取得をMG選択時に限定した。Lis固有のfriend権限はそのコールバックのために残す。両ライブラリのpack/unpackを今統合するとコールバックの有限値検査・MPI失敗処理まで巻き込むため、共通層は増やしていない。Lis USER/CSR 7設定のMPI 2rankゲートは通過した。</p>
+<h2>追加確認：平滑化の対角診断とrank変更再起動</h2>
+<p><code>SchurCorrectionSmoother</code> は平滑化前にSchur対角成分を確認し、ゼロまたは非有限値ならrank・MeshBlock gid・セル位置・値を報告して停止する。正常時の追加MPI集約は行わない。検証済みのMG/Jacobi AMR、既定solver、Lis USER/CSRの通常経路は通過した。Lisなしの一時ビルドでrank 0の1セルの対角値だけを0にした試験では、<code>SCHUR_SMOOTH_FATAL</code> が位置と値を表示し、MPI全体が終了コード1で停止した。一時ソースは元に戻した。</p>
+<p>coarse checkpointから条件を変えて2回目の4→18→4ブロック再格子化を実行した。2rankで保存したcheckpointから1rank・2rank・4rankへ再開し、MGあり/Jacobiのみの両方で最終時刻と格子配置が一致した。1rank・4rankの最終場は2rank基準との差がいずれも0。Lisなしビルドでも同じ試験が通過した。小規模ローカル試験であり、rank間の性能比較はしていない。</p>
 <p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
 <p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
 <h2>LisブリッジのMG分離</h2>

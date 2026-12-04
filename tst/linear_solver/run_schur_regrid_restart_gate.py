@@ -15,14 +15,19 @@ def field(directory):
     if not files:
         raise RuntimeError(f"Missing field output in {directory}")
     with h5py.File(files[-1]) as stream:
-        return (float(stream.attrs["Time"]), stream["LogicalLocations"][:],
-                stream["Levels"][:], stream["user_out_var"][:])
+        locations = stream["LogicalLocations"][:]
+        levels = stream["Levels"][:]
+        values = stream["user_out_var"][:]
+        order = np.lexsort((locations[:, 2], locations[:, 1],
+                            locations[:, 0], levels))
+        return (float(stream.attrs["Time"]), locations[order], levels[order],
+                values[:, order])
 
 
-def launch(binary, directory, name, args, backend):
+def launch(binary, directory, name, args, backend, ranks=2):
     env = dict(os.environ, ATHENA_TRACE_DTOR="1")
     with (directory / f"{name}.log").open("w") as log:
-        result = subprocess.run(["mpirun", "-np", "2", str(binary), *args],
+        result = subprocess.run(["mpirun", "-np", str(ranks), str(binary), *args],
                                 cwd=directory, env=env, stdout=log,
                                 stderr=subprocess.STDOUT, timeout=120)
     output = (directory / f"{name}.log").read_text()
@@ -86,6 +91,44 @@ def main():
         print(f"{name}: 4→18 checkpoint→4 blocks, scaled field difference "
               f"{difference:.3e}, destroyed direct/segment/resumed "
               f"{direct_counts}/{segment_counts}/{resumed_counts}; pass", flush=True)
+        # Reopen the coarse checkpoint with a later derefinement cycle. This
+        # produces a second 4→18→4 transition and tests MPI repartitioning.
+        coarse_checkpoint = list(direct.glob("*.final.rst"))
+        if len(coarse_checkpoint) != 1:
+            raise RuntimeError(f"Expected coarse checkpoint in {direct}")
+        rank_fields = {}
+        for ranks in (1, 2, 4):
+            directory = base / f"repeat_{ranks}rank"
+            directory.mkdir(parents=True, exist_ok=True)
+            launch(binary, directory, "run",
+                   ["-r", str(coarse_checkpoint[0]), "time/nlim=8",
+                    "problem/test_regrid_cycle=6"], backend, ranks)
+            sequence = sorted(directory.glob("*.fields.*.athdf"))
+            counts = []
+            for path in sequence:
+                with h5py.File(path) as stream:
+                    counts.append(len(stream["Levels"]))
+            rank_fields[ranks] = field(directory)
+            log = (directory / "run.log").read_text()
+            summary = re.search(
+                r"Number of MeshBlocks = (\d+); (\d+)\s+created, (\d+) destroyed",
+                log)
+            if (18 not in counts or len(rank_fields[ranks][1]) != 4
+                    or not summary or tuple(map(int, summary.groups())) != (4, 14, 14)):
+                raise RuntimeError(f"Second AMR cycle did not occur: {directory}")
+        reference = rank_fields[2]
+        for ranks in (1, 4):
+            candidate = rank_fields[ranks]
+            if (candidate[0] != reference[0]
+                    or not np.array_equal(candidate[1], reference[1])
+                    or not np.array_equal(candidate[2], reference[2])):
+                raise RuntimeError(f"Rank-change restart topology differs: {name}/{ranks}")
+            scale = max(1.0, float(np.max(np.abs(reference[3]))))
+            gap = float(np.max(np.abs(candidate[3]-reference[3]))/scale)
+            if not np.isfinite(gap) or gap > 1.e-10:
+                raise RuntimeError(f"Rank-change restart field differs: {name}/{ranks}: {gap}")
+            print(f"{name}: second 4→18→4 cycle, restart 2→{ranks} ranks, "
+                  f"scaled field difference {gap:.3e}; pass", flush=True)
 
 
 if __name__ == "__main__":
