@@ -1098,13 +1098,20 @@
   },
   "thermal_residual_regions": {
     "artifact_hashes": {
-      "scripts/analyze_thermal_residual_regions.py": "ae673ac7b64f088432848d1410bfe8e45eb14404ce9910897d0bf846b45540c3",
-      "thermal_residual_regions_results.json": "fc5fdd5f39eb36beae3411ef4257c167b637d0492244cdd01e33ce16f8ed9fba",
+      "scripts/analyze_thermal_residual_regions.py": "90d5862b9bf787e6aea03d0cf95c5ac37fb4a66fe6bddd89c4412f184f5f7c98",
+      "thermal_residual_regions_results.json": "071c05d84dc306c805888289e41e411cd157e0d49c52f5f466440df57c5b626c",
       "thermal_residual_regions.png": "dff0e4e301f8ac3b6bcbb367077982639eeaf58b51ceba0ad3ae9a6dd654a6c4",
-      "thermal_residual_regions_initial_results.json": "5312b5c0df2087a7cd358bd326c4bf79284ca10d73935d1415f47ed53fdacde5",
+      "thermal_residual_regions_initial_results.json": "10942686cade968dce2ba6ad0fb83531e12a0cf97b9cf4c13412a149d0dee1a7",
       "thermal_residual_regions_initial.png": "119743c2ce84b4785919b749088e254bd1a689acfba3626a83a7fcaad15aa1e3",
-      "scripts/analyze_thermal256_reference_order5.py": "e72b2464ceb54d8dd8f4d5139639661f67cbb43ec1cd92b91855484d37689dda",
-      "thermal256_reference_order5_results.json": "fe4811251b26fe5254b95606752fb056855aa11ca62214f8edd02a753ecf30cc"
+      "scripts/analyze_thermal256_reference_order5.py": "e29eca70270d681a478bc75201c4875aab2671139c83e9f092fa7e2acb844675",
+      "thermal256_reference_order5_results.json": "b09a827941b216cea5c374f155eb955089a3054f5b98b5471e545396b841dfeb"
+    }
+  },
+  "thermal_radial_cancellation": {
+    "artifact_hashes": {
+      "scripts/analyze_thermal_radial_cancellation.py": "4083a558e9c62de129b1d4a96dca414f3ae7ff635f341b46d33533751d67e0eb",
+      "thermal_radial_cancellation_results.json": "d2e1c55bfc3782224f06e09b8a390b19666ef26579b5884cb1be512626337a38",
+      "thermal_radial_cancellation.png": "b42250e6417a4d22092042f055f160ba6ba99891eb708c91384b7b848d873b36"
     }
   }
 }

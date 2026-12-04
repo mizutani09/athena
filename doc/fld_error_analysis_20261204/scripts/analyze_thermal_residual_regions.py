@@ -44,9 +44,17 @@ def main():
                           "normalized_contrast_L1_contribution":float(np.sum(abs_err[mask])/den),
                           "signed_temperature_volume_integral":float(np.sum((num[mask]-ref[mask])*v[mask])),
                           "median_abs_Tgas_minus_Trad_K":float(np.median(abs(num[mask]-trad[mask]))) if np.any(mask) else None}
+        radial={}
+        for lo,hi in ((0.,40.),(40.,50.),(50.,60.),(60.,float("inf"))):
+            mask=(field["radius"]>=lo)&(field["radius"]<hi)
+            label=f"{lo:g}–{hi:g} cm" if np.isfinite(hi) else f">{lo:g} cm"
+            radial[label]={"cells":int(np.count_nonzero(mask)),
+                           "temperature_L1_fraction_of_total":float(np.sum(abs_err[mask])/total),
+                           "normalized_contrast_L1_contribution":float(np.sum(abs_err[mask])/den)}
         rows[name]={"file":str(path),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
                     "time_s":field["time"],"reference_quadrature_order":3,
-                    "contrast_L1_to_analytic_cell_means":total/den,"bands":bands}
+                    "contrast_L1_to_analytic_cell_means":total/den,"bands":bands,
+                    "radial_bands":radial}
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/f"{a.stem}_results.json").write_text(json.dumps(rows,indent=2)+"\n")
     fig,ax=plt.subplots(figsize=(8,4),constrained_layout=True)

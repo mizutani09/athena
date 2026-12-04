@@ -41,6 +41,28 @@
         "signed_temperature_volume_integral": 548.1363799366577,
         "median_abs_Tgas_minus_Trad_K": 2.6716798060988367e-05
       }
+    },
+    "radial_bands": {
+      "0\u201340 cm": {
+        "cells": 8744,
+        "temperature_L1_fraction_of_total": 0.007113567606221131,
+        "normalized_contrast_L1_contribution": 1.6535304460873505e-05
+      },
+      "40\u201350 cm": {
+        "cells": 8512,
+        "temperature_L1_fraction_of_total": 0.09008610923707586,
+        "normalized_contrast_L1_contribution": 0.0002094028378429743
+      },
+      "50\u201360 cm": {
+        "cells": 12208,
+        "temperature_L1_fraction_of_total": 0.9028000737838158,
+        "normalized_contrast_L1_contribution": 0.0020985354907232757
+      },
+      ">60 cm": {
+        "cells": 2067688,
+        "temperature_L1_fraction_of_total": 2.4937288739122785e-07,
+        "normalized_contrast_L1_contribution": 5.796608460844499e-10
+      }
     }
   },
   "N256": {
@@ -84,6 +106,28 @@
         "normalized_contrast_L1_contribution": 0.0011093488510480886,
         "signed_temperature_volume_integral": 25365.73416518599,
         "median_abs_Tgas_minus_Trad_K": 2.6150114763368038e-05
+      }
+    },
+    "radial_bands": {
+      "0\u201340 cm": {
+        "cells": 70320,
+        "temperature_L1_fraction_of_total": 0.012897363553411858,
+        "normalized_contrast_L1_contribution": 1.7254139338575137e-05
+      },
+      "40\u201350 cm": {
+        "cells": 67056,
+        "temperature_L1_fraction_of_total": 0.04412861748808168,
+        "normalized_contrast_L1_contribution": 5.9035423154883807e-05
+      },
+      "50\u201360 cm": {
+        "cells": 99608,
+        "temperature_L1_fraction_of_total": 0.9429740189584539,
+        "normalized_contrast_L1_contribution": 0.0012615140333437564
+      },
+      ">60 cm": {
+        "cells": 16540232,
+        "temperature_L1_fraction_of_total": 5.2425515859422585e-14,
+        "normalized_contrast_L1_contribution": 7.013504363036018e-17
       }
     }
   }

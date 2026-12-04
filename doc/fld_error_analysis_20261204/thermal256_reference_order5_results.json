@@ -5,11 +5,15 @@
     "time_s": 0.0,
     "order3": {
       "contrast_L1": 0.00026313841334161083,
+      "gas_plus_radiation_equivalent_temperature_L1": 0.00041995759568939114,
+      "radiation_equivalent_temperature_L1": 0.0001572542221841635,
       "hot_above50K_error_fraction": 0.719103495117253,
       "hot_above50K_contrast_L1_contribution": 0.00018922375273356076
     },
     "order5": {
       "contrast_L1": 2.2057997417897046e-08,
+      "gas_plus_radiation_equivalent_temperature_L1": 0.00015725382596969576,
+      "radiation_equivalent_temperature_L1": 0.0001572526014311568,
       "hot_above50K_error_fraction": 0.9991828223099004,
       "hot_above50K_contrast_L1_contribution": 2.2039972114518866e-08
     }
@@ -20,11 +24,15 @@
     "time_s": 1.0000000116860974e-07,
     "order3": {
       "contrast_L1": 0.0013378035958372858,
+      "gas_plus_radiation_equivalent_temperature_L1": 0.0014389827544369997,
+      "radiation_equivalent_temperature_L1": 0.00014349931350764818,
       "hot_above50K_error_fraction": 0.8292314765036829,
       "hot_above50K_contrast_L1_contribution": 0.0011093488510480886
     },
     "order5": {
       "contrast_L1": 0.0013207291270577583,
+      "gas_plus_radiation_equivalent_temperature_L1": 0.0014219085782965696,
+      "radiation_equivalent_temperature_L1": 0.00014349866442272576,
       "hot_above50K_error_fraction": 0.8165075293988925,
       "hot_above50K_contrast_L1_contribution": 0.0010783852765390862
     }

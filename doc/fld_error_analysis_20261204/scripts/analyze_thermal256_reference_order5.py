@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"tst/nrfld_validation"))
-from fld_error_audit_20261204 import thermal_field  # noqa: E402
+from fld_error_audit_20261204 import A_RAD, thermal_field  # noqa: E402
 from analyze_thermal_cell_average import cell_average_reference  # noqa: E402
 
 
@@ -29,8 +29,12 @@ def main():
             ref=cell_average_reference(path,order)
             den=np.sum(np.maximum(ref-1.,0)*vol)
             error=abs(num-ref)*vol
+            equivalent=num+(field["radiation"]-A_RAD)/.05
+            equivalent_error=abs(equivalent-ref)*vol
             hot=ref>50.
             rows[name][f"order{order}"]={"contrast_L1":float(np.sum(error)/den),
+                                         "gas_plus_radiation_equivalent_temperature_L1":float(np.sum(equivalent_error)/den),
+                                         "radiation_equivalent_temperature_L1":float(np.sum(abs(equivalent-num)*vol)/den),
                                          "hot_above50K_error_fraction":float(np.sum(error[hot])/np.sum(error)),
                                          "hot_above50K_contrast_L1_contribution":float(np.sum(error[hot])/den)}
     a.out.mkdir(parents=True,exist_ok=True)
