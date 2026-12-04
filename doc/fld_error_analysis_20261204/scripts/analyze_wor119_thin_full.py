@@ -31,7 +31,7 @@ def main():
     p.add_argument("--candidate-full", type=Path)
     p.add_argument("--old-thin", type=Path, required=True)
     p.add_argument("--pressure-off", type=Path)
-    p.add_argument("--index", type=int, choices=(3, 6, 10, 20), required=True)
+    p.add_argument("--index", type=int, choices=(3, 6, 8, 10, 20), required=True)
     p.add_argument("--window", type=float, nargs=2, required=True)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()

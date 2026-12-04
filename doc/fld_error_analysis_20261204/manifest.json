@@ -573,7 +573,7 @@
   "queued_jobs": {
     "wor119_candidate_N1024": "355974 P-large-a pending, 12-hour exact-layout full run with restart checkpoints",
     "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure",
-    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959–355961)",
+    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959\u2013355961)",
     "thermal128_cell_average": "355973 M-test-a pending, 12-rank XD run; P-test-a job 355972 canceled because nodes unavailable",
     "wor119_schedule_reversal": "355975 M-test-a pending, frozen candidate with only three historical RK dependencies restored",
     "wor119_candidate_exact_segment_1": "355976 M-test-a pending, exact original transverse layout, t=0 to 0.005"
@@ -833,7 +833,7 @@
     "candidate_HDF_sha256": "5bb6d5833a354e647b969ec5ea72faff8739642d568ea8b35fcccd574d38dcf2",
     "old_HDF_sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e",
     "artifact_hashes": {
-      "scripts/analyze_wor119_thin_full.py": "15a40418e629bcb07e9a8472b48bde441597aed4ab2694b6c125a1a2f3747e7c",
+      "scripts/analyze_wor119_thin_full.py": "c49bc9a5a7710ae5f20bd70bf31ee31f45e87f154acf9bf7184f02c91fdf3e68",
       "wor119_thin_full_00020.json": "128b7842ebb37be2a9832e7899a58c52f2b3effa434c627d48b7d5381b636c3f",
       "wor119_thin_full_00020.png": "89e8bc586669a53e11aa988185204a375bcc6dc7fea0f3503dbeca729790156c",
       "logs/wor119_thin_t100_analysis.log.gz": "91b053b044ed98c66c4b4b43d463604196dfd20b4ecbe08b57c340e97fa8de59",
@@ -1028,11 +1028,11 @@
       "logs/wor119_exact_segment3_355992.tar.gz": "0be9f707524c462c43b5ebed2d27de3504f833f91459ba8bb6e87cf9f0f1ca2c",
       "wor119_thin_full_00003_exact.json": "b844b0e9fb6af5f640ebd76217921ddcecf08573fdeba1559a4b71c57937183a",
       "wor119_thin_full_00003_exact.png": "e862fad4971bc3a13c91d1e3a21c11c5865197189ea889c005f79afdb18affce",
-      "scripts/analyze_wor119_thin_full.py": "15a40418e629bcb07e9a8472b48bde441597aed4ab2694b6c125a1a2f3747e7c"
+      "scripts/analyze_wor119_thin_full.py": "c49bc9a5a7710ae5f20bd70bf31ee31f45e87f154acf9bf7184f02c91fdf3e68"
     }
   },
   "wor119_short_chain_pending": {
-    "jobs": "356037–356065",
+    "jobs": "356037\u2013356065",
     "time_step_code": 0.003,
     "backup_held_job": "356033",
     "artifact_hashes": {
@@ -1069,7 +1069,7 @@
   "wor119_short_chain_t018": {
     "completed_job": "356037",
     "failed_hold_release_job": "356038",
-    "resubmitted_jobs": "356076–356104",
+    "resubmitted_jobs": "356076\u2013356104",
     "restart_sha256": "48da53c79018d9d8513ef87cf5698917fdbe2244bcc81521f7fa4fb3a3396040",
     "artifact_hashes": {
       "logs/wor119_exact_short01_356037.tar.gz": "9fae210c2de46e7ccf356e01709500da811d833137e7202289e6f15d7b5435e1",
@@ -1317,7 +1317,7 @@
     "artifact_hashes": {
       "wor119_thin_full_00006_exact.png": "97b93e764ad2b277673a0f3be679f3cbc3edca2339e1184d91117ab11b994b14",
       "wor119_thin_full_00006_exact.json": "12e139f3f31fa2f4f7d3c48bd0d40df518b366f49e46101f965affdd680e3cfb",
-      "scripts/analyze_wor119_thin_full.py": "15a40418e629bcb07e9a8472b48bde441597aed4ab2694b6c125a1a2f3747e7c",
+      "scripts/analyze_wor119_thin_full.py": "c49bc9a5a7710ae5f20bd70bf31ee31f45e87f154acf9bf7184f02c91fdf3e68",
       "logs/wor119_exact_t030_356079.tar.gz": "0ddfed06ace237b356712b4ab1652ec35e02b860c3acf640522839671ecac471"
     }
   },
@@ -1336,6 +1336,16 @@
       "scripts/run_thermal128_floor_timestep.sh": "c319737f2a08c8d2f8a7d6e3980a6da2a765ecb28a4ebfa8983f9da6495b836b",
       "scripts/analyze_thermal128_floor_timestep.py": "9f30dd817c945118dd44202ee44e4a91999ee6742dc2af94fe7eab4b2743edf4",
       "logs/thermal128_floor_timestep_runs.tar.gz": "d7daf16c0f2a6e24e5a3e7839633f9e752e682bfee399acfb290d6a34181a728"
+    }
+  },
+  "thermal_low_rad_floor_control_N128": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "diagnostic_binary_sha256": "86669f94f618f5c23f33009f879e95f6ce0f3067e6a6bbb900e78185a4a8a590",
+    "artifact_hashes": {
+      "thermal_low_rad_floor_n128.png": "3f85ec5549b1dec470a8c93377cadab7bc2c63a7d684eddac9fdaad1987727f4",
+      "thermal_low_rad_floor_n128_results.json": "5f8db8d5c21290fc4263effc806971f44250f31e26ffbde5dc8f9a5724139b62",
+      "scripts/run_thermal128_low_rad_floor.sh": "7566e6a2db99798c5bf62a84a70c606ed7f7eae0ab8726f761345351949ad2e4",
+      "logs/thermal_low_rad_floor_n128_runs.tar.gz": "3bedbe9d1b4a7c3604bee31ec494f4e18a4274c9764baa4f8245250f294d22d5"
     }
   }
 }
