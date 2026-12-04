@@ -43,7 +43,9 @@
 void SchurLisBridge::Solve(const AthenaSchurLinearSystem &system,
                            const SchurLisOptions &lis_options) {
   Mesh *mesh = system.mesh_;
-  SchurMultigridBackend *mg = dynamic_cast<SchurMultigridBackend*>(system.mg_);
+  // Only the Lis user-defined MG callback needs the concrete hierarchy.
+  SchurMultigridBackend *mg = lis_options.preconditioner == "mg_vcycle"
+      ? dynamic_cast<SchurMultigridBackend*>(system.mg_) : nullptr;
   const SchurSolverOptions &solver_options = system.options_;
   const Real dt = system.dt_;
   static_assert(sizeof(Real) == sizeof(double),

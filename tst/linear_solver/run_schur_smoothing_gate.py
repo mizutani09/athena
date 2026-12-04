@@ -70,6 +70,18 @@ def main():
     if conflict.returncode == 0 or "conflicting nrfld/extended_schur_smoothing" \
             not in conflict.stdout:
         raise RuntimeError("Conflicting smoothing aliases were not rejected")
+    for setting in ("post_schur_smooth", "post_mg_smooth"):
+        invalid_dir = args.out / f"negative_{setting}"
+        invalid_dir.mkdir(parents=True, exist_ok=True)
+        (invalid_dir / "athinput").write_text(
+            source.read_text() + f"\n<nrfld>\n{setting} = -1\n")
+        invalid = subprocess.run(
+            ["mpirun", "-np", "2", str(args.binary.resolve()), "-i", "athinput"],
+            cwd=invalid_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, timeout=120)
+        if invalid.returncode == 0 or "post_schur_smooth must be nonnegative" \
+                not in invalid.stdout:
+            raise RuntimeError(f"Negative {setting} was not rejected")
     print("Schur smoothing: aliases agree; MG-free and direct-MG paths pass")
 
 

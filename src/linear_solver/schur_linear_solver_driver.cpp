@@ -11,6 +11,7 @@
 #include <iostream>
 #include <vector>
 #include <sstream>
+#include <cstdlib>
 
 SchurLinearSolverDriver::SchurLinearSolverDriver(
     Mesh *mesh, ParameterInput *input)
@@ -29,6 +30,10 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
   const int post_smooth = ReadSchurIntegerOption(
       input,"post_schur_smooth","post_mg_smooth",mesh->multilevel ? 16 : 0);
+  if (post_smooth < 0) {
+    std::cerr << "nrfld/post_schur_smooth must be nonnegative." << std::endl;
+    std::exit(EXIT_FAILURE);
+  }
   const int retry_sweeps = ReadSchurIntegerOption(
       input,"extended_schur_sweeps","smoothing_only_sweeps",256);
   if (retry_sweeps <= 0) {
