@@ -41,12 +41,25 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <p>各ペアの物理履歴はバイト単位で一致した。既定のFGMRES + MG、MG直接解法、legacy PCGもゲートを通過し、既定/明示指定のFGMRES履歴が一致した。独立した7点stencilテストでは、拡散が30反復・残差9.29×10⁻¹¹、移流拡散が37反復・残差9.50×10⁻¹¹で収束した。</p>
 <p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
 <p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
-<h2>残る構造上の境界</h2>
-<p>公開ドライバとnative/portableの非MG経路はMG継承・MGブロック生成から分離した。Lis USER/CSRの現行ブリッジだけは、MG前処理を選ばない場合も既存の <code>linearMG</code> ブロックでベクトルを並べるため内部バックエンドを生成する。LisのUSER入力を <code>SchurLinearSystem</code> のベクトル操作へ直接つなぎ替えることが、残る分離作業である。CSRとMGユーザー前処理はその後も専用アダプタとして保持できる。</p>
+<h2>LisブリッジのMG分離</h2>
+<p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
+<div class="scroll"><table><thead><tr><th>Lis設定・問題</th><th>MG生成</th><th>solve</th><th>最大真相対残差</th><th>結果</th></tr></thead><tbody>
+<tr><td>USER + Jacobi · 1D</td><td>なし</td><td>4</td><td>2.19×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>USER + none · 1D</td><td>なし</td><td>4</td><td>2.19×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>CSR + none · 非等方3D</td><td>なし</td><td>4</td><td>2.00×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>CSR + ILU · 非等方3D</td><td>なし</td><td>7</td><td>4.40×10⁻⁹</td><td class="ok">pass</td></tr>
+<tr><td>USER + MG V-cycle · 3D</td><td>あり</td><td>4</td><td>1.72×10⁻¹¹</td><td class="ok">pass</td></tr>
+<tr><td>USER + Jacobi · static AMR</td><td>なし</td><td>3</td><td>4.70×10⁻⁹</td><td class="ok">pass</td></tr>
+<tr><td>USER + Jacobi · adaptive AMR</td><td>なし</td><td>3</td><td>4.70×10⁻⁹</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>各ケースはMPI 2rank。別の15設定の次元ゲートと6設定の連成driftゲートも通過した。連成driftではLisとnativeの反復回数・最終 <code>Er_max</code> が一致した。短時間のローカル試験であるため、上表の実行時間・RSSはCSVに残すが速度優劣の判断には用いない。</p>
+<h2>現在の設計上の制約</h2>
+<p>MG前処理やMGに依存する後処理・診断を指定した場合は、引き続きMG階層を生成する。Lis CSRは均一周期格子の7点行に限定し、AMRはUSER matrix-free経路を用いる。既定のnative FGMRES + MGと収束判定は変更していない。</p>
 <p>共通FGMRESはまだ基底再利用と内積の一括MPI削減を持たない。したがって性能が重要なNR-FLDの既定は最適化済みnative FGMRES + MGに保つ。MGを使う場合だけMGの立方・等間隔制約を受け、Jacobiなどの非MG経路と共通API自体は受けない。</p>
 <h2>再現</h2>
 <p><code>g++ -std=c++11 -O2 tst/linear_solver/krylov_smoke.cpp -o /tmp/krylov_smoke &amp;&amp; /tmp/krylov_smoke</code><br>
 <code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code><br>
-<code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code><br>
+<code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
+<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>

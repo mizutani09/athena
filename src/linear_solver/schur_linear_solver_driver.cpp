@@ -25,7 +25,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
       "nrfld", "fgmres_flux_form_matvec", false);
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
   const bool needs_backend = solver_->RequiresMultigrid()
-      || selection.name == "lis_user" || selection.name == "uniform_pcg"
+      || selection.name == "uniform_pcg"
       || input->GetOrAddInteger("nrfld", "post_mg_smooth",
                                 mesh->multilevel ? 16 : 0) > 0
       || input->GetOrAddBoolean("nrfld", "smoothing_only", false)

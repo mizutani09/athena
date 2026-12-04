@@ -21,6 +21,8 @@
 #include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_lis_adapter.hpp"
 #include "schur_lis_bridge.hpp"
+#include "schur_athena_system.hpp"
+#include "schur_lis_options.hpp"
 #include "schur_stencil.hpp"
 #include "../task_list/schur_boundary_task_list.hpp"
 
@@ -50,10 +52,9 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 }
 }
 
-// WOR-199: opt-in uniform-grid bridge for the actual NR-FLD Schur operator.
-// Local owned cells are packed in vmg_ order; the correction boundary task
-// supplies ghosts before each matrix-free stencil application. No Lis object
-// escapes this solve.
+// The optional Lis bridge packs MeshBlock owned cells in Schur vector order.
+// Matrix-free applications use AthenaSchurLinearSystem, including its boundary
+// exchange. Only the selected MG preconditioner accesses the MG hierarchy.
 void SchurMultigridBackend::ResetLisMGState() {
   current_level_ = fmglevel_ = ntotallevel_ - 1;
   mgroot_->current_level_ = nrootlevel_ - 1;
@@ -75,14 +76,15 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   if (err || opaque == nullptr) LisCallbackAbort("MG preconditioner data unavailable");
   SchurLisBridge::UserContext *ctx = static_cast<SchurLisBridge::UserContext*>(opaque);
   SchurMultigridBackend *driver = ctx->driver;
-  if (rhs->n != ctx->local_size || correction->n != rhs->n) {
+  if (driver == nullptr || ctx->mg_blocks.size() != ctx->blocks.size()
+      || rhs->n != ctx->local_size || correction->n != rhs->n) {
     LisCallbackAbort("MG vector size mismatch");
   }
 
   // Match SolveFGMRES's V-cycle preconditioner state reset on each call.
   driver->ResetLisMGState();
   int q = 0;
-  for (linearMG *pmg : ctx->blocks) {
+  for (linearMG *pmg : ctx->mg_blocks) {
     MeshBlock *block = pmg->pmy_block_;
     pmg->current_level_ = pmg->nlevel_ - 1;
     pmg->u_[pmg->current_level_].ZeroClear();
@@ -112,7 +114,7 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   }
 #endif
   q = 0;
-  for (linearMG *pmg : ctx->blocks) {
+  for (linearMG *pmg : ctx->mg_blocks) {
     MeshBlock *block = pmg->pmy_block_;
     const int ngh = pmg->ngh_;
     for (int k = block->ks; k <= block->ke; ++k)
@@ -128,8 +130,12 @@ LIS_INT SchurLisBridge::MgApply(LIS_SOLVER solver, LIS_VECTOR rhs,
   return LIS_SUCCESS;
 }
 
-void SchurMultigridBackend::SolveLisUser(
-    int stage, const SchurLisOptions &lis_options) {
+void SchurLisBridge::Solve(const AthenaSchurLinearSystem &system,
+                           const SchurLisOptions &lis_options) {
+  Mesh *mesh = system.mesh_;
+  SchurMultigridBackend *mg = system.mg_;
+  const SchurSolverOptions &solver_options = system.options_;
+  const Real dt = system.dt_;
   static_assert(sizeof(Real) == sizeof(double),
                 "The experimental Lis USER adapter requires double precision");
   LIS_ABI_INFO client_abi{}, linked_abi{};
@@ -142,18 +148,19 @@ void SchurMultigridBackend::SolveLisUser(
     msg << "Lis include/library ABI mismatch in experimental NR-FLD adapter.";
     ATHENA_ERROR(msg);
   }
-  if (lis_options.preconditioner == "mg_vcycle" && solver_options_.mg_vcycles < 1) {
+  if (lis_options.preconditioner == "mg_vcycle" && solver_options.mg_vcycles < 1) {
     std::stringstream msg;
     msg << "nrfld/fgmres_mg_vcycles must be positive for Lis mg_vcycle.";
     ATHENA_ERROR(msg);
   }
-  const bool local_invalid = pmy_mesh_->nblocal < 1
-      || (pmy_mesh_->multilevel
+  const bool local_invalid = mesh->nblocal < 1
+      || (mesh->multilevel
           && (!lis_options.allow_static_amr
-              || (pmy_mesh_->adaptive && !lis_options.allow_adaptive_amr)))
-      || vmg_.size() != static_cast<std::size_t>(pmy_mesh_->nblocal)
+              || (mesh->adaptive && !lis_options.allow_adaptive_amr)))
+      || (lis_options.preconditioner == "mg_vcycle" && mg == nullptr)
+      || (mg != nullptr && mg->vmg_.size() != static_cast<std::size_t>(mesh->nblocal))
 #ifndef NRFLD_LIS_MPI
-      || pmy_mesh_->nbtotal != 1
+      || mesh->nbtotal != 1
 #endif
       ;
   int any_invalid = local_invalid ? 1 : 0;
@@ -170,10 +177,10 @@ void SchurMultigridBackend::SolveLisUser(
         << "nrfld/lis_allow_adaptive_amr=true.";
     LisConfigurationError(msg.str());
   }
-  SchurLisBridge::UserContext context{this,{}, {},0,stage,0};
-  for (Multigrid *base : vmg_) {
-    linearMG *pmg = static_cast<linearMG*>(base);
-    MeshBlock *pmb = pmg->pmy_block_;
+  SchurLisBridge::UserContext context{mg,&system,{}, {},{},0,0};
+  context.input = system.vectors_.Make();
+  context.output = system.vectors_.Make();
+  for (MeshBlock *pmb : system.blocks_) {
     const std::int64_t cells = static_cast<std::int64_t>(pmb->ie-pmb->is+1)
                              * (pmb->je-pmb->js+1)*(pmb->ke-pmb->ks+1);
     if (cells > std::numeric_limits<LIS_INT>::max()-context.local_size) {
@@ -181,9 +188,17 @@ void SchurMultigridBackend::SolveLisUser(
       msg << "Lis local owned-cell count exceeds the configured LIS_INT range.";
       ATHENA_ERROR(msg);
     }
-    context.blocks.push_back(pmg);
-    context.factors.push_back(dt_/SQR(pmb->pcoord->dx1f(pmb->is)));
+    context.blocks.push_back(pmb);
+    context.factors.push_back(dt/SQR(pmb->pcoord->dx1f(pmb->is)));
     context.local_size += static_cast<LIS_INT>(cells);
+  }
+  if (lis_options.preconditioner == "mg_vcycle") {
+    for (Multigrid *base : mg->vmg_)
+      context.mg_blocks.push_back(static_cast<linearMG*>(base));
+    for (std::size_t b = 0; b < context.blocks.size(); ++b) {
+      if (context.mg_blocks[b]->pmy_block_ != context.blocks[b])
+        LisConfigurationError("Lis MG block ordering differs from Schur vector ordering.");
+    }
   }
   const LIS_INT n = context.local_size;
   const bool csr_matrix = lis_options.matrix_format == "csr";
@@ -200,38 +215,38 @@ void SchurMultigridBackend::SolveLisUser(
     // A direct seven-point CSR row is exact only on a uniform periodic mesh.
     // This gate keeps coarse/fine transfers and physical boundary stencils in
     // Athena++'s matrix-free path until they have a separate row audit.
-    const int bx = pmy_mesh_->block_size.nx1;
-    const int by = pmy_mesh_->block_size.nx2;
-    const int bz = pmy_mesh_->block_size.nx3;
+    const int bx = mesh->block_size.nx1;
+    const int by = mesh->block_size.nx2;
+    const int bz = mesh->block_size.nx3;
     const std::int64_t cells_per_block = static_cast<std::int64_t>(bx)*by*bz;
     const std::int64_t root_blocks = static_cast<std::int64_t>(
-        pmy_mesh_->nrbx1)*pmy_mesh_->nrbx2*pmy_mesh_->nrbx3;
-    bool invalid = pmy_mesh_->multilevel || bx < 3
-        || (pmy_mesh_->mesh_size.nx2 > 1 && by < 3)
-        || (pmy_mesh_->mesh_size.nx3 > 1 && bz < 3)
-        || root_blocks != pmy_mesh_->nbtotal
+        mesh->nrbx1)*mesh->nrbx2*mesh->nrbx3;
+    bool invalid = mesh->multilevel || bx < 3
+        || (mesh->mesh_size.nx2 > 1 && by < 3)
+        || (mesh->mesh_size.nx3 > 1 && bz < 3)
+        || root_blocks != mesh->nbtotal
         || root_blocks*cells_per_block > std::numeric_limits<LIS_INT>::max();
     for (int face = 0; face < 6; ++face)
-      invalid = invalid || pmy_mesh_->mesh_bcs[face] != BoundaryFlag::periodic;
+      invalid = invalid || mesh->mesh_bcs[face] != BoundaryFlag::periodic;
     if (!invalid) {
-      root_gid_by_flat.assign(pmy_mesh_->nbtotal,-1);
-      for (int gid = 0; gid < pmy_mesh_->nbtotal; ++gid) {
-        const LogicalLocation &loc = pmy_mesh_->loclist[gid];
-        if (loc.level != pmy_mesh_->root_level || loc.lx1 < 0 || loc.lx2 < 0
-            || loc.lx3 < 0 || loc.lx1 >= pmy_mesh_->nrbx1
-            || loc.lx2 >= pmy_mesh_->nrbx2 || loc.lx3 >= pmy_mesh_->nrbx3) {
+      root_gid_by_flat.assign(mesh->nbtotal,-1);
+      for (int gid = 0; gid < mesh->nbtotal; ++gid) {
+        const LogicalLocation &loc = mesh->loclist[gid];
+        if (loc.level != mesh->root_level || loc.lx1 < 0 || loc.lx2 < 0
+            || loc.lx3 < 0 || loc.lx1 >= mesh->nrbx1
+            || loc.lx2 >= mesh->nrbx2 || loc.lx3 >= mesh->nrbx3) {
           invalid = true;
           break;
         }
         const std::int64_t flat =
-            (loc.lx3*pmy_mesh_->nrbx2+loc.lx2)*pmy_mesh_->nrbx1+loc.lx1;
+            (loc.lx3*mesh->nrbx2+loc.lx2)*mesh->nrbx1+loc.lx1;
         if (root_gid_by_flat[flat] != -1) {invalid = true; break;}
         root_gid_by_flat[flat] = gid;
       }
       for (int gid : root_gid_by_flat) invalid = invalid || gid < 0;
       for (std::size_t block = 0; block < context.blocks.size(); ++block) {
-        MeshBlock *pmb = context.blocks[block]->pmy_block_;
-        invalid = invalid || pmb->gid != pmy_mesh_->nslist[Globals::my_rank]
+        MeshBlock *pmb = context.blocks[block];
+        invalid = invalid || pmb->gid != mesh->nslist[Globals::my_rank]
                                      + static_cast<int>(block)
             || pmb->block_size.nx1 != bx || pmb->block_size.nx2 != by
             || pmb->block_size.nx3 != bz;
@@ -252,18 +267,14 @@ void SchurMultigridBackend::SolveLisUser(
   auto matvec = [](void *opaque, const LIS_SCALAR *x, LIS_SCALAR *y) -> LIS_INT {
     SchurLisBridge::UserContext *ctx = static_cast<SchurLisBridge::UserContext*>(opaque);
     int q = 0;
-    for (linearMG *pmg : ctx->blocks) {
-      MeshBlock *block = pmg->pmy_block_;
-      NewtonRaphson *nr = pmg->pnr_;
-      AthenaArray<Real> &delta = nr->delta_u_;
-      delta.ZeroClear();
-      nr->coarse_delta_u_.ZeroClear();
+    for (std::size_t b = 0; b < ctx->blocks.size(); ++b) {
+      MeshBlock *block = ctx->blocks[b];
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i) {
             const Real value = x[q++];
             if (!std::isfinite(value)) LisCallbackAbort("nonfinite USER matvec input");
-            delta(k,j,i) = value;
+            ctx->system->vectors_.At(ctx->input,b,k,j,i) = value;
           }
     }
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
@@ -275,10 +286,9 @@ void SchurMultigridBackend::SolveLisUser(
     }
 #endif
     try {
-      ctx->driver->boundary_tasks_->DoTaskListOneStage(ctx->driver->pmy_mesh_,
-                                                   ctx->stage);
+      ctx->system->Apply(ctx->input,ctx->output);
     } catch (...) {
-      LisCallbackAbort("correction boundary task exception");
+      LisCallbackAbort("Schur operator exception");
     }
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
     const char *fault_rank = std::getenv("NRFLD_LIS_TEST_MATVEC_FAIL_RANK");
@@ -293,16 +303,11 @@ void SchurMultigridBackend::SolveLisUser(
         && std::atoi(nonfinite_rank) == Globals::my_rank;
 #endif
     for (std::size_t block_index = 0; block_index < ctx->blocks.size(); ++block_index) {
-      linearMG *pmg = ctx->blocks[block_index];
-      MeshBlock *block = pmg->pmy_block_;
-      NewtonRaphson *nr = pmg->pnr_;
-      const AthenaArray<Real> &delta = nr->delta_u_;
-      const AthenaArray<Real> &c = nr->coeff_;
-      const Real fac = ctx->factors[block_index];
+      MeshBlock *block = ctx->blocks[block_index];
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i) {
-            Real value = SchurStencil::Apply(c,delta,fac,k,j,i);
+            Real value = ctx->system->vectors_.At(ctx->output,block_index,k,j,i);
 #if defined(NRFLD_LIS_MPI) && defined(NRFLD_LIS_TEST_HOOKS)
             if (inject_nonfinite && q == 0) {
               value = std::numeric_limits<Real>::quiet_NaN();
@@ -318,9 +323,8 @@ void SchurMultigridBackend::SolveLisUser(
     SchurLisBridge::UserContext *ctx = static_cast<SchurLisBridge::UserContext*>(opaque);
     int q = 0;
     for (std::size_t block_index = 0; block_index < ctx->blocks.size(); ++block_index) {
-      linearMG *pmg = ctx->blocks[block_index];
-      MeshBlock *block = pmg->pmy_block_;
-      const AthenaArray<Real> &c = pmg->pnr_->coeff_;
+      MeshBlock *block = ctx->blocks[block_index];
+      const AthenaArray<Real> &c = block->pnr->coeff_;
       const Real fac = ctx->factors[block_index];
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
@@ -342,7 +346,7 @@ void SchurMultigridBackend::SolveLisUser(
   lis_do_not_handle_mpi();
 #endif
   LIS_INT err = lis_initialize(&lis_argc,&lis_argv);
-  if (!err) err = RegisterSchurLisPreconditioner(solver_->Preconditioner()->Name());
+  if (!err) err = RegisterSchurLisPreconditioner(lis_options.preconditioner);
   LIS_MATRIX A = nullptr;
   LIS_VECTOR b = nullptr, x = nullptr;
   LIS_SOLVER solver = nullptr;
@@ -355,13 +359,13 @@ void SchurMultigridBackend::SolveLisUser(
 #endif
   const auto csr_start = std::chrono::steady_clock::now();
   if (csr_matrix && !err) {
-    const int bx = pmy_mesh_->block_size.nx1;
-    const int by = pmy_mesh_->block_size.nx2;
-    const int bz = pmy_mesh_->block_size.nx3;
+    const int bx = mesh->block_size.nx1;
+    const int by = mesh->block_size.nx2;
+    const int bz = mesh->block_size.nx3;
     const LIS_INT cells_per_block = bx*by*bz;
-    const int nx = pmy_mesh_->mesh_size.nx1;
-    const int ny = pmy_mesh_->mesh_size.nx2;
-    const int nz = pmy_mesh_->mesh_size.nx3;
+    const int nx = mesh->mesh_size.nx1;
+    const int ny = mesh->mesh_size.nx2;
+    const int nz = mesh->mesh_size.nx3;
     auto column = [&](int gi, int gj, int gk) -> LIS_INT {
       if (gi < 0) gi += nx;
       if (gi >= nx) gi -= nx;
@@ -369,7 +373,7 @@ void SchurMultigridBackend::SolveLisUser(
       if (gj >= ny) gj -= ny;
       if (gk < 0) gk += nz;
       if (gk >= nz) gk -= nz;
-      const int flat = ((gk/bz)*pmy_mesh_->nrbx2+gj/by)*pmy_mesh_->nrbx1+gi/bx;
+      const int flat = ((gk/bz)*mesh->nrbx2+gj/by)*mesh->nrbx1+gi/bx;
       const int gid = root_gid_by_flat[flat];
       return gid*cells_per_block + ((gk%bz)*by+gj%by)*bx+gi%bx;
     };
@@ -378,10 +382,9 @@ void SchurMultigridBackend::SolveLisUser(
         err = lis_matrix_set_value(LIS_INS_VALUE,row,col,value,A);
     };
     for (std::size_t block_index = 0; block_index < context.blocks.size(); ++block_index) {
-      linearMG *pmg = context.blocks[block_index];
-      MeshBlock *block = pmg->pmy_block_;
+      MeshBlock *block = context.blocks[block_index];
       const LogicalLocation &loc = block->loc;
-      const AthenaArray<Real> &c = pmg->pnr_->coeff_;
+      const AthenaArray<Real> &c = block->pnr->coeff_;
       const Real fac = context.factors[block_index];
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
@@ -442,8 +445,8 @@ void SchurMultigridBackend::SolveLisUser(
 #endif
     if (!err) {
       const std::int64_t row_start = static_cast<std::int64_t>(
-          pmy_mesh_->nslist[Globals::my_rank])*pmy_mesh_->block_size.nx1
-          *pmy_mesh_->block_size.nx2*pmy_mesh_->block_size.nx3;
+          mesh->nslist[Globals::my_rank])*mesh->block_size.nx1
+          *mesh->block_size.nx2*mesh->block_size.nx3;
       for (int q = 0; q < n; ++q) {
         const double row = static_cast<double>(row_start+q+1);
         x->value[q] = std::sin(0.013*row)+0.5*std::cos(0.017*row);
@@ -480,9 +483,8 @@ void SchurMultigridBackend::SolveLisUser(
   if (!err) err = lis_solver_create(&solver);
   if (!err) {
     int q = 0;
-    for (linearMG *pmg : context.blocks) {
-      MeshBlock *block = pmg->pmy_block_;
-      const AthenaArray<Real> &src = pmg->pnr_->src_;
+    for (MeshBlock *block : context.blocks) {
+      const AthenaArray<Real> &src = block->pnr->src_;
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i) {
@@ -494,10 +496,10 @@ void SchurMultigridBackend::SolveLisUser(
     lis_vector_set_all(0.0,x);
     std::stringstream opts;
     opts << "-i " << lis_options.method << " -p "
-         << SchurLisPreconditionerType(solver_->Preconditioner()->Name())
-         << " -tol " << solver_options_.tolerance
-         << " -maxiter " << solver_options_.max_iterations
-         << " -restart " << solver_options_.restart
+         << SchurLisPreconditionerType(lis_options.preconditioner)
+         << " -tol " << solver_options.tolerance
+         << " -maxiter " << solver_options.max_iterations
+         << " -restart " << solver_options.restart
          << " -ell 2 -irestart 2"
          << " -scale none -initx_zeros true -print none";
     if (lis_options.preconditioner == "saamg") opts << " -saamg_unsym true";
@@ -617,23 +619,22 @@ void SchurMultigridBackend::SolveLisUser(
     std::cout << "[LINEAR_LIS_CSR] assembly_seconds="
               << reported_csr_assembly_seconds
               << " operator_gap=" << csr_operator_gap
-              << " nnz_global=" << static_cast<std::int64_t>(pmy_mesh_->nbtotal)
-                                  *pmy_mesh_->block_size.nx1
-                                  *pmy_mesh_->block_size.nx2
-                                  *pmy_mesh_->block_size.nx3*7
+              << " nnz_global=" << static_cast<std::int64_t>(mesh->nbtotal)
+                                  *mesh->block_size.nx1
+                                  *mesh->block_size.nx2
+                                  *mesh->block_size.nx3*7
               << std::endl;
   if (lis_options.preconditioner == "mg_vcycle") {
     if (Globals::my_rank == 0) std::cout << "[LINEAR_LIS_MG] preconditioner_calls="
               << context.preconditioner_calls
-              << " vcycles_per_call=" << solver_options_.mg_vcycles << std::endl;
+              << " vcycles_per_call=" << solver_options.mg_vcycles << std::endl;
   }
   const bool success = !err && status == LIS_SUCCESS
-      && std::isfinite(true_rel) && true_rel <= solver_options_.tolerance;
+      && std::isfinite(true_rel) && true_rel <= solver_options.tolerance;
   if (success) {
     int q = 0;
-    for (linearMG *pmg : context.blocks) {
-      MeshBlock *block = pmg->pmy_block_;
-      AthenaArray<Real> &delta = pmg->pnr_->delta_u_;
+    for (MeshBlock *block : context.blocks) {
+      AthenaArray<Real> &delta = block->pnr->delta_u_;
       for (int k = block->ks; k <= block->ke; ++k)
         for (int j = block->js; j <= block->je; ++j)
           for (int i = block->is; i <= block->ie; ++i)

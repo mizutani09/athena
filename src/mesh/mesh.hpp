@@ -239,6 +239,7 @@ class Mesh {
   friend class MGCRDiffusionDriver;
   friend class NewtonRaphsonDriver;
   friend class SchurMultigridBackend;
+  friend class SchurLisBridge;
   friend class Gravity;
   friend class HydroDiffusion;
   friend class FieldDiffusion;

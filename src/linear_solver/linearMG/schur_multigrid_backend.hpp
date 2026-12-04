@@ -47,7 +47,6 @@ class SchurMultigridBackend: public MultigridDriver {
   void ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
                              FGMRESBlockVector &out, int &calls);
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
-  void SolveLisUser(int stage, const SchurLisOptions &options);
   void ResetLisMGState();
 #endif
   void BuildGalerkinHierarchy();

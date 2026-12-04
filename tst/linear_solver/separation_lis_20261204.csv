@@ -1,0 +1,8 @@
+case,ranks,mg_backend,solves,iterations,max_true_relative_residual,wall_s,max_rss_kb,status
+user_1d_jacobi,2,0,4,1/1/1/1,2.193624058647042e-14,0.54,26628,pass
+user_1d_none,2,0,4,1/1/1/1,2.193617986620333e-14,0.52,26628,pass
+csr_3d_none,2,0,4,1/1/1/1,1.996139843599382e-14,0.65,36500,pass
+csr_3d_ilu,2,0,7,6/7/6/7/6/7/6,4.401843761110346e-09,0.66,36752,pass
+user_3d_mg,2,1,4,4/4/4/4,1.7154912659066143e-11,0.68,42176,pass
+user_static_amr_jacobi,2,0,3,20/20/20,4.697054098532541e-09,1.67,63024,pass
+user_adaptive_amr_jacobi,2,0,3,20/20/20,4.697054098532541e-09,1.79,63060,pass

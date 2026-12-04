@@ -12,6 +12,9 @@
 
 #include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_athena_system.hpp"
+#if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
+#include "schur_lis_bridge.hpp"
+#endif
 
 namespace {
 inline int ActiveJ(const AthenaArray<Real> &a, int j) {
@@ -240,7 +243,6 @@ void AthenaSchurLinearSystem::SolveDirectMG() const {
 }
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 void AthenaSchurLinearSystem::SolveLis(const SchurLisOptions &options) const {
-  if (mg_ == nullptr) throw std::logic_error("Lis bridge is unavailable");
-  mg_->SolveLisUser(stage_,options);
+  SchurLisBridge::Solve(*this,options);
 }
 #endif

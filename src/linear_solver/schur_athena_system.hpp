@@ -41,6 +41,7 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
 
  private:
   friend class UniformPCGSchurLinearSolver;
+  friend class SchurLisBridge;
   void ApplyJacobiPreconditioner(const SchurBlockVector &rhs,
                                  SchurBlockVector &out, int &calls) const;
   static std::vector<MeshBlock *> OwnedBlocks(Mesh *mesh);
