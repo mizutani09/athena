@@ -98,6 +98,27 @@ def main():
                 x[near], bb["x"], bb["rho"])))),
         }
     result = {"index":a.index,"window":a.window,"cases":rows,"pairwise":pairs}
+    if a.candidate_full:
+        x=cases["candidate_full_N1024"]["x"]
+        near=(x>a.window[0])&(x<a.window[1])
+        def sampled(name):
+            d=cases[name]
+            return np.interp(x,d["x"],d["vel"])
+        old_full_v=sampled("old_full_N1024")
+        old_thin_v=sampled("old_thin_N1024")
+        frozen_full_v=sampled("candidate_full_N1024")
+        frozen_thin_v=sampled("candidate_thin_N1024")
+        source_full=old_full_v-frozen_full_v
+        source_thin=old_thin_v-frozen_thin_v
+        result["source_by_layout_factorial"]={
+            "old_full_time_minus_frozen_full_code":cases["old_full_N1024"]["time"]-cases["candidate_full_N1024"]["time"],
+            "old_thin_time_minus_frozen_thin_code":cases["old_thin_N1024"]["time"]-cases["candidate_thin_N1024"]["time"],
+            "local_L1_old_minus_frozen_full":float(np.mean(abs(source_full[near]))),
+            "local_L1_old_minus_frozen_thin":float(np.mean(abs(source_thin[near]))),
+            "local_L1_full_minus_thin_in_frozen":float(np.mean(abs((frozen_full_v-frozen_thin_v)[near]))),
+            "local_L1_full_minus_thin_in_old":float(np.mean(abs((old_full_v-old_thin_v)[near]))),
+            "local_L1_source_by_layout_interaction":float(np.mean(abs((source_full-source_thin)[near]))),
+        }
     a.out.mkdir(parents=True,exist_ok=True)
     stem=f"wor119_thin_full_{index}"+("_exact" if a.candidate_full else "")
     (a.out/f"{stem}.json").write_text(json.dumps(result,indent=2)+"\n")
