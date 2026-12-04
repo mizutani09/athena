@@ -4,6 +4,8 @@
 
 **Interpretation levels.** “Identified” means a same-source A/B or a measured discrete balance closes the causal chain. “Constrained” means saved-data or control results bound an effect without isolating every mechanism. No new large HPC simulation was run. The 96/48 km convection snapshots were read from the already selected XD jobs using one reused SSH connection.
 
+**Issue links:** [WOR-204](https://linear.app/work-on-fld/issue/WOR-204), [WOR-205](https://linear.app/work-on-fld/issue/WOR-205), [WOR-206](https://linear.app/work-on-fld/issue/WOR-206), [WOR-207](https://linear.app/work-on-fld/issue/WOR-207), [WOR-208](https://linear.app/work-on-fld/issue/WOR-208), [WOR-119](https://linear.app/work-on-fld/issue/WOR-119), [WOR-209](https://linear.app/work-on-fld/issue/WOR-209).
+
 ## WOR-205 — closed-box conservation (identified)
 
 ### Reproduction and controls
