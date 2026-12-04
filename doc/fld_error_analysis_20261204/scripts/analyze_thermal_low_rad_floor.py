@@ -24,12 +24,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--audit', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--grid', type=int, choices=(64,128), default=64)
     a = p.parse_args()
+    grid = a.grid
+    order = 7 if grid == 64 else 5
     configs = {
-        'one_on': ('thermal64_lowtiny_one_floor_on', 1.),
-        'one_off': ('thermal64_lowtiny_one_floor_off', 1.),
-        'micro_on': ('thermal64_lowtiny_micro_floor_on', 1e-6),
-        'micro_off': ('thermal64_lowtiny_micro_floor_off', 1e-6),
+        'one_on': (f'thermal{grid}_lowtiny_one_floor_on', 1.),
+        'one_off': (f'thermal{grid}_lowtiny_one_floor_off', 1.),
+        'micro_on': (f'thermal{grid}_lowtiny_micro_floor_on', 1e-6),
+        'micro_off': (f'thermal{grid}_lowtiny_micro_floor_off', 1e-6),
     }
     fields = {}; rows = {}
     for label, (prefix, ambient) in configs.items():
@@ -39,7 +42,7 @@ def main():
         ph = run / 'out' / f'{prefix}.hst'
         i, f = thermal_field(p0), thermal_field(p1)
         h = history(ph)
-        ref = cell_mean_reference(p1, 7, ambient)
+        ref = cell_mean_reference(p1, order, ambient)
         log = (run / 'run.log').read_text()
         fields[label] = (i, f, ref, ambient)
         front = shell_front(f['radius'], f['volume'], f['temperature'], f['dx'])[0]
@@ -64,12 +67,16 @@ def main():
     for label,(i,f,_,_) in fields.items():
         assert np.array_equal(base_i['radius'],i['radius'])
         assert np.array_equal(vol,f['volume'])
-    defaults = {
+    defaults = ({
         'one_on': 'thermal64_initial_cell_average',
         'one_off': 'thermal64_opacity_floor_zero',
         'micro_on': 'thermal64_ambient_microkelvin_relaxed',
         'micro_off': 'thermal64_ambient_microkelvin_floor_off',
-    }
+    } if grid == 64 else {
+        'one_on': 'thermal128_opacity_floor_on',
+        'one_off': 'thermal128_opacity_floor_off_retry',
+        'micro_on': 'thermal128_ambient_microkelvin_relaxed',
+    })
     old_compare = {}
     for label, prefix in defaults.items():
         run = a.audit / prefix
@@ -95,6 +102,8 @@ def main():
         'diagnostic_binary_sha256': sha(a.audit/'thermal_low_rad_floor_src/bin/athena'),
         'diagnostic_TINY_NUMBER': 1e-40,
         'production_TINY_NUMBER': 1e-20,
+        'grid': grid,
+        'cell_average_reference_order': order,
         'runs': rows,
         'default_floor_build_comparison': old_compare,
         'one_K_floor_effect_L1': l1(one_floor),
@@ -116,8 +125,9 @@ def main():
     ax[1].set(xlabel='radius (cm)',ylabel='shell residual (K)')
     for item in ax:
         item.set_xlim(45,75);item.grid(alpha=.25);item.legend(fontsize=8)
-    fig.savefig(a.out/'thermal_low_rad_floor.png',dpi=180)
-    (a.out/'thermal_low_rad_floor_results.json').write_text(json.dumps(result,indent=2)+'\n')
+    stem = 'thermal_low_rad_floor' if grid == 64 else 'thermal_low_rad_floor_n128'
+    fig.savefig(a.out/f'{stem}.png',dpi=180)
+    (a.out/f'{stem}_results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 
 

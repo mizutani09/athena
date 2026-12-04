@@ -3,6 +3,8 @@
   "diagnostic_binary_sha256": "86669f94f618f5c23f33009f879e95f6ce0f3067e6a6bbb900e78185a4a8a590",
   "diagnostic_TINY_NUMBER": 1e-40,
   "production_TINY_NUMBER": 1e-20,
+  "grid": 64,
+  "cell_average_reference_order": 7,
   "runs": {
     "one_on": {
       "initial_HDF_sha256": "2446c00ed9861229661be5eb7ac55bdc544c60a7cd1b9697647975aeb55878ee",
