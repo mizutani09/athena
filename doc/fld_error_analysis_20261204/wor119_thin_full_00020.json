@@ -52,6 +52,18 @@
       "local_velocity_L1_from_old_full": 0.1378832651003953,
       "whole_velocity_L1_from_old_full": 0.012700875382948531,
       "velocity_at_x0p78": 2.2478922986984253
+    },
+    "candidate_pressure_off_N1024": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/pressure_off_t100.athdf",
+      "sha256": "12ddb7e895efa459bace74387b2fbb450b4baea2fed70778a49df80f4c295025",
+      "time_code": 0.10000000149011612,
+      "n": 1024,
+      "local_velocity_L1_from_RadEoS": 0.020478739804239997,
+      "local_velocity_L1_after_density_phase_fit": 0.007652230901902759,
+      "density_phase_fit_shift": 0.0009368694223742993,
+      "local_velocity_L1_from_old_full": 0.13759304902950567,
+      "whole_velocity_L1_from_old_full": 0.06971971628266185,
+      "velocity_at_x0p78": 2.248081588745117
     }
   },
   "pairwise": {
@@ -75,6 +87,13 @@
       "local_velocity_L1_raw": 0.1378832651003953,
       "local_velocity_L1_after_density_phase_fit": 0.1304664479723054,
       "local_density_L1_raw": 0.10492978990077972
+    },
+    "candidate_pressure_off_N1024_minus_candidate_thin_N1024": {
+      "time_difference_code": 0.0,
+      "density_phase_shift_code": 2.8857769982389783e-05,
+      "local_velocity_L1_raw": 0.0013792654931122363,
+      "local_velocity_L1_after_density_phase_fit": 0.0009873835535030783,
+      "local_density_L1_raw": 0.005928842917732571
     }
   }
 }
