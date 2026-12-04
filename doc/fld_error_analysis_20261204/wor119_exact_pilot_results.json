@@ -1,0 +1,38 @@
+{
+  "candidate_exact": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_exact_segments/candidate_exact_t005.athdf",
+    "sha256": "c63db5a56a2b1b44a417121702fae2b245db57671db881bbb201ea9ee05ff1ba",
+    "time_code": 0.004999999888241291,
+    "density_mean_abs_difference_all_from_exact": 0.0,
+    "velocity_mean_abs_difference_all_from_exact": 0.0,
+    "near_density_mean_abs_difference_raw": 0.0,
+    "near_velocity_mean_abs_difference_raw": 0.0,
+    "density_phase_fit_shift_code": 2.5155655406296356e-14,
+    "near_density_mean_abs_difference_fitted": 1.6529011275158787e-12,
+    "near_velocity_mean_abs_difference_fitted": 1.0916561206317626e-12
+  },
+  "candidate_thin": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_pilots/candidate_t005.athdf",
+    "sha256": "ef3db0a6c9c2a4e05b55fe4e4a04627a9a5d601ff6017df4f6269c63b7f3620f",
+    "time_code": 0.004999999888241291,
+    "density_mean_abs_difference_all_from_exact": 0.0,
+    "velocity_mean_abs_difference_all_from_exact": 3.3881317890172014e-20,
+    "near_density_mean_abs_difference_raw": 0.0,
+    "near_velocity_mean_abs_difference_raw": 0.0,
+    "density_phase_fit_shift_code": 2.5155655406296356e-14,
+    "near_density_mean_abs_difference_fitted": 1.6529011275158787e-12,
+    "near_velocity_mean_abs_difference_fitted": 1.0916561206317626e-12
+  },
+  "old_full": {
+    "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00001.athdf",
+    "sha256": "462eb2ff2e97f75e5adbe95fac94a70a4138b2ea4fea66f269d56b9fba8bb81e",
+    "time_code": 0.005000991281121969,
+    "density_mean_abs_difference_all_from_exact": 2.0527513697743416e-05,
+    "velocity_mean_abs_difference_all_from_exact": 1.4672495377267525e-05,
+    "near_density_mean_abs_difference_raw": 0.00020329800306581985,
+    "near_velocity_mean_abs_difference_raw": 0.00013472320097866156,
+    "density_phase_fit_shift_code": 2.9368295745908672e-06,
+    "near_density_mean_abs_difference_fitted": 0.00011724261030690086,
+    "near_velocity_mean_abs_difference_fitted": 0.00016197919332134518
+  }
+}

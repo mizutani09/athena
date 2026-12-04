@@ -609,7 +609,31 @@
     "full_run_script": "scripts/wor119_candidate_full_plarge_long.sbatch",
     "old_short_job": "355952 canceled before start; three-hour limit was too short",
     "exact_segment_script": "scripts/wor119_candidate_exact_segment.sbatch",
-    "exact_segment_1_job": "355976"
+    "exact_segment_1_job": "355976",
+    "exact_segment_1_state": "COMPLETED 21m27s t=0.005",
+    "exact_chain_jobs": [
+      "355991",
+      "355992",
+      "355993",
+      "355994",
+      "355995",
+      "355996",
+      "355997",
+      "355998",
+      "355999",
+      "356000",
+      "356001",
+      "356002",
+      "356003",
+      "356004",
+      "356005",
+      "356006",
+      "356007",
+      "356008",
+      "356009"
+    ],
+    "chain_submission_log": "logs/wor119_exact_chain_submission.log.gz",
+    "chain_submission_log_sha256": "4dafe4681a0d59afb9d23214816f46b5f74c30f5d0b537f1aeaeb63594956130"
   },
   "thermal_cell_average": {
     "analysis_script": "scripts/analyze_thermal_cell_average.py",
@@ -841,5 +865,17 @@
     "job": "355988",
     "restart_job": "355975",
     "script": "scripts/wor119_schedule_continuation.sbatch"
+  },
+  "wor119_candidate_exact_pilot": {
+    "job": "355976",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_exact_segments/candidate_exact_t005.athdf",
+    "field_sha256": "c63db5a56a2b1b44a417121702fae2b245db57671db881bbb201ea9ee05ff1ba",
+    "artifact_hashes": {
+      "scripts/analyze_wor119_exact_pilot.py": "90e1f2f88961486f703f2e0007c64a979095a372dc821516fd3fe494d870ff4d",
+      "wor119_exact_pilot_results.json": "502d7458a8274278e2d99c9851da48613da127dccf2de6cf8f082186c915699c",
+      "wor119_exact_pilot.png": "aed74e2936db43c5d14d25eebf80f7df54d6a03063a139a4d5500514775a23bc",
+      "logs/wor119_exact_pilot_analysis.log.gz": "8176702f37215954c1642addd152a6510f65ff35f6fad534551671f37fa004d9",
+      "logs/wor119_exact_segment1_355976.tar.gz": "21b17c034ea600e1ddeebbc5b450e79ff57006670fb3609ee693af3533d9e31d"
+    }
   }
 }
