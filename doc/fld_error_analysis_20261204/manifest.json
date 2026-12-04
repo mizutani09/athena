@@ -738,5 +738,24 @@
     "scripts/wor119_schedule_ab_thin.sbatch": "1c2e4626c745cdd959700350b5aa8272321ac76e61a571c6e2148296103c6003",
     "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69",
     "logs/wor119_fld_baseline_checkpoint.input": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9"
+  },
+  "closed_schedule_factorial": {
+    "base_source_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_energy_fixed_src",
+    "base_source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487 plus closed_global_energy_ledger.patch",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_schedule_factorial",
+    "variants": [
+      "001",
+      "010",
+      "011",
+      "110"
+    ],
+    "artifact_hashes": {
+      "scripts/run_closed_schedule_factorial.py": "4ff68094134cbf578744716a5acc0287e2f68da057c16c60c6c0f3ba7a52792f",
+      "scripts/analyze_closed_schedule_factorial.py": "438dda569fc358f73ba6ff15011b52ce15029bd069a24337fce59ac797df136f",
+      "closed_schedule_factorial_results.json": "500cd6f67e20df54e7587144cacffac6d9f221aeae06c6078ac1a046ba4da1b2",
+      "closed_schedule_factorial.png": "e7f6a75ce74fa337c3af471aa7821fbf656ed6f161da6729532e26021f7c33eb",
+      "logs/closed_schedule_factorial_raw.tar.gz": "d3fca91d37cd9a62eb6b36bcb455c40e2a2b7b38ed2b83352bf3cd155bd44c36",
+      "logs/closed_schedule_factorial_driver.log.gz": "524839ba7edf290ddd2fc213efee1190df2a742c22d87328e1e50e80b08ba8c2"
+    }
   }
 }

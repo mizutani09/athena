@@ -1,0 +1,67 @@
+{
+  "bit_order": [
+    "SRC_TERM waits for radiation boundary",
+    "SEND_FLDADV waits only for explicit advection",
+    "SETB_FLDADV waits only for receive"
+  ],
+  "invalid_cyclic_graph_variants": [
+    "100",
+    "101"
+  ],
+  "cases": {
+    "001": {
+      "source_task_cpp_sha256": "90c6c1bb6cb4c739a527e1c025a66a20c4e341b7ab5f3495eb1c03efc2ce4b14",
+      "binary_sha256": "9ae2f2c5c31e10bee1c54438a7ee077572898a5cf5c9ef2dbd14dc5114996b3a",
+      "history_sha256": "4fcc974367dc9ffcab91ac245c5da755afe472d720fbdffddd9292ec7297e06d",
+      "log_sha256": "1f85cb395dd8494bcba2e216c5d8dfbab7e5f56f735a21e81ad4e38c6236563b",
+      "cycles": 28,
+      "final_mass_rel": 1.8503717077085943e-16,
+      "final_total_energy_rel": -2.52099214317236e-15,
+      "max_abs_mass_rel": 7.549516567451064e-15,
+      "max_abs_total_energy_rel": 7.549516567451064e-15
+    },
+    "010": {
+      "source_task_cpp_sha256": "13e4eafe172ae9b336c03332b22ef6acb15d17a41ceb9da2e980a3114ad2beb1",
+      "binary_sha256": "8bb3e01b41c232b68f53377eb7ee82e99af453b8de9994fe66a6c7add0070984",
+      "history_sha256": "8f8c6dbbf918a907207857c4a4d50e76aefd6a4865eae363d682cc0d018c9d1b",
+      "log_sha256": "1350005d9a6d4c0decf82002e834a1ac848340f8817d7f97188aa1f4f7f276f3",
+      "cycles": 28,
+      "final_mass_rel": 9.342356462512433e-08,
+      "final_total_energy_rel": 1.521371527616717e-07,
+      "max_abs_mass_rel": 1.0722918375449808e-07,
+      "max_abs_total_energy_rel": 1.74559772858629e-07
+    },
+    "011": {
+      "source_task_cpp_sha256": "496d3251ea6812e9ffa27543621cdc5797c4a1655c319a223ced11e42cbfc272",
+      "binary_sha256": "d6c5f68b31a68359e012d6c446c7aeded51c21e2b1bbf76b4f39e60d7e0afffd",
+      "history_sha256": "8f8c6dbbf918a907207857c4a4d50e76aefd6a4865eae363d682cc0d018c9d1b",
+      "log_sha256": "6db5ed0b5a4ef0e9b25f1f98340a04a8a6f86eb35cc023825e52dafd5ce3ff8d",
+      "cycles": 28,
+      "final_mass_rel": 9.342356462512433e-08,
+      "final_total_energy_rel": 1.521371527616717e-07,
+      "max_abs_mass_rel": 1.0722918375449808e-07,
+      "max_abs_total_energy_rel": 1.74559772858629e-07
+    },
+    "110": {
+      "source_task_cpp_sha256": "64dadc1088249ec13da3ade3a957577343414633c754813d096885145adcef83",
+      "binary_sha256": "6e3305499940282d63e66b2407a6a89a49ef29e66a6248cd518d55d067447acc",
+      "history_sha256": "8f8c6dbbf918a907207857c4a4d50e76aefd6a4865eae363d682cc0d018c9d1b",
+      "log_sha256": "9666cce71e5685176c5bfd27595af9922dc8db3e7ce53f471f211d659cef0b13",
+      "cycles": 28,
+      "final_mass_rel": 9.342356462512433e-08,
+      "final_total_energy_rel": 1.521371527616717e-07,
+      "max_abs_mass_rel": 1.0722918375449808e-07,
+      "max_abs_total_energy_rel": 1.74559772858629e-07
+    },
+    "000 fixed": {
+      "cycles": 28,
+      "final_mass_rel": 2.220446049250313e-16,
+      "final_total_energy_rel": -2.55351295663786e-15
+    },
+    "111 old": {
+      "cycles": 28,
+      "final_mass_rel": 9.342356466213175e-08,
+      "final_total_energy_rel": 1.521371526536086e-07
+    }
+  }
+}
