@@ -7,6 +7,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import h5py
 import numpy as np
 from scipy.optimize import minimize_scalar
 
@@ -46,6 +47,13 @@ def main():
                     "density_phase_fit_to_candidate":float(fit.x),
                     "local_velocity_L1_to_phase_fitted_candidate":float(np.mean(abs(v[near]-vcf[near])))}
     result={"window_code":[.59,.69],"cases":rows}
+    if a.send_only:
+        with h5py.File(a.schedule_all) as left, h5py.File(a.send_only) as right:
+            names=sorted(left.keys())
+            result["send_only_equals_schedule_all_HDF_datasets"] = bool(
+                names == sorted(right.keys()) and
+                all(np.array_equal(left[name][()],right[name][()]) for name in names))
+            result["compared_HDF_datasets"] = names
     a.out.mkdir(parents=True,exist_ok=True)
     stem=f"wor119_schedule_controls_{a.time_label}"
     (a.out/f"{stem}.json").write_text(json.dumps(result,indent=2)+"\n")
