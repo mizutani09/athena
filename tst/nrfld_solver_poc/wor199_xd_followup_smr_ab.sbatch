@@ -30,11 +30,16 @@ cycles=${WOR199_CYCLES:-2}
 ranks=${SLURM_NTASKS:-16}
 test "$ranks" -eq 16
 legacy=${WOR199_LEGACY_INTERFACE:-0}
+prototype=${ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE:-0}
 case "$legacy" in
   0) ;;
   1) export ATHENA_NRFLD_LEGACY_INTERFACE=1;;
   *) echo "Invalid WOR199_LEGACY_INTERFACE=$legacy" >&2; exit 2;;
 esac
+case "$prototype" in 0|1) ;; *) echo "Invalid conservative prototype=$prototype" >&2; exit 2;; esac
+if [[ "$legacy" == 1 && "$prototype" == 1 ]]; then
+  echo 'Legacy and conservative prototype cannot both be enabled' >&2; exit 2
+fi
 runroot="$root/runs/smr_1n_${SLURM_JOB_ID}"
 mkdir -p "$runroot"
 cp "$input" "$runroot/athinput"
@@ -61,10 +66,10 @@ dcycle = $cycles
 dt = -1
 dcycle = $cycles
 EOF
-printf 'source=%s\nbinary=%s\ninput=%s\nprofile=%s\nrun_input=%s\ncycles=%s\nranks=%s\nlegacy_interface=%s\n' \
+printf 'source=%s\nbinary=%s\ninput=%s\nprofile=%s\nrun_input=%s\ncycles=%s\nranks=%s\nlegacy_interface=%s\nconservative_prototype=%s\n' \
   "$WOR199_SOURCE_SHA" "$(sha256sum "$binary")" \
   "$(sha256sum "$input")" "$(sha256sum "$profile")" \
-  "$(sha256sum "$runroot/athinput")" "$cycles" "$ranks" "$legacy" \
+  "$(sha256sum "$runroot/athinput")" "$cycles" "$ranks" "$legacy" "$prototype" \
   > "$runroot/manifest.txt"
 for solver in native lis; do
   run="$runroot/$solver"; mkdir -p "$run"
