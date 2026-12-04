@@ -97,6 +97,7 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>Lis FGMRES + MG</td><td>8.754</td><td>8.919</td><td>8.837</td><td>527,764</td><td class="ok">pass</td></tr>
 </tbody></table></div>
 <p>Lis/native時間比は1.032で、この条件ではLisが約3.2%遅い。前の4 cycle単回測定ではほぼ同速だったため、短い測定だけで性能順位を付けない方がよい。上表のRSSは2試行中のrank最大値。場出力を止めた性能試験なので12 cycle後の物理場差は直接測っていない。</p>
+<p>同じseed・閾値・12 cycleを場出力ありで再実行し、最終HDF5をブロックのlevelとlogical locationで対応付けて照合した（job 355558）。native/Lisとも36 solve・324反復、最大真相対残差6.63×10⁻⁸で完走。最終時刻と3,704ブロックの配置は一致し、非有限セルは0。物理変数の最大相対差は密度7.77×10⁻¹⁵、圧力1.09×10⁻¹⁴、速度2.52×10⁻¹⁵、放射エネルギー4.76×10⁻¹⁴。診断用 <code>defect-phi</code> はその小さい場スケールに対し1.23×10⁻⁸（最大絶対差1.48×10⁻¹¹）だった。13行の履歴も照合し、時刻差0、各列の最大相対差5.66×10⁻¹¹。場出力ありの実行時間はI/Oの影響を受けるため、速度表には使わない。</p>
 <h2>XD追試：現在のソースでのHD/MHDスケーリング</h2>
 <p>同じソースcommit・同じバイナリをvariantごとに使用し、HD/MHDの3D性能問題を1ノードの8/16/32rankで各8サイクル実行した。最初の2サイクルを除く6サイクルのrank別wall時間からstep時間を計算した。強スケーリングは8,388,608セル固定、弱スケーリングは各rank 64³セル。各設定は1回のpilotで、native/Lisの反復合計はともに70回、12ペアの物理履歴はバイト単位で一致した。</p>
 <img src="nrfld_xd_followup_scaling_20261204.svg" alt="HDとMHDの8/16/32rank強弱スケーリング: nativeとLisのstep時間" style="width:100%;height:auto;background:white;border:1px solid #dce3ed;border-radius:12px">
@@ -117,6 +118,13 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 </tbody></table></div>
 <p>括弧内は2試行の範囲、中央は中央値。HD 112rankのLisとMHD 224rankのnativeに大きな試行差がある。効率が1を超える値は安定した超線形スケーリングを意味しない。LisがMHD 224rankで約4%速く見える中央値もnativeのばらつき内であり、現在の短い試験では優劣を断定できない。Lisのrank最大RSSはこの4設定で約1～2%多い。</p>
 <p>Lisの時間内訳をHD 112rankの8 cycleで追加計測した（job 355509、同一バイナリ、1試行）。初回2 solveを除く7 solveの中央値はsetup約0.0016秒、solve約1.497秒、うちMG前処理約0.417秒、後処理約0.075秒。setupは全体差の主因ではなく、solve内のMG以外の演算が約1.1秒/solveを占める。matvecのpack/unpack、境界交換、Lisの直交化と通信を個別に分けた計測は未実施で、現段階ではどれが差の原因か断定しない。</p>
+<h2>本番向け静的SMR入力の適用判定</h2>
+<p>恒星対流の <code>athinput.nrfld_conv_star_smr</code>（64³のroot格子、中心の静的細分化、16rank）を、同じ固定ソースから独立にビルドしたLis有効バイナリで試した。これは先の制御付きstatic AMRゲートより実問題に近い入力。最初の試験スクリプトの未定義出力キー上書きは修正してから判定した。</p>
+<div class="scroll"><table><thead><tr><th>演算子モード</th><th>job</th><th>到達した段階</th><th>結果・理由</th></tr></thead><tbody>
+<tr><td>既定の保守的経路</td><td>355562</td><td>FLD初期化</td><td>この問題の多階層保守的演算子は未検証として明示的に拒否。線形solve 0件</td></tr>
+<tr><td>診断専用legacy経路</td><td>355565</td><td>nativeで線形solve 1件</td><td>9反復・真相対残差2.89×10⁻⁷で線形solveは収束。その後、初期Newtonのガス更新がbacktracking_exhaustedで停止</td></tr>
+</tbody></table></div>
+<p>両ジョブは最初のcycleを完走しておらず、Lis側のSMR solveには到達していない。したがって本番恒星SMRでのnative/Lis精度・速度比較は成立しない。既存の小規模static AMR/SMRゲートの成功を、この実問題の受入れに拡大解釈しない。診断用legacy経路は非保守的なので、仮に完走しても本番用の保守的演算子の代替とはしない。</p>
 <h2>LisブリッジのMG分離</h2>
 <p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
 <p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
@@ -139,8 +147,8 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>抽象化・任意依存</td><td class="ok">共通FGMRES、Schur driver、MGの選択時生成、Lis/PETSc接続を検証</td><td>native FGMRES+MGを既定に維持</td></tr>
 <tr><td>1D/2D/非等方3D・小規模AMR</td><td class="ok">MGなしのJacobi経路とMG経路、再起動・rank変更を検証</td><td>検証済みの入力範囲で利用</td></tr>
 <tr><td>実系collapse・HD/MHD性能</td><td class="ok">短区間collapseと112/224rank弱スケーリングを同一ソースで比較</td><td>性能順位は問題・rank依存として記録</td></tr>
-<tr><td>zero-local-block rank</td><td>Athena++本体のMesh/負荷分散が拒否</td><td>本体側の別課題として扱う</td></tr>
-<tr><td>本番SMR・長時間collapse</td><td>静的refinementの小規模試験と短区間collapseまで</td><td>利用時に別途、保存性と場差を確認</td></tr>
+<tr><td>後期collapseの場差</td><td class="ok">12 cycleのHDF5・履歴をnative/Lisで照合</td><td>検証済みの短区間と閾値で利用</td></tr>
+<tr><td>本番恒星SMR</td><td>保守的経路が意図的に拒否、legacy診断も初期Newtonで停止</td><td>この実問題での外部solver評価を保留</td></tr>
 <tr><td>Lis内部の性能要因</td><td>setupとMG前処理時間を計測</td><td>必要時のみmatvec・通信・直交化を個別計測</td></tr>
 </tbody></table></div>
 <p>論文用WOR-114のソースと既存jobは変更していない。今回の実験ソースは <code>b2ba64688e3f796e21dc53bf25a326d856272ae0</code> に固定し、XDの独立ディレクトリに入力・restart・binary SHA-256、Slurm job ID、有効設定を記録した。関連タスクをまとめるDraft PRはまだ作成していない。</p>
@@ -153,5 +161,5 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <code>python3 tst/linear_solver/run_schur_regrid_restart_gate.py --binary bin/athena --out /tmp/regrid_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_coupled_amr_restart_gate.py --binary bin/athena --out /tmp/coupled_amr_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_hd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_mhd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_large_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_long_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<p class="small">数値資料: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_hd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_mhd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_large_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_long_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_field_20261204.json</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_smr_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>
