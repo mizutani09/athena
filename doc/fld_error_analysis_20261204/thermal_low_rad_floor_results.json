@@ -1,0 +1,122 @@
+{
+  "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "diagnostic_binary_sha256": "86669f94f618f5c23f33009f879e95f6ce0f3067e6a6bbb900e78185a4a8a590",
+  "diagnostic_TINY_NUMBER": 1e-40,
+  "production_TINY_NUMBER": 1e-20,
+  "runs": {
+    "one_on": {
+      "initial_HDF_sha256": "2446c00ed9861229661be5eb7ac55bdc544c60a7cd1b9697647975aeb55878ee",
+      "final_HDF_sha256": "7e49b6184a0bca311bdfee5ed34fe2dd44dcb364ec1d41371e0c0edd66260339",
+      "history_sha256": "fc9af367dc4d2c5db8472f2aaa5259f67655572fb798d08e13c97f4f2ed446ab",
+      "input_sha256": "6451edbc0a30e71bf6492a31ecd7ece9abe8bd6a58c761fdf5dc39e99ce665ba",
+      "run_log_sha256": "a465bdfd6912d12540735b2c30d9ac2517442ddbc751227b43ca87bda6c71e80",
+      "newton_relaxed_accept_count": 0,
+      "newton_backtracking_failure_count": 0,
+      "final_front_cm": 60.75429256139995,
+      "reference_front_cm": 61.22006751568556,
+      "matched_front_residual_cm": -0.46577495428560667,
+      "final_reference_contrast_L1": 0.003402652577219181,
+      "relative_excess_energy_drift": 4.884981308350689e-15,
+      "initial_min_radiation_erg_cm3": 7.565699978941305e-15,
+      "final_min_radiation_erg_cm3": 7.565699978941305e-15
+    },
+    "one_off": {
+      "initial_HDF_sha256": "d47cb2024f47c1a86208fcdc46a87cbd079d15a023b2e7fde803cadcf876b5ee",
+      "final_HDF_sha256": "a1d66b6e33ff68230f45336b4a4fed6607179633e08797b67236e29a42ce84af",
+      "history_sha256": "a33928d5f6a45eb4c36db126c96a447cee7b36d82270bace74f81b8e63411f4a",
+      "input_sha256": "e0393fb9bb8d9ad8e64fe7bfd887a3c6f055000e13aa75adfcd6ebd8e7b63dea",
+      "run_log_sha256": "67a8bec6f520015e6516f6d47bec3c0525b21f03d1c0425f37c129f952b21aa4",
+      "newton_relaxed_accept_count": 0,
+      "newton_backtracking_failure_count": 0,
+      "final_front_cm": 61.16610503994103,
+      "reference_front_cm": 61.22006751568556,
+      "matched_front_residual_cm": -0.05396247574452673,
+      "final_reference_contrast_L1": 0.0029613941596029294,
+      "relative_excess_energy_drift": 5.329070518200751e-15,
+      "initial_min_radiation_erg_cm3": 7.565699978941305e-15,
+      "final_min_radiation_erg_cm3": 7.565699978941305e-15
+    },
+    "micro_on": {
+      "initial_HDF_sha256": "600cef794a0e94db77429dcbe903b5d198b77ce8b2af09776503cdf2df83f947",
+      "final_HDF_sha256": "0d7270ff1b0fae788d62142093fc21eebfc26071ab1c8e09112c9c02ff0b88ce",
+      "history_sha256": "bf2a06e16354472ae1e9ce9bffc8f4b477b441759e542f1519f2d778861ca111",
+      "input_sha256": "63b26691ea00f2c15bf2f13565a283e487bf19d5601d142151bdc968d9d5b16e",
+      "run_log_sha256": "ee884b9964bdc5dcbbb91bb58facb7d8d32922f6146f1bafced5137eda2f9b73",
+      "newton_relaxed_accept_count": 0,
+      "newton_backtracking_failure_count": 0,
+      "final_front_cm": 60.190765482776044,
+      "reference_front_cm": 60.71955635563721,
+      "matched_front_residual_cm": -0.5287908728611654,
+      "final_reference_contrast_L1": 0.0034121555305096146,
+      "relative_excess_energy_drift": 5.773159728050814e-15,
+      "initial_min_radiation_erg_cm3": 7.565700091991404e-39,
+      "final_min_radiation_erg_cm3": 7.565700091991404e-39
+    },
+    "micro_off": {
+      "initial_HDF_sha256": "769771cb65bc8eb62f1461ebd39949d2fc97d50e9efeed5587ea368ae1d59384",
+      "final_HDF_sha256": "df444950becc05b3f52a33ff01a074be517db9c0b0c117dc9192cd78fdfa62a3",
+      "history_sha256": "5010df348bef251e2210906c0181f241ac4025a57121c3121c6448830f0c656b",
+      "input_sha256": "8a3456dd120bce8fd558ed9fb9438bd388ff9ab81d0f4287385a6afd1ac2e9d5",
+      "run_log_sha256": "4788776d52f35bddc031794c493eca118487a0d7f59bf9961756922aa5213428",
+      "newton_relaxed_accept_count": 0,
+      "newton_backtracking_failure_count": 0,
+      "final_front_cm": 60.66182100052597,
+      "reference_front_cm": 60.71955635563721,
+      "matched_front_residual_cm": -0.05773535511124095,
+      "final_reference_contrast_L1": 0.002966449919488078,
+      "relative_excess_energy_drift": 7.993605777301127e-15,
+      "initial_min_radiation_erg_cm3": 7.565700091991404e-39,
+      "final_min_radiation_erg_cm3": 7.175514139794016e-39
+    }
+  },
+  "default_floor_build_comparison": {
+    "one_on": {
+      "default_initial_HDF_sha256": "9071e79f414cf76d7c1dee08f3a3c06c49d26d789e7735a2bb71a7de2964549d",
+      "default_final_HDF_sha256": "79013cec2c7f47bd35574def8032cf2fe518443fa3cf135e94594558db3f2cad",
+      "initial_Tgas_identical": true,
+      "initial_Erad_identical": true,
+      "final_Tgas_identical": true,
+      "final_Erad_identical": true,
+      "final_Tgas_profile_difference_L1": 0.0,
+      "final_radiation_gas_equivalent_difference_L1": 0.0
+    },
+    "one_off": {
+      "default_initial_HDF_sha256": "808a3c36e19ea17f8cbb7c8b212a3b2c4d2163e70a729c2eae1be797663469c4",
+      "default_final_HDF_sha256": "39e47a761e5065e341c9072380a6c6dc53c377e3040619c8f7775050196cd9fb",
+      "initial_Tgas_identical": true,
+      "initial_Erad_identical": true,
+      "final_Tgas_identical": true,
+      "final_Erad_identical": true,
+      "final_Tgas_profile_difference_L1": 0.0,
+      "final_radiation_gas_equivalent_difference_L1": 0.0
+    },
+    "micro_on": {
+      "default_initial_HDF_sha256": "f1ac232fd3222b5a7dcab7551c5b3a05c836b482ea2f218ed576bfbbe11108e9",
+      "default_final_HDF_sha256": "8eeabb6b9cb15179b0bf5024e56373377cbbf69476e616f0a3bf41f005d307b0",
+      "initial_Tgas_identical": true,
+      "initial_Erad_identical": true,
+      "final_Tgas_identical": false,
+      "final_Erad_identical": false,
+      "final_Tgas_profile_difference_L1": 6.274161569335369e-11,
+      "final_radiation_gas_equivalent_difference_L1": 2.0920794304646225e-20
+    },
+    "micro_off": {
+      "default_initial_HDF_sha256": "64f97023f8ec45a48b9719ebff87570cb7311d39eac3a61fec82235001315390",
+      "default_final_HDF_sha256": "cb94b3ca1e7a33c57878491326b6ba8df6a703397c402f090ed8a6417d5c0b9b",
+      "initial_Tgas_identical": true,
+      "initial_Erad_identical": true,
+      "final_Tgas_identical": false,
+      "final_Erad_identical": false,
+      "final_Tgas_profile_difference_L1": 6.215216939315617e-11,
+      "final_radiation_gas_equivalent_difference_L1": 2.0737748884209568e-20
+    }
+  },
+  "one_K_floor_effect_L1": 0.0008490904546980797,
+  "microkelvin_floor_effect_L1": 0.0008789752645125286,
+  "ambient_by_opacity_floor_interaction_L1": 3.0000723747074893e-05,
+  "initial_one_minus_micro_excess_contrast_L1": 0.0011579975307087526,
+  "final_one_minus_micro_excess_contrast_L1": 0.001160429281132781,
+  "evolution_only_one_minus_micro_excess_contrast_L1": 1.7627244005849664e-05,
+  "one_K_opacity_floor_front_shift_cm": 0.41181247854107994,
+  "microkelvin_opacity_floor_front_shift_cm": 0.4710555177499245
+}

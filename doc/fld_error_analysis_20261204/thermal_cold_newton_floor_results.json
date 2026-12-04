@@ -57,5 +57,14 @@
   },
   "hard_solver_radiation_floor_erg_cm3": 1e-20,
   "problem_initializer_radiation_floor_erg_cm3": 1e-60,
-  "microkelvin_equilibrium_radiation_energy_erg_cm3": 7.565699999999999e-39
+  "microkelvin_equilibrium_radiation_energy_erg_cm3": 7.565699999999999e-39,
+  "hard_floor_cumulative_energy_scale": {
+    "relaxed_accept_count": 100,
+    "initial_excess_total_energy_erg": 30003350.020399876,
+    "observed_relative_drift": 6.267186769548516e-11,
+    "uniform_400cm_box_prediction_relative": 6.394858340470171e-11,
+    "observed_over_uniform_prediction": 0.9800352776990103,
+    "relaxed_history_sha256": "b5747685d6b9993536c6c0e2978065a935d4577987eeb79dd0765b7bf7d0894f",
+    "relaxed_run_log_sha256": "5aa40ee34a09d883029830cad639f99cdf733c3c084db03a85e9d6caddcff4b4"
+  }
 }

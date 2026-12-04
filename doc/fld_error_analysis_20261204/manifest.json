@@ -1285,11 +1285,29 @@
     "audit_binary_sha256": "88ef892bc98629820388a39770b40baaac03eb531818c3f77b1e742b7aaa9b12",
     "artifact_hashes": {
       "thermal_cold_newton_floor.png": "1ca35406d7d4ab36bc92e23e00ae3b9c3170560cdd585baeb3e449dc7199746c",
-      "thermal_cold_newton_floor_results.json": "0727a2cffe905e28416c88aff498281dab5a12ea50341c1a17b59233bbc78d04",
+      "thermal_cold_newton_floor_results.json": "8fc613c037762ab8e9b9872d77ba20381df395ce4297f138a53b6554d2e3aa6d",
       "thermal_cold_defect_audit.patch": "278b375e28d1ab05f8c71099fb646c492c0817ceac88c29ce0335c630fba2797",
       "scripts/run_thermal64_cold_newton_dt_probe.sh": "9d4772bb19836da3d908232d62f3ad7d1d79bb79be50892d0399f690702cbfa3",
-      "scripts/analyze_thermal_cold_newton_floor.py": "ffe40591941d07d6b794583d827cf7a796e01e58c84e2fa3e8ba9b169c46ac1f",
+      "scripts/analyze_thermal_cold_newton_floor.py": "540f8209e2d7ec4818e8a1c57cce72f8ccee55662d5e3cd2532be3d7b11eb63b",
       "logs/thermal_cold_newton_floor_audit.tar.gz": "1037c17a0450d220fc4cec74682b3647bda8b1a275c91f6d377fc8e4b334c41b"
+    }
+  },
+  "thermal_low_rad_floor_control": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "diagnostic_binary_sha256": "86669f94f618f5c23f33009f879e95f6ce0f3067e6a6bbb900e78185a4a8a590",
+    "inputs_sha256": {
+      "thermal64_lowtiny_one_floor_on": "6451edbc0a30e71bf6492a31ecd7ece9abe8bd6a58c761fdf5dc39e99ce665ba",
+      "thermal64_lowtiny_one_floor_off": "e0393fb9bb8d9ad8e64fe7bfd887a3c6f055000e13aa75adfcd6ebd8e7b63dea",
+      "thermal64_lowtiny_micro_floor_on": "63b26691ea00f2c15bf2f13565a283e487bf19d5601d142151bdc968d9d5b16e",
+      "thermal64_lowtiny_micro_floor_off": "8a3456dd120bce8fd558ed9fb9438bd388ff9ab81d0f4287385a6afd1ac2e9d5"
+    },
+    "artifact_hashes": {
+      "thermal_low_rad_floor.png": "e9d4624f79bb7805491c2b705d1f29242522d4663b563abc2581fe2e83e0de81",
+      "thermal_low_rad_floor_results.json": "3ec5fe91bc3e4db03ad1e3377a12b6c761039fdc78040a0e95612c79a179aa04",
+      "thermal_low_rad_floor_diagnostic.patch": "d38019ac90300b1dd47066f5ef799ff904f1f1caec79b55d7ac9e7bb78e04eac",
+      "scripts/run_thermal_low_rad_floor.sh": "437a64c2a5f233c11f4c89496bc957760ded0d5a4bec0e4145a307a8131bad07",
+      "scripts/analyze_thermal_low_rad_floor.py": "cd7eb71abdcafe87dfdc70622db8695c6dcae31d88eef8d6f693d568f9bff1b0",
+      "logs/thermal_low_rad_floor_n64_runs.tar.gz": "8d03c7808c26101c94465257d48a8f053ffbb1f58d2daca751d7c37fe42aa5cb"
     }
   }
 }

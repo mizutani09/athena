@@ -4,12 +4,16 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tst/nrfld_validation'))
+from fld_error_audit_20261204 import history  # noqa: E402
 
 
 def sha(path):
@@ -81,6 +85,22 @@ def main():
         'hard_solver_radiation_floor_erg_cm3': floor,
         'problem_initializer_radiation_floor_erg_cm3': 1e-60,
         'microkelvin_equilibrium_radiation_energy_erg_cm3': ar*micro**4,
+    }
+    relaxed = a.audit / 'thermal64_ambient_microkelvin_relaxed'
+    relaxed_log = (relaxed / 'run.log').read_text()
+    nsteps = relaxed_log.count('[NR] status=accepted_relaxed')
+    h = history(relaxed / 'out/thermal64_ambient_microkelvin_relaxed.hst')
+    initial_energy = float(h['all_E'][0])
+    observed_drift = float(h['all_E'][-1]/initial_energy-1)
+    whole_box_prediction = nsteps * detail['expected_spurious_exchange_energy_erg_cm3'] * 400.**3 / initial_energy
+    result['hard_floor_cumulative_energy_scale'] = {
+        'relaxed_accept_count': nsteps,
+        'initial_excess_total_energy_erg': initial_energy,
+        'observed_relative_drift': observed_drift,
+        'uniform_400cm_box_prediction_relative': whole_box_prediction,
+        'observed_over_uniform_prediction': observed_drift/whole_box_prediction,
+        'relaxed_history_sha256': sha(relaxed / 'out/thermal64_ambient_microkelvin_relaxed.hst'),
+        'relaxed_run_log_sha256': sha(relaxed / 'run.log'),
     }
     fig, ax = plt.subplots(figsize=(6, 4), constrained_layout=True)
     dts = np.array([float(s) for s in labels])
