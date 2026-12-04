@@ -1,0 +1,33 @@
+356038           FAILED   00:00:04      1:0 
+356038.batch     FAILED   00:00:04      1:0 
+356038.exte+  COMPLETED   00:00:04      0:0 
+JobId=356038 JobName=fld_shock_exact
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=13247 Nice=0 Account=a QOS=normal
+   JobState=FAILED Reason=NonZeroExitCode Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=1:0
+   RunTime=00:00:04 TimeLimit=00:30:00 TimeMin=N/A
+   SubmitTime=2026-12-05T04:26:19 EligibleTime=2026-12-05T04:54:28
+   AccrueTime=Unknown
+   StartTime=2026-12-05T04:54:28 EndTime=2026-12-05T04:54:32 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-05T04:54:28 Scheduler=Backfill
+   Partition=M-test-a AllocNode:Sid=xd02:860586
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna147
+   BatchHost=cna147
+   NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:1
+   ReqTRES=cpu=12,mem=96G,node=1,billing=12
+   AllocTRES=cpu=1,mem=96G,energy=1194,node=1,billing=1
+   Socks/Node=* NtasksPerN:B:S:C=12:0:*:* CoreSpec=*
+   MinCPUsNode=12 MinMemoryNode=96G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/wor91/fld_error_audit_20261204/wor119_candidate_exact_segment.sbatch
+   WorkDir=/work/mizutaniks/wor91/fld_error_audit_20261204
+   StdErr=/work/mizutaniks/wor91/fld_error_audit_20261204/wor119_exact_356038.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/wor91/fld_error_audit_20261204/wor119_exact_356038.out
+   TresPerTask=cpu=1
+   
+
+srun: error: Unable to create step for job 356038: More processors requested than permitted

@@ -1,0 +1,133 @@
+<comment>
+problem = Thermal wave for NR-FLD
+reference = Zhang et al. 2011 section 6.3
+configure = --prob=nrfld_thermal_wave --eos=general/thermal_wave -nrmgfld -hdf5 -mpi -debug
+
+<job>
+problem_id = thermal128_dt_quarter
+
+<output1>
+file_type = hst
+dcycle = 1
+data_format = %.16e
+
+<output2>
+file_type = hdf5
+id = uov_xy
+variable = uov
+dcycle = 20
+x3_slice = 0.0
+
+<output3>
+file_type = hdf5
+id = uov_xz
+variable = uov
+dcycle = 20
+x2_slice = 0.0
+
+<output4>
+file_type = hdf5
+id = uov_yz
+variable = uov
+dcycle = 20
+x1_slice = 0.0
+
+<time>
+cfl_number = 0.3
+nlim = 500
+tlim = 1e-7
+integrator = rk2
+xorder = 2
+ncycle_out = 1
+
+<mesh>
+nx1 = 128
+x1min = -200.0
+x1max = 200.0
+ix1_bc = user
+ox1_bc = user
+nx2 = 128
+x2min = -200.0
+x2max = 200.0
+ix2_bc = user
+ox2_bc = user
+nx3 = 128
+x3min = -200.0
+x3max = 200.0
+ix3_bc = user
+ox3_bc = user
+refinement = none
+numlevel = 1
+
+<meshblock>
+nx1 = 16
+nx2 = 16
+nx3 = 16
+
+<hydro>
+active = background
+gamma = 1.666666666667
+rho_unit = 1.0
+egas_unit = 1.0
+leng_unit = 1.0
+T_unit = 1.0
+mu = 1.0
+
+<nrfld>
+mgmode = FMG
+fas = false
+smoother = jacobi-rb
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-10
+nr_threshold = 1e-7
+ix1_bc = user
+ox1_bc = user
+ix2_bc = user
+ox2_bc = user
+ix3_bc = user
+ox3_bc = user
+linear_solver = fgmres
+fgmres_threshold = 1e-8
+failure_policy = abort
+
+<fld>
+output_defect = true
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = false
+fixed_flux_limiter = true
+
+<problem>
+rho0 = 1.0
+rho_cv = 5.0e-2
+kappa_p = 1.0e6
+chi_r_coeff = 1.0e-3
+sigma_r_floor = 1.0e-2
+t_ambient = 1
+r_hot = 3.125
+e_hot_total = 3.0e7
+egas_floor = 1e-40
+erad_floor = 1e-60
+hot_init_mode = gas_total
+use_analytic_profile_init = true
+use_discrete_hot_volume = true
+use_amr_dt = false
+dt0 = 2.5e-10
+dt_growth = 1
+dt0_amr = 1.015e-15
+dt_growth_amr = 1.0609
+amr_grad_factor = 0.4
+amr_temp_floor = 1.0e-5
+analytic_init_lte = true
+init_time = 1e-6
+allow_debug_toggles = false
+
+<output5>
+file_type = hdf5
+variable = uov
+id = full3d
+dt = 1e-7
+ghost_zones = false
