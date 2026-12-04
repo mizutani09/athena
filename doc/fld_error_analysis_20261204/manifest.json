@@ -994,5 +994,15 @@
       "logs/wor119_send_only_t100_356016.tar.gz": "27f3d820d80eb8abe9c260ec3c5241947dd0f8cb760537ae91b0613611e523f3",
       "logs/wor119_send_only_t100_analysis.log.gz": "81b4568d909ce7432c06c850ef71739022619492b577def1ca945bc51cfd57d7"
     }
+  },
+  "solar_selected_window_budget": {
+    "source_paper_summary_sha256": "5bac447443eb32573b79e9b6c9fbc89eac17d5dd1726dfb1ebb0595392cf2995",
+    "artifact_hashes": {
+      "logs/solar_selected_window_flux_summary.json": "5bac447443eb32573b79e9b6c9fbc89eac17d5dd1726dfb1ebb0595392cf2995",
+      "scripts/analyze_solar_window_budget.py": "95c5ac0e8776c8732e62a1ac484afd15400e3f31e741274d7148ac749f4c1dc2",
+      "solar_window_budget_results.json": "9e7adbc27e08e1ad989c3872641a75ea0a13c9d718f0ac8f419b4670d7855590",
+      "solar_window_budget.png": "743df076449d05e9b59880b183ad856afeca74956bd832e1d561ec2d163937a4",
+      "logs/solar_window_budget_analysis.log.gz": "71ef8c62877d7a017164c892ae68e159c326fb0985cbfa48f2606e993503e300"
+    }
   }
 }

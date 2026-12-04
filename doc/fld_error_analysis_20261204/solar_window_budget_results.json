@@ -1,0 +1,25 @@
+{
+  "source_file": "doc/fld_error_analysis_20261204/logs/solar_selected_window_flux_summary.json",
+  "source_sha256": "5bac447443eb32573b79e9b6c9fbc89eac17d5dd1726dfb1ebb0595392cf2995",
+  "source_window_code_time": {
+    "96": [
+      85000.0,
+      90000.0
+    ],
+    "48": [
+      92000.0,
+      97000.0
+    ]
+  },
+  "flux_unit": "Fsun = 6.3e10 erg cm^-2 s^-1",
+  "top_radiative_96_minus_48": 0.1453536378108219,
+  "top_total_96_minus_48": 0.12144207618389635,
+  "bottom_total_96_minus_48": 0.12062033639086256,
+  "top_nonradiative_96_minus_48": -0.023911561626925537,
+  "storage_96_minus_48": -0.00047311920984635945,
+  "budget_residual_96_minus_48": -0.0003486205831874339,
+  "bottom_share_of_top_total_gap_accounting": 0.9932334836585842,
+  "top_total_share_of_radiative_gap_accounting": 0.8354938893373519,
+  "nonradiative_correction_share_of_radiative_gap_accounting": 0.16450611066264811,
+  "identity_caveat": "These are differences between separately evolved late windows, not causal fractions of a controlled resolution change."
+}

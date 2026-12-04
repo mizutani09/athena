@@ -1,0 +1,32 @@
+{
+  "96": {
+    "top_rad": 1.0148681457251099,
+    "top_total": 1.0191613043000987,
+    "top_gas_grav": 0.004293158574988576,
+    "bottom_total": 1.0196320705881523,
+    "storage": -0.0003387059504876687,
+    "start_time_code": 85000.0,
+    "end_time_code": 90000.0,
+    "n_samples": 10001,
+    "budget_residual": 0.0008094722385413166
+  },
+  "48": {
+    "top_rad": 0.869514507914288,
+    "top_total": 0.8977192281162023,
+    "top_gas_grav": 0.02820472020191434,
+    "bottom_total": 0.8990117341972897,
+    "storage": 0.00013441325935869078,
+    "start_time_code": 92000.0,
+    "end_time_code": 97000.0,
+    "n_samples": 10001,
+    "budget_residual": 0.0011580928217287505
+  },
+  "method": {
+    "reference_Fsun_erg_cm2_s": 63000000000.0,
+    "history_bin_width_code_time": 100,
+    "flux_window_code_time": 5000,
+    "t_unit_seconds": 22.360679774997898,
+    "top_z_cm": 153600000.0,
+    "bottom_z_cm": -153600000.0
+  }
+}
