@@ -1,0 +1,44 @@
+{
+  "runs": {
+    "center": {
+      "initial_HDF_sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f",
+      "final_HDF_sha256": "b14d210faa947160f0a1ee0a0206adda2b9c1e640e87674589c673047216241b",
+      "history_sha256": "6373f88ff99f0a08257231d091322d2dbbb2d9ca7bdc059f2283e662f61359b7",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 56.9275393583603,
+      "near_front_cell_count": 1200,
+      "near_front_abs_Tgas_minus_Trad_p95_K": 7.7306328735211505,
+      "initial_excess_energy_erg": 29972949.141780913,
+      "final_excess_energy_erg": 29972949.141781256,
+      "energy_relative_drift": 1.1324274851176597e-14,
+      "contrast_L1_to_center": 0.004682191356261312,
+      "contrast_L1_to_cell_average_order3": 0.00283635411226546,
+      "front_residual_to_center_cm": 0.012237027604236062,
+      "front_residual_to_order7_cell_average_front_shell_cm": -0.0070505886062406375
+    },
+    "average": {
+      "initial_HDF_sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+      "final_HDF_sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+      "history_sha256": "6d5f09738c2e06e16cc1c76729c3e8bd1e4fd27f8cc470535d1e82ad76b3e377",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 56.94274843106359,
+      "near_front_cell_count": 2736,
+      "near_front_abs_Tgas_minus_Trad_p95_K": 7.768458562867403,
+      "initial_excess_energy_erg": 29969988.84392016,
+      "final_excess_energy_erg": 29969988.843919873,
+      "energy_relative_drift": -9.547918011776346e-15,
+      "contrast_L1_to_center": 0.0045605056126088355,
+      "contrast_L1_to_cell_average_order3": 0.0013378035958372858,
+      "front_residual_to_center_cm": 0.02744610030752881,
+      "front_residual_to_order7_cell_average_front_shell_cm": 0.00815848409705211
+    }
+  },
+  "initial_center_to_average_contrast_L1": 0.004733371110082603,
+  "initial_energy_ratio_average_over_center": 0.9999012343481201,
+  "same_grid_center_reference_front_shift_from_energy_ratio_cm": -0.0007968811724268221,
+  "final_profile_change_L1_to_center": 0.002723195005295321,
+  "initialization_effect_on_front_cm": 0.015209072703292748,
+  "reference_center_front_cm": 56.91530233075606,
+  "reference_cell_average_order3_front_cm": 56.9339149416986,
+  "reference_cell_average_order7_front_shell_cm": 56.93458994696654
+}

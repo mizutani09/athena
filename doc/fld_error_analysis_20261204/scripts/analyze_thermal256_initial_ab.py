@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"tst/nrfld_validation"))
-from fld_error_audit_20261204 import history, shell_front, similarity, thermal_field  # noqa: E402
+from fld_error_audit_20261204 import A_RAD, history, shell_front, similarity, thermal_field  # noqa: E402
 from analyze_thermal_cell_average import cell_average_front_shell, cell_average_reference  # noqa: E402
 
 
@@ -39,9 +39,14 @@ def main():
         front,rr,shell=shell_front(fin["radius"],fin["volume"],
                                    fin["temperature"],fin["dx"])
         profiles[mode]=(rr,shell)
+        gas=fin["temperature"]
+        trad=np.maximum(fin["radiation"]/A_RAD,0)**.25
+        near=(gas>=5)&(gas<15)
         rows[mode]={"initial_HDF_sha256":digest(ip),"final_HDF_sha256":digest(fp),
                     "history_sha256":digest(hp),"time_s":float(fin["time"]),
                     "front_cm":float(front),
+                    "near_front_cell_count":int(np.count_nonzero(near)),
+                    "near_front_abs_Tgas_minus_Trad_p95_K":float(np.quantile(np.abs(gas[near]-trad[near]),.95)),
                     "initial_excess_energy_erg":float(hist["all_E"][0]),
                     "final_excess_energy_erg":float(hist["all_E"][-1]),
                     "energy_relative_drift":float(hist["all_E"][-1]/hist["all_E"][0]-1)}
@@ -64,9 +69,15 @@ def main():
         rows[mode]["front_residual_to_center_cm"]=float(rows[mode]["front_cm"]-fc)
         rows[mode]["front_residual_to_order7_cell_average_front_shell_cm"]=float(rows[mode]["front_cm"]-fa7)
     initial_den=np.sum(np.maximum(ci["temperature"]-1,0)*ci["volume"])
+    energy_ratio=rows["average"]["initial_excess_energy_erg"]/rows["center"]["initial_excess_energy_erg"]
+    radius_scale=energy_ratio**(5/19)
+    temperature_scale=energy_ratio**(4/19)
+    scaled_reference=np.maximum(temperature_scale*similarity(radius/radius_scale,1e-6+cf["time"])[0],1.)
+    scaled_front=shell_front(radius,volume,scaled_reference,width)[0]
     result={"runs":rows,
             "initial_center_to_average_contrast_L1":float(np.sum(abs(ci["temperature"]-ai["temperature"])*ci["volume"])/initial_den),
-            "initial_energy_ratio_average_over_center":float(rows["average"]["initial_excess_energy_erg"]/rows["center"]["initial_excess_energy_erg"]),
+            "initial_energy_ratio_average_over_center":float(energy_ratio),
+            "same_grid_center_reference_front_shift_from_energy_ratio_cm":float(scaled_front-fc),
             "final_profile_change_L1_to_center":float(np.sum(abs(cf["temperature"]-af["temperature"])*volume)/np.sum(np.maximum(cf["temperature"]-1,0)*volume)),
             "initialization_effect_on_front_cm":float(rows["average"]["front_cm"]-rows["center"]["front_cm"]),
             "reference_center_front_cm":float(fc),
@@ -74,14 +85,24 @@ def main():
             "reference_cell_average_order7_front_shell_cm":float(fa7)}
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/"thermal256_initial_ab_results.json").write_text(json.dumps(result,indent=2)+"\n")
-    fig,ax=plt.subplots(figsize=(8,4.6),constrained_layout=True)
-    for mode,(r,s) in profiles.items():ax.plot(r,s,label=f"{mode} start")
-    ax.plot(rr,sc,"k--",label="analytic center samples")
-    ax.plot(rr,sa7,"k:",label="analytic cell means (order 7 on front shell)")
-    ax.axhline(10,color="gray",lw=.7)
-    ax.set(xlim=(47,67),ylim=(0,30),xlabel="radius (cm)",
-           ylabel="shell-mean gas temperature (K)")
-    ax.grid(alpha=.25);ax.legend(fontsize=8)
+    fig,axes=plt.subplots(2,1,figsize=(8,6),constrained_layout=True)
+    for mode,(r,s) in profiles.items():
+        color={"center":"C0","average":"C1"}[mode]
+        axes[0].plot(r,s,label=f"{mode} start",color=color)
+        axes[1].plot(r,s,label=f"{mode} start",color=color)
+        axes[1].axvline(rows[mode]["front_cm"],color=color,lw=.8,ls="--")
+    axes[0].plot(rr,sc,"k--",label="analytic center samples")
+    axes[0].plot(rr,sa7,"k:",label="analytic cell means (order 7 on front shell)")
+    axes[1].plot(rr,sa7,"k:",label="analytic cell means")
+    axes[1].axvline(fa7,color="black",lw=.8,ls="--")
+    axes[0].axhline(10,color="gray",lw=.7)
+    axes[0].set(xlim=(47,67),ylim=(0,30),ylabel="shell-mean gas temperature (K)")
+    axes[1].axhline(10,color="gray",lw=.7)
+    axes[1].set(xlim=(56.6,57.2),ylim=(0,30),xlabel="radius (cm)",
+                ylabel="10 K front zoom (K)")
+    for ax in axes:
+        ax.grid(alpha=.25)
+        ax.legend(fontsize=8)
     fig.savefig(a.out/"thermal256_initial_ab.png",dpi=180)
     print(json.dumps(result,indent=2))
 

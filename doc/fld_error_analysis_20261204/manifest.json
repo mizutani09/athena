@@ -806,13 +806,6 @@
       "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69"
     }
   },
-  "thermal_initial_ab_N256_pending": {
-    "job": "355985",
-    "input": "logs/thermal256_cell_average.input",
-    "input_sha256": "032a55f22b393a8065ef4c9aaa56e48927f3225ef566a3f0dc663f036c073d34",
-    "script": "scripts/thermal256_cell_average_xd.sbatch",
-    "script_sha256": "d04ab582acea5d7a71ab8c2b3c23079f1df7be872dbe2c8ffc2813cf7f490d31"
-  },
   "wor119_old_thin_full_t100": {
     "job": "355969",
     "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/old_t100.athdf",
@@ -915,6 +908,33 @@
       "scripts/wor119_send_only_thin.sbatch": "68946c614a3311beb54012c681d86f3b8a48e9c143918ee7ce7a342b4fbd38f9",
       "logs/wor119_send_only_355984.tar.gz": "63289a0f40c7db6662762fdab1911517592921119d9c02b7313e1835b50b5deb",
       "logs/wor119_send_only_t050_analysis.log.gz": "ae605089f4c04eb696383c2adbd07910a98955477cd076329c5840c6160080d7"
+    }
+  },
+  "thermal_initial_ab_N256": {
+    "job": "355985",
+    "binary_sha256": "d818335d8861507b288efc2d96fbafc12d27a67174d60fc9a99c5bad94d98205",
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985",
+    "field_hashes": {
+      "center": {
+        "initial_HDF_sha256": "044d0c5dd020e21d31b86a267134d13710ab18a478e720a3a7c84190e12ab90f",
+        "final_HDF_sha256": "b14d210faa947160f0a1ee0a0206adda2b9c1e640e87674589c673047216241b",
+        "history_sha256": "6373f88ff99f0a08257231d091322d2dbbb2d9ca7bdc059f2283e662f61359b7"
+      },
+      "average": {
+        "initial_HDF_sha256": "96d6c0b39ff88a26af3ab39e585bda204a2cbde0249f4a23aac2b4fdefd9d8ed",
+        "final_HDF_sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+        "history_sha256": "6d5f09738c2e06e16cc1c76729c3e8bd1e4fd27f8cc470535d1e82ad76b3e377"
+      }
+    },
+    "artifact_hashes": {
+      "logs/thermal256_cell_average.input": "032a55f22b393a8065ef4c9aaa56e48927f3225ef566a3f0dc663f036c073d34",
+      "scripts/thermal256_cell_average_xd.sbatch": "d04ab582acea5d7a71ab8c2b3c23079f1df7be872dbe2c8ffc2813cf7f490d31",
+      "scripts/analyze_thermal256_initial_ab.py": "e28b937910992a19e0d5151c46874f9ea86208eace74eb40c3d66c5047d40ce2",
+      "thermal256_initial_ab_results.json": "dae25eae510d4f382ec26e1926b22e09770be15fde94d7ebea00794ee3f28ac4",
+      "thermal256_initial_ab.png": "9a234bf9ab0f31255bcd9e0186d15810a7a715fe95eb25227d84eb90dc223496",
+      "logs/thermal256_average_355985.tar.gz": "3f6bd0ed30130dfee7a967c96adb3f968f804f9f97c57dab7e0e769851d0d152",
+      "logs/thermal256_initial_ab_analysis.log.gz": "0079188e1d082e876242e9a49f356c25b6a5c99c31c7555fa143a5f170f590fd"
     }
   }
 }
