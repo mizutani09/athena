@@ -1,5 +1,31 @@
 # FLD publication source version
 
+## Guarded NR-FLD backup integration candidate (2026-12-04)
+
+The independently reviewable publication source candidate is branch
+`codex/wor114-backward-backup-integration-20261204`, source commit
+`9c3d04b84e72f0f6444a49edfdfff35d28550b69`, with `src/` tree
+`de3cc4ef39964a567a072b9cee185978a9734cfb`. It adds the guarded
+WOR-202 backward-error retry to the earlier `53bf2ee` candidate. The
+original WOR-114 worktree remains at that commit. The default retry is ON
+after two accepted Newton residual ratios of at least 0.95 or the specified
+gas-dominated failure; acceptance still requires strict backward-score
+convergence, the ordinary total-energy residual gate, and positive finite
+energies. The default failure policy is `abort`.
+
+The matched short-window Verification, AMR restart, collapse and Convection
+evidence is in
+[doc/wor202_adaptive_backward_retry_20261204.md](doc/wor202_adaptive_backward_retry_20261204.md).
+XD `M-debug` profiling in
+[doc/wor202_backup_performance_debug_20261204.md](doc/wor202_backup_performance_debug_20261204.md)
+localized a 3–6% collapse source-associated timing difference to local
+FGMRES Schur matrix-vector work, with unchanged solver work counts and no
+backup triggers. Its precise binary/runtime cause remains unresolved; this
+cost accompanies the candidate. Historical paper figures predate the new
+backup, so their execution provenance must remain distinct. No official
+publication tag or merge is asserted here. WOR-203 interpolation changes
+are excluded.
+
 ## Unified application-code review freeze (2026-12-02)
 
 The current combined collapse-v2 and 48 km solar **application-code candidate**

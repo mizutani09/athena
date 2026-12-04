@@ -1,0 +1,56 @@
+COMPARE prim_full adaptive_on
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/base/out/wor202_solar_base_355453.prim_full.00001.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/adaptive_on/out/wor202_solar_adaptive_on_355453.prim_full.00001.athdf
+   DATA {
+   (0): 118701
+   }
+}
+}
+   DATA {
+   (0): 118701
+   }
+}
+}
+H5DIFF_EXACT_EQUAL
+COMPARE prim_full adaptive_off
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/base/out/wor202_solar_base_355453.prim_full.00001.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/adaptive_off/out/wor202_solar_adaptive_off_355453.prim_full.00001.athdf
+   DATA {
+   (0): 118701
+   }
+}
+}
+   DATA {
+   (0): 118701
+   }
+}
+}
+H5DIFF_EXACT_EQUAL
+COMPARE uov_full adaptive_on
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/base/out/wor202_solar_base_355453.uov_full.00001.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/adaptive_on/out/wor202_solar_adaptive_on_355453.uov_full.00001.athdf
+   DATA {
+   (0): 118701
+   }
+}
+}
+   DATA {
+   (0): 118701
+   }
+}
+}
+H5DIFF_EXACT_EQUAL
+COMPARE uov_full adaptive_off
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/base/out/wor202_solar_base_355453.uov_full.00001.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355453/adaptive_off/out/wor202_solar_adaptive_off_355453.uov_full.00001.athdf
+   DATA {
+   (0): 118701
+   }
+}
+}
+   DATA {
+   (0): 118701
+   }
+}
+}
+H5DIFF_EXACT_EQUAL
