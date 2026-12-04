@@ -755,7 +755,7 @@
     ]
   },
   "new_control_scripts": {
-    "scripts/analyze_wor119_thin_full.py": "430c801dee91df8ec8ccc9c437180065e882e3ed16c5852695bc3a728d30c260",
+    "scripts/analyze_wor119_thin_full.py": "49dbabf6e559946cea478fe71511882821351a370b1ad006ab7c51eaffe8403a",
     "scripts/wor119_candidate_exact_segment.sbatch": "b7cdaf21274aec700fe173deb192cb5df8b198ab5a615065d60a29de1b3284ae",
     "scripts/wor119_candidate_full_plarge_long.sbatch": "4aa8fe58a98ae880dfc61df65a473f72518b8f5ff2793d767163f717bea22cc7",
     "scripts/submit_wor119_exact_chain.sh": "ed1195a6768973808df4e6dbe39cd3ca16f7b05d56d299324511ce4e3591f18f",
@@ -833,7 +833,7 @@
     "candidate_HDF_sha256": "5bb6d5833a354e647b969ec5ea72faff8739642d568ea8b35fcccd574d38dcf2",
     "old_HDF_sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e",
     "artifact_hashes": {
-      "scripts/analyze_wor119_thin_full.py": "18d13cb3f6d77bd6687a895bf5b05accf525ed76eb4fa6ba72d55367e1aef45b",
+      "scripts/analyze_wor119_thin_full.py": "49dbabf6e559946cea478fe71511882821351a370b1ad006ab7c51eaffe8403a",
       "wor119_thin_full_00020.json": "128b7842ebb37be2a9832e7899a58c52f2b3effa434c627d48b7d5381b636c3f",
       "wor119_thin_full_00020.png": "89e8bc586669a53e11aa988185204a375bcc6dc7fea0f3503dbeca729790156c",
       "logs/wor119_thin_t100_analysis.log.gz": "91b053b044ed98c66c4b4b43d463604196dfd20b4ecbe08b57c340e97fa8de59",
@@ -1024,6 +1024,36 @@
       "thermal_directional_broad_results.json": "9f18f593ac21b28f878cd1ea46d05e2c9e7ccdc427e70f240b1e08f9267df130",
       "thermal_directional_initial.png": "393fab5ff6784c23a4acfd3d7edae49409c8017d209640d6b48c1846a4a556db",
       "thermal_directional_initial_results.json": "36686214256ee664e63c38d178670639dba3d727f6d52b37aa7b76594edf35f3"
+    }
+  },
+  "wor119_candidate_exact_segment3": {
+    "job": "355992",
+    "end_time_code": 0.015,
+    "elapsed": "00:29:04",
+    "restart_sha256": "48fb099e9e52b4eea04d60c946cbbeb4af5e36440514c9eb032bcc689f604844",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_exact_segments/candidate_exact_t015.athdf",
+    "field_sha256": "8344fea590d8c356a7ab1fb67f46dd662cd82c43364255c85a6f882dfcf76ea0",
+    "artifact_hashes": {
+      "logs/wor119_exact_segment3_355992.tar.gz": "0be9f707524c462c43b5ebed2d27de3504f833f91459ba8bb6e87cf9f0f1ca2c",
+      "wor119_thin_full_00003_exact.json": "b844b0e9fb6af5f640ebd76217921ddcecf08573fdeba1559a4b71c57937183a",
+      "wor119_thin_full_00003_exact.png": "e862fad4971bc3a13c91d1e3a21c11c5865197189ea889c005f79afdb18affce",
+      "scripts/analyze_wor119_thin_full.py": "49dbabf6e559946cea478fe71511882821351a370b1ad006ab7c51eaffe8403a"
+    }
+  },
+  "wor119_short_chain_pending": {
+    "jobs": "356037\u2013356065",
+    "time_step_code": 0.003,
+    "backup_held_job": "356033",
+    "artifact_hashes": {
+      "scripts/submit_wor119_shorter_chain.sh": "015542c9edfaadf03e32423f8e7603124cc8bd55c42c716234c8da2170885922",
+      "logs/wor119_short_chain_submission.log": "c6b86098c523741a8eba38a7c4c49f05b7ddbb111104a10539045d56a79708a1"
+    }
+  },
+  "thermal128_block32_prepared": {
+    "artifact_hashes": {
+      "logs/thermal128_block32.input": "14dcd8bbc397865c5e89de54b5dba83262f2034bcb562aee68fc722399b2a7bb",
+      "scripts/thermal128_block32_xd.sbatch": "ba7f00f80036fc19b2f543e97c75bd6333e162e3d1aa690f31e0c12ce868dbf6",
+      "scripts/analyze_thermal128_block32.py": "88ba63ee667ac1e90b8979bf6a41b50d709517c90bb79a1f026be992b57b1b55"
     }
   }
 }
