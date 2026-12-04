@@ -1,0 +1,14 @@
+{
+  "pilot_file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_pilot_355937/wor119_fld_xd_baseline.prim_x_slice.00001.athdf",
+  "pilot_sha256": "bdfa95a13550a3e3b3c995e866fb48c636f1acedf1dd1e239e120b80ab922442",
+  "archived_file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00001.athdf",
+  "archived_sha256": "462eb2ff2e97f75e5adbe95fac94a70a4138b2ea4fea66f269d56b9fba8bb81e",
+  "pilot_time_code": 0.004999999888241291,
+  "archived_time_code": 0.005000991281121969,
+  "time_difference_code": 9.913928806781769e-07,
+  "max_abs_density_difference": 0.005629062652587891,
+  "mean_abs_density_difference_all": 1.725781476125121e-05,
+  "near_shock_mean_abs_density_difference_raw": 0.0001694355525222479,
+  "near_shock_best_phase_shift_code": 1.648359880510945e-06,
+  "near_shock_mean_abs_density_difference_fitted": 9.105612335885475e-05
+}

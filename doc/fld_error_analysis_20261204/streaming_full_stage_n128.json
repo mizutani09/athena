@@ -1,0 +1,33 @@
+{
+  "case": "/home/kosuke/simulation/fld_error_runs_20261204/stream_lag_n128_base",
+  "initial_sha256": "a088d5ee0a6b9a19a23f71f22c0f43f4912278084ff3a2871db26aaf038e136c",
+  "archived_final_sha256": "b56c302f5f7f6f6bdf98869ea92d8fb41b9d315f8e12a4b45ebce76b88467a07",
+  "n": 128,
+  "dx_cm": 0.78125,
+  "dt_divisor": 20,
+  "dt_override_s": null,
+  "dt_nominal_s": 1.3029847468677813e-12,
+  "cycles": 1535,
+  "time_s": 2e-09,
+  "frozen_match_to_Athena_max_abs_erg_cm3": 5.506833689050694e-08,
+  "nonlinear_max_newton_iterations": 13,
+  "nonlinear_max_accepted_residual": 9.643080939268352e-10,
+  "frozen": {
+    "x10_cm": 71.92585285213335,
+    "x50_cm": 67.08757392814455,
+    "x90_cm": 62.666893862675806,
+    "width_10_90_cm": 9.25895898945754,
+    "x50_delay_from_x0_plus_ct_cm": 2.8709176718554517,
+    "integrated_energy_erg_cm2": 67.19250113580883
+  },
+  "nonlinear": {
+    "x10_cm": 72.76241215434347,
+    "x50_cm": 68.51448864554305,
+    "x90_cm": 65.51355646499323,
+    "width_10_90_cm": 7.248855689350236,
+    "x50_delay_from_x0_plus_ct_cm": 1.4440029544569484,
+    "integrated_energy_erg_cm2": 68.85805226776074
+  },
+  "lag_contribution_to_x50_cm": 1.4269147173985033,
+  "lag_contribution_to_width_cm": 2.0101033001073034
+}

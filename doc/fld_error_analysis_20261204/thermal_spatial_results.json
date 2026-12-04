@@ -1,0 +1,53 @@
+{
+  "32": {
+    "n": 32,
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_baseline",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal32_baseline/uniform32_final.full3d.00001.athdf",
+    "field_sha256": "e1c45b4bb01052b74f82ebe1a7a44ee21caf923d00fc215b1ef3c3807b18e410",
+    "history_sha256": "e08a3590f7e72ee20fe7d21b54b2e916bbf3586fae4475d23c5207972321c5ef",
+    "time_s": 1.0000000116860974e-07,
+    "dx_cm": 12.5,
+    "front_cm": 68.91904303945562,
+    "sampled_analytic_front_cm": 68.87971919349056,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "estimator_bias_cm": 13.399324481519855,
+    "evolution_residual_cm": 0.03932384596505756,
+    "contrast_L1": 0.0162963821584794,
+    "near_front_Tgas_Trad_p95_K": 3.7438897005240577,
+    "energy_relative_drift": 1.24131564729993e-16
+  },
+  "64": {
+    "n": 64,
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.full3d.00001.athdf",
+    "field_sha256": "f6979813720b775e03af35f3622fbbf4183dd91d0e226fbf6d14e0a58cd1a943",
+    "history_sha256": "ae1803d444a7660c64495f06ec160df6e0c97ab7c224f3d72f69f1a458bd92b3",
+    "time_s": 1.0000000116860974e-07,
+    "dx_cm": 6.25,
+    "front_cm": 59.71844000459941,
+    "sampled_analytic_front_cm": 59.605003604479165,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "estimator_bias_cm": 4.124608892508462,
+    "evolution_residual_cm": 0.11343640012024281,
+    "contrast_L1": 0.008682298089208352,
+    "near_front_Tgas_Trad_p95_K": 5.1731615231361445,
+    "energy_relative_drift": 7.318747006168833e-15
+  },
+  "128": {
+    "n": 128,
+    "path": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_fixed_355933",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_fixed_355933/thermal128_fixed.full3d.00001.athdf",
+    "field_sha256": "6630a203b736e7f59e679c6968b55f1f60c2d7754d4290aa36ccadd4b1988c23",
+    "history_sha256": "7cc120b3f1cc9805ace4e37c99d3412b1ddbe83bac75677117dac11627184853",
+    "time_s": 1.0000000116860974e-07,
+    "dx_cm": 3.125,
+    "front_cm": 57.826450024455696,
+    "sampled_analytic_front_cm": 57.75194827657885,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "estimator_bias_cm": 2.2715535646081477,
+    "evolution_residual_cm": 0.0745017478768446,
+    "contrast_L1": 0.008406427015817992,
+    "near_front_Tgas_Trad_p95_K": 6.42124187313023,
+    "energy_relative_drift": 5.347549194859747e-15
+  }
+}

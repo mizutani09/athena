@@ -1,0 +1,53 @@
+{
+  "uniform N2048": {
+    "file": "/mnt/d/output/rad/WOR100_Mach5_uniform_N2048_20261127/full/cases/mach5/output/radshock_mach5_validation.uov_x.00020.athdf",
+    "sha256": "0206718abd0c5b2e842662f2825a49a078eb75a02d5da69bc32d11abc0c3a05f",
+    "time_s": 0.03999999910593033,
+    "shock_cell_width_cm": 2.9296875,
+    "numerical_peak_K": 991.4371948242188,
+    "numerical_peak_x_from_registered_shock_cm": 1.4648437500000073,
+    "reference_FV_at_same_peak_cell_K": 1033.4769533154201,
+    "reference_FV_at_density_fitted_phase_K": 1002.1845197215761,
+    "reference_FV_phase_range_peak_K": [
+      988.5488091860684,
+      1036.7884619333995
+    ],
+    "density_fitted_phase_cm": 0.8056640625,
+    "density_fit_score_ratio_to_zero_phase": 0.32013954166482267,
+    "residual_after_density_phase_fit_K": 10.747324897357316
+  },
+  "uniform N4096": {
+    "file": "/mnt/d/output/rad/WOR100_Mach5_uniform_N4096_20261127/full/cases/mach5/output/radshock_mach5_validation.uov_x.00020.athdf",
+    "sha256": "b6aba7bcdc74a8d75984408e651f4b22ca7eb97a087b971677e79e9245027095",
+    "time_s": 0.03999999910593033,
+    "shock_cell_width_cm": 1.46484375,
+    "numerical_peak_K": 1033.92236328125,
+    "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+    "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+    "reference_FV_at_density_fitted_phase_K": 1038.4682202301,
+    "reference_FV_phase_range_peak_K": [
+      1028.129189110172,
+      1063.8751777506752
+    ],
+    "density_fitted_phase_cm": 0.6591796875,
+    "density_fit_score_ratio_to_zero_phase": 0.06225583410606683,
+    "residual_after_density_phase_fit_K": 4.545856948850087
+  },
+  "AMR finest N4096": {
+    "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00020.athdf",
+    "sha256": "cf7ef050edefd557eba326cd10fd1cf7360702bb5fe624d158a0be4bd9446922",
+    "time_s": 0.03999999910593033,
+    "shock_cell_width_cm": 1.46484375,
+    "numerical_peak_K": 1045.4794921875,
+    "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+    "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+    "reference_FV_at_density_fitted_phase_K": 1053.71862907067,
+    "reference_FV_phase_range_peak_K": [
+      1028.129189110172,
+      1063.8751777506752
+    ],
+    "density_fitted_phase_cm": 0.29296875,
+    "density_fit_score_ratio_to_zero_phase": 0.18057169364501333,
+    "residual_after_density_phase_fit_K": 8.239136883169976
+  }
+}

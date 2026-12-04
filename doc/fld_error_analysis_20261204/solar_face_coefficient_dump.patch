@@ -1,0 +1,63 @@
+diff --git a/src/nr_multigrid/NRFLD.cpp b/src/nr_multigrid/NRFLD.cpp
+--- a/src/nr_multigrid/NRFLD.cpp
++++ b/src/nr_multigrid/NRFLD.cpp
+@@ -13,9 +13,11 @@
+ #include <cmath>
+ #include <cstdlib>
+ #include <cstring>    // memset, memcpy
++#include <fstream>
+ #include <iomanip>
+ #include <iostream>
+ #include <limits>
++#include <map>
+ #include <sstream>    // stringstream
+ #include <stdexcept>  // runtime_error
+ #include <string>     // c_str()
+@@ -956,6 +958,47 @@
+           pfld->marshak_dface(k,j,i) = 0.0;
+         }
+       }
++    }
++  }
++  // Diagnostic-only dump of the first two lagged top-face coefficient sets
++  // after a restart. The 96 and 48 km experiments use identical diagnostics.
++  const char *audit_prefix = std::getenv("FLD_AUDIT_FACE_DUMP_PREFIX");
++  if (audit_prefix != nullptr &&
++      pmy_block_->block_size.x3max == pmy_block_->pmy_mesh->mesh_size.x3max) {
++    static std::map<int,int> calls;
++    const int call = calls[pmy_block_->gid]++;
++    if (call < 2) {
++      std::ostringstream name;
++      name << audit_prefix << "_r" << Globals::my_rank
++           << "_g" << pmy_block_->gid << "_call" << call << ".csv";
++      std::ofstream out(name.str());
++      out << std::scientific << std::setprecision(17);
++      out << "# cycle=" << pmy_block_->pmy_mesh->ncycle
++          << " time=" << pmy_block_->pmy_mesh->time
++          << " dt=" << pmy_driver_->dt_ << "\n";
++      out << "x1,x2,dz,erad_i,erad_g,sigma_i,sigma_g,sigma_face,lambda,dface,flux_top\n";
++      const int k = pmy_block_->ke;
++      const Real dz = pmy_block_->pcoord->dx3f(k);
++      const Real alpha = pfld->marshak_top_alpha;
++      const Real acoef = alpha*pfld->c_ph*0.5*dz;
++      for (int j = js; j <= je; ++j)
++        for (int i = is; i <= ie; ++i) {
++          const Real sigma_face = RadFLD::FaceOpacity(
++              sigma_r(k,j,i), sigma_r(k+1,j,i), 1.0/dz);
++          const Real dface = pfld->marshak_dface(k,j,i);
++          const Real lambda = dface*sigma_face/pfld->c_ph;
++          const Real erad_i = u_pre(k,j,i);
++          const Real eb = (dface*erad_i + acoef*pfld->marshak_top_erad_ext)
++                          /(dface+acoef);
++          const Real flux_top = alpha*pfld->c_ph
++                                *(eb-pfld->marshak_top_erad_ext);
++          out << pmy_block_->pcoord->x1v(i) << ','
++              << pmy_block_->pcoord->x2v(j) << ',' << dz << ','
++              << erad_i << ',' << u_pre(k+1,j,i) << ','
++              << sigma_r(k,j,i) << ',' << sigma_r(k+1,j,i) << ','
++              << sigma_face << ',' << lambda << ',' << dface << ','
++              << flux_top << '\n';
++        }
+     }
+   }
+ }

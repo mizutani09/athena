@@ -1,0 +1,60 @@
+{
+  "reference": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00020.athdf",
+  "cases": {
+    "reference_N4096": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00020.athdf",
+      "sha256": "f0180aa0736c036e76091757243f1a03d3be1c61f4da1bb91b74ac83bdcf256d",
+      "n": 4096,
+      "time_code": 0.10000000149011612,
+      "velocity_at_x0p78": 2.2478291988372803,
+      "local_velocity_L1_code": 0.0,
+      "all_velocity_L1_code": 0.0,
+      "density_fitted_shift_code": 1.0249038628389586e-09,
+      "local_velocity_L1_after_density_shift_code": 2.5574097672487444e-08
+    },
+    "RadEoS_N1024_CFL0p3": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/shock_reference_1024_new/output/rad_eos_ref1024.prim_x_slice.00020.athdf",
+      "sha256": "24f5f793d7a1b2742f5eb47098c860775c8d5a41a2fcb510cc6c95b964c1e038",
+      "n": 1024,
+      "time_code": 0.10000000149011612,
+      "velocity_at_x0p78": 2.247880563735962,
+      "local_velocity_L1_code": 0.019504780472219353,
+      "all_velocity_L1_code": 0.0029470630065508074,
+      "density_fitted_shift_code": 0.0009283840956933283,
+      "local_velocity_L1_after_density_shift_code": 0.007762394374026041
+    },
+    "RadEoS_N1024_CFL0p03": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/shock_reference_1024_cfl003/output/rad_eos_ref1024_cfl003.prim_x_slice.00020.athdf",
+      "sha256": "67d1949d12c58066463604cf371bddf47e9a79b2b23c83366b741255bfa88c72",
+      "n": 1024,
+      "time_code": 0.10000000149011612,
+      "velocity_at_x0p78": 2.247880563735962,
+      "local_velocity_L1_code": 0.019354334086349182,
+      "all_velocity_L1_code": 0.0029045580356956346,
+      "density_fitted_shift_code": 0.0009266802845139173,
+      "local_velocity_L1_after_density_shift_code": 0.007774439188854188
+    },
+    "FLD_N1024_CFL0p03": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00020.athdf",
+      "sha256": "f304b2a6a6c7c916934b1167c6be5ace91d81978d1d4eb3670a6b7788d988ced",
+      "n": 1024,
+      "time_code": 0.10000000149011612,
+      "velocity_at_x0p78": 1.8347041511535642,
+      "local_velocity_L1_code": 0.15442783036883295,
+      "all_velocity_L1_code": 0.01531538842179836,
+      "density_fitted_shift_code": 0.0012634895605648706,
+      "local_velocity_L1_after_density_shift_code": 0.1392641343343652
+    },
+    "FLD_N512_CFL0p03": {
+      "file": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n512/output/shock_fld_n512_full.prim_x_slice.00020.athdf",
+      "sha256": "26c3055aebcb38c97ba2e3ce5160749ca1d6d0705a41280c113a21e570934439",
+      "n": 512,
+      "time_code": 0.10000000149011612,
+      "velocity_at_x0p78": 2.237728033065796,
+      "local_velocity_L1_code": 0.034345193646580445,
+      "all_velocity_L1_code": 0.005729097326204807,
+      "density_fitted_shift_code": 0.0015518992203618505,
+      "local_velocity_L1_after_density_shift_code": 0.012303148302453987
+    }
+  }
+}

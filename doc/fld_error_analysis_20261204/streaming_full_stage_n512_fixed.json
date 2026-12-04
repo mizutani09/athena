@@ -1,0 +1,33 @@
+{
+  "case": "/mnt/d/output/rad/wor59_convergence_20261104/cases/n512_fixed_dt/output",
+  "initial_sha256": "c36488d098eb6122411c288205ed4553143f1d65885237ddf62505fcb572f66b",
+  "archived_final_sha256": "1de920bf91b5553d9dca7824c6b916ba14c4ae4e43a4fe5653be8a3cfdf0ff13",
+  "n": 512,
+  "dx_cm": 0.1953125,
+  "dt_divisor": 20,
+  "dt_override_s": 1.3029847468677815e-12,
+  "dt_nominal_s": 1.3029847468677815e-12,
+  "cycles": 1535,
+  "time_s": 2e-09,
+  "frozen_match_to_Athena_max_abs_erg_cm3": 4.028879196926738e-07,
+  "nonlinear_max_newton_iterations": 17,
+  "nonlinear_max_accepted_residual": 9.946515839968657e-10,
+  "frozen": {
+    "x10_cm": 70.40495137713116,
+    "x50_cm": 67.20067618850881,
+    "x90_cm": 63.66202090080432,
+    "width_10_90_cm": 6.742930476326833,
+    "x50_delay_from_x0_plus_ct_cm": 2.757815411491194,
+    "integrated_energy_erg_cm2": 67.09178811735707
+  },
+  "nonlinear": {
+    "x10_cm": 71.86925115587312,
+    "x50_cm": 69.57263449416396,
+    "x90_cm": 67.68222426671181,
+    "width_10_90_cm": 4.187026889161302,
+    "x50_delay_from_x0_plus_ct_cm": 0.38585710583603827,
+    "integrated_energy_erg_cm2": 69.58547697408748
+  },
+  "lag_contribution_to_x50_cm": 2.3719583056551556,
+  "lag_contribution_to_width_cm": 2.555903587165531
+}

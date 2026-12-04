@@ -1,0 +1,47 @@
+{
+  "initial_file": "/home/kosuke/simulation/fld_error_runs_20261204/stream_clean_n128_d20/stream_clean_n128_d20.uov_x_early.00000.athdf",
+  "post_step_file": "/home/kosuke/simulation/fld_error_runs_20261204/stream_clean_n128_d20/stream_clean_n128_d20.uov_x_early.00001.athdf",
+  "dt_s": 1.3029847468677815e-12,
+  "dx_cm": 0.78125,
+  "max_absolute_frozen_operator_balance_erg_cm3": 3.055596504478941e-11,
+  "max_absolute_recomputed_operator_balance_erg_cm3": 0.024986432725586406,
+  "max_absolute_cell_update_erg_cm3": 1.3201126868264363e-05,
+  "initial_interface_face_x_cm": 10.15625,
+  "initial_interface": {
+    "R_old": 25599999.99488,
+    "R_new": 25599324.105077628,
+    "lambda_old": 3.906249848193342e-08,
+    "lambda_new": 3.906352983507537e-08,
+    "D_old_over_new": 0.9999735980556212,
+    "frozen_flux_over_recomputed": 0.9999735980556212,
+    "frozen_flux_over_cEface": 0.9999735589931165,
+    "recomputed_flux_over_cEface": 0.9999999609364638
+  },
+  "newly_lit_flat_region_face_count": 106,
+  "newly_lit_face_Dold_over_Dnew_quantiles": [
+    38023.71740351496,
+    41717.55694594108,
+    69233.84388548342,
+    213590.90796600934,
+    449144.6865558528
+  ],
+  "newly_lit_face_frozen_flux_over_cE_quantiles": [
+    38023.384058493124,
+    41717.22360195395,
+    69233.51054573024,
+    213590.57463059388,
+    449144.3532215299
+  ],
+  "newly_lit_face_recomputed_flux_over_cE_quantiles": [
+    0.9999912332342915,
+    0.9999920093309342,
+    0.9999951850005542,
+    0.9999984384010281,
+    0.9999992578464515
+  ],
+  "newly_lit_face_erad_mean": 7.080914698550519e-06,
+  "newly_lit_region_x_cm": [
+    10.9375,
+    92.96875
+  ]
+}

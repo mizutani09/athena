@@ -1,0 +1,110 @@
+<comment>
+problem = Optically thin streaming radiation front for NR-FLD
+reference = Zhang et al. 2011 section 6.4
+configure = --prob=nrfld_streaming_front --eos=adiabatic -nrmgfld -hdf5 -mpi
+
+<job>
+problem_id = n256_d20
+
+<output1>
+file_type = hst
+dcycle = 1
+
+<output2>
+file_type = hdf5
+id = uov_x_final
+variable = uov
+dt = 1.0e-13
+x2_slice = 0.0
+x3_slice = 0.0
+ghost_zones = false
+
+<output3>
+file_type = hdf5
+id = uov_x_early
+variable = uov
+dt = 1.0e-13
+x2_slice = 0.0
+x3_slice = 0.0
+ghost_zones = false
+
+<time>
+cfl_number = 0.3
+nlim = 100000
+tlim = 2.0e-9
+integrator = rk2
+xorder = 2
+ncycle_out = 1000
+
+<mesh>
+nx1 = 256
+x1min = 0.0
+x1max = 100
+ix1_bc = user
+ox1_bc = user
+nx2 = 8
+x2min = -1.5625
+x2max = 1.5625
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 8
+x3min = -1.5625
+x3max = 1.5625
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 8
+nx2 = 8
+nx3 = 8
+
+<hydro>
+active = background
+gamma = 1.666666666667
+rho_unit = 1.0
+egas_unit = 1.0
+leng_unit = 1.0
+mu = 1.0
+
+<nrfld>
+mgmode = FMG
+fas = false
+smoother = jacobi-rb
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-11
+nr_threshold = 1e-08
+ix1_bc = user
+ox1_bc = user
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+linear_solver = fgmres
+diagnostic_verbosity = 0
+fgmres_restart = 40
+fgmres_max_iterations = 500
+fgmres_mg_vcycles = 2
+fgmres_threshold = 1e-08
+failure_policy = abort
+
+<fld>
+output_defect = true
+is_couple = true
+only_rad = true
+cut_diff = false
+include_radiation_force = false
+fixed_flux_limiter = false
+
+<problem>
+kappa_P = 0.0
+c_light = 2.99792458e10
+rho0 = 1.0
+Er_left = 1.0
+Er_right = 1.0e-10
+x_front0 = 10
+chi_R = 9.9999999999999995e-08
+dt_light_divisor = 20
+gas_pressure = 1.0e-20
+fixed_dt = -1

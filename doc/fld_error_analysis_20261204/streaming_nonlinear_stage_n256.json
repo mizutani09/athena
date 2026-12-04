@@ -1,0 +1,23 @@
+{
+  "run": "/home/kosuke/simulation/fld_error_runs_20261204/stream_clean_n256_d20",
+  "n": 256,
+  "dx_cm": 0.390625,
+  "dt_s": 6.514923734338908e-13,
+  "frozen_linear_stage_matches_Athena_max_abs": 2.7755575615628914e-15,
+  "nonlinear_stage_solver_success": true,
+  "nonlinear_stage_max_residual": 5.2143120006723355e-11,
+  "first_dark_cell_x_cm": 10.3515625,
+  "first_dark_cell_erad": {
+    "frozen": 1.2942459883473765e-05,
+    "nonlinear": 0.024984341333679837,
+    "ratio_nonlinear_over_frozen": 1930.416749105196
+  },
+  "new_energy_right_of_x20_erg_cm2": {
+    "frozen": 0.00045843566807383495,
+    "nonlinear": 2.3730303721459436e-13
+  },
+  "new_energy_right_of_x40_erg_cm2": {
+    "frozen": 0.0002581989024972122,
+    "nonlinear": 1.3086063910368437e-13
+  }
+}

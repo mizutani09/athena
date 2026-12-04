@@ -1,0 +1,74 @@
+<comment>
+problem = shock tube with radiation pressure
+reference = W. Zhang, L. Howell, A. Almgren, A. Burrows, J. Bell, Astrophys. J. Suppl. Ser. 196, 20 (2011). for section 6.5: Shock Tube Problem in the Strong Equilibrium Regime
+configure = --prob=shock_tube_hydro -hdf5 -mpi
+
+<job>
+problem_id = rad_eos_ref1024
+
+<output1>
+file_type = hst
+dcycle = 1
+
+<output2>
+file_type = hdf5
+id = prim_x_slice
+variable = prim
+dt = 0.005
+x2_slice = 0.5
+x3_slice = 0.5
+ghost_zones = false
+
+<time>
+cfl_number = 0.3
+nlim = -1
+tlim = 0.1
+integrator = rk2
+xorder = 2
+ncycle_out = 1
+
+<mesh>
+nx1 = 1024
+x1min = 0.0
+x1max = 1.0
+ix1_bc = user
+ox1_bc = user
+nx2 = 1
+x2min = 0.0
+x2max = 1.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 1
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 512
+nx2 = 1
+nx3 = 1
+
+<hydro>
+gamma = 1.66666666666667
+rho_unit = 1e-5
+egas_unit = 1e+9
+leng_unit = 1e+2
+mu = 1.0
+
+<problem>
+rho0_L = 1e-5
+p0_L = 14014288065
+v0_L = 0.0
+rho0_R = 1e-5
+p0_R = 269861253
+v0_R = 0.0
+
+<output3>
+file_type = hdf5
+id = uov_x_slice
+variable = uov
+dt = 0.005
+x2_slice = 0.5
+x3_slice = 0.5
+ghost_zones = false

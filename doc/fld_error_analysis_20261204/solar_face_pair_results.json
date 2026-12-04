@@ -1,0 +1,72 @@
+{
+  "job": 355920,
+  "first_refined_cycle": 1362143,
+  "coarse_metadata": "# cycle=1362143 time=9.00000621653131093e+04 dt=3.78346868965309113e-02",
+  "fine_metadata": "# cycle=1362143 time=9.00000621653131093e+04 dt=3.10473440779646427e-02",
+  "top_block_files": {
+    "96": 16,
+    "48": 64
+  },
+  "grid_cells": {
+    "96": 4096,
+    "48": 16384
+  },
+  "mean_flux": {
+    "96": 0.05636439598677083,
+    "48": 0.04937149519375056
+  },
+  "flux_ratio_48_over_96": 0.8759340773444718,
+  "mean_top_cell_erad": {
+    "96": 1.1176656697771838e-05,
+    "48": 9.019904681207287e-06
+  },
+  "erad_ratio_48_over_96": 0.8070306644567049,
+  "mean_conductance": {
+    "96": 5139.749412992223,
+    "48": 5589.950896712808
+  },
+  "conductance_ratio_48_over_96": 1.0875921076195987,
+  "mean_face_opacity": {
+    "96": 2.116326106589984,
+    "48": 2.9873141530829357
+  },
+  "mean_limiter": {
+    "96": 0.23723495546369883,
+    "48": 0.22396701854962495
+  },
+  "mean_dface": {
+    "96": 1623.1609889812219,
+    "48": 1142.926929135417
+  },
+  "mean_half_cell_optical_depth": {
+    "96": 0.3657600875170549,
+    "48": 0.15479520587228773
+  },
+  "flux_difference": -0.006992900793020267,
+  "decomposition_absolute": {
+    "radiation_energy": -0.010810858808993474,
+    "face_conductance": 0.004726639481645631,
+    "interaction": -0.0008962134141172078,
+    "fine_subcell_covariance": -1.2468051555217679e-05
+  },
+  "decomposition_relative_to_96_flux": {
+    "radiation_energy": -0.19180297455029713,
+    "face_conductance": 0.08385860256100341,
+    "interaction": -0.015900346281144506,
+    "fine_subcell_covariance": -0.00022120438508990727
+  },
+  "coarse_cell_flux_ratio_quantiles": [
+    0.7903131452808856,
+    0.8351644567033591,
+    0.8880435611023397,
+    0.9079640393844419,
+    0.9760815781512997
+  ],
+  "post_remap_snapshot": {
+    "time": 90000.0234375,
+    "volume_mean_erad_ratio_48_over_96": 0.9999999999219308,
+    "max_restriction_relative_difference": 8.936959403325693e-08,
+    "top_fine_cell_erad_ratio_48_over_96": 0.8472995212061865,
+    "top_cell_ratio_change_by_next_coeff_evaluation": -0.04026885674948155
+  }
+}

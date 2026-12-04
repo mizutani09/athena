@@ -1,0 +1,79 @@
+[
+  {
+    "case": "streaming_full_stage_n128_d2",
+    "n": 128,
+    "courant": 0.5,
+    "frozen_delay_cm": 8.429504537714763,
+    "nonlinear_delay_cm": 0.70223869925249,
+    "lag_delta_cm": 7.727265838462273,
+    "lag_fraction_of_frozen_delay": 0.9166927669223526,
+    "frozen_match_max_abs": 3.5276078003132483e-07,
+    "nonlinear_max_residual": 9.474314924718015e-10
+  },
+  {
+    "case": "streaming_full_stage_n128",
+    "n": 128,
+    "courant": 0.05,
+    "frozen_delay_cm": 2.8709176718554517,
+    "nonlinear_delay_cm": 1.4440029544569484,
+    "lag_delta_cm": 1.4269147173985033,
+    "lag_fraction_of_frozen_delay": 0.4970239068110579,
+    "frozen_match_max_abs": 5.506833689050694e-08,
+    "nonlinear_max_residual": 9.643080939268352e-10
+  },
+  {
+    "case": "streaming_full_stage_n128_d100",
+    "n": 128,
+    "courant": 0.009999999999999998,
+    "frozen_delay_cm": 1.9491065909232361,
+    "nonlinear_delay_cm": 1.6204943022020757,
+    "lag_delta_cm": 0.32861228872116044,
+    "lag_fraction_of_frozen_delay": 0.1685963662795405,
+    "frozen_match_max_abs": 2.895294781701807e-08,
+    "nonlinear_max_residual": 9.983922833517504e-10
+  },
+  {
+    "case": "streaming_full_stage_n256",
+    "n": 256,
+    "courant": 0.05,
+    "frozen_delay_cm": 1.918033049307553,
+    "nonlinear_delay_cm": 0.8107782188385642,
+    "lag_delta_cm": 1.1072548304689889,
+    "lag_fraction_of_frozen_delay": 0.57728662750036,
+    "frozen_match_max_abs": 8.656521277572438e-08,
+    "nonlinear_max_residual": 9.923507202686026e-10
+  },
+  {
+    "case": "streaming_full_stage_n512",
+    "n": 512,
+    "courant": 0.05,
+    "frozen_delay_cm": 1.4690812995009566,
+    "nonlinear_delay_cm": 0.6184694404107205,
+    "lag_delta_cm": 0.8506118590902361,
+    "lag_fraction_of_frozen_delay": 0.5790093845583542,
+    "frozen_match_max_abs": 1.0618229129288892e-07,
+    "nonlinear_max_residual": 9.997372975583015e-10
+  },
+  {
+    "case": "streaming_full_stage_n256_fixed",
+    "n": 256,
+    "courant": 0.1,
+    "frozen_delay_cm": 2.6024639780417687,
+    "nonlinear_delay_cm": 0.6735325537475916,
+    "lag_delta_cm": 1.928931424294177,
+    "lag_fraction_of_frozen_delay": 0.7411942837900899,
+    "frozen_match_max_abs": 1.5225900440452023e-07,
+    "nonlinear_max_residual": 9.99192461967643e-10
+  },
+  {
+    "case": "streaming_full_stage_n512_fixed",
+    "n": 512,
+    "courant": 0.2,
+    "frozen_delay_cm": 2.757815411491194,
+    "nonlinear_delay_cm": 0.38585710583603827,
+    "lag_delta_cm": 2.3719583056551556,
+    "lag_fraction_of_frozen_delay": 0.8600859563594218,
+    "frozen_match_max_abs": 4.028879196926738e-07,
+    "nonlinear_max_residual": 9.946515839968657e-10
+  }
+]

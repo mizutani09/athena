@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.full3d.00001.athdf",
+    "field_sha256": "f6979813720b775e03af35f3622fbbf4183dd91d0e226fbf6d14e0a58cd1a943",
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_ghost_only_trial_full/uniform64_final.hst",
+    "history_sha256": "ae1803d444a7660c64495f06ec160df6e0c97ab7c224f3d72f69f1a458bd92b3",
+    "cycles": 101,
+    "time_s": 1.0000000116860974e-07,
+    "front_cm": 59.71844000459941,
+    "sampled_analytic_front_cm": 59.605003604479165,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "evolution_residual_cm": 0.11343640012024281,
+    "contrast_L1": 0.008682298089208352,
+    "near_front_abs_Tgas_Trad_p95_K": 5.1731615231361445,
+    "energy_relative_drift": 7.318747006168833e-15
+  },
+  "dt_half": {
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_dt_half/thermal64_fixed_dt_half.full3d.00001.athdf",
+    "field_sha256": "454919ca868acbde7d8c8e90224aa534d954ef8fb5ddde83f8b138e4d86fc17c",
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_dt_half/thermal64_fixed_dt_half.hst",
+    "history_sha256": "b3d052d8b15833da1e7b9fa5bbe6338229a68d6c6641294c16e03fc6eaebe2cd",
+    "cycles": 201,
+    "time_s": 1.0000000116860974e-07,
+    "front_cm": 59.71835496260269,
+    "sampled_analytic_front_cm": 59.605003604479165,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "evolution_residual_cm": 0.11335135812352348,
+    "contrast_L1": 0.008676818440010245,
+    "near_front_abs_Tgas_Trad_p95_K": 5.179327187273632,
+    "energy_relative_drift": 1.7366518319722657e-15,
+    "front_change_from_baseline_cm": -8.504199671932611e-05,
+    "contrast_L1_change_from_baseline": -5.479649198107672e-06
+  },
+  "kappaP_times_10": {
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_kappa10/thermal64_fixed_kappa10.full3d.00001.athdf",
+    "field_sha256": "12b77189a77532ae6d2906a32ddc2c50d5e7a06a34a233b84122643d4d6aabe2",
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_kappa10/thermal64_fixed_kappa10.hst",
+    "history_sha256": "0e394a3209630a4322907a591820c0d0ed29c65dddc66a6dd1fbce73d72d0916",
+    "cycles": 101,
+    "time_s": 1.0000000116860974e-07,
+    "front_cm": 59.71843953955965,
+    "sampled_analytic_front_cm": 59.605003604479165,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "evolution_residual_cm": 0.11343593508048144,
+    "contrast_L1": 0.008682271770997176,
+    "near_front_abs_Tgas_Trad_p95_K": 1.2730634733135364,
+    "energy_relative_drift": 3.349257104517941e-15,
+    "front_change_from_baseline_cm": -4.650397613659152e-07,
+    "contrast_L1_change_from_baseline": -2.631821117635158e-08
+  }
+}
