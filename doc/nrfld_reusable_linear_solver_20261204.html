@@ -64,6 +64,19 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <p>coarse checkpointから条件を変えて2回目の4→18→4ブロック再格子化を実行した。2rankで保存したcheckpointから1rank・2rank・4rankへ再開し、MGあり/Jacobiのみの両方で最終時刻と格子配置が一致した。1rank・4rankの最終場は2rank基準との差がいずれも0。Lisなしビルドでも同じ試験が通過した。小規模ローカル試験であり、rank間の性能比較はしていない。</p>
 <p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
 <p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
+<h2>連成3D AMRの再起動と対角チェックのコスト</h2>
+<p>32×16×16の周期格子、8³セル/ブロック、連成NR-FLD、x1方向の流れ0.05を持つTest Cを2rankで4サイクル計算した。制御AMRは72→16ブロックへderefineする。保存状態から再開して同じ最終時刻に到達し、放射・密度・不透明度の出力と流体基本変数（密度、圧力、速度、放射エネルギー）を格子配置順に照合した。さらに16→72→16ブロックとなる2回目を2rankのcheckpointから1/2/4rankで再開した。Test Cの保守的FLD経路はmixed-frame項を許さないため、初期流速は与えたがその項は無効にした。これは小規模の制御付きAMR試験であり、本番collapse AMRの証明ではない。</p>
+<div class="scroll"><table><thead><tr><th>前処理</th><th>初回solve</th><th>初回反復合計</th><th>最大相対残差</th><th>2rank再開差</th><th>rank変更後の差</th><th>結果</th></tr></thead><tbody>
+<tr><td>MG V-cycle</td><td>13</td><td>83</td><td>5.15×10⁻⁹</td><td>放射 1.42×10⁻¹⁶ / 流体 1.02×10⁻¹⁶</td><td>2→1/4rank: 0</td><td class="ok">pass</td></tr>
+<tr><td>Jacobi + 事後4 sweep</td><td>13</td><td>256</td><td>9.89×10⁻⁹</td><td>放射 6.94×10⁻²⁰ / 流体 1.02×10⁻¹⁶</td><td>2→1/4rank: 0</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>上表の「差」は各出力を最大値で規格化した差。流体場も同じ許容値10⁻¹⁰以内で照合する。反復回数と残差は初回の連続実行値であり、MGとJacobiでは前処理の計算量が異なるため反復数だけで速度を比較しない。</p>
+<p>Schur補正平滑化の対角事前チェックについて、Lisなしの同一ソースを複製し、チェック部分だけを外した比較バイナリを同じMakefile・O3設定で作成した。72→16ブロックの連成3D・FGMRES+Jacobi+事後4 sweepをMPI 2rankで各3回。13回の線形solveの反復列、最終放射・格子配置・時刻は全ペアで一致した。</p>
+<div class="scroll"><table><thead><tr><th>対角チェック</th><th>wall s（3回）</th><th>中央値 s</th><th>Athena CPU中央値 s</th><th>RSS中央値 KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>あり</td><td>13.88 / 12.34 / 11.89</td><td>12.34</td><td>10.57</td><td>169,184</td><td class="ok">pass</td></tr>
+<tr><td>なし（一時比較ビルド）</td><td>21.77 / 12.03 / 13.03</td><td>13.03</td><td>11.21</td><td>169,800</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>全実行時間には起動、通信、非線形計算も含まれ、外れ値がある。チェックの追加コストはこの測定から分離できず、速度改善も主張しない。比較バイナリと入力のSHA-256は結果CSVに記録した。</p>
 <h2>LisブリッジのMG分離</h2>
 <p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
 <p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
@@ -88,6 +101,7 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <code>python3 tst/linear_solver/run_schur_smoothing_gate.py --binary bin/athena --out /tmp/smoothing_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_regrid_lifecycle_gate.py --binary bin/athena --out /tmp/regrid_gate</code><br>
 <code>python3 tst/linear_solver/run_schur_regrid_restart_gate.py --binary bin/athena --out /tmp/regrid_restart_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_coupled_amr_restart_gate.py --binary bin/athena --out /tmp/coupled_amr_restart_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
-<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+<p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>
