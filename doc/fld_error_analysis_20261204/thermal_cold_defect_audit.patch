@@ -1,0 +1,42 @@
+--- a/src/nr_multigrid/NRFLD.cpp
++++ b/src/nr_multigrid/NRFLD.cpp
+@@ -1925,6 +1925,39 @@
+ 
+       }
+     }
++  }
++  if (std::getenv("ATHENA_NRFLD_COLD_DEFECT_AUDIT") != nullptr
++      && pmy_block_->pmy_mesh->ncycle == 0) {
++    Real max_abs = -1.0;
++    int worst_i = il, worst_j = jl, worst_k = kl;
++    for (int k = kl; k <= ku; ++k) {
++      for (int j = jl; j <= ju; ++j) {
++        for (int i = il; i <= iu; ++i) {
++          const Real value = std::abs(def(k,j,i));
++          if (value > max_abs) {
++            max_abs = value;
++            worst_i = i; worst_j = j; worst_k = k;
++          }
++        }
++      }
++    }
++    const int i = worst_i, j = worst_j, k = worst_k;
++    std::cout << std::setprecision(17)
++              << "[NR_COLD_DEFECT] rank=" << Globals::my_rank
++              << " gid=" << pmy_block_->gid
++              << " cycle=" << pmy_block_->pmy_mesh->ncycle
++              << " dt=" << dt
++              << " max_total_defect=" << max_abs
++              << " x=" << pmy_block_->pcoord->x1v(i)
++              << " y=" << pmy_block_->pcoord->x2v(j)
++              << " z=" << pmy_block_->pcoord->x3v(k)
++              << " gas=" << u_gas(k,j,i)
++              << " gas_old=" << pfld->u_gas(k,j,i)
++              << " rad=" << u(k,j,i)
++              << " rad_old=" << u_old(k,j,i)
++              << " sigma_r=" << pfld->sigma_r(k,j,i)
++              << " sigma_p=" << pfld->sigma_p(k,j,i)
++              << std::endl;
+   }
+   return;
+ }

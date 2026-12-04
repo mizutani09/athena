@@ -1278,5 +1278,18 @@
       "scripts/run_thermal64_floor_off_relaxed.sh": "79e5c709a9e86f254d0ea76ce8e239bfa3ad76cf318d2bcf724f8fe6f242bb53",
       "logs/thermal_ambient_floor_factorial_runs.tar.gz": "f11d3ff302c16917ec7bd05b4d8c61b24c77b999e26e589b07eb89460b906575"
     }
+  },
+  "thermal_cold_newton_floor": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "baseline_diagnostic_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "audit_binary_sha256": "88ef892bc98629820388a39770b40baaac03eb531818c3f77b1e742b7aaa9b12",
+    "artifact_hashes": {
+      "thermal_cold_newton_floor.png": "1ca35406d7d4ab36bc92e23e00ae3b9c3170560cdd585baeb3e449dc7199746c",
+      "thermal_cold_newton_floor_results.json": "0727a2cffe905e28416c88aff498281dab5a12ea50341c1a17b59233bbc78d04",
+      "thermal_cold_defect_audit.patch": "278b375e28d1ab05f8c71099fb646c492c0817ceac88c29ce0335c630fba2797",
+      "scripts/run_thermal64_cold_newton_dt_probe.sh": "9d4772bb19836da3d908232d62f3ad7d1d79bb79be50892d0399f690702cbfa3",
+      "scripts/analyze_thermal_cold_newton_floor.py": "ffe40591941d07d6b794583d827cf7a796e01e58c84e2fa3e8ba9b169c46ac1f",
+      "logs/thermal_cold_newton_floor_audit.tar.gz": "1037c17a0450d220fc4cec74682b3647bda8b1a275c91f6d377fc8e4b334c41b"
+    }
   }
 }

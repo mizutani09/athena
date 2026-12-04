@@ -1,0 +1,61 @@
+{
+  "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "source_thermal_diagnostic_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+  "cold_defect_audit_binary_sha256": "88ef892bc98629820388a39770b40baaac03eb531818c3f77b1e742b7aaa9b12",
+  "cold_defect_audit_log_sha256": "388719465db2276d83f1e78ace3ee9a68377010b4d39ef85e328a869da7d9fa7",
+  "dt_probes": {
+    "1e-9": {
+      "exit_code": 134,
+      "newton_status": "backtracking_exhausted",
+      "final_total_energy_max_norm": 5.995813409973989e-06,
+      "final_total_energy_l2_norm": 5.935590099292532e-06,
+      "final_gas_max_norm": 9.938649399556669e-12,
+      "fgmres_max_iterations": 2,
+      "input_sha256": "09b1c0e5f1158cc5121ecbd85081c04bd62a9059c2f364e90ec2edfa800e06d2",
+      "log_sha256": "f3bd7e65dec36fb8c3000907e5cdd284fdeee9f04d6a669186e8251add2c6516"
+    },
+    "1e-10": {
+      "exit_code": 134,
+      "newton_status": "backtracking_exhausted",
+      "final_total_energy_max_norm": 5.995847565608772e-07,
+      "final_total_energy_l2_norm": 5.935633379742844e-07,
+      "final_gas_max_norm": 9.856416955448797e-13,
+      "fgmres_max_iterations": 2,
+      "input_sha256": "fd202c7aa60b6737856eab59374dfd53c725eae360bd0c468eb9552ad8e5f490",
+      "log_sha256": "0a57cae4df252b928677baacd907d9188b0728d84cc9c4f447ca59063f9df9ec"
+    },
+    "1e-11": {
+      "exit_code": 0,
+      "newton_status": "converged",
+      "final_total_energy_max_norm": 5.99586880377226e-08,
+      "final_total_energy_l2_norm": 5.9356467129008e-08,
+      "final_gas_max_norm": 1.6582008740619664e-08,
+      "fgmres_max_iterations": 1,
+      "input_sha256": "38d70a376992fa70be596ffac546c580b0f02853b56a9cf364a23c3a8f04c00a",
+      "log_sha256": "6e0b591beeb7f122901dc27e8f3dfe023278de63ea3f869bb60a085979ac2c55"
+    }
+  },
+  "worst_uniform_ambient_cell_after_iteration": {
+    "rank": 0,
+    "gid": 0,
+    "cycle": 0,
+    "dt": 1e-09,
+    "max_total_defect": 5.995813409973989e-06,
+    "x": -196.875,
+    "y": -196.875,
+    "z": -196.875,
+    "gas": 5.0000299792458115e-08,
+    "gas_old": 5.000000000000012e-08,
+    "rad": 1e-20,
+    "rad_old": 7.56570000000001e-39,
+    "sigma_r": 0.01,
+    "sigma_p": 1000000.0,
+    "radiation_floor_equivalent_temperature_K": 0.03390687154035892,
+    "gas_delta_erg_cm3": 2.997924579984e-13,
+    "expected_spurious_exchange_energy_erg_cm3": 2.99792458e-13,
+    "predicted_normalized_total_defect": 5.9958491599999855e-06
+  },
+  "hard_solver_radiation_floor_erg_cm3": 1e-20,
+  "problem_initializer_radiation_floor_erg_cm3": 1e-60,
+  "microkelvin_equilibrium_radiation_energy_erg_cm3": 7.565699999999999e-39
+}
