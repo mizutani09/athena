@@ -2,8 +2,12 @@
 
 ## Identity rule
 
-The proposed distribution source is `2719d60f079ef089e6800902f7d9a6a9b8112765`
-(`src/` tree `8d9c05b3d54dde8ac16527498eef76e2e74c67fc`).
+The RSG-free proposed distribution source is `07a56f059cef8e60bbd9589ed574e3636e6fc353`
+(`src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`).
+The earlier integrated research source `2719d60f0` has `src/` tree
+`8d9c05b3d54dde8ac16527498eef76e2e74c67fc`; the XD jobs documented
+below ran on that earlier tree. The exact-source short replay for the
+RSG-free tree is still pending.
 Historical figures predate its guarded backward retry and Schur driver
 merge. Their *execution* source and binary must be cited from the run
 receipt, not replaced by the distribution SHA. `SOURCE_VERSION.md` records
@@ -65,7 +69,7 @@ SHA-256. The paths in historical XD scripts are site-specific discovery
 paths, not public acquisition instructions. Do not redistribute these tables
 until their terms and authorship have been checked.
 
-## Candidate validation receipts
+## Earlier integrated research-source validation receipts (`2719d60f0`)
 
 The existing solver merge record documents a Lis/PETSc-free MPI build,
 two-rank 1D/2D/anisotropic-3D cases and native default equality, plus a

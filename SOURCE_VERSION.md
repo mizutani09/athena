@@ -1,29 +1,47 @@
 # FLD publication source version
 
-## Combined publication and Schur solver review candidate (2026-12-04)
+## RSG-free FLD paper code freeze (2026-12-04)
 
-The current source reference for publication preparation is merge commit
+The current paper code reference is `07a56f059cef8e60bbd9589ed574e3636e6fc353`
+on `codex/wor117-fld-paper-distribution-20261204`, with `src/` tree
+`746a47b858197419a21ad9662da3c6f3a92b5487`. This is the integrated
+NR-FLD, WOR-202 guarded backward retry, and native Schur-solver source
+**without RSG-specific problem generators**. Its public-history candidate
+was built from the upstream common ancestor with the reviewed RSG-free
+source snapshot. RSG payloads and research validation archives are absent
+from the distribution commit. The preserved research branch is
+`codex/wor117-rsg-research-preserved-20261204` at
+`ed103408b1a3c65e56093cdd99df261ad761d5e1`.
+
+Relative to original merge `2719d60f0`, this code removes four RSG pgens,
+one RSG-only Makefile dependency, and RSG-specific wording in shared solver
+diagnostics/comments. Shared solver logic is unchanged. Source tests and
+remaining pre-tag requirements are recorded in
+[doc/fld_code_freeze_20261204.md](doc/fld_code_freeze_20261204.md).
+The historical paper figures did not use either integrated source. No formal
+tag, release, upstream merge or upstream Wiki change is asserted.
+
+## Historical combined publication and Schur solver research candidate
+
+The earlier source reference for publication preparation was merge commit
 `2719d60f079ef089e6800902f7d9a6a9b8112765` on
 `codex/wor114-backward-backup-integration-20261204`; its `src/` tree is
 `8d9c05b3d54dde8ac16527498eef76e2e74c67fc`. Its first parent is
 `2b199ca1a39b9b6d759a9036e04128ec98ffcb27` (the guarded WOR-202
 backup candidate), and its second parent is
 `c2243804e3c392f3115c85a54da1b0f7e28c05d3` (Schur solver development).
-The independent WOR-117 preparation branch starts at this exact merge commit.
+The independent WOR-117 research preparation branch starts at this exact merge commit.
 Its documentation commits do not retroactively change the source used for
 historical simulations. The earlier `53bf2ee178cc50754decdc6cc4b51e928141f2c1`
-is a comparison source, not the current publication candidate.
-The author has selected this exact commit and `src/` tree as the distribution
-**code freeze** for further review; see
-[doc/fld_code_freeze_20261204.md](doc/fld_code_freeze_20261204.md). This is
-not an official release or a claim that historical paper figures used it.
+is a comparison source, not the current publication candidate. The merged
+research branch is retained for RSG and source-lineage inspection.
 
 This merge retains the Newton backward retry and connects NR-FLD to
 `SchurLinearSolverDriver`. Its source default is native FGMRES with MG for
 the tested 3D configuration; Lis and PETSc are opt-in. The historical
 publication figures were computed before the WOR-202 backup and this solver
 merge. Cite their recorded execution source, input, table and binary hashes
-separately from this proposed distribution source. The exact effective
+separately from the current RSG-free distribution candidate. The exact effective
 settings and validation gaps are tracked in
 [doc/fld_publication_integration_20261204.md](doc/fld_publication_integration_20261204.md)
 and [doc/fld_reproducibility_manifest_20261204.md](doc/fld_reproducibility_manifest_20261204.md).

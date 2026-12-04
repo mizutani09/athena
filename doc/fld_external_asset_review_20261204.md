@@ -2,9 +2,9 @@
 
 ## Paper scope
 
-RSG calculations, the stellar SMR prototype, RSG EOS/opacity tables and their development figures are **outside** the FLD paper and its reproduction bundle. The source code at the fixed `2719d60f0` research commit is unchanged. Its Git history nevertheless includes RSG data files under `data/eos/` and `data/opacity/`. A public Git branch containing that history would carry those blobs even if a later commit deleted them. Prepare a separate clean publication history or source archive without the RSG payloads. Record its own full commit/archive hash and verify that its `src/` tree remains `8d9c05b3d54dde8ac16527498eef76e2e74c67fc`.
+RSG calculations, the stellar SMR prototype, RSG EOS/opacity tables and their development figures are **outside** the FLD paper and its reproduction bundle. The research source and RSG assets are preserved at `codex/wor117-rsg-research-preserved-20261204` (`ed103408b1a3c65e56093cdd99df261ad761d5e1`). The separate distribution code commit is `07a56f059cef8e60bbd9589ed574e3636e6fc353`, with `src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`. It excludes RSG pgens, inputs, data, generators and dedicated tests, and omits research evidence tarballs from the snapshot. Its current tree has no `data/eos/`, `data/opacity/`, `data/ic/`, `inputs/rsg/`, `tools/rsg/` or `repro/` files.
 
-No RSG table ownership or redistribution decision is needed to freeze the FLD code if the payloads are omitted from the public distribution. Their private research provenance remains in `data/eos/MANIFEST` and `data/opacity/MANIFEST`.
+No RSG table ownership or redistribution decision is needed to freeze the FLD code because those payloads are omitted from the distribution snapshot. Their private research provenance remains in the preserved branch's `data/eos/MANIFEST` and `data/opacity/MANIFEST`.
 
 ## Tables needed for the selected FLD applications
 

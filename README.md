@@ -33,6 +33,9 @@ paper figures. These documents are drafts for author and collaborator review.
 The [external-asset inventory](doc/fld_external_asset_review_20261204.md)
 identifies tables that need provenance and redistribution review before any
 public fork release.
+The [RSG-free source receipt](doc/fld_distribution_source_receipt_20261204.md)
+and [pre-tag checks](doc/fld_pretag_readiness_20261204.md) identify the
+distribution tree and the remaining validation steps.
 
 Please read [our contributing guidelines](./CONTRIBUTING.md) for details on how to participate.
 

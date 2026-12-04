@@ -1,7 +1,7 @@
 # Gray NR-FLD in Athena++: user guide draft
 
-This draft describes the review source at `2719d60f0` (`src/` tree
-`8d9c05b3d54dde8ac16527498eef76e2e74c67fc`). It is not an upstream
+This draft describes the RSG-free review source at `07a56f059` (`src/` tree
+`746a47b858197419a21ad9662da3c6f3a92b5487`). It is not an upstream
 Athena++ Wiki page or a released version. Check `SOURCE_VERSION.md` before
 using a later commit. The native solver needs no Lis or PETSc installation.
 
@@ -64,30 +64,29 @@ regridding, and restart. The solar application uses its own reflective heated
 lower boundary and upper radiative condition; these are problem-generator
 conditions, not general FLD boundary implementations. Check a new boundary
 combination with a focused conservation and restart test before citing it as
-supported. The stellar SMR prototype is guarded and experimental; it is not
-a production-qualified geometry. No general spherical or cylindrical FLD
-qualification is asserted here. RSG calculations are outside the FLD paper.
+supported. The stellar SMR and RSG problem generators are excluded from this
+distribution tree. No general spherical or cylindrical FLD qualification is
+asserted here.
 
 Ideal-gas constant-opacity verification is available without external
 tables. Paper collapse uses a material-only tabulated H/He EOS and Semenov
 Planck/Rosseland opacity; solar convection uses a material EOS and its
 recorded Rosseland table. Verify the table schema, units, domain, SHA-256,
-and redistribution terms before use. The RSG examples and engineering
-extensions under `data/` are excluded from the paper and its reproduction
-package. Table domain
-policies and file paths must be recorded in each run manifest.
+and redistribution terms before use. RSG examples and engineering extensions
+are excluded from this repository snapshot. Table domain policies and file
+paths must be recorded in each run manifest.
 
 ## Known limits
 
-The source merge has passed local builds and small solver tests, and its
-saved-restart collapse short gate passed. The solar 30-cycle continuation
+The RSG-free source tree has passed local builds and small solver tests. The
+earlier research merge's saved-restart collapse short gate passed. Its solar 30-cycle continuation
 strictly converged but exceeded the provisional `1e-8` final-field matching
 gate; its first-cycle fields agreed to roundoff before nonlinear differences
 grew. See the reproducibility manifest for measured values.
 The guarded backup was not used by the historical paper figures. In the
 pre-merge same-restart collapse timing tests, backup-capable source was about
 3–6% slower in FLD time even when retry count was zero; the low-level cause
-is unresolved. The optional Lis/PETSc paths, stellar SMR prototype, novel
+is unresolved. The optional Lis/PETSc paths, novel
 boundary combinations, and long-term solar thermal stationarity have
 different evidence levels. See the integration and reproducibility records
 before extending a physical claim.

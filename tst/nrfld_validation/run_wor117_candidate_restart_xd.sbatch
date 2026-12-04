@@ -1,7 +1,7 @@
 #!/bin/bash
 # Short saved-restart gate for the WOR-117 candidate. Submit with
 # sbatch --export=ALL,WOR117_CASE=collapse|solar,WOR117_ROOT=/work/... script
-# Source at $WOR117_ROOT/source must be an archive of commit 2719d60f0.
+# Source at $WOR117_ROOT/source must be an archive of $WOR117_SOURCE_COMMIT.
 # This script only writes beneath $WOR117_ROOT/runs/$case_$SLURM_JOB_ID.
 #SBATCH --account=a
 #SBATCH --partition=M-test-a
@@ -17,15 +17,18 @@ set -euo pipefail
 
 case_name=${WOR117_CASE:?Choose collapse or solar}
 root=${WOR117_ROOT:?Set independent WOR117_ROOT}
+source_commit=${WOR117_SOURCE_COMMIT:-07a56f059cef8e60bbd9589ed574e3636e6fc353}
+src_tree=${WOR117_SRC_TREE:-746a47b858197419a21ad9662da3c6f3a92b5487}
 source_dir=$root/source
 out=$root/runs/${case_name}_${SLURM_JOB_ID}
 mkdir -p "$out/build" "$out/run/out"
 test -f "$source_dir/configure.py"
 cp -a "$source_dir"/. "$out/build"/
 cd "$out/build"
-printf '%s\n' 'source_commit=2719d60f079ef089e6800902f7d9a6a9b8112765' \
-  'src_tree=8d9c05b3d54dde8ac16527498eef76e2e74c67fc' \
-  "case=$case_name" "job_id=$SLURM_JOB_ID" > "$out/manifest.txt"
+printf 'source_commit=%s\nsrc_tree=%s\n' "$source_commit" "$src_tree" \
+  > "$out/manifest.txt"
+printf '%s\n' \
+  "case=$case_name" "job_id=$SLURM_JOB_ID" >> "$out/manifest.txt"
 export OMP_NUM_THREADS=1 I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
 unset LD_PRELOAD ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT || true
 source /etc/profile.d/modules.sh

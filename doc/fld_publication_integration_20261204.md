@@ -4,16 +4,18 @@
 
 | Role | Commit or tree | Meaning |
 | --- | --- | --- |
-| Main publication source reference | `2719d60f079ef089e6800902f7d9a6a9b8112765`; `src/` tree `8d9c05b3d54dde8ac16527498eef76e2e74c67fc` | Merge of the paper candidate and reusable NR-FLD Schur solver; source for this preparation branch. |
+| RSG-free paper distribution source | `07a56f059cef8e60bbd9589ed574e3636e6fc353`; `src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487` | Current code freeze, built from a reviewed snapshot with RSG-specific sources/data and research archives omitted. |
+| Preserved integrated research source | `2719d60f079ef089e6800902f7d9a6a9b8112765`; `src/` tree `8d9c05b3d54dde8ac16527498eef76e2e74c67fc` | Original merge of paper candidate and reusable Schur solver; the RSG-inclusive research line is preserved at `ed103408b1a3c65e56093cdd99df261ad761d5e1`. |
 | WOR-202 backup state | `2b199ca1a39b9b6d759a9036e04128ec98ffcb27`; `src/` tree `de3cc4ef39964a567a072b9cee185978a9734cfb` | First parent. The code delta from `53bf2ee17` is the four files in `9c3d04b84`. |
 | Before backup and solver merge | `53bf2ee178cc50754decdc6cc4b51e928141f2c1` | Historical comparison source, not the selected public candidate. |
 | Solver development history | `c2243804e3c392f3115c85a54da1b0f7e28c05d3` | Second parent; not a replacement publication source. |
 | Princeton upstream main, read-only comparison | `1395e2f543f4368d448cb1a2cf92ba1f910e3416` | Remote `main` at audit time; verify again before any future submission. |
 | Fork master | `053bc738d5c85dac717326b4338b34c7db4e715d` | Upstream-tracking branch, not the FLD paper source. |
 
-Preparation is on `codex/wor117-publication-integration-20261204` in its
-own worktree. The publication worktree, previous calculations and restarts
-are preserved. The merged source retains Newton's full-step backward retry
+The current distribution preparation is on
+`codex/wor117-fld-paper-distribution-20261204` in its own worktree. The
+RSG research branch, previous calculations and restarts are preserved.
+The distributed source retains Newton's full-step backward retry
 and `NRFLD`'s `SchurLinearSolverDriver` connection. The source difference
 between the first parent and the merge includes the reusable linear solver,
 native FGMRES/BiCGSTAB, shared solver/preconditioner interfaces, optional
@@ -21,7 +23,7 @@ Lis/PETSc adapters, geometry support and tests. `configure.py` changes too.
 WOR-203 interpolation is outside the adopted publication change set.
 
 Against the common ancestor `a5fcc9dc7d1d3d11857c8ae84b1ad7c9361d6c10`,
-this candidate changes 1,333 paths (161 under `src/`), while the pinned
+the original research merge changes 1,333 paths (161 under `src/`), while the pinned
 Princeton main changes 147 (90 under `src/`). Twenty-three paths overlap
 (20 under `src/`). A read-only `git merge-tree` reports the six text
 conflicts listed below. These counts are an inventory of the entire research
@@ -51,7 +53,7 @@ Convection and collapse short comparisons belong to the pre-solver-merge
 source, with separate source/input/restart/binary receipts; they are prior
 evidence, not a PASS on `2719d60f0`.
 
-The candidate's own XD short saved-restart runs are now jobs 355763
+The earlier research merge's XD short saved-restart runs are jobs 355763
 (collapse, 64 ranks, 30 cycles) and 355764 (solar, 56 ranks, 30 cycles).
 Collapse passed the prespecified field and physical-history comparison gate
 with strict convergence and zero retries. Solar strictly converged with the
@@ -115,7 +117,8 @@ cherry-picked. No upstream repository or Wiki write is part of this work.
 
 ## Public version proposal for author review
 
-The code identity is frozen at source commit `2719d60f0` and its `src/` tree;
+The RSG-free code identity is frozen at source commit `07a56f059` and its
+`src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`;
 `fld_code_freeze_20261204.md` records that decision and its limits. After
 license/redistribution checks and final review, prepare a versioned fork GitHub release and a
 Zenodo software archive with a version DOI. Cite that DOI and the Athena++

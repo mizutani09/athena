@@ -118,14 +118,6 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 </tbody></table></div>
 <p>括弧内は2試行の範囲、中央は中央値。HD 112rankのLisとMHD 224rankのnativeに大きな試行差がある。効率が1を超える値は安定した超線形スケーリングを意味しない。LisがMHD 224rankで約4%速く見える中央値もnativeのばらつき内であり、現在の短い試験では優劣を断定できない。Lisのrank最大RSSはこの4設定で約1～2%多い。</p>
 <p>Lisの時間内訳をHD 112rankの8 cycleで追加計測した（job 355509、同一バイナリ、1試行）。初回2 solveを除く7 solveの中央値はsetup約0.0016秒、solve約1.497秒、うちMG前処理約0.417秒、後処理約0.075秒。setupは全体差の主因ではなく、solve内のMG以外の演算が約1.1秒/solveを占める。matvecのpack/unpack、境界交換、Lisの直交化と通信を個別に分けた計測は未実施で、現段階ではどれが差の原因か断定しない。</p>
-<h2>本番向け静的SMR入力の適用判定</h2>
-<p>恒星対流の <code>athinput.nrfld_conv_star_smr</code>（64³のroot格子、中心の静的細分化、16rank）を、同じ固定ソースから独立にビルドしたLis有効バイナリで試した。これは先の制御付きstatic AMRゲートより実問題に近い入力。最初の試験スクリプトの未定義出力キー上書きは修正してから判定した。</p>
-<div class="scroll"><table><thead><tr><th>演算子モード</th><th>job</th><th>到達した段階</th><th>結果・理由</th></tr></thead><tbody>
-<tr><td>既定の保守的経路</td><td>355562</td><td>FLD初期化</td><td>この問題の多階層保守的演算子は未検証として明示的に拒否。線形solve 0件</td></tr>
-<tr><td>明示的な保守的prototype</td><td>355753</td><td>FLD初期化</td><td>対応問題・境界条件の制限で拒否。線形solve 0件</td></tr>
-<tr><td>診断専用legacy経路</td><td>355565</td><td>nativeで線形solve 1件</td><td>9反復・真相対残差2.89×10⁻⁷で線形solveは収束。その後、初期Newtonのガス更新がbacktracking_exhaustedで停止</td></tr>
-</tbody></table></div>
-<p>3ジョブとも最初のcycleを完走しておらず、Lis側のSMR solveには到達していない。保守的prototypeの選択だけでも恒星入力は許可されない。現行の保守的経路は周期Test C、境界条件を検証したMach 5、限定した周期collapse試験を対象とし、恒星の外向き境界・ガス放射結合・可変limiterを含む演算子は受入れ検証がない。拒否条件だけを削っても本番用の保存性や収束性を保証しないため、guardは維持する。診断用legacy経路は非保守的なので、仮に完走しても本番用の代替とはしない。</p>
 <p>締めの小規模確認として、検証済みのstatic 3D細分化Test Cを同じ実験コードのLis有効バイナリで2rank・3cycle実行した。元入力の <code>nlim=1</code> と場出力周期4を3にし、FGMRES+MG、Lis USER+MGの選択キーを追加した。native/Lisはいずれも3 solve・反復列6/6/6、最大真相対残差7.73×10⁻⁹で完走。最終時刻・18ブロックの配置・HDF5場は一致し、規格化場差0、履歴ファイルもバイト一致、非有限セル0だった。起動と出力を含む単回wallはnative1.25秒、Lis1.96秒であり、速度比較の根拠にはしない。この結果が示すのは、検証済みの静的粗細境界で両solverが動くことまでである。</p>
 <p>ビルド時刻を確認したうえで同じ実験worktreeを <code>make clean &amp;&amp; make -j8</code> で再ビルドしたところ、試験バイナリとSHA-256が完全一致した。結果CSVには入力とバイナリのハッシュを記録した。</p>
 <h2>LisブリッジのMG分離</h2>
@@ -151,7 +143,6 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>1D/2D/非等方3D・小規模AMR</td><td class="ok">MGなしのJacobi経路とMG経路、再起動・rank変更を検証</td><td>検証済みの入力範囲で利用</td></tr>
 <tr><td>実系collapse・HD/MHD性能</td><td class="ok">短区間collapseと112/224rank弱スケーリングを同一ソースで比較</td><td>性能順位は問題・rank依存として記録</td></tr>
 <tr><td>後期collapseの場差</td><td class="ok">12 cycleのHDF5・履歴をnative/Lisで照合</td><td>検証済みの短区間と閾値で利用</td></tr>
-<tr><td>本番恒星SMR</td><td>保守的経路が意図的に拒否、legacy診断も初期Newtonで停止</td><td>この実問題での外部solver評価を保留</td></tr>
 <tr><td>Lis内部の性能要因</td><td>setupとMG前処理時間を計測</td><td>必要時のみmatvec・通信・直交化を個別計測</td></tr>
 </tbody></table></div>
 <p>論文用WOR-114のソースと既存jobは変更していない。今回の実験ソースは <code>b2ba64688e3f796e21dc53bf25a326d856272ae0</code> に固定し、XDの独立ディレクトリに入力・restart・binary SHA-256、Slurm job ID、有効設定を記録した。関連タスクをまとめるDraft PRはまだ作成していない。</p>
