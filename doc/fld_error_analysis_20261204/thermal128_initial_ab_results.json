@@ -1,0 +1,42 @@
+{
+  "runs": {
+    "center": {
+      "initial_HDF_sha256": "f493b4be0b2ddb3ca12539d1da9ebe160278a4f10ebd1b4a9c7f005fdf5ec877",
+      "final_HDF_sha256": "6630a203b736e7f59e679c6968b55f1f60c2d7754d4290aa36ccadd4b1988c23",
+      "history_sha256": "7cc120b3f1cc9805ace4e37c99d3412b1ddbe83bac75677117dac11627184853",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 57.826450024455696,
+      "initial_excess_energy_erg": 29955307.935799856,
+      "final_excess_energy_erg": 29955307.935800016,
+      "energy_relative_drift": 5.329070518200751e-15,
+      "contrast_L1_to_center": 0.008406427015817992,
+      "contrast_L1_to_cell_average_order3": 0.01061702197862395,
+      "contrast_L1_to_cell_average_order5": 0.010634738653549166,
+      "front_residual_to_center_cm": 0.0745017478768446,
+      "front_residual_to_cell_average_order5_cm": -0.0003810517431901417
+    },
+    "average": {
+      "initial_HDF_sha256": "72981c35c6f6c2f4c2e34bf0f2b9dd010a67ff5bc4c9ab5b1478ae484e4ef679",
+      "final_HDF_sha256": "f2c46567d491710fc48dfb265c5bfbab2525bba332da55cfc8461df4ed9340fa",
+      "history_sha256": "376dc3aa1f38828b80bb95c917f8a4eb497acac5fcca9f51656d538784f0ba90",
+      "time_s": 1.0000000116860974e-07,
+      "front_cm": 57.825204379964674,
+      "initial_excess_energy_erg": 29969812.605292663,
+      "final_excess_energy_erg": 29969812.60529261,
+      "energy_relative_drift": -1.7763568394002505e-15,
+      "contrast_L1_to_center": 0.011333127618722988,
+      "contrast_L1_to_cell_average_order3": 0.0023244742126879692,
+      "contrast_L1_to_cell_average_order5": 0.0021574066808063854,
+      "front_residual_to_center_cm": 0.07325610338582322,
+      "front_residual_to_cell_average_order5_cm": -0.001626696234211522
+    }
+  },
+  "initial_center_to_average_contrast_L1": 0.013109235785636858,
+  "initial_energy_ratio_average_over_center": 1.0004842103283964,
+  "final_profile_change_L1_to_center": 0.009955741394267548,
+  "initialization_effect_on_front_cm": -0.0012456444910213804,
+  "reference_center_front_cm": 57.75194827657885,
+  "reference_cell_average_order3_front_cm": 57.82903242396978,
+  "reference_cell_average_order5_front_shell_cm": 57.826831076198886,
+  "reference_quadrature_order3_to_order5_contrast_L1": 0.0006874115456563515
+}

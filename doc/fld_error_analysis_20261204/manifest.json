@@ -737,7 +737,9 @@
     "scripts/submit_wor119_exact_chain.sh": "ed1195a6768973808df4e6dbe39cd3ca16f7b05d56d299324511ce4e3591f18f",
     "scripts/wor119_schedule_ab_thin.sbatch": "1c2e4626c745cdd959700350b5aa8272321ac76e61a571c6e2148296103c6003",
     "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69",
-    "logs/wor119_fld_baseline_checkpoint.input": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9"
+    "logs/wor119_fld_baseline_checkpoint.input": "aa9aa4a4528302cfe97965d80913da23b2c722758b5a71caa154224d2f10c0e9",
+    "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98",
+    "scripts/wor119_send_only_thin.sbatch": "68946c614a3311beb54012c681d86f3b8a48e9c143918ee7ce7a342b4fbd38f9"
   },
   "closed_schedule_factorial": {
     "base_source_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_energy_fixed_src",
@@ -757,5 +759,38 @@
       "logs/closed_schedule_factorial_raw.tar.gz": "d3fca91d37cd9a62eb6b36bcb455c40e2a2b7b38ed2b83352bf3cd155bd44c36",
       "logs/closed_schedule_factorial_driver.log.gz": "524839ba7edf290ddd2fc213efee1190df2a742c22d87328e1e50e80b08ba8c2"
     }
+  },
+  "wor119_candidate_thin_full_t100": {
+    "job": "355968",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/candidate_t100.athdf",
+    "field_sha256": "5bb6d5833a354e647b969ec5ea72faff8739642d568ea8b35fcccd574d38dcf2"
+  },
+  "thermal_initial_ab_N128": {
+    "job": "355973",
+    "source_archive_sha256": "7ccb9183486abb18c463ae64d6efb951de3ee9709fbe3190f31f7d7000530931",
+    "source_patch_sha256": "bd26a17f99a2d43356453cd44893e5a193a3ae6fd7c03c1be7b6b51f12988c4b",
+    "binary_sha256": "d818335d8861507b288efc2d96fbafc12d27a67174d60fc9a99c5bad94d98205",
+    "input_sha256": "77ec6cc6e4fffcba945f0dfed780bcdcbd74e3bd3379cbcb1dddea903b10b734",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal128_average_xd_355973",
+    "artifact_hashes": {
+      "scripts/analyze_thermal128_initial_ab.py": "0fccf28fda18e7e4fda4a0ad5ea326d767a1fb23358abf6e8b4f41cfc0f110f3",
+      "thermal128_initial_ab_results.json": "101ca6e0756014d6ebcf209bf89af31af019a4e4f5b1967df2b1ec54534508b8",
+      "thermal128_initial_ab.png": "522e0890606a59e7b6cf49a79ee94a0c220c450cd8947e51de825cef3fe1501f",
+      "logs/thermal128_average_355973.tar.gz": "3b98f935415a1c97a5bf35848dcc157b89876a849b364193a53610a058b97e4a",
+      "logs/thermal128_initial_ab_analysis.log.gz": "c90a12c146bbec8265a05fe1eb655ebb7fa5d944f1d1a23f61d793ce104df68c",
+      "scripts/thermal128_cell_average_xd.sbatch": "c9cafd580bac207f09a4d95fd2d594414ff6ab301ff9af4e6d5a3effd2da9f69"
+    }
+  },
+  "thermal_initial_ab_N256_pending": {
+    "job": "355985",
+    "input": "logs/thermal256_cell_average.input",
+    "input_sha256": "032a55f22b393a8065ef4c9aaa56e48927f3225ef566a3f0dc663f036c073d34",
+    "script": "scripts/thermal256_cell_average_xd.sbatch",
+    "script_sha256": "d04ab582acea5d7a71ab8c2b3c23079f1df7be872dbe2c8ffc2813cf7f490d31"
+  },
+  "wor119_old_thin_full_t100": {
+    "job": "355969",
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/old_t100.athdf",
+    "field_sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e"
   }
 }

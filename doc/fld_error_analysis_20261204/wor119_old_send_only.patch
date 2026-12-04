@@ -1,0 +1,11 @@
+--- a/src/task_list/time_integrator.cpp
++++ b/src/task_list/time_integrator.cpp
+@@ -1074,7 +1074,7 @@
+           AddTask(INT_FLDADV,CALC_FLDADVFLX);
+       }
+ #if NRMGFLD_ENABLED
+-      AddTask(SEND_FLDADV,rad_source_before_boundary ? SRC_TERM : INT_FLDADV);
++      AddTask(SEND_FLDADV,INT_FLDADV);
+ #else
+       AddTask(SEND_FLDADV,INT_FLDADV);
+ #endif
