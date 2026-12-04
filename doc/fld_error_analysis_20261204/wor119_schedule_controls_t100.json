@@ -51,6 +51,30 @@
       "global_density_relative_L1_to_RadEoS": 0.0,
       "density_phase_fit_to_candidate": -0.0005835906603890422,
       "local_velocity_L1_to_phase_fitted_candidate": 0.012786138118408591
+    },
+    "send_only": {
+      "file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half/send_only_t100.athdf",
+      "sha256": "43f146162a0c9bf72a8aefae0f65890f641dff4371bfc6753f6d5178a9d6d80a",
+      "time_code": 0.10000000149011612,
+      "local_velocity_L1_to_candidate": 0.1867520441626789,
+      "local_velocity_L1_to_old": 0.00022622133782893643,
+      "local_velocity_L1_to_RadEoS": 0.20601450607919186,
+      "global_velocity_relative_L1_to_RadEoS": 0.01536281014619146,
+      "global_density_relative_L1_to_RadEoS": 0.01936879899269024,
+      "density_phase_fit_to_candidate": 0.00120571149606361,
+      "local_velocity_L1_to_phase_fitted_candidate": 0.1719564925168053
     }
-  }
+  },
+  "send_only_equals_schedule_all_HDF_datasets": true,
+  "compared_HDF_datasets": [
+    "Levels",
+    "LogicalLocations",
+    "prim",
+    "x1f",
+    "x1v",
+    "x2f",
+    "x2v",
+    "x3f",
+    "x3v"
+  ]
 }
