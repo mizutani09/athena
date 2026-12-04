@@ -685,11 +685,11 @@
     "figure": "wor119_thin_full_00010.png",
     "figure_sha256": "454e11e3b21d582c7fae072b9adc09c88a2fc4a9148c08617491b7b9674adee7",
     "analysis_script": "scripts/analyze_wor119_thin_full.py",
-    "analysis_script_sha256": "430c801dee91df8ec8ccc9c437180065e882e3ed16c5852695bc3a728d30c260",
+    "analysis_script_sha256": "4df8f9d273ad4c04802e60ec56935e7f49ee08169c46c9ca9eba00b4e5d05607",
     "raw_logs": "logs/wor119_thin8_half_355959_355961.tar.gz",
     "raw_logs_sha256": "544a2a530fe43ee40d51fdb9661dc09d76823fcaa52d6eae66c5cfd7fe9840ca",
     "analysis_log": "logs/wor119_thin_half_analysis.log.gz",
-    "analysis_log_sha256": "42322e3923e5370f44b4565a863f5fe210e3ba4582f3d650d1ac4a0cd11ed0d7"
+    "analysis_log_sha256": "c5f8a67abbe3ef45817b1c34aa63fea8ef40ab79332051ad72900362bb2009be"
   },
   "streaming_nonlinear_refinement": {
     "source_validation": "The N128/N256 frozen-coefficient independent operator reproduces Athena++ double-precision one-step fields; seven final frozen profiles agree at HDF single precision (see streaming_lag_decomposition).",
@@ -804,6 +804,22 @@
     "HDF_hashes": {
       "CFL 0.30": "acc392765022a3dbd335fa9e2b547b0b11edd2e6628ab8c420b875ca5821f9d1",
       "CFL 0.15": "dd85181da5d586188b7c7501853677453af0643cd0c8f73bee3b6724d235ec64"
+    }
+  },
+  "wor119_thin8_t100_baselines": {
+    "jobs": [
+      "355968",
+      "355969"
+    ],
+    "raw_HDF_directory": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_half",
+    "candidate_HDF_sha256": "5bb6d5833a354e647b969ec5ea72faff8739642d568ea8b35fcccd574d38dcf2",
+    "old_HDF_sha256": "5d093a816603d675a0b6d962248535c0c31f5ee5a84219fbde9fe9efa23c8e2e",
+    "artifact_hashes": {
+      "scripts/analyze_wor119_thin_full.py": "4df8f9d273ad4c04802e60ec56935e7f49ee08169c46c9ca9eba00b4e5d05607",
+      "wor119_thin_full_00020.json": "b1dc0d4cbc2662e3226109d99a695526261d16f643ab5f1fe35e4ebb8b14b129",
+      "wor119_thin_full_00020.png": "96115f4bf7d8d0b8ea52890fff750603706c6ac20849a3b63ad127f05acede04",
+      "logs/wor119_thin_t100_analysis.log.gz": "97008b09a22b123174493c8896df72202cd31b2830934cb56b7f8c3da8842baf",
+      "logs/wor119_thin8_t100_baselines_355968_355969.tar.gz": "758010d0b6524291956f72d3d86fc7af178bf301e531b8561400ddf167cc914f"
     }
   }
 }

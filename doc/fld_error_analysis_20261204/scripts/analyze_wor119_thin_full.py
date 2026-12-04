@@ -29,7 +29,7 @@ def main():
     p.add_argument("--archive", type=Path, required=True)
     p.add_argument("--candidate", type=Path, required=True)
     p.add_argument("--old-thin", type=Path, required=True)
-    p.add_argument("--pressure-off", type=Path, required=True)
+    p.add_argument("--pressure-off", type=Path)
     p.add_argument("--index", type=int, choices=(10, 20), required=True)
     p.add_argument("--window", type=float, nargs=2, required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -40,8 +40,9 @@ def main():
         "old_full_N1024": a.archive/f"fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.{index}.athdf",
         "old_thin_N1024": a.old_thin,
         "candidate_thin_N1024": a.candidate,
-        "candidate_pressure_off_N1024": a.pressure_off,
     }
+    if a.pressure_off:
+        paths["candidate_pressure_off_N1024"] = a.pressure_off
     cases = {key: read(path) for key, path in paths.items()}
     reference, old_full = cases["RadEoS_N4096"], cases["old_full_N1024"]
     rows = {}
@@ -63,12 +64,14 @@ def main():
                      "whole_velocity_L1_from_old_full": float(np.mean(np.abs(vel-vold))),
                      "velocity_at_x0p78": float(np.interp(.78,x,vel))}
     pairs = {}
-    for left, right in (
+    pair_names = [
         ("old_thin_N1024", "candidate_thin_N1024"),
         ("old_thin_N1024", "old_full_N1024"),
         ("candidate_thin_N1024", "old_full_N1024"),
-        ("candidate_pressure_off_N1024", "candidate_thin_N1024"),
-    ):
+    ]
+    if a.pressure_off:
+        pair_names.append(("candidate_pressure_off_N1024", "candidate_thin_N1024"))
+    for left, right in pair_names:
         aa, bb = cases[left], cases[right]
         x, rho, vel = aa["x"], aa["rho"], aa["vel"]
         near = (x > a.window[0]) & (x < a.window[1])
