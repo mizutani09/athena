@@ -2,12 +2,14 @@
 
 ## Result
 
-The dominant growing motion is consistent with the thermodynamic
-stratification of the mapped model, not with an under-resolved softened core.
-The source SCF barotrope preserves total pressure and density, but Athena++
-reinterprets that pair with the Tomida material EOS plus LTE radiation.  The
-resulting temperature gradient is superadiabatic over almost the whole
-convective envelope.
+The dominant growing motion is thermodynamic rather than a solver failure or
+an under-resolved softened core.  Two distinct effects have now been
+separated.  The original source SCF barotrope was superadiabatic when Athena++
+reinterpreted its pressure and density with the Tomida material EOS plus LTE
+radiation.  A corrected constant-mixture-entropy barotrope removes that
+mismatch, but a luminous model is still convectively driven because its
+adiabatic temperature gradient cannot carry the imposed luminosity by FLD
+diffusion alone.
 
 `audit_initial_stratification.cpp` solves
 
@@ -164,6 +166,67 @@ consistent with underlying bilinear-EOS derivative knots and radial finite
 differences, but there is no coherent positive bias.  Smoothing is justified
 only if the evolution localizes persistent grid-scale power at those states.
 
+### Evolution of the corrected nonrotating profile
+
+Job 355037 evolved the corrected inner-isentrope profile without velocity
+damping for 3.031 dynamical times at CFL 0.3.  It completed normally: the mass
+drift was `-6.92e-7`, the source-adjusted total-energy change was
+`-9.53e-5 |W|`, and FGMRES and Newton solves showed no breakdown.  It is not,
+however, a static star.  The final RMS Mach number was `0.1079`, radial and
+nonradial kinetic energies were `1.856e-3` and `4.847e-4 |W|`, and the mean
+radius grew by 2.25%.  The late-time kinetic-energy slopes remained positive.
+
+Only 0.46% of the final radial kinetic energy was in the coherent bulk radial
+mode.  The motion is therefore multi-dimensional rather than a homologous
+collapse or pulsation.  An equatorial restart slice at the final time places
+72.3% of the radial kinetic energy inside 100 Rsun and 70.8% in 20--100 Rsun.
+The largest-Mach cells move from roughly 100--170 Rsun during the first
+dynamical time to 300--400 Rsun by three dynamical times, but the kinetic
+energy remains deep.  The onset density is near `1e-6 g cm^-3`, more than two
+orders of magnitude above the `3e-9 g cm^-3` surface taper.
+
+The corrected profile delays but does not remove the motion.  Relative to the
+old fixed-gamma inner continuation, the new RMS Mach number is lower by about
+20% at one dynamical time (`0.0384` versus `0.0479`) and the radial kinetic
+energy is lower by about one third (`6.40e-4` versus `9.59e-4 |W|`).  By three
+dynamical times it nevertheless reaches the same qualitative state.  The
+fixed-gamma defect was real but was not the dominant remaining driver.
+
+### Radiative-flux constraint
+
+`audit_radiative_transport.cpp` evaluates the spherical diffusion criterion
+
+`nabla_rad = 3 kappa_R L(r) P / (16 pi a c r^2 T^4 g)`
+
+using the same Rosseland-opacity table as Athena++, the corrected nonrotating
+stratification, and the exact enclosed fraction of the core heating kernel.
+For `L = 4.4525e38 erg/s = 1.163e5 Lsun`, every sampled point from 0 to 800
+Rsun has `nabla_rad > nabla_ad`.  Representative results are:
+
+| radius (Rsun) | mean `nabla_rad/nabla_ad` | diffusive `L/L(r)` | dimensional convective Mach scale |
+|---:|---:|---:|---:|
+| 50--65 | 10.34 | 0.098 | 0.080 |
+| 65--100 | 5.93 | 0.175 | 0.087 |
+| 100--200 | 4.59 | 0.223 | 0.098 |
+| 200--400 | 6.31 | 0.159 | 0.132 |
+| 400--800 | 36.50 | 0.064 | 0.312 |
+
+Thus diffusion transports only 12--22% of the imposed luminosity through the
+65--400 Rsun region.  The remainder must be carried by convection or by a
+thermal restructuring of the star.  The order-of-magnitude estimate
+`v_conv^3 = (L-L_diff)/(4 pi r^2 rho)` gives Mach 0.08--0.16 in the region
+where the simulation first grows, close to the measured final RMS Mach 0.108.
+This agreement is not a calibrated mixing-length prediction, but it is a
+strong causal discriminator.
+
+Opacity-table smoothing cannot by itself cure this flux imbalance.  At
+100--400 Rsun the Rosseland opacity would need to fall by a factor of roughly
+4--6 to make the imposed luminosity radiatively subcritical, much larger than
+the local interpolation-knot variations.  Opacity smoothing remains useful
+only if a spatial diagnostic reveals grid-scale locking to table knots.  A
+zero-core-luminosity evolution is the decisive A/B control for the flux-drive
+interpretation.
+
 There is a physical tradeoff.  Extending the core-cut entropy unchanged to
 the photosphere gives a roughly 21000--24000 K outer endpoint rather than the
 MESA 3564 K photosphere.  Matching the original total mass and radius requires
@@ -176,7 +239,9 @@ barotrope, this material EOS, LTE radiation, and the original mass/radius.
 ## Decision
 
 The main production path should not erase the envelope motion with permanent
-drag or interpret all radial Mach growth as numerical failure.  It should:
+drag or interpret all radial Mach growth as numerical failure.  With a
+physical RSG luminosity, the acceptance target should be a statistically
+stationary convective envelope rather than a zero-velocity star.  It should:
 
 1. finish slow velocity relaxation and remove it smoothly;
 2. evolve without damping for at least three dynamical times;
@@ -200,4 +265,16 @@ c++ -std=c++17 -O2 -Wall -Wextra -pedantic \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/ic/rsg21_mesa_scf_corecut7p00_q025_corot_nr16384_taper_rho3e-9_gamma5_3_atm1p7e-11_t1e4.csv \
   /tmp/wor182_initial_equator.csv /tmp/wor182_initial_polar.csv
+
+mpicxx -std=c++17 -O2 -Wall -Wextra -Wpedantic \
+  -I/usr/include/hdf5/openmpi \
+  analysis/wor182/audit_radiative_transport.cpp \
+  /usr/lib/x86_64-linux-gnu/libhdf5_openmpi.so -lz -ldl -lm \
+  -o /tmp/audit_radiative_transport
+
+/tmp/audit_radiative_transport \
+  data/opacity/rsg_gray_opacity_t7.h5 \
+  /tmp/wor182_table_audit/new_nonrot_eq.csv \
+  4.452518203002e38 /tmp/wor182_radiative_transport.csv \
+  4.5207406562668779e12
 ```
