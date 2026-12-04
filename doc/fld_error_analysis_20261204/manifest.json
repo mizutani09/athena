@@ -1371,5 +1371,12 @@
       "scripts/analyze_thermal128_rad_floor_1e50.py": "d83cc6f380f8c195600c59b58f5866673a327ab0a2fe7d794e8a0aec9195f39c",
       "logs/thermal128_rad_floor_1e50_run.tar.gz": "8ecfde581f21ac57e20f4a7a50ee63c480a2f0de050dd882afac2304bdfd7ebd"
     }
+  },
+  "wor119_exact_t050_pending": {
+    "job": "356119",
+    "dependency": "afterany:356118",
+    "artifact_hashes": {
+      "logs/wor119_t050_exact_submission.txt": "c1aceee63a2aa7d336001e2fa72488adb252e11eb82048d6d9b8400cedf28ba8"
+    }
   }
 }

@@ -1,0 +1,7 @@
+XD job=356119
+dependency=afterany:356118
+script=/work/mizutaniks/wor91/fld_error_audit_20261204/wor119_candidate_exact_segment.sbatch
+AUDIT_SEGMENT=mid050
+AUDIT_TLIM=0.050
+AUDIT_RESTART=/work/mizutaniks/wor91/fld_error_audit_20261204/wor119_candidate_exact_segmentshort10_356085/out/wor119_fld_xd_baseline.final.rst
+source_tree=746a47b858197419a21ad9662da3c6f3a92b5487
