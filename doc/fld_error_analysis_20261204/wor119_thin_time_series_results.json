@@ -11,7 +11,8 @@
       "HDF_sha256": {
         "candidate": "9fee960f523589ddec71fa8bd6602b8a2592b3b09e740def02fcc4a0c9fd6fb3",
         "old": "b5fb883e6c6e4b070b114a636f2435e4f6873bacb4b6459b5fe7495e51193272",
-        "schedule_all": "5d7b325175508e47e7cc522dc796f232b9962a34594206cb7c4ca2ce81ea1852"
+        "schedule_all": "5d7b325175508e47e7cc522dc796f232b9962a34594206cb7c4ca2ce81ea1852",
+        "old_full": "d1ba0faf5774514e1289e4927916d331dbfed75a0ee5f93cbc6c770960a2eb1b"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 0.0,
@@ -24,7 +25,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.0,
       "schedule_all_whole_velocity_L1_to_candidate": 0.0,
       "schedule_all_density_phase_shift_to_candidate": 0.004999994710716216,
-      "schedule_all_local_velocity_L1_to_old": 0.0
+      "old_full_time_minus_candidate_code": 0.0,
+      "old_full_local_velocity_L1_to_candidate": 0.0,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 0.0,
+      "old_full_whole_velocity_L1_to_candidate": 0.0,
+      "old_full_density_phase_shift_to_candidate": 0.004999994710716216,
+      "schedule_all_local_velocity_L1_to_old": 0.0,
+      "old_full_local_velocity_L1_to_old_thin": 0.0
     },
     {
       "index": 1,
@@ -37,7 +44,8 @@
       "HDF_sha256": {
         "candidate": "549f761d08f6bb42710a85ccb42064d64dfa98ad4f443517c770d4c54aaedf03",
         "old": "ccf117e5bddbec5027638a43cda532d0935b8682532f02c737011c45b64f9161",
-        "schedule_all": "704c44ae211b472066eee692629372da5c115a5152f0c9371eae17fb2a252d55"
+        "schedule_all": "704c44ae211b472066eee692629372da5c115a5152f0c9371eae17fb2a252d55",
+        "old_full": "462eb2ff2e97f75e5adbe95fac94a70a4138b2ea4fea66f269d56b9fba8bb81e"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 1.969747245311737e-07,
@@ -50,7 +58,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00011702809237065426,
       "schedule_all_whole_velocity_L1_to_candidate": 1.6633176941364438e-05,
       "schedule_all_density_phase_shift_to_candidate": 2.3340236698463793e-06,
-      "schedule_all_local_velocity_L1_to_old": 1.1491067322710266e-06
+      "old_full_time_minus_candidate_code": 8.055940270423889e-08,
+      "old_full_local_velocity_L1_to_candidate": 6.636651132150312e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 4.2259153088090175e-05,
+      "old_full_whole_velocity_L1_to_candidate": 5.962616251541296e-06,
+      "old_full_density_phase_shift_to_candidate": 6.857230573016091e-07,
+      "schedule_all_local_velocity_L1_to_old": 1.1491067322710266e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.00013643588422537629
     },
     {
       "index": 2,
@@ -63,7 +77,8 @@
       "HDF_sha256": {
         "candidate": "49408df676e588f02fee00466192448d9119b8c558a708475e449664e38fddae",
         "old": "85dc9e4ab33d49043d3e5d15cd603ca1aa7619c6d8b3925c1436365aacd4ad5e",
-        "schedule_all": "885ce8d35bb6979c0f869d6d8861972aa784a7efe7b3f6e9cc64e09408832400"
+        "schedule_all": "885ce8d35bb6979c0f869d6d8861972aa784a7efe7b3f6e9cc64e09408832400",
+        "old_full": "d58cae35f750fac911bd9818d8dc1118d921cae710c2a98c0bf0eb2ca06cd049"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 3.2316893339157104e-07,
@@ -76,7 +91,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00020636109688864875,
       "schedule_all_whole_velocity_L1_to_candidate": 3.018549127162101e-05,
       "schedule_all_density_phase_shift_to_candidate": 4.383435916482811e-06,
-      "schedule_all_local_velocity_L1_to_old": 2.4039279324807184e-06
+      "old_full_time_minus_candidate_code": 3.5390257835388184e-08,
+      "old_full_local_velocity_L1_to_candidate": 8.567218368705644e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 6.280852474818384e-05,
+      "old_full_whole_velocity_L1_to_candidate": 9.17913204646899e-06,
+      "old_full_density_phase_shift_to_candidate": 1.0037951101922448e-06,
+      "schedule_all_local_velocity_L1_to_old": 2.4039279324807184e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.00022526307538142822
     },
     {
       "index": 3,
@@ -89,7 +110,8 @@
       "HDF_sha256": {
         "candidate": "fe4e7f3c7d1780ca0dea1a2dd22167ea29d31eb1ee3910da36c5d789445229b3",
         "old": "4c53e95898d0367142952f61442b57bc39564cb890bdfc3fb1ea7d575625503b",
-        "schedule_all": "6a30e9bb18c278e8ad90b927d6c0405ebfbd8b8a2ed6590b4509ede21c2ca606"
+        "schedule_all": "6a30e9bb18c278e8ad90b927d6c0405ebfbd8b8a2ed6590b4509ede21c2ca606",
+        "old_full": "d8d2989ee8071a537b3296df28600d87fcc5c4297e6a60efaa35d22fe9f85546"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 4.1909515857696533e-07,
@@ -102,7 +124,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00023805358010901362,
       "schedule_all_whole_velocity_L1_to_candidate": 4.513818268703953e-05,
       "schedule_all_density_phase_shift_to_candidate": 6.399743478741562e-06,
-      "schedule_all_local_velocity_L1_to_old": 1.955553089149102e-06
+      "old_full_time_minus_candidate_code": 2.7008354663848877e-08,
+      "old_full_local_velocity_L1_to_candidate": 7.581679689031106e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 5.9792689962240776e-05,
+      "old_full_whole_velocity_L1_to_candidate": 1.3253483238834588e-05,
+      "old_full_density_phase_shift_to_candidate": 1.3261518864497093e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.955553089149102e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.0002505661041820917
     },
     {
       "index": 4,
@@ -115,7 +143,8 @@
       "HDF_sha256": {
         "candidate": "49d47c2732a25d1682899d873790f8197569c1dcc45f90e909f6ccfd16f9f050",
         "old": "fba3a8b70f4b12b6be3cc6047086c6d2ac336bb372f8d92ee9f50e67819ddbfd",
-        "schedule_all": "a2266ca71af1dc562f041fb76f73c58a2b54ed9a43012f47dcf77ba44d4ee369"
+        "schedule_all": "a2266ca71af1dc562f041fb76f73c58a2b54ed9a43012f47dcf77ba44d4ee369",
+        "old_full": "370bd168dec5c6bdaa23e11c6ac48da91d2e3b36a122db1257ddd135ed99f818"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 5.010515451431274e-07,
@@ -128,7 +157,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.00039538457690587977,
       "schedule_all_whole_velocity_L1_to_candidate": 7.281460191798788e-05,
       "schedule_all_density_phase_shift_to_candidate": 8.269977143334452e-06,
-      "schedule_all_local_velocity_L1_to_old": 1.9144785931257444e-06
+      "old_full_time_minus_candidate_code": -3.725290298461914e-09,
+      "old_full_local_velocity_L1_to_candidate": 6.687580698759166e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 4.339766775345054e-05,
+      "old_full_whole_velocity_L1_to_candidate": 1.5097993628250643e-05,
+      "old_full_density_phase_shift_to_candidate": 1.4955223096529377e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.9144785931257444e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.000471130132377393
     },
     {
       "index": 5,
@@ -141,7 +176,8 @@
       "HDF_sha256": {
         "candidate": "acc3d40cda8abd87f5594124cbc4f0bc6712c2eef0326d1597e44d1c0d24165c",
         "old": "f2d33cba92d5ef5e6d3cbdf78458f8188aa12b35db20f0e1955934f338287003",
-        "schedule_all": "3109eb65127dbeb7fc85e111eefc1af8f2b05d5dce65e039994ae1559611ce84"
+        "schedule_all": "3109eb65127dbeb7fc85e111eefc1af8f2b05d5dce65e039994ae1559611ce84",
+        "old_full": "f3da5f07f1d28abe6eeb7e653c338b72d9435ad499d23de8117e3c310d447e23"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 5.774199962615967e-07,
@@ -154,7 +190,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.0011635594247594839,
       "schedule_all_whole_velocity_L1_to_candidate": 0.00015467438107174734,
       "schedule_all_density_phase_shift_to_candidate": 9.973200792290685e-06,
-      "schedule_all_local_velocity_L1_to_old": 1.92924214744883e-06
+      "old_full_time_minus_candidate_code": 1.6763806343078613e-08,
+      "old_full_local_velocity_L1_to_candidate": 8.54637595611637e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 5.342960518479259e-05,
+      "old_full_whole_velocity_L1_to_candidate": 1.915594514489482e-05,
+      "old_full_density_phase_shift_to_candidate": 2.0686512273417016e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.92924214744883e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.0012911275461794085
     },
     {
       "index": 6,
@@ -167,7 +209,8 @@
       "HDF_sha256": {
         "candidate": "6792dc48adfd6e32fbc07685378debffbb599e9a1a3d83d111f6f0da5c50d35e",
         "old": "86a26790952595ba00e60d73250d0ee10c2b3399914cc82d65a4d493845f45cb",
-        "schedule_all": "32ad70bb604b3266da0f89bdebfb9cf68dfc69c0141d8a00ca2bdfc33fd3da5d"
+        "schedule_all": "32ad70bb604b3266da0f89bdebfb9cf68dfc69c0141d8a00ca2bdfc33fd3da5d",
+        "old_full": "98f75354fd91243f426298ba925dd6b6500b941e9b95d1988b56c8caf9c83d34"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 6.48200511932373e-07,
@@ -180,7 +223,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.003789398215468781,
       "schedule_all_whole_velocity_L1_to_candidate": 0.00040577109350544457,
       "schedule_all_density_phase_shift_to_candidate": 1.3371411397090874e-05,
-      "schedule_all_local_velocity_L1_to_old": 2.8930220406340545e-06
+      "old_full_time_minus_candidate_code": 2.7939677238464355e-08,
+      "old_full_local_velocity_L1_to_candidate": 9.060591085389825e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 6.62864100355995e-05,
+      "old_full_whole_velocity_L1_to_candidate": 2.1389505955973225e-05,
+      "old_full_density_phase_shift_to_candidate": 2.4727766371310116e-06,
+      "schedule_all_local_velocity_L1_to_old": 2.8930220406340545e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.004014888758157337
     },
     {
       "index": 7,
@@ -193,7 +242,8 @@
       "HDF_sha256": {
         "candidate": "a3a7c278b8a1ca4d251d3f37a695c10900c00fb7ab2276b49b4c66182aac3550",
         "old": "d2f2e30e0258d9cfc8dd60ef1d2581dfaf1299d6c03f224c29726cdfc568adfd",
-        "schedule_all": "69997bba9ee52f08407afa428a2cd2ef7abf34ebd086b0b2a674018ea4c8a404"
+        "schedule_all": "69997bba9ee52f08407afa428a2cd2ef7abf34ebd086b0b2a674018ea4c8a404",
+        "old_full": "95dbe439f104f9168fd4124483b857a3c222aa3008cbc41ab6925e1240cd9a0d"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": -3.9711594581604e-06,
@@ -206,7 +256,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.010791429967187115,
       "schedule_all_whole_velocity_L1_to_candidate": 0.0009667386614931276,
       "schedule_all_density_phase_shift_to_candidate": -3.430231497999712e-05,
-      "schedule_all_local_velocity_L1_to_old": 4.037108382889836e-06
+      "old_full_time_minus_candidate_code": 2.9802322387695312e-08,
+      "old_full_local_velocity_L1_to_candidate": 8.664349700212857e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 6.287850009578387e-05,
+      "old_full_whole_velocity_L1_to_candidate": 2.3073414945149842e-05,
+      "old_full_density_phase_shift_to_candidate": 2.6176677608725522e-06,
+      "schedule_all_local_velocity_L1_to_old": 4.037108382889836e-06,
+      "old_full_local_velocity_L1_to_old_thin": 0.009861040495903473
     },
     {
       "index": 8,
@@ -219,7 +275,8 @@
       "HDF_sha256": {
         "candidate": "507d8685b16378356a8d2ec89cac315dfe4f16d9513ca751bf4b72ab01c61839",
         "old": "f5be0c2e2890ba9820c4042d63b8ecd978d747d7198fc91eec7a685b11f025fa",
-        "schedule_all": "146385ab3b9b267938015502c5242d0fa2423e1c142a7db99b446b3714b49ed4"
+        "schedule_all": "146385ab3b9b267938015502c5242d0fa2423e1c142a7db99b446b3714b49ed4",
+        "old_full": "7d5d479eafb5af2f7faeb49abcce6cf606f16b140f9a30549b6303cb216f46f3"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 7.860362529754639e-07,
@@ -232,7 +289,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.01779704563646676,
       "schedule_all_whole_velocity_L1_to_candidate": 0.0017611888958655962,
       "schedule_all_density_phase_shift_to_candidate": 6.499330721153085e-05,
-      "schedule_all_local_velocity_L1_to_old": 1.1880269066001858e-05
+      "old_full_time_minus_candidate_code": 4.842877388000488e-08,
+      "old_full_local_velocity_L1_to_candidate": 8.434900265699504e-05,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 0.00010021172750360951,
+      "old_full_whole_velocity_L1_to_candidate": 2.3709096091405438e-05,
+      "old_full_density_phase_shift_to_candidate": 2.371244048526133e-06,
+      "schedule_all_local_velocity_L1_to_old": 1.1880269066001858e-05,
+      "old_full_local_velocity_L1_to_old_thin": 0.019074137746037733
     },
     {
       "index": 9,
@@ -245,7 +308,8 @@
       "HDF_sha256": {
         "candidate": "87ad6e1f7783c4d3ececfb0e48cf589510eefe01a81fc50f4f2225289bc9cd1e",
         "old": "b70276cb0989ee3e8f1a1b746b797e2d7640454384b86afd633dc2796e7ecfe6",
-        "schedule_all": "a035d449d01d2b8fb3dcd1635f2ed8e00b248368b50aef5df7d75d519f8616d1"
+        "schedule_all": "a035d449d01d2b8fb3dcd1635f2ed8e00b248368b50aef5df7d75d519f8616d1",
+        "old_full": "390d3929c55ba7c17e6a33e7bb6b873c5f93912799b65e831c6bb2c57ed234de"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 8.530914783477783e-07,
@@ -258,7 +322,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.023338405114044357,
       "schedule_all_whole_velocity_L1_to_candidate": 0.0024106173303383043,
       "schedule_all_density_phase_shift_to_candidate": 0.0001416298125990892,
-      "schedule_all_local_velocity_L1_to_old": 2.611852662399996e-05
+      "old_full_time_minus_candidate_code": 7.450580596923828e-08,
+      "old_full_local_velocity_L1_to_candidate": 0.00043784115028972946,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 0.00047266720040134924,
+      "old_full_whole_velocity_L1_to_candidate": 5.753833590555407e-05,
+      "old_full_density_phase_shift_to_candidate": 1.3921441330029272e-06,
+      "schedule_all_local_velocity_L1_to_old": 2.611852662399996e-05,
+      "old_full_local_velocity_L1_to_old_thin": 0.026465222078736705
     },
     {
       "index": 10,
@@ -271,7 +341,8 @@
       "HDF_sha256": {
         "candidate": "282df5993141c7df450b81b7ca6feb0ee90af730a9f902f58f3d1f2e34eae6f8",
         "old": "cd72ef3c768dd2fa5721ff8626d3f444bc9b424c4e4e9015aa5c6f9562f6ebae",
-        "schedule_all": "e02361b9572999e00054aa3e6181e771e2ebbb9d6d66a756588d2e1a069090e4"
+        "schedule_all": "e02361b9572999e00054aa3e6181e771e2ebbb9d6d66a756588d2e1a069090e4",
+        "old_full": "a75d0620c3d92de272e43ff463cc9ad4daa1c2e79fec6e6fa51565c2a294ea96"
       },
       "candidate_time_minus_candidate_code": 0.0,
       "old_time_minus_candidate_code": 0.0,
@@ -284,7 +355,13 @@
       "schedule_all_local_velocity_L1_to_candidate_phase_fitted": 0.024782359486173414,
       "schedule_all_whole_velocity_L1_to_candidate": 0.0025374507649316464,
       "schedule_all_density_phase_shift_to_candidate": 0.0002520817216756292,
-      "schedule_all_local_velocity_L1_to_old": 5.847120319565426e-05
+      "old_full_time_minus_candidate_code": 3.591179847717285e-06,
+      "old_full_local_velocity_L1_to_candidate": 0.0013555002487212963,
+      "old_full_local_velocity_L1_to_candidate_phase_fitted": 0.0016363143260209202,
+      "old_full_whole_velocity_L1_to_candidate": 0.00014301664584636317,
+      "old_full_density_phase_shift_to_candidate": 1.2256542760249253e-05,
+      "schedule_all_local_velocity_L1_to_old": 5.847120319565426e-05,
+      "old_full_local_velocity_L1_to_old_thin": 0.027188783359385266
     }
   ],
   "note": "The shock window tracks the steepest candidate velocity drop and spans -0.06/+0.03 code lengths."

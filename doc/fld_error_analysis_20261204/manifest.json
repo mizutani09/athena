@@ -873,11 +873,13 @@
     "snapshots": 11,
     "raw_HDF_directory": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_thin8_series",
     "artifact_hashes": {
-      "scripts/analyze_wor119_thin_time_series.py": "526cda26d065462754c52a52c6d0996d07dae217c795f3e2b340d566b997a2cd",
-      "wor119_thin_time_series_results.json": "81b4a0cf4cfe922afcab3393bbbc8acd892d79dd75824b26e8469675cbe1960f",
-      "wor119_thin_time_series.png": "d7779330026c711c048aa738b44124444868539151264c3d494b61adb27dc87a",
-      "logs/wor119_thin_time_series_analysis.log.gz": "b32752e3e595c83682b9fe5ec4fcc15ac5cb14d4ad30a9903097495aa52033f6"
-    }
+      "scripts/analyze_wor119_thin_time_series.py": "24e7f2838abc6df1211b100f0f66a0d64a81fb840bea824ec26206d26e55295f",
+      "wor119_thin_time_series_results.json": "5b0e92232e37618cfa7673864fbf7ba5b46ede8a7ad80f899c706879b7834240",
+      "wor119_thin_time_series.png": "a62a77c6d483db72600a08bc1c48a1348ea2714b517e8b909adec3960e2b2f89",
+      "logs/wor119_thin_time_series_analysis.log.gz": "b32752e3e595c83682b9fe5ec4fcc15ac5cb14d4ad30a9903097495aa52033f6",
+      "logs/wor119_thin_time_series_with_full_analysis.log.gz": "a92cd9b88feae15deb954940ca321427c6cbc2be27cdc9451d5d163a731f6e14"
+    },
+    "old_full_archive_directory": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output"
   },
   "thermal_reference_energy": {
     "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
