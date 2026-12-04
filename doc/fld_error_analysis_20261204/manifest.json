@@ -1360,5 +1360,16 @@
       "scripts/solar_face_ten_second_ab.sbatch": "e0e8734f5933a9875ce71dd22722ee8a3eb11f2986526d15d597c9cf3eeb8fc3",
       "logs/solar_face_10s_submission.log": "bb5540247456e52ee3ba3f3fd53f2c2d4ca1ba63950ca0d6f721c7c2ac7841e0"
     }
+  },
+  "thermal128_radiation_floor_sensitivity": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "diagnostic_binary_sha256": "e7d8ce5d4cf0f43470925fc1551df2c05e1f6656388f0395182b89f938ebd563",
+    "artifact_hashes": {
+      "thermal128_rad_floor_1e50_control.json": "187e8129a2a96f503d8e26f8d310fb21bf235ed7d560f06fd35129192031c1bb",
+      "thermal_low_rad_floor_1e50_diagnostic.patch": "06614f5f46cced57563cfa436bb9349f5405ae9b2bd9edce3fc364d6d8b3f561",
+      "scripts/run_thermal128_rad_floor_1e50.sh": "effa6257c6b349f36fd0694cbf3baa4e233547b8150ed4c093cab7cb04939665",
+      "scripts/analyze_thermal128_rad_floor_1e50.py": "d83cc6f380f8c195600c59b58f5866673a327ab0a2fe7d794e8a0aec9195f39c",
+      "logs/thermal128_rad_floor_1e50_run.tar.gz": "8ecfde581f21ac57e20f4a7a50ee63c480a2f0de050dd882afac2304bdfd7ebd"
+    }
   }
 }
