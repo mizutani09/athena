@@ -28,6 +28,9 @@ def main():
         out["cases"][mode] = {
             "metadata": meta, "blocks": blocks, "n_faces": len(z),
             "mean_top_erad": float(np.mean(z["erad_i"])),
+            "mean_inner_opacity": float(np.mean(z["sigma_i"])),
+            "mean_ghost_opacity": float(np.mean(z["sigma_g"])),
+            "ghost_over_inner_mean_opacity_ratio": float(np.mean(z["sigma_g"])/np.mean(z["sigma_i"])),
             "mean_face_opacity": float(np.mean(z["sigma_face"])),
             "mean_face_diffusion": float(np.mean(z["dface"])),
             "mean_top_flux": float(np.mean(z["flux_top"])),
@@ -39,6 +42,9 @@ def main():
     out["top_erad_on_over_off"] = out["cases"]["on"]["mean_top_erad"] / out["cases"]["off"]["mean_top_erad"]
     early = json.loads((a.out/"solar_face_reconstruction_ab.json").read_text())
     out["early_48_flux_on_over_off"] = early["on_over_off_flux_ratio_48"]
+    early_on, _, _ = read_cycle(a.raw_root/"solar_face_opacity_48_on_355944", 1362143)
+    out["early_48_ghost_over_inner_mean_opacity_ratio"] = float(
+        np.mean(early_on["sigma_g"])/np.mean(early_on["sigma_i"]))
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out/"solar_face_late48_results.json").write_text(json.dumps(out, indent=2)+"\n")
     fig, axes = plt.subplots(1, 2, figsize=(9, 4), constrained_layout=True)

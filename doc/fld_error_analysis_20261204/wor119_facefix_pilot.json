@@ -1,0 +1,41 @@
+{
+  "baseline_file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_pilot_355937/wor119_fld_xd_baseline.prim_x_slice.00001.athdf",
+  "baseline_sha256": "bdfa95a13550a3e3b3c995e866fb48c636f1acedf1dd1e239e120b80ab922442",
+  "facefix_file": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_facefix_pilot_355950/wor119_fld_xd_baseline.prim_x_slice.00001.athdf",
+  "facefix_sha256": "dd460e5e85b5e476faa6ada21b9ba98c2ef55f4317d165f4d06c0edf2cf091dc",
+  "baseline_time": 0.004999999888241291,
+  "facefix_time": 0.004999999888241291,
+  "n": 1024,
+  "fields": {
+    "rho": {
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0,
+      "near_shock_mean_abs_difference": 0.0,
+      "n_cells_changed_at_HDF_precision": 0
+    },
+    "press": {
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0,
+      "near_shock_mean_abs_difference": 0.0,
+      "n_cells_changed_at_HDF_precision": 0
+    },
+    "vel1": {
+      "max_abs_difference": 4.3021142204224816e-16,
+      "mean_abs_difference": 1.159508695452332e-18,
+      "near_shock_mean_abs_difference": 0.0,
+      "n_cells_changed_at_HDF_precision": 7
+    },
+    "vel2": {
+      "max_abs_difference": 3.552713678800501e-15,
+      "mean_abs_difference": 1.1779569737818572e-17,
+      "near_shock_mean_abs_difference": 5.2245789588755746e-17,
+      "n_cells_changed_at_HDF_precision": 17
+    },
+    "vel3": {
+      "max_abs_difference": 2.842170943040401e-14,
+      "mean_abs_difference": 3.7091453646257604e-17,
+      "near_shock_mean_abs_difference": 2.9605948205663494e-16,
+      "n_cells_changed_at_HDF_precision": 16
+    }
+  }
+}

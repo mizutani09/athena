@@ -47,5 +47,22 @@
     "energy_relative_drift": 3.349257104517941e-15,
     "front_change_from_baseline_cm": -4.650397613659152e-07,
     "contrast_L1_change_from_baseline": -2.631821117635158e-08
+  },
+  "kappaP_times_100": {
+    "field": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_kappa100/thermal64_fixed_kappa100.full3d.00001.athdf",
+    "field_sha256": "ba115670e73cfd58400e1d887b27049646d1ec99db94b385e39bfbd59829fb90",
+    "history": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_fixed_kappa100/thermal64_fixed_kappa100.hst",
+    "history_sha256": "1e7be4ce1c06d81c1f72ce75eaa29d11c4e3188948d4c255ff9d7eba9e984238",
+    "cycles": 101,
+    "time_s": 1.0000000116860974e-07,
+    "front_cm": 59.71843949207535,
+    "sampled_analytic_front_cm": 59.605003604479165,
+    "continuum_analytic_front_cm": 55.4803947119707,
+    "evolution_residual_cm": 0.11343588759618228,
+    "contrast_L1": 0.008682269300606022,
+    "near_front_abs_Tgas_Trad_p95_K": 0.17014669864719778,
+    "energy_relative_drift": 1.984744950825446e-15,
+    "front_change_from_baseline_cm": -5.125240605252657e-07,
+    "contrast_L1_change_from_baseline": -2.8788602330145907e-08
   }
 }

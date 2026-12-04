@@ -50,13 +50,14 @@ def main():
     args = parser.parse_args()
     names = {"baseline": "thermal64_ghost_only_trial_full",
              "dt_half": "thermal64_fixed_dt_half",
-             "kappaP_times_10": "thermal64_fixed_kappa10"}
+             "kappaP_times_10": "thermal64_fixed_kappa10",
+             "kappaP_times_100": "thermal64_fixed_kappa100"}
     data = {}; shells = {}
     for key, name in names.items():
         data[key], rr, tt = evaluate(args.runs/name)
         shells[key] = (rr, tt)
     base = data["baseline"]
-    for key in ("dt_half", "kappaP_times_10"):
+    for key in ("dt_half", "kappaP_times_10", "kappaP_times_100"):
         data[key]["front_change_from_baseline_cm"] = data[key]["front_cm"]-base["front_cm"]
         data[key]["contrast_L1_change_from_baseline"] = data[key]["contrast_L1"]-base["contrast_L1"]
     args.out.mkdir(parents=True, exist_ok=True)

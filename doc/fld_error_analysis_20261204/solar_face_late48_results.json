@@ -7,6 +7,9 @@
       "blocks": 64,
       "n_faces": 16384,
       "mean_top_erad": 9.424102125473829e-06,
+      "mean_inner_opacity": 3.591987397062819,
+      "mean_ghost_opacity": 1.576170881693331,
+      "ghost_over_inner_mean_opacity_ratio": 0.4388018964048069,
       "mean_face_opacity": 2.584079139378075,
       "mean_face_diffusion": 874.8554135166373,
       "mean_top_flux": 0.04925913734322164
@@ -16,6 +19,9 @@
       "blocks": 64,
       "n_faces": 16384,
       "mean_top_erad": 9.425448845983261e-06,
+      "mean_inner_opacity": 3.5919881179854105,
+      "mean_ghost_opacity": 3.5919881179854105,
+      "ghost_over_inner_mean_opacity_ratio": 1.0,
       "mean_face_opacity": 3.5919881179854105,
       "mean_face_diffusion": 769.25138969607,
       "mean_top_flux": 0.04717025160172565
@@ -23,5 +29,6 @@
   },
   "flux_on_over_off": 1.044283964375114,
   "top_erad_on_over_off": 0.9998571186867131,
-  "early_48_flux_on_over_off": 1.0114650157141862
+  "early_48_flux_on_over_off": 1.0114650157141862,
+  "early_48_ghost_over_inner_mean_opacity_ratio": 0.8525288735924814
 }
