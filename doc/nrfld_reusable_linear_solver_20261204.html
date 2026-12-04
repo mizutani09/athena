@@ -100,12 +100,16 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>MHD · weak</td><td>2.514 → 2.758</td><td>2.610 → 2.841</td><td>0.912 / 0.918</td><td>1.030</td></tr>
 </tbody></table></div>
 <p>効率はstrongで <code>(T₈/T₃₂)×(8/32)</code>、weakで <code>T₈/T₃₂</code>。この1ノード内の単回計測ではLisが3～6%遅い。過去の112rank以上の結果と条件・ソースが違うため、全rank範囲での優劣は112/224rankの同一ソース追試を見て判断する。</p>
-<p>追加したHDの弱スケーリングは各rank 64³セル、112rank/1ノードと224rank/2ノードを8 cycleずつ2回測定した。各実行でnative/Lisはともに126反復、真相対残差は約7.04×10⁻⁹（112rank）と4.46×10⁻⁹（224rank）、物理履歴は同一設定のペアでバイト一致した。</p>
-<div class="scroll"><table><thead><tr><th>HD弱スケーリング</th><th>native s/step</th><th>Lis s/step</th><th>native/Lis速度比</th><th>効率 native / Lis</th><th>rank最大RSS KiB native / Lis</th></tr></thead><tbody>
-<tr><td>112rank · 1ノード</td><td>3.693（3.640–3.747）</td><td>4.202（3.929–4.476）</td><td>0.879</td><td>基準</td><td>1,029,228 / 1,050,544</td></tr>
-<tr><td>224rank · 2ノード</td><td>3.738（3.728–3.748）</td><td>3.832（3.822–3.842）</td><td>0.975</td><td>0.988 / 1.097</td><td>1,140,808 / 1,151,036</td></tr>
+<p>追加のHD/MHD弱スケーリングは各rank 64³セル、112rank/1ノードと224rank/2ノードを8 cycleずつ2回測定した。各実行でnative/Lisはともに126反復、最大真相対残差は約7.04×10⁻⁹（112rank）と4.46×10⁻⁹（224rank）、物理履歴は同一設定のペアでバイト一致した。</p>
+<img src="nrfld_xd_followup_large_20261204.svg" alt="HDとMHDの112/224rank弱スケーリング: 2試行の範囲付きstep時間" style="width:100%;height:auto;background:white;border:1px solid #dce3ed;border-radius:12px">
+<div class="scroll"><table><thead><tr><th>問題・rank</th><th>native s/step</th><th>Lis s/step</th><th>native/Lis速度比</th><th>効率 native / Lis</th><th>rank最大RSS KiB native / Lis</th></tr></thead><tbody>
+<tr><td>HD · 112rank</td><td>3.693（3.640–3.747）</td><td>4.202（3.929–4.476）</td><td>0.879</td><td>基準</td><td>1,029,228 / 1,050,544</td></tr>
+<tr><td>HD · 224rank</td><td>3.738（3.728–3.748）</td><td>3.832（3.822–3.842）</td><td>0.975</td><td>0.988 / 1.097</td><td>1,140,808 / 1,151,036</td></tr>
+<tr><td>MHD · 112rank</td><td>3.866（3.824–3.907）</td><td>4.155（4.142–4.167）</td><td>0.930</td><td>基準</td><td>1,107,776 / 1,111,156</td></tr>
+<tr><td>MHD · 224rank</td><td>4.189（3.881–4.497）</td><td>4.011（3.996–4.026）</td><td>1.044</td><td>0.923 / 1.036</td><td>1,235,060 / 1,252,412</td></tr>
 </tbody></table></div>
-<p>括弧内は2試行の範囲、中央は中央値。Lisの112rankの2試行差が大きく、効率が1を超える値は安定した超線形スケーリングを意味しない。現在のソースと短い実行条件では、Lisへの置換による速度改善は確認できていない。</p>
+<p>括弧内は2試行の範囲、中央は中央値。HD 112rankのLisとMHD 224rankのnativeに大きな試行差がある。効率が1を超える値は安定した超線形スケーリングを意味しない。LisがMHD 224rankで約4%速く見える中央値もnativeのばらつき内であり、現在の短い試験では優劣を断定できない。Lisのrank最大RSSはこの4設定で約1～2%多い。</p>
+<p>Lisの時間内訳をHD 112rankの8 cycleで追加計測した（job 355509、同一バイナリ、1試行）。初回2 solveを除く7 solveの中央値はsetup約0.0016秒、solve約1.497秒、うちMG前処理約0.417秒、後処理約0.075秒。setupは全体差の主因ではなく、solve内のMG以外の演算が約1.1秒/solveを占める。matvecのpack/unpack、境界交換、Lisの直交化と通信を個別に分けた計測は未実施で、現段階ではどれが差の原因か断定しない。</p>
 <h2>LisブリッジのMG分離</h2>
 <p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
 <p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>

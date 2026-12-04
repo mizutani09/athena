@@ -64,7 +64,8 @@ def main() -> None:
                 native["seconds_per_step_median"] / lis["seconds_per_step_median"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(result[0]) if result else [])
+        writer = csv.DictWriter(stream, fieldnames=list(result[0]) if result else [],
+                                lineterminator="\n")
         if result:
             writer.writeheader()
             writer.writerows(result)
