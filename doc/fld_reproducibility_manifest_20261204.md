@@ -7,7 +7,10 @@ The RSG-free proposed distribution source is `07a56f059cef8e60bbd9589ed574e3636e
 The earlier integrated research source `2719d60f0` has `src/` tree
 `8d9c05b3d54dde8ac16527498eef76e2e74c67fc`; the XD jobs documented
 below ran on that earlier tree. The exact-source short replay for the
-RSG-free tree is still pending.
+RSG-free tree completed on XD in jobs 355816 and 355817. Hash receipts and
+history/solver comparisons are in
+`wor117_xd_replay_20261204/{collapse_355816,solar_355817}/`; final HDF
+physical arrays were not compared in this new replay.
 Historical figures predate its guarded backward retry and Schur driver
 merge. Their *execution* source and binary must be cited from the run
 receipt, not replaced by the distribution SHA. `SOURCE_VERSION.md` records

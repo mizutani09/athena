@@ -1,0 +1,8 @@
+source_commit=07a56f059cef8e60bbd9589ed574e3636e6fc353
+src_tree=746a47b858197419a21ad9662da3c6f3a92b5487
+case=solar
+job_id=355817
+start_cycle=13842
+cycles=30
+target_cycle=13872
+ranks=56

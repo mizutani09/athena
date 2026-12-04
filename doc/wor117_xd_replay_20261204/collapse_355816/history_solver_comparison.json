@@ -1,0 +1,319 @@
+{
+  "case": "collapse",
+  "job_id": 355816,
+  "comparison_job_id": 355763,
+  "comparison_scope": "solver log and history only; final HDF physical fields not compared",
+  "source_commit": "07a56f059cef8e60bbd9589ed574e3636e6fc353",
+  "src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "metrics": {
+    "newton_statuses": {
+      "converged": 30
+    },
+    "newton_calls": 30,
+    "newton_iterations": 90,
+    "newton_max_final_l2": 1.133612471784968e-10,
+    "newton_max_final_max": 2.05626075899453e-07,
+    "newton_max_final_gas_max": 2.839239429095684e-11,
+    "newton_max_final_total_energy_max": 2.05626075899453e-07,
+    "fgmres_calls": 90,
+    "fgmres_iterations": 897,
+    "fgmres_mg_vcycles_estimate": 1794,
+    "fgmres_worst_true_relative_residual": 1.723039891794807e-08,
+    "fgmres_inexact_accepts": 90,
+    "fgmres_precision_floor_accepts": 0,
+    "fgmres_roundoff_accepts": 0,
+    "backward_retry_triggers": 0,
+    "backward_retry_gate_passes": 0,
+    "fatal": false,
+    "wall_seconds": 441.99
+  },
+  "history_shape": [
+    [
+      31,
+      39
+    ],
+    [
+      31,
+      39
+    ]
+  ],
+  "history_all_finite": true,
+  "history_physical_relative_max": 6.064789072151475e-14,
+  "history_divb_max_abs": 3.808033932964808e-11,
+  "history": {
+    "time": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "dt": {
+      "finite": true,
+      "max_abs": 2.168404344971009e-18,
+      "relative_max": 7.821115575044532e-16,
+      "relative_l1": 1.6200008325935598e-16,
+      "equal": false
+    },
+    "mass": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "1-mom": {
+      "finite": true,
+      "max_abs": 1.6211997717618942e-05,
+      "relative_max": 7.933947368931928e-12,
+      "relative_l1": 2.492329891671226e-12,
+      "equal": false
+    },
+    "2-mom": {
+      "finite": true,
+      "max_abs": 3.0040740966796875e-05,
+      "relative_max": 4.1117678505427904e-11,
+      "relative_l1": 7.48975665973062e-12,
+      "equal": false
+    },
+    "3-mom": {
+      "finite": true,
+      "max_abs": 8.106231689453125e-06,
+      "relative_max": 1.4152110189692844e-12,
+      "relative_l1": 3.9498581283397324e-13,
+      "equal": false
+    },
+    "1-KE": {
+      "finite": true,
+      "max_abs": 0.0001220703125,
+      "relative_max": 3.2844847334446117e-16,
+      "relative_l1": 1.5903702703131078e-17,
+      "equal": false
+    },
+    "2-KE": {
+      "finite": true,
+      "max_abs": 0.0001220703125,
+      "relative_max": 3.284485356887669e-16,
+      "relative_l1": 3.180741722556732e-17,
+      "equal": false
+    },
+    "3-KE": {
+      "finite": true,
+      "max_abs": 0.0001220703125,
+      "relative_max": 3.8271452600759373e-16,
+      "relative_l1": 4.322170322973749e-17,
+      "equal": false
+    },
+    "tot-E": {
+      "finite": true,
+      "max_abs": 0.001220703125,
+      "relative_max": 6.318529795222992e-16,
+      "relative_l1": 6.937447972630046e-17,
+      "equal": false
+    },
+    "grav-E": {
+      "finite": true,
+      "max_abs": 0.0087890625,
+      "relative_max": 3.0589224696081404e-15,
+      "relative_l1": 7.846378442661933e-16,
+      "equal": false
+    },
+    "1-ME": {
+      "finite": true,
+      "max_abs": 7.62939453125e-06,
+      "relative_max": 2.1112850684552472e-16,
+      "relative_l1": 2.051196388650831e-17,
+      "equal": false
+    },
+    "2-ME": {
+      "finite": true,
+      "max_abs": 7.62939453125e-06,
+      "relative_max": 2.1113000835787247e-16,
+      "relative_l1": 2.7349514336896664e-17,
+      "equal": false
+    },
+    "3-ME": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "0-scalar": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "rho_max": {
+      "finite": true,
+      "max_abs": 7.108583389127582e-25,
+      "relative_max": 6.908587106806971e-15,
+      "relative_l1": 1.6887646135857112e-15,
+      "equal": false
+    },
+    "P_max": {
+      "finite": true,
+      "max_abs": 1.687538997430238e-14,
+      "relative_max": 1.3940426541426397e-14,
+      "relative_l1": 5.329289865044143e-15,
+      "equal": false
+    },
+    "Er_max": {
+      "finite": true,
+      "max_abs": 6.0986372202309624e-18,
+      "relative_max": 6.064789072151475e-14,
+      "relative_l1": 2.288677862489072e-14,
+      "equal": false
+    },
+    "Er_min": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "Tgas_max": {
+      "finite": true,
+      "max_abs": 5.4001247917767614e-12,
+      "relative_max": 1.5904374712617848e-14,
+      "relative_l1": 5.8884382187029275e-15,
+      "equal": false
+    },
+    "Trad_max": {
+      "finite": true,
+      "max_abs": 5.229594535194337e-12,
+      "relative_max": 1.5401961111729254e-14,
+      "relative_l1": 5.671269586199642e-15,
+      "equal": false
+    },
+    "B_max": {
+      "finite": true,
+      "max_abs": 3.1086244689504383e-15,
+      "relative_max": 1.7423337666419798e-15,
+      "relative_l1": 5.953425680591177e-16,
+      "equal": false
+    },
+    "gas_mass": {
+      "finite": true,
+      "max_abs": 8.646911284551352e+17,
+      "relative_max": 3.8009259131981153e-16,
+      "relative_l1": 1.2261051372080135e-17,
+      "equal": false
+    },
+    "divB_max": {
+      "finite": true,
+      "max_abs": 3.808033932964808e-11,
+      "relative_max": 0.05196118727475002,
+      "relative_l1": 0.01756555706064376,
+      "equal": false
+    },
+    "Lz": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "rho_rel": {
+      "finite": true,
+      "max_abs": 70368744177664.0,
+      "relative_max": 6.838895629916377e-15,
+      "relative_l1": 1.687705708880477e-15,
+      "equal": false
+    },
+    "egas_rel": {
+      "finite": true,
+      "max_abs": 4011018418126848.0,
+      "relative_max": 1.6988734521380295e-14,
+      "relative_l1": 6.4908600658513315e-15,
+      "equal": false
+    },
+    "Er_rel": {
+      "finite": true,
+      "max_abs": 609885356032.0,
+      "relative_max": 6.065004211527779e-14,
+      "relative_l1": 2.2896052304492815e-14,
+      "equal": false
+    },
+    "rho_min": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "P_min": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "Eint_gas_cgs": {
+      "finite": true,
+      "max_abs": 9.284550294640352e+26,
+      "relative_max": 4.08530177998994e-16,
+      "relative_l1": 1.3199134985715965e-17,
+      "equal": false
+    },
+    "Ekin_gas_cgs": {
+      "finite": true,
+      "max_abs": 6.189700196426902e+26,
+      "relative_max": 1.7404311386393096e-16,
+      "relative_l1": 5.617489931232633e-18,
+      "equal": false
+    },
+    "Emag_cgs": {
+      "finite": true,
+      "max_abs": 1.5474250491067253e+26,
+      "relative_max": 2.4219612538620404e-16,
+      "relative_l1": 2.3487919584141853e-17,
+      "equal": false
+    },
+    "Erad_tot_cgs": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "jeans_min": {
+      "finite": true,
+      "max_abs": 3.339550858072471e-13,
+      "relative_max": 1.0370140558694961e-14,
+      "relative_l1": 3.537343490330181e-15,
+      "equal": false
+    },
+    "level_max": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "Tbg_rel": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "Trad_bg_rel": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    },
+    "cell_mass_max_msun": {
+      "finite": true,
+      "max_abs": 0.0,
+      "relative_max": 0.0,
+      "relative_l1": 0.0,
+      "equal": true
+    }
+  },
+  "hdf_physical_fields_checked": false
+}

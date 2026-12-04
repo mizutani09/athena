@@ -1,0 +1,1 @@
+mesh/numlevel=12 time/cfl_number=0.3 time/xorder=2 nrfld/fgmres_threshold=2e-8 nrfld/fgmres_restart=40 nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles=2 output1/dt=-1 output1/dcycle=1 output2/dt=-1 output2/dcycle=30 output3/dt=-1 output3/dcycle=30 output4/dt=-1 output4/dcycle=0 output5/dt=-1 output5/dcycle=0 output6/dt=-1 output6/dcycle=0
