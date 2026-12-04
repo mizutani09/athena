@@ -203,6 +203,23 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
       "nrfld", "diagnostic_verbosity", fshowdef_ ? 2 : 0);
   const std::string failure_policy = pin->GetOrAddString(
       "nrfld", "failure_policy", "abort");
+  backward_error_configured_ = pin->GetOrAddBoolean(
+      "nrfld", "backward_error_convergence", false);
+  backward_retry_enabled_ = pin->GetOrAddBoolean(
+      "nrfld", "nr_backward_stagnation_retry", true)
+      && !backward_error_configured_;
+  backward_stagnation_ratio_ = pin->GetOrAddReal(
+      "nrfld", "nr_backward_stagnation_ratio", 0.95);
+  backward_stagnation_count_ = pin->GetOrAddInteger(
+      "nrfld", "nr_backward_stagnation_count", 2);
+  if (!(backward_stagnation_ratio_ > 0.0 && backward_stagnation_ratio_ < 1.0)
+      || !std::isfinite(backward_stagnation_ratio_)
+      || backward_stagnation_count_ < 2) {
+    std::stringstream msg;
+    msg << "nrfld/nr_backward_stagnation_ratio must lie in (0,1), and "
+        << "nr_backward_stagnation_count must be >= 2.";
+    ATHENA_ERROR(msg);
+  }
   if (failure_policy == "abort") {
     abort_on_failure_ = true;
   } else if (failure_policy == "warn_keep_old") {
@@ -336,6 +353,16 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
 
   if (NRMGFLD_ENABLED) {
     plmgd_ = new linearMGDriver(pm, pin, this);
+    backward_retry_enabled_ = backward_retry_enabled_
+        && (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0));
+    if (Globals::my_rank == 0) {
+      std::cout << "[NR_BACKWARD_RETRY_CONFIG] enabled="
+                << backward_retry_enabled_
+                << " ratio=" << backward_stagnation_ratio_
+                << " consecutive=" << backward_stagnation_count_
+                << " configured_backward=" << backward_error_configured_
+                << std::endl;
+    }
     pmy_mesh_->pmlmd = plmgd_;
 
     nr_mesh_bcs_[inner_x1] =
@@ -595,6 +622,62 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
     nr->interface_bvar_->SetBoundaries();
     nr->interface_bvar_->ClearBoundary(BoundaryCommSubset::all);
   }
+}
+
+void NRFLDDriver::SetBackwardErrorRetryMode(bool enabled) {
+  for (NewtonRaphson *base : vnr_)
+    static_cast<NRFLD*>(base)->backward_error_convergence_ =
+        enabled || backward_error_configured_;
+}
+
+bool NRFLDDriver::BackwardErrorRetryGate(Real target, Real &raw_total_max,
+                                         Real &min_gas, Real &min_rad) {
+  raw_total_max = 0.0;
+  min_gas = std::numeric_limits<Real>::max();
+  min_rad = std::numeric_limits<Real>::max();
+  int finite_energies = 1;
+  // Re-evaluate the accepted retry iterate with the ordinary normalization.
+  // This extra defect pass runs only after a strict backward-score accept;
+  // the ordinary solver path keeps its original residual kernel unchanged.
+  SetBackwardErrorRetryMode(false);
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    MeshBlock *mb = nr->pmy_block_;
+    nr->CalculateDefectBlock();
+    Real block_l2 = 0.0, block_max = 0.0;
+    nr->CalculateDefectNorms(0, block_l2, block_max);
+    // The fixed-radiation row can project the gas defect at its EOS floor.
+    // It is not an independent raw-equation gate, so never accept a backup
+    // through that special mode.
+    raw_total_max = mb->prfld->fixed_u_rad
+        ? std::numeric_limits<Real>::infinity()
+        : std::max(raw_total_max, block_max);
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i) {
+          const Real gas = nr->u_gas_(k,j,i);
+          const Real rad = nr->u_(k,j,i);
+          if (!std::isfinite(gas) || !std::isfinite(rad)) finite_energies = 0;
+          else {
+            min_gas = std::min(min_gas, gas);
+            min_rad = std::min(min_rad, rad);
+          }
+        }
+  }
+  SetBackwardErrorRetryMode(true);
+#ifdef MPI_PARALLEL
+  MPI_Allreduce(MPI_IN_PLACE, &raw_total_max, 1, MPI_ATHENA_REAL, MPI_MAX,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &min_gas, 1, MPI_ATHENA_REAL, MPI_MIN,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &min_rad, 1, MPI_ATHENA_REAL, MPI_MIN,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &finite_energies, 1, MPI_INT, MPI_MIN,
+                MPI_COMM_WORLD);
+#endif
+  return finite_energies && std::isfinite(raw_total_max) && raw_total_max <= target
+      && std::isfinite(min_gas) && min_gas > 0.0
+      && std::isfinite(min_rad) && min_rad > 0.0;
 }
 
 void NRFLDDriver::RunCommittedDiagnostic() {
@@ -1816,7 +1899,6 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
       }
     }
   }
-
   return;
 }
 

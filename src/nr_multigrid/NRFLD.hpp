@@ -257,6 +257,10 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   int global_jv_iteration_{0}, global_jv_solve_{0};
   Real global_jv_epsilon_{1.e-4};
   int mixed_frame_ledger_count_{0};
+  bool backward_error_configured_{false};
+  void SetBackwardErrorRetryMode(bool enabled) final;
+  bool BackwardErrorRetryGate(Real target, Real &raw_total_max,
+                              Real &min_gas, Real &min_rad) final;
 
  protected:
 };

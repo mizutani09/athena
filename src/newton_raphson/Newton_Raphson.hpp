@@ -55,6 +55,8 @@ struct NewtonResidualNorms {
 //! \brief Reason why a Newton solve stopped.
 enum class NewtonSolveReason {
   converged,
+  accepted_backward_retry,
+  backward_retry_gate_failed,
   accepted_relaxed,
   fixed_iterations_complete,
   dt_zero_initialization,
@@ -261,6 +263,8 @@ class NewtonRaphsonDriver {
   virtual bool DirectionRequiresFullRetry() { return false; }
   virtual void RunCommittedDiagnostic() {}
   virtual void SyncInterfaceFaceMoments() {}
+  virtual void SetBackwardErrorRetryMode(bool) {}
+  virtual bool BackwardErrorRetryGate(Real, Real &, Real &, Real &) { return false; }
   // void CalculateMatrix();
 
   // // small functions
@@ -279,6 +283,10 @@ class NewtonRaphsonDriver {
   std::vector<NewtonRaphson*> vnr_;
   bool needinit_, fshowdef_, use_mg_smoothing_fallback_, abort_on_failure_;
   bool full_solve_retry_requested_;
+  bool backward_retry_enabled_{false}, backward_retry_active_{false};
+  bool backward_retry_requested_{false};
+  Real backward_stagnation_ratio_{0.95};
+  int backward_stagnation_count_{2};
   int diagnostic_verbosity_;
   Real eps_, relaxed_l2_eps_, relaxed_max_eps_, dt_;
   Real mg_coarse_retry_factor_, mg_coarse_retry_min_scale_;

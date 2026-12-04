@@ -44,6 +44,8 @@
 const char *NewtonSolveReasonName(NewtonSolveReason reason) {
   switch (reason) {
     case NewtonSolveReason::converged: return "converged";
+    case NewtonSolveReason::accepted_backward_retry: return "accepted_backward_retry";
+    case NewtonSolveReason::backward_retry_gate_failed: return "backward_retry_gate_failed";
     case NewtonSolveReason::accepted_relaxed: return "accepted_relaxed";
     case NewtonSolveReason::fixed_iterations_complete:
       return "fixed_iterations_complete";
@@ -465,26 +467,84 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     return retry;
   };
 
-  NewtonSolveResult result;
-  try {
-    result = Solve_general_once(stage, dt);
-  } catch (const std::runtime_error &error) {
-    const bool fgmres_failure = std::string(error.what()).find(
-        "linearMGDriver::SolveFGMRES") != std::string::npos;
-    if (!retry_enabled || !fgmres_failure) throw;
-    // SolveFGMRES reports a strict/inexact-cap miss before Newton applies its
-    // correction.  Re-entering through Solve_general_once reloads the
-    // uncommitted hydro/radiation state and rebuilds the residual, coefficients,
-    // boundaries and MG caches with the robust two-point interface operator.
-    return retry_without_tangential("fgmres_failure", -1);
-  }
-  if (!retry_enabled || result.IsSuccess()
+  const auto solve_with_operator_retry = [&]() {
+    NewtonSolveResult result;
+    try {
+      result = Solve_general_once(stage, dt);
+    } catch (const std::runtime_error &error) {
+      const bool fgmres_failure = std::string(error.what()).find(
+          "linearMGDriver::SolveFGMRES") != std::string::npos;
+      if (!retry_enabled || !fgmres_failure) throw;
+      return retry_without_tangential("fgmres_failure", -1);
+    }
+    if (!retry_enabled || result.IsSuccess()
+        || result.reason == NewtonSolveReason::initial_nonfinite
+        || result.reason == NewtonSolveReason::final_nonfinite)
+      return result;
+    return retry_without_tangential(NewtonSolveReasonName(result.reason),
+                                    result.iterations);
+  };
+  backward_retry_requested_ = false;
+  NewtonSolveResult result = solve_with_operator_retry();
+  if (!backward_retry_enabled_ || result.IsSuccess() || dt <= 0.0
       || result.reason == NewtonSolveReason::initial_nonfinite
-      || result.reason == NewtonSolveReason::final_nonfinite) {
+      || result.reason == NewtonSolveReason::final_nonfinite
+      || result.reason == NewtonSolveReason::operator_retry_requested)
     return result;
+  const Real retry_target = (eps_ == 0.0)
+      ? 64.0*std::numeric_limits<Real>::epsilon() : eps_;
+  const bool gas_dominated_failure =
+      (result.reason == NewtonSolveReason::backtracking_exhausted
+       || result.reason == NewtonSolveReason::stagnation
+       || result.reason == NewtonSolveReason::max_iterations)
+      && std::isfinite(result.final_gas_max_norm)
+      && std::isfinite(result.final_total_energy_max_norm)
+      && result.final_gas_max_norm > retry_target
+      && result.final_total_energy_max_norm <= retry_target
+      && result.final_gas_max_norm >= 100.0*result.final_total_energy_max_norm;
+  if (!backward_retry_requested_ && !gas_dominated_failure) return result;
+  const bool preempted_ordinary_solve = backward_retry_requested_;
+  if (Globals::my_rank == 0)
+    std::cout << "[NR_BACKWARD_RETRY] cycle=" << pmy_mesh_->ncycle
+              << " stage=" << stage << " trigger="
+              << (gas_dominated_failure ? "gas_dominated_failure" : "stagnation")
+              << " primary_status=" << NewtonSolveReasonName(result.reason)
+              << " action=restart_from_old_state" << std::endl;
+  backward_retry_active_ = true;
+  SetBackwardErrorRetryMode(true);
+  try {
+    result = solve_with_operator_retry();
+  } catch (...) {
+    SetBackwardErrorRetryMode(false);
+    backward_retry_active_ = false;
+    throw;
   }
-  return retry_without_tangential(NewtonSolveReasonName(result.reason),
-                                  result.iterations);
+  SetBackwardErrorRetryMode(false);
+  backward_retry_active_ = false;
+  if (!result.IsSuccess() && preempted_ordinary_solve) {
+    if (Globals::my_rank == 0)
+      std::cout << "[NR_BACKWARD_RETRY] retry_status="
+                << NewtonSolveReasonName(result.reason)
+                << " action=resume_ordinary_full_solve" << std::endl;
+    // The early stagnation trigger may have interrupted an ordinary solve
+    // that would eventually pass. Re-run it without early detection before
+    // reporting a failure; no implicit state was committed by either attempt.
+    backward_retry_enabled_ = false;
+    try {
+      result = solve_with_operator_retry();
+    } catch (...) {
+      backward_retry_enabled_ = true;
+      throw;
+    }
+    backward_retry_enabled_ = true;
+  }
+  if (result.reason == NewtonSolveReason::accepted_backward_retry
+      && Globals::my_rank == 0)
+    std::cout << "### WARNING: NR-FLD accepted a backward-error retry after "
+              << "the standard Newton solve stalled; inspect "
+              << "[NR_BACKWARD_RETRY_GATE] and conservation diagnostics."
+              << std::endl;
+  return result;
 }
 
 NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
@@ -552,6 +612,7 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
   RunJacobianDiagnostics();
 
   int n = 0;
+  int slow_iterations = 0;
   NewtonResidualNorms norms;
   CalculateDefectNorms(norms);
   Real def = norms.l2_norm;
@@ -918,6 +979,15 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
       break;
     }
     const Real convergence_factor = def/olddef;
+    slow_iterations = (std::isfinite(convergence_factor)
+                       && convergence_factor >= backward_stagnation_ratio_)
+                          ? slow_iterations + 1 : 0;
+    if (backward_retry_enabled_ && !backward_retry_active_
+        && slow_iterations >= backward_stagnation_count_) {
+      backward_retry_requested_ = true;
+      result.reason = NewtonSolveReason::stagnation;
+      break;
+    }
     if (convergence_factor > 0.9) {
       if (n > 1 && (convergence_factor > 1.0
                     || std::abs(def - olddef) < 1e-12
@@ -955,6 +1025,22 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
   }
   result.iterations = n;
   store_result_norms(norms, false);
+  if (backward_retry_active_ && result.committed) {
+    Real raw_total_max = 0.0, min_gas = 0.0, min_rad = 0.0;
+    const bool gate_ok = result.reason == NewtonSolveReason::converged
+        && BackwardErrorRetryGate(stopping_defect, raw_total_max,
+                                  min_gas, min_rad);
+    if (Globals::my_rank == 0)
+      std::cout << "[NR_BACKWARD_RETRY_GATE] accepted=" << gate_ok
+                << " raw_total_max=" << raw_total_max
+                << " min_gas=" << min_gas << " min_rad=" << min_rad
+                << " target=" << stopping_defect << std::endl;
+    if (gate_ok) result.reason = NewtonSolveReason::accepted_backward_retry;
+    else {
+      result.reason = NewtonSolveReason::backward_retry_gate_failed;
+      result.committed = false;
+    }
+  }
   // Keep the detailed per-rank failure dump for fatal failures.  In continuation
   // mode it can otherwise flood a large MPI job's log on every rejected step;
   // users can still request it explicitly with diagnostic_verbosity=2.
