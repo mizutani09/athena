@@ -1,0 +1,47 @@
+{
+  "archive": "/mnt/d/output/rad/wor59_convergence_20261104/summary.json",
+  "pairs": {
+    "N128_d20_d100": {
+      "cases": [
+        "n128_d20",
+        "n128_d100"
+      ],
+      "zero_dt_x50_delay_cm": 1.7186521675142927,
+      "zero_dt_integrated_deficit_cm": 1.3972274669647362,
+      "time_step_contribution_to_coarser_case_x50_cm": 1.1522635994077035
+    },
+    "N256_fixed_d20": {
+      "cases": [
+        "n256_fixed_dt",
+        "n256_d20"
+      ],
+      "zero_dt_x50_delay_cm": 1.2336008542921777,
+      "zero_dt_integrated_deficit_cm": 1.1378523051820653,
+      "time_step_contribution_to_coarser_case_x50_cm": 1.3688604265574893
+    },
+    "N512_fixed_d20": {
+      "cases": [
+        "n512_fixed_dt",
+        "n512_d20"
+      ],
+      "zero_dt_x50_delay_cm": 1.039501852397753,
+      "zero_dt_integrated_deficit_cm": 1.0276283864949864,
+      "time_step_contribution_to_coarser_case_x50_cm": 1.718309654736326
+    }
+  },
+  "placement": {
+    "128": {
+      "aligned_minus_unaligned_delay_cm": 0.15625,
+      "aligned_minus_unaligned_deficit_cm": 0.15624999998436806
+    },
+    "256": {
+      "aligned_minus_unaligned_delay_cm": 0.15625,
+      "aligned_minus_unaligned_deficit_cm": 0.15624999998436806
+    },
+    "512": {
+      "aligned_minus_unaligned_delay_cm": -0.03909970779041316,
+      "aligned_minus_unaligned_deficit_cm": -0.03901884773952702
+    }
+  },
+  "limitation": "Secant intercepts do not isolate lagged coefficients or establish a true continuum/free-streaming limit; the kinematic x0+ct reference is not a general exact FLD solution."
+}

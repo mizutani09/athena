@@ -154,6 +154,32 @@
       "log_sha256": "613047e6e254aa032ae6a3615ab7394fba6ad7162ced6363ea53f0a9be390fd3",
       "history_sha256": "ae1803d444a7660c64495f06ec160df6e0c97ab7c224f3d72f69f1a458bd92b3",
       "final_field_sha256": "f6979813720b775e03af35f3622fbbf4183dd91d0e226fbf6d14e0a58cd1a943"
+    },
+    "closed_energy_old_28cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_energy_old_28cycle",
+      "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+      "diagnostic_patch": "closed_global_energy_ledger.patch",
+      "diagnostic_patch_sha256": "4682867fa11cc55a6878f1a8d0241b9412492235ae6924cb78e6401a9925dd3b",
+      "schedule_patch": "old_schedule_ab.patch",
+      "input_sha256": "e6219145cb392873e5e9f6654ef7d0c17c1049cc30b52fa4c9b0eecfde62d068",
+      "overrides": "time/tlim=1 time/nlim=1000",
+      "binary_sha256": "7be8604a38280d4f5cdbd437e85d485b6e4400b185d50d28f68a40e312e82b78",
+      "log_sha256": "836ea9a4afd1fa5a13fac11e879cba589b13e04ac05b7cfefc0b49f7e82ac03d",
+      "history_sha256": "8f8c6dbbf918a907207857c4a4d50e76aefd6a4865eae363d682cc0d018c9d1b",
+      "stage_csv_sha256": "7251eee18d7b66487b17f76410e52e7ef1ce89276b79126abae343eb0dfa6894"
+    },
+    "closed_energy_fixed_28cycle": {
+      "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/closed_energy_fixed_28cycle",
+      "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+      "diagnostic_patch": "closed_global_energy_ledger.patch",
+      "diagnostic_patch_sha256": "4682867fa11cc55a6878f1a8d0241b9412492235ae6924cb78e6401a9925dd3b",
+      "schedule_patch": null,
+      "input_sha256": "e6219145cb392873e5e9f6654ef7d0c17c1049cc30b52fa4c9b0eecfde62d068",
+      "overrides": "time/tlim=1 time/nlim=1000",
+      "binary_sha256": "02086e9d3137c3430e19e325463abbced833c7cb93cf047a6f418488c1967206",
+      "log_sha256": "2ef9227a13e92bf71e09fcf23676dbb1ac6be4f1e02c2d3be4d7c57338d71a1c",
+      "history_sha256": "4fcc974367dc9ffcab91ac245c5da755afe472d720fbdffddd9292ec7297e06d",
+      "stage_csv_sha256": "10740c784df0b57753a7e69d21c65461ae05271347bb07b74ecc440618f2ecdd"
     }
   },
   "analysis_scripts_sha256": {
@@ -161,12 +187,24 @@
     "solar_snapshot_opacity_audit_20261204.py": "2952176295444866442a07ff129dfa3f3763ea508d99c8e152eedbe4a9ec3cf4",
     "shock_reference_cell_average_20261204.py": "a2117a6737585a621350c8caade81d34bdaeb9257cdb776bc9a5364aacf8f3ee",
     "plot_saved_error_summaries_20261204.py": "c4f0f040333d7b67137199d22fac8f804aab8caf0d46d85edbf9b61b2cb0cf71",
-    "thermal_wave_ghost_audit_20261204.py": "36b38ab69d4ff5fed0a6104f480e58d9a6e6ef209aacadca335870f1c0d873f1"
+    "thermal_wave_ghost_audit_20261204.py": "36b38ab69d4ff5fed0a6104f480e58d9a6e6ef209aacadca335870f1c0d873f1",
+    "closed_global_energy_ledger_audit.py": "088d61704ee56bd340fdd8bd5fa9adac1258055204d51e1ad0b13f52b2ca0e96",
+    "mach5_saved_phase_audit_20261204.py": "c61857190a85a80c6d3fe18991f3e29d033d19e6dc6f4ef6782bd8df083a0c17",
+    "solar_saved_top_flux_audit_20261204.py": "5bccd3b876ef0d5dfd7d89e2021bedf59db38606617f1b2a07b0e85407daef77",
+    "streaming_archived_extrapolation_20261204.py": "c3993a57a5e064b3f3938ea43c800e99ca26c2b61a058a21b31f2dc4f1086b7d"
   },
   "archived_inputs": {
     "wor59_summary_sha256": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120",
     "wor119_summary_sha256": "58316a17c4332a5fe8814b4a6ad539a8b479fc834ddd7dc935157c68a3dafde5",
-    "wor59_profile_plot_sha256": "94a293a7856501c4fd40d4257d3117f92e3e625be0daac7b6d311ca245c81397"
+    "wor59_profile_plot_sha256": "94a293a7856501c4fd40d4257d3117f92e3e625be0daac7b6d311ca245c81397",
+    "wor59_summary": {
+      "path": "/mnt/d/output/rad/wor59_convergence_20261104/summary.json",
+      "sha256": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120"
+    },
+    "mach5_reference": {
+      "path": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/reference/mach5_semianalytic.csv",
+      "sha256": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46"
+    }
   },
   "saved_artifacts_sha256": {
     "closed_box_schedule_ab.png": "c1de23e14a3a3022be437458fea0a3e8ccac23880c11bbef573a6e0b302881bf",
@@ -206,7 +244,22 @@
     "thermal64_ghost_energy_ab.png": "0c43e187e3eaf1d38d92e07ad533e00615535f79ad010a7dfb71e9820e9450ff",
     "thermal64_ghost_results.json": "bbe336cbd5adccf500a80c1ce24c974a458a8781bdd4edb1c33884698fa6e68d",
     "thermal_wave_front_controls.png": "d305f3cdacee47c07d1a7986eb3d1af62fed6e642946537829749c9ee3ae8ea3",
-    "thermal_wave_ghost_opacity_diagnostic.patch": "d769e4361a902441b919a24dc16942086042c77bcfdca1301b58df1c799678a9"
+    "thermal_wave_ghost_opacity_diagnostic.patch": "d769e4361a902441b919a24dc16942086042c77bcfdca1301b58df1c799678a9",
+    "closed_global_energy_ledger.patch": "4682867fa11cc55a6878f1a8d0241b9412492235ae6924cb78e6401a9925dd3b",
+    "closed_global_energy_ledger.json": "300975b0792c1f01901106292b80d207fb57de31226be0644bbcc0c8f831eec0",
+    "closed_global_energy_ledger.png": "22c6f60536ff6128c45c85127798410d8a043b19c830af4c7e22222a135aa7bf",
+    "mach5_saved_phase_results.json": "a6b0d9e9c2dbb42a9d54334fa079b11e1a8f463f26a59ea9f2957e058dc08457",
+    "mach5_saved_phase.png": "fe2284da89907d7b50500095e4a08483707165968ad706baae89762bdebed27a",
+    "solar_saved_top_flux_results.json": "4e3b2036457796d40b72f419bb7a9b7cd873fe66da4f35ee22b8accf5f7b4238",
+    "solar_saved_top_flux.png": "bd79012d44e52ff7adbc87100741b83382299f8b53928528b09ca5c069c59c17",
+    "streaming_archived_extrapolation.json": "83ef6777bc423a8558dcb4d75f5bcd62705ec9dfe0a3a7b351acf3809008ac69",
+    "streaming_archived_extrapolation.png": "01a1940bb5b46b9e992b3977376a665839951d5277d996fc8caa8e8738d652b9",
+    "logs/closed_energy_diagnostic_full.input": "e6219145cb392873e5e9f6654ef7d0c17c1049cc30b52fa4c9b0eecfde62d068",
+    "logs/closed_energy_old_28cycle.log.gz": "d1556fad54a29abaf2de30a35e3431fdbd5ee133e52ea608cfc281cc2fcac047",
+    "logs/closed_energy_fixed_28cycle.log.gz": "3457733b07dbda56563bdbabe1d9e7d9361f95520a25760d6688c44d2c74eca6",
+    "logs/closed_energy_old_28cycle_stages.csv.gz": "1e0b09c9337472b6792b31d9fef4f16276b80b8cc2f7968b8a3cbd62d6539573",
+    "logs/closed_energy_fixed_28cycle_stages.csv.gz": "9b296a779b76f41676b3cd98c95c7e169633f88410073fa1f6ebd1f2c476e432",
+    "logs/solar_effective_restart_params.txt": "146c208045483845000340661544ebed59004107adffe4b201d6191152e70c9c"
   },
   "thermal64_input_sha256": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd"
 }

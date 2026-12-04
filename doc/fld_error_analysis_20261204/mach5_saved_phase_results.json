@@ -1,0 +1,122 @@
+{
+  "reference_file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/reference/mach5_semianalytic.csv",
+  "reference_sha256": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46",
+  "history_peak_windows": {
+    "0.03": {
+      "n": 17832,
+      "min_K": 1015.35,
+      "max_K": 1055.14,
+      "std_K": 10.989984739722985
+    },
+    "0.038": {
+      "n": 3565,
+      "min_K": 1032.01,
+      "max_K": 1045.48,
+      "std_K": 3.8964123320938944
+    }
+  },
+  "last_six_snapshots": [
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00015.athdf",
+      "sha256": "a3df30fe4a3ca9e533edfa4bcc6a2946d5d465804c88fa23d6219cfe889a2422",
+      "time_s": 0.03000028245151043,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1053.6629638671875,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1063.3396137180866,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": 0.018310546875,
+      "density_fit_score_ratio_to_zero_phase": 0.9258591222700424,
+      "residual_after_density_phase_fit_K": 9.676649850899139
+    },
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00016.athdf",
+      "sha256": "54949d82fb68ee8ff66d2fdb4f4f5a3667cd4e98d90015678b17f5cd1abaa356",
+      "time_s": 0.03200013190507889,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1023.56494140625,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1035.2941046714066,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": 0.732421875,
+      "density_fit_score_ratio_to_zero_phase": 0.09175403330917871,
+      "residual_after_density_phase_fit_K": 11.729163265156558
+    },
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00017.athdf",
+      "sha256": "307734fee88809e35c8c015c521227a5b45d10fac06fd439224429f42ad7274f",
+      "time_s": 0.03400009125471115,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1046.4996337890625,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1055.132918586962,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": 0.25634765625,
+      "density_fit_score_ratio_to_zero_phase": 0.20728262888452076,
+      "residual_after_density_phase_fit_K": 8.633284797899478
+    },
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00018.athdf",
+      "sha256": "465119cb55ceff9755c68646f7e25c3eb228578790efac5e70a99fda6ba29994",
+      "time_s": 0.03600006178021431,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1023.2838745117188,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1052.273480530668,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": -0.274658203125,
+      "density_fit_score_ratio_to_zero_phase": 0.15700496567575814,
+      "residual_after_density_phase_fit_K": 28.98960601894919
+    },
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00019.athdf",
+      "sha256": "ae7a01d49b5d02e16534f28a487a7a32f5ff336d70174b76bcbfc376c89c5709",
+      "time_s": 0.03800051286816597,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1032.0130615234375,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1036.089006325903,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": 0.714111328125,
+      "density_fit_score_ratio_to_zero_phase": 0.05624335924229362,
+      "residual_after_density_phase_fit_K": 4.0759448024655285
+    },
+    {
+      "file": "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00020.athdf",
+      "sha256": "cf7ef050edefd557eba326cd10fd1cf7360702bb5fe624d158a0be4bd9446922",
+      "time_s": 0.03999999910593033,
+      "shock_cell_width_cm": 1.46484375,
+      "numerical_peak_K": 1045.4794921875,
+      "numerical_peak_x_from_registered_shock_cm": 0.7324218750000073,
+      "reference_FV_at_same_peak_cell_K": 1063.8751777506752,
+      "reference_FV_at_density_fitted_phase_K": 1053.71862907067,
+      "reference_FV_phase_range_peak_K": [
+        1028.129189110172,
+        1063.8751777506752
+      ],
+      "density_fitted_phase_cm": 0.29296875,
+      "density_fit_score_ratio_to_zero_phase": 0.18057169364501333,
+      "residual_after_density_phase_fit_K": 8.239136883169976
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+diff --git a/src/fld/stage_diagnostics.cpp b/src/fld/stage_diagnostics.cpp
+index 589247a6e..812cd093c 100644
+--- a/src/fld/stage_diagnostics.cpp
++++ b/src/fld/stage_diagnostics.cpp
+@@ -7,6 +7,7 @@
+ #include <cmath>
+ #include <fstream>
+ #include <iomanip>
++#include <iostream>
+ #include <limits>
+ #include <sstream>
+ #include <string>
+@@ -32,6 +33,34 @@ void FLD::DumpStageDiagnostics(const char *phase, int stage, Real subdt) {
+   // each block sample its central cell and record the full transverse spread.
+   if (!(mb->block_size.x2min <= 0.0 && mb->block_size.x2max > 0.0
+       && mb->block_size.x3min <= 0.0 && mb->block_size.x3max > 0.0)) return;
++  if (mb->block_size.nx1 == 8 && mb->block_size.nx2 == 8
++      && mb->block_size.nx3 == 8 && mb->pmy_mesh->nbtotal == 1) {
++    long double mass = 0.0L, hydro_energy = 0.0L, cache_energy = 0.0L;
++    long double radiation_energy = 0.0L, kinetic_energy = 0.0L;
++    for (int kk=mb->ks; kk<=mb->ke; ++kk)
++      for (int jj=mb->js; jj<=mb->je; ++jj)
++        for (int ii=mb->is; ii<=mb->ie; ++ii) {
++          const long double vol = mb->pcoord->GetCellVolume(kk,jj,ii);
++          const long double rho = mb->phydro->u(IDN,kk,jj,ii);
++          const long double mx = mb->phydro->u(IM1,kk,jj,ii);
++          const long double my = mb->phydro->u(IM2,kk,jj,ii);
++          const long double mz = mb->phydro->u(IM3,kk,jj,ii);
++          const long double ke = 0.5L*(mx*mx+my*my+mz*mz)/rho;
++          mass += rho*vol;
++          hydro_energy += mb->phydro->u(IEN,kk,jj,ii)*vol;
++          cache_energy += (u_gas(kk,jj,ii)+ke)*vol;
++          radiation_energy += u_rad(kk,jj,ii)*vol;
++          kinetic_energy += ke*vol;
++        }
++    std::cout << std::scientific << std::setprecision(18)
++              << "[CLOSED_GLOBAL_LEDGER] cycle=" << mesh->ncycle
++              << " phase=" << phase << " stage=" << stage
++              << " mass=" << mass << " hydro=" << hydro_energy
++              << " gascache=" << cache_energy << " radiation=" << radiation_energy
++              << " kinetic=" << kinetic_energy
++              << " hydro_plus_rad=" << hydro_energy+radiation_energy
++              << " cache_plus_rad=" << cache_energy+radiation_energy << std::endl;
++  }
+   const int j = (mb->js + mb->je + 1)/2;
+   const int k = (mb->ks + mb->ke + 1)/2;
+   const std::string name(phase);
