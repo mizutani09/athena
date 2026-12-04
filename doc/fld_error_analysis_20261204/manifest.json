@@ -1320,5 +1320,22 @@
       "scripts/analyze_wor119_thin_full.py": "15a40418e629bcb07e9a8472b48bde441597aed4ab2694b6c125a1a2f3747e7c",
       "logs/wor119_exact_t030_356079.tar.gz": "0ddfed06ace237b356712b4ab1652ec35e02b860c3acf640522839671ecac471"
     }
+  },
+  "thermal128_floor_timestep_factorial": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "input_sha256": {
+      "thermal128_opacity_floor_on_dt_half": "8684e5dd0fc0d09b2203b92416b856c8205ca2c6d1d70b5115d101e6c32ebdef",
+      "thermal128_opacity_floor_off_dt_half": "504ad0e42765435825561accd02f1056b88d5373dc6b1713bfdc48ba1ec39d87",
+      "thermal128_opacity_floor_on_dt_quarter": "ab380e60e107bd4fead9b6928986f869be3d7e356741880027ba2a610e5ee548",
+      "thermal128_opacity_floor_off_dt_quarter": "958b9b84bbf64df753408ed58770fcaa8c9c99f60a0afd95087b4cbdf22449d1"
+    },
+    "artifact_hashes": {
+      "thermal128_floor_timestep.png": "96bdeb737961290f8c602e74e415cb7e5ac48eb7922a960e02f96f17f8c68359",
+      "thermal128_floor_timestep_results.json": "23ad8872c5e882e2265a9d25507b60a8dc4874066dd5875c7d2e39f06c9aa5d0",
+      "scripts/run_thermal128_floor_timestep.sh": "c319737f2a08c8d2f8a7d6e3980a6da2a765ecb28a4ebfa8983f9da6495b836b",
+      "scripts/analyze_thermal128_floor_timestep.py": "9f30dd817c945118dd44202ee44e4a91999ee6742dc2af94fe7eab4b2743edf4",
+      "logs/thermal128_floor_timestep_runs.tar.gz": "d7daf16c0f2a6e24e5a3e7839633f9e752e682bfee399acfb290d6a34181a728"
+    }
   }
 }
