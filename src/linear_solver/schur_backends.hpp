@@ -3,7 +3,17 @@
 
 // Specialized physical algorithms expose separate capabilities. Krylov solvers
 // use only SchurLinearSystem and never depend on these implementations.
+#include "schur_preconditioner.hpp"
+
 struct SchurLisOptions;
+class SchurMGOperations {
+ public:
+  virtual ~SchurMGOperations() = default;
+  virtual void ApplyVcycle(const SchurBlockVector &rhs,
+                           SchurBlockVector &out, int &calls) = 0;
+  virtual void SolveDirect(bool smoothing_only) = 0;
+};
+
 class SchurDirectMGBackend {
  public:
   virtual ~SchurDirectMGBackend() = default;

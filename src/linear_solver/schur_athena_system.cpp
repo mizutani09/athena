@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "linearMG/schur_multigrid_backend.hpp"
+#include "schur_correction_smoother.hpp"
 #include "schur_athena_system.hpp"
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 #include "schur_lis_bridge.hpp"
@@ -34,10 +34,12 @@ std::vector<MeshBlock *> AthenaSchurLinearSystem::OwnedBlocks(Mesh *mesh) {
 }
 
 AthenaSchurLinearSystem::AthenaSchurLinearSystem(
-    Mesh *mesh, SchurMultigridBackend *mg,
-    SchurCorrectionBoundaryTaskList *boundary_tasks, int stage, Real dt,
+    Mesh *mesh, SchurMGOperations *mg,
+    SchurCorrectionBoundaryTaskList *boundary_tasks,
+    SchurCorrectionSmoother *correction_smoother, int stage, Real dt,
     SchurSolverOptions options, bool flux_form)
-    : mesh_(mesh), mg_(mg), boundary_tasks_(boundary_tasks), stage_(stage),
+    : mesh_(mesh), mg_(mg), boundary_tasks_(boundary_tasks),
+      correction_smoother_(correction_smoother), stage_(stage),
       dt_(dt), flux_form_matvec_(flux_form), blocks_(OwnedBlocks(mesh)),
       options_(options), vectors_(blocks_,options.compact_basis) {}
 
@@ -98,6 +100,10 @@ void AthenaSchurLinearSystem::StoreCorrection(const SchurBlockVector &x) const {
             delta(k,j,i) = vectors_.At(x,b,k,j,i);
     }
     boundary_tasks_->DoTaskListOneStage(mesh_, stage_);
+}
+
+void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
+  boundary_tasks_->DoTaskListOneStage(mesh_,stage_);
 }
 
 
@@ -222,7 +228,7 @@ void AthenaSchurLinearSystem::ApplyBackendPreconditioner(
     ApplyJacobiPreconditioner(rhs,out,calls);
   } else if (pc.Name() == "mg_vcycle") {
     if (mg_ == nullptr) throw std::logic_error("MG preconditioner is unavailable");
-    mg_->ApplyMGPreconditioner(rhs,out,calls);
+    mg_->ApplyVcycle(rhs,out,calls);
   } else {
     throw std::invalid_argument("unsupported Athena Schur preconditioner: "
                                 + pc.Name());
@@ -231,15 +237,7 @@ void AthenaSchurLinearSystem::ApplyBackendPreconditioner(
 
 void AthenaSchurLinearSystem::SolveDirectMG() const {
   if (mg_ == nullptr) throw std::logic_error("direct MG backend is unavailable");
-  mg_->SolveMG();
-  if (mg_->handoff_diagnostics_
-      && mg_->handoff_diagnostic_count_ < mg_->handoff_diagnostic_limit_)
-    mg_->PrintHandoffDiagnostic("mg_end", true);
-#pragma omp parallel for num_threads(mg_->nthreads_)
-  for (auto itr = mg_->vmg_.begin(); itr < mg_->vmg_.end(); ++itr) {
-    linearMG *pmg = static_cast<linearMG*>(*itr);
-    pmg->RetrieveResult(pmg->pnr_->delta_u_, 0, NGHOST);
-  }
+  mg_->SolveDirect(correction_smoother_->SmoothingOnly());
 }
 #if defined(NRFLD_LIS_SERIAL) || defined(NRFLD_LIS_MPI)
 void AthenaSchurLinearSystem::SolveLis(const SchurLisOptions &options) const {

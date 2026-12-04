@@ -168,7 +168,7 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     // matrixmode_(0), // 0: fixed, 1: update after every V-cycle
     // nrbx1_(pm->nrbx1), nrbx2_(pm->nrbx2), nrbx3_(pm->nrbx3),
     pmy_mesh_(pm),
-    needinit_(true), fshowdef_(false), use_mg_smoothing_fallback_(false),
+    needinit_(true), fshowdef_(false), use_correction_smoothing_fallback_(false),
     abort_on_failure_(true),
     diagnostic_verbosity_(0),
     eps_(-1.0), relaxed_l2_eps_(-1.0), relaxed_max_eps_(-1.0), dt_(0.0),
@@ -770,13 +770,13 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       // The fine-grid-only fallback is also opt-in.  It can diagnose an
       // SMR/AMR transfer mismatch, but must not replace the Newton direction
       // before ordinary backtracking unless explicitly requested.
-      if (pmy_mesh_->multilevel && use_mg_smoothing_fallback_
+      if (pmy_mesh_->multilevel && use_correction_smoothing_fallback_
           && !base_smoothing_only && !use_smoothing_retry) {
         use_smoothing_retry = true;
         solve_direction = true;
         if (diagnostic_verbosity_ >= 1 && Globals::my_rank == 0) {
           std::cout << "### Warning in NewtonRaphsonDriver::SolveIterative" << std::endl
-                    << "Retrying Newton-Raphson iterate with smoothing-only linear MG: "
+                    << "Retrying Newton-Raphson iterate with Schur correction smoothing: "
                     << "previous defect norm = " << olddef
                     << ", rejected defect norm = " << def
                     << ", step scale = " << trial_scale

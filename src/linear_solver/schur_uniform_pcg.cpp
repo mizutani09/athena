@@ -29,13 +29,11 @@ void UniformPCGSchurLinearSolver::Solve(
         << "uniform_pcg_max_iterations must be positive.";
     ATHENA_ERROR(msg);
   }
-  const int stage = adapter->stage_;
-  Mesh *mesh = adapter->mesh_;
   const Real dt = system.TimeStep();
   const Real threshold = system.Options().uniform_pcg_threshold;
   const int max_iterations = system.Options().uniform_pcg_max_iterations;
-  if (Globals::nranks != 1 || mesh->nbtotal != 1 || mesh->nblocal != 1
-      || mesh->multilevel || system.Blocks().size() != 1) {
+  if (Globals::nranks != 1 || system.Multilevel()
+      || system.Blocks().size() != 1) {
     std::stringstream msg;
     msg << "### FATAL ERROR in UniformPCGSchurLinearSolver::Solve" << std::endl
         << "nrfld/uniform_pcg requires one MPI rank, one MeshBlock, and no AMR/SMR."
@@ -93,7 +91,7 @@ void UniformPCGSchurLinearSolver::Solve(
   while (relative_residual > threshold
          && iterations < max_iterations) {
     delta = p;
-    adapter->boundary_tasks_->DoTaskListOneStage(mesh, stage);
+    adapter->SynchronizeCorrectionBoundaries();
     long double pap = 0.0L;
     for (int k = ks; k <= ke; ++k)
       for (int j = js; j <= je; ++j)
@@ -141,7 +139,7 @@ void UniformPCGSchurLinearSolver::Solve(
   }
 
   delta = x;
-  adapter->boundary_tasks_->DoTaskListOneStage(mesh, stage);
+  adapter->SynchronizeCorrectionBoundaries();
   if (Globals::my_rank == 0) {
     std::cout << "[LINEAR_PCG] iterations=" << iterations
               << " relative_residual=" << relative_residual

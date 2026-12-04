@@ -26,7 +26,7 @@
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
 #include "../linear_solver/linear_solver.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "../utils/nrfld_face_reconstruction.hpp"
@@ -224,8 +224,21 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
   // diagnostics.  An explicit verbosity setting takes precedence.
   if (!verbosity_in_input && fshowdef_) diagnostic_verbosity_ = 2;
   fshowdef_ = diagnostic_verbosity_ > 0;
-  use_mg_smoothing_fallback_ =
-      pin->GetOrAddBoolean("nrfld", "nr_use_mg_smoothing_fallback", false);
+  const bool modern_smoothing_fallback = pin->DoesParameterExist(
+      "nrfld", "nr_use_correction_smoothing_fallback") != 0;
+  const bool legacy_smoothing_fallback = pin->DoesParameterExist(
+      "nrfld", "nr_use_mg_smoothing_fallback") != 0;
+  if (modern_smoothing_fallback && legacy_smoothing_fallback
+      && pin->GetBoolean("nrfld", "nr_use_correction_smoothing_fallback")
+          != pin->GetBoolean("nrfld", "nr_use_mg_smoothing_fallback")) {
+    std::stringstream msg;
+    msg << "nrfld/nr_use_correction_smoothing_fallback conflicts with "
+        << "nrfld/nr_use_mg_smoothing_fallback.";
+    ATHENA_ERROR(msg);
+  }
+  use_correction_smoothing_fallback_ = modern_smoothing_fallback
+      ? pin->GetBoolean("nrfld", "nr_use_correction_smoothing_fallback")
+      : pin->GetOrAddBoolean("nrfld", "nr_use_mg_smoothing_fallback", false);
   mg_coarse_retry_max_ = pin->GetOrAddInteger("nrfld", "nr_mg_coarse_retry_max", 0);
   mg_coarse_retry_factor_ =
       pin->GetOrAddReal("nrfld", "nr_mg_coarse_retry_factor", 0.5);
@@ -766,32 +779,12 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
           << std::endl;
       ATHENA_ERROR(msg);
     }
-    // pmy_mesh(pm),
-    // coarse_u_(1, pmb->ncc3, pmb->ncc2, pmb->ncc1,
-    //              (pmb->pmy_mesh->multilevel ? AthenaArray<Real>::DataStatus::allocated :
-    //               AthenaArray<Real>::DataStatus::empty)), // ? caution!
-    // nrbvar(pmb, &u_, &coarse_u_, u_flux_, true),
-    // plmg_ = new linearMG(pmy_driver_->plinsolver_->Solve(), pmb, pin);
-    plmg_ = nullptr;
-    pmb->plmg = nullptr;
-    if (NRMGFLD_ENABLED && pmy_driver_->pschur_driver_->HasMultigridBackend()) {
-      plmg_ = new linearMG(&pmy_driver_->pschur_driver_->MultigridBackend(),
-                          pmb, pin, this);
-      pmb->plmg = plmg_;
-    }
- }
+    pmy_driver_->pschur_driver_->AttachBlock(pmb,pin,this);
+}
 
 
 NRFLD::~NRFLD() {
-  const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
-  if (NRMGFLD_ENABLED) {
-    if (trace_dtor) {
-      std::cout << "[DTOR] NRFLD gid=" << pmy_block_->gid
-                << " delete plmg_ ptr=" << plmg_
-                << " block.plmg=" << pmy_block_->plmg << std::endl;
-    }
-    delete plmg_;
-  }
+  pmy_driver_->pschur_driver_->DetachBlock(pmy_block_);
 }
 
 

@@ -8,11 +8,14 @@
 #include "schur_solver_options.hpp"
 
 class Mesh;
+class MeshBlock;
 class ParameterInput;
 class NewtonRaphsonDriver;
+class NewtonRaphson;
 class SchurMultigridBackend;
 class SchurLinearSolver;
 class SchurCorrectionBoundaryTaskList;
+class SchurCorrectionSmoother;
 class NRFLD;
 
 // Newton's Schur solve entry point. The MG hierarchy is an implementation
@@ -33,11 +36,10 @@ class SchurLinearSolverDriver {
   void SetCoarseCorrectionScale(Real value);
   Real GetCoarseCorrectionScale() const;
   void SynchronizeCorrectionBoundaries(int stage);
+  void AttachBlock(MeshBlock *block, ParameterInput *input, NewtonRaphson *newton);
+  void DetachBlock(MeshBlock *block);
 
  private:
-  friend class NRFLD;
-  bool HasMultigridBackend() const { return multigrid_backend_ != nullptr; }
-  SchurMultigridBackend &MultigridBackend();
   Mesh *mesh_;
   Real dt_{0.0};
   Real coarse_scale_{1.0};
@@ -45,6 +47,7 @@ class SchurLinearSolverDriver {
   std::unique_ptr<SchurLinearSolver> solver_;
   SchurSolverOptions solver_options_;
   std::unique_ptr<SchurCorrectionBoundaryTaskList> boundary_tasks_;
+  std::unique_ptr<SchurCorrectionSmoother> correction_smoother_;
   std::unique_ptr<SchurMultigridBackend> multigrid_backend_;
 };
 

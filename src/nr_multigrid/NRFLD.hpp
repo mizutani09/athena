@@ -182,7 +182,6 @@ class NRFLD : public NewtonRaphson {
   friend class NRFLDDriver;
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
-  friend class SchurLinearSolverDriver;
   friend class SchurMultigridBackend;
   friend class AthenaSchurLinearSystem;
 
@@ -253,7 +252,6 @@ class NRFLDDriver : public NewtonRaphsonDriver {
   friend class NewtonRaphsonTaskList;
   friend class NRBoundaryValues;
   friend class NRFLD;
-  friend class SchurLinearSolverDriver;
   friend class SchurMultigridBackend;
   friend class linearMG;
 

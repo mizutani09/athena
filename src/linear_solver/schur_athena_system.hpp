@@ -4,7 +4,8 @@
 #include "schur_linear_system.hpp"
 #include "schur_backends.hpp"
 
-class SchurMultigridBackend;
+class SchurMGOperations;
+class SchurCorrectionSmoother;
 class SchurCorrectionBoundaryTaskList;
 class Mesh;
 
@@ -16,8 +17,9 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
 #endif
                                       {
  public:
-  AthenaSchurLinearSystem(Mesh *mesh, SchurMultigridBackend *mg,
-                          SchurCorrectionBoundaryTaskList *boundary_tasks, int stage,
+  AthenaSchurLinearSystem(Mesh *mesh, SchurMGOperations *mg,
+                          SchurCorrectionBoundaryTaskList *boundary_tasks,
+                          SchurCorrectionSmoother *correction_smoother, int stage,
                           Real dt, SchurSolverOptions options, bool flux_form);
   SchurVectorOps &Vectors() final { return vectors_; }
   const SchurSolverOptions &Options() const final { return options_; }
@@ -30,6 +32,7 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
   void ReadRhs(SchurBlockVector &rhs) const final;
   void Apply(const SchurBlockVector &x, SchurBlockVector &out) const final;
   void StoreCorrection(const SchurBlockVector &x) const final;
+  void SynchronizeCorrectionBoundaries() const;
   void ApplyBackendPreconditioner(const SchurPreconditioner &pc,
                                   const SchurBlockVector &rhs,
                                   SchurBlockVector &out,
@@ -40,14 +43,14 @@ class AthenaSchurLinearSystem final : public SchurLinearSystem,
 #endif
 
  private:
-  friend class UniformPCGSchurLinearSolver;
   friend class SchurLisBridge;
   void ApplyJacobiPreconditioner(const SchurBlockVector &rhs,
                                  SchurBlockVector &out, int &calls) const;
   static std::vector<MeshBlock *> OwnedBlocks(Mesh *mesh);
   Mesh *mesh_;
-  SchurMultigridBackend *mg_;
+  SchurMGOperations *mg_;
   SchurCorrectionBoundaryTaskList *boundary_tasks_;
+  SchurCorrectionSmoother *correction_smoother_;
   int stage_;
   Real dt_;
   bool flux_form_matvec_;

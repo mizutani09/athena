@@ -17,7 +17,7 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <main>
 <h1>NR-FLD線形ソルバー構成と共通API</h1>
 <p class="small">2026-12-04 更新 · 実験ブランチ exp/wor199-lis-mpi-20261130 · WOR-194/199</p>
-<div class="lead"><strong>現在の構成。</strong> <code>SchurLinearSolverDriver</code> がsolverと補正境界交換を所有し、必要な設定だけ <code>SchurMultigridBackend</code> を生成する。公開ドライバはMG基底を継承しない。NR-FLD以外のモジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開する。既定はnative FGMRES + MGのまま。</div>
+<div class="lead"><strong>現在の構成。</strong> <code>SchurLinearSolverDriver</code> がsolver・補正境界交換・Schur補正平滑化を所有し、MG演算が必要な設定だけ <code>SchurMultigridBackend</code> を生成する。NR-FLDはMGの具象型を生成・破棄しない。公開ドライバはMG基底を継承しない。NR-FLD以外のモジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開する。既定はnative FGMRES + MGのまま。</div>
 <h2>構成</h2>
 <div class="card">
 <svg viewBox="0 0 960 325" role="img" aria-label="共通FGMRESとNR-FLD接続の構成図">
@@ -39,6 +39,18 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <tr><td>16×16×16 · MG V-cycle</td><td>portable</td><td>あり</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.59</td><td>41,532</td><td class="ok">pass</td></tr>
 </tbody></table></div>
 <p>各ペアの物理履歴はバイト単位で一致した。既定のFGMRES + MG、MG直接解法、legacy PCGもゲートを通過し、既定/明示指定のFGMRES履歴が一致した。独立した7点stencilテストでは、拡散が30反復・残差9.29×10⁻¹¹、移流拡散が37反復・残差9.50×10⁻¹¹で収束した。</p>
+<h2>Schur補正平滑化と所有権の分離</h2>
+<p>解の受け渡し後に行うJacobi反復は、MeshBlock上のSchur係数・補正・境界演算だけを使う。この反復を <code>SchurCorrectionSmoother</code> に移し、MG階層や <code>linearMG</code> の作業配列への依存をなくした。新しい設定名は <code>post_schur_smooth</code>。従来の <code>post_mg_smooth</code> は互換aliasとして受け付け、両方の値が食い違えば入力エラーにする。Newton側の再試行も <code>nr_use_correction_smoothing_fallback</code> を追加し、従来名を受け付ける。</p>
+<p><code>NRFLD</code> は <code>SchurLinearSolverDriver::AttachBlock/DetachBlock</code> だけを呼ぶ。MGが必要な場合の <code>linearMG</code> はMGバックエンド自身が所有する。線形系はMGの具象クラスではなく、<code>SchurMGOperations</code> の限定したV-cycle・直接解法操作だけを受け取る。uniform-PCGは境界同期の公開操作を使い、線形系の内部メンバーへのfriend権限を外した。</p>
+<div class="scroll"><table><thead><tr><th>小規模MPI 2rank確認</th><th>MG生成</th><th>数値比較</th><th>結果</th></tr></thead><tbody>
+<tr><td>static AMR · FGMRES+Jacobi · 事後16 sweep</td><td>なし</td><td>変更前後の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>static AMR · MG直接解法 · smoothing-only</td><td>あり</td><td>変更前後の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>1D · FGMRES+Jacobi · 新旧設定名で2 sweep</td><td>なし</td><td>新旧名の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>既定FGMRES+MG / 直接MG / uniform-PCG</td><td>必要時のみ</td><td>4 cycleの既定ゲートが全件通過</td><td class="ok">pass</td></tr>
+<tr><td>static/adaptive AMR · MG/Jacobi</td><td>必要時のみ</td><td>4設定×3 solveが収束</td><td class="ok">pass</td></tr>
+<tr><td>Lis USER/CSR · Jacobi/none/ILU/MG</td><td>MG設定のみ</td><td>7設定が通過</td><td class="ok">pass</td></tr>
+<tr><td>Lisなしの別ビルド · 既定/AMR/平滑化</td><td>必要時のみ</td><td>ビルド、既定8設定、AMR4設定、平滑化ゲート通過</td><td class="ok">pass</td></tr>
+</tbody></table></div>
 <p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
 <p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
 <h2>LisブリッジのMG分離</h2>
@@ -56,12 +68,13 @@ svg{display:block;max-width:100%;height:auto;margin:auto}
 <p>各ケースはMPI 2rank。別の15設定の次元ゲートと6設定の連成driftゲートも通過した。連成driftではLisとnativeの反復回数・最終 <code>Er_max</code> が一致した。短時間のローカル試験であるため、上表の実行時間・RSSはCSVに残すが速度優劣の判断には用いない。</p>
 <h2>現在の設計上の制約</h2>
 <p>uniform-PCGの閾値と境界交換をSchur側へ移し、MGバックエンドを生成しない。変更前後で4サイクルの反復数8/8/8/8、最大相対残差2.69×10⁻²³、物理履歴が完全一致した。<code>SCHUR_DRIVER</code> ログにはMGバックエンドと階層の有無、生成理由を表示する。Lis内部はUSERコールバック、CSR組立、MGコールバック、solve処理を別ファイルに分けた。</p>
-<p>MG前処理と階層診断ではMG階層を生成する。<code>post_mg_smooth</code> などは軽量バックエンドを生成するが、階層が不要なら生成しない。Lis CSRは均一周期格子の7点行に限定し、AMRはUSER matrix-free経路を用いる。既定のnative FGMRES + MGと収束判定は変更していない。</p>
+<p>MG前処理と階層診断ではMG階層を生成する。事後Schur平滑化のみの設定ではMGバックエンドを生成しない。Lis CSRは均一周期格子の7点行に限定し、AMRはUSER matrix-free経路を用いる。既定のnative FGMRES + MGと収束判定は変更していない。</p>
 <p>共通FGMRESはまだ基底再利用と内積の一括MPI削減を持たない。したがって性能が重要なNR-FLDの既定は最適化済みnative FGMRES + MGに保つ。MGを使う場合だけMGの立方・等間隔制約を受け、Jacobiなどの非MG経路と共通API自体は受けない。</p>
 <h2>再現</h2>
 <p><code>g++ -std=c++11 -O2 tst/linear_solver/krylov_smoke.cpp -o /tmp/krylov_smoke &amp;&amp; /tmp/krylov_smoke</code><br>
 <code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code><br>
 <code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_smoothing_gate.py --binary bin/athena --out /tmp/smoothing_gate</code><br>
 <code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
 <p class="small">数値CSV: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
 </main></html>

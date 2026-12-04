@@ -40,6 +40,7 @@
 #include "../../utils/nrfld_prototype_flags.hpp"
 #include "schur_multigrid_backend.hpp"
 #include "../schur_linear_solver_driver.hpp"
+#include "../schur_correction_smoother.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -138,16 +139,17 @@ SchurMultigridBackend::SchurMultigridBackend(
     Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd,
     SchurLinearSolverDriver *owner, SchurLinearSolver *solver,
     SchurSolverOptions options, SchurCorrectionBoundaryTaskList *boundary_tasks,
+    SchurCorrectionSmoother *correction_smoother,
     const std::string &solver_name)
     : MultigridDriver(pm, pm->LinearMGBoundaryFunction_,
                           pm->LinearMGCoeffBoundaryFunction_,
                           nullptr,
                           nullptr,
                           1, linearSolver::NCOEFF, LinearMGMatrixCount(pin), true),
-      boundary_tasks_(boundary_tasks), pnrd_(pnrd), owner_(owner),
+      boundary_tasks_(boundary_tasks), correction_smoother_(correction_smoother),
+      pnrd_(pnrd), owner_(owner),
       cache_coefficient_hierarchy_(true),
-      coefficient_hierarchy_cached_(false), npostsolve_smooth_(0),
-      nsmoothing_only_sweeps_(256), direct_coarse_solve_(true),
+      coefficient_hierarchy_cached_(false), direct_coarse_solve_(true),
       coarse_diagnostics_(false), coarse_direct_max_cells_(64),
       coarse_diagnostic_limit_(4), coarse_diagnostic_count_(0),
       coefficient_diagnostics_(false), coefficient_diagnostic_limit_(1),
@@ -169,7 +171,6 @@ SchurMultigridBackend::SchurMultigridBackend(
   fshowdef_ = pin->GetOrAddBoolean("nrfld", "show_defect", fshowdef_);
   stage_diagnostics_ = pin->GetOrAddInteger(
       "nrfld", "diagnostic_verbosity", 0) >= 1;
-  smoothing_only_ = pin->GetOrAddBoolean("nrfld", "smoothing_only", false);
   residual_minimizing_prolongation_ = pin->GetOrAddBoolean(
       "nrfld", "residual_minimizing_prolongation", false);
   const std::string &linear_solver = solver_name;
@@ -202,10 +203,6 @@ SchurMultigridBackend::SchurMultigridBackend(
   relative_defect_ = true;
   coarse_corr_scale_ = pin->GetOrAddReal("nrfld", "coarse_correction_scale", 1.0);
   stage_diagnostic_reference_scale_ = coarse_corr_scale_;
-  npostsolve_smooth_ = pin->GetOrAddInteger(
-      "nrfld", "post_mg_smooth", pm->multilevel ? 16 : 0);
-  nsmoothing_only_sweeps_ = pin->GetOrAddInteger(
-      "nrfld", "smoothing_only_sweeps", 256);
   const std::string coarse_solver = pin->GetOrAddString(
       "nrfld", "coarse_solver", "direct");
   if (coarse_solver == "direct") {
@@ -243,12 +240,6 @@ SchurMultigridBackend::SchurMultigridBackend(
         << "coarse_direct_max_cells and linear_divergence_patience must be positive, "
         << "diagnostic limits must be non-negative, and "
         << "linear_max_transient_growth must be >= 1." << std::endl;
-    ATHENA_ERROR(msg);
-  }
-  if (nsmoothing_only_sweeps_ <= 0) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in SchurMultigridBackend::SchurMultigridBackend" << std::endl
-        << "The nrfld/smoothing_only_sweeps parameter must be positive." << std::endl;
     ATHENA_ERROR(msg);
   }
   std::string smoother = pin->GetOrAddString("nrfld", "smoother", "jacobi-rb");
@@ -669,6 +660,8 @@ void SchurMultigridBackend::SolveCoarsestGrid() {
 
 SchurMultigridBackend::~SchurMultigridBackend() {
   const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
+  vmg_.clear();
+  block_storage_.clear();
   if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend keeps shared boundary tasks" << std::endl;
   if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete mgroot_" << std::endl;
   delete mgroot_;
@@ -676,6 +669,19 @@ SchurMultigridBackend::~SchurMultigridBackend() {
   delete mgtlist_;
   if (trace_dtor) std::cout << "[DTOR] SchurMultigridBackend delete[] temp" << std::endl;
   delete [] temp;
+}
+
+void SchurMultigridBackend::AttachBlock(
+    MeshBlock *block, ParameterInput *input, NewtonRaphson *newton) {
+  if (block_storage_.count(block) != 0)
+    throw std::logic_error("Schur MG block storage was already attached");
+  block_storage_.emplace(block,
+      std::unique_ptr<linearMG>(new linearMG(this,block,input,newton)));
+}
+
+void SchurMultigridBackend::DetachBlock(MeshBlock *block) {
+  vmg_.clear();
+  block_storage_.erase(block);
 }
 
 void SchurMultigridBackend::SynchronizeCorrectionBoundaries(int stage) {
@@ -1197,15 +1203,7 @@ void SchurMultigridBackend::ApplyMGPreconditioner(const FGMRESBlockVector &rhs,
 //! The selected SchurPreconditioner supplies a right-preconditioned direction;
 //! FGMRES also permits a nonstationary MG V-cycle response.
 void SchurMultigridBackend::SolveMG() {
-  if (smoothing_only_) {
-    // The NR globalization fallback must not use any coarse-grid correction.
-    // Preserve its neutral correction and the common post-solve handoff.
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      pmg->pnr_->delta_u_.ZeroClear();
-    }
-  } else if (mode_ == 0) {
+  if (mode_ == 0) {
     SolveFMGCycle();
   } else {
     // Several NR-FLD inputs use threshold=0 and niteration>=0 for a fixed
@@ -1218,6 +1216,27 @@ void SchurMultigridBackend::SolveMG() {
   }
 }
 
+void SchurMultigridBackend::SolveDirect(bool smoothing_only) {
+  if (smoothing_only) {
+    // Preserve the direct-MG fallback's neutral starting correction.
+#pragma omp parallel for num_threads(nthreads_)
+    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+      linearMG *pmg = static_cast<linearMG*>(*itr);
+      pmg->pnr_->delta_u_.ZeroClear();
+    }
+  } else {
+    SolveMG();
+  }
+  if (handoff_diagnostics_
+      && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
+    PrintHandoffDiagnostic("mg_end", true);
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+    linearMG *pmg = static_cast<linearMG*>(*itr);
+    pmg->RetrieveResult(pmg->pnr_->delta_u_, 0, NGHOST);
+  }
+}
+
 void SchurMultigridBackend::Solve(int stage, Real dt) {
   owner_->Solve(stage,dt);
 }
@@ -1225,10 +1244,15 @@ void SchurMultigridBackend::Solve(int stage, Real dt) {
 void SchurMultigridBackend::Prepare(int stage, Real dt) {
   // std::cout << "In SchurMultigridBackend::Solve()" << std::endl;
   dt_ = dt;
-  // Construct the linearMG array
+  // Collect current block storage after any AMR reconstruction.
   vmg_.clear();
-  for (int i = 0; i < pmy_mesh_->nblocal; ++i)
-    vmg_.push_back(pmy_mesh_->my_blocks(i)->pnr->plmg_);
+  for (int i = 0; i < pmy_mesh_->nblocal; ++i) {
+    MeshBlock *block = pmy_mesh_->my_blocks(i);
+    auto found = block_storage_.find(block);
+    if (found == block_storage_.end())
+      throw std::logic_error("Schur MG block storage was not attached");
+    vmg_.push_back(found->second.get());
+  }
   // The implicit q*v.grad(Er) Schur coefficients vary with the local
   // matter/radiation Jacobian, so the full nonsymmetric matrix must be
   // refreshed at each Newton iteration.
@@ -1293,82 +1317,10 @@ void SchurMultigridBackend::Finish(int stage) {
   boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("boundary", false);
-  // MG and MeshRefinement use slightly different coarse/fine ghost
-  // interpolation.  Polish the returned correction with the exact
-  // MeshBlock boundary operator used by NRFLD, so the Newton step satisfies
-  // the same discrete Jacobian that will be used to evaluate the residual.
-  const int fine_sweeps = smoothing_only_
-                                           ? std::max(npostsolve_smooth_,
-                                                      nsmoothing_only_sweeps_)
-                                           : npostsolve_smooth_;
-  for (int sweep = 0; sweep < fine_sweeps; ++sweep) {
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      NewtonRaphson *pnr = pmg->pnr_;
-      MeshBlock *pmb = pmg->pmy_block_;
-      AthenaArray<Real> &work = pmg->iteration_backup_;
-      const AthenaArray<Real> &delta = pnr->delta_u_;
-      const AthenaArray<Real> &coeff = pnr->coeff_;
-      const AthenaArray<Real> &src = pnr->src_;
-      const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + pmg->ngh_;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + pmg->ngh_;
-#pragma omp simd
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + pmg->ngh_;
-            const Real diag = SchurStencil::Diagonal(coeff,fac,k,j,i);
-            Real offdiag = (fac*coeff(linearSolver::DXMF,k,j,i)
-                              + coeff(linearSolver::DXMS,k,j,i))*delta(k,j,i-1);
-            offdiag += (fac*coeff(linearSolver::DXPF,k,j,i)
-                              + coeff(linearSolver::DXPS,k,j,i))*delta(k,j,i+1);
-            offdiag += (fac*coeff(linearSolver::DYMF,k,j,i)
-                              + coeff(linearSolver::DYMS,k,j,i))*delta(k,ActiveJ(delta,j-1),i);
-            offdiag += (fac*coeff(linearSolver::DYPF,k,j,i)
-                              + coeff(linearSolver::DYPS,k,j,i))*delta(k,ActiveJ(delta,j+1),i);
-            offdiag += (fac*coeff(linearSolver::DZMF,k,j,i)
-                              + coeff(linearSolver::DZMS,k,j,i))*delta(ActiveK(delta,k-1),j,i);
-            offdiag += (fac*coeff(linearSolver::DZPF,k,j,i)
-                              + coeff(linearSolver::DZPS,k,j,i))*delta(ActiveK(delta,k+1),j,i);
-            work(0,mk,mj,mi) = (src(k,j,i) - offdiag)/diag;
-          }
-        }
-      }
-    }
-#pragma omp parallel for num_threads(nthreads_)
-    for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
-      linearMG *pmg = static_cast<linearMG*>(*itr);
-      NewtonRaphson *pnr = pmg->pnr_;
-      MeshBlock *pmb = pmg->pmy_block_;
-      const AthenaArray<Real> &work = pmg->iteration_backup_;
-      for (int k = pmb->ks; k <= pmb->ke; ++k) {
-        const int mk = k - pmb->ks + pmg->ngh_;
-        for (int j = pmb->js; j <= pmb->je; ++j) {
-          const int mj = j - pmb->js + pmg->ngh_;
-#pragma omp simd
-          for (int i = pmb->is; i <= pmb->ie; ++i) {
-            const int mi = i - pmb->is + pmg->ngh_;
-            pnr->delta_u_(k,j,i) = work(0,mk,mj,mi);
-          }
-        }
-      }
-    }
-    boundary_tasks_->DoTaskListOneStage(pmy_mesh_, stage);
-  }
-  // std::cout << "linearMG boundary conditions applied." << std::endl;
+  correction_smoother_->Apply(stage,dt_);
   if (handoff_diagnostics_ && handoff_diagnostic_count_ < handoff_diagnostic_limit_)
     PrintHandoffDiagnostic("fine_sweeps", false);
   ++handoff_diagnostic_count_;
-// #pragma omp parallel for num_threads(nthreads_)
-//   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
-//     linearMG *pmg = static_cast<linearMG*>(*itr);
-//     FLD *prfld = pmg->pmy_block_->prfld;
-//     Hydro *phydro = pmg->pmy_block_->phydro;
-//     // if (!prfld->only_rad)
-//     //   prfld->UpdateHydroVariables(phydro->w, phydro->u, prfld->u);
-//   }
   return;
 }
 

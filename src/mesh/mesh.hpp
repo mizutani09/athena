@@ -138,7 +138,6 @@ class MeshBlock {
   CRDiffusion *pcrdiff;
   FLD *prfld;
   NewtonRaphson *pnr;
-  linearMG *plmg;
   Field *pfield;
   Gravity *pgrav;
   // LinearSolver *plinsolver;

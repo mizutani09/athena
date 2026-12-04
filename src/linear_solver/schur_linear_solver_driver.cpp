@@ -4,11 +4,13 @@
 #include "../task_list/schur_boundary_task_list.hpp"
 #include "linearMG/schur_multigrid_backend.hpp"
 #include "schur_athena_system.hpp"
+#include "schur_correction_smoother.hpp"
 #include "schur_linear_solver_driver.hpp"
 #include "schur_solver_config.hpp"
 #include <stdexcept>
 #include <iostream>
 #include <vector>
+#include <sstream>
 
 SchurLinearSolverDriver::SchurLinearSolverDriver(
     Mesh *mesh, ParameterInput *input, NewtonRaphsonDriver *newton)
@@ -25,12 +27,19 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   flux_form_matvec_ = input->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
-  const int post_smooth = input->GetOrAddInteger(
-      "nrfld", "post_mg_smooth", mesh->multilevel ? 16 : 0);
+  const int post_smooth = ReadSchurIntegerOption(
+      input,"post_schur_smooth","post_mg_smooth",mesh->multilevel ? 16 : 0);
+  const int retry_sweeps = input->GetOrAddInteger(
+      "nrfld", "smoothing_only_sweeps", 256);
+  if (retry_sweeps <= 0) {
+    std::stringstream msg;
+    msg << "nrfld/smoothing_only_sweeps must be positive.";
+    ATHENA_ERROR(msg);
+  }
   const bool smoothing_only = input->GetOrAddBoolean(
       "nrfld", "smoothing_only", false);
-  const bool smoothing_fallback = input->GetOrAddBoolean(
-      "nrfld", "nr_use_mg_smoothing_fallback", false);
+  correction_smoother_.reset(new SchurCorrectionSmoother(
+      mesh,boundary_tasks_.get(),post_smooth,retry_sweeps,smoothing_only));
   const bool coefficient_diagnostics = input->GetOrAddBoolean(
       "nrfld", "coefficient_diagnostics", false);
   const bool handoff_diagnostics = input->GetOrAddBoolean(
@@ -39,20 +48,18 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   if (solver_->RequiresMultigrid())
     backend_reasons.push_back(solver_->Preconditioner()
         ? "preconditioner=" + solver_->Preconditioner()->Name() : "solver=mg");
-  if (post_smooth > 0) backend_reasons.push_back("post_mg_smooth");
-  if (smoothing_only) backend_reasons.push_back("smoothing_only");
-  if (smoothing_fallback) backend_reasons.push_back("nr_use_mg_smoothing_fallback");
   if (coefficient_diagnostics) backend_reasons.push_back("coefficient_diagnostics");
   if (handoff_diagnostics) backend_reasons.push_back("handoff_diagnostics");
   if (!backend_reasons.empty())
     multigrid_backend_.reset(new SchurMultigridBackend(
         mesh,input,newton,this,solver_.get(),solver_options_,
-        boundary_tasks_.get(),selection.name));
+        boundary_tasks_.get(),correction_smoother_.get(),selection.name));
   if (Globals::my_rank == 0) {
     std::cout << "[SCHUR_DRIVER] solver=" << selection.name
               << " mg_backend=" << (multigrid_backend_ ? 1 : 0)
               << " mg_hierarchy=" << (multigrid_backend_
                   && multigrid_backend_->NeedsMultigridStorage() ? 1 : 0)
+              << " post_schur_smooth=" << post_smooth
               << " reasons=";
     if (backend_reasons.empty()) std::cout << "none";
     for (std::size_t i = 0; i < backend_reasons.size(); ++i)
@@ -68,12 +75,15 @@ void SchurLinearSolverDriver::Solve(int stage, Real dt) {
   dt_ = dt;
   if (multigrid_backend_) multigrid_backend_->Prepare(stage,dt);
   AthenaSchurLinearSystem system(mesh_,multigrid_backend_.get(),
-      boundary_tasks_.get(),stage,dt,solver_options_,flux_form_matvec_);
+      boundary_tasks_.get(),correction_smoother_.get(),stage,dt,
+      solver_options_,flux_form_matvec_);
   solver_->Solve(system);
   if (multigrid_backend_)
     multigrid_backend_->Finish(stage);
-  else
+  else {
     boundary_tasks_->DoTaskListOneStage(mesh_,stage);
+    correction_smoother_->Apply(stage,dt);
+  }
 }
 void SchurLinearSolverDriver::BeginTimeStep() {
   if (multigrid_backend_) multigrid_backend_->BeginTimeStep();
@@ -82,13 +92,10 @@ bool SchurLinearSolverDriver::RequiresCubicMeshBlock() const {
   return multigrid_backend_ && multigrid_backend_->NeedsMultigridStorage();
 }
 void SchurLinearSolverDriver::SetSmoothingOnly(bool value) {
-  if (multigrid_backend_)
-    multigrid_backend_->SetSmoothingOnly(value);
-  else if (value)
-    throw std::logic_error("smoothing-only retry requires MG backend");
+  correction_smoother_->SetSmoothingOnly(value);
 }
 bool SchurLinearSolverDriver::GetSmoothingOnly() const {
-  return multigrid_backend_ && multigrid_backend_->GetSmoothingOnly();
+  return correction_smoother_->SmoothingOnly();
 }
 void SchurLinearSolverDriver::SetCoarseCorrectionScale(Real value) {
   coarse_scale_ = value;
@@ -100,8 +107,10 @@ Real SchurLinearSolverDriver::GetCoarseCorrectionScale() const {
 void SchurLinearSolverDriver::SynchronizeCorrectionBoundaries(int stage) {
   boundary_tasks_->DoTaskListOneStage(mesh_,stage);
 }
-SchurMultigridBackend &SchurLinearSolverDriver::MultigridBackend() {
-  if (!multigrid_backend_)
-    throw std::logic_error("MG backend is inactive for this Schur solver");
-  return *multigrid_backend_;
+void SchurLinearSolverDriver::AttachBlock(
+    MeshBlock *block, ParameterInput *input, NewtonRaphson *newton) {
+  if (multigrid_backend_) multigrid_backend_->AttachBlock(block,input,newton);
+}
+void SchurLinearSolverDriver::DetachBlock(MeshBlock *block) {
+  if (multigrid_backend_) multigrid_backend_->DetachBlock(block);
 }

@@ -212,7 +212,6 @@ class NewtonRaphson {
   AthenaArray<Real> interface_moments_, coarse_interface_moments_;
   std::unique_ptr<CellCenteredBoundaryVariable> interface_bvar_;
   BoundaryFlag nr_block_bcs_[6];
-  linearMG *plmg_; // to be set in derived class constructors
 protected:
   Real rdx_, rdy_, rdz_;
   Real defscale_;
@@ -276,7 +275,7 @@ class NewtonRaphsonDriver {
   SchurLinearSolverDriver *pschur_driver_; // to be set in derived class constructors
 
   std::vector<NewtonRaphson*> vnr_;
-  bool needinit_, fshowdef_, use_mg_smoothing_fallback_, abort_on_failure_;
+  bool needinit_, fshowdef_, use_correction_smoothing_fallback_, abort_on_failure_;
   int diagnostic_verbosity_;
   Real eps_, relaxed_l2_eps_, relaxed_max_eps_, dt_;
   Real mg_coarse_retry_factor_, mg_coarse_retry_min_scale_;

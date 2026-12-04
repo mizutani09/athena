@@ -66,7 +66,6 @@ class linearMG: public Multigrid {
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
   friend class SchurMultigridBackend;
-  friend class AthenaSchurLinearSystem;
   friend class NewtonRaphson;
   friend class SchurLisBridge;
 

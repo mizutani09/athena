@@ -43,7 +43,7 @@
 void SchurLisBridge::Solve(const AthenaSchurLinearSystem &system,
                            const SchurLisOptions &lis_options) {
   Mesh *mesh = system.mesh_;
-  SchurMultigridBackend *mg = system.mg_;
+  SchurMultigridBackend *mg = dynamic_cast<SchurMultigridBackend*>(system.mg_);
   const SchurSolverOptions &solver_options = system.options_;
   const Real dt = system.dt_;
   static_assert(sizeof(Real) == sizeof(double),
