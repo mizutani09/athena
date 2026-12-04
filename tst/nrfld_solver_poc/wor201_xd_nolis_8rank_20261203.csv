@@ -1,0 +1,2 @@
+job,source_snapshot,method,nodes,ranks,global_cells,cycles,status,linear_solves,total_iterations,max_true_relative_residual,wall_rank_max_s,rss_rank_max_kib,scaled_prim_difference_from_lis_build_native
+354823,c7783033079bf519f76c845d6af973cf3a0a34ce,implicit_native_fgmres_mg_nolis,1,8,32768,2,PASS,3,27,4.7037655095786506e-09,1.29,158704,0.0

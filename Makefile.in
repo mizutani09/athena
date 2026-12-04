@@ -34,7 +34,8 @@ SRC_FILES := $(wildcard src/*.cpp) \
 	     $(wildcard src/bvals/cc/fft_grav/*.cpp) \
 	     $(wildcard src/bvals/cc/hydro/*.cpp) \
 	     $(wildcard src/bvals/cc/mg/*.cpp) \
-             $(wildcard src/bvals/cc/nr_radiation/*.cpp) \
+         $(wildcard src/bvals/cc/nr/*.cpp) \
+         $(wildcard src/bvals/cc/nr_radiation/*.cpp) \
 	     $(wildcard src/bvals/fc/*.cpp) \
 	     $(wildcard src/bvals/orbital/*.cpp) \
 	     $(wildcard src/bvals/sixray/*.cpp) \
@@ -52,17 +53,22 @@ SRC_FILES := $(wildcard src/*.cpp) \
 	     $(wildcard src/fft/*.cpp) \
 	     $(wildcard src/field/*.cpp) \
 	     $(wildcard src/field/field_diffusion/*.cpp) \
+	     $(wildcard src/fld/*.cpp) \
 	     $(wildcard src/gravity/*.cpp) \
 	     $(wildcard src/hydro/*.cpp) \
 	     $(wildcard src/hydro/srcterms/*.cpp) \
 	     $(wildcard src/hydro/hydro_diffusion/*.cpp) \
-             $(wildcard src/nr_radiation/*.cpp) \
-             $(wildcard src/nr_radiation/integrators/*.cpp) \
-             $(wildcard src/nr_radiation/integrators/srcterms/*.cpp) \
-             $(wildcard src/nr_radiation/implicit/*.cpp) \
-             $(wildcard src/cr/*.cpp) \
-             $(wildcard src/cr/integrators/*.cpp) \
-             $(wildcard src/crdiffusion/*.cpp) \
+		 $(wildcard src/linear_solver/*.cpp) \
+		 $(wildcard src/linear_solver/linearMG/*.cpp) \
+		 $(wildcard src/newton_raphson/*.cpp) \
+		 $(wildcard src/nr_multigrid/*.cpp) \
+		 $(wildcard src/nr_radiation/*.cpp) \
+		 $(wildcard src/nr_radiation/integrators/*.cpp) \
+		 $(wildcard src/nr_radiation/integrators/srcterms/*.cpp) \
+		 $(wildcard src/nr_radiation/implicit/*.cpp) \
+		 $(wildcard src/cr/*.cpp) \
+		 $(wildcard src/cr/integrators/*.cpp) \
+		 $(wildcard src/crdiffusion/*.cpp) \
 	     src/hydro/rsolvers/$(RSOLVER_DIR)$(RSOLVER_FILE) \
 	     $(wildcard src/inputs/*.cpp) \
 	     $(wildcard src/mesh/*.cpp) \
@@ -85,11 +91,18 @@ SRC_PREFIX := src/
 SRC_DIRS := $(dir $(SRC_FILES))
 VPATH := $(SRC_DIRS)
 
+# Header/API and configuration changes must not leave ABI-incompatible objects
+# in an incremental build. Use conservative prerequisites for all compilers;
+# this also upgrades pre-existing obj/ trees that have no dependency files.
+HEADER_FILES := $(wildcard src/*.hpp src/*/*.hpp src/*/*/*.hpp src/*/*/*/*.hpp)
+
 # Generally useful targets
 
 .PHONY : all dirs clean
 
 all : dirs $(EXECUTABLE)
+
+$(OBJ_FILES): $(HEADER_FILES) Makefile
 
 objs : dirs $(OBJ_FILES)
 

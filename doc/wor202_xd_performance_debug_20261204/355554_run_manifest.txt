@@ -1,0 +1,7 @@
+case=collapse
+start_cycle=2400
+cycles=8
+target_cycle=2408
+ranks=64
+arms=base adaptive_off adaptive_on
+reused_from=/work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries

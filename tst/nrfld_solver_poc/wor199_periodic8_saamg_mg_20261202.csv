@@ -1,0 +1,4 @@
+workload,ranks,global_cells,cycles,linear_solves,solver,matrix,preconditioner,iterations,max_true_relative_residual,setup_seconds_sum,solve_seconds_sum,csr_assembly_seconds_sum,rank_max_rss_mib,operator_gap,success,source_log
+periodic_hd,8,262144,1,2,fgmres,user,mg_vcycle,19,4.704691056117312e-09,0.000937428,0.205445575,,119.92578125,,1,/tmp/wor199-mg-periodic8/run.log
+periodic_hd,8,262144,1,2,fgmres,csr,saamg,138,9.99649014775868e-09,0.082170796,1.590018876,0.074738145,143.43359375,0.0,1,/tmp/wor199-saamg-periodic8/run.log
+periodic_hd,8,262144,1,2,bicgstab,csr,saamg,58,9.957947040250245e-09,0.090501729,1.2607977090000002,0.083223394,141.0625,0.0,1,/tmp/wor199-bicgsaamg-periodic8/run.log

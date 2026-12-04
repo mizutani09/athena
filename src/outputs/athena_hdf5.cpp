@@ -142,6 +142,8 @@ void ATHDF5Output::WriteOutputFile(Mesh *pm, ParameterInput *pin, bool flag) {
     }
     if(NR_RADIATION_ENABLED || IM_RADIATION_ENABLED)
       num_variables[n_dataset] += 20 *pmb->pnrrad->nfreq;
+    if (NRMGFLD_ENABLED)
+      num_variables[n_dataset] += 1;  // FLD Er in prim/cons
 
     if(CR_ENABLED)
       num_variables[n_dataset] += 13;
@@ -535,7 +537,10 @@ void ATHDF5Output::WriteOutputFile(Mesh *pm, ParameterInput *pin, bool flag) {
   }
   attribute = H5Acreate2(file, "Coordinates", string_type, dataspace_scalar,
                          H5P_DEFAULT, H5P_DEFAULT);
-  H5Awrite(attribute, string_type, COORDINATE_SYSTEM);
+  char coordinate_name[max_name_length+1];
+  std::memset(coordinate_name, 0, sizeof(coordinate_name));
+  std::strncpy(coordinate_name, COORDINATE_SYSTEM, max_name_length);
+  H5Awrite(attribute, string_type, coordinate_name);
   H5Aclose(attribute);
 
   // Write extent of grid in x1-direction

@@ -24,6 +24,7 @@ class InterpTable2D {
 
   void SetSize(const int nvar, const int nx2, const int nx1);
   Real interpolate(int nvar, Real x2, Real x1);
+  Real interpolateX2Derivative(int nvar, Real x2, Real x1);
   int nvar();
   AthenaArray<Real> data;
   void SetX1lim(Real x1min, Real x1max);
@@ -51,9 +52,23 @@ class EosTable {
   InterpTable2D table;
   Real logRhoMin, logRhoMax;
   Real logEgasMin, logEgasMax;
-  Real rhoUnit, eUnit, hUnit;
+  Real rhoUnit, eUnit, hUnit, tUnit;
   int nRho, nEgas, nVar;
   AthenaArray<Real> EosRatios;
+};
+
+class UserTable {
+ public:
+  explicit UserTable(ParameterInput *pin, std::string tag);
+  ~UserTable();
+  InterpTable2D table;
+  //Real GetRawUserTableData(int kOut, Real var2, Real var1, Real var2Unit, Real var1Unit);
+  Real GetRawUserTableData(int kOut, Real x2, Real x1);
+  Real X1Min, X1Max;
+  Real X2Min, X2Max;
+  //Real X1Unit, X2Unit, X3Unit;
+  int nX1, nX2, nVar;
+  AthenaArray<Real> UserRatios;
 };
 
 #endif //UTILS_INTERP_TABLE_HPP_

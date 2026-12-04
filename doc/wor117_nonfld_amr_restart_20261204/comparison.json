@@ -1,0 +1,90 @@
+{
+  "candidate_vs_upstream": {
+    "byte_identical_blocks": 14,
+    "finite": true,
+    "left_blocks": 248,
+    "matching_block_ids": 248,
+    "max_absolute": {
+      "Bcc": 0.0,
+      "press": 0.0,
+      "rho": 0.0,
+      "vel": 1.7672618923825212e-10
+    },
+    "max_relative_to_left_field_scale": {
+      "Bcc": 0.0,
+      "press": 0.0,
+      "rho": 0.0,
+      "vel": 0.00022765752634024673
+    },
+    "right_blocks": 248,
+    "same_coordinates": true
+  },
+  "candidate_vs_upstream_history_equal": false,
+  "candidate_vs_upstream_history_max_absolute": 2.6999999999998976e-14,
+  "roles": {
+    "candidate": {
+      "history_equal_after_dedup": true,
+      "history_max_absolute_after_dedup": 0.0,
+      "history_shape_continuous": [
+        11,
+        14
+      ],
+      "history_shape_split_after_dedup": [
+        11,
+        14
+      ],
+      "restart_vs_continuous": {
+        "byte_identical_blocks": 248,
+        "finite": true,
+        "left_blocks": 248,
+        "matching_block_ids": 248,
+        "max_absolute": {
+          "Bcc": 0.0,
+          "press": 0.0,
+          "rho": 0.0,
+          "vel": 0.0
+        },
+        "max_relative_to_left_field_scale": {
+          "Bcc": 0.0,
+          "press": 0.0,
+          "rho": 0.0,
+          "vel": 0.0
+        },
+        "right_blocks": 248,
+        "same_coordinates": true
+      }
+    },
+    "upstream": {
+      "history_equal_after_dedup": true,
+      "history_max_absolute_after_dedup": 0.0,
+      "history_shape_continuous": [
+        11,
+        14
+      ],
+      "history_shape_split_after_dedup": [
+        11,
+        14
+      ],
+      "restart_vs_continuous": {
+        "byte_identical_blocks": 248,
+        "finite": true,
+        "left_blocks": 248,
+        "matching_block_ids": 248,
+        "max_absolute": {
+          "Bcc": 0.0,
+          "press": 0.0,
+          "rho": 0.0,
+          "vel": 0.0
+        },
+        "max_relative_to_left_field_scale": {
+          "Bcc": 0.0,
+          "press": 0.0,
+          "rho": 0.0,
+          "vel": 0.0
+        },
+        "right_blocks": 248,
+        "same_coordinates": true
+      }
+    }
+  }
+}

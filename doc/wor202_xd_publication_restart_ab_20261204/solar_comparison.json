@@ -1,0 +1,1121 @@
+{
+  "case": "solar",
+  "runs": {
+    "base": {
+      "newton_statuses": {
+        "converged": 30
+      },
+      "newton_calls": 30,
+      "newton_iterations": 120,
+      "newton_max_final_l2": 3.878210574998999e-10,
+      "newton_max_final_max": 2.377965141170146e-08,
+      "newton_max_final_gas_max": 2.377965141170146e-08,
+      "newton_max_final_total_energy_max": 9.666320380523628e-12,
+      "fgmres_calls": 120,
+      "fgmres_iterations": 2929,
+      "fgmres_mg_vcycles_estimate": 2929,
+      "fgmres_worst_true_relative_residual": 9.922030175561509e-09,
+      "fgmres_inexact_accepts": 0,
+      "fgmres_precision_floor_accepts": 0,
+      "fgmres_roundoff_accepts": 0,
+      "backward_retry_triggers": 0,
+      "backward_retry_gate_passes": 0,
+      "fatal": false,
+      "wall_seconds": 204.44,
+      "history_rows": 31,
+      "final_time": 118701.0,
+      "mass_initial_final": [
+        125443.0,
+        125443.0
+      ],
+      "tot-E_initial_final": [
+        223614.0,
+        223613.0
+      ],
+      "all-E_initial_final": [
+        111680000000.0,
+        111680000000.0
+      ]
+    },
+    "adaptive_on": {
+      "newton_statuses": {
+        "converged": 30
+      },
+      "newton_calls": 30,
+      "newton_iterations": 120,
+      "newton_max_final_l2": 3.878210574998999e-10,
+      "newton_max_final_max": 2.377965141170146e-08,
+      "newton_max_final_gas_max": 2.377965141170146e-08,
+      "newton_max_final_total_energy_max": 9.666320380523628e-12,
+      "fgmres_calls": 120,
+      "fgmres_iterations": 2929,
+      "fgmres_mg_vcycles_estimate": 2929,
+      "fgmres_worst_true_relative_residual": 9.922030175561509e-09,
+      "fgmres_inexact_accepts": 0,
+      "fgmres_precision_floor_accepts": 0,
+      "fgmres_roundoff_accepts": 0,
+      "backward_retry_triggers": 0,
+      "backward_retry_gate_passes": 0,
+      "fatal": false,
+      "wall_seconds": 203.91,
+      "history_rows": 31,
+      "final_time": 118701.0,
+      "mass_initial_final": [
+        125443.0,
+        125443.0
+      ],
+      "tot-E_initial_final": [
+        223614.0,
+        223613.0
+      ],
+      "all-E_initial_final": [
+        111680000000.0,
+        111680000000.0
+      ]
+    },
+    "adaptive_off": {
+      "newton_statuses": {
+        "converged": 30
+      },
+      "newton_calls": 30,
+      "newton_iterations": 120,
+      "newton_max_final_l2": 3.878210574998999e-10,
+      "newton_max_final_max": 2.377965141170146e-08,
+      "newton_max_final_gas_max": 2.377965141170146e-08,
+      "newton_max_final_total_energy_max": 9.666320380523628e-12,
+      "fgmres_calls": 120,
+      "fgmres_iterations": 2929,
+      "fgmres_mg_vcycles_estimate": 2929,
+      "fgmres_worst_true_relative_residual": 9.922030175561509e-09,
+      "fgmres_inexact_accepts": 0,
+      "fgmres_precision_floor_accepts": 0,
+      "fgmres_roundoff_accepts": 0,
+      "backward_retry_triggers": 0,
+      "backward_retry_gate_passes": 0,
+      "fatal": false,
+      "wall_seconds": 202.27,
+      "history_rows": 31,
+      "final_time": 118701.0,
+      "mass_initial_final": [
+        125443.0,
+        125443.0
+      ],
+      "tot-E_initial_final": [
+        223614.0,
+        223613.0
+      ],
+      "all-E_initial_final": [
+        111680000000.0,
+        111680000000.0
+      ]
+    }
+  },
+  "comparisons": {
+    "adaptive_on": {
+      "history": {
+        "time": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "dt": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "mass": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "1-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "2-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "3-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "1-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "2-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "3-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "tot-E": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "T_gas": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "T_rad": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "e_gas": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "E_rad": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "aTgas^4": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "Rtime": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "all-E": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "VzRms": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MaxSpeed": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "FradTop": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "LradTop": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "VzRms2Mean": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotNet": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "TopMdotOut": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MassDrift": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "PBNDScale": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MassRate": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotUp": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotDown": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomEflux": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomSminusSin": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "EtotGrav": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_22": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_23": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_24": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_25": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_26": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_27": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        }
+      },
+      "hdf": {
+        "prim_full": {
+          "files": [
+            "wor202_solar_base_355453.prim_full.00001.athdf",
+            "wor202_solar_adaptive_on_355453.prim_full.00001.athdf"
+          ],
+          "time": [
+            118700.88781521651,
+            118700.88781521651
+          ],
+          "datasets": {
+            "Levels": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "LogicalLocations": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "prim": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          },
+          "variables": {
+            "rho": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "press": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel1": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel2": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel3": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "Er": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          }
+        },
+        "uov_full": {
+          "files": [
+            "wor202_solar_base_355453.uov_full.00001.athdf",
+            "wor202_solar_adaptive_on_355453.uov_full.00001.athdf"
+          ],
+          "time": [
+            118700.88781521651,
+            118700.88781521651
+          ],
+          "datasets": {
+            "Levels": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "LogicalLocations": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "user_out_var": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          },
+          "variables": {
+            "e_gas": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "E_rad": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "T_gas": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "T_rad": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "radiative_cooling": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          }
+        }
+      }
+    },
+    "adaptive_off": {
+      "history": {
+        "time": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "dt": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "mass": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "1-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "2-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "3-mom": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "1-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "2-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "3-KE": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "tot-E": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "T_gas": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "T_rad": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "e_gas": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "E_rad": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "aTgas^4": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "Rtime": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "all-E": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "VzRms": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MaxSpeed": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "FradTop": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "LradTop": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "VzRms2Mean": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotNet": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "TopMdotOut": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MassDrift": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "PBNDScale": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "MassRate": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotUp": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomMdotDown": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomEflux": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "BottomSminusSin": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "EtotGrav": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_22": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_23": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_24": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_25": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_26": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        },
+        "user_27": {
+          "finite": true,
+          "max_abs": 0.0,
+          "relative_max": 0.0,
+          "relative_l1": 0.0,
+          "equal": true
+        }
+      },
+      "hdf": {
+        "prim_full": {
+          "files": [
+            "wor202_solar_base_355453.prim_full.00001.athdf",
+            "wor202_solar_adaptive_off_355453.prim_full.00001.athdf"
+          ],
+          "time": [
+            118700.88781521651,
+            118700.88781521651
+          ],
+          "datasets": {
+            "Levels": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "LogicalLocations": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "prim": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          },
+          "variables": {
+            "rho": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "press": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel1": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel2": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "vel3": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "Er": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          }
+        },
+        "uov_full": {
+          "files": [
+            "wor202_solar_base_355453.uov_full.00001.athdf",
+            "wor202_solar_adaptive_off_355453.uov_full.00001.athdf"
+          ],
+          "time": [
+            118700.88781521651,
+            118700.88781521651
+          ],
+          "datasets": {
+            "Levels": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "LogicalLocations": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "user_out_var": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x1v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x2v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3f": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "x3v": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          },
+          "variables": {
+            "e_gas": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "E_rad": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "T_gas": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "T_rad": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            },
+            "radiative_cooling": {
+              "finite": true,
+              "max_abs": 0.0,
+              "relative_max": 0.0,
+              "relative_l1": 0.0,
+              "equal": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

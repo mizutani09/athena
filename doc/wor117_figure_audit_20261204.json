@@ -1,0 +1,211 @@
+{
+  "manuscript_commit": "841248c1cfc93b49f3b64261304c11dc3a4a4484",
+  "tex": "sample701.tex",
+  "tex_sha256": "0603f59d371bd78af0a276853c6eac910d5a34fc031422769dc881fd53d6e317",
+  "figures": [
+    {
+      "path": "figs/wor107/coupling_resolved.pdf",
+      "exists": true,
+      "sha256": "efae88eb68b6a5497f86d1c1f0c79854aa89643936d3045dc66a2ecf2881bc74",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/summary.json": "4558ceded600b103d79f2a040650c0b5437c4518778a325bf749e9d0ffb169c9",
+        "/mnt/d/output/rad/validation_couple_high_dt0_1e-11_cfl030_20261125_JST/input.used": "571565594e3240b10386e18bed587822a28da355f3bf72792cf753a2cd3c279d",
+        "/mnt/d/output/rad/validation_couple_high_dt0_1e-11_cfl030_20261125_JST/manifest.json": "dc00ac27fb07c3242533d37ed2994a485016f994821a185b60cbd48b8eb78d1d",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/simple/low/output/nrfld_couple_simple_low.hst": "6cd52ac0c9abe5e7ae533bb11f4f34bd1f17c1ebc30d0e3cc3d6f07fb9d1451f",
+        "/mnt/d/output/rad/validation_couple_high_dt0_1e-11_cfl030_20261125_JST/output/nrfld_couple_high_dt0_1e-11.hst": "44f76e4e2701558065830079d3abe74cd0d3adf34d94ae17942866a70a4b711d"
+      },
+      "source_receipt_count": 5,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/coupling_evolution.pdf",
+      "exists": true,
+      "sha256": "ab062cf374b4103bf2eafc73b91964b9588e33648aae0fe6b0eaa0d1ea19f890",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/summary.json": "4558ceded600b103d79f2a040650c0b5437c4518778a325bf749e9d0ffb169c9",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/high/dt_1e-7/output/nrfld_couple_high_dt_1e-7.hst": "e492f6f3cf048f1947faabd4b24baa545bd818f63c18bf982bb739f9e465f949",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/high/dt_1e-6/output/nrfld_couple_high_dt_1e-6.hst": "d6ff40e9f712709d0318d0d7027a0dbe051b031aa1ff8f774a8a2f927d439f66",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/high/dt_1e-5/output/nrfld_couple_high_dt_1e-5.hst": "f7950569982362e26f838f22c105fca320a9edd030fb633464ce57d28b1145f7",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/high/dt_1e-4/output/nrfld_couple_high_dt_1e-4.hst": "b4d28aee712af06d2571e16effe063cfceb0250842c880f5c476aa33ce12455a",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/low/dt_1e-7/output/nrfld_couple_low_dt_1e-7.hst": "a7d0ae3cfaa3857ca3184e8d15be21cfc81cff8bfe708c46ac7ca24ea8430ddd",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/low/dt_1e-6/output/nrfld_couple_low_dt_1e-6.hst": "e42c34970e09aa0b581bf89e60705587e16d20356346cc0c47239a06c037a9f3",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/low/dt_1e-5/output/nrfld_couple_low_dt_1e-5.hst": "32dc3a49e385224dd6a89b3b4be7e7989e232a1673b8a20b6422661dae055204",
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/cases/low/dt_1e-4/output/nrfld_couple_low_dt_1e-4.hst": "55b56b13f99653eb4bcd664d864a356722092aab2d14a4f470b60927e6e399a9"
+      },
+      "source_receipt_count": 9,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/coupling_first_step_error.pdf",
+      "exists": true,
+      "sha256": "7cf9eade3aa57208ef9283fd3508afc66ff2185f6c1fbdc743336434df55c9da",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_couple_20261102_181207_JST/summary.json": "4558ceded600b103d79f2a040650c0b5437c4518778a325bf749e9d0ffb169c9"
+      },
+      "source_receipt_count": 1,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/diffusion_convergence.pdf",
+      "exists": true,
+      "sha256": "ea543d4046742c45b01990c6f05614759cca74d5ea6fe78998572d3123fd4bf8",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_fast_20261103/cases/diffusion/summary.json": "baa5798fdd25921afc3ac3996eeb93b4b722baedc4177019dbdc4ec33ada123a",
+        "/mnt/d/output/rad/validation_diffusion_20261102_183211_JST/summary.json": "48393609e46b941a16c7fc4ae9f0ad0d7ae8891566a4849202c1708118c4b132",
+        "/mnt/d/output/rad/validation_diffusion_20261102_183211_JST/cases/n256/cfl_1/input.used": "3ee7e8d58619e8ffe35eced3507efa6ae11ecabf928bdd3797380dc0e6b8b76d",
+        "/mnt/d/output/rad/validation_diffusion_extensions_20261125_JST/summary.json": "2756ccc00b8a94ae9737face08cd2daa3263252265112b3ba76cf82f5a3a41c5",
+        "/mnt/d/output/rad/validation_diffusion_extensions_20261125_JST/plan.json": "f943a8c09a21b3ba1882ac97a1cd33dc558d1148af7b2353a42425990b81d216",
+        "/home/kosuke/simulation/fld-paper-wor107/figs/wor107/analyse_diffusion_extensions.py": "1498a3656fc6f73ea7b8e0182a879414b4c260cb3b4d22f7e83cc0d38f823730"
+      },
+      "source_receipt_count": 6,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/marshak_tau03.pdf",
+      "exists": true,
+      "sha256": "d73b4e5bf71dde4f452479d35baf2be8dbbb9f335af23388cf7eafa1e7a9eb5e",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_marshak_20261102_202510_JST/cases/n256/profile_final.csv": "db0269c52efc5b645764b1e567968bb3163760b6627b42d4dea4261c6895f38c",
+        "/home/kosuke/simulation/athena/tst/nrfld_validation/marshak_validation.py": "3131e38e6f39c3c7a3fca4b47f2aceae9f3bea1f6e1e00a48573709faaa7cbf9"
+      },
+      "source_receipt_count": 2,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/thermal_radial.pdf",
+      "exists": true,
+      "sha256": "15cb71220092583aa24b86be7fcbee2126c27093dbeea463def4fec9037a6ebf",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/output/uniform64_final.full3d.00001.athdf": "d0b3a73500a7e1ed71329270d777591ccba803e8ff2a7d6e2c10d476036f2a74",
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/amr32_final/output/amr32_final.full3d.00001.athdf": "71f1c516e3dee35fbf27d9ef99a0d0a7e9c4e11762984c8dfdec774f48c3aca8",
+        "/mnt/d/output/rad/thermal_wave_validation_20261103/uniform64_final/input.used": "318abcc65a5a21cc03e56a67d74786b9f634b2142bbb59184c58e8df92c0afcd",
+        "/home/kosuke/simulation/athena/tst/nrfld_validation/thermal_wave_validation.py": "0486d8028b738fdb05f60ec3b44b7750b2e2c2bbeba122b94a46fe3f3ffbaa42",
+        "/home/kosuke/simulation/athena/tst/nrfld_validation/run_suite.py": "f053d53173612bc5419619da52bf9605f586063043cbfd3e4e480a2aa940a46b"
+      },
+      "source_receipt_count": 5,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/streaming_profiles.pdf",
+      "exists": true,
+      "sha256": "b9dc8e5f70e4941d8f010ce09b192ac4a5cf0991fffbbfbe45eed6d36d4bfa83",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/wor59_convergence_20261104/summary.json": "7153d696cec571115a8b81046acfe20014d18571f54919107d53e4c7f6d14120",
+        "/mnt/d/output/rad/wor107_streaming_n128_d50_20261125_JST/summary.json": "dc21fed4add40d54a97ecf6648cb202057b1ba3ecdd490b4725bfa0f809547d5",
+        "/mnt/d/output/rad/wor107_streaming_n128_d50_20261125_JST/cases/n128_d50/input.used": "85bcf1addeb01609067a257efac8f55548cbbea13026fa6541abe93649e2763f",
+        "/mnt/d/output/rad/wor59_convergence_20261104/cases/n128_d20/output/n128_d20.uov_x_final.00001.athdf": "517e30dd273bcce8bfcd3dde96c32d1c387fc6ed00bce5d4e411a5b8eb883682",
+        "/mnt/d/output/rad/wor59_convergence_20261104/cases/n256_d20/output/n256_d20.uov_x_final.00001.athdf": "4737d11d97afae618dbe25da5af61963842a49dbbd917bd9ffc1be76c08b5317",
+        "/mnt/d/output/rad/wor59_convergence_20261104/cases/n512_d20/output/n512_d20.uov_x_final.00001.athdf": "75c53e4c005bb2577a34560dd76baf377d8067a1388e211ec30b45566d60cedf",
+        "/mnt/d/output/rad/wor107_streaming_n128_d50_20261125_JST/cases/n128_d50/output/n128_d50.uov_x_final.00001.athdf": "cb1b1fcf20de861818cfc7725134d832805b7739dfa80a875f5adfca9eb0b37b",
+        "/mnt/d/output/rad/wor59_convergence_20261104/cases/n128_d100/output/n128_d100.uov_x_final.00001.athdf": "bb05bdcfe394afbe42698c798f1186fd84b6d3a063321f1df9f11a7cce65cc71"
+      },
+      "source_receipt_count": 8,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/shock_tube_profiles.pdf",
+      "exists": true,
+      "sha256": "303fae1422e4e6731f2a74759e809cc7d82d45da33999ba2c16fac49ac80f2a0",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/shock_tube_strict_monitored_20261103/fld/cases/n64/profile_final.csv": "7deacef836d79cc02115f3c2e1fa7b29ff7e2c8ef77e5a3ec0136301c652202b",
+        "/mnt/d/output/rad/shock_tube_strict_monitored_20261103/fld/cases/n128/profile_final.csv": "6dc092a8cece8c25a999b8653aa0799ec3df54a619eaf8ba5d651eeabd07bc7c",
+        "/mnt/d/output/rad/shock_tube_strict_monitored_20261103/summary.json": "4b08433543ead966ef8abef640706a000af7c50897c89eb52f0832e11b831a54"
+      },
+      "source_receipt_count": 3,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/radiative_shock_mach2_n256.pdf",
+      "exists": true,
+      "sha256": "a00fe4e8678908d831d3f3768469ab67993b3d1ef4e73a9db3b73a43fa085411",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_radiative_shock_20261102_local/cases/mach2/output/radshock_mach2_local.uov_x.00020.athdf": "2bf2411d1279ded59c310e23c07b1dc720a248239c68476895fd7a0675c8c2d8",
+        "/mnt/d/output/rad/validation_radiative_shock_20261102_local/reference/mach2_semianalytic_bvp.csv": "cac52345494e4cc60e339036d24e4c6100550f182d453a671d822d9d350f65c3"
+      },
+      "source_receipt_count": 2,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/radiative_shock_mach5_amr_n4096.pdf",
+      "exists": true,
+      "sha256": "e3d71859a457d7530a569c602ee81938af180d0f9fe35b819c845a4ca27d4daa",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/output/radshock_mach5_amr.uov_x.00020.athdf": "cf7ef050edefd557eba326cd10fd1cf7360702bb5fe624d158a0be4bd9446922",
+        "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/reference/mach5_semianalytic.csv": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46",
+        "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/summary.json": "ee9af76a62e024fa4bb742ae94161ed560af584ec8e7bd7f335fdb808584f0ba",
+        "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/manifest.json": "1ee21ebb5bc4b5060808a648a98683355bb3a888313a54b76bc0386f4b42bf89",
+        "/mnt/d/output/rad/WOR100_Mach5_amr_N4096_20261127/full/cases/mach5/input.used": "a980390e4d1c7541dfa53b8b91567daa765ea930cb7374dd8c14bfde94eb1b78"
+      },
+      "source_receipt_count": 5,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/pulse_profiles.pdf",
+      "exists": true,
+      "sha256": "cdac221cfcb3a8c82e5a1911ca7650d65c83f77a9f8d723a80c07e1fdb9ee3c4",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_advection_pulse_20261103/final_profiles.csv": "4db7cccc694dbf489be87ab8477d84d270577bcefbe8ed33ff19e5c695b5eb2c"
+      },
+      "source_receipt_count": 1,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/wor107/pulse_relative_difference.pdf",
+      "exists": true,
+      "sha256": "c9338d806f6c03038d163bbe1f0a2ae4249994818f483461979e719939f2154b",
+      "source_file_receipts": {
+        "/mnt/d/output/rad/validation_advection_pulse_20261103/final_profiles.csv": "4db7cccc694dbf489be87ab8477d84d270577bcefbe8ed33ff19e5c695b5eb2c"
+      },
+      "source_receipt_count": 1,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/performance/updated_20261129/matched_physics_weak_20261129.pdf",
+      "exists": true,
+      "sha256": "86c36a4cec81e572faf0a8d7f1188297bd5d46331742e1c534826604783ae509",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/application/final_spatial_distribution_15au.pdf",
+      "exists": true,
+      "sha256": "426422dac753c2fd2c026df3d87fbe81ae1aa23f588cb73c90569ac9eaf1d9ef",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/application/central_temperature_density.pdf",
+      "exists": true,
+      "sha256": "b0d29e2798795f85ac43f7a8a16661e7677f6f6494aee1ac832724ba4ed0a41e",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/application/convection_open_flux_history.pdf",
+      "exists": true,
+      "sha256": "1eef2a0698172c9e6410ad75202b5dc2ee37f40e39b5ff70fb25bb1a81f9fd3e",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/application/convection_open_tau1_surface.pdf",
+      "exists": true,
+      "sha256": "8edd54be4c36db020be2ec4be534d47fc0aa69e03771f6506f0eff676929d57f",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    },
+    {
+      "path": "figs/application/convection_open_vertical_slice.pdf",
+      "exists": true,
+      "sha256": "19c795dcf526cf737bbfbb845fb30191a0728660a3908b285abf10449efcf6fb",
+      "source_file_receipts": null,
+      "source_receipt_count": 0,
+      "needs_execution_source_and_binary_receipt": true
+    }
+  ]
+}

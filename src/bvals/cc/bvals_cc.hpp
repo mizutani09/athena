@@ -32,7 +32,7 @@ class CellCenteredBoundaryVariable : public BoundaryVariable {
  public:
   CellCenteredBoundaryVariable(MeshBlock *pmb,
                                AthenaArray<Real> *var, AthenaArray<Real> *coarse_var,
-                               AthenaArray<Real> *var_flux, bool fflux);
+                               AthenaArray<Real> *var_flux, int num_phys, bool fflux);
     //override function for arrays need different initialization of nu_
   CellCenteredBoundaryVariable(MeshBlock *pmb,
                                AthenaArray<Real> *var, AthenaArray<Real> *coarse_var,
@@ -172,6 +172,12 @@ class CellCenteredBoundaryVariable : public BoundaryVariable {
   void PolarBoundarySingleAzimuthalBlock() override;
 
 #ifdef MPI_PARALLEL
+#ifdef DEBUG_PERSISTENT_MPI
+  const char* DebugVarName() const override { return "CellCenteredBoundaryVariable"; }
+  int DebugGetPhysID(bool flux) const override {
+    return flux ? cc_flx_phys_id_ : cc_phys_id_;
+  }
+#endif
   int cc_phys_id_, cc_flx_phys_id_;
 #endif
   // shearing box:

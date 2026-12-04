@@ -1,0 +1,6 @@
+case,physical_check,value,acceptance_limit,result
+couple,"gas energy vs coupling ODE, relative L1",1.203622025e-06,5.000000000e-03,PASS
+diff,"radiation Gaussian, relative L1 at final time",1.321493476e-02,5.000000000e-02,PASS
+marshak,"u vs Robin wave, relative L1 at tau=0.0102",1.499692824e-02,2.000000000e-01,PASS
+marshak,"v vs Robin wave, relative L1 at tau=0.0102",3.137796447e-02,2.000000000e-01,PASS
+shock,negative or nonfinite thermodynamic cells,0.000000000e+00,0.000000000e+00,PASS

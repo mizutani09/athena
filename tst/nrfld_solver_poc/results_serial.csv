@@ -1,0 +1,13 @@
+problem,solver,preconditioner,status,lis_status,iterations,lis_relative_residual,true_relative_residual,relative_solution_error,seconds_max,peak_rss_mib_max
+spd_diffusion,gmres,none,PASS,0,2,3.202483568e-14,3.202483568e-14,4.257229788e-15,0.000680,16.184
+spd_diffusion,gmres,jacobi,PASS,0,2,3.184442030e-14,3.184442030e-14,4.209968700e-15,0.000230,16.328
+spd_diffusion,fgmres,none,PASS,0,2,3.202483568e-14,3.202483568e-14,4.257229788e-15,0.000561,16.828
+spd_diffusion,fgmres,jacobi,PASS,0,2,3.182596639e-14,3.182596639e-14,4.206936976e-15,0.000341,16.828
+spd_diffusion,bicgstab,none,PASS,0,2,2.200000835e-13,2.200000835e-13,2.326562883e-14,0.000096,16.828
+spd_diffusion,bicgstab,jacobi,PASS,0,2,2.203205917e-13,2.203205917e-13,2.330434981e-14,0.000096,16.828
+diffusion_drift,gmres,none,PASS,0,26,6.172704047e-11,6.172704047e-11,2.394539095e-11,0.001641,16.828
+diffusion_drift,gmres,jacobi,PASS,0,26,6.090801851e-11,6.090801851e-11,2.336093064e-11,0.001509,16.828
+diffusion_drift,fgmres,none,PASS,0,26,6.172704047e-11,6.172704047e-11,2.394539095e-11,0.001896,16.828
+diffusion_drift,fgmres,jacobi,PASS,0,26,6.090797725e-11,6.090797725e-11,2.336092978e-11,0.001920,16.828
+diffusion_drift,bicgstab,none,PASS,0,20,6.314488563e-11,6.314488563e-11,3.286892237e-11,0.001068,16.828
+diffusion_drift,bicgstab,jacobi,PASS,0,20,6.200331115e-11,6.200331115e-11,3.230554673e-11,0.001169,16.828

@@ -11,9 +11,11 @@
 // C++ headers
 #include <algorithm>
 #include <cmath>
+#include <cstring>    // memcpy
 #include <cstdlib>    // abs
 #include <iomanip>    // setprecision
 #include <iostream>   // endl
+#include <limits>     // numeric_limits
 #include <sstream>    // sstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -39,18 +41,29 @@
 
 MultigridDriver::MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary,
                  MGBoundaryFunc *MGCoeffBoundary, MGMaskFunc MGSourceMask,
-                 MGMaskFunc MGCoeffMask, int invar, int ncoeff, int nmatrix) :
+                 MGMaskFunc MGCoeffMask, int invar, int ncoeff, int nmatrix,
+                 bool allow_low_dimension) :
     nranks_(Globals::nranks), nthreads_(pm->num_mesh_threads_), nbtotal_(pm->nbtotal),
     nvar_(invar), ncoeff_(ncoeff), nmatrix_(nmatrix), mode_(0), // 0: FMG+V, 1: V-cycle
     maxreflevel_(pm->multilevel?pm->max_level-pm->root_level:0),
     nrbx1_(pm->nrbx1), nrbx2_(pm->nrbx2), nrbx3_(pm->nrbx3), srcmask_(MGSourceMask),
     coeffmask_(MGCoeffMask), pmy_mesh_(pm), fsubtract_average_(false),
-    ffas_(pm->multilevel), redblack_(true), needinit_(true), fshowdef_(false), eps_(-1.0),
-    niter_(-1), npresmooth_(1), npostsmooth_(1), coffset_(0), fprolongation_(0),
-    mporder_(-1), nmpcoeff_(0), mpo_(3), autompo_(false), nodipole_(false), nb_rank_(0) {
+    ffas_(pm->multilevel), redblack_(true), symmetric_rb_(false),
+    consistent_rb_colors_(false), needinit_(true),
+    fshowdef_(false),
+    smoothing_only_(false), stage_diagnostics_(false), stage_diagnostics_active_(false),
+    residual_minimizing_prolongation_(false),
+    relative_defect_(false),
+    eps_(-1.0), dt_(0.0), coarse_corr_scale_(1.0),
+    stage_diagnostic_reference_scale_(1.0), max_transient_growth_(1.0),
+    niter_(-1), max_vcycles_(100), npresmooth_(1),
+    npostsmooth_(1), stage_diagnostic_vcycle_(-1), divergence_patience_(1),
+    coffset_(0), fprolongation_(0), mporder_(-1), nmpcoeff_(0), mpo_(3), autompo_(false),
+    nodipole_(false), nb_rank_(0) {
   std::cout << std::scientific << std::setprecision(15);
 
-  if (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1) {
+  if (!allow_low_dimension &&
+      (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in MultigridDriver::MultigridDriver" << std::endl
         << "Currently the Multigrid solver works only in 3D." << std::endl;
@@ -340,15 +353,24 @@ void MultigridDriver::CheckBoundaryFunctions() {
   }
 
   // check periodic boundary conditions
-  for (int i = 0; i < 6; ++i) {
-    if (pmy_mesh_->mesh_bcs[i] == BoundaryFlag::periodic
-     || mg_mesh_bcs_[i] == BoundaryFlag::periodic) {
-      if (pmy_mesh_->mesh_bcs[i] != mg_mesh_bcs_[i]) {
-        std::stringstream msg;
-        msg << "### FATAL ERROR in MGGravityDriver::CheckBoundaryFunctions" << std::endl
-            << "When periodic boundary condition is set either for" << std::endl
-            << "Multigrid or for the main part, both must be periodic." << std::endl;
-        ATHENA_ERROR(msg);
+  if (EnforcePeriodicBoundaryConsistency()) {
+    for (int i = 0; i < 6; ++i) {
+      if (pmy_mesh_->mesh_bcs[i] == BoundaryFlag::periodic
+       || mg_mesh_bcs_[i] == BoundaryFlag::periodic) {
+        // A periodic gas/radiation box may still use isolated self-gravity.
+        // Multipole is an explicit physical boundary for the multigrid solve,
+        // so it does not need to share the main mesh's periodic topology.
+        const bool isolated_gravity =
+            (pmy_mesh_->mesh_bcs[i] == BoundaryFlag::periodic
+             && mg_mesh_bcs_[i] == BoundaryFlag::mg_multipole);
+        if (pmy_mesh_->mesh_bcs[i] != mg_mesh_bcs_[i] && !isolated_gravity) {
+          std::stringstream msg;
+          msg << "### FATAL ERROR in MGGravityDriver::CheckBoundaryFunctions" << std::endl
+              << "When periodic boundary condition is set either for" << std::endl
+              << "Multigrid or for the main part, both must be periodic " << std::endl
+              << "unless Multigrid uses an isolated multipole boundary." << std::endl;
+          ATHENA_ERROR(msg);
+        }
       }
     }
   }
@@ -401,10 +423,10 @@ void MultigridDriver::SubtractAverage(MGVariable type) {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void MultigridDriver::SetupMultigrid(Real dt, bool ftrivial)
+//! \fn void MultigridDriver::SetupMultigrid(bool ftrivial)
 //  \brief initialize the source assuming that the source terms are already loaded
 
-void MultigridDriver::SetupMultigrid(Real dt, bool ftrivial) {
+void MultigridDriver::SetupMultigrid(bool ftrivial) {
   locrootlevel_ = pmy_mesh_->root_level;
   nrootlevel_ = mgroot_->GetNumberOfLevels();
   nmblevel_ = vmg_[0]->GetNumberOfLevels();
@@ -505,11 +527,8 @@ void MultigridDriver::SetupMultigrid(Real dt, bool ftrivial) {
   }
 
   if (!ftrivial) {
-    if (ncoeff_ > 0)
-      SetupCoefficients();
-    if (nmatrix_ > 0)
-      CalculateMatrix(dt);
-
+    SetupCoefficients();
+    CalculateMatrixAll();
     if (mode_ == 0) { // FMG
 #pragma omp parallel for num_threads(nthreads_)
       for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
@@ -533,11 +552,14 @@ void MultigridDriver::SetupMultigrid(Real dt, bool ftrivial) {
 //! \brief Setup coefficients
 
 void MultigridDriver::SetupCoefficients() {
+  if (ncoeff_ == 0)
+    return;
 #pragma omp parallel for num_threads(nthreads_)
   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
     Multigrid *pmg = *itr;
     pmg->RestrictCoefficients();
   }
+  TransferFromBlocksToRoot(false);
   TransferCoefficientFromBlocksToRoot();
   if (nreflevel_ > 0) {
     const int &ngh = mgroot_->ngh_;
@@ -556,8 +578,11 @@ void MultigridDriver::SetupCoefficients() {
         int oj = (static_cast<int>(loc.lx2) & 1) + ngh;
         int ok = (static_cast<int>(loc.lx3) & 1) + ngh;
         MGOctet &coct = octets_[l-1][oid];
-        for (int v = 0; v < ncoeff_; ++v)
-          coct.coeff(v, ok, oj, oi) = RestrictOne(foct.coeff, v, ngh, ngh, ngh);
+        RestrictCoefficientCell(coct.coeff, foct.coeff, ok, oj, oi, ngh, ngh, ngh);
+        for (int v = 0; v < nvar_; ++v) {
+          coct.u(v, ok, oj, oi) = RestrictOne(foct.u, v, ngh, ngh, ngh);
+          coct.src(v, ok, oj, oi) = RestrictOne(foct.src, v, ngh, ngh, ngh);
+        }
       }
     }
 #pragma omp parallel for num_threads(nthreads_)
@@ -567,9 +592,14 @@ void MultigridDriver::SetupCoefficients() {
       int lx1 = static_cast<int>(loc.lx1) + mgroot_->ngh_;
       int lx2 = static_cast<int>(loc.lx2) + mgroot_->ngh_;
       int lx3 = static_cast<int>(loc.lx3) + mgroot_->ngh_;
-      for (int v = 0; v < ncoeff_; ++v)
-        mgroot_->coeff_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
-          = RestrictOne(oct.coeff, v, ngh, ngh, ngh);
+      RestrictCoefficientCell(mgroot_->coeff_[mgroot_->nlevel_-1], oct.coeff,
+                              lx3, lx2, lx1, ngh, ngh, ngh);
+      for (int v = 0; v < nvar_; ++v) {
+        mgroot_->u_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
+          = RestrictOne(oct.u, v, ngh, ngh, ngh);
+        mgroot_->src_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
+          = RestrictOne(oct.src, v, ngh, ngh, ngh);
+      }
     }
   }
   mgroot_->RestrictCoefficients();
@@ -627,6 +657,109 @@ void MultigridDriver::SetupCoefficients() {
     mgroot_->pmgbval->ApplyPhysicalBoundaries(0, true);
   }
   mgroot_->current_level_ = nrootlevel_ - 1;
+  current_level_ = ntotallevel_ - 1;
+
+  return;
+}
+
+
+//----------------------------------------------------------------------------------------
+//! \fn void MultigridDriver::SetupCoefficient(int n)
+//! \brief Update one cell-centered coefficient while retaining the cached hierarchy
+
+void MultigridDriver::SetupCoefficient(int n) {
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+    (*itr)->RestrictCoefficient(n);
+  }
+  TransferCoefficientFromBlocksToRoot(n);
+
+  if (nreflevel_ > 0) {
+    const int ngh = mgroot_->ngh_;
+    for (int l = nreflevel_ - 1; l >= 1; --l) {
+#pragma omp parallel for num_threads(nthreads_)
+      for (int o = 0; o < noctets_[l]; ++o) {
+        MGOctet &fine = octets_[l][o];
+        LogicalLocation coarse_loc;
+        coarse_loc.lx1 = fine.loc.lx1 >> 1;
+        coarse_loc.lx2 = fine.loc.lx2 >> 1;
+        coarse_loc.lx3 = fine.loc.lx3 >> 1;
+        coarse_loc.level = fine.loc.level - 1;
+        MGOctet &coarse = octets_[l-1][octetmap_[l-1][coarse_loc]];
+        const int ci = (static_cast<int>(fine.loc.lx1) & 1) + ngh;
+        const int cj = (static_cast<int>(fine.loc.lx2) & 1) + ngh;
+        const int ck = (static_cast<int>(fine.loc.lx3) & 1) + ngh;
+        coarse.coeff(n,ck,cj,ci) = RestrictOne(fine.coeff, n, ngh, ngh, ngh);
+      }
+    }
+#pragma omp parallel for num_threads(nthreads_)
+    for (int o = 0; o < noctets_[0]; ++o) {
+      MGOctet &oct = octets_[0][o];
+      const int i = static_cast<int>(oct.loc.lx1) + ngh;
+      const int j = static_cast<int>(oct.loc.lx2) + ngh;
+      const int k = static_cast<int>(oct.loc.lx3) + ngh;
+      mgroot_->coeff_[mgroot_->nlevel_-1](n,k,j,i) =
+          RestrictOne(oct.coeff, n, ngh, ngh, ngh);
+    }
+  }
+  mgroot_->RestrictCoefficient(n);
+}
+
+
+//----------------------------------------------------------------------------------------
+//! \fn void MultigridDiffusionDriver::RestrictInitialData
+//! \brief Setup initial data
+
+void MultigridDriver::RestrictInitialData() {
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
+    Multigrid *pmg = *itr;
+    pmg->RestrictInitialData();
+  }
+  // Initialize both source and solution on refined octets/root.  The linear
+  // correction scheme needs this even with FAS disabled; otherwise octet u
+  // contains uninitialized or stale corrections.
+  TransferFromBlocksToRoot(false, true);
+  if (nreflevel_ > 0) {
+    const int &ngh = mgroot_->ngh_;
+    for (int l = nreflevel_ - 1; l >= 1; --l) {
+      // fine octets to coarse octets
+#pragma omp parallel for num_threads(nthreads_)
+      for (int o = 0; o < noctets_[l]; ++o) {
+        MGOctet &foct = octets_[l][o];
+        const LogicalLocation &loc = foct.loc;
+        LogicalLocation cloc;
+        cloc.lx1 = (loc.lx1 >> 1);
+        cloc.lx2 = (loc.lx2 >> 1);
+        cloc.lx3 = (loc.lx3 >> 1);
+        cloc.level = loc.level - 1;
+        int oid = octetmap_[l-1][cloc];
+        int oi = (static_cast<int>(loc.lx1) & 1) + ngh;
+        int oj = (static_cast<int>(loc.lx2) & 1) + ngh;
+        int ok = (static_cast<int>(loc.lx3) & 1) + ngh;
+        MGOctet &coct = octets_[l-1][oid];
+        for (int v = 0; v < nvar_; ++v) {
+          coct.u(v, ok, oj, oi) = RestrictOne(foct.u, v, ngh, ngh, ngh);
+          coct.src(v, ok, oj, oi) = RestrictOne(foct.src, v, ngh, ngh, ngh);
+        }
+      }
+    }
+#pragma omp parallel for num_threads(nthreads_)
+    for (int o = 0; o < noctets_[0]; ++o) { // octets to the root grid
+      MGOctet &oct = octets_[0][o];
+      const LogicalLocation &loc = oct.loc;
+      int lx1 = static_cast<int>(loc.lx1) + mgroot_->ngh_;
+      int lx2 = static_cast<int>(loc.lx2) + mgroot_->ngh_;
+      int lx3 = static_cast<int>(loc.lx3) + mgroot_->ngh_;
+      for (int v = 0; v < nvar_; ++v) {
+        mgroot_->u_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
+          = RestrictOne(oct.u, v, ngh, ngh, ngh);
+        mgroot_->src_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
+          = RestrictOne(oct.src, v, ngh, ngh, ngh);
+      }
+    }
+  }
+  mgroot_->RestrictInitialData();
 
   return;
 }
@@ -636,15 +769,16 @@ void MultigridDriver::SetupCoefficients() {
 //! \fn void MultigridDriver::TransferFromBlocksToRoot(bool initflag)
 //! \brief collect the coarsest data and transfer to the root grid
 
-void MultigridDriver::TransferFromBlocksToRoot(bool initflag) {
-  int nv = nvar_, ngh = mgroot_->ngh_;
-  if (ffas_ && !initflag) nv*=2;
+void MultigridDriver::TransferFromBlocksToRoot(bool initflag, bool transfer_u) {
+  const bool send_u = (ffas_ && !initflag) || transfer_u;
+  int nv = send_u ? 2*nvar_ : nvar_;
+  int ngh = mgroot_->ngh_;
 #pragma omp parallel for num_threads(nthreads_)
   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
     Multigrid *pmg = *itr;
     for (int v = 0; v < nvar_; ++v)
       rootbuf_[pmg->pmy_block_->gid*nv+v]=pmg->GetCoarsestData(MGVariable::src, v);
-    if (ffas_ && !initflag) {
+    if (send_u) {
       for (int v = 0; v < nvar_; ++v)
         rootbuf_[pmg->pmy_block_->gid*nv+nvar_+v]=pmg->GetCoarsestData(MGVariable::u, v);
     }
@@ -655,7 +789,7 @@ void MultigridDriver::TransferFromBlocksToRoot(bool initflag) {
     MPI_Allgather(MPI_IN_PLACE, nb_rank_*nv, MPI_ATHENA_REAL,
                   rootbuf_, nb_rank_*nv, MPI_ATHENA_REAL, MPI_COMM_MULTIGRID);
   } else {
-    if (ffas_ && !initflag)
+    if (send_u)
       MPI_Allgatherv(MPI_IN_PLACE, nblist_[Globals::my_rank]*nv, MPI_ATHENA_REAL,
                      rootbuf_, nvlist_, nvslist_, MPI_ATHENA_REAL, MPI_COMM_MULTIGRID);
     else
@@ -671,11 +805,14 @@ void MultigridDriver::TransferFromBlocksToRoot(bool initflag) {
     int j = static_cast<int>(loc.lx2);
     int k = static_cast<int>(loc.lx3);
     if (loc.level == locrootlevel_) {
+      int ri = i + mgroot_->ngh_;
+      int rj = j + mgroot_->ngh_;
+      int rk = k + mgroot_->ngh_;
       for (int v = 0; v < nvar_; ++v)
-        mgroot_->SetData(MGVariable::src, v, k, j, i, rootbuf_[n*nv+v]);
-      if (ffas_ && !initflag) {
+        mgroot_->src_[mgroot_->nlevel_-1](v, rk, rj, ri) = rootbuf_[n*nv+v];
+      if (send_u) {
         for (int v = 0; v < nvar_; ++v)
-          mgroot_->SetData(MGVariable::u, v, k, j, i, rootbuf_[n*nv+nvar_+v]);
+          mgroot_->u_[mgroot_->nlevel_-1](v, rk, rj, ri) = rootbuf_[n*nv+nvar_+v];
       }
     } else {
       LogicalLocation oloc;
@@ -691,7 +828,7 @@ void MultigridDriver::TransferFromBlocksToRoot(bool initflag) {
       MGOctet &oct = octets_[olev][oid];
       for (int v = 0; v < nvar_; ++v)
         oct.src(v,ok,oj,oi) = rootbuf_[n*nv+v];
-      if (ffas_ && !initflag) {
+      if (send_u) {
         for (int v = 0; v < nvar_; ++v)
           oct.u(v,ok,oj,oi) = rootbuf_[n*nv+nvar_+v];
       }
@@ -713,6 +850,7 @@ void MultigridDriver::TransferFromRootToBlocks(bool folddata) {
   }
 #pragma omp parallel for num_threads(nthreads_)
   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
+    // std::cout << "itr = " << (itr - vmg_.begin()) << std::endl;
     Multigrid *pmg = *itr;
     pmg->SetFromRootGrid(folddata);
   }
@@ -750,8 +888,11 @@ void MultigridDriver::TransferCoefficientFromBlocksToRoot() {
     int j = static_cast<int>(loc.lx2);
     int k = static_cast<int>(loc.lx3);
     if (loc.level == locrootlevel_) {
+      int ri = i + mgroot_->ngh_;
+      int rj = j + mgroot_->ngh_;
+      int rk = k + mgroot_->ngh_;
       for (int v = 0; v < ncoeff_; ++v)
-        mgroot_->SetData(MGVariable::coeff, v, k, j, i, rootbuf_[n*ncoeff_+v]);
+        mgroot_->coeff_[mgroot_->nlevel_-1](v, rk, rj, ri) = rootbuf_[n*ncoeff_+v];
     } else {
       LogicalLocation oloc;
       oloc.lx1 = (loc.lx1 >> 1);
@@ -773,12 +914,60 @@ void MultigridDriver::TransferCoefficientFromBlocksToRoot() {
 }
 
 
+//----------------------------------------------------------------------------------------
+//! \fn void MultigridDriver::TransferCoefficientFromBlocksToRoot(int v)
+//! \brief Transfer one changing coefficient instead of all coefficient components
+
+void MultigridDriver::TransferCoefficientFromBlocksToRoot(int v) {
+  const int ngh = mgroot_->ngh_;
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+    Multigrid *pmg = *itr;
+    rootbuf_[pmg->pmy_block_->gid] = pmg->GetCoarsestData(MGVariable::coeff, v);
+  }
+#ifdef MPI_PARALLEL
+  if (nb_rank_ > 0) {
+    MPI_Allgather(MPI_IN_PLACE, nb_rank_, MPI_ATHENA_REAL,
+                  rootbuf_, nb_rank_, MPI_ATHENA_REAL, MPI_COMM_MULTIGRID);
+  } else {
+    MPI_Allgatherv(MPI_IN_PLACE, nblist_[Globals::my_rank], MPI_ATHENA_REAL,
+                   rootbuf_, nblist_, nslist_, MPI_ATHENA_REAL, MPI_COMM_MULTIGRID);
+  }
+#endif
+
+#pragma omp parallel for num_threads(nthreads_)
+  for (int b = 0; b < nbtotal_; ++b) {
+    const LogicalLocation &loc = pmy_mesh_->loclist[b];
+    const int i = static_cast<int>(loc.lx1);
+    const int j = static_cast<int>(loc.lx2);
+    const int k = static_cast<int>(loc.lx3);
+    if (loc.level == locrootlevel_) {
+      mgroot_->coeff_[mgroot_->nlevel_-1](v,k+ngh,j+ngh,i+ngh) = rootbuf_[b];
+    } else {
+      LogicalLocation oloc;
+      oloc.lx1 = loc.lx1 >> 1;
+      oloc.lx2 = loc.lx2 >> 1;
+      oloc.lx3 = loc.lx3 >> 1;
+      oloc.level = loc.level - 1;
+      MGOctet &oct = octets_[oloc.level-locrootlevel_]
+                             [octetmap_[oloc.level-locrootlevel_][oloc]];
+      oct.coeff(v,(k&1)+ngh,(j&1)+ngh,(i&1)+ngh) = rootbuf_[b];
+    }
+  }
+}
+
+
 
 //----------------------------------------------------------------------------------------
 //! \fn void MultigridDriver::FMGProlongate()
 //! \brief Prolongation for FMG Cycle
 
 void MultigridDriver::FMGProlongate() {
+  // std::cout << "In FMGProlongate: current_level " << current_level_ << std::endl;
+  // std::cout << "nrootlebel_: " << nrootlevel_ << std::endl;
+  // std::cout << "nreflevel_: " << nreflevel_ << std::endl;
+  // std::cout << "tmp: " << (nrootlevel_ + nreflevel_ - 1) << std::endl;
+
   int flag=0;
   if (current_level_ == nrootlevel_ + nreflevel_ - 1) {
     mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
@@ -809,6 +998,10 @@ void MultigridDriver::FMGProlongate() {
 //! \brief prolongation and smoothing one level
 
 void MultigridDriver::OneStepToFiner(int nsmooth) {
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] enter finer level=" << current_level_
+              << " nsmooth=" << nsmooth << std::endl;
+  }
   int ngh=mgroot_->ngh_;
   int flag=0;
   if (current_level_ == nrootlevel_ + nreflevel_ - 1) {
@@ -829,11 +1022,12 @@ void MultigridDriver::OneStepToFiner(int nsmooth) {
     ProlongateAndCorrectOctets();
     current_level_++;
     for (int n = 0; n < nsmooth; ++n) {
+      const int first_color = (symmetric_rb_ || consistent_rb_colors_) ? 0 : coffset_;
       SetBoundariesOctets(false, false, false);
-      SmoothOctets(coffset_);
+      SmoothOctets(first_color);
       if (redblack_) {
         SetBoundariesOctets(false, false, false);
-        SmoothOctets(1-coffset_);
+        SmoothOctets(1-first_color);
       }
     }
   } else { // root grid
@@ -841,13 +1035,18 @@ void MultigridDriver::OneStepToFiner(int nsmooth) {
     mgroot_->ProlongateAndCorrectBlock();
     current_level_++;
     for (int n = 0; n < nsmooth; ++n) {
+      const int first_color = (symmetric_rb_ || consistent_rb_colors_) ? 0 : coffset_;
       mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
-      mgroot_->SmoothBlock(coffset_);
+      mgroot_->SmoothBlock(first_color);
       if (redblack_) {
         mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
-        mgroot_->SmoothBlock(1-coffset_);
+        mgroot_->SmoothBlock(1-first_color);
       }
     }
+  }
+
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] leave finer level=" << current_level_ << std::endl;
   }
 
   return;
@@ -859,10 +1058,22 @@ void MultigridDriver::OneStepToFiner(int nsmooth) {
 //! \brief smoothing and restriction one level
 
 void MultigridDriver::OneStepToCoarser(int nsmooth) {
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] enter coarser level=" << current_level_
+              << " nsmooth=" << nsmooth << std::endl;
+  }
   int ngh=mgroot_->ngh_;
   if (current_level_ >= nrootlevel_ + nreflevel_) { // MeshBlocks
+    if (fshowdef_ && Globals::my_rank == 0) {
+      std::cout << "[MG trace] meshblock coarsen tasklist start level="
+                << current_level_ << std::endl;
+    }
     mgtlist_->SetMGTaskListToCoarser(nsmooth, ngh);
     mgtlist_->DoTaskListOneStage(this);
+    if (fshowdef_ && Globals::my_rank == 0) {
+      std::cout << "[MG trace] meshblock coarsen tasklist done level="
+                << current_level_ << std::endl;
+    }
     if (current_level_ == nrootlevel_ + nreflevel_) {
       TransferFromBlocksToRoot(false);
       if (!ffas_) {
@@ -872,16 +1083,18 @@ void MultigridDriver::OneStepToCoarser(int nsmooth) {
       }
     }
   } else if (current_level_ > nrootlevel_-1) { // refined octets
+    // std::cout << "Refined octets coarsening, fmglevel_: " << fmglevel_ << std::endl;
     SetBoundariesOctets(false, false, false);
     if (ffas_ && current_level_ < fmglevel_) {
       StoreOldDataOctets();
       CalculateFASRHSOctets();
     }
     for (int n=0; n<nsmooth; ++n) {
-      SmoothOctets(coffset_);
+      const int first_color = (symmetric_rb_ || consistent_rb_colors_) ? 0 : coffset_;
+      SmoothOctets(first_color);
       SetBoundariesOctets(false, false, false);
       if (redblack_) {
-        SmoothOctets(1-coffset_);
+        SmoothOctets(1-first_color);
         SetBoundariesOctets(false, false, false);
       }
     }
@@ -897,10 +1110,11 @@ void MultigridDriver::OneStepToCoarser(int nsmooth) {
       mgroot_->CalculateFASRHSBlock();
     }
     for (int n = 0; n < nsmooth; ++n) {
-      mgroot_->SmoothBlock(coffset_);
+      const int first_color = (symmetric_rb_ || consistent_rb_colors_) ? 0 : coffset_;
+      mgroot_->SmoothBlock(first_color);
       mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
       if (redblack_) {
-        mgroot_->SmoothBlock(1-coffset_);
+        mgroot_->SmoothBlock(1-first_color);
         mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
       }
     }
@@ -908,6 +1122,10 @@ void MultigridDriver::OneStepToCoarser(int nsmooth) {
   }
 
   current_level_--;
+
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] leave coarser level=" << current_level_ << std::endl;
+  }
 
   return;
 }
@@ -919,12 +1137,244 @@ void MultigridDriver::OneStepToCoarser(int nsmooth) {
 
 void MultigridDriver::SolveVCycle(int npresmooth, int npostsmooth) {
   int startlevel=current_level_;
+  // For the level diagnostic, split the MeshBlock-local downward/upward task lists.
+  // This exposes smoothing, restriction, and prolongation separately at every local
+  // multigrid level.  Octet/root levels retain their original task sequence.  When the
+  // diagnostic is disabled, the original V-cycle task sequence is unchanged.
+  const bool split_block_stages =
+      (stage_diagnostics_active_ || residual_minimizing_prolongation_)
+      && startlevel >= nrootlevel_ + nreflevel_;
+  const int block_level_min = nrootlevel_ + nreflevel_;
+  auto stage_defect = [&]() -> Real {
+    Real defect = 0.0;
+    for (int v = 0; v < nvar_; ++v)
+      defect += CalculateDefectNorm(MGNormType::l2, v);
+    return defect;
+  };
+  auto smooth_block_level = [&](int nsmooth) {
+    int remaining = nsmooth;
+    while (remaining > 0) {
+      const int chunk = std::min(remaining, 2);
+      mgtlist_->SetMGTaskListSmoothOnly(chunk);
+      mgtlist_->DoTaskListOneStage(this);
+      remaining -= chunk;
+    }
+    // Refresh the final ghost zones before evaluating a defect or restricting it.
+    mgtlist_->SetMGTaskListBoundaryCommunication();
+    mgtlist_->DoTaskListOneStage(this);
+  };
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] start V-cycle startlevel=" << startlevel
+              << " npresmooth=" << npresmooth
+              << " npostsmooth=" << npostsmooth << std::endl;
+  }
   coffset_ ^= 1;
-  while (current_level_ > 0)
-    OneStepToCoarser(npresmooth);
+  const int presmooth_coffset = coffset_;
+  if (smoothing_only_ && startlevel >= nrootlevel_ + nreflevel_) {
+    const int ngh = mgroot_->ngh_;
+    mgtlist_->SetMGTaskListSmoothOnly(npresmooth + npostsmooth);
+    mgtlist_->DoTaskListOneStage(this);
+    return;
+  }
+  Real before_pre = 0.0;
+  Real after_pre = 0.0;
+  Real coarse_after_restrict = 0.0;
+  Real coarse_before_prolong = 0.0;
+  Real after_prolong = 0.0;
+  Real after_post = 0.0;
+  const bool measure_block_coarse = split_block_stages
+      && startlevel > nrootlevel_ + nreflevel_;
+  while (current_level_ > 0) {
+    if (split_block_stages && current_level_ >= block_level_min) {
+      const int fine_level = current_level_;
+      const Real before_smooth = stage_defect();
+      smooth_block_level(npresmooth);
+      const Real after_smooth = stage_defect();
+      OneStepToCoarser(0);
+      const bool coarse_valid = current_level_ >= block_level_min;
+      const Real after_restrict = coarse_valid ? stage_defect() : 0.0;
+      if (fine_level == startlevel) {
+        before_pre = before_smooth;
+        after_pre = after_smooth;
+        if (coarse_valid) coarse_after_restrict = after_restrict;
+      }
+      if (stage_diagnostics_active_ && Globals::my_rank == 0) {
+        std::cout << "[NRFLD MG level] vcycle=" << stage_diagnostic_vcycle_
+                  << " phase=down fine_level=" << fine_level
+                  << " before_smooth=" << before_smooth
+                  << " after_smooth=" << after_smooth
+                  << " smooth_factor="
+                  << after_smooth/std::max(before_smooth, TINY_NUMBER)
+                  << " coarse_level=" << current_level_
+                  << " coarse_valid=" << coarse_valid
+                  << " after_restrict=" << after_restrict
+                  << " restriction_factor="
+                  << (coarse_valid
+                      ? after_restrict/std::max(after_smooth, TINY_NUMBER) : 0.0)
+                  << std::endl;
+      }
+    } else {
+      OneStepToCoarser(npresmooth);
+    }
+  }
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] reached coarsest current_level=" << current_level_
+              << std::endl;
+  }
   SolveCoarsestGrid();
-  while (current_level_ < startlevel)
-    OneStepToFiner(npostsmooth);
+  // Reverse the color order on the upward leg when requested.  The resulting
+  // symmetric red-black smoother is substantially less sensitive to the
+  // non-Galerkin AMR coarse/fine transfer than using the same order twice.
+  if (symmetric_rb_ && redblack_) coffset_ ^= 1;
+  while (current_level_ < startlevel) {
+    const int coarse_level = current_level_;
+    const int fine_level = coarse_level + 1;
+    if (split_block_stages && fine_level >= block_level_min) {
+      const bool coarse_valid = coarse_level >= block_level_min;
+      Real before_prolong = 0.0;
+      std::vector<AthenaArray<Real>> fine_defect_before;
+      std::vector<AthenaArray<Real>> fine_data_before;
+      if (coarse_valid) {
+        // The previous upward smoothing leaves the correction interior updated but its
+        // ghost zones stale.  Refresh them before measuring the coarse equation.  The
+        // following prolongation task would perform the same communication.
+        mgtlist_->SetMGTaskListBoundaryCommunication();
+        mgtlist_->DoTaskListOneStage(this);
+        before_prolong = stage_defect();
+        fine_defect_before.reserve(vmg_.size());
+        if (residual_minimizing_prolongation_)
+          fine_data_before.reserve(vmg_.size());
+        for (auto *base : vmg_) {
+          Multigrid *pmg = static_cast<Multigrid*>(base);
+          fine_defect_before.push_back(
+              pmg->GetDefectAtLevel(pmg->GetCurrentLevel() + 1));
+          if (residual_minimizing_prolongation_)
+            fine_data_before.push_back(
+                pmg->u_[pmg->GetCurrentLevel() + 1]);
+        }
+      }
+      OneStepToFiner(0);
+      Real level_after_prolong = stage_defect();
+      if (coarse_valid && stage_diagnostics_active_) {
+        std::size_t block = 0;
+        for (auto *base : vmg_) {
+          Multigrid *pmg = static_cast<Multigrid*>(base);
+          pmg->PrintGalerkinMismatch(fine_defect_before[block++], coarse_level,
+                                     stage_diagnostic_vcycle_);
+        }
+      }
+      Real correction_beta = 1.0;
+      if (coarse_valid && residual_minimizing_prolongation_) {
+        long double numerator = 0.0L;
+        long double denominator = 0.0L;
+        std::size_t block = 0;
+        for (auto *base : vmg_) {
+          Multigrid *pmg = static_cast<Multigrid*>(base);
+          const int level = pmg->GetCurrentLevel();
+          const int ll = pmg->nlevel_ - 1 - level;
+          const int is = pmg->ngh_, js = pmg->ngh_, ks = pmg->ngh_;
+          const int ie = is + (pmg->size_.nx1 >> ll) - 1;
+          const int je = js + (pmg->size_.nx2 >> ll) - 1;
+          const int ke = ks + (pmg->size_.nx3 >> ll) - 1;
+          const AthenaArray<Real> &before = fine_defect_before[block];
+          const AthenaArray<Real> &after = pmg->def_[level];
+          for (int n = 0; n < pmg->nvar_; ++n)
+            for (int k = ks; k <= ke; ++k)
+              for (int j = js; j <= je; ++j)
+                for (int i = is; i <= ie; ++i) {
+                  const long double q = static_cast<long double>(before(n,k,j,i))
+                                      - after(n,k,j,i);
+                  numerator += static_cast<long double>(before(n,k,j,i))*q;
+                  denominator += q*q;
+                }
+          ++block;
+        }
+#ifdef MPI_PARALLEL
+        long double sums[2] = {numerator, denominator};
+        MPI_Allreduce(MPI_IN_PLACE, sums, 2, MPI_LONG_DOUBLE, MPI_SUM,
+                      MPI_COMM_MULTIGRID);
+        numerator = sums[0];
+        denominator = sums[1];
+#endif
+        if (denominator > std::numeric_limits<long double>::min())
+          correction_beta = static_cast<Real>(numerator/denominator);
+        else
+          correction_beta = 0.0;
+        correction_beta = std::max(static_cast<Real>(0.0),
+                                   std::min(static_cast<Real>(1.0), correction_beta));
+
+        block = 0;
+        for (auto *base : vmg_) {
+          Multigrid *pmg = static_cast<Multigrid*>(base);
+          AthenaArray<Real> &after = pmg->u_[pmg->GetCurrentLevel()];
+          const AthenaArray<Real> &before = fine_data_before[block++];
+          for (std::size_t q = 0; q < after.GetSize(); ++q)
+            after.data()[q] = before.data()[q]
+                            + correction_beta*(after.data()[q] - before.data()[q]);
+        }
+        mgtlist_->SetMGTaskListBoundaryCommunication();
+        mgtlist_->DoTaskListOneStage(this);
+        level_after_prolong = stage_defect();
+        if (stage_diagnostics_active_ && Globals::my_rank == 0) {
+          std::cout << "[NRFLD MG coarse line search] vcycle="
+                    << stage_diagnostic_vcycle_
+                    << " coarse_level=" << coarse_level
+                    << " fine_level=" << fine_level
+                    << " numerator=" << static_cast<Real>(numerator)
+                    << " denominator=" << static_cast<Real>(denominator)
+                    << " beta=" << correction_beta
+                    << " residual=" << level_after_prolong << std::endl;
+        }
+      }
+      smooth_block_level(npostsmooth);
+      const Real level_after_smooth = stage_defect();
+      if (stage_diagnostics_active_ && Globals::my_rank == 0) {
+        std::cout << "[NRFLD MG level] vcycle=" << stage_diagnostic_vcycle_
+                  << " phase=up coarse_level=" << coarse_level
+                  << " coarse_valid=" << coarse_valid
+                  << " before_prolong=" << before_prolong
+                  << " fine_level=" << fine_level
+                  << " after_prolong=" << level_after_prolong
+                  << " after_smooth=" << level_after_smooth
+                  << " smooth_factor="
+                  << level_after_smooth/std::max(level_after_prolong, TINY_NUMBER)
+                  << std::endl;
+      }
+      if (fine_level == startlevel) {
+        if (coarse_valid) coarse_before_prolong = before_prolong;
+        after_prolong = level_after_prolong;
+        after_post = level_after_smooth;
+      }
+    } else {
+      OneStepToFiner(npostsmooth);
+    }
+  }
+  if (stage_diagnostics_active_ && Globals::my_rank == 0) {
+    std::cout << "[NRFLD MG transfer] vcycle=" << stage_diagnostic_vcycle_
+              << " level=" << current_level_
+              << " before_pre=" << before_pre
+              << " after_pre_before_restrict=" << after_pre
+              << " coarse_metrics_valid=" << measure_block_coarse
+              << " coarse_after_restrict=" << coarse_after_restrict
+              << " restriction_factor="
+              << coarse_after_restrict/std::max(after_pre, TINY_NUMBER)
+              << " coarse_before_prolong=" << coarse_before_prolong
+              << " coarse_solve_factor="
+              << coarse_before_prolong/std::max(coarse_after_restrict, TINY_NUMBER)
+              << " after_prolong_before_post=" << after_prolong
+              << " correction_factor="
+              << after_prolong/std::max(after_pre, TINY_NUMBER)
+              << " after_post=" << after_post
+              << " post_factor="
+              << after_post/std::max(after_prolong, TINY_NUMBER)
+              << " full_factor="
+              << after_post/std::max(before_pre, TINY_NUMBER) << std::endl;
+  }
+  coffset_ = presmooth_coffset;
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "[MG trace] finish V-cycle current_level=" << current_level_
+              << std::endl;
+  }
   return;
 }
 
@@ -934,11 +1384,25 @@ void MultigridDriver::SolveVCycle(int npresmooth, int npostsmooth) {
 //! \brief Solve the FMG Cycle using the V(1,1) or F(0,1) cycle
 
 void MultigridDriver::SolveFMGCycle() {
+  // std::cout << "ntotallevel_ " << ntotallevel_ << std::endl;
+  Real def = 0.0;
+  for (int v = 0; v < nvar_; ++v)
+    def += CalculateDefectNorm(MGNormType::l2, v);
+  if (Globals::my_rank == 0 && fshowdef_)
+    std::cout << "Before FMG defect L2-norm : " << def << std::endl;
+
   for (fmglevel_ = 0; fmglevel_ < ntotallevel_; fmglevel_++) {
     SolveVCycle(npresmooth_, npostsmooth_);
-    if (fmglevel_ != ntotallevel_-1)
+    if (fmglevel_ != ntotallevel_-1) {
       FMGProlongate();
+    }
   }
+  // std::cout << "fmglevel_ " << fmglevel_ << std::endl;
+  def = 0.0;
+  for (int v = 0; v < nvar_; ++v)
+    def += CalculateDefectNorm(MGNormType::l2, v);
+  if (Globals::my_rank == 0 && fshowdef_)
+    std::cout << "After FMG defect L2-norm : " << def << std::endl;
   fmglevel_ = ntotallevel_ - 1;
   if (fsubtract_average_)
     SubtractAverage(MGVariable::u);
@@ -956,45 +1420,122 @@ void MultigridDriver::SolveFMGCycle() {
 
 void MultigridDriver::SolveIterative() {
   int n = 0;
+  int slow_count = 0;
+  Real slow_worst_factor = 0.0;
   Real def = 0.0, defmax = 0.0;
+  Real source_norm = 1.0;
+  if (relative_defect_) {
+    source_norm = 0.0;
+    for (int v = 0; v < nvar_; ++v)
+      source_norm += CalculateSourceNorm(v);
+    source_norm = std::max(source_norm, static_cast<Real>(1.0e-30));
+  }
   for (int v = 0; v < nvar_; ++v) {
     def += CalculateDefectNorm(MGNormType::l2, v);
 //    defmax = std::max(defmax, CalculateDefectNorm(MGNormType::max, v));
   }
-//  if (Globals::my_rank == 0)
-//    std::cout << "initial defect " << def << " max " << defmax << std::endl;
+  def /= source_norm;
+
+  // Preserve the best finest-grid iterate across the full linear solve.  A
+  // patience of one gives the historical monotone behavior.  Larger values
+  // permit bounded transient growth but can never return an iterate worse
+  // than this saved state.
+  Real best_def = def;
+  int cycles_without_best = 0;
+#pragma omp parallel for num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+    Multigrid *pmg = *itr;
+    AthenaArray<Real> &u = pmg->u_[pmg->current_level_];
+    std::memcpy(pmg->iteration_backup_.data(), u.data(), u.GetSizeInBytes());
+  }
+
   while (def > eps_) {
+    const Real scale_tol = 16.0*std::numeric_limits<Real>::epsilon()
+                         * std::max(std::abs(stage_diagnostic_reference_scale_),
+                                    static_cast<Real>(1.0));
+    stage_diagnostic_vcycle_ = n;
+    stage_diagnostics_active_ = stage_diagnostics_ && n <= 1
+        && std::abs(coarse_corr_scale_ - stage_diagnostic_reference_scale_) <= scale_tol;
     SolveVCycle(npresmooth_, npostsmooth_);
-    Real olddef = def, oldmax = defmax;
+    stage_diagnostics_active_ = false;
+    Real olddef = def;
     def = 0.0, defmax = 0.0;
     for (int v = 0; v < nvar_; ++v) {
       def += CalculateDefectNorm(MGNormType::l2, v);
 //      defmax = std::max(defmax, CalculateDefectNorm(MGNormType::max, v));
     }
-//    if (Globals::my_rank == 0)
-//      std::cout << "[debug] niter " << n << " def " << def << " convergence factor "
-//                << def/olddef<< " defmax  "<< defmax << " cf "
-//                <<  defmax/oldmax << std::endl;
-    if (def/olddef > 0.9) {
-      if (eps_ == 0.0) break;
+    def /= source_norm;
+    
+    const Real cycle_factor = def/olddef;
+    if (cycle_factor > 0.9) {
+      ++slow_count;
+      slow_worst_factor = std::max(slow_worst_factor, cycle_factor);
+    }
+
+    bool reject_sequence = !std::isfinite(def);
+    if (!reject_sequence && def < best_def) {
+      best_def = def;
+      cycles_without_best = 0;
+#pragma omp parallel for num_threads(nthreads_)
+      for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+        Multigrid *pmg = *itr;
+        AthenaArray<Real> &u = pmg->u_[pmg->current_level_];
+        std::memcpy(pmg->iteration_backup_.data(), u.data(), u.GetSizeInBytes());
+      }
+    } else if (!reject_sequence && def > best_def) {
+      ++cycles_without_best;
+      reject_sequence = (def/best_def > max_transient_growth_
+                         || cycles_without_best >= divergence_patience_);
+    }
+    if (reject_sequence) {
+      const Real rejected_def = def;
+#pragma omp parallel for num_threads(nthreads_)
+      for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+        Multigrid *pmg = *itr;
+        AthenaArray<Real> &u = pmg->u_[pmg->current_level_];
+        std::memcpy(u.data(), pmg->iteration_backup_.data(), u.GetSizeInBytes());
+      }
+      def = best_def;
       if (Globals::my_rank == 0)
         std::cout << "### Warning in MultigridDriver::SolveIterative" << std::endl
-                  << "Slow multigrid convergence : defect norm = " << def
-                  << ", convergence factor = " << def/olddef << "." << std::endl;
-      if (def/olddef > 1.0) {
-        if (Globals::my_rank == 0)
-          std::cout << "### Warning in MultigridDriver::SolveIterative" << std::endl
-                    << "Multigrid is diverging: defect norm = " << def
-                    << ", convergence factor = " << def/olddef << "." << std::endl;
-        break;
-      }
+                  << "Rejecting divergent V-cycle sequence: defect norm = "
+                  << rejected_def << ", cycle convergence factor = " << cycle_factor
+                  << ", best-relative factor = "
+                  << rejected_def/std::max(best_def, TINY_NUMBER)
+                  << ", patience = " << divergence_patience_
+                  << ", and niter = " << n << "." << std::endl;
+      break;
     }
-    if (n > 100) {
+    if (cycle_factor > 0.9 && eps_ == 0.0) {
+      if (def > best_def) {
+#pragma omp parallel for num_threads(nthreads_)
+        for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+          Multigrid *pmg = *itr;
+          AthenaArray<Real> &u = pmg->u_[pmg->current_level_];
+          std::memcpy(u.data(), pmg->iteration_backup_.data(), u.GetSizeInBytes());
+        }
+        def = best_def;
+      }
+      break;
+    }
+    const int completed_vcycles = n + 1;
+    if (completed_vcycles >= max_vcycles_) {
+      if (def > best_def) {
+#pragma omp parallel for num_threads(nthreads_)
+        for (auto itr = vmg_.begin(); itr < vmg_.end(); ++itr) {
+          Multigrid *pmg = *itr;
+          AthenaArray<Real> &u = pmg->u_[pmg->current_level_];
+          std::memcpy(u.data(), pmg->iteration_backup_.data(), u.GetSizeInBytes());
+        }
+        def = best_def;
+      }
       if (Globals::my_rank == 0) {
         std::cout
             << "### Warning in MultigridDriver::SolveIterative" << std::endl
-            << "Aborting because the # iterations is too large, n > 100." << std::endl
-            << "Check the solution as it may not be accurate enough." << std::endl;
+            << "Stopping at the configured V-cycle limit: completed="
+            << completed_vcycles
+            << ", final relative defect=" << def
+            << ", requested threshold=" << eps_ << "." << std::endl;
       }
       break;
     }
@@ -1002,6 +1543,16 @@ void MultigridDriver::SolveIterative() {
   }
   if (fsubtract_average_)
     SubtractAverage(MGVariable::u);
+  // A temporarily slow V-cycle is not a failed solve when subsequent cycles
+  // reach the requested tolerance. Report only when the solve still misses
+  // its requested tolerance.
+  if (slow_count > 0 && def > eps_ && Globals::my_rank == 0) {
+    std::cout << "### Warning in MultigridDriver::SolveIterative" << std::endl
+              << "Slow multigrid convergence occurred " << slow_count
+              << " times in this solve; worst convergence factor = "
+              << slow_worst_factor << ", final defect norm = " << def << "."
+              << std::endl;
+  }
   return;
 }
 
@@ -1011,15 +1562,37 @@ void MultigridDriver::SolveIterative() {
 //  \brief Solve iteratively niter_ times
 
 void MultigridDriver::SolveIterativeFixedTimes() {
-  for (int n = 0; n < niter_; ++n)
+  // std::cout << "In SolveIterativeFixedTimes: niter_ " << niter_ << std::endl;
+  for (int n = 0; n < niter_; ++n) {
+    // FGMRES uses the fixed-count preconditioner path.  Keep the same
+    // first-V-cycle transfer diagnostics as the tolerance-driven path so
+    // that AMR restriction/prolongation can be inspected inside a Krylov
+    // preconditioner as well.
+    const Real scale_tol = 16.0*std::numeric_limits<Real>::epsilon()
+                         * std::max(std::abs(stage_diagnostic_reference_scale_),
+                                    static_cast<Real>(1.0));
+    stage_diagnostic_vcycle_ = n;
+    stage_diagnostics_active_ = stage_diagnostics_ && n <= 1
+        && std::abs(coarse_corr_scale_ - stage_diagnostic_reference_scale_) <= scale_tol;
     SolveVCycle(npresmooth_, npostsmooth_);
+    stage_diagnostics_active_ = false;
+    Real def = 0.0;
+    for (int v = 0; v < nvar_; ++v)
+      def += CalculateDefectNorm(MGNormType::l2, v);
+    if (fshowdef_ && Globals::my_rank == 0) {
+      std::cout << "Multigrid fixed-iter residual after V-cycle " << (n + 1)
+                << " : " << def << std::endl;
+    }
+
+  }
   if (fsubtract_average_)
     SubtractAverage(MGVariable::u);
   Real def = 0.0;
   for (int v = 0; v < nvar_; ++v)
     def += CalculateDefectNorm(MGNormType::l2, v);
-  if (fshowdef_ && Globals::my_rank == 0)
-    std::cout << "Multigrid defect L2-norm : " << def << std::endl;
+  if (fshowdef_ && Globals::my_rank == 0) {
+    std::cout << "Multigrid fixed-iter final defect L2-norm : " << def << std::endl;
+  }
 
   return;
 }
@@ -1054,10 +1627,10 @@ void MultigridDriver::SolveCoarsestGrid() {
       mgroot_->CalculateFASRHSBlock();
     }
     for (int i = 0; i < ni; ++i) { // iterate ni times
-      mgroot_->SmoothBlock(coffset_);
+      mgroot_->SmoothBlock(consistent_rb_colors_ ? 0 : coffset_);
       mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
       if (redblack_) {
-        mgroot_->SmoothBlock(1-coffset_);
+        mgroot_->SmoothBlock(consistent_rb_colors_ ? 1 : 1-coffset_);
         mgroot_->pmgbval->ApplyPhysicalBoundaries(0, false);
       }
     }
@@ -1072,6 +1645,18 @@ void MultigridDriver::SolveCoarsestGrid() {
     }
   }
   return;
+}
+
+
+//----------------------------------------------------------------------------------------
+//! \brief Restrict one cell of generic cell-centered coefficients
+
+void MultigridDriver::RestrictCoefficientCell(AthenaArray<Real> &dst,
+                                              const AthenaArray<Real> &src,
+                                              int ck, int cj, int ci,
+                                              int fk, int fj, int fi) {
+  for (int v = 0; v < ncoeff_; ++v)
+    dst(v, ck, cj, ci) = RestrictOne(src, v, fi, fj, fk);
 }
 
 
@@ -1115,13 +1700,32 @@ Real MultigridDriver::CalculateDefectNorm(MGNormType nrm, int n) {
 
 
 //----------------------------------------------------------------------------------------
+//! \brief Return the volume-weighted global L2 norm of the finest-level source.
+
+Real MultigridDriver::CalculateSourceNorm(int n) {
+  Real norm = 0.0;
+#pragma omp parallel for reduction(+ : norm) num_threads(nthreads_)
+  for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++)
+    norm += (*itr)->CalculateSourceNorm(n);
+#ifdef MPI_PARALLEL
+  MPI_Allreduce(MPI_IN_PLACE, &norm, 1, MPI_ATHENA_REAL, MPI_SUM,
+                MPI_COMM_MULTIGRID);
+#endif
+  Real vol = (mgroot_->size_.x1max-mgroot_->size_.x1min)
+           * (mgroot_->size_.x2max-mgroot_->size_.x2min)
+           * (mgroot_->size_.x3max-mgroot_->size_.x3min);
+  return std::sqrt(norm/vol);
+}
+
+
+//----------------------------------------------------------------------------------------
 //! \fn Multigrid* MultigridDriver::FindMultigrid(int tgid)
 //! \brief return the Multigrid whose gid is tgid
 
 Multigrid* MultigridDriver::FindMultigrid(int tgid) {
-  int first = vmg_[0]->pmy_block_->gid;
-  if (tgid > nblist_[Globals::my_rank] + first)
-    return nullptr;
+  const int first = vmg_[0]->pmy_block_->gid;
+  const int end = first + nblist_[Globals::my_rank];
+  if (tgid < first || tgid >= end) return nullptr;
   return vmg_[tgid-first];
 }
 
@@ -1210,10 +1814,12 @@ void MultigridDriver::RestrictFMGSourceOctets() {
     for (int o = 0; o < noctets_[0]; ++o) { // octets to the root grid
       MGOctet &oct = octets_[0][o];
       const LogicalLocation &loc = oct.loc;
+      int lx1 = static_cast<int>(loc.lx1) + mgroot_->ngh_;
+      int lx2 = static_cast<int>(loc.lx2) + mgroot_->ngh_;
+      int lx3 = static_cast<int>(loc.lx3) + mgroot_->ngh_;
       for (int v = 0; v < nvar_; ++v)
-        mgroot_->SetData(MGVariable::src, v, static_cast<int>(loc.lx3),
-                         static_cast<int>(loc.lx2), static_cast<int>(loc.lx1),
-                         RestrictOne(oct.src, v, ngh, ngh, ngh));
+        mgroot_->src_[mgroot_->nlevel_-1](v, lx3, lx2, lx1)
+          = RestrictOne(oct.src, v, ngh, ngh, ngh);
     }
   }
 
@@ -1279,27 +1885,28 @@ void MultigridDriver::RestrictOctets() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void MultigridDriver::CalculateMatrix(Real dt)
-//! \brief Calculate Matrix elements
+//! \fn void MultigridDriver::CalculateMatrixAll()
+//! \brief Calculate Matrix elements for levels higher than the current level
 
-void MultigridDriver::CalculateMatrix(Real dt) {
+void MultigridDriver::CalculateMatrixAll() {
+  if (nmatrix_ == 0)
+    return;
+  RestrictInitialData();
 #pragma omp parallel for num_threads(nthreads_)
   for (auto itr = vmg_.begin(); itr < vmg_.end(); itr++) {
     Multigrid *pmg = *itr;
-    pmg->CalculateMatrixBlock(dt);
+    pmg->CalculateMatrixBlockAll();
   }
-  if (nreflevel_ > 0) {
-    const int &ngh = mgroot_->ngh_;
-    for (int l = nreflevel_ - 1; l >= 0; --l) {  // fine octets to coarse octets
+  const int &ngh = mgroot_->ngh_;
+  for (int l = nreflevel_ - 1; l >= 0; --l) {  // fine to coarse
 #pragma omp parallel for num_threads(nthreads_)
-      for (int o = 0; o < noctets_[l]; ++o) {
-        MGOctet &oct = octets_[l][o];
-        mgroot_->CalculateMatrix(oct.matrix, oct.coeff, dt, l+1,
-                          os_, oe_, os_, oe_, os_, oe_, false);
-      }
+    for (int o = 0; o < noctets_[l]; ++o) {
+      MGOctet &oct = octets_[l][o];
+      mgroot_->CalculateMatrix(oct.matrix, oct.u, oct.src, oct.coeff, l+1,
+                        os_, oe_, os_, oe_, os_, oe_, false);
     }
   }
-  mgroot_->CalculateMatrixBlock(dt);
+  mgroot_->CalculateMatrixBlockAll();
 
   return;
 }
@@ -2310,4 +2917,3 @@ void MultigridDriver::CalculateCenterOfMass() {
 
   return;
 }
-

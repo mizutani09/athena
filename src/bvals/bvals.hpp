@@ -124,8 +124,8 @@ class BoundaryValues : public BoundaryBase, //public BoundaryPhysics,
   std::vector<BoundaryVariable *> bvars_main_int;
   //! subset of bvars that are exchanged in the SuperTimeStepTaskList
   std::vector<BoundaryVariable *> bvars_sts;
-  //! Pointer to the Gravity and CRDiffusion Boundary Variable
-  CellCenteredBoundaryVariable *pgbvar, *pcrbvar;
+  //! Pointer to the Gravity, CRDiffusion and FLD Boundary Variable
+  CellCenteredBoundaryVariable *pgbvar, *pcrbvar, *prfldbvar, *pdeltabvar;
 
   // inherited functions (interface shared with BoundaryVariable objects):
   // ------
@@ -147,11 +147,16 @@ class BoundaryValues : public BoundaryBase, //public BoundaryPhysics,
                            std::vector<BoundaryVariable *> bvars_subset);
   void ApplyPhysicalBoundaries(const Real time, const Real dt,
                                std::vector<BoundaryVariable *> bvars_subset);
+  void ApplyFLDPhysicalBoundaries(const Real time, const Real dt);
   void ProlongateBoundaries(const Real time, const Real dt,
                             std::vector<BoundaryVariable *> bvars_subset);
+  void ProlongateFLDBoundaries(const Real time, const Real dt);
 
   // temporary workaround for Multigrid
-  void ProlongateBoundariesPostMG(CellCenteredBoundaryVariable* pbvar);
+  void ProlongateBoundariesPostMG(CellCenteredBoundaryVariable* pbvar,
+                                  bool constant_correction = false,
+                                  bool tangent_correction = false,
+                                  const AthenaArray<Real>* base_coarse = nullptr);
 
   // compute the shear at each integrator stage
   //! \todo (felker):
@@ -211,18 +216,30 @@ class BoundaryValues : public BoundaryBase, //public BoundaryPhysics,
   // ProlongateBoundaries() wraps the following S/AMR-operations (within nneighbor loop):
   // (the next function is also called within 3x nested loops over nk,nj,ni)
   void RestrictGhostCellsOnSameLevel(const NeighborBlock& nb, int nk, int nj, int ni);
+  void RestrictFLDGhostCellsOnSameLevel(const NeighborBlock& nb, int nk, int nj, int ni);
   void ApplyPhysicalBoundariesOnCoarseLevel(
       const NeighborBlock& nb, const Real time, const Real dt,
       int si, int ei, int sj, int ej, int sk, int ek,
       std::vector<BoundaryVariable *> bvars_subset);
+  void ApplyFLDPhysicalBoundariesOnCoarseLevel(
+      const NeighborBlock& nb, const Real time, const Real dt,
+      int si, int ei, int sj, int ej, int sk, int ek);
   void ProlongateGhostCells(const NeighborBlock& nb,
+                            int si, int ei, int sj, int ej, int sk, int ek);
+  void ApplyNRFLDTwoPointGhost(const NeighborBlock& nb,
+                              AthenaArray<Real>& fine,
+                              const AthenaArray<Real>& coarse);
+  void ProlongateFLDGhostCells(const NeighborBlock& nb,
                             int si, int ei, int sj, int ej, int sk, int ek);
 
   // temporary workaround for Multigrid
   void RestrictGhostCellsOnSameLevelPostMG(CellCenteredBoundaryVariable* pbvar,
                                     const NeighborBlock& nb, int nk, int nj, int ni);
   void ProlongateGhostCellsPostMG(CellCenteredBoundaryVariable* pbvar,
-                                  int si, int ei, int sj, int ej, int sk, int ek);
+                                  int si, int ei, int sj, int ej, int sk, int ek,
+                                  bool constant_correction = false,
+                                  bool tangent_correction = false,
+                                  const AthenaArray<Real>* base_coarse = nullptr);
 
   void DispatchBoundaryFunctions(
       MeshBlock *pmb, Coordinates *pco, Real time, Real dt,
@@ -230,6 +247,12 @@ class BoundaryValues : public BoundaryBase, //public BoundaryPhysics,
       AthenaArray<Real> &prim, FaceField &b, AthenaArray<Real> &ir,
       AthenaArray<Real> &u_cr, BoundaryFace face,
       std::vector<BoundaryVariable *> bvars_subset);
+
+  void DispatchFLDBoundaryFunctions(
+      MeshBlock *pmb, Coordinates *pco, Real time, Real dt,
+      int il, int iu, int jl, int ju, int kl, int ku, int ngh,
+      AthenaArray<Real> &prim, AthenaArray<Real> &u_rad_fld,
+      BoundaryFace face);
 
   void CheckPolarBoundaries();  // called in BoundaryValues() ctor
 

@@ -21,6 +21,7 @@
 #include "../eos/eos.hpp"
 #include "../field/field.hpp"
 #include "../field/field_diffusion/field_diffusion.hpp"
+#include "../fld/fld.hpp"
 #include "../mesh/mesh.hpp"
 #include "../nr_radiation/implicit/radiation_implicit.hpp"
 #include "../nr_radiation/radiation.hpp"
@@ -94,6 +95,12 @@ void Hydro::NewBlockTimeStep() {
               wi[IBY] = bcc(IB2,k,j,i);
               wi[IBZ] = bcc(IB3,k,j,i);
               Real cf = pmb->peos->FastMagnetosonicSpeed(wi,bx);
+#if NRMGFLD_ENABLED
+              if (pmb->prfld->PressureCoupled()) {
+                cf = std::sqrt(SQR(cf)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X1DIR));
+              }
+#endif
               Real speed = std::max(cspeed,(std::abs(wi[IVX]) + cf));
               dt1(i) /= (speed);
 
@@ -101,6 +108,12 @@ void Hydro::NewBlockTimeStep() {
               wi[IBZ] = bcc(IB1,k,j,i);
               bx = bcc(IB2,k,j,i) + std::abs(b_x2f(k,j,i) - bcc(IB2,k,j,i));
               cf = pmb->peos->FastMagnetosonicSpeed(wi,bx);
+#if NRMGFLD_ENABLED
+              if (pmb->prfld->PressureCoupled()) {
+                cf = std::sqrt(SQR(cf)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X2DIR));
+              }
+#endif
               speed = std::max(cspeed,(std::abs(wi[IVY]) + cf));
               dt2(i) /= (speed);
 
@@ -108,13 +121,30 @@ void Hydro::NewBlockTimeStep() {
               wi[IBZ] = bcc(IB2,k,j,i);
               bx = bcc(IB3,k,j,i) + std::abs(b_x3f(k,j,i) - bcc(IB3,k,j,i));
               cf = pmb->peos->FastMagnetosonicSpeed(wi,bx);
+#if NRMGFLD_ENABLED
+              if (pmb->prfld->PressureCoupled()) {
+                cf = std::sqrt(SQR(cf)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X3DIR));
+              }
+#endif
               speed = std::max(cspeed,(std::abs(wi[IVZ]) + cf));
               dt3(i) /= (speed);
             } else {
               Real cs = pmb->peos->SoundSpeed(wi);
-              Real speed1 = std::max(cspeed, (std::abs(wi[IVX]) + cs));
-              Real speed2 = std::max(cspeed, (std::abs(wi[IVY]) + cs));
-              Real speed3 = std::max(cspeed, (std::abs(wi[IVZ]) + cs));
+              Real cs1 = cs, cs2 = cs, cs3 = cs;
+#if NRMGFLD_ENABLED
+              if (pmb->prfld->PressureCoupled()) {
+                cs1 = std::sqrt(SQR(cs)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X1DIR));
+                cs2 = std::sqrt(SQR(cs)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X2DIR));
+                cs3 = std::sqrt(SQR(cs)
+                    + pmb->prfld->RadiationSoundSpeedSquared(k,j,i,X3DIR));
+              }
+#endif
+              Real speed1 = std::max(cspeed, (std::abs(wi[IVX]) + cs1));
+              Real speed2 = std::max(cspeed, (std::abs(wi[IVY]) + cs2));
+              Real speed3 = std::max(cspeed, (std::abs(wi[IVZ]) + cs3));
               dt1(i) /= (speed1);
               dt2(i) /= (speed2);
               dt3(i) /= (speed3);

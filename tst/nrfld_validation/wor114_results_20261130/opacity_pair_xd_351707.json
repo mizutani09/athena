@@ -1,0 +1,371 @@
+{
+  "job": 351707,
+  "files": {
+    "prim": {
+      "time_reference": 1966.027587890625,
+      "time_candidate": 1966.027587890625,
+      "time_difference": 0.0,
+      "blocks": 4852,
+      "dataset": "hydro",
+      "datasets": [
+        "hydro"
+      ],
+      "variables": {
+        "dens": {
+          "max_abs": 0.0,
+          "scale": 100496328.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1973017361133.913,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "rho": {
+          "max_abs": 0.0,
+          "scale": 100496328.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1973017361133.913,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Etot": {
+          "max_abs": 0.0,
+          "scale": 2400674048.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 32066190549800.863,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "press": {
+          "max_abs": 0.0,
+          "scale": 1170488192.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 14124709773218.277,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "mom1": {
+          "max_abs": 0.0,
+          "scale": 64200564.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1984002296530.7004,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "mom2": {
+          "max_abs": 0.0,
+          "scale": 64188460.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1983988398224.1265,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "mom3": {
+          "max_abs": 0.0,
+          "scale": 25954370.0,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 408547859673.5974,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "vel1": {
+          "max_abs": 0.0,
+          "scale": 6.37095832824707,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 3559547.099205017,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "vel2": {
+          "max_abs": 0.0,
+          "scale": 6.3746795654296875,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 3559558.6507844925,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "vel3": {
+          "max_abs": 0.0,
+          "scale": 6.767221450805664,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 3146617.4767045975,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "phi": {
+          "max_abs": 0.0,
+          "scale": 103.67875671386719,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 55384937.65078735,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "defect-phi": {
+          "max_abs": 0.0,
+          "scale": 0.0006734292837791145,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 2.6938913491624827,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "s0": {
+          "max_abs": 0.0,
+          "scale": 0.16708828508853912,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 14416.336974225815,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "r0": {
+          "max_abs": 0.0,
+          "scale": 1.1059271097183228,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 175547.74549587886,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Er": {
+          "max_abs": 0.0,
+          "scale": 96593.6875,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1334595141.6819305,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Bcc1": {
+          "max_abs": 0.0,
+          "scale": 3635.410400390625,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 654699999.0256135,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Bcc2": {
+          "max_abs": 0.0,
+          "scale": 3633.5009765625,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 654712575.070707,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Bcc3": {
+          "max_abs": 0.0,
+          "scale": 15844.2431640625,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 875130935.1511192,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "rho_cgs": {
+          "max_abs": 0.0,
+          "scale": 1.0049632653830187e-10,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1.9730173393251335e-06,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Pgas_cgs": {
+          "max_abs": 0.0,
+          "scale": 1.1704882383346558,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 14124.709890691473,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Tgas_K": {
+          "max_abs": 0.0,
+          "scale": 336.1374206542969,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 72281962.35546875,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Erad_cgs": {
+          "max_abs": 0.0,
+          "scale": 9.659369243308902e-05,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1.3345951496770851,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Trad_K": {
+          "max_abs": 0.0,
+          "scale": 336.1436462402344,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 72175255.33984375,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "B_G": {
+          "max_abs": 0.0,
+          "scale": 1.7761908769607544,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 171202.94846346858,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "background_tracer": {
+          "max_abs": 0.0,
+          "scale": 1.1059271097183228,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 175547.74549587886,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        }
+      }
+    },
+    "fld": {
+      "time_reference": 1966.027587890625,
+      "time_candidate": 1966.027587890625,
+      "time_difference": 0.0,
+      "blocks": 4852,
+      "dataset": "user_out_var",
+      "datasets": [
+        "user_out_var"
+      ],
+      "variables": {
+        "rho_cgs": {
+          "max_abs": 0.0,
+          "scale": 1.0049632653830187e-10,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1.9730173393251335e-06,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Pgas_cgs": {
+          "max_abs": 0.0,
+          "scale": 1.1704882383346558,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 14124.709890691473,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Tgas_K": {
+          "max_abs": 0.0,
+          "scale": 336.1374206542969,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 72281962.35546875,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Erad_cgs": {
+          "max_abs": 0.0,
+          "scale": 9.659369243308902e-05,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 1.3345951496770851,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "Trad_K": {
+          "max_abs": 0.0,
+          "scale": 336.1436462402344,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 72175255.33984375,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "B_G": {
+          "max_abs": 0.0,
+          "scale": 1.7761908769607544,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 171202.94846346858,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        },
+        "background_tracer": {
+          "max_abs": 0.0,
+          "scale": 1.1059271097183228,
+          "sum_abs": 0.0,
+          "sum_reference_abs": 175547.74549587886,
+          "nonfinite_cells": 0,
+          "cells": 2484224,
+          "max_relative_to_field_scale": 0.0,
+          "l1_relative": 0.0
+        }
+      }
+    }
+  },
+  "history": {
+    "shape": [
+      2,
+      39
+    ],
+    "max_abs": 0.0,
+    "equal": true
+  },
+  "stdout": {
+    "paired": {
+      "converged": 2,
+      "terminated": true,
+      "fatal": false
+    },
+    "scalar": {
+      "converged": 2,
+      "terminated": true,
+      "fatal": false
+    }
+  },
+  "max_field_rel": 0.0,
+  "nonfinite_cells": 0
+}

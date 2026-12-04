@@ -1,0 +1,2 @@
+case,root_cells,ranks,method,solver,preconditioner,options,result,reason,exit_code,newton_solves,linear_solves,linear_iterations,max_true_relative_schur_residual,field_scaled_diff_vs_native,lis_solve_seconds_sum,rank_max_wall_seconds,rank_max_cpu_seconds,rank_max_rss_mib
+adaptive_cuboid_large_6step,64x48x48,4,mg_rb_2vc,fgmres,mg_vcycle,nrfld/fgmres_mg_vcycles=2,PASS,converged,0,6,6,9;8;8;3;3;3,3.7162176772668867e-09,3.9264758559905027e-13,5.602630577,19.49,18.93,631.15234375

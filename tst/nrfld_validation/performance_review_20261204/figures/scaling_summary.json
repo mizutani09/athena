@@ -1,0 +1,146 @@
+{
+  "weak": {
+    "hd": [
+      {
+        "nodes": 1,
+        "ranks": 112,
+        "seconds_per_step": 0.06802395950000001,
+        "throughput_mzone_s_rank": 3.8537009889875637,
+        "weak_efficiency_vs_1_node": 100.0
+      },
+      {
+        "nodes": 5,
+        "ranks": 560,
+        "seconds_per_step": 0.0705148445,
+        "throughput_mzone_s_rank": 3.7175718369484594,
+        "weak_efficiency_vs_1_node": 96.467573575944
+      },
+      {
+        "nodes": 10,
+        "ranks": 1120,
+        "seconds_per_step": 0.0710175925,
+        "throughput_mzone_s_rank": 3.6912543888333023,
+        "weak_efficiency_vs_1_node": 95.78465997703317
+      },
+      {
+        "nodes": 20,
+        "ranks": 2240,
+        "seconds_per_step": 0.07124208800000001,
+        "throughput_mzone_s_rank": 3.679622641043311,
+        "weak_efficiency_vs_1_node": 95.48282680878191
+      }
+    ],
+    "mhd": [
+      {
+        "nodes": 10,
+        "ranks": 1120,
+        "seconds_per_step": 0.188322643,
+        "throughput_mzone_s_rank": 1.3919940577724368,
+        "weak_efficiency_vs_1_node": null
+      },
+      {
+        "nodes": 20,
+        "ranks": 2240,
+        "seconds_per_step": 0.18059387500000001,
+        "throughput_mzone_s_rank": 1.45156639448597,
+        "weak_efficiency_vs_1_node": null
+      }
+    ],
+    "fld_closure": [
+      {
+        "nodes": 1,
+        "ranks": 112,
+        "seconds_per_step": 0.9537995324999999,
+        "throughput_mzone_s_rank": 0.2748418206002843,
+        "weak_efficiency_vs_1_node": 100.0
+      },
+      {
+        "nodes": 5,
+        "ranks": 560,
+        "seconds_per_step": 1.0971590285000001,
+        "throughput_mzone_s_rank": 0.2389298116230194,
+        "weak_efficiency_vs_1_node": 86.93357186368902
+      },
+      {
+        "nodes": 10,
+        "ranks": 1120,
+        "seconds_per_step": 1.2044428589999998,
+        "throughput_mzone_s_rank": 0.21764751896793805,
+        "weak_efficiency_vs_1_node": 79.19010232597512
+      },
+      {
+        "nodes": 20,
+        "ranks": 2240,
+        "seconds_per_step": 1.2567544195,
+        "throughput_mzone_s_rank": 0.2085880868469864,
+        "weak_efficiency_vs_1_node": 75.89386738575936
+      }
+    ]
+  },
+  "strong": {
+    "collapse": {
+      "control": [
+        {
+          "ranks": 64,
+          "nodes": 1,
+          "seconds_per_step": 9.331042,
+          "strong_efficiency_percent": 100.0
+        },
+        {
+          "ranks": 224,
+          "nodes": 2,
+          "seconds_per_step": 2.964089,
+          "strong_efficiency_percent": 89.9437230123657
+        },
+        {
+          "ranks": 560,
+          "nodes": 5,
+          "seconds_per_step": 1.5016825,
+          "strong_efficiency_percent": 71.01399929745469
+        }
+      ],
+      "face_fast": [
+        {
+          "ranks": 64,
+          "nodes": 1,
+          "seconds_per_step": 7.285904,
+          "strong_efficiency_percent": 100.0
+        },
+        {
+          "ranks": 224,
+          "nodes": 2,
+          "seconds_per_step": 2.4500885,
+          "strong_efficiency_percent": 84.96374139721308
+        },
+        {
+          "ranks": 560,
+          "nodes": 5,
+          "seconds_per_step": 1.21383,
+          "strong_efficiency_percent": 68.59895890340023
+        }
+      ]
+    },
+    "convection": {
+      "control": [
+        {
+          "ranks": 112,
+          "nodes": 1,
+          "seconds_per_step": 1.9556395,
+          "strong_efficiency_percent": 100.0
+        },
+        {
+          "ranks": 560,
+          "nodes": 5,
+          "seconds_per_step": 0.48145099999999996,
+          "strong_efficiency_percent": 81.23939923273605
+        }
+      ]
+    }
+  },
+  "definition": {
+    "weak": "100*T(1 node)/T(N nodes), for the same variant",
+    "strong": "100*T(reference)/T(N)*reference_ranks/N",
+    "throughput": "64^3 / seconds_per_step / 1e6 per MPI rank",
+    "aggregation": "median of two repeats; each step time is the maximum across ranks"
+  }
+}

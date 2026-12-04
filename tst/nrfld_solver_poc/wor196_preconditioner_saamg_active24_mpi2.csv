@@ -1,0 +1,5 @@
+problem,solver,preconditioner,status,lis_status,iterations,lis_relative_residual,true_relative_residual,relative_solution_error,seconds_max,peak_rss_mib_max,n,matrix_format,ranks,preconditioner_active,process_exit_code,matrix_setup_seconds,setup_plus_solve_seconds
+spd_diffusion,fgmres,saamg,PASS,0,9,9.853111050e-12,9.853107903e-12,1.013393940e-11,0.046647,24.352,24,CSR,2,True,0,0.012003931,0.058650931
+spd_diffusion,bicgstab,saamg,PASS,0,5,5.362453303e-11,5.362453680e-11,7.574071296e-11,0.025253,25.457,24,CSR,2,True,0,0.012003931,0.037256931
+diffusion_drift,fgmres,saamg,PASS,0,8,1.367389185e-11,1.367389629e-11,8.412514405e-12,0.032884,32.227,24,CSR,2,True,0,0.003178479,0.036062478999999995
+diffusion_drift,bicgstab,saamg,PASS,0,4,3.028117197e-11,3.028117277e-11,2.272914636e-11,0.028236,32.227,24,CSR,2,True,0,0.003178479,0.031414479

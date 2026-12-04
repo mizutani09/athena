@@ -29,6 +29,7 @@
 #include "../coordinates/coordinates.hpp"
 #include "../cr/cr.hpp"
 #include "../eos/eos.hpp"
+#include "../fld/fld.hpp"
 #include "../field/field.hpp"
 #include "../globals.hpp"
 #include "../gravity/mg_gravity.hpp"
@@ -375,6 +376,24 @@ void BoundaryValues::CheckUserBoundaries() {
           ATHENA_ERROR(msg);
         }
       }
+      if (NRMGFLD_ENABLED) {
+        if (pmy_mesh_->FLDBoundaryFunc_[i] == nullptr) {
+          std::stringstream msg;
+          msg << "### FATAL ERROR in BoundaryValues::CheckBoundary" << std::endl
+              << "A user-defined boundary is specified but the actual FLDBoundaryFunc_ "
+              << "is not enrolled in direction " << i  << " (in [0,6])."
+              << std::endl;
+          ATHENA_ERROR(msg);
+        }
+        if (pmy_mesh_->NRBoundaryFunc_[i] == nullptr) {
+          std::stringstream msg;
+          msg << "### FATAL ERROR in BoundaryValues::CheckBoundary" << std::endl
+              << "A user-defined boundary is specified but the actual NRBoundaryFunc_ "
+              << "is not enrolled in direction " << i  << " (in [0,6])."
+              << std::endl;
+          ATHENA_ERROR(msg);
+        }
+      }
     }
   }
   return;
@@ -399,6 +418,8 @@ void BoundaryValues::StartReceivingSubset(BoundaryCommSubset phase,
       case BoundaryCommSubset::mesh_init:
         break;
       case BoundaryCommSubset::radiation:
+        break;
+      case BoundaryCommSubset::newton_raphson:
         break;
       case BoundaryCommSubset::radhydro:
       case BoundaryCommSubset::all:
@@ -668,7 +689,8 @@ void BoundaryValues::DispatchBoundaryFunctions(
     MeshBlock *pmb, Coordinates *pco, Real time, Real dt,
     int il, int iu, int jl, int ju, int kl, int ku, int ngh,
     AthenaArray<Real> &prim, FaceField &b, AthenaArray<Real> &ir,
-    AthenaArray<Real> &u_cr,  BoundaryFace face,
+    AthenaArray<Real> &u_cr,
+    BoundaryFace face,
     std::vector<BoundaryVariable *> bvars_subset) {
   if (block_bcs[face] ==  BoundaryFlag::user) {  // user-enrolled BCs
     pmy_mesh_->BoundaryFunction_[face](pmb, pco, prim, b, time, dt,
@@ -801,6 +823,98 @@ void BoundaryValues::DispatchBoundaryFunctions(
         break;
     } // end switch (block_bcs[face])
   } // end loop over BoundaryVariable *
+}
+
+
+void BoundaryValues::ApplyFLDPhysicalBoundaries(const Real time, const Real dt) {
+  MeshBlock *pmb = pmy_block_;
+  Coordinates *pco = pmb->pcoord;
+  int bis = pmb->is - NGHOST, bie = pmb->ie + NGHOST,
+      bjs = pmb->js, bje = pmb->je,
+      bks = pmb->ks, bke = pmb->ke;
+
+  // Extend the transverse limits that correspond to periodic boundaries as they are
+  // updated: x1, then x2, then x3
+  if (!apply_bndry_fn_[BoundaryFace::inner_x2] && pmb->block_size.nx2 > 1)
+    bjs = pmb->js - NGHOST;
+  if (!apply_bndry_fn_[BoundaryFace::outer_x2] && pmb->block_size.nx2 > 1)
+    bje = pmb->je + NGHOST;
+  if (!apply_bndry_fn_[BoundaryFace::inner_x3] && pmb->block_size.nx3 > 1)
+    bks = pmb->ks - NGHOST;
+  if (!apply_bndry_fn_[BoundaryFace::outer_x3] && pmb->block_size.nx3 > 1)
+    bke = pmb->ke + NGHOST;
+
+  Hydro *ph = pmb->phydro;
+
+  FLD *prfld = pmb->prfld;
+
+  // Apply boundary function on inner-x1
+  if (apply_bndry_fn_[BoundaryFace::inner_x1]) {
+    DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                              pmb->is, pmb->ie, bjs, bje, bks, bke, NGHOST,
+                              ph->w, prfld->u_rad,
+                              BoundaryFace::inner_x1);
+  }
+
+  // Apply boundary function on outer-x1
+  if (apply_bndry_fn_[BoundaryFace::outer_x1]) {
+    DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                              pmb->is, pmb->ie, bjs, bje, bks, bke, NGHOST,
+                              ph->w, prfld->u_rad,
+                              BoundaryFace::outer_x1);
+  }
+
+  if (pmb->block_size.nx2 > 1) { // 2D or 3D
+    // Apply boundary function on inner-x2
+    if (apply_bndry_fn_[BoundaryFace::inner_x2]) {
+      DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                                bis, bie, pmb->js, pmb->je, bks, bke, NGHOST,
+                                ph->w, prfld->u_rad,
+                                BoundaryFace::inner_x2);
+    }
+
+    // Apply boundary function on outer-x2
+    if (apply_bndry_fn_[BoundaryFace::outer_x2]) {
+      DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                                bis, bie, pmb->js, pmb->je, bks, bke, NGHOST,
+                                ph->w, prfld->u_rad,
+                                BoundaryFace::outer_x2);
+    }
+  }
+
+  if (pmb->block_size.nx3 > 1) { // 3D
+    bjs = pmb->js - NGHOST;
+    bje = pmb->je + NGHOST;
+
+    // Apply boundary function on inner-x3 and update W,bcc (if not periodic)
+    if (apply_bndry_fn_[BoundaryFace::inner_x3]) {
+      DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                                bis, bie, bjs, bje, pmb->ks, pmb->ke, NGHOST,
+                                ph->w, prfld->u_rad,
+                                BoundaryFace::inner_x3);
+    }
+
+    // Apply boundary function on outer-x3 and update W,bcc (if not periodic)
+    if (apply_bndry_fn_[BoundaryFace::outer_x3]) {
+      DispatchFLDBoundaryFunctions(pmb, pco, time, dt,
+                                bis, bie, bjs, bje, pmb->ks, pmb->ke, NGHOST,
+                                ph->w, prfld->u_rad,
+                                BoundaryFace::outer_x3);
+    }
+  }
+  return;
+}
+
+void BoundaryValues::DispatchFLDBoundaryFunctions(
+    MeshBlock *pmb, Coordinates *pco, Real time, Real dt,
+    int il, int iu, int jl, int ju, int kl, int ku, int ngh,
+    AthenaArray<Real> &prim, AthenaArray<Real> &u_rad_fld,
+    BoundaryFace face) {
+  if (block_bcs[face] ==  BoundaryFlag::user) {  // user-enrolled BCs
+    pmy_mesh_->FLDBoundaryFunc_[face](pmb,pco,pmb->prfld,prim,
+                                      u_rad_fld,
+                                      time,dt,il,iu,jl,ju,kl,ku,NGHOST);
+  }
 }
 
 

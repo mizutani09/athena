@@ -18,6 +18,22 @@ athena
 
 Athena++ radiation GRMHD code and adaptive mesh refinement (AMR) framework
 
+## NR-FLD publication preparation
+
+The review candidate for the gray flux-limited diffusion implementation is
+identified in [SOURCE_VERSION.md](SOURCE_VERSION.md). The
+[code-freeze record](doc/fld_code_freeze_20261204.md) pins its source tree
+and validation limits. The
+[FLD user guide draft](doc/fld_user_guide_draft.md) covers building, inputs,
+solver selection, supported tests, and limitations. The
+[integration record](doc/fld_publication_integration_20261204.md) and
+[reproducibility manifest](doc/fld_reproducibility_manifest_20261204.md)
+separate this candidate from the source and settings that generated existing
+paper figures. These documents are drafts for author and collaborator review.
+The [external-asset inventory](doc/fld_external_asset_review_20261204.md)
+identifies tables that need provenance and redistribution review before any
+public fork release.
+
 Please read [our contributing guidelines](./CONTRIBUTING.md) for details on how to participate.
 
 ## Citation

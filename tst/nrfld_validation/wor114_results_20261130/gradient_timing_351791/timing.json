@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "label": "base",
+      "cpu_seconds": 37.524528
+    },
+    {
+      "index": 1,
+      "label": "safe",
+      "cpu_seconds": 40.479461
+    },
+    {
+      "index": 2,
+      "label": "safe",
+      "cpu_seconds": 40.158752
+    },
+    {
+      "index": 3,
+      "label": "base",
+      "cpu_seconds": 37.671859
+    },
+    {
+      "index": 4,
+      "label": "base",
+      "cpu_seconds": 37.719772
+    },
+    {
+      "index": 5,
+      "label": "safe",
+      "cpu_seconds": 40.340256
+    }
+  ],
+  "median_cpu_seconds": {
+    "base": 37.671859,
+    "safe": 40.340256
+  },
+  "safe_over_base": 1.0708326339828358
+}

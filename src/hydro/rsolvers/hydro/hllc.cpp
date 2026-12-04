@@ -46,7 +46,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
   Real gm1 = gamma - 1.0;
   Real igm1 = 1.0/gm1;
 
-#pragma omp simd private(wli,wri,flxi,fl,fr)
+#pragma omp simd private(wli,wri,flxi,fl,fr,vf)
 #pragma distribute_point
   for (int i=il; i<=iu; ++i) {
     //--- Step 1.  Load L/R states into local variables
@@ -102,11 +102,11 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
 
     //--- Step 4.  Compute the max/min wave speeds based on L/R
 
-    al = wli[IVX] - cl*ql;
+    al = wli[IVX] - cl*ql; // < 0 if right-moving wave
     ar = wri[IVX] + cr*qr;
 
     Real bp = ar > 0.0 ? ar : (TINY_NUMBER);
-    Real bm = al < 0.0 ? al : -(TINY_NUMBER);
+    Real bm = al < 0.0 ? al : -(TINY_NUMBER); // -TINY_NUMBER if right-moving wave
 
     //--- Step 5. Compute the contact wave speed and pressure
 
@@ -129,7 +129,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     //    #pragma distribute_point
     //--- Step 6. Compute L/R fluxes along the line bm, bp
 
-    vxl = wli[IVX] - bm;
+    vxl = wli[IVX] - bm; // wli[IVX] if right-moving wave (bm ~ 0)
     vxr = wri[IVX] - bp;
 
     fl[IDN] = wli[IDN]*vxl;
@@ -168,12 +168,12 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     flxi[IVY] = sl*fl[IVY] + sr*fr[IVY];
     flxi[IVZ] = sl*fl[IVZ] + sr*fr[IVZ];
     flxi[IEN] = sl*fl[IEN] + sr*fr[IEN] + sm*cp*am;
-
     flx(IDN,k,j,i) = flxi[IDN];
     flx(ivx,k,j,i) = flxi[IVX];
     flx(ivy,k,j,i) = flxi[IVY];
     flx(ivz,k,j,i) = flxi[IVZ];
     flx(IEN,k,j,i) = flxi[IEN];
+
   }
   return;
 }

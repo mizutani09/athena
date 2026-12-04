@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD線形ソルバー構成と共通API（2026-12-04）</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;color:#17233b;background:#f5f7fa;margin:0}
+main{max-width:1080px;margin:auto;padding:38px 24px 80px}
+h1{font-size:2rem;line-height:1.3}h2{margin-top:2.2rem;border-bottom:2px solid #dce3ed;padding-bottom:.3rem}
+.lead,.card{background:white;border:1px solid #dce3ed;border-radius:12px;padding:20px;margin:18px 0}
+.lead{border-left:6px solid #3176c7}.small{font-size:.88rem;color:#53657d}
+table{border-collapse:collapse;width:100%;background:white;font-size:.9rem}
+th,td{padding:9px 11px;border-bottom:1px solid #dce3ed;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{background:#eaf1fa}
+.scroll{overflow-x:auto}.ok{color:#096b42;font-weight:700}
+code{background:#eaf1fa;padding:1px 4px;border-radius:4px}
+svg{display:block;max-width:100%;height:auto;margin:auto}
+</style>
+<main>
+<h1>NR-FLD線形ソルバー構成と共通API</h1>
+<p class="small">2026-12-04 更新 · 実験ブランチ exp/wor199-lis-mpi-20261130 · WOR-194/199</p>
+<div class="lead"><strong>現在の構成。</strong> <code>SchurLinearSolverDriver</code> がsolver・補正境界交換・Schur補正平滑化を所有し、MG演算が必要な設定だけ <code>SchurMultigridBackend</code> を生成する。NR-FLDはMGの具象型を生成・破棄しない。公開ドライバはMG基底を継承しない。NR-FLD以外のモジュールには <code>krylov.hpp</code> の行列非依存FGMRESを公開する。既定はnative FGMRES + MGのまま。</div>
+<div class="card"><strong>検証後の判断。</strong> LisとPETScは任意の外部backendとして残し、既定はLis不要のnative FGMRES + MGとする。短い実系・AMR・HD/MHDスケーリングでは精度を確認したが、Lisへの一律置換による安定した速度改善は確認できなかった。特に12 cycleの後期collapseではLisが約3.2%遅い。以下は検証した範囲と未対応条件を分けて示す。</div>
+<h2>構成</h2>
+<div class="card">
+<svg viewBox="0 0 960 325" role="img" aria-label="共通FGMRESとNR-FLD接続の構成図">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8" fill="#7591b3"/></marker></defs>
+<g fill="#e7f1ff" stroke="#6696c9" stroke-width="2"><rect x="15" y="18" width="280" height="83" rx="10"/><rect x="340" y="18" width="280" height="83" rx="10"/><rect x="665" y="18" width="280" height="83" rx="10"/></g>
+<g fill="#fff3df" stroke="#d9a047" stroke-width="2"><rect x="15" y="191" width="280" height="106" rx="10"/><rect x="340" y="191" width="280" height="106" rx="10"/><rect x="665" y="191" width="280" height="106" rx="10"/></g>
+<g font-family="system-ui" font-size="18" fill="#17233b" text-anchor="middle"><text x="155" y="51">他モジュール</text><text x="155" y="77" font-size="14">Vector / Operator / PC を提供</text><text x="480" y="51">共通 krylov.hpp</text><text x="480" y="77" font-size="14">行列非依存 FGMRES</text><text x="805" y="51">NR-FLD adapter</text><text x="805" y="77" font-size="14">portable_fgmres</text><text x="155" y="225">Newton–Schur</text><text x="155" y="250" font-size="14">SchurLinearSolverDriver</text><text x="155" y="276" font-size="13">solver と境界交換を所有</text><text x="480" y="225">AthenaSchurLinearSystem</text><text x="480" y="252" font-size="14">MeshBlock の演算子・Jacobi</text><text x="805" y="226">選択可能な実装</text><text x="805" y="250" font-size="14">native / portable / Lis / PETSc</text><text x="805" y="275" font-size="14">MG階層は必要時のみ生成</text></g>
+<g stroke="#7591b3" stroke-width="3" marker-end="url(#arrow)"><line x1="295" y1="60" x2="335" y2="60"/><line x1="665" y1="60" x2="625" y2="60"/><line x1="155" y1="191" x2="155" y2="106"/><line x1="295" y1="245" x2="335" y2="245"/><line x1="620" y1="245" x2="660" y2="245"/><line x1="805" y1="106" x2="805" y2="185"/></g>
+</svg></div>
+<p>共通APIはベクトル生成・コピー・AXPY・内積、演算子適用、前処理適用だけを要求する。MPIの総和通信やhalo交換は利用モジュール側で実装する。NR-FLDでは <code>AthenaSchurLinearSystem</code> が係数とmatrix-free演算子・Jacobiを担当し、<code>SchurCorrectionBoundaryTaskList</code> がMGと独立に補正境界を交換する。</p>
+<h2>検証結果</h2>
+<p>Lis有効ビルドのnative/portable経路をMPI 2rank、各4サイクルで検証した。残差は真の相対残差の最大値。実行時間とRSSはジョブ全体の値で、小規模計算のため性能差の判断には使わない。</p>
+<div class="scroll"><table><thead><tr><th>格子・前処理</th><th>solver</th><th>MG生成</th><th>反復/solve</th><th>最大残差</th><th>時間 s</th><th>RSS KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>24×1×1 · Jacobi</td><td>native</td><td>なし</td><td>1/1/1/1</td><td>2.20×10⁻¹⁴</td><td>0.57</td><td>25,968</td><td class="ok">pass</td></tr>
+<tr><td>24×1×1 · Jacobi</td><td>portable</td><td>なし</td><td>1/1/1/1</td><td>2.19×10⁻¹⁴</td><td>0.52</td><td>26,052</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>native</td><td>なし</td><td>1/1/1/1</td><td>2.92×10⁻¹⁵</td><td>0.55</td><td>26,900</td><td class="ok">pass</td></tr>
+<tr><td>24×12×1 · Jacobi</td><td>portable</td><td>なし</td><td>1/1/1/1</td><td>2.84×10⁻¹⁵</td><td>0.56</td><td>26,808</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>native</td><td>あり</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.61</td><td>41,508</td><td class="ok">pass</td></tr>
+<tr><td>16×16×16 · MG V-cycle</td><td>portable</td><td>あり</td><td>3/3/3/3</td><td>2.53×10⁻¹³</td><td>0.59</td><td>41,532</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>各ペアの物理履歴はバイト単位で一致した。既定のFGMRES + MG、MG直接解法、legacy PCGもゲートを通過し、既定/明示指定のFGMRES履歴が一致した。独立した7点stencilテストでは、拡散が30反復・残差9.29×10⁻¹¹、移流拡散が37反復・残差9.50×10⁻¹¹で収束した。</p>
+<h2>Schur補正平滑化と所有権の分離</h2>
+<p>解の受け渡し後に行うJacobi反復は、MeshBlock上のSchur係数・補正・境界演算だけを使う。この反復を <code>SchurCorrectionSmoother</code> に移し、MG階層や <code>linearMG</code> の作業配列への依存をなくした。新しい設定名は <code>post_schur_smooth</code>。従来の <code>post_mg_smooth</code> は互換aliasとして受け付け、両方の値が食い違えば入力エラーにする。Newton側の再試行も <code>nr_use_correction_smoothing_fallback</code> を追加し、従来名を受け付ける。</p>
+<p><code>NRFLD</code> は <code>SchurLinearSolverDriver::AttachBlock/DetachBlock</code> だけを呼ぶ。MGが必要な場合の <code>linearMG</code> はMGバックエンド自身が所有する。線形系はMGの具象クラスではなく、<code>SchurMGOperations</code> の限定したV-cycle・直接解法操作だけを受け取る。uniform-PCGは境界同期の公開操作を使い、線形系の内部メンバーへのfriend権限を外した。</p>
+<div class="scroll"><table><thead><tr><th>小規模MPI 2rank確認</th><th>MG生成</th><th>数値比較</th><th>結果</th></tr></thead><tbody>
+<tr><td>static AMR · FGMRES+Jacobi · 事後16 sweep</td><td>なし</td><td>変更前後の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>static AMR · MG直接解法 · smoothing-only</td><td>あり</td><td>変更前後の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>1D · FGMRES+Jacobi · 新旧設定名で2 sweep</td><td>なし</td><td>新旧名の物理履歴が完全一致</td><td class="ok">pass</td></tr>
+<tr><td>既定FGMRES+MG / 直接MG / uniform-PCG</td><td>必要時のみ</td><td>4 cycleの既定ゲートが全件通過</td><td class="ok">pass</td></tr>
+<tr><td>static/adaptive AMR · MG/Jacobi</td><td>必要時のみ</td><td>4設定×3 solveが収束</td><td class="ok">pass</td></tr>
+<tr><td>Lis USER/CSR · Jacobi/none/ILU/MG</td><td>MG設定のみ</td><td>7設定が通過</td><td class="ok">pass</td></tr>
+<tr><td>Lisなしの別ビルド · 既定/AMR/平滑化</td><td>必要時のみ</td><td>ビルド、既定8設定、AMR4設定、平滑化ゲート通過</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<h2>AMR再格子化と再試行の整理</h2>
+<p>2rankの制御付きAMRで、4→18→4ブロックのrefine/derefineを4サイクルで実行した。MGありではNRブロック22個とMGブロック22個が対応して破棄され、Jacobi前処理＋事後Schur平滑化ではNRブロック22個に対してMGブロックの生成は0件だった。各経路は完走した。これを <code>run_schur_regrid_lifecycle_gate.py</code> に固定した。</p>
+<p>旧 <code>smoothing_only</code> はsolverによって意味が違う。MG直接解法ではV-cycleを省略してJacobi反復し、Krylov解法ではsolve後のJacobi反復回数を増やす。新しい設定名 <code>extended_schur_smoothing</code>・<code>extended_schur_sweeps</code> と診断項目 <code>correction_strategy</code> で区別し、旧名を互換aliasとして受け付ける。MG粗格子補正の倍率再試行は、選択solverがMGを使う場合だけ有効にした。MGなしで再試行回数を指定した場合は、無視する旨を起動時に表示する。<code>coarse_scale_supported</code> を起動ログに記録する。</p>
+<p>不要な <code>NRFLD</code> からMG具象型へのfriend権限、<code>Mesh</code> の使われない型宣言、SchurドライバからNewtonドライバへの未使用参照を除去した。Schur補正平滑化の作業配列は、AMRでブロックのポインタまたは形状が変われば再作成する。</p>
+<h2>追加確認：入力・AMR再起動・外部接続</h2>
+<p><code>post_schur_smooth</code> と旧名 <code>post_mg_smooth</code> の負値は入力エラーとして非ゼロ終了させる。正しい値の新旧alias比較、競合値の拒否とともにMPI 2rankゲートへ追加した。</p>
+<p>制御AMRの4→18ブロックでcheckpointを作り、再起動後に18→4へderefineした。MGあり・Jacobiのみの両経路で、連続実行と再起動実行の最終場の規格化差は0、最終時刻・格子配置も一致した。各実行でNRブロックとMGブロックの破棄数が対応し、Jacobi経路のMGブロック数は0だった。再現は <code>run_schur_regrid_restart_gate.py</code>。</p>
+<p>LisとPETScのadapterを比較した。PETScは公開SchurLinearSystem契約を使用する。LisもUSER/CSRの通常経路では共通Schurベクトルと演算子を使用し、MGユーザー前処理のコールバックだけが <code>SchurMultigridBackend</code> の内部階層を必要とする。したがって具体MG型への取得をMG選択時に限定した。Lis固有のfriend権限はそのコールバックのために残す。両ライブラリのpack/unpackを今統合するとコールバックの有限値検査・MPI失敗処理まで巻き込むため、共通層は増やしていない。Lis USER/CSR 7設定のMPI 2rankゲートは通過した。</p>
+<h2>追加確認：平滑化の対角診断とrank変更再起動</h2>
+<p><code>SchurCorrectionSmoother</code> は平滑化前にSchur対角成分を確認し、ゼロまたは非有限値ならrank・MeshBlock gid・セル位置・値を報告して停止する。正常時の追加MPI集約は行わない。検証済みのMG/Jacobi AMR、既定solver、Lis USER/CSRの通常経路は通過した。Lisなしの一時ビルドでrank 0の1セルの対角値だけを0にした試験では、<code>SCHUR_SMOOTH_FATAL</code> が位置と値を表示し、MPI全体が終了コード1で停止した。一時ソースは元に戻した。</p>
+<p>coarse checkpointから条件を変えて2回目の4→18→4ブロック再格子化を実行した。2rankで保存したcheckpointから1rank・2rank・4rankへ再開し、MGあり/Jacobiのみの両方で最終時刻と格子配置が一致した。1rank・4rankの最終場は2rank基準との差がいずれも0。Lisなしビルドでも同じ試験が通過した。小規模ローカル試験であり、rank間の性能比較はしていない。</p>
+<p>Lisなしのstatic/adaptive AMRを各3サイクル、MPI 2rankで比較した。MG V-cycleは各3 solve、最大真相対残差7.73×10⁻⁹。MGを生成しないJacobiは各3 solve、最大4.70×10⁻⁹。両経路の最終 <code>Er_max</code> は履歴ファイルの表示精度で1.0906と一致した。Lisなしの連成driftも1D/2D/非等方3Dで各13線形solveが収束し、最大真相対残差はそれぞれ7.50×10⁻⁹、4.50×10⁻⁹、2.50×10⁻⁹だった。</p>
+<p>任意のLisビルドでは非等方3DのUSER matrix-free + Jacobiが4/4件収束し、最大真相対残差1.54×10⁻¹⁴だった。PETSc + LisビルドはPETSc FGMRES/GMRES/BCGSなど計13設定を通過し、MG前処理のFGMRESも4/4件収束した。分離後の再検証では、PETScの非MG設定12件すべてでMGバックエンドが生成されず、MG設定1件のみ生成された。</p>
+<h2>連成3D AMRの再起動と対角チェックのコスト</h2>
+<p>32×16×16の周期格子、8³セル/ブロック、連成NR-FLD、x1方向の流れ0.05を持つTest Cを2rankで4サイクル計算した。制御AMRは72→16ブロックへderefineする。保存状態から再開して同じ最終時刻に到達し、放射・密度・不透明度の出力と流体基本変数（密度、圧力、速度、放射エネルギー）を格子配置順に照合した。さらに16→72→16ブロックとなる2回目を2rankのcheckpointから1/2/4rankで再開した。Test Cの保守的FLD経路はmixed-frame項を許さないため、初期流速は与えたがその項は無効にした。これは小規模の制御付きAMR試験であり、本番collapse AMRの証明ではない。</p>
+<div class="scroll"><table><thead><tr><th>前処理</th><th>初回solve</th><th>初回反復合計</th><th>最大相対残差</th><th>2rank再開差</th><th>rank変更後の差</th><th>結果</th></tr></thead><tbody>
+<tr><td>MG V-cycle</td><td>13</td><td>83</td><td>5.15×10⁻⁹</td><td>放射 1.42×10⁻¹⁶ / 流体 1.02×10⁻¹⁶</td><td>2→1/4rank: 0</td><td class="ok">pass</td></tr>
+<tr><td>Jacobi + 事後4 sweep</td><td>13</td><td>256</td><td>9.89×10⁻⁹</td><td>放射 6.94×10⁻²⁰ / 流体 1.02×10⁻¹⁶</td><td>2→1/4rank: 0</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>上表の「差」は各出力を最大値で規格化した差。流体場も同じ許容値10⁻¹⁰以内で照合する。反復回数と残差は初回の連続実行値であり、MGとJacobiでは前処理の計算量が異なるため反復数だけで速度を比較しない。</p>
+<p>Schur補正平滑化の対角事前チェックについて、Lisなしの同一ソースを複製し、チェック部分だけを外した比較バイナリを同じMakefile・O3設定で作成した。72→16ブロックの連成3D・FGMRES+Jacobi+事後4 sweepをMPI 2rankで各3回。13回の線形solveの反復列、最終放射・格子配置・時刻は全ペアで一致した。</p>
+<div class="scroll"><table><thead><tr><th>対角チェック</th><th>wall s（3回）</th><th>中央値 s</th><th>Athena CPU中央値 s</th><th>RSS中央値 KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>あり</td><td>13.88 / 12.34 / 11.89</td><td>12.34</td><td>10.57</td><td>169,184</td><td class="ok">pass</td></tr>
+<tr><td>なし（一時比較ビルド）</td><td>21.77 / 12.03 / 13.03</td><td>13.03</td><td>11.21</td><td>169,800</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>全実行時間には起動、通信、非線形計算も含まれ、外れ値がある。チェックの追加コストはこの測定から分離できず、速度改善も主張しない。比較バイナリと入力のSHA-256は結果CSVに記録した。</p>
+<p>追加の一時ビルドで対角チェックの直前・直後だけを計時した。同じ2rank連成AMR入力のrank 0では、13回のチェック合計が3試行で1.356/1.600/1.374 ms、1回の中央値は約0.11～0.12 msだった。最終場は通常ビルドと完全一致した。これはrank 0の局所計時で、他rankの最大時間や通信待ちは含まない。全実行時間の差を説明するほどの値ではない。</p>
+<h2>XD追試：連成AMRと本番collapse</h2>
+<p>XD2000ではソースcommit <code>b2ba64688</code>を独立ディレクトリに固定し、既存のControlMaster接続を再利用した。M-debugでビルドし、M-test-aで32×16×16の連成AMRを実行した。入力・再起動・バイナリのSHA-256とジョブIDはジョブ別manifestに記録した。</p>
+<div class="scroll"><table><thead><tr><th>XD試験</th><th>結果</th><th>反復合計</th><th>最大相対残差</th><th>解釈</th></tr></thead><tbody>
+<tr><td>16rank · FGMRES+MG · job 355472</td><td class="ok">4 cycle完走</td><td>83 / 13 solve</td><td>5.15×10⁻⁹</td><td>最終放射・流体場はローカル2rank基準と差0</td></tr>
+<tr><td>16rank · FGMRES+Jacobi · job 355472</td><td class="ok">4 cycle完走</td><td>256 / 13 solve</td><td>9.89×10⁻⁹</td><td>最終放射・流体場はローカル2rank基準と差0</td></tr>
+<tr><td>32rank · 初期16ブロック · job 355472</td><td>Mesh生成時に拒否</td><td>—</td><td>—</td><td><code>nbtotal (16) &lt; nranks (32)</code></td></tr>
+<tr><td>32rank · 72ブロックcheckpoint→16ブロック · job 355485</td><td>再格子化時に拒否</td><td>—</td><td>—</td><td><code>CalculateLoadBalance</code> のMeshBlock数制約</td></tr>
+</tbody></table></div>
+<p>32rankでブロックを持たないrankを試すと、MG/Jacobiの両方でAthena++本体のMesh構築または負荷分散が先に停止する。これは現行Schur solver固有の失敗ではなく、各rankに少なくとも1 MeshBlockを要求する基盤の制約。初期格子がrank数未満の試験では、Athena++が致命メッセージを出してもプロセス終了コードが0だったため、ゲートは終了コードだけでなく完走文言とFATAL行を検査する。</p>
+<p>表EOS・adaptive collapseの初期cycle 14 checkpointを64rankで再開した短いA/Bでは、native FGMRES+MGは4 cycleを完走した。nativeには既存のinexact受理上限1×10⁻⁷が働く。Lis FGMRES+MGは最初のcycleの2番目の線形solveで300反復上限に達し、真の相対残差1.33×10⁻⁸で設定目標1×10⁻⁸に届かず停止した。上限600でも1.33×10⁻⁸付近に停滞した。これは異なる受理条件を含む比較であり、ソルバーの速度順位には使わない。以前のLis完走例は別のcycle 1001 checkpoint・目標1×10⁻⁷なので、直接の回帰比較ではない。</p>
+<p>同じ表EOSの後期cycle 1001 checkpoint（SHA-256 <code>3a4d3042…</code>）からは、64rank、4 cycle、線形目標10⁻⁷で両者とも完走した（job 355489）。いずれも12 solve・反復合計108、最大真相対残差6.63×10⁻⁸。最初の1 stepを除いた3 step平均はnative 8.759秒、Lis 8.788秒で、この短い試験では同程度だった。rank最大RSSはnative 519,584 KiB、Lis 523,076 KiB。非線形残差の最大L2は約9.04×10⁻⁷で、実効的な非線形閾値10⁻⁶以内だった。この試験は物理場のHDF5出力を無効にしており、最終場の一致は確認していない。</p>
+<p>初期cycle 14 checkpointから1 cycleのみ、線形目標を2×10⁻⁸とした再試験（job 355501）では両者が2 solveで完走した。nativeは80/100反復、Lisは80/98反復、最大真相対残差はnative 1.77×10⁻⁸、Lis 1.94×10⁻⁸。履歴ファイルはバイト一致した。最終HDF5の格子配置は完全一致し、最大場差は放射出力1.13×10⁻¹⁰（全場最大で規格化8.09×10⁻¹²）、流体基本変数2.07×10⁻¹¹（同3.86×10⁻¹²）。1 cycleのwallには起動と大きなHDF5出力が含まれるため速度比較には使わない。</p>
+<p>後期cycle 1001 checkpointから同じ64rank・線形目標10⁻⁷で12 cycle×2試行に伸ばした（job 355545、HDF5場出力なし、最初の1 stepを除く11 stepを計時）。native/Lisの全4 runが完走し、各36 solve・324反復、最大真相対残差6.63×10⁻⁸、最大非線形L2残差は約9.04×10⁻⁷。各stepのNewton反復数は一致し、dtの最大差は2.95×10⁻¹⁷、非線形L2残差の最大差は9.54×10⁻¹³だった。</p>
+<div class="scroll"><table><thead><tr><th>12 cycle collapse</th><th>試行1 s/step</th><th>試行2 s/step</th><th>中央値 s/step</th><th>rank最大RSS KiB</th><th>結果</th></tr></thead><tbody>
+<tr><td>native FGMRES + MG</td><td>8.585</td><td>8.537</td><td>8.561</td><td>526,916</td><td class="ok">pass</td></tr>
+<tr><td>Lis FGMRES + MG</td><td>8.754</td><td>8.919</td><td>8.837</td><td>527,764</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>Lis/native時間比は1.032で、この条件ではLisが約3.2%遅い。前の4 cycle単回測定ではほぼ同速だったため、短い測定だけで性能順位を付けない方がよい。上表のRSSは2試行中のrank最大値。場出力を止めた性能試験なので12 cycle後の物理場差は直接測っていない。</p>
+<p>同じseed・閾値・12 cycleを場出力ありで再実行し、最終HDF5をブロックのlevelとlogical locationで対応付けて照合した（job 355558）。native/Lisとも36 solve・324反復、最大真相対残差6.63×10⁻⁸で完走。最終時刻と3,704ブロックの配置は一致し、非有限セルは0。物理変数の最大相対差は密度7.77×10⁻¹⁵、圧力1.09×10⁻¹⁴、速度2.52×10⁻¹⁵、放射エネルギー4.76×10⁻¹⁴。診断用 <code>defect-phi</code> はその小さい場スケールに対し1.23×10⁻⁸（最大絶対差1.48×10⁻¹¹）だった。13行の履歴も照合し、時刻差0、各列の最大相対差5.66×10⁻¹¹。場出力ありの実行時間はI/Oの影響を受けるため、速度表には使わない。</p>
+<h2>XD追試：現在のソースでのHD/MHDスケーリング</h2>
+<p>同じソースcommit・同じバイナリをvariantごとに使用し、HD/MHDの3D性能問題を1ノードの8/16/32rankで各8サイクル実行した。最初の2サイクルを除く6サイクルのrank別wall時間からstep時間を計算した。強スケーリングは8,388,608セル固定、弱スケーリングは各rank 64³セル。各設定は1回のpilotで、native/Lisの反復合計はともに70回、12ペアの物理履歴はバイト単位で一致した。</p>
+<img src="nrfld_xd_followup_scaling_20261204.svg" alt="HDとMHDの8/16/32rank強弱スケーリング: nativeとLisのstep時間" style="width:100%;height:auto;background:white;border:1px solid #dce3ed;border-radius:12px">
+<div class="scroll"><table><thead><tr><th>問題・方式</th><th>native 8→32rank s/step</th><th>Lis 8→32rank s/step</th><th>32rank効率 native / Lis</th><th>32rankでのLis/native</th></tr></thead><tbody>
+<tr><td>HD · strong</td><td>9.252 → 2.590</td><td>9.744 → 2.689</td><td>0.893 / 0.906</td><td>1.038</td></tr>
+<tr><td>HD · weak</td><td>2.332 → 2.576</td><td>2.464 → 2.687</td><td>0.905 / 0.917</td><td>1.043</td></tr>
+<tr><td>MHD · strong</td><td>9.939 → 2.721</td><td>10.367 → 2.852</td><td>0.913 / 0.909</td><td>1.048</td></tr>
+<tr><td>MHD · weak</td><td>2.514 → 2.758</td><td>2.610 → 2.841</td><td>0.912 / 0.918</td><td>1.030</td></tr>
+</tbody></table></div>
+<p>効率はstrongで <code>(T₈/T₃₂)×(8/32)</code>、weakで <code>T₈/T₃₂</code>。この1ノード内の単回計測ではLisが3～6%遅い。過去の112rank以上の結果と条件・ソースが違うため、全rank範囲での優劣は112/224rankの同一ソース追試を見て判断する。</p>
+<p>追加のHD/MHD弱スケーリングは各rank 64³セル、112rank/1ノードと224rank/2ノードを8 cycleずつ2回測定した。各実行でnative/Lisはともに126反復、最大真相対残差は約7.04×10⁻⁹（112rank）と4.46×10⁻⁹（224rank）、物理履歴は同一設定のペアでバイト一致した。</p>
+<img src="nrfld_xd_followup_large_20261204.svg" alt="HDとMHDの112/224rank弱スケーリング: 2試行の範囲付きstep時間" style="width:100%;height:auto;background:white;border:1px solid #dce3ed;border-radius:12px">
+<div class="scroll"><table><thead><tr><th>問題・rank</th><th>native s/step</th><th>Lis s/step</th><th>native/Lis速度比</th><th>効率 native / Lis</th><th>rank最大RSS KiB native / Lis</th></tr></thead><tbody>
+<tr><td>HD · 112rank</td><td>3.693（3.640–3.747）</td><td>4.202（3.929–4.476）</td><td>0.879</td><td>基準</td><td>1,029,228 / 1,050,544</td></tr>
+<tr><td>HD · 224rank</td><td>3.738（3.728–3.748）</td><td>3.832（3.822–3.842）</td><td>0.975</td><td>0.988 / 1.097</td><td>1,140,808 / 1,151,036</td></tr>
+<tr><td>MHD · 112rank</td><td>3.866（3.824–3.907）</td><td>4.155（4.142–4.167）</td><td>0.930</td><td>基準</td><td>1,107,776 / 1,111,156</td></tr>
+<tr><td>MHD · 224rank</td><td>4.189（3.881–4.497）</td><td>4.011（3.996–4.026）</td><td>1.044</td><td>0.923 / 1.036</td><td>1,235,060 / 1,252,412</td></tr>
+</tbody></table></div>
+<p>括弧内は2試行の範囲、中央は中央値。HD 112rankのLisとMHD 224rankのnativeに大きな試行差がある。効率が1を超える値は安定した超線形スケーリングを意味しない。LisがMHD 224rankで約4%速く見える中央値もnativeのばらつき内であり、現在の短い試験では優劣を断定できない。Lisのrank最大RSSはこの4設定で約1～2%多い。</p>
+<p>Lisの時間内訳をHD 112rankの8 cycleで追加計測した（job 355509、同一バイナリ、1試行）。初回2 solveを除く7 solveの中央値はsetup約0.0016秒、solve約1.497秒、うちMG前処理約0.417秒、後処理約0.075秒。setupは全体差の主因ではなく、solve内のMG以外の演算が約1.1秒/solveを占める。matvecのpack/unpack、境界交換、Lisの直交化と通信を個別に分けた計測は未実施で、現段階ではどれが差の原因か断定しない。</p>
+<h2>本番向け静的SMR入力の適用判定</h2>
+<p>恒星対流の <code>athinput.nrfld_conv_star_smr</code>（64³のroot格子、中心の静的細分化、16rank）を、同じ固定ソースから独立にビルドしたLis有効バイナリで試した。これは先の制御付きstatic AMRゲートより実問題に近い入力。最初の試験スクリプトの未定義出力キー上書きは修正してから判定した。</p>
+<div class="scroll"><table><thead><tr><th>演算子モード</th><th>job</th><th>到達した段階</th><th>結果・理由</th></tr></thead><tbody>
+<tr><td>既定の保守的経路</td><td>355562</td><td>FLD初期化</td><td>この問題の多階層保守的演算子は未検証として明示的に拒否。線形solve 0件</td></tr>
+<tr><td>明示的な保守的prototype</td><td>355753</td><td>FLD初期化</td><td>対応問題・境界条件の制限で拒否。線形solve 0件</td></tr>
+<tr><td>診断専用legacy経路</td><td>355565</td><td>nativeで線形solve 1件</td><td>9反復・真相対残差2.89×10⁻⁷で線形solveは収束。その後、初期Newtonのガス更新がbacktracking_exhaustedで停止</td></tr>
+</tbody></table></div>
+<p>3ジョブとも最初のcycleを完走しておらず、Lis側のSMR solveには到達していない。保守的prototypeの選択だけでも恒星入力は許可されない。現行の保守的経路は周期Test C、境界条件を検証したMach 5、限定した周期collapse試験を対象とし、恒星の外向き境界・ガス放射結合・可変limiterを含む演算子は受入れ検証がない。拒否条件だけを削っても本番用の保存性や収束性を保証しないため、guardは維持する。診断用legacy経路は非保守的なので、仮に完走しても本番用の代替とはしない。</p>
+<p>締めの小規模確認として、検証済みのstatic 3D細分化Test Cを同じ実験コードのLis有効バイナリで2rank・3cycle実行した。元入力の <code>nlim=1</code> と場出力周期4を3にし、FGMRES+MG、Lis USER+MGの選択キーを追加した。native/Lisはいずれも3 solve・反復列6/6/6、最大真相対残差7.73×10⁻⁹で完走。最終時刻・18ブロックの配置・HDF5場は一致し、規格化場差0、履歴ファイルもバイト一致、非有限セル0だった。起動と出力を含む単回wallはnative1.25秒、Lis1.96秒であり、速度比較の根拠にはしない。この結果が示すのは、検証済みの静的粗細境界で両solverが動くことまでである。</p>
+<p>ビルド時刻を確認したうえで同じ実験worktreeを <code>make clean &amp;&amp; make -j8</code> で再ビルドしたところ、試験バイナリとSHA-256が完全一致した。結果CSVには入力とバイナリのハッシュを記録した。</p>
+<h2>LisブリッジのMG分離</h2>
+<p><strong>USER</strong> は略語ではなくLisのユーザー定義行列形式の名前。<strong>CSR</strong> は <em>Compressed Sparse Row</em>（圧縮行格納形式）の略。どちらもsolver名ではなく、Lisへ演算子を渡す形式を表す。</p>
+<p>Lis USERのベクトル配置はMeshBlockと共通Schurベクトル操作を使い、matvecは <code>AthenaSchurLinearSystem::Apply</code> を呼ぶ。CSR組立とRHS配置もMeshBlockから直接行う。LisのMG V-cycleコールバックを選んだ場合だけ <code>linearMG</code> 階層へ接続する。これにより、USERのnone/JacobiとCSR内蔵前処理ではMGバックエンドを生成しない。</p>
+<div class="scroll"><table><thead><tr><th>Lis設定・問題</th><th>MG生成</th><th>solve</th><th>最大真相対残差</th><th>結果</th></tr></thead><tbody>
+<tr><td>USER + Jacobi · 1D</td><td>なし</td><td>4</td><td>2.19×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>USER + none · 1D</td><td>なし</td><td>4</td><td>2.19×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>CSR + none · 非等方3D</td><td>なし</td><td>4</td><td>2.00×10⁻¹⁴</td><td class="ok">pass</td></tr>
+<tr><td>CSR + ILU · 非等方3D</td><td>なし</td><td>7</td><td>4.40×10⁻⁹</td><td class="ok">pass</td></tr>
+<tr><td>USER + MG V-cycle · 3D</td><td>あり</td><td>4</td><td>1.72×10⁻¹¹</td><td class="ok">pass</td></tr>
+<tr><td>USER + Jacobi · static AMR</td><td>なし</td><td>3</td><td>4.70×10⁻⁹</td><td class="ok">pass</td></tr>
+<tr><td>USER + Jacobi · adaptive AMR</td><td>なし</td><td>3</td><td>4.70×10⁻⁹</td><td class="ok">pass</td></tr>
+</tbody></table></div>
+<p>各ケースはMPI 2rank。別の15設定の次元ゲートと6設定の連成driftゲートも通過した。連成driftではLisとnativeの反復回数・最終 <code>Er_max</code> が一致した。短時間のローカル試験であるため、上表の実行時間・RSSはCSVに残すが速度優劣の判断には用いない。</p>
+<h2>現在の設計上の制約</h2>
+<p>uniform-PCGの閾値と境界交換をSchur側へ移し、MGバックエンドを生成しない。変更前後で4サイクルの反復数8/8/8/8、最大相対残差2.69×10⁻²³、物理履歴が完全一致した。<code>SCHUR_DRIVER</code> ログにはMGバックエンドと階層の有無、生成理由を表示する。Lis内部はUSERコールバック、CSR組立、MGコールバック、solve処理を別ファイルに分けた。</p>
+<p>MG前処理と階層診断ではMG階層を生成する。事後Schur平滑化のみの設定ではMGバックエンドを生成しない。Lis CSRは均一周期格子の7点行に限定し、AMRはUSER matrix-free経路を用いる。既定のnative FGMRES + MGと収束判定は変更していない。</p>
+<p>共通FGMRESはまだ基底再利用と内積の一括MPI削減を持たない。したがって性能が重要なNR-FLDの既定は最適化済みnative FGMRES + MGに保つ。MGを使う場合だけMGの立方・等間隔制約を受け、Jacobiなどの非MG経路と共通API自体は受けない。</p>
+<h2>まとめと残る範囲</h2>
+<div class="scroll"><table><thead><tr><th>項目</th><th>今回の状態</th><th>次の扱い</th></tr></thead><tbody>
+<tr><td>抽象化・任意依存</td><td class="ok">共通FGMRES、Schur driver、MGの選択時生成、Lis/PETSc接続を検証</td><td>native FGMRES+MGを既定に維持</td></tr>
+<tr><td>1D/2D/非等方3D・小規模AMR</td><td class="ok">MGなしのJacobi経路とMG経路、再起動・rank変更を検証</td><td>検証済みの入力範囲で利用</td></tr>
+<tr><td>実系collapse・HD/MHD性能</td><td class="ok">短区間collapseと112/224rank弱スケーリングを同一ソースで比較</td><td>性能順位は問題・rank依存として記録</td></tr>
+<tr><td>後期collapseの場差</td><td class="ok">12 cycleのHDF5・履歴をnative/Lisで照合</td><td>検証済みの短区間と閾値で利用</td></tr>
+<tr><td>本番恒星SMR</td><td>保守的経路が意図的に拒否、legacy診断も初期Newtonで停止</td><td>この実問題での外部solver評価を保留</td></tr>
+<tr><td>Lis内部の性能要因</td><td>setupとMG前処理時間を計測</td><td>必要時のみmatvec・通信・直交化を個別計測</td></tr>
+</tbody></table></div>
+<p>論文用WOR-114のソースと既存jobは変更していない。今回の実験ソースは <code>b2ba64688e3f796e21dc53bf25a326d856272ae0</code> に固定し、XDの独立ディレクトリに入力・restart・binary SHA-256、Slurm job ID、有効設定を記録した。関連タスクをまとめるDraft PRはまだ作成していない。</p>
+<h2>再現</h2>
+<p><code>g++ -std=c++11 -O2 tst/linear_solver/krylov_smoke.cpp -o /tmp/krylov_smoke &amp;&amp; /tmp/krylov_smoke</code><br>
+<code>python3 tst/linear_solver/run_portable_gate.py --binary bin/athena --out /tmp/portable_gate</code><br>
+<code>python3 tst/linear_solver/run_separation_amr_gate.py --binary bin/athena --out /tmp/amr_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_smoothing_gate.py --binary bin/athena --out /tmp/smoothing_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_regrid_lifecycle_gate.py --binary bin/athena --out /tmp/regrid_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_regrid_restart_gate.py --binary bin/athena --out /tmp/regrid_restart_gate</code><br>
+<code>python3 tst/linear_solver/run_schur_coupled_amr_restart_gate.py --binary bin/athena --out /tmp/coupled_amr_restart_gate</code><br>
+<code>python3 tst/linear_solver/run_lis_separation_gate.py --binary bin/athena --out /tmp/lis_separation_gate</code></p>
+<p class="small">数値資料: <code>tst/linear_solver/separation_portable_20261204.csv</code>, <code>tst/linear_solver/separation_amr_20261204.csv</code>, <code>tst/linear_solver/separation_default_20261204.csv</code>, <code>tst/linear_solver/separation_petsc_20261204.csv</code>, <code>tst/linear_solver/separation_lis_20261204.csv</code>, <code>tst/linear_solver/schur_coupled_amr_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_bench_20261204.csv</code>, <code>tst/linear_solver/schur_smoother_preflight_timed_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_hd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_mhd_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_large_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_long_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_collapse_field_20261204.json</code>, <code>tst/nrfld_solver_poc/wor199_xd_followup_smr_20261204.csv</code>, <code>tst/nrfld_solver_poc/wor199_static_smr_closeout_20261204.csv</code>。WOR-114の論文用worktreeは変更していない。</p>
+</main></html>

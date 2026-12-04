@@ -55,6 +55,7 @@ class OrbitalAdvection;
 class NRRadiation;
 class IMRadiation;
 class CosmicRay;
+class FLD;
 
 //--------------------------------------------------------------------------------------
 //! \struct LogicalLocation
@@ -169,7 +170,8 @@ enum CoordinateDirection {X1DIR=0, X2DIR=1, X3DIR=2};
 enum class BoundaryQuantity {cc, fc, cc_flcor, fc_flcor, mg, mg_faceonly, mg_coeff,
                              orbital_cc, orbital_fc};
 enum class HydroBoundaryQuantity {cons, prim};
-enum class BoundaryCommSubset {mesh_init, gr_amr, all, orbital, radiation, radhydro};
+enum class BoundaryCommSubset {mesh_init, gr_amr, all, orbital, radiation, radhydro,
+                               newton_raphson};
 // TODO(felker): consider generalizing/renaming to QuantityFormulation
 // TODO(Gong): currently disabled=background (with passive scalar advection),
 // and fixed is without passive scalar advection.
@@ -239,5 +241,15 @@ using CRBoundaryFunc = void (*)(
 using CRSrcTermFunc = void (*)(
     MeshBlock *pmb, const Real time, const Real dt,
     const AthenaArray<Real> &prim, FaceField &b, AthenaArray<Real> &u_cr);
+using FLDBoundaryFunc = void (*)(
+     MeshBlock *pmb, Coordinates *pco, FLD *prfld,
+     const AthenaArray<Real> &w, AthenaArray<Real> &u_rad_fld,
+     Real time, Real dt, int is, int ie, int js, int je, int ks, int ke, int ngh);
+using NRBoundaryFunc = void (*)(
+     MeshBlock *pmb, AthenaArray<Real> &u_rad, AthenaArray<Real> &u_gas, Coordinates *pco,
+     const AthenaArray<Real> &w,
+     Real time, Real dt, int is, int ie, int js, int je, int ks, int ke, int ngh);
+using FLDOpacityFunc = void (*)(MeshBlock *pmb, AthenaArray<Real> &u_rad_fld,
+                      AthenaArray<Real> &prim);
 
 #endif // ATHENA_HPP_

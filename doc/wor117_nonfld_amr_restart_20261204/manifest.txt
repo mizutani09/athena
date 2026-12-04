@@ -1,0 +1,4 @@
+candidate=2719d60f079ef089e6800902f7d9a6a9b8112765
+upstream=1395e2f543f4368d448cb1a2cf92ba1f910e3416
+configure=--prob=linear_wave --coord=cartesian -b --flux=hlld -mpi --ccmd=mpicxx
+ranks=2; cycles=10; restart_at=5; FLD=disabled

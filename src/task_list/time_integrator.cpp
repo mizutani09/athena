@@ -24,6 +24,7 @@
 #include "../eos/eos.hpp"
 #include "../field/field.hpp"
 #include "../field/field_diffusion/field_diffusion.hpp"
+#include "../fld/fld.hpp"
 #include "../hydro/hydro.hpp"
 #include "../hydro/hydro_diffusion/hydro_diffusion.hpp"
 #include "../hydro/srcterms/hydro_srcterms.hpp"
@@ -918,10 +919,14 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
         AddTask(DIFFUSE_SCLR,NONE);
         AddTask(CALC_SCLRFLX,(CALC_HYDFLX|DIFFUSE_SCLR));
       }
+      if (NRMGFLD_ENABLED)
+        AddTask(CALC_FLDADVFLX,CALC_HYDFLX); // MARK: 923
     } else { // STS enabled:
       AddTask(CALC_HYDFLX,NONE);
       if (NSCALARS > 0)
         AddTask(CALC_SCLRFLX,CALC_HYDFLX);
+      if (NRMGFLD_ENABLED)
+        AddTask(CALC_FLDADVFLX,CALC_HYDFLX);
     }
     if (pm->multilevel || SHEAR_PERIODIC) { // SMR or AMR or shear periodic
       AddTask(SEND_HYDFLX,CALC_HYDFLX);
@@ -973,8 +978,25 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
       AddTask(SETB_CRTC,(RECV_CRTC|SRCTERM_CRTC));
     }
 
-    if (NSCALARS > 0) {
+    TaskID fldadv_ready = SETPHYSB_FLDADV;
+#if NRMGFLD_ENABLED
+    // The usual mixed-frame source changes E_rad in SRC_TERM. Exchange its
+    // updated state before the next RK stage reconstructs radiation pressure.
+    // Explicit mixed drift reads radiation ghosts during SRC_TERM, so it
+    // retains the original exchange before the source.
+    const bool rad_source_before_boundary =
+        pin->GetOrAddBoolean("fld", "implicit_mixed_frame_drift", true);
+    if (rad_source_before_boundary) fldadv_ready = INT_FLDADV;
+    else if (pm->multilevel) fldadv_ready = PROLONG_FLDADV;
+#else
+    if (pm->multilevel) fldadv_ready = PROLONG_FLDADV;
+#endif
+    if (NSCALARS > 0 && (NRMGFLD_ENABLED)) {
+      AddTask(SRC_TERM,(INT_HYD|INT_SCLR|INT_CHM|fldadv_ready));
+    } else if (NSCALARS > 0) {
       AddTask(SRC_TERM,(INT_HYD|INT_SCLR|INT_CHM));
+    } else if (NRMGFLD_ENABLED) {
+      AddTask(SRC_TERM,(INT_HYD|fldadv_ready));
     } else {
       AddTask(SRC_TERM,INT_HYD);
     }
@@ -998,6 +1020,7 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
       AddTask(SEND_HYD,src_aterm);
       AddTask(RECV_HYD,NONE);
       AddTask(SETB_HYD,(RECV_HYD|SRC_TERM));
+      // AddTask(CHECK_FLD,SETB_HYD);
     }
 
     if (SHEAR_PERIODIC) {
@@ -1039,6 +1062,27 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
       if (SHEAR_PERIODIC) {
         AddTask(SEND_SCLRSH,SETB_SCLR);
         AddTask(RECV_SCLRSH,SEND_SCLRSH);
+      }
+    }
+
+    if (NRMGFLD_ENABLED) {
+      if (pm->multilevel) {
+          AddTask(SEND_FLDADVFLX,CALC_FLDADVFLX);
+          AddTask(RECV_FLDADVFLX,CALC_FLDADVFLX);
+          AddTask(INT_FLDADV,RECV_FLDADVFLX);
+      } else {
+          AddTask(INT_FLDADV,CALC_FLDADVFLX);
+      }
+#if NRMGFLD_ENABLED
+      AddTask(SEND_FLDADV,rad_source_before_boundary ? SRC_TERM : INT_FLDADV);
+#else
+      AddTask(SEND_FLDADV,INT_FLDADV);
+#endif
+      AddTask(RECV_FLDADV,NONE);
+      AddTask(SETB_FLDADV,(RECV_FLDADV|SEND_FLDADV));
+      AddTask(SETPHYSB_FLDADV,SETB_FLDADV);
+      if (pm->multilevel) {
+        AddTask(PROLONG_FLDADV,SETPHYSB_FLDADV);
       }
     }
 
@@ -1085,8 +1129,12 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
             setb=(setb|RECV_HYDSH|RECV_FLDSH);
           }
         } else {
-          if (NSCALARS > 0) {
+          if (NSCALARS > 0 && (NRMGFLD_ENABLED)) {
+            setb=(setb|SETB_HYD|SETB_FLD|SEND_SCLR|SETB_SCLR|SEND_FLDADV|PROLONG_FLDADV);
+          } else if (NSCALARS > 0) {
             setb=(setb|SETB_HYD|SETB_FLD|SEND_SCLR|SETB_SCLR);
+          } else if (NRMGFLD_ENABLED) {
+            setb=(setb|SETB_HYD|SETB_FLD|SEND_FLDADV|PROLONG_FLDADV);
           } else {
             setb=(setb|SETB_HYD|SETB_FLD);
           }
@@ -1112,8 +1160,12 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
             AddTask(CONS2PRIM,(RECV_HYDSH|RECV_FLDSH));
           }
         } else {
-          if (NSCALARS > 0) {
+          if (NSCALARS > 0 && (NRMGFLD_ENABLED)) {
+            AddTask(CONS2PRIM,(SETB_HYD|SETB_FLD|SETB_SCLR|SETPHYSB_FLDADV));
+          } else if (NSCALARS > 0) {
             AddTask(CONS2PRIM,(SETB_HYD|SETB_FLD|SETB_SCLR));
+          } else if (NRMGFLD_ENABLED) {
+            AddTask(CONS2PRIM,(SETB_HYD|SETB_FLD|SETPHYSB_FLDADV));
           } else {
             AddTask(CONS2PRIM,(SETB_HYD|SETB_FLD));
           }
@@ -1130,8 +1182,12 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
             setb=(setb|RECV_HYDSH);
           }
         } else {
-          if (NSCALARS > 0) {
+          if (NSCALARS > 0 && (NRMGFLD_ENABLED)) {
+            setb=(setb|SETB_HYD|SEND_SCLR|SETB_SCLR|SEND_FLDADV|PROLONG_FLDADV);
+          } else if (NSCALARS > 0) {
             setb=(setb|SETB_HYD|SEND_SCLR|SETB_SCLR);
+          } else if (NRMGFLD_ENABLED) {
+            setb=(setb|SETB_HYD|SEND_FLDADV|PROLONG_FLDADV);
           } else {
             setb=(setb|SETB_HYD);
           }
@@ -1156,8 +1212,12 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
             AddTask(CONS2PRIM,RECV_HYDSH);
           }
         } else {
-          if (NSCALARS > 0) {
+          if (NSCALARS > 0 && (NRMGFLD_ENABLED)) {
+            AddTask(CONS2PRIM,(SETB_HYD|SETB_SCLR|SETPHYSB_FLDADV));
+          } else if (NSCALARS > 0) {
             AddTask(CONS2PRIM,(SETB_HYD|SETB_SCLR));
+          } else if (NRMGFLD_ENABLED) {
+            AddTask(CONS2PRIM,(SETB_HYD|SETPHYSB_FLDADV));
           } else {
             AddTask(CONS2PRIM,SETB_HYD);
           }
@@ -1589,6 +1649,43 @@ void TimeIntegratorTaskList::AddTask(const TaskID& id, const TaskID& dep) {
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
         (&TimeIntegratorTaskList::CRTCOpacity);
     task_list_[ntasks].lb_time = true;
+  } else if (id == CALC_FLDADVFLX) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::CalculateRADFLDFlux);
+  } else if (id == SEND_FLDADVFLX) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SendRADFLDFlux);
+  } else if (id == RECV_FLDADVFLX) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::ReceiveRADFLDFlux);
+  } else if (id == INT_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::IntegrateRADFLD);
+  } else if (id == SEND_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SendRADFLD);
+  } else if (id == RECV_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::ReceiveRADFLD);
+  } else if (id == SETB_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SetBoundariesRADFLD);
+  } else if (id == SETPHYSB_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SetPhysicalBoundariesRADFLD);
+  } else if (id == PROLONG_FLDADV) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::ProlongationRADFLD);
+    // task_list_[ntasks].lb_time = true; // ?
   } else {
     std::stringstream msg;
     msg << "### FATAL ERROR in AddTask" << std::endl
@@ -1630,6 +1727,13 @@ void TimeIntegratorTaskList::StartupTaskList(MeshBlock *pmb, int stage) {
       ps->s1.ZeroClear();
       if (integrator == "ssprk5_4")
         ps->s2 = ps->s;
+    }
+
+    if (NRMGFLD_ENABLED) {
+      FLD *prfld = pmb->prfld;
+      prfld->u_rad1.ZeroClear();
+      if (integrator == "ssprk5_4")
+        prfld->u_rad2 = prfld->u_rad;
     }
 
     if (radiation_flag) {
@@ -1892,9 +1996,7 @@ TaskStatus TimeIntegratorTaskList::AddSourceTerms(MeshBlock *pmb, int stage) {
   Field *pf = pmb->pfield;
   PassiveScalars *ps = pmb->pscalars;
 
-  // return if there are no source terms to be added
-  if (!(ph->hsrc.hydro_sourceterms_defined)
-      || pmb->pmy_mesh->fluid_setup != FluidFormulation::evolve) return TaskStatus::next;
+  if (pmb->pmy_mesh->fluid_setup != FluidFormulation::evolve) return TaskStatus::next;
 
   if (stage <= nstages) {
     if (stage_wghts[stage-1].main_stage) {
@@ -1904,8 +2006,15 @@ TaskStatus TimeIntegratorTaskList::AddSourceTerms(MeshBlock *pmb, int stage) {
       // Scaled coefficient for RHS update
       Real dt = (stage_wghts[(stage-1)].beta)*(pmb->pmy_mesh->dt);
       // Evaluate the source terms at the time at the beginning of the stage
-      ph->hsrc.AddSourceTerms(t_start_stage, dt, ph->flux, ph->w, ps->r, pf->bcc,
-                                   ph->u, ps->s);
+      if (ph->hsrc.hydro_sourceterms_defined) {
+        ph->hsrc.AddSourceTerms(t_start_stage, dt, ph->flux, ph->w, ps->r, pf->bcc,
+                               ph->u, ps->s);
+      }
+#if NRMGFLD_ENABLED
+      pmb->prfld->DumpStageDiagnostics("before_source", stage, dt);
+      pmb->prfld->AddExplicitSourceTerms(dt,ph->w,ph->u);
+      pmb->prfld->DumpStageDiagnostics("after_source", stage, dt);
+#endif
     }
     return TaskStatus::next;
   }
@@ -2201,6 +2310,7 @@ TaskStatus TimeIntegratorTaskList::Primitives(MeshBlock *pmb, int stage) {
   Hydro *ph = pmb->phydro;
   Field *pf = pmb->pfield;
   PassiveScalars *ps = pmb->pscalars;
+  FLD *prfld = pmb->prfld;
   BoundaryValues *pbval = pmb->pbval;
 
   int il = pmb->is, iu = pmb->ie, jl = pmb->js, ju = pmb->je, kl = pmb->ks, ku = pmb->ke;
@@ -2253,6 +2363,12 @@ TaskStatus TimeIntegratorTaskList::Primitives(MeshBlock *pmb, int stage) {
         ps->sbvar.var_cc = &(ps->r);
         if (pmb->pmy_mesh->multilevel) {
           ps->sbvar.coarse_buf = &(ps->coarse_r_);
+        }
+      }
+      if (NRMGFLD_ENABLED) {
+        prfld->u_rad_fldbvar.var_cc = &(prfld->u_rad);
+        if (pmb->pmy_mesh->multilevel) {
+          prfld->u_rad_fldbvar.coarse_buf = &(prfld->coarse_u_rad);
         }
       }
       pbval->ApplyPhysicalBoundaries(t_end_stage, dt, pmb->pbval->bvars_main_int);
@@ -3073,6 +3189,194 @@ TaskStatus TimeIntegratorTaskList::AddSourceTermsCRTC(MeshBlock *pmb, int stage)
       // Both u and ir are partially updated, only w is from the beginning of the step
       if (CR_ENABLED)
         pcr->pcrintegrator->AddSourceTerms(pmb, dt, ph->u, ph->w, pf->bcc, pcr->u_cr);
+    }
+    return TaskStatus::next;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::CalculateRADFLDFlux(MeshBlock *pmb, int stage) {
+  FLD *prfld = pmb->prfld;
+  if (stage <= nstages) {
+    if (stage_wghts[stage-1].main_stage) {
+      if ((integrator == "vl2") && (stage-stage_wghts[0].orbital_stage == 1)) {
+        prfld->CalculateFluxes(prfld->u_rad, 1);
+      } else {
+        prfld->CalculateFluxes(prfld->u_rad, pmb->precon->xorder);
+      }
+    }
+    return TaskStatus::next;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::SendRADFLD(MeshBlock *pmb, int stage) {
+  if (stage <= nstages) {
+    // Swap FLD quantity in BoundaryVariable interface back to conserved var
+    // formulation (also needed in SetBoundariesScalars() since the tasks are independent)
+    pmb->prfld->u_rad_fldbvar.var_cc = &(pmb->prfld->u_rad);
+    if (pmb->pmy_mesh->multilevel) {
+      pmb->prfld->u_rad_fldbvar.coarse_buf = &(pmb->prfld->coarse_u_rad);
+    }
+    pmb->prfld->u_rad_fldbvar.SendBoundaryBuffers();
+  } else {
+    return TaskStatus::fail;
+  }
+  return TaskStatus::success;
+}
+
+
+TaskStatus TimeIntegratorTaskList::ReceiveRADFLD(MeshBlock *pmb, int stage) {
+  bool ret;
+  if (stage <= nstages) {
+    ret = pmb->prfld->u_rad_fldbvar.ReceiveBoundaryBuffers();
+  } else {
+    return TaskStatus::fail;
+  }
+  if (ret) {
+    return TaskStatus::success;
+  } else {
+    return TaskStatus::fail;
+  }
+  return TaskStatus::success;
+}
+
+
+TaskStatus TimeIntegratorTaskList::SendRADFLDFlux(MeshBlock *pmb, int stage) {
+  if (stage <= nstages) {
+    if (stage_wghts[stage-1].main_stage ||
+        pmb->pmy_mesh->sts_loc == TaskType::op_split_before ||
+        pmb->pmy_mesh->sts_loc == TaskType::op_split_after) {
+      pmb->prfld->u_rad_fldbvar.SendFluxCorrection();
+    }
+    return TaskStatus::success;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::ReceiveRADFLDFlux(MeshBlock *pmb, int stage) {
+  if (stage <= nstages) {
+    if (stage_wghts[stage-1].main_stage ||
+        pmb->pmy_mesh->sts_loc == TaskType::op_split_before ||
+        pmb->pmy_mesh->sts_loc == TaskType::op_split_after) {
+      if (pmb->prfld->u_rad_fldbvar.ReceiveFluxCorrection()) {
+        return TaskStatus::next;
+      } else {
+        return TaskStatus::fail;
+      }
+    } else {
+      return TaskStatus::next;
+    }
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::SetBoundariesRADFLD(MeshBlock *pmb, int stage) {
+  if (stage <= nstages) {
+    // Set FLD quantity in BoundaryVariable interface to cons var formulation
+    pmb->prfld->u_rad_fldbvar.var_cc = &(pmb->prfld->u_rad);
+    if (pmb->pmy_mesh->multilevel) {
+      pmb->prfld->u_rad_fldbvar.coarse_buf = &(pmb->prfld->coarse_u_rad);
+    }
+    pmb->prfld->u_rad_fldbvar.SetBoundaries();
+    // if (stage == nstages) {
+    //   pmb->prfld->UpdateRadiationEnergy(pmb->prfld->u, pmb->prfld->u_rad);
+    //   pmb->prfld->u_rad.SwapAthenaArray(pmb->prfld->u_rad1);
+    // }
+    return TaskStatus::success;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::SetPhysicalBoundariesRADFLD(MeshBlock *pmb, int stage) {
+  // Set FLD quantity in BoundaryVariable interface
+  BoundaryValues *pbval = pmb->pbval;
+
+  if (stage <= nstages) {
+    FLD *prfld = pmb->prfld;
+    Real t_end_stage = pmb->pmy_mesh->time
+                       + stage_wghts[(stage-1)].ebeta*pmb->pmy_mesh->dt;
+    Real dt = (stage_wghts[(stage-1)].beta)*(pmb->pmy_mesh->dt);
+  
+    prfld->u_rad_fldbvar.var_cc = &(prfld->u_rad);
+    if (pmb->pmy_mesh->multilevel) {
+      prfld->u_rad_fldbvar.coarse_buf = &(prfld->coarse_u_rad);
+    }
+  
+    pbval->ApplyFLDPhysicalBoundaries(t_end_stage, dt);
+    return TaskStatus::success;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::ProlongationRADFLD(MeshBlock *pmb, int stage) {
+  BoundaryValues *pbval = pmb->pbval;
+
+  if (stage <= nstages) {
+    // Time at the end of stage for (u, b) register pair
+    Real t_end_stage = pmb->pmy_mesh->time
+                       + stage_wghts[(stage-1)].ebeta*pmb->pmy_mesh->dt;
+    // Scaled coefficient for RHS time-advance within stage
+    Real dt = (stage_wghts[(stage-1)].beta)*(pmb->pmy_mesh->dt);
+    pbval->ProlongateFLDBoundaries(t_end_stage, dt);
+    return TaskStatus::success;
+  }
+  return TaskStatus::fail;
+}
+
+
+TaskStatus TimeIntegratorTaskList::IntegrateRADFLD(MeshBlock *pmb, int stage) {
+  if (pmb->pmy_mesh->fluid_setup == FluidFormulation::fixed) return TaskStatus::next;
+
+  FLD *prfld = pmb->prfld;
+
+  if (stage <= nstages) {
+    if (stage_wghts[stage-1].main_stage) {
+      prfld->DumpStageDiagnostics("before_average", stage);
+      // This time-integrator-specific averaging operation logic is identical to
+      // IntegrateHydro, IntegrateField
+      Real ave_wghts[5];
+      ave_wghts[0] = 1.0;
+      ave_wghts[1] = stage_wghts[stage-1].delta;
+      ave_wghts[2] = 0.0;
+      ave_wghts[3] = 0.0;
+      ave_wghts[4] = 0.0;
+      pmb->WeightedAve(prfld->u_rad1, prfld->u_rad, prfld->u_rad2, prfld->u_rad0, prfld->u_rad_fl_div, ave_wghts);
+
+      ave_wghts[0] = stage_wghts[stage-1].gamma_1;
+      ave_wghts[1] = stage_wghts[stage-1].gamma_2;
+      ave_wghts[2] = stage_wghts[stage-1].gamma_3;
+      if (ave_wghts[0] == 0.0 && ave_wghts[1] == 1.0 && ave_wghts[2] == 0.0) {
+        prfld->u_rad.SwapAthenaArray(prfld->u_rad1);
+      } else {
+        pmb->WeightedAve(prfld->u_rad, prfld->u_rad1, prfld->u_rad2, prfld->u_rad0, prfld->u_rad_fl_div, ave_wghts);
+      }
+
+      const Real wght = stage_wghts[stage-1].beta*pmb->pmy_mesh->dt;
+      prfld->DumpStageDiagnostics("before_transport", stage, wght);
+      prfld->AddFluxDivergence(wght, prfld->u_rad);
+      prfld->DumpStageDiagnostics("after_transport", stage, wght);
+
+
+      // // Hardcode an additional flux divergence weighted average for the penultimate
+      // // stage of SSPRK(5,4) since it cannot be expressed in a 3S* framework
+      // if (stage == 4 && integrator == "ssprk5_4") {
+      //   // From Gottlieb (2009), u^(n+1) partial calculation
+      //   ave_wghts[0] = -1.0; // -u^(n) coeff.
+      //   ave_wghts[1] = 0.0;
+      //   ave_wghts[2] = 0.0;
+      //   const Real beta = 0.063692468666290; // F(u^(3)) coeff.
+      //   const Real wght_ssp = beta*pmb->pmy_mesh->dt;
+      //   // writing out to s2 register
+      //   pmb->WeightedAve(prfld>s2, prfld->s1, prfld->s2, prfld->s0, prfld->s_fl_div, ave_wghts);
+      //   prfld->AddFluxDivergence(wght_ssp, prfld->s2);
+      // }
     }
     return TaskStatus::next;
   }

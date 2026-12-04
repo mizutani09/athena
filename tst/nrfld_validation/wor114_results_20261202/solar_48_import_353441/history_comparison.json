@@ -1,0 +1,39 @@
+{
+  "rows_old": 3,
+  "rows_new": 3,
+  "same_header": true,
+  "values": {
+    "mass": {
+      "old": 125445.0,
+      "new": 125445.0
+    },
+    "EtotGrav": {
+      "old": 1.03648e+34,
+      "new": 1.03648e+34
+    },
+    "FhydBottom": {
+      "old": -9463790.0,
+      "new": -9463790.0
+    },
+    "FradBottom": {
+      "old": 354354.0,
+      "new": 354354.0
+    },
+    "FhydTop": {
+      "old": 1441.22,
+      "new": 1441.24
+    },
+    "FtotTop": {
+      "old": 54682500000.0,
+      "new": 54701500000.0
+    },
+    "FadvRadBottom": {
+      "old": -47.7229,
+      "new": -47.7229
+    },
+    "FadvRadTop": {
+      "old": 1.03774,
+      "new": 1.03656
+    }
+  }
+}

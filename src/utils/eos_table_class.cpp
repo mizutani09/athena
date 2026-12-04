@@ -27,9 +27,6 @@
 #include "../parameter_input.hpp"
 #include "interp_table.hpp"
 
-// Order of datafields for HDF5 EOS tables
-const char *var_names[] = {"p/e(e/rho,rho)", "e/p(p/rho,rho)", "asq*rho/p(p/rho,rho)"};
-
 //----------------------------------------------------------------------------------------
 //! \fn void ReadBinaryTable(std::string fn, EosTable *peos_table)
 //! \brief Read data from binary EOS table and initialize interpolated table.
@@ -73,19 +70,21 @@ void ReadBinaryTable(std::string fn, EosTable *peos_table) {
 
 void ReadHDF5Table(std::string fn, EosTable *peos_table, ParameterInput *pin) {
 #ifndef HDF5OUTPUT
-  {
-    std::stringstream msg;
-    msg << "### FATAL ERROR in EosTable::EosTable, ReadHDF5Table" << std::endl
-        << "HDF5 EOS table specified, but HDF5 flag is not enabled."  << std::endl;
-    ATHENA_ERROR(msg);
-  }
-#endif
+  std::stringstream msg;
+  msg << "### FATAL ERROR in EosTable::EosTable, ReadHDF5Table" << std::endl
+      << "HDF5 EOS table specified, but HDF5 flag is not enabled." << std::endl;
+  ATHENA_ERROR(msg);
+#else
+  // Keep the FLD table fields while matching upstream's HDF5-only declaration scope.
+  static const char *var_names[] = {"p/e(e/rho,rho)", "e/p(p/rho,rho)",
+                                    "asq*rho/p(p/rho,rho)", "T(e/rho,rho)",
+                                    "dlnT_dlnEgas(rho,e)"};
   bool read_ratios = pin->GetOrAddBoolean("hydro", "eos_read_ratios", true);
   std::string dens_lim_field =
       pin->GetOrAddString("hydro", "EOS_dens_lim_field", "LogDensLim");
   std::string espec_lim_field =
       pin->GetOrAddString("hydro", "EOS_espec_lim_field", "LogEspecLim");
-  HDF5TableLoader(fn.c_str(), &peos_table->table, 3, var_names,
+  HDF5TableLoader(fn.c_str(), &peos_table->table, 5, var_names,
                   espec_lim_field.c_str(), dens_lim_field.c_str());
   peos_table->table.GetSize(peos_table->nVar, peos_table->nEgas, peos_table->nRho);
   peos_table->table.GetX2lim(peos_table->logEgasMin, peos_table->logEgasMax);
@@ -107,6 +106,7 @@ void ReadHDF5Table(std::string fn, EosTable *peos_table, ParameterInput *pin) {
   } else {
     for (int i=0; i<peos_table->nVar; ++i) peos_table->EosRatios(i) = 1.0;
   }
+#endif  // HDF5OUTPUT
 }
 
 //----------------------------------------------------------------------------------------
@@ -133,7 +133,8 @@ EosTable::EosTable(ParameterInput *pin) :
     table(), logRhoMin(), logRhoMax(),
     rhoUnit(pin->GetOrAddReal("hydro", "eos_rho_unit", 1.0)),
     eUnit(pin->GetOrAddReal("hydro", "eos_egas_unit", 1.0)),
-    hUnit(eUnit/rhoUnit) {
+    hUnit(eUnit/rhoUnit),
+    tUnit(pin->GetOrAddReal("hydro", "eos_temp_unit", 1.0)) {
   std::string eos_fn, eos_file_type;
   eos_fn = pin->GetString("hydro", "eos_file_name");
   eos_file_type = pin->GetOrAddString("hydro", "eos_file_type", "auto");

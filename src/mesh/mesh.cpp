@@ -39,6 +39,7 @@
 #include "../eos/eos.hpp"
 #include "../fft/athena_fft.hpp"
 #include "../fft/turbulence.hpp"
+#include "../fld/fld.hpp"
 #include "../field/field.hpp"
 #include "../field/field_diffusion/field_diffusion.hpp"
 #include "../globals.hpp"
@@ -48,6 +49,8 @@
 #include "../hydro/hydro.hpp"
 #include "../hydro/hydro_diffusion/hydro_diffusion.hpp"
 #include "../multigrid/multigrid.hpp"
+#include "../newton_raphson/Newton_Raphson.hpp"
+#include "../nr_multigrid/NRFLD.hpp"
 #include "../nr_radiation/implicit/radiation_implicit.hpp"
 #include "../nr_radiation/radiation.hpp"
 #include "../orbital_advection/orbital_advection.hpp"
@@ -127,6 +130,8 @@ Mesh::Mesh(ParameterInput *pin, int mesh_test) :
     MGCRDiffusionBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     MGCRDiffusionCoeffBoundaryFunction_{nullptr, nullptr, nullptr,
                                         nullptr, nullptr, nullptr},
+    LinearMGBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
+    LinearMGCoeffBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     MGGravitySourceMaskFunction_{}, MGCRDiffusionSourceMaskFunction_{},
     MGCRDiffusionCoeffMaskFunction_{} {
   std::stringstream msg;
@@ -548,6 +553,10 @@ Mesh::Mesh(ParameterInput *pin, int mesh_test) :
     pimrad = new IMRadiation(this, pin);
   }
 
+  if (NRMGFLD_ENABLED) {
+    pmnr = new NRFLDDriver(this, pin);
+  }
+
   // create MeshBlock list for this process
   gids_ = nslist[Globals::my_rank];
   gide_ = gids_ + nblist[Globals::my_rank] - 1;
@@ -629,6 +638,8 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
     MGCRDiffusionBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     MGCRDiffusionCoeffBoundaryFunction_{nullptr, nullptr, nullptr,
                                         nullptr, nullptr, nullptr},
+    LinearMGBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
+    LinearMGCoeffBoundaryFunction_{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     MGGravitySourceMaskFunction_{}, MGCRDiffusionSourceMaskFunction_{},
     MGCRDiffusionCoeffMaskFunction_{} {
   std::stringstream msg;
@@ -756,7 +767,34 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
     udsize += iuser_mesh_data[n].GetSizeInBytes();
   for (int n=0; n<nreal_user_mesh_data_; n++)
     udsize += ruser_mesh_data[n].GetSizeInBytes();
-  if (udsize != 0) {
+  // The original restart layout did not record the size or schema of user Mesh data.
+  // Compare complete-file sizes before reading it so a newly registered field cannot
+  // consume the old ID list as user data.  A file matching neither layout is rejected
+  // below rather than guessed at.
+  listsize = sizeof(LogicalLocation)+sizeof(double);
+  const IOWrapperSizeT data_offset = headeroffset + headersize;
+  const IOWrapperSizeT block_data_size = datasize*nbtotal;
+  const IOWrapperSizeT legacy_file_size = data_offset + listsize*nbtotal
+                                          + block_data_size;
+  const IOWrapperSizeT current_file_size = data_offset + udsize
+                                           + listsize*nbtotal + block_data_size;
+  const IOWrapperSizeT file_size = resfile.GetSize();
+  IOWrapperSizeT restart_udsize = udsize;
+  if (udsize != 0 && file_size == legacy_file_size) {
+    restart_udsize = 0;
+    if (Globals::my_rank == 0) {
+      std::cout << "### WARNING: restart file has no user Mesh data; "
+                   "HD2 feedback state will be initialized." << std::endl;
+    }
+  } else if (file_size != current_file_size) {
+    msg << "### FATAL ERROR in Mesh constructor" << std::endl
+        << "The restart file layout cannot be identified safely: expected "
+        << current_file_size << " bytes for the current user Mesh data or "
+        << legacy_file_size << " bytes for the legacy layout, got "
+        << file_size << "." << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  if (restart_udsize != 0) {
     char *userdata = new char[udsize];
     if (Globals::my_rank == 0) { // only the master process reads the ID list
       if (resfile.Read(userdata, 1, udsize) != udsize) {
@@ -813,7 +851,7 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
   if (!adaptive) max_level = current_level;
 
   // calculate the header offset and seek
-  headeroffset += headersize + udsize + listsize*nbtotal;
+  headeroffset += headersize + restart_udsize + listsize*nbtotal;
   if (Globals::my_rank != 0)
     resfile.Seek(headeroffset);
 
@@ -882,6 +920,9 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
     pimrad = new IMRadiation(this, pin);
   }
 
+  if (NRMGFLD_ENABLED) {
+    pmnr = new NRFLDDriver(this, pin);
+  }
 
   // allocate data buffer
   int nbmin = nblist[0];
@@ -961,6 +1002,11 @@ Mesh::~Mesh() {
   if (SELF_GRAVITY_ENABLED == 1) delete pfgrd;
   else if (SELF_GRAVITY_ENABLED == 2) delete pmgrd;
   if (IM_RADIATION_ENABLED) delete pimrad;
+  if (CRDIFFUSION_ENABLED) delete pmcrd;
+  if (NRMGFLD_ENABLED){
+    delete pmnr;
+    // delete pmlinsolver;
+  }
   if (turb_flag > 0) delete ptrbd;
   if (adaptive) { // deallocate arrays for AMR
     delete [] nref;
@@ -1248,6 +1294,23 @@ void Mesh::EnrollUserMGCRDiffusionBoundaryFunction(BoundaryFace dir,
 
 
 //----------------------------------------------------------------------------------------
+//! \fn void Mesh::EnrollUserLinearMGBoundaryFunction(BoundaryFace dir,
+//!                                                   MGBoundaryFunc my_bc)
+//! \brief Enroll a user-defined Linear Multigrid boundary function
+
+void Mesh::EnrollUserLinearMGBoundaryFunction(BoundaryFace dir, MGBoundaryFunc my_bc) {
+  std::stringstream msg;
+  if (dir < 0 || dir > 5) {
+    msg << "### FATAL ERROR in EnrollUserLinearMGBoundaryFunction" << std::endl
+        << "dirName = " << dir << " not valid" << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  LinearMGBoundaryFunction_[static_cast<int>(dir)] = my_bc;
+  return;
+}
+
+
+//----------------------------------------------------------------------------------------
 //! \fn void Mesh::EnrollUserMGGravitySourceMaskFunction(MGMaskFunc srcmask)
 //  \brief Enroll a user-defined Multigrid gravity source mask function
 
@@ -1327,6 +1390,73 @@ void Mesh::EnrollUserCRBoundaryFunction(int dir, CRBoundaryFunc my_bc) {
 }
 
 
+void Mesh::EnrollUserFLDBoundaryFunction(BoundaryFace dir, FLDBoundaryFunc my_bc) {
+  std::stringstream msg;
+  if (dir < 0 || dir > 5) {
+    msg << "### FATAL ERROR in EnrollUserFLDBoundaryCondition function" << std::endl
+        << "dirName = " << dir << " not valid" << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  if (mesh_bcs[dir] != BoundaryFlag::user) {
+    msg << "### FATAL ERROR in EnrollUserFLDBoundaryFunction" << std::endl
+        << "The boundary condition flag must be set to the string 'user' in the "
+        << " <mesh> block in the input file to use user-enrolled BCs" << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  FLDBoundaryFunc_[static_cast<int>(dir)]=my_bc;
+  return;
+}
+
+void Mesh::EnrollUserFLDBoundaryFunction(int dir, FLDBoundaryFunc my_bc) {
+  EnrollUserFLDBoundaryFunction(static_cast<BoundaryFace>(dir), my_bc);
+  return;
+}
+
+
+void Mesh::EnrollUserNRBoundaryFunction(BoundaryFace dir, NRBoundaryFunc my_bc) {
+  std::stringstream msg;
+  if (dir < 0 || dir > 5) {
+    msg << "### FATAL ERROR in EnrollUserNRBoundaryCondition function" << std::endl
+        << "dirName = " << dir << " not valid" << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  if (mesh_bcs[dir] != BoundaryFlag::user) {
+    msg << "### FATAL ERROR in EnrollUserNRBoundaryFunction" << std::endl
+        << "The boundary condition flag must be set to the string 'user' in the "
+        << " <mesh> block in the input file to use user-enrolled BCs" << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  NRBoundaryFunc_[static_cast<int>(dir)]=my_bc;
+  return;
+}
+
+void Mesh::EnrollUserNRBoundaryFunction(int dir, NRBoundaryFunc my_bc) {
+  EnrollUserNRBoundaryFunction(static_cast<BoundaryFace>(dir), my_bc);
+  return;
+}
+
+
+// void Mesh::EnrollUserFLDAdvBoundaryFunction(BoundaryFace dir, FLDAdvBoundaryFunc my_bc) {
+//   std::stringstream msg;
+//   if (dir < 0 || dir > 5) {
+//     msg << "### FATAL ERROR in EnrollUserFLDAdvBoundaryCondition function" << std::endl
+//         << "dirName = " << dir << " not valid" << std::endl;
+//     ATHENA_ERROR(msg);
+//   }
+//   if (mesh_bcs[dir] != BoundaryFlag::user) {
+//     msg << "### FATAL ERROR in EnrollUserFLDAdvBoundaryFunction" << std::endl
+//         << "The boundary condition flag must be set to the string 'user' in the "
+//         << " <mesh> block in the input file to use user-enrolled BCs" << std::endl;
+//     ATHENA_ERROR(msg);
+//   }
+//   FLDAdvBoundaryFunc_[static_cast<int>(dir)]=my_bc;
+//   return;
+// }
+
+// void Mesh::EnrollUserFLDAdvBoundaryFunction(int dir, FLDAdvBoundaryFunc my_bc) {
+//   EnrollUserFLDAdvBoundaryFunction(static_cast<BoundaryFace>(dir), my_bc);
+//   return;
+// }
 
 
 //----------------------------------------------------------------------------------------
@@ -1566,13 +1696,18 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
         pmb->pnrrad->rad_bvar.SetupPersistentMPI();
       if (CRDIFFUSION_ENABLED)
         pmb->pcrdiff->crbvar.SetupPersistentMPI();
+      if (NRMGFLD_ENABLED) {
+        pmb->pnr->nrbvar.SetupPersistentMPI();
+        pmb->pnr->delta_bvar.SetupPersistentMPI();
+        pmb->pnr->SetupInterfaceBoundaryMPI();
+      }
     }
 
     // solve gravity for the first time
     if (SELF_GRAVITY_ENABLED == 1)
       pfgrd->Solve(1, 0);
     else if (SELF_GRAVITY_ENABLED == 2)
-      pmgrd->Solve(1);
+      pmgrd->SolveInitial(res_flag);
 
 #pragma omp parallel num_threads(nthreads)
     {
@@ -1590,6 +1725,9 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
                                     pbval->bvars_main_int);
         if (IM_RADIATION_ENABLED)
           pmb->pnrrad->rad_bvar.StartReceiving(BoundaryCommSubset::radiation);
+        if (NRMGFLD_ENABLED) {
+          pmb->pnr->nrbvar.StartReceiving(BoundaryCommSubset::all);
+        }
       }
 
       // send conserved variables
@@ -1608,6 +1746,16 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
             pmb->pscalars->sbvar.coarse_buf = &(pmb->pscalars->coarse_s_);
           }
           pmb->pscalars->sbvar.SendBoundaryBuffers();
+        }
+        if (NRMGFLD_ENABLED) {
+          pmb->prfld->u_rad_fldbvar.var_cc = &(pmb->prfld->u_rad);
+          if (pmb->pmy_mesh->multilevel) {
+            pmb->prfld->u_rad_fldbvar.coarse_buf = &(pmb->prfld->coarse_u_rad);
+          }
+          pmb->prfld->u_rad_fldbvar.SendBoundaryBuffers();
+        }
+        if (NRMGFLD_ENABLED) {
+          pmb->pnr->nrbvar.SendBoundaryBuffers();
         }
 
 
@@ -1628,6 +1776,13 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
         if (NSCALARS > 0)
           pmb->pscalars->sbvar.ReceiveAndSetBoundariesWithWait();
 
+        if (NRMGFLD_ENABLED) {
+          pmb->prfld->u_rad_fldbvar.ReceiveAndSetBoundariesWithWait();
+        }
+        if (NRMGFLD_ENABLED) {
+          pmb->pnr->nrbvar.ReceiveAndSetBoundariesWithWait();
+        }
+
         if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED)
           pmb->pnrrad->rad_bvar.ReceiveAndSetBoundariesWithWait();
         if (CR_ENABLED)
@@ -1643,6 +1798,10 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
                                    pbval->bvars_main_int);
         if (IM_RADIATION_ENABLED)
           pmb->pnrrad->rad_bvar.ClearBoundary(BoundaryCommSubset::radiation);
+        
+        if (NRMGFLD_ENABLED) {
+          pmb->pnr->nrbvar.ClearBoundary(BoundaryCommSubset::all);
+        }
       }
 
       // With AMR/SMR GR send primitives to enable cons->prim before prolongation
@@ -1689,6 +1848,12 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
               pmb->pscalars->sbvar.coarse_buf = &(pmb->pscalars->coarse_s_);
             }
           }
+          if (NRMGFLD_ENABLED) {
+            pmb->prfld->u_rad_fldbvar.var_cc = &(pmb->prfld->u_rad);
+            if (pmb->pmy_mesh->multilevel) {
+              pmb->prfld->u_rad_fldbvar.coarse_buf = &(pmb->prfld->coarse_u_rad);
+            }
+          }
         }
       } // multilevel
 
@@ -1713,10 +1878,12 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
       Hydro *ph;
       Field *pf;
       PassiveScalars *ps;
+      FLD *prfld;
 #pragma omp for private(pmb,pbval,ph,pf,ps)
       for (int i=0; i<nblocal; ++i) {
         pmb = my_blocks(i);
         pbval = pmb->pbval, ph = pmb->phydro, pf = pmb->pfield, ps = pmb->pscalars;
+        prfld = pmb->prfld;
         if (multilevel)
           pbval->ProlongateBoundaries(time, 0.0, pbval->bvars_main_int);
 
@@ -1764,6 +1931,12 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
               ps->sbvar.coarse_buf = &(ps->coarse_r_);
             }
           }
+          if (NRMGFLD_ENABLED) {
+            prfld->u_rad_fldbvar.var_cc = &(prfld->u_rad);
+            if (pmb->pmy_mesh->multilevel) {
+              prfld->u_rad_fldbvar.coarse_buf = &(prfld->coarse_u_rad);
+            }
+          }
           pbval->ApplyPhysicalBoundaries(time, 0.0, pbval->bvars_main_int);
           // Perform 4th order W(U)
           pmb->peos->ConservedToPrimitiveCellAverage(ph->u, ph->w1, pf->b,
@@ -1784,6 +1957,12 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
           ps->sbvar.var_cc = &(ps->r);
           if (pmb->pmy_mesh->multilevel) {
             ps->sbvar.coarse_buf = &(ps->coarse_r_);
+          }
+        }
+        if (NRMGFLD_ENABLED) {
+          prfld->u_rad_fldbvar.var_cc = &(prfld->u_rad);
+          if (pmb->pmy_mesh->multilevel) {
+            prfld->u_rad_fldbvar.coarse_buf = &(prfld->coarse_u_rad);
           }
         }
 
@@ -1809,6 +1988,15 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
         }
       }
 
+      // Calculate opacity for NR-FLD.
+      if (NRMGFLD_ENABLED) {
+        for (int i=0; i<nblocal; ++i) {
+          pmb = my_blocks(i); ph = pmb->phydro;
+          FLD *prfld = pmb->prfld;
+          prfld->UpdateOpacity(pmb, prfld->u_rad, ph->w);
+        }
+      }
+
       // Calc initial diffusion coefficients
 #pragma omp for private(pmb,ph,pf)
       for (int i=0; i<nblocal; ++i) {
@@ -1831,6 +2019,9 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
 
     if (CRDIFFUSION_ENABLED) // CR has to be processed after MHD boundaries
       pmcrd->Solve(1, 0.0);
+
+    if (NRMGFLD_ENABLED)  // NRMGFLD has to be processed after MHD boundaries (caution)
+      pmnr->HandleSolveResult(pmnr->Solve_general(1, 0.0));
 
     if (!res_flag && adaptive) {
       iflag = false;
@@ -1861,7 +2052,15 @@ void Mesh::Initialize(int res_flag, ParameterInput *pin) {
     my_blocks(i)->phydro->NewBlockTimeStep();
   }
 
+  // The restart file stores dt as left by NewTimeStep() at the end of the previous
+  // cycle, i.e. the step that is to be taken next. NewTimeStep() doubles dt before it
+  // takes the minimum with the current limits, which treats dt as the step just taken.
+  // After a restart the first step is therefore capped at the stored value; the CFL,
+  // user and end-time limits can still reduce it.
+  const Real dt_restart = dt;
   NewTimeStep();
+  if (res_flag != 0 && fluid_setup != FluidFormulation::fixed && dt_restart > 0.0)
+    dt = std::min(dt, dt_restart);
   return;
 }
 
@@ -2049,6 +2248,8 @@ void Mesh::CorrectMidpointInitialCondition() {
 
     if (IM_RADIATION_ENABLED)
       pmb->pnrrad->rad_bvar.StartReceiving(BoundaryCommSubset::radiation);
+    if (NRMGFLD_ENABLED)
+      pmb->pnr->nrbvar.StartReceiving(BoundaryCommSubset::all);
   }
 
 #pragma omp for private(pmb,pbval)
@@ -2072,6 +2273,11 @@ void Mesh::CorrectMidpointInitialCondition() {
       pmb->pnrrad->rad_bvar.SendBoundaryBuffers();
     if (CR_ENABLED)
       pmb->pcr->cr_bvar.SendBoundaryBuffers();
+    
+    if (NRMGFLD_ENABLED) {
+      // pmb->prfld->u_rad_fldbvar.SendBoundaryBuffers();
+      pmb->pnr->nrbvar.SendBoundaryBuffers();
+    }
   }
 
   // wait to receive conserved variables
@@ -2096,6 +2302,10 @@ void Mesh::CorrectMidpointInitialCondition() {
       pmb->pnrrad->rad_bvar.ReceiveAndSetBoundariesWithWait();
     if (CR_ENABLED)
       pmb->pcr->cr_bvar.ReceiveAndSetBoundariesWithWait();
+    if (NRMGFLD_ENABLED) {
+      // pmb->prfld->u_rad_fldbvar.ReceiveAndSetBoundariesWithWait();
+      pmb->pnr->nrbvar.ReceiveAndSetBoundariesWithWait();
+    }
 
 
     if (shear_periodic && orbital_advection==0) {
@@ -2109,6 +2319,8 @@ void Mesh::CorrectMidpointInitialCondition() {
     if (IM_RADIATION_ENABLED) {
       pmb->pnrrad->rad_bvar.ClearBoundary(BoundaryCommSubset::radiation);
     }
+    if (NRMGFLD_ENABLED)
+      pmb->pnr->nrbvar.ClearBoundary(BoundaryCommSubset::all);
   } // end second exchange of ghost cells
   return;
 }
@@ -2171,6 +2383,11 @@ void Mesh::ReserveMeshBlockPhysIDs() {
   }
   if (CRDIFFUSION_ENABLED) {
     ReserveTagPhysIDs(1);
+  }
+  if (NRMGFLD_ENABLED) {
+    ReserveTagPhysIDs(CellCenteredBoundaryVariable::max_phys_id); // FLD advection
+    ReserveTagPhysIDs(1); // Newton-Raphson state
+    ReserveTagPhysIDs(1); // for linearMG
   }
 
 #endif

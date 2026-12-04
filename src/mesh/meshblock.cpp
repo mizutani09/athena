@@ -35,11 +35,13 @@
 #include "../gravity/gravity.hpp"
 #include "../gravity/mg_gravity.hpp"
 #include "../hydro/hydro.hpp"
+#include "../nr_multigrid/NRFLD.hpp"
 #include "../nr_radiation/implicit/radiation_implicit.hpp"
 #include "../nr_radiation/integrators/rad_integrators.hpp"
 #include "../nr_radiation/radiation.hpp"
 #include "../orbital_advection/orbital_advection.hpp"
 #include "../parameter_input.hpp"
+#include "../fld/fld.hpp"
 #include "../reconstruct/reconstruction.hpp"
 #include "../scalars/scalars.hpp"
 #include "../utils/buffer_utils.hpp"
@@ -210,7 +212,7 @@ MeshBlock::MeshBlock(int igid, int ilid, LogicalLocation iloc, RegionSize input_
     // }
     // Regardless, advance MeshBlock's local counter (initialized to bvars_next_phys_id=1)
     // Greedy reservation of phys IDs (only 1 of 2 needed for Hydro if multilevel==false)
-    pbval->AdvanceCounterPhysID(HydroBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(HydroBoundaryVariable::max_phys_id); // this is called in HydroBoundaryVaribles constructor
     //  }
   if (MAGNETIC_FIELDS_ENABLED) {
     // if (this->field_block)
@@ -220,12 +222,12 @@ MeshBlock::MeshBlock(int igid, int ilid, LogicalLocation iloc, RegionSize input_
   if (SELF_GRAVITY_ENABLED) {
     // if (this->grav_block)
     pgrav = new Gravity(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
   if (NSCALARS > 0) {
     // if (this->scalars_block)
     pscalars = new PassiveScalars(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
   // KGF: suboptimal solution, since developer must copy/paste BoundaryVariable derived
   // class type that is used in each PassiveScalars, Gravity, Field, Hydro, ... etc. class
@@ -255,12 +257,19 @@ MeshBlock::MeshBlock(int igid, int ilid, LogicalLocation iloc, RegionSize input_
 
   if (CR_ENABLED) {
     pcr = new CosmicRay(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
 
   if (CRDIFFUSION_ENABLED) {
     pcrdiff = new CRDiffusion(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+  }
+
+  if (NRMGFLD_ENABLED) {
+    prfld = new FLD(this, pin);
+  }
+  if (NRMGFLD_ENABLED) { // caution! NRFLD should be constructed after FLD
+    pnr = new NRFLD(this, pin);
   }
 
   // OrbitalAdvection: constructor depends on Coordinates, Hydro, Field, PassiveScalars.
@@ -419,7 +428,7 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
   // }
   // Regardless, advance MeshBlock's local counter (initialized to bvars_next_phys_id=1)
   // Greedy reservation of phys IDs (only 1 of 2 needed for Hydro if multilevel==false)
-  pbval->AdvanceCounterPhysID(HydroBoundaryVariable::max_phys_id);
+  // pbval->AdvanceCounterPhysID(HydroBoundaryVariable::max_phys_id);
   //  }
   if (MAGNETIC_FIELDS_ENABLED) {
     // if (this->field_block)
@@ -429,13 +438,13 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
   if (SELF_GRAVITY_ENABLED) {
     // if (this->grav_block)
     pgrav = new Gravity(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
 
   if (NSCALARS > 0) {
     // if (this->scalars_block)
     pscalars = new PassiveScalars(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
 
   peos = new EquationOfState(this, pin);
@@ -454,12 +463,19 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
 
   if (CR_ENABLED) {
     pcr = new CosmicRay(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
   }
 
   if (CRDIFFUSION_ENABLED) {
     pcrdiff = new CRDiffusion(this, pin);
-    pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+    // pbval->AdvanceCounterPhysID(CellCenteredBoundaryVariable::max_phys_id);
+  }
+
+  if (NRMGFLD_ENABLED) {
+    prfld = new FLD(this, pin);
+  }
+  if (NRMGFLD_ENABLED) {
+    pnr = new NRFLD(this, pin);
   }
 
   // OrbitalAdvection: constructor depends on Coordinates, Hydro, Field, PassiveScalars.
@@ -473,6 +489,23 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
   // load hydro and field data
   std::memcpy(phydro->u.data(), &(mbdata[os]), phydro->u.GetSizeInBytes());
   os += phydro->u.GetSizeInBytes();
+  if (NRMGFLD_ENABLED) {
+    // FLD::u_gas is derived from hydro total energy and is not serialized.
+    // Restore it before the first post-restart boundary operation; HD2 uses it
+    // to reconstruct the entropy of the adjacent interior cells.
+    for (int k=ks; k<=ke; ++k) {
+      for (int j=js; j<=je; ++j) {
+        for (int i=is; i<=ie; ++i) {
+          const Real rho = std::max(phydro->u(IDN,k,j,i), TINY_NUMBER);
+          const Real kinetic = 0.5*(phydro->u(IM1,k,j,i)*phydro->u(IM1,k,j,i)
+                                   +phydro->u(IM2,k,j,i)*phydro->u(IM2,k,j,i)
+                                   +phydro->u(IM3,k,j,i)*phydro->u(IM3,k,j,i))/rho;
+          prfld->u_gas(k,j,i) = std::max(phydro->u(IEN,k,j,i) - kinetic,
+                                         TINY_NUMBER);
+        }
+      }
+    }
+  }
   if (GENERAL_RELATIVITY) {
     std::memcpy(phydro->w.data(), &(mbdata[os]), phydro->w.GetSizeInBytes());
     os += phydro->w.GetSizeInBytes();
@@ -542,6 +575,17 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
     os += pcrdiff->ecr.GetSizeInBytes();
   }
 
+  if (NRMGFLD_ENABLED) {
+    std::memcpy(pnr->u_.data(), &(mbdata[os]), pnr->u_.GetSizeInBytes());
+    os += pnr->u_.GetSizeInBytes();
+    std::memcpy(pnr->delta_u_.data(), &(mbdata[os]), pnr->delta_u_.GetSizeInBytes());
+    os += pnr->delta_u_.GetSizeInBytes();
+    // FLD::u_rad is the state used by transport and by NRFLD::LoadVariables().
+    // Restore it before mesh initialization exchanges its ghost zones;
+    // otherwise the first post-restart NR solve starts from zero radiation.
+    prfld->u_rad = pnr->u_;
+  }
+
   // (conserved variable) Passive scalars:
   if (NSCALARS > 0) {
     std::memcpy(pscalars->s.data(), &(mbdata[os]), pscalars->s.GetSizeInBytes());
@@ -574,33 +618,79 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
 //! MeshBlock destructor
 
 MeshBlock::~MeshBlock() {
+  const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " begin" << std::endl;
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pcoord" << std::endl;
   delete pcoord;
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete precon" << std::endl;
   delete precon;
-  if (pmy_mesh->multilevel) delete pmr;
+  if (pmy_mesh->multilevel) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pmr" << std::endl;
+    delete pmr;
+  }
 
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete phydro" << std::endl;
   delete phydro;
-  if (MAGNETIC_FIELDS_ENABLED) delete pfield;
+  if (MAGNETIC_FIELDS_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pfield" << std::endl;
+    delete pfield;
+  }
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete peos" << std::endl;
   delete peos;
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete porb" << std::endl;
   delete porb;
-  if (SELF_GRAVITY_ENABLED) delete pgrav;
-  if (NSCALARS > 0) delete pscalars;
+  if (SELF_GRAVITY_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pgrav" << std::endl;
+    delete pgrav;
+  }
+  if (NSCALARS > 0) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pscalars" << std::endl;
+    delete pscalars;
+  }
   if (CHEMRADIATION_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pchemrad" << std::endl;
     delete pchemrad;
   }
 
-  if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED) delete pnrrad;
-  if (CR_ENABLED) delete pcr;
-  if (CRDIFFUSION_ENABLED) delete pcrdiff;
+  if (NR_RADIATION_ENABLED || IM_RADIATION_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pnrrad" << std::endl;
+    delete pnrrad;
+  }
+  if (CR_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pcr" << std::endl;
+    delete pcr;
+  }
+  if (CRDIFFUSION_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pcrdiff" << std::endl;
+    delete pcrdiff;
+  }
+  if (NRMGFLD_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pnr" << std::endl;
+    delete pnr;
+  }
+  if (NRMGFLD_ENABLED) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete prfld" << std::endl;
+    delete prfld;
+  }
 
   // BoundaryValues should be destructed AFTER all BoundaryVariable objects are destroyed
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete pbval" << std::endl;
   delete pbval;
   // delete user output variables array
   if (nuser_out_var > 0) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete user_out_var_names_" << std::endl;
     delete [] user_out_var_names_;
   }
   // delete user MeshBlock data
-  if (nreal_user_meshblock_data_ > 0) delete [] ruser_meshblock_data;
-  if (nint_user_meshblock_data_ > 0) delete [] iuser_meshblock_data;
+  if (nreal_user_meshblock_data_ > 0) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete ruser_meshblock_data" << std::endl;
+    delete [] ruser_meshblock_data;
+  }
+  if (nint_user_meshblock_data_ > 0) {
+    if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " delete iuser_meshblock_data" << std::endl;
+    delete [] iuser_meshblock_data;
+  }
+  if (trace_dtor) std::cout << "[DTOR] MeshBlock gid=" << gid << " end" << std::endl;
 }
 
 //----------------------------------------------------------------------------------------
@@ -703,6 +793,10 @@ std::size_t MeshBlock::GetBlockSizeInBytes() {
     size += pcr->u_cr.GetSizeInBytes();
   if (CRDIFFUSION_ENABLED)
     size += pcrdiff->ecr.GetSizeInBytes();
+  if (NRMGFLD_ENABLED) {
+    size += pnr->u_.GetSizeInBytes();
+    size += pnr->delta_u_.GetSizeInBytes();
+  }
 
   // calculate user MeshBlock data size
   for (int n=0; n<nint_user_meshblock_data_; n++)
@@ -739,6 +833,10 @@ std::size_t MeshBlock::GetBlockSizeInBytesGray() {
     size += pcr->u_cr.GetSizeInBytes();
   if (CRDIFFUSION_ENABLED)
     size += pcrdiff->ecr.GetSizeInBytes();
+  if (NRMGFLD_ENABLED) {
+    size += pnr->u_.GetSizeInBytes();
+    size += pnr->delta_u_.GetSizeInBytes();
+  }
 
 
   // calculate user MeshBlock data size

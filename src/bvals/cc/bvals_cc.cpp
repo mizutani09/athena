@@ -26,8 +26,12 @@
 #include "../../globals.hpp"
 #include "../../hydro/hydro.hpp"
 #include "../../mesh/mesh.hpp"
+#include "../../newton_raphson/Newton_Raphson.hpp"
+#include "../../nr_multigrid/NRFLD.hpp"
 #include "../../parameter_input.hpp"
 #include "../../utils/buffer_utils.hpp"
+#include "../../utils/nrfld_face_reconstruction.hpp"
+#include "../../utils/nrfld_prototype_flags.hpp"
 #include "../bvals.hpp"
 #include "bvals_cc.hpp"
 
@@ -40,7 +44,7 @@
 
 CellCenteredBoundaryVariable::CellCenteredBoundaryVariable(
     MeshBlock *pmb, AthenaArray<Real> *var, AthenaArray<Real> *coarse_var,
-    AthenaArray<Real> *var_flux, bool fflux)
+    AthenaArray<Real> *var_flux, int num_phys, bool fflux)
     : BoundaryVariable(pmb, fflux), var_cc(var), coarse_buf(coarse_var),
       x1flux(var_flux[X1DIR]), x2flux(var_flux[X2DIR]), x3flux(var_flux[X3DIR]),
       nl_(0), nu_(var->GetDim4() -1), flip_across_pole_(nullptr) {
@@ -65,7 +69,20 @@ CellCenteredBoundaryVariable::CellCenteredBoundaryVariable(
 #ifdef MPI_PARALLEL
   // KGF: dead code, leaving for now:
   // cc_phys_id_ = pbval_->ReserveTagVariableIDs(1);
-  cc_phys_id_ = pbval_->bvars_next_phys_id_;
+  // cc_phys_id_ = pbval_->bvars_next_phys_id_;
+  // Advance the global physical ID counter in BoundaryValues and get start idx
+  cc_phys_id_ = pbval_->AdvanceCounterPhysID(num_phys);
+#ifdef DEBUG_PERSISTENT_MPI
+  std::cout << "[rank " << Globals::my_rank << "] DEBUG_PERSISTENT_MPI ctor"
+            << " this=" << this
+            << " gid=" << pmb->gid
+            << " cycle=" << pmy_mesh_->ncycle
+            << " cc_phys_id=" << cc_phys_id_
+            << " bd_var_req_recv=" << static_cast<void*>((bd_var_.nbmax>0)?
+                  &(bd_var_.req_recv[0]):nullptr)
+            << " nbmax=" << bd_var_.nbmax
+            << std::endl;
+#endif
 #endif
   if (fflux_ && ((pmy_mesh_->multilevel)
       || (pbval_->shearing_box != 0))) { // SMR or AMR or SHEARING_BOX
@@ -123,6 +140,14 @@ CellCenteredBoundaryVariable::CellCenteredBoundaryVariable(
 //! destructor
 
 CellCenteredBoundaryVariable::~CellCenteredBoundaryVariable() {
+#if defined(MPI_PARALLEL) && defined(DEBUG_PERSISTENT_MPI)
+  std::cout << "[rank " << Globals::my_rank << "] DEBUG_PERSISTENT_MPI dtor"
+            << " this=" << this
+            << " gid=" << pmy_block_->gid
+            << " cycle=" << pmy_mesh_->ncycle
+            << " cc_phys_id=" << cc_phys_id_
+            << std::endl;
+#endif
   DestroyBoundaryData(bd_var_);
   if (fflux_ && ((pmy_mesh_->multilevel)
       || (pbval_->shearing_box != 0)))
@@ -167,6 +192,9 @@ CellCenteredBoundaryVariable::CellCenteredBoundaryVariable(
     ATHENA_ERROR(msg);
   }
 
+  std::cout << "CellCenteredBoundaryVariable overloaded constructor called with flag = "
+            << flag << std::endl;
+
   // KT: fflux is a flag and it is true (false) when flux correction is (not) needed.
   //     I have not implemented it for shearing box, leaving it to Tomohiro.
 
@@ -176,6 +204,18 @@ CellCenteredBoundaryVariable::CellCenteredBoundaryVariable(
   // KGF: dead code, leaving for now:
   // cc_phys_id_ = pbval_->ReserveTagVariableIDs(1);
   cc_phys_id_ = pbval_->bvars_next_phys_id_;
+  // cc_phys_id_ = pbval_->AdvanceCounterPhysID(num_phys); // to be modified
+#ifdef DEBUG_PERSISTENT_MPI
+  std::cout << "[rank " << Globals::my_rank << "] DEBUG_PERSISTENT_MPI ctor_overloaded"
+            << " this=" << this
+            << " gid=" << pmb->gid
+            << " cycle=" << pmy_mesh_->ncycle
+            << " cc_phys_id=" << cc_phys_id_
+            << " bd_var_req_recv=" << static_cast<void*>((bd_var_.nbmax>0)?
+                  &(bd_var_.req_recv[0]):nullptr)
+            << " nbmax=" << bd_var_.nbmax
+            << std::endl;
+#endif
 #endif
   if (fflux_ && ((pmy_mesh_->multilevel)
       || (pbval_->shearing_box != 0))) { // SMR or AMR or SHEARING_BOX
@@ -324,6 +364,107 @@ int CellCenteredBoundaryVariable::LoadBoundaryBufferToCoarser(Real *buf,
 
   int p = 0;
   pmr->RestrictCellCenteredValues(var, coarse_var, nl_, nu_, si, ei, sj, ej, sk, ek);
+  const bool interface_data = pmb->pnr != nullptr
+      && var_cc == &pmb->pnr->interface_moments_;
+  const bool weighted_delta = pmb->pnr != nullptr
+      && var_cc == &pmb->pnr->delta_u_
+      && NRFLDPrototype::SharedCoeff();
+  const bool tangential_delta=weighted_delta
+      && NRFLDPrototype::TangentialReconstruction();
+  auto effective_delta=[&](int n,int face,int k,int j,int i) {
+    const Real correction=tangential_delta
+        ? NRFLDFaceReconstruction::TangentialOffset(var,n,pmb,face,k,j,i)
+        : 0.0;
+    return var(n,k,j,i)-correction;
+  };
+  if (NRFLDPrototype::Enabled()
+      && pmb->pnr != nullptr
+      && (var_cc == &pmb->pnr->u_ || var_cc == &pmb->pnr->delta_u_
+          || interface_data)
+      && nb.ni.type == NeighborConnect::face) {
+    // The coarse face needs the four fine cells touching that face.  Generic
+    // volume restriction averages two layers in the normal direction, which
+    // cannot represent the symmetric center-to-center interface flux.
+    if (nb.ni.ox1 != 0) {
+      const int ci = nb.ni.ox1 < 0 ? pmb->cis : pmb->cie;
+      const int fi = nb.ni.ox1 < 0 ? pmb->is : pmb->ie;
+      const int face = nb.ni.ox1 < 0 ? 0 : 1;
+      for (int k=pmb->cks; k<=pmb->cke; ++k)
+        for (int j=pmb->cjs; j<=pmb->cje; ++j) {
+          const int fk=pmb->ks+2*(k-pmb->cks);
+          const int fj=pmb->js+2*(j-pmb->cjs);
+          const AthenaArray<Real> &d = pmb->pnr->derivetive_;
+          const int component=NewtonRaphsonFLD::dFr_dEr_xm+face;
+          const Real w0 = weighted_delta ? d(component,fk,fj,fi) : 1.0;
+          const Real w1 = weighted_delta ? d(component,fk,fj+1,fi) : 1.0;
+          const Real w2 = weighted_delta ? d(component,fk+1,fj,fi) : 1.0;
+          const Real w3 = weighted_delta ? d(component,fk+1,fj+1,fi) : 1.0;
+          const Real sum = w0+w1+w2+w3;
+          for (int n=nl_; n<=nu_; ++n)
+            coarse_var(n,k,j,ci) = sum > 0.0
+                ? (w0*effective_delta(n,face,fk,fj,fi)
+                   +w1*effective_delta(n,face,fk,fj+1,fi)
+                   +w2*effective_delta(n,face,fk+1,fj,fi)
+                   +w3*effective_delta(n,face,fk+1,fj+1,fi))/sum
+                : 0.25*(effective_delta(n,face,fk,fj,fi)
+                        +effective_delta(n,face,fk,fj+1,fi)
+                        +effective_delta(n,face,fk+1,fj,fi)
+                        +effective_delta(n,face,fk+1,fj+1,fi));
+        }
+    } else if (nb.ni.ox2 != 0) {
+      const int cj = nb.ni.ox2 < 0 ? pmb->cjs : pmb->cje;
+      const int fj = nb.ni.ox2 < 0 ? pmb->js : pmb->je;
+      const int face = nb.ni.ox2 < 0 ? 2 : 3;
+      for (int k=pmb->cks; k<=pmb->cke; ++k)
+        for (int i=pmb->cis; i<=pmb->cie; ++i) {
+          const int fk=pmb->ks+2*(k-pmb->cks);
+          const int fi=pmb->is+2*(i-pmb->cis);
+          const AthenaArray<Real> &d = pmb->pnr->derivetive_;
+          const int component=NewtonRaphsonFLD::dFr_dEr_xm+face;
+          const Real w0 = weighted_delta ? d(component,fk,fj,fi) : 1.0;
+          const Real w1 = weighted_delta ? d(component,fk,fj,fi+1) : 1.0;
+          const Real w2 = weighted_delta ? d(component,fk+1,fj,fi) : 1.0;
+          const Real w3 = weighted_delta ? d(component,fk+1,fj,fi+1) : 1.0;
+          const Real sum = w0+w1+w2+w3;
+          for (int n=nl_; n<=nu_; ++n)
+            coarse_var(n,k,cj,i) = sum > 0.0
+                ? (w0*effective_delta(n,face,fk,fj,fi)
+                   +w1*effective_delta(n,face,fk,fj,fi+1)
+                   +w2*effective_delta(n,face,fk+1,fj,fi)
+                   +w3*effective_delta(n,face,fk+1,fj,fi+1))/sum
+                : 0.25*(effective_delta(n,face,fk,fj,fi)
+                        +effective_delta(n,face,fk,fj,fi+1)
+                        +effective_delta(n,face,fk+1,fj,fi)
+                        +effective_delta(n,face,fk+1,fj,fi+1));
+        }
+    } else if (nb.ni.ox3 != 0) {
+      const int ck = nb.ni.ox3 < 0 ? pmb->cks : pmb->cke;
+      const int fk = nb.ni.ox3 < 0 ? pmb->ks : pmb->ke;
+      const int face = nb.ni.ox3 < 0 ? 4 : 5;
+      for (int j=pmb->cjs; j<=pmb->cje; ++j)
+        for (int i=pmb->cis; i<=pmb->cie; ++i) {
+          const int fj=pmb->js+2*(j-pmb->cjs);
+          const int fi=pmb->is+2*(i-pmb->cis);
+          const AthenaArray<Real> &d = pmb->pnr->derivetive_;
+          const int component=NewtonRaphsonFLD::dFr_dEr_xm+face;
+          const Real w0 = weighted_delta ? d(component,fk,fj,fi) : 1.0;
+          const Real w1 = weighted_delta ? d(component,fk,fj,fi+1) : 1.0;
+          const Real w2 = weighted_delta ? d(component,fk,fj+1,fi) : 1.0;
+          const Real w3 = weighted_delta ? d(component,fk,fj+1,fi+1) : 1.0;
+          const Real sum = w0+w1+w2+w3;
+          for (int n=nl_; n<=nu_; ++n)
+            coarse_var(n,ck,j,i) = sum > 0.0
+                ? (w0*effective_delta(n,face,fk,fj,fi)
+                   +w1*effective_delta(n,face,fk,fj,fi+1)
+                   +w2*effective_delta(n,face,fk,fj+1,fi)
+                   +w3*effective_delta(n,face,fk,fj+1,fi+1))/sum
+                : 0.25*(effective_delta(n,face,fk,fj,fi)
+                        +effective_delta(n,face,fk,fj,fi+1)
+                        +effective_delta(n,face,fk,fj+1,fi)
+                        +effective_delta(n,face,fk,fj+1,fi+1));
+        }
+    }
+  }
   BufferUtility::PackData(coarse_var, buf, nl_, nu_, si, ei, sj, ej, sk, ek, p);
   return p;
 }
@@ -623,6 +764,15 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
   cng3 = cng*f3;
   int ssize, rsize;
   int tag;
+#ifdef DEBUG_PERSISTENT_MPI
+  DebugLogTrackerSnapshot(debug_var_tracker_, "SetupPersistentMPI");
+  if (fflux_) DebugLogTrackerSnapshot(debug_flcor_tracker_, "SetupPersistentMPI");
+  std::cout << "[rank " << Globals::my_rank << "] DEBUG_PERSISTENT_MPI SetupPersistentMPI"
+            << " nneighbor=" << pbval_->nneighbor
+            << " gid=" << pmb->gid
+            << " cc_phys_id=" << cc_phys_id_
+            << std::endl;
+#endif
   // Initialize non-polar neighbor communications to other ranks
   for (int n=0; n<pbval_->nneighbor; n++) {
     NeighborBlock& nb = pbval_->neighbor[n];
@@ -652,15 +802,45 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
       // Initialize persistent communication requests attached to specific BoundaryData
       // cell-centered hydro: bd_hydro_
       tag = pbval_->CreateBvalsMPITag(nb.snb.lid, nb.targetid, cc_phys_id_);
-      if (bd_var_.req_send[nb.bufid] != MPI_REQUEST_NULL)
+      if (bd_var_.req_send[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+        DebugCommitState(debug_var_tracker_, true, nb.bufid, DebugReqState::kFreed,
+                         "SetupPersistentMPI", "MPI_Request_free(send)",
+                         &(bd_var_.req_send[nb.bufid]));
+#endif
         MPI_Request_free(&bd_var_.req_send[nb.bufid]);
+      }
       MPI_Send_init(bd_var_.send[nb.bufid], ssize, MPI_ATHENA_REAL,
                     nb.snb.rank, tag, MPI_COMM_WORLD, &(bd_var_.req_send[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+      {
+        std::ostringstream extra;
+        extra << "peer=" << nb.snb.rank << " tag=" << tag << " size=" << ssize;
+        DebugCommitState(debug_var_tracker_, true, nb.bufid, DebugReqState::kInit,
+                         "SetupPersistentMPI", "MPI_Send_init",
+                         &(bd_var_.req_send[nb.bufid]), extra.str());
+      }
+#endif
       tag = pbval_->CreateBvalsMPITag(pmb->lid, nb.bufid, cc_phys_id_);
-      if (bd_var_.req_recv[nb.bufid] != MPI_REQUEST_NULL)
+      if (bd_var_.req_recv[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+        DebugCommitState(debug_var_tracker_, false, nb.bufid, DebugReqState::kFreed,
+                         "SetupPersistentMPI", "MPI_Request_free(recv)",
+                         &(bd_var_.req_recv[nb.bufid]));
+#endif
         MPI_Request_free(&bd_var_.req_recv[nb.bufid]);
+      }
       MPI_Recv_init(bd_var_.recv[nb.bufid], rsize, MPI_ATHENA_REAL,
                     nb.snb.rank, tag, MPI_COMM_WORLD, &(bd_var_.req_recv[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+      {
+        std::ostringstream extra;
+        extra << "peer=" << nb.snb.rank << " tag=" << tag << " size=" << rsize;
+        DebugCommitState(debug_var_tracker_, false, nb.bufid, DebugReqState::kInit,
+                         "SetupPersistentMPI", "MPI_Recv_init",
+                         &(bd_var_.req_recv[nb.bufid]), extra.str());
+      }
+#endif
 
       // hydro flux correction: bd_var_flcor_
       if (fflux_ && nb.ni.type == NeighborConnect::face) {
@@ -675,18 +855,52 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
           size *= (nu_ + 1);
           if (nb.snb.level < mylevel) { // send to coarser
             tag = pbval_->CreateBvalsMPITag(nb.snb.lid, nb.targetid, cc_flx_phys_id_);
-            if (bd_var_flcor_.req_send[nb.bufid] != MPI_REQUEST_NULL)
+            if (bd_var_flcor_.req_send[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+              DebugCommitState(debug_flcor_tracker_, true, nb.bufid,
+                               DebugReqState::kFreed, "SetupPersistentMPI",
+                               "MPI_Request_free(flux_send)",
+                               &(bd_var_flcor_.req_send[nb.bufid]));
+#endif
               MPI_Request_free(&bd_var_flcor_.req_send[nb.bufid]);
+            }
             MPI_Send_init(bd_var_flcor_.send[nb.bufid], size, MPI_ATHENA_REAL,
                           nb.snb.rank, tag, MPI_COMM_WORLD,
                           &(bd_var_flcor_.req_send[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+            {
+              std::ostringstream extra;
+              extra << "peer=" << nb.snb.rank << " tag=" << tag << " size=" << size;
+              DebugCommitState(debug_flcor_tracker_, true, nb.bufid,
+                               DebugReqState::kInit, "SetupPersistentMPI",
+                               "MPI_Send_init(flux)",
+                               &(bd_var_flcor_.req_send[nb.bufid]), extra.str());
+            }
+#endif
           } else if (nb.snb.level > mylevel) { // receive from finer
             tag = pbval_->CreateBvalsMPITag(pmb->lid, nb.bufid, cc_flx_phys_id_);
-            if (bd_var_flcor_.req_recv[nb.bufid] != MPI_REQUEST_NULL)
+            if (bd_var_flcor_.req_recv[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+              DebugCommitState(debug_flcor_tracker_, false, nb.bufid,
+                               DebugReqState::kFreed, "SetupPersistentMPI",
+                               "MPI_Request_free(flux_recv)",
+                               &(bd_var_flcor_.req_recv[nb.bufid]));
+#endif
               MPI_Request_free(&bd_var_flcor_.req_recv[nb.bufid]);
+            }
             MPI_Recv_init(bd_var_flcor_.recv[nb.bufid], size, MPI_ATHENA_REAL,
                           nb.snb.rank, tag, MPI_COMM_WORLD,
                           &(bd_var_flcor_.req_recv[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+            {
+              std::ostringstream extra;
+              extra << "peer=" << nb.snb.rank << " tag=" << tag << " size=" << size;
+              DebugCommitState(debug_flcor_tracker_, false, nb.bufid,
+                               DebugReqState::kInit, "SetupPersistentMPI",
+                               "MPI_Recv_init(flux)",
+                               &(bd_var_flcor_.req_recv[nb.bufid]), extra.str());
+            }
+#endif
           }
         } else { // communication with same level
           if (nb.shear && (nb.fid == BoundaryFace::inner_x1
@@ -694,17 +908,45 @@ void CellCenteredBoundaryVariable::SetupPersistentMPI() {
               && pbval_->shearing_box==1) {
             int size = pmb->block_size.nx2*pmb->block_size.nx3*(nu_+1);
             tag = pbval_->CreateBvalsMPITag(nb.snb.lid, nb.targetid, cc_flx_phys_id_);
-            if (bd_var_flcor_.req_send[nb.bufid] != MPI_REQUEST_NULL)
+            if (bd_var_flcor_.req_send[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+              DebugCommitState(debug_flcor_tracker_, true, nb.bufid,
+                               DebugReqState::kFreed, "SetupPersistentMPI",
+                               "MPI_Request_free(flux_send)",
+                               &(bd_var_flcor_.req_send[nb.bufid]));
+#endif
               MPI_Request_free(&bd_var_flcor_.req_send[nb.bufid]);
+            }
             MPI_Send_init(bd_var_flcor_.send[nb.bufid], size, MPI_ATHENA_REAL,
                           nb.snb.rank, tag, MPI_COMM_WORLD,
                           &(bd_var_flcor_.req_send[nb.bufid]));
             tag = pbval_->CreateBvalsMPITag(pmb->lid, nb.bufid, cc_flx_phys_id_);
-            if (bd_var_flcor_.req_recv[nb.bufid] != MPI_REQUEST_NULL)
+            if (bd_var_flcor_.req_recv[nb.bufid] != MPI_REQUEST_NULL) {
+#if defined(DEBUG_PERSISTENT_MPI)
+              DebugCommitState(debug_flcor_tracker_, false, nb.bufid,
+                               DebugReqState::kFreed, "SetupPersistentMPI",
+                               "MPI_Request_free(flux_recv)",
+                               &(bd_var_flcor_.req_recv[nb.bufid]));
+#endif
               MPI_Request_free(&bd_var_flcor_.req_recv[nb.bufid]);
+            }
             MPI_Recv_init(bd_var_flcor_.recv[nb.bufid], size, MPI_ATHENA_REAL,
                           nb.snb.rank, tag, MPI_COMM_WORLD,
                           &(bd_var_flcor_.req_recv[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+            {
+              std::ostringstream extra;
+              extra << "peer=" << nb.snb.rank << " tag=" << tag << " size=" << size;
+              DebugCommitState(debug_flcor_tracker_, true, nb.bufid,
+                               DebugReqState::kInit, "SetupPersistentMPI",
+                               "MPI_Send_init(flux)",
+                               &(bd_var_flcor_.req_send[nb.bufid]), extra.str());
+              DebugCommitState(debug_flcor_tracker_, false, nb.bufid,
+                               DebugReqState::kInit, "SetupPersistentMPI",
+                               "MPI_Recv_init(flux)",
+                               &(bd_var_flcor_.req_recv[nb.bufid]), extra.str());
+            }
+#endif
           }
         }
       }
@@ -722,16 +964,65 @@ void CellCenteredBoundaryVariable::StartReceiving(BoundaryCommSubset phase) {
   MeshBlock *pmb = pmy_block_;
 #ifdef MPI_PARALLEL
   int mylevel = pmb->loc.level;
+#ifdef DEBUG_PERSISTENT_MPI
+  DebugLogTrackerSnapshot(debug_var_tracker_, "StartReceiving");
+  if (fflux_) DebugLogTrackerSnapshot(debug_flcor_tracker_, "StartReceiving");
+#endif
+
   for (int n=0; n<pbval_->nneighbor; n++) {
     NeighborBlock& nb = pbval_->neighbor[n];
     if (nb.snb.rank != Globals::my_rank) {
-      MPI_Start(&(bd_var_.req_recv[nb.bufid]));
+      // if (bd_var_.req_recv[nb.bufid] == MPI_REQUEST_NULL) {
+      //   std::cerr << "Error: bd_var_.req_recv[" << nb.bufid << "] is MPI_REQUEST_NULL"
+      //             << " in StartReceiving()" << std::endl;
+      //   MPI_Abort(MPI_COMM_WORLD, -1);
+      // }
+#if defined(DEBUG_PERSISTENT_MPI)
+      DebugRequireState(debug_var_tracker_, false, nb.bufid, "CellCenteredBoundaryVariable::StartReceiving",
+                        "MPI_Start(req_recv)", DebugReqState::kInit,
+                        DebugReqState::kCompleted);
+#endif
+      int res = MPI_Start(&(bd_var_.req_recv[nb.bufid]));
+      // if (res != MPI_SUCCESS) {
+      //   std::cerr << "Error: MPI_Start failed for bd_var_.req_recv[" << nb.bufid << "]"
+      //             << " in StartReceiving()" << std::endl;
+      //   MPI_Abort(MPI_COMM_WORLD, -1);
+      // }
+#if defined(DEBUG_PERSISTENT_MPI)
+      {
+        std::ostringstream extra;
+        extra << "peer=" << nb.snb.rank << " bufid=" << nb.bufid;
+        DebugCommitState(debug_var_tracker_, false, nb.bufid,
+                         DebugReqState::kStarted,
+                         "CellCenteredBoundaryVariable::StartReceiving",
+                         "MPI_Start(req_recv)", &(bd_var_.req_recv[nb.bufid]),
+                         extra.str());
+      }
+#endif
       if (fflux_ && phase == BoundaryCommSubset::all
                  && nb.ni.type == NeighborConnect::face) {
         if ((nb.shear&&(nb.fid == BoundaryFace::inner_x1
                      || nb.fid == BoundaryFace::outer_x1)
           && pbval_->shearing_box==1) || nb.snb.level > mylevel) {
+#if defined(DEBUG_PERSISTENT_MPI)
+          DebugRequireState(debug_flcor_tracker_, false, nb.bufid,
+                            "CellCenteredBoundaryVariable::StartReceiving",
+                            "MPI_Start(flux_recv)", DebugReqState::kInit,
+                            DebugReqState::kCompleted);
+#endif
           MPI_Start(&(bd_var_flcor_.req_recv[nb.bufid]));
+#if defined(DEBUG_PERSISTENT_MPI)
+          {
+            std::ostringstream extra;
+            extra << "peer=" << nb.snb.rank << " flux bufid=" << nb.bufid;
+            DebugCommitState(debug_flcor_tracker_, false, nb.bufid,
+                             DebugReqState::kStarted,
+                             "CellCenteredBoundaryVariable::StartReceiving",
+                             "MPI_Start(flux_recv)",
+                             &(bd_var_flcor_.req_recv[nb.bufid]),
+                             extra.str());
+          }
+#endif
         } else { // no recv
           bd_var_flcor_.flag[nb.bufid] = BoundaryStatus::completed;
         }
@@ -812,13 +1103,50 @@ void CellCenteredBoundaryVariable::ClearBoundary(BoundaryCommSubset phase) {
     int mylevel = pmb->loc.level;
     if (nb.snb.rank != Globals::my_rank) {
       // Wait for Isend
-      MPI_Wait(&(bd_var_.req_send[nb.bufid]), MPI_STATUS_IGNORE);
+#if defined(DEBUG_PERSISTENT_MPI)
+      DebugRequireState(debug_var_tracker_, true, nb.bufid,
+                        "CellCenteredBoundaryVariable::ClearBoundary",
+                        "MPI_Wait(req_send)", DebugReqState::kStarted,
+                        DebugReqState::kCompleted);
+#endif
+      MPI_Status dbg_status;
+      MPI_Wait(&(bd_var_.req_send[nb.bufid]), &dbg_status);
+#if defined(DEBUG_PERSISTENT_MPI)
+      std::ostringstream extra;
+      extra << "peer=" << nb.snb.rank
+            << " bufid=" << nb.bufid
+            << " tag=" << dbg_status.MPI_TAG;
+      DebugCommitState(debug_var_tracker_, true, nb.bufid,
+                       DebugReqState::kCompleted,
+                       "CellCenteredBoundaryVariable::ClearBoundary",
+                       "MPI_Wait(req_send)", &(bd_var_.req_send[nb.bufid]),
+                       extra.str());
+#endif
       if (fflux_ && phase == BoundaryCommSubset::all
                  && nb.ni.type == NeighborConnect::face) {
         if ((nb.shear && (nb.fid == BoundaryFace::inner_x1
                        || nb.fid == BoundaryFace::outer_x1)
              && pbval_->shearing_box==1) || nb.snb.level < mylevel) {
-          MPI_Wait(&(bd_var_flcor_.req_send[nb.bufid]), MPI_STATUS_IGNORE);
+#if defined(DEBUG_PERSISTENT_MPI)
+          DebugRequireState(debug_flcor_tracker_, true, nb.bufid,
+                            "CellCenteredBoundaryVariable::ClearBoundary",
+                            "MPI_Wait(flux_send)", DebugReqState::kStarted,
+                            DebugReqState::kCompleted);
+#endif
+          MPI_Status dbg_flux_status;
+          MPI_Wait(&(bd_var_flcor_.req_send[nb.bufid]), &dbg_flux_status);
+#if defined(DEBUG_PERSISTENT_MPI)
+          std::ostringstream extra_flux;
+          extra_flux << "peer=" << nb.snb.rank
+                     << " bufid=" << nb.bufid
+                     << " tag=" << dbg_flux_status.MPI_TAG;
+          DebugCommitState(debug_flcor_tracker_, true, nb.bufid,
+                           DebugReqState::kCompleted,
+                           "CellCenteredBoundaryVariable::ClearBoundary",
+                           "MPI_Wait(flux_send)",
+                           &(bd_var_flcor_.req_send[nb.bufid]),
+                           extra_flux.str());
+#endif
         }
       }
     }
@@ -863,7 +1191,7 @@ void CellCenteredBoundaryVariable::ClearBoundary(BoundaryCommSubset phase) {
 
 //----------------------------------------------------------------------------------------
 //! \fn void CellCenteredBoundaryVariable::ExpandPhysicalBoundaries()
-//! \brief Expand physical boundary values to NGHOST = 2 and to edges/corners.
+//! \brief Expand physical boundary values to all ghost layers and to edges/corners.
 void CellCenteredBoundaryVariable::ExpandPhysicalBoundaries() {
   int is = pmy_block_->is, ie = pmy_block_->ie,
       js = pmy_block_->js, je = pmy_block_->je,
@@ -1115,6 +1443,35 @@ void CellCenteredBoundaryVariable::ExpandPhysicalBoundaries() {
       u(n, ke+2, je+1, ie+2) = p;
       u(n, ke+2, je+2, ie+1) = p;
       u(n, ke+2, je+2, ie+2) = p;
+    }
+
+    // The physical values supplied by linearMG occupy its first ghost layer,
+    // and the code above constructs the historical NGHOST=2 face/edge/corner
+    // extension.  Extend that fully initialized two-layer shell when Athena++
+    // is configured with additional ghost cells (e.g. PPM).  Do not touch a
+    // direction having a real/periodic neighbor: its full ghost region was
+    // supplied by boundary communication.
+    if (NGHOST > 2) {
+      const bool ix = (pmy_block_->pbval->nblevel[1][1][0] < 0);
+      const bool ox = (pmy_block_->pbval->nblevel[1][1][2] < 0);
+      const bool iy = (pmy_block_->pbval->nblevel[1][0][1] < 0);
+      const bool oy = (pmy_block_->pbval->nblevel[1][2][1] < 0);
+      const bool iz = (pmy_block_->pbval->nblevel[0][1][1] < 0);
+      const bool oz = (pmy_block_->pbval->nblevel[2][1][1] < 0);
+      for (int k = ks-NGHOST; k <= ke+NGHOST; ++k) {
+        for (int j = js-NGHOST; j <= je+NGHOST; ++j) {
+          for (int i = is-NGHOST; i <= ie+NGHOST; ++i) {
+            int si = i, sj = j, sk = k;
+            if (ix && i < is-2) si = is-2;
+            if (ox && i > ie+2) si = ie+2;
+            if (iy && j < js-2) sj = js-2;
+            if (oy && j > je+2) sj = je+2;
+            if (iz && k < ks-2) sk = ks-2;
+            if (oz && k > ke+2) sk = ke+2;
+            if (si != i || sj != j || sk != k) u(n,k,j,i) = u(n,sk,sj,si);
+          }
+        }
+      }
     }
   }
 

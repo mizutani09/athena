@@ -36,6 +36,29 @@ Real EquationOfState::AsqFromRhoP(Real rho, Real pres) {
 }
 
 //----------------------------------------------------------------------------------------
+//! \fn Real EquationOfState::TempFromRhoEg(Real rho, Real egas)
+//! \brief Return gas temperature in the general EOS ideal-gas debug mode
+Real EquationOfState::TempFromRhoEg(Real rho, Real egas) {
+  return (gamma_ - 1.) * egas / rho;
+}
+
+//----------------------------------------------------------------------------------------
+//! \fn Real EquationOfState::DlnTDlnEgasFromRhoEg(Real rho, Real egas)
+//! \brief Return d ln(T) / d ln(egas) at constant density
+Real EquationOfState::DlnTDlnEgasFromRhoEg(Real rho, Real egas) {
+  return 1.0;
+}
+
+//----------------------------------------------------------------------------------------
+//! \fn Real EquationOfState::NablaAdFromRhoP(Real rho, Real pres)
+//! \brief Return (d ln T / d ln P)_s for a calorically ideal gas
+Real EquationOfState::NablaAdFromRhoP(Real rho, Real pres) {
+  (void)rho;
+  (void)pres;
+  return (gamma_ - 1.0)/gamma_;
+}
+
+//----------------------------------------------------------------------------------------
 //! \fn void EquationOfState::InitEosConstants(ParameterInput* pin)
 //! \brief Initialize constants for EOS
 void EquationOfState::InitEosConstants(ParameterInput *pin) {

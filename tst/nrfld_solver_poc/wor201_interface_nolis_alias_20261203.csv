@@ -1,0 +1,11 @@
+solver,mode,status,iterations,max_relative_residual
+fgmres,legacy,pass,4/4/4/4,1.7154821019413265e-11
+fgmres,modern,pass,4/4/4/4,1.7154821019413265e-11
+fgmres,equal,pass,4/4/4/4,1.7154821019413265e-11
+fgmres,conflict_tolerance,pass,,
+fgmres,conflict_iterations,pass,,
+bicgstab,legacy,pass,6/6/6/6,3.3973785703264714e-09
+bicgstab,modern,pass,6/6/6/6,3.3973785703264714e-09
+bicgstab,equal,pass,6/6/6/6,3.3973785703264714e-09
+bicgstab,conflict_tolerance,pass,,
+bicgstab,conflict_iterations,pass,,

@@ -1,0 +1,7 @@
+case,axis,mesh,spacing,ranks,solves,iterations,wall_s,max_rss_kb,max_true_relative_residual,peak_error,volume_error,status,solver,preconditioner
+one_dim_fgmres_jacobi,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.48,26000,2.1988878502721387e-14,6.2401371014875195e-06,0.0,pass,fgmres,jacobi
+one_dim_portable_fgmres_jacobi,1,24x1x1,0.0625x0.5x0.5,2,4,1/1/1/1,0.53,26000,2.1938424091238938e-14,6.2401371014875195e-06,0.0,pass,portable_fgmres,jacobi
+two_dim_fgmres_jacobi,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,0.46,27060,2.9245746612373836e-15,6.649899344290944e-06,0.0,pass,fgmres,jacobi
+two_dim_portable_fgmres_jacobi,2,24x12x1,0.0625x0.075x0.5,2,4,1/1/1/1,0.46,27024,2.8358604542678012e-15,6.649899344290944e-06,0.0,pass,portable_fgmres,jacobi
+cube3d_fgmres_mg_vcycle,3,16x16x16,0.0625x0.0625x0.0625,2,4,3/3/3/3,0.69,41400,2.530286315220281e-13,4.406809602786055e-06,0.0,pass,fgmres,mg_vcycle
+cube3d_portable_fgmres_mg_vcycle,3,16x16x16,0.0625x0.0625x0.0625,2,4,3/3/3/3,0.54,41324,2.5309206454820387e-13,4.406809602786055e-06,0.0,pass,portable_fgmres,mg_vcycle

@@ -1,0 +1,12 @@
+case,ranks,nodes,method,result,reason,process_exit_code,newton_solves,linear_solves,linear_iterations,max_true_relative_schur_residual,field_scaled_diff_vs_native,lis_solve_seconds_sum,rank_max_wall_seconds,rank_max_cpu_seconds,rank_max_rss_mib
+adaptive_cuboid_large_6step_2nodes,8,2,native_fgmres_mg,PASS,converged,0,6,0,9;9;9;5;5;5,,0.0,,9.33,8.13,628.37109375
+adaptive_cuboid_large_6step_2nodes,8,2,fgmres_none,PASS,converged,0,6,6,38;36;34;28;27;26,9.033505843083854e-09,2.6773889289429744e-12,0.5310783490000001,7.15,6.59,620.90234375
+adaptive_cuboid_large_6step_2nodes,8,2,fgmres_jacobi,PASS,converged,0,6,6,42;42;42;29;28;27,9.948193723650624e-09,5.24299421097633e-12,0.6137430500000001,7.38,6.79,623.421875
+adaptive_cuboid_large_6step_2nodes,8,2,bicgstab_none,PASS,converged,0,6,6,22;19;21;20;19;16,9.220706361825824e-09,4.025816798935318e-12,0.54491699,7.24,6.69,627.65625
+adaptive_cuboid_large_6step_2nodes,8,2,mg_rb_1_1,PASS,converged,0,6,6,10;10;10;7;7;7,6.5417671358754784e-09,8.597507062133051e-13,0.834557663,8.18,7.65,622.2578125
+adaptive_cuboid_large_6step_2nodes,8,2,mg_rb_2_2,PASS,converged,0,6,6,9;9;9;5;5;5,3.652131493960112e-09,2.006887736258882e-16,1.06853258,7.78,7.22,621.31640625
+adaptive_cuboid_large_6step_2nodes,8,2,mg_rb_3_3,FAIL,timeout,124,0,0,,,,,,,
+adaptive_cuboid_large_6step_2nodes,8,2,mg_rb_2vc,FAIL,configuration_error,0,0,0,,,,,5.37,0.9099999999999999,138.90234375
+adaptive_cuboid_large_6step_2nodes,8,2,mg_plain_2_2,PASS,converged,0,6,6,9;9;9;7;6;5,9.559844830050315e-09,1.2896260593199576e-12,10.967199018999999,56.18,22.919999999999998,650.34765625
+adaptive_cuboid_large_6step_2nodes,8,2,mg_double_2_2,PASS,converged,0,6,6,9;8;8;5;4;4,7.471988781239165e-09,6.098931830490743e-13,14.889106951,62.27,25.979999999999997,650.43359375
+adaptive_cuboid_large_6step_2nodes,8,2,mg_rb_2vc_corrected,PASS,converged,0,6,6,9;8;8;3;3;3,3.716217684293971e-09,3.9264758559905027e-13,1.664043236,8.61,7.66,628.1015625

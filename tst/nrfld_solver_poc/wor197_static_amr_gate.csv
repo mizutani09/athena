@@ -1,0 +1,6 @@
+comparison,ranks,blocks,levels,final_time,same_time,same_topology,max_field_scaled_diff,result
+C1 one step: native vs Lis,2,18,0;1,0.00036309218870694533,true,true,0.00000000000000000e+00,PASS
+C3 one step: native vs Lis,2,18,0;1,0.00038937299357428478,true,true,2.02563182296141604e-16,PASS
+C3 ten steps: native vs Lis,2,18,0;1,0.0038937299357428476,true,true,0.00000000000000000e+00,PASS
+C3 native direct vs restart,2,18,0;1,0.0038937299357428476,true,true,0.00000000000000000e+00,PASS
+C3 Lis direct vs restart,2,18,0;1,0.0038937299357428476,true,true,0.00000000000000000e+00,PASS

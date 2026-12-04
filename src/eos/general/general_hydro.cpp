@@ -60,6 +60,13 @@ EquationOfState::EquationOfState(MeshBlock *pmb, ParameterInput *pin) :
           << "EOS table data uninitialized. Should be initialized by Mesh." << std::endl;
       ATHENA_ERROR(msg);
     }
+    temperature_floor_ = pin->GetOrAddReal("hydro", "tfloor", 0.0);
+    if (!std::isfinite(temperature_floor_) || temperature_floor_ < 0.0) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR in EquationOfState::EquationOfState" << std::endl
+          << "hydro/tfloor must be finite and nonnegative" << std::endl;
+      ATHENA_ERROR(msg);
+    }
   }
   InitEosConstants(pin);
 }
@@ -77,7 +84,11 @@ void EquationOfState::ConservedToPrimitive(
     Coordinates *pco, int il,int iu, int jl,int ju, int kl,int ku) {
   for (int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
+      // The table-EOS floor below can throw. OpenMP forbids exceptions from
+      // a simd region; retain the directive for EOS variants without that path.
+#if !EOS_TABLE_ENABLED
 #pragma omp simd
+#endif
       for (int i=il; i<=iu; ++i) {
         Real& u_d  = cons(IDN,k,j,i);
         Real& u_m1 = cons(IM1,k,j,i);
@@ -95,6 +106,16 @@ void EquationOfState::ConservedToPrimitive(
         u_d = (u_d > density_floor_) ?  u_d : density_floor_;
         w_d = u_d;
 
+        // A failed implicit coupling update must not turn a single invalid
+        // conserved momentum into NaN primitive velocities.  The previous
+        // primitive state is the only local finite fallback available here.
+        if (!std::isfinite(u_m1))
+          u_m1 = u_d*prim_old(IVX,k,j,i);
+        if (!std::isfinite(u_m2))
+          u_m2 = u_d*prim_old(IVY,k,j,i);
+        if (!std::isfinite(u_m3))
+          u_m3 = u_d*prim_old(IVZ,k,j,i);
+
         Real di = 1.0/u_d;
         w_vx = u_m1*di;
         w_vy = u_m2*di;
@@ -103,10 +124,41 @@ void EquationOfState::ConservedToPrimitive(
         Real ke = 0.5*di*(SQR(u_m1) + SQR(u_m2) + SQR(u_m3));
 
         // apply pressure/energy floor, correct total energy
-        u_e = (u_e - ke > energy_floor_) ?  u_e : energy_floor_ + ke;
+        u_e = (std::isfinite(u_e) && std::isfinite(ke)
+               && u_e - ke > energy_floor_)
+            ? u_e : energy_floor_ + ke;
         // MSBC: if ke >> energy_floor_ then u_e - ke may still be zero at this point due
         //       to floating point errors/catastrophic cancellation
         w_p = PresFromRhoEg(u_d, u_e - ke);
+        if (!std::isfinite(w_p) || w_p <= pressure_floor_) {
+          // Keep the conserved and primitive thermodynamic state positive
+          // even when the table is sampled outside its useful range.
+          w_p = std::max(pressure_floor_, TINY_NUMBER);
+          const Real e_from_p = EgasFromRhoP(u_d, w_p);
+          if (std::isfinite(e_from_p) && e_from_p > energy_floor_)
+            u_e = e_from_p + ke;
+          else
+            u_e = energy_floor_ + ke;
+        }
+#if EOS_TABLE_ENABLED
+        if (temperature_floor_ > 0.0) {
+          const Real egas = u_e-ke;
+          const Real temperature = TempFromRhoEg(u_d, egas);
+          if (!std::isfinite(temperature) || temperature < temperature_floor_) {
+            const Real floor_egas = EgasFromRhoT(u_d, temperature_floor_);
+            if (!std::isfinite(floor_egas) || floor_egas <= 0.0) {
+              std::stringstream msg;
+              msg << "### FATAL ERROR in EquationOfState::ConservedToPrimitive"
+                  << std::endl
+                  << "hydro/tfloor lies outside the EOS table at rho=" << u_d
+                  << ", Tfloor=" << temperature_floor_ << std::endl;
+              ATHENA_ERROR(msg);
+            }
+            u_e = floor_egas+ke;
+            w_p = PresFromRhoEg(u_d, floor_egas);
+          }
+        }
+#endif
       }
     }
   }

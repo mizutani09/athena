@@ -1,0 +1,5 @@
+job_id,problem,solver,preconditioner,nodes,ranks,cycles,warmup,repeats,measured_steps_per_repeat,median_seconds_per_step,total_linear_iterations_per_repeat,max_true_relative_residual,max_rank_rss_kib,status,notes
+353467,convection_legacy_3d,fgmres,mg_vcycle,1,112,10,1,3,9,3.2417501461588674,190,8.681619719339356e-9,469816,pass,baseline separate job
+353629,convection_legacy_3d,bicgstabl,none,1,112,10,1,3,9,4.101624429769193,1641,9.867277582601772e-9,446784,pass,method comparison
+353630,convection_legacy_3d,bicgsafe,none,1,112,10,1,3,9,4.000992334965202,1468,9.95119138221196e-9,447444,pass,method comparison
+353631,convection_legacy_3d,gmres,none,1,112,10,1,3,9,4.176085404016906,2882,9.960682673776365e-9,454840,pass,method comparison

@@ -39,7 +39,7 @@
 #   --ccmd=name       use name as the command to call the (non-MPI) C++ compiler
 #   --mpiccmd=name    use name as the command to call the MPI C++ compiler
 #   --gcovcmd=name    use name as the command to call the gcov utility
-#   --cflag=string    append string whenever invoking compiler/linker
+#   --cflag=string    append string whenever invoking compiler/linker (after defaults)
 #   --include=path    use -Ipath when compiling
 #   --lib_path=path   use -Lpath when linking
 #   --lib=xxx         use -lxxx when linking
@@ -47,12 +47,14 @@
 #   -implicit_radiation  implicit radiation transport module
 #   -cr                  enable cosmic ray transport
 #   -crdiff              enable cosmic ray diffusion with Multigrid
+#   -nrmgfld             enable Newton-Raphson and linear Multigrid for FLD
 # ----------------------------------------------------------------------------------------
 
 # Modules
 import argparse
 import glob
 import re
+import subprocess
 
 
 # Set template and output filenames
@@ -102,13 +104,15 @@ parser.add_argument(
 parser.add_argument('--eos',
                     default='adiabatic',
                     choices=['adiabatic', 'isothermal', 'general/eos_table',
-                             'general/hydrogen', 'general/ideal'],
+                             'general/hydrogen', 'general/ideal',
+                             'general/marshak', 'general/thermal_wave'],
                     help='select equation of state')
 
 # --flux=[name] argument
 parser.add_argument('--flux',
                     default='default',
-                    choices=['default', 'hlle', 'hllc', 'lhllc', 'hlld', 'lhlld', 'roe', 'llf'], # noqa
+                    choices=['default', 'hlle', 'hllc', 'lhllc', 'hlld', 'hlld_fld',
+                             'lhlld', 'roe', 'llf'], # noqa
                     help='select Riemann solver')
 
 # --nghost=[value] argument
@@ -274,15 +278,24 @@ parser.add_argument('-crdiff',
                     default=False,
                     help='enable implicit cosmic ray diffusion')
 
+parser.add_argument('-nrmgfld',
+                    action='store_true',
+                    default=False,
+                    help='enable Newton-Raphson and linear Multigrid for FLD')
+parser.add_argument('--petsc', action='store_true', default=False,
+                    help='enable optional NR-FLD PETSc KSP adapter via pkg-config')
+
 # The main choices for --cxx flag, using "ctype[-suffix]" formatting, where "ctype" is the
 # major family/suite/group of compilers and "suffix" may represent variants of the
 # compiler version and/or predefined sets of compiler options. The C++ compiler front ends
 # are the main supported/documented options and are invoked on the command line, but the C
 # front ends are also acceptable selections and are mapped to the matching C++ front end:
-# gcc -> g++, clang -> clang++, icc-> icpc
+# gcc -> g++, clang -> clang++, icc-> icpc.  g++-simd is finite-safe; the
+# explicitly opt-in g++-simd-fast preset retains the legacy unsafe math flags.
 cxx_choices = [
     'g++',
     'g++-simd',
+    'g++-simd-fast',
     'icpx',
     'icpc',
     'icpc-debug',
@@ -315,7 +328,8 @@ parser.add_argument(
     default='g++',
     type=c_to_cpp,
     choices=cxx_choices,
-    help='select C++ compiler and default set of flags (works w/ or w/o -mpi)')
+    help=('select C++ compiler and default flags; g++-simd is finite-safe and '
+          'g++-simd-fast enables unsafe fast math'))
 
 # --ccmd=[name] argument
 parser.add_argument('--ccmd',
@@ -362,6 +376,8 @@ parser.add_argument(
 
 # Parse command-line inputs
 args = vars(parser.parse_args())
+if args['petsc'] and (not args['nrmgfld'] or not args['mpi'] or args['float']):
+    raise SystemExit('### CONFIGURE ERROR: --petsc requires -nrmgfld -mpi and double precision')
 
 # --- Step 2. Test for incompatible arguments ----------------------------
 
@@ -376,6 +392,25 @@ if args['flux'] == 'default':
     else:
         args['flux'] = 'hllc'
 
+# NR-FLD evolves radiation pressure as part of the hyperbolic gas+radiation
+# subsystem.  Use a dedicated HLLC/HLLD variant without changing the standard
+# implementations used by non-FLD configurations.
+if args['nrmgfld']:
+    if args['eos'] == 'isothermal':
+        raise SystemExit('### CONFIGURE ERROR: FLD Riemann solvers require an energy equation')
+    if args['s'] or args['g']:
+        raise SystemExit('### CONFIGURE ERROR: FLD Riemann solvers are Newtonian only')
+    if args['b']:
+        if args['flux'] == 'hlld':
+            args['flux'] = 'hlld_fld'
+        elif args['flux'] != 'hlld_fld':
+            raise SystemExit('### CONFIGURE ERROR: MHD NR-FLD requires --flux=hlld_fld')
+    else:
+        if args['flux'] == 'lhllc':
+            args['flux'] = 'lhllc_fld'
+        else:
+            args['flux'] = 'hllc_fld'
+
 # Check Riemann solver compatibility
 if args['flux'] == 'hllc' and args['eos'] == 'isothermal':
     raise SystemExit('### CONFIGURE ERROR: HLLC flux cannot be used with isothermal EOS')
@@ -387,6 +422,10 @@ if args['flux'] == 'lhllc' and args['b']:
     raise SystemExit('### CONFIGURE ERROR: LHLLC flux cannot be used with MHD')
 if args['flux'] == 'hlld' and not args['b']:
     raise SystemExit('### CONFIGURE ERROR: HLLD flux can only be used with MHD')
+if args['flux'] == 'hlld_fld' and not args['b']:
+    raise SystemExit('### CONFIGURE ERROR: HLLD-FLD flux can only be used with MHD')
+if args['flux'] == 'hlld_fld' and not args['nrmgfld']:
+    raise SystemExit('### CONFIGURE ERROR: HLLD-FLD flux requires -nrmgfld')
 if args['flux'] == 'lhlld' and args['eos'] == 'isothermal':
     raise SystemExit('### CONFIGURE ERROR: LHLLD flux cannot be used with isothermal EOS') # noqa
 if args['flux'] == 'lhlld' and not args['b']:
@@ -415,7 +454,7 @@ if args['eos'][:8] == 'general/':
     if args['s'] or args['g']:
         raise SystemExit('### CONFIGURE ERROR: '
                          + 'General EOS is incompatible with relativity')
-    if args['flux'] not in ['hllc', 'hlld']:
+    if args['flux'] not in ['hllc', 'hllc_fld', 'lhllc_fld', 'hlld', 'hlld_fld']:
         raise SystemExit('### CONFIGURE ERROR: '
                          + 'General EOS is incompatible with flux ' + args['flux'])
 
@@ -571,6 +610,11 @@ if args['crdiff']:
 else:
     definitions['CRDIFFUSION_ENABLED'] = '0'
 
+# -nrmgfld argument
+if args['nrmgfld']:
+    definitions['NRMGFLD_ENABLED'] = '1'
+else:
+    definitions['NRMGFLD_ENABLED'] = '0'
 
 # --cxx=[name] argument
 if args['cxx'] == 'g++':
@@ -581,14 +625,16 @@ if args['cxx'] == 'g++':
     makefile_options['COMPILER_FLAGS'] = '-O3 -std=c++11'
     makefile_options['LINKER_FLAGS'] = ''
     makefile_options['LIBRARY_FLAGS'] = ''
-if args['cxx'] == 'g++-simd':
+if args['cxx'] in ('g++-simd', 'g++-simd-fast'):
     # GCC version >= 4.9, for OpenMP 4.0; version >= 6.1 for OpenMP 4.5 support
-    definitions['COMPILER_CHOICE'] = 'g++-simd'
+    definitions['COMPILER_CHOICE'] = args['cxx']
     definitions['COMPILER_COMMAND'] = makefile_options['COMPILER_COMMAND'] = 'g++'
     makefile_options['PREPROCESSOR_FLAGS'] = ''
+    fast_math_flags = '-ffast-math ' if args['cxx'] == 'g++-simd-fast' else ''
     makefile_options['COMPILER_FLAGS'] = (
-        '-O3 -std=c++11 -fopenmp-simd -fwhole-program -flto -ffast-math '
-        '-march=native -fprefetch-loop-arrays'
+        '-O3 -std=c++11 -fopenmp-simd -fwhole-program -flto=auto '
+        + fast_math_flags
+        + '-march=native -fprefetch-loop-arrays'
         # -march=skylake-avx512, skylake, core-avx2
         # -mprefer-vector-width=128  # available in gcc-8, but not gcc-7
         # -mtune=native, generic, broadwell
@@ -786,7 +832,7 @@ if args['debug']:
     definitions['DEBUG_OPTION'] = '1'
     # Completely replace the --cxx= sets of default compiler flags, disable optimization,
     # and emit debug symbols in the compiled binaries
-    if (args['cxx'] == 'g++' or args['cxx'] == 'g++-simd'
+    if (args['cxx'] == 'g++' or args['cxx'] in ('g++-simd', 'g++-simd-fast')
             or args['cxx'] == 'icpx'
             or args['cxx'] == 'icpc' or args['cxx'] == 'icpc-debug'
             or args['cxx'] == 'clang++' or args['cxx'] == 'clang++-simd'
@@ -807,7 +853,7 @@ if args['coverage']:
     # For now, append new compiler flags and don't override --cxx set, but set code to be
     # unoptimized (-O0 instead of -O3) to get useful statement annotations. Should we add
     # '-g -fopenmp-simd', by default? Don't combine lines when writing source code!
-    if (args['cxx'] == 'g++' or args['cxx'] == 'g++-simd'):
+    if args['cxx'] == 'g++' or args['cxx'] in ('g++-simd', 'g++-simd-fast'):
         makefile_options['COMPILER_FLAGS'] += (
             ' -O0 -fprofile-arcs -ftest-coverage'
             ' -fno-inline -fno-exceptions -fno-elide-constructors'
@@ -846,7 +892,8 @@ if args['mpi']:
     definitions['MPI_OPTION'] = 'MPI_PARALLEL'
     if (args['cxx'] == 'g++' or args['cxx'] == 'icpc' or args['cxx'] == 'icpc-debug'
             or args['cxx'] == 'icpx'
-            or args['cxx'] == 'icpc-phi' or args['cxx'] == 'g++-simd'
+            or args['cxx'] == 'icpc-phi'
+            or args['cxx'] in ('g++-simd', 'g++-simd-fast')
             or args['cxx'] == 'clang++' or args['cxx'] == 'clang++-simd'
             or args['cxx'] == 'clang++-apple'):
         definitions['COMPILER_COMMAND'] = makefile_options['COMPILER_COMMAND'] = 'mpicxx'
@@ -863,7 +910,8 @@ else:
 # -omp argument
 if args['omp']:
     definitions['OPENMP_OPTION'] = 'OPENMP_PARALLEL'
-    if (args['cxx'] == 'g++' or args['cxx'] == 'g++-simd' or args['cxx'] == 'clang++'
+    if (args['cxx'] == 'g++'
+            or args['cxx'] in ('g++-simd', 'g++-simd-fast') or args['cxx'] == 'clang++'
             or args['cxx'] == 'clang++-simd'):
         makefile_options['COMPILER_FLAGS'] += ' -fopenmp'
     if (args['cxx'] == 'clang++-apple'):
@@ -927,7 +975,7 @@ if args['hdf5']:
         makefile_options['PREPROCESSOR_FLAGS'] += ' -I{0}/include'.format(
             args['hdf5_path'])
         makefile_options['LINKER_FLAGS'] += ' -L{0}/lib'.format(args['hdf5_path'])
-    if (args['cxx'] == 'g++' or args['cxx'] == 'g++-simd'
+    if (args['cxx'] == 'g++' or args['cxx'] in ('g++-simd', 'g++-simd-fast')
             or args['cxx'] == 'cray' or args['cxx'] == 'icpc'
             or args['cxx'] == 'icpx'
             or args['cxx'] == 'icpc-debug' or args['cxx'] == 'icpc-phi'
@@ -955,6 +1003,43 @@ else:
 # --cflag=[string] argument
 if args['cflag'] is not None:
     makefile_options['COMPILER_FLAGS'] += ' '+args['cflag']
+if args['petsc']:
+    try:
+        petsc_cflags = subprocess.check_output(
+            ['pkg-config', '--cflags', 'PETSc'], text=True).strip()
+        petsc_libs = subprocess.check_output(
+            ['pkg-config', '--libs', 'PETSc'], text=True).strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit('### CONFIGURE ERROR: --petsc needs pkg-config PETSc: '
+                         + str(error))
+    makefile_options['COMPILER_FLAGS'] += ' -DNRFLD_PETSC ' + petsc_cflags
+    makefile_options['LINKER_FLAGS'] += ' ' + petsc_libs
+
+# NR-FLD explicitly relies on runtime NaN/Inf checks.  Keep SIMD and other
+# optimizations available, but reject compiler options that allow the compiler
+# to assume all floating-point values are finite.  User flags are appended
+# above, so this check covers both the compiler preset and --cflag overrides.
+if args['nrmgfld']:
+    unsafe_fp_patterns = (
+        r'(^|\s)-ffast-math(?:\s|$)',
+        r'(^|\s)-ffinite-math-only(?:\s|$)',
+        r'(^|\s)-funsafe-math-optimizations(?:\s|$)',
+        r'(^|\s)-fassociative-math(?:\s|$)',
+        r'(^|\s)-freciprocal-math(?:\s|$)',
+        r'(^|\s)-fno-signed-zeros(?:\s|$)',
+        r'(^|\s)-fno-trapping-math(?:\s|$)',
+        r'(^|\s)-Ofast(?:\s|$)',
+        r'(^|\s)-fp-model\s+fast(?:=\S*)?(?:\s|$)',
+        r'(^|\s)-fp-model=fast(?:=\S*)?(?:\s|$)',
+    )
+    unsafe_fp_flags = [
+        pattern for pattern in unsafe_fp_patterns
+        if re.search(pattern, makefile_options['COMPILER_FLAGS'])
+    ]
+    if unsafe_fp_flags:
+        raise SystemExit(
+            '### CONFIGURE ERROR: NR-FLD requires finite-safe floating-point flags; '
+            'remove unsafe math options (for example -ffast-math) from --cxx/--cflag')
 
 # --include=[name] arguments
 for include_path in args['include']:
@@ -1039,6 +1124,7 @@ output_config('Radiative Transfer', ('ON' if args['nr_radiation'] else 'OFF'), f
 output_config('Implicit Radiation', ('ON' if args['implicit_radiation'] else 'OFF'), flog)
 output_config('Cosmic Ray Transport', ('ON' if args['cr'] else 'OFF'), flog)
 output_config('Cosmic Ray Diffusion', ('ON' if args['crdiff'] else 'OFF'), flog)
+output_config('FLD with Newton-Raphson and MG', ('ON' if args['nrmgfld'] else 'OFF'), flog)
 output_config('Frame transformations', ('ON' if args['t'] else 'OFF'), flog)
 output_config('Self-Gravity', self_grav_string, flog)
 output_config('Super-Time-Stepping', ('ON' if args['sts'] else 'OFF'), flog)

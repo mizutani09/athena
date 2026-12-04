@@ -1,0 +1,188 @@
+{
+  "mg": {
+    "root": "/tmp/wor199-perf-20261201/performance_run_20261201_011900_795326_JST",
+    "git": {
+      "branch": "exp/wor199-lis-mpi-20261130",
+      "commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+      "dirty": false,
+      "status": []
+    },
+    "source_snapshot_sha256": "39771c6ac32846ac09e52a038dbd5836d70888d3e297608b2696c3368872973f",
+    "toolchain": {
+      "binary_configuration": null,
+      "compiler": {
+        "command": "g++",
+        "path": "/home/kosuke/mesasdk-26.3.2/bin/g++",
+        "returncode": 0,
+        "version": "g++.exec (GCC) 15.2.0"
+      },
+      "mpi_launcher": {
+        "command": "mpirun",
+        "path": "/usr/bin/mpirun",
+        "returncode": 0,
+        "version": "mpirun (Open MPI) 4.1.6"
+      }
+    },
+    "options": {
+      "bind_to": "core",
+      "block": 16,
+      "build_jobs": 4,
+      "build_root": null,
+      "cases": [
+        "hd",
+        "mhd",
+        "hd_fld",
+        "mhd_fld"
+      ],
+      "compare_timer": false,
+      "dt": 0.0001,
+      "hdf5_path": "/usr/lib/x86_64-linux-gnu/hdf5/openmpi",
+      "mode": "strong",
+      "output_root": "/tmp/wor199-perf-20261201",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "repeat": 2,
+      "resolution": 64,
+      "steps": 12,
+      "timeout": 900.0,
+      "warmup": 2
+    },
+    "binaries": {
+      "hd": "b611141c2800dd6aaba1635aa97e978bee591db9fbacd29ea157283da7b14c92",
+      "hd_fld": "e2d94c3c1f7346a7bb78e8fa8d3695c1d078fff7efa8ca4b796d1213f978de63",
+      "mhd": "82fbc0068283acc23356b71867edc891fb2a3c007a1ef6a847e51fcea39cd111",
+      "mhd_fld": "aa1d076f6776a635b5d8f488295b56a66083cbd9a4594ec756539cc1b587e78c"
+    }
+  },
+  "native_fgmres": {
+    "root": "/tmp/wor199-perf-20261201/performance_run_20261201_013207_355039_JST",
+    "git": {
+      "branch": "exp/wor199-lis-mpi-20261130",
+      "commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+      "dirty": true,
+      "status": [
+        "M tst/nrfld_validation/PERFORMANCE.md",
+        " M tst/nrfld_validation/performance.py",
+        " M tst/nrfld_validation/test_performance.py",
+        "?? doc/nrfld_solver_architecture_and_performance_20261201.md",
+        "?? tst/nrfld_solver_poc/run_wor199_collapse_pilot.py"
+      ]
+    },
+    "source_snapshot_sha256": null,
+    "toolchain": {
+      "binary_configuration": null,
+      "compiler": {
+        "command": "g++",
+        "path": "/home/kosuke/mesasdk-26.3.2/bin/g++",
+        "returncode": 0,
+        "version": "g++.exec (GCC) 15.2.0"
+      },
+      "mpi_launcher": {
+        "command": "mpirun",
+        "path": "/usr/bin/mpirun",
+        "returncode": 0,
+        "version": "mpirun (Open MPI) 4.1.6"
+      }
+    },
+    "options": {
+      "bind_to": "core",
+      "block": 16,
+      "build_jobs": 4,
+      "build_root": "/tmp/wor199-perf-20261201/performance_run_20261201_011900_795326_JST",
+      "cases": [
+        "hd_fld",
+        "mhd_fld"
+      ],
+      "compare_timer": false,
+      "dt": 0.0001,
+      "hdf5_path": null,
+      "linear_solver": "fgmres",
+      "lis_method": "fgmres",
+      "lis_preconditioner": "mg_vcycle",
+      "lis_prefix": null,
+      "mode": "strong",
+      "output_root": "/tmp/wor199-perf-20261201",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "repeat": 1,
+      "resolution": 64,
+      "steps": 12,
+      "timeout": 900.0,
+      "warmup": 2
+    },
+    "binaries": {
+      "hd_fld": "e2d94c3c1f7346a7bb78e8fa8d3695c1d078fff7efa8ca4b796d1213f978de63",
+      "mhd_fld": "aa1d076f6776a635b5d8f488295b56a66083cbd9a4594ec756539cc1b587e78c"
+    }
+  },
+  "lis_fgmres_mg": {
+    "root": "/tmp/wor199-perf-20261201/performance_run_20261201_013623_739339_JST",
+    "git": {
+      "branch": "exp/wor199-lis-mpi-20261130",
+      "commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+      "dirty": true,
+      "status": [
+        "M tst/nrfld_validation/PERFORMANCE.md",
+        " M tst/nrfld_validation/performance.py",
+        " M tst/nrfld_validation/test_performance.py",
+        "?? doc/nrfld_solver_architecture_and_performance_20261201.md",
+        "?? tst/nrfld_solver_poc/run_wor199_collapse_pilot.py"
+      ]
+    },
+    "source_snapshot_sha256": "39771c6ac32846ac09e52a038dbd5836d70888d3e297608b2696c3368872973f",
+    "toolchain": {
+      "binary_configuration": null,
+      "compiler": {
+        "command": "g++",
+        "path": "/home/kosuke/mesasdk-26.3.2/bin/g++",
+        "returncode": 0,
+        "version": "g++.exec (GCC) 15.2.0"
+      },
+      "mpi_launcher": {
+        "command": "mpirun",
+        "path": "/usr/bin/mpirun",
+        "returncode": 0,
+        "version": "mpirun (Open MPI) 4.1.6"
+      }
+    },
+    "options": {
+      "bind_to": "core",
+      "block": 16,
+      "build_jobs": 4,
+      "build_root": null,
+      "cases": [
+        "hd_fld",
+        "mhd_fld"
+      ],
+      "compare_timer": false,
+      "dt": 0.0001,
+      "hdf5_path": "/usr/lib/x86_64-linux-gnu/hdf5/openmpi",
+      "linear_solver": "lis_user",
+      "lis_method": "fgmres",
+      "lis_preconditioner": "mg_vcycle",
+      "lis_prefix": "/tmp/wor196-lis-install",
+      "mode": "strong",
+      "output_root": "/tmp/wor199-perf-20261201",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "repeat": 1,
+      "resolution": 64,
+      "steps": 12,
+      "timeout": 900.0,
+      "warmup": 2
+    },
+    "binaries": {
+      "hd_fld": "b150e3e8a5c75793632bcb83c945305374f1009466f264b7a309daa8fe7ea2d0",
+      "mhd_fld": "48bd45cac15622aeb50dd4b90a2d658d301dec32660c0637d2c1f0386118102e"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "binary_sha256": "da222d3397bc5bc56a261ac0221ca600b62295168754f20d91c6a11270a22812",
+  "default_false_identical": true,
+  "enabled_changes_fields": true,
+  "runs": {
+    "default": {
+      "final_time": 0.33085475881645776,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    },
+    "enabled": {
+      "final_time": 0.33085475881645776,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    },
+    "false": {
+      "final_time": 0.33085475881645776,
+      "newton_statuses": [
+        "dt_zero_initialization",
+        "converged",
+        "converged"
+      ]
+    }
+  },
+  "source_input_sha256": "c8f3ecba99e63f09aee2ebda3e9be6ab6ade8f65e399a4f812bc9a6ea8632877"
+}

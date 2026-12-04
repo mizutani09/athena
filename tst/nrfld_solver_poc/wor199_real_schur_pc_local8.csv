@@ -1,0 +1,14 @@
+matrix,solver,preconditioner,global_cells,ranks,cycles,linear_solves,iterations,max_true_relative_residual,solve_seconds_sum,setup_seconds_sum,csr_assembly_seconds_sum,rank_max_rss_mib,newton_converged,success,operator_audit,source_log
+user,fgmres,none,65536,8,4,4,68,9.829045811841313e-09,0.101808594,0.0007318240000000001,,94.578125,4,1,matrix_free,/tmp/wor199-user-real-large-none/run.log
+user,fgmres,jacobi,65536,8,4,4,72,7.235362873293984e-09,0.10797954800000001,0.000816743,,94.42578125,4,1,matrix_free,/tmp/wor199-user-real-large-jacobi/run.log
+user,fgmres,mg_vcycle,65536,8,4,4,20,5.87316220646835e-10,0.251718701,0.001042916,,94.609375,4,1,matrix_free,/tmp/wor199-user-real-large-mg_vcycle/run.log
+csr,fgmres,none,65536,8,4,4,68,9.829045811841313e-09,0.044130235000000004,0.041805526999999995,0.040631548,97.15234375,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-none/run.log
+csr,fgmres,jacobi,65536,8,4,4,72,7.235362873293984e-09,0.048804937,0.035691292,0.03467232,97.00390625,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-jacobi/run.log
+csr,fgmres,ilu,65536,8,4,6,94,9.630001245865631e-09,0.123478189,0.053196151,0.05206551,98.70703125,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-ilu/run.log
+csr,fgmres,ssor,65536,8,4,5,80,9.733527432749448e-09,0.063027948,0.047365154,0.046648078,97.69140625,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-ssor/run.log
+csr,fgmres,ilut,65536,8,4,8,124,5.902110436383973e-09,0.208631115,0.071492313,0.069926182,98.8515625,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-ilut/run.log
+csr,fgmres,iluc,65536,8,4,6,94,9.597824309459032e-09,0.133657492,0.054048962,0.053082355,98.828125,4,1,not_in_initial_binary,/tmp/wor199-csr-real-large-iluc/run.log
+csr,fgmres,saamg,65536,8,4,4,24,7.060262064943668e-10,0.193005063,0.050956673,0.040636003000000004,103.93359375,4,1,pass_zero_gap_all_solves,/tmp/wor199-csr-real-large-saamg/run_timed.log
+csr,bicgstab,ilu,65536,8,4,8,69,7.500624918868438e-09,0.116238699,0.09954866600000001,0.081329841,95.0546875,4,1,pass_zero_gap_all_solves,/tmp/wor199-csr-bicgstab-ilu/run.log
+csr,bicgstab,ssor,65536,8,4,8,72,7.959467626075746e-09,0.056243436,0.097496474,0.07703969000000001,94.73046875,4,1,pass_zero_gap_all_solves,/tmp/wor199-csr-bicgstab-ssor/run.log
+csr,bicgstab,saamg,65536,8,4,4,12,3.131573143153739e-09,0.212622744,0.049352172,0.039172815,105.5625,4,1,pass_zero_gap_all_solves,/tmp/wor199-csr-bicgstab-saamg/run.log

@@ -11,8 +11,10 @@
 // C++ headers
 #include <algorithm>
 #include <cmath>
+#include <cstddef>    // std::size_t
 #include <cstring>    // memset, memcpy
 #include <iostream>
+#include <limits>
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -29,13 +31,16 @@
 //! \fn Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost)
 //  \brief Multigrid constructor
 
-Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
+Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+                     bool fine_grid_only) :
   pmy_driver_(pmd), pmy_block_(pmb), ngh_(nghost), nvar_(pmd->nvar_),
-  ncoeff_(pmd->ncoeff_), nmatrix_(pmd->nmatrix_), defscale_(1.0) {
+  ncoeff_(pmd->ncoeff_), nmatrix_(pmd->nmatrix_), defscale_(1.0),
+  u_(nullptr), def_(nullptr), src_(nullptr), uold_(nullptr), coeff_(nullptr),
+  matrix_(nullptr), coord_(nullptr), ccoord_(nullptr) {
   if (pmy_block_ != nullptr) {
     loc_ = pmy_block_->loc;
     size_ = pmy_block_->block_size;
-    if (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3) {
+    if (!fine_grid_only && (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3)) {
       std::stringstream msg;
       msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
           << "The Multigrid solver requires logically cubic MeshBlock." << std::endl;
@@ -61,6 +66,25 @@ Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
   rdx_ = (size_.x1max-size_.x1min)/static_cast<Real>(size_.nx1);
   rdy_ = (size_.x2max-size_.x2min)/static_cast<Real>(size_.nx2);
   rdz_ = (size_.x3max-size_.x3min)/static_cast<Real>(size_.nx3);
+
+  if (fine_grid_only) {
+    // NR-FLD's non-MG Schur solvers use the MeshBlock arrays directly.  Keep
+    // only their fine-grid post-solve workspace; no MG levels or boundaries.
+    if (pmy_block_ == nullptr || !std::isfinite(rdx_) || !(rdx_ > 0.0)
+        || !std::isfinite(rdy_) || !(rdy_ > 0.0)
+        || !std::isfinite(rdz_) || !(rdz_ > 0.0)) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
+          << "NR-FLD fine-grid Schur storage requires finite positive cell widths."
+          << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    nlevel_ = 0;
+    current_level_ = 0;
+    iteration_backup_.NewAthenaArray(nvar_, size_.nx3 + 2*ngh_,
+                                     size_.nx2 + 2*ngh_, size_.nx1 + 2*ngh_);
+    return;
+  }
 
   nlevel_ = 0;
   if (pmy_block_ == nullptr) { // root
@@ -113,20 +137,33 @@ Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
     }
   }
 
+  // Both the root-grid and MeshBlock paths must produce at least one level.
+  // Validate the signed value before it is converted to the size_type used by
+  // new[].  Besides catching malformed grid metadata, this gives LTO's value-
+  // range analysis an explicit bound and avoids a spurious allocation-size
+  // warning with recent GCC releases.
+  if (nlevel_ <= 0 || nlevel_ > 20) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
+        << "Invalid number of multigrid levels: " << nlevel_ << std::endl;
+    ATHENA_ERROR(msg);
+    return;
+  }
+  const std::size_t nlevel = static_cast<std::size_t>(nlevel_);
   current_level_ = nlevel_-1;
 
   // allocate arrays
-  u_ = new AthenaArray<Real>[nlevel_];
-  src_ = new AthenaArray<Real>[nlevel_];
-  def_ = new AthenaArray<Real>[nlevel_];
-  coord_ = new MGCoordinates[nlevel_];
-  ccoord_ = new MGCoordinates[nlevel_];
-  coeff_ = new AthenaArray<Real>[nlevel_];
-  matrix_ = new AthenaArray<Real>[nlevel_];
+  u_ = new AthenaArray<Real>[nlevel];
+  src_ = new AthenaArray<Real>[nlevel];
+  def_ = new AthenaArray<Real>[nlevel];
+  coord_ = new MGCoordinates[nlevel];
+  ccoord_ = new MGCoordinates[nlevel];
+  coeff_ = new AthenaArray<Real>[nlevel];
+  matrix_ = new AthenaArray<Real>[nlevel];
   if (pmy_block_ == nullptr)
-    uold_ = new AthenaArray<Real>[nlevel_];
+    uold_ = new AthenaArray<Real>[nlevel];
   else
-    uold_ = new AthenaArray<Real>[nlevel_];
+    uold_ = new AthenaArray<Real>[nlevel];
   for (int l = 0; l < nlevel_; l++) {
     int ll=nlevel_-1-l;
     int ncx=(size_.nx1>>ll)+2*ngh_;
@@ -149,6 +186,8 @@ Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
     ccoord_[l].AllocateMGCoordinates(ncx,ncy,ncz);
     ccoord_[l].CalculateMGCoordinates(size_, ll+1, ngh_);
   }
+  iteration_backup_.NewAthenaArray(nvar_, size_.nx3 + 2*ngh_,
+                                   size_.nx2 + 2*ngh_, size_.nx1 + 2*ngh_);
 }
 
 
@@ -267,6 +306,29 @@ void Multigrid::LoadCoefficients(const AthenaArray<Real> &coeff, int ngh) {
 }
 
 
+//----------------------------------------------------------------------------------------
+//! \fn void Multigrid::LoadCoefficient(const AthenaArray<Real> &coeff, int n, int ngh)
+//! \brief Load one coefficient whose value changes between linear solves
+
+void Multigrid::LoadCoefficient(const AthenaArray<Real> &coeff, int n, int ngh) {
+  AthenaArray<Real> &cm = coeff_[nlevel_-1];
+  const int ie = size_.nx1 + 2*ngh_ - 1;
+  const int je = size_.nx2 + 2*ngh_ - 1;
+  const int ke = size_.nx3 + 2*ngh_ - 1;
+  for (int mk = 0; mk <= ke; ++mk) {
+    const int k = mk + ngh - ngh_;
+    for (int mj = 0; mj <= je; ++mj) {
+      const int j = mj + ngh - ngh_;
+#pragma omp simd
+      for (int mi = 0; mi <= ie; ++mi) {
+        const int i = mi + ngh - ngh_;
+        cm(n,mk,mj,mi) = coeff(n,k,j,i);
+      }
+    }
+  }
+}
+
+
 
 //----------------------------------------------------------------------------------------
 //! \fn void Multigrid::ApplyMask()
@@ -312,7 +374,64 @@ void Multigrid::RestrictCoefficients() {
   for (int lev = nlevel_ - 1; lev > 0; lev--) {
     int ll = nlevel_ - lev;
     ie=is+(size_.nx1>>ll)-1, je=js+(size_.nx2>>ll)-1, ke=ks+(size_.nx3>>ll)-1;
-    Restrict(coeff_[lev-1], coeff_[lev], ncoeff_, is, ie, js, je, ks, ke, false);
+    AthenaArray<Real> &dst = coeff_[lev-1];
+    const AthenaArray<Real> &src = coeff_[lev];
+    for (int k = ks; k <= ke; ++k) {
+      const int fk = 2*k - ks;
+      for (int j = js; j <= je; ++j) {
+        const int fj = 2*j - js;
+#pragma ivdep
+        for (int i = is; i <= ie; ++i) {
+          const int fi = 2*i - is;
+          pmy_driver_->RestrictCoefficientCell(dst, src, k, j, i, fk, fj, fi);
+        }
+      }
+    }
+  }
+  return;
+}
+
+
+//----------------------------------------------------------------------------------------
+//! \fn void Multigrid::RestrictCoefficient(int n)
+//! \brief Restrict one cell-centered coefficient through this block hierarchy
+
+void Multigrid::RestrictCoefficient(int n) {
+  const int is = ngh_, js = ngh_, ks = ngh_;
+  for (int lev = nlevel_ - 1; lev > 0; --lev) {
+    const int ll = nlevel_ - lev;
+    const int ie = is + (size_.nx1 >> ll) - 1;
+    const int je = js + (size_.nx2 >> ll) - 1;
+    const int ke = ks + (size_.nx3 >> ll) - 1;
+    AthenaArray<Real> &dst = coeff_[lev-1];
+    const AthenaArray<Real> &src = coeff_[lev];
+    for (int k = ks; k <= ke; ++k) {
+      const int fk = 2*k - ks;
+      for (int j = js; j <= je; ++j) {
+        const int fj = 2*j - js;
+#pragma omp simd
+        for (int i = is; i <= ie; ++i) {
+          const int fi = 2*i - is;
+          dst(n,k,j,i) = RestrictOne(src, n, fi, fj, fk);
+        }
+      }
+    }
+  }
+}
+
+
+//----------------------------------------------------------------------------------------
+//! \fn void Multigrid::RestrictInitialData()
+//! \brief restrict initial data within a Multigrid object
+
+void Multigrid::RestrictInitialData() {
+  int is, ie, js, je, ks, ke;
+  is=js=ks=ngh_;
+  for (int lev = nlevel_ - 1; lev > 0; lev--) {
+    int ll = nlevel_ - lev;
+    ie=is+(size_.nx1>>ll)-1, je=js+(size_.nx2>>ll)-1, ke=ks+(size_.nx3>>ll)-1;
+    Restrict(u_[lev-1], u_[lev], nvar_, is, ie, js, je, ks, ke, false);
+    Restrict(src_[lev-1], src_[lev], nvar_, is, ie, js, je, ks, ke, false);
   }
   return;
 }
@@ -511,6 +630,76 @@ void Multigrid::CalculateDefectBlock() {
 
 
 //----------------------------------------------------------------------------------------
+//! \brief Compare the rediscretized coarse action with R A_h P for the actual correction.
+//!
+//! The fine residual before prolongation is r_h and the residual immediately after adding
+//! the coarse correction is r'_h.  Their difference is A_h P e_H without requiring a
+//! second operator application.  On the coarse grid, A_H e_H = b_H-r_H.  Restricting the
+//! former therefore gives a direct, mode-specific Galerkin mismatch diagnostic.
+void Multigrid::PrintGalerkinMismatch(const AthenaArray<Real> &fine_defect_before,
+                                      int driver_coarse_level, int vcycle) {
+  const int fine_level = current_level_;
+  const int coarse_level = fine_level - 1;
+  if (coarse_level < 0 || fine_defect_before.GetSize() == 0) return;
+
+  const AthenaArray<Real> &fine_after = def_[fine_level];
+  const AthenaArray<Real> &coarse_src = src_[coarse_level];
+  const AthenaArray<Real> &coarse_def = def_[coarse_level];
+  const Real scale = pmy_driver_->coarse_corr_scale_;
+  const int ll = nlevel_ - fine_level;
+  const int is = ngh_, js = ngh_, ks = ngh_;
+  const int cie = is + (size_.nx1 >> (ll + 1)) - 1;
+  const int cje = js + (size_.nx2 >> (ll + 1)) - 1;
+  const int cke = ks + (size_.nx3 >> (ll + 1)) - 1;
+
+  Real ahp2 = 0.0, ah2 = 0.0, mismatch2 = 0.0, dot = 0.0;
+  Real max_relative = 0.0;
+  for (int n = 0; n < nvar_; ++n) {
+    for (int k = ks; k <= cke; ++k) {
+      const int fk = 2*k - ks;
+      for (int j = js; j <= cje; ++j) {
+        const int fj = 2*j - js;
+        for (int i = is; i <= cie; ++i) {
+          const int fi = 2*i - is;
+          Real rahp = 0.0;
+          for (int ok = 0; ok < 2; ++ok)
+            for (int oj = 0; oj < 2; ++oj)
+              for (int oi = 0; oi < 2; ++oi)
+                rahp += fine_defect_before(n, fk+ok, fj+oj, fi+oi)
+                      - fine_after(n, fk+ok, fj+oj, fi+oi);
+          rahp *= 0.125;
+          const Real ahe = scale*(coarse_src(n,k,j,i) - coarse_def(n,k,j,i));
+          const Real mismatch = rahp - ahe;
+          ahp2 += rahp*rahp;
+          ah2 += ahe*ahe;
+          mismatch2 += mismatch*mismatch;
+          dot += rahp*ahe;
+          max_relative = std::max(max_relative, std::abs(mismatch)
+              /std::max({std::abs(rahp), std::abs(ahe), TINY_NUMBER}));
+        }
+      }
+    }
+  }
+  const Real denom = std::sqrt(std::max(ahp2, ah2));
+  const Real relative_l2 = std::sqrt(mismatch2)/std::max(denom, TINY_NUMBER);
+  const Real cosine = dot/std::max(std::sqrt(ahp2*ah2),
+                                   std::numeric_limits<Real>::min());
+  if (Globals::my_rank == 0) {
+    std::cout << "[NRFLD Galerkin] vcycle=" << vcycle
+              << " driver_coarse_level=" << driver_coarse_level
+              << " block_gid=" << (pmy_block_ == nullptr ? -1 : pmy_block_->gid)
+              << " local_coarse_level=" << coarse_level
+              << " local_fine_level=" << fine_level
+              << " rahp_l2=" << std::sqrt(ahp2)
+              << " scaled_ahe_l2=" << std::sqrt(ah2)
+              << " mismatch_relative_l2=" << relative_l2
+              << " mismatch_max_relative=" << max_relative
+              << " cosine=" << cosine << std::endl;
+  }
+}
+
+
+//----------------------------------------------------------------------------------------
 //! \fn void Multigrid::CalculateFASRHSBlock()
 //! \brief calculate the RHS for the Full Approximation Scheme
 
@@ -533,16 +722,18 @@ void Multigrid::CalculateFASRHSBlock() {
 
 
 //----------------------------------------------------------------------------------------
-//! \fn void Multigrid::CalculateMatrixBlock(Real dt)
-//  \brief calculate matrix elements for all the levels
+//! \fn void Multigrid::CalculateMatrixBlockAll()
+//  \brief calculate matrix elements for the levels coarser than the current level
 
-void Multigrid::CalculateMatrixBlock(Real dt) {
+void Multigrid::CalculateMatrixBlockAll() {
   int is, ie, js, je, ks, ke;
   is=js=ks=ngh_;
-  for (int lev = nlevel_ - 1; lev >= 0; lev--) {
-    int ll = nlevel_ - lev - 1;
+
+  for (int lev = current_level_; lev >= 0; lev--) {
+   int ll = nlevel_ - lev - 1;
     ie=is+(size_.nx1>>ll)-1, je=js+(size_.nx2>>ll)-1, ke=ks+(size_.nx3>>ll)-1;
-    CalculateMatrix(matrix_[lev], coeff_[lev], dt, -ll, is, ie, js, je, ks, ke, false);
+    CalculateMatrix(matrix_[lev], u_[lev], src_[lev], coeff_[lev],
+                    -ll, is, ie, js, je, ks, ke, false);
   }
 
   return;
@@ -672,6 +863,31 @@ Real Multigrid::CalculateDefectNorm(MGNormType nrm, int n) {
 
 
 //----------------------------------------------------------------------------------------
+//! \brief Return the volume-weighted squared L2 norm of the source on this block.
+
+Real Multigrid::CalculateSourceNorm(int n) {
+  AthenaArray<Real> &src = src_[current_level_];
+  int ll = nlevel_-1-current_level_;
+  int is=ngh_, js=ngh_, ks=ngh_;
+  int ie=is+(size_.nx1>>ll)-1;
+  int je=js+(size_.nx2>>ll)-1;
+  int ke=ks+(size_.nx3>>ll)-1;
+  Real norm = 0.0;
+  for (int k=ks; k<=ke; ++k) {
+    for (int j=js; j<=je; ++j) {
+#pragma omp simd reduction(+: norm)
+      for (int i=is; i<=ie; ++i)
+        norm += SQR(src(n,k,j,i));
+    }
+  }
+  Real dx=rdx_*static_cast<Real>(1<<ll);
+  Real dy=rdy_*static_cast<Real>(1<<ll);
+  Real dz=rdz_*static_cast<Real>(1<<ll);
+  return norm*dx*dy*dz*defscale_;
+}
+
+
+//----------------------------------------------------------------------------------------
 //! \fn Real Multigrid::CalculateTotal(MGVariable type, int n)
 //! \brief calculate the sum of the array (type: 0=src, 1=u)
 
@@ -748,6 +964,37 @@ Real Multigrid::GetCoarsestData(MGVariable type, int n) {
 //! \brief set a value to a cell on the current level
 
 void Multigrid::SetData(MGVariable type, int n, int k, int j, int i, Real v) {
+  auto& arr = (type == MGVariable::src) ? src_[current_level_] :
+             (type == MGVariable::u  ) ? u_[current_level_] :
+                                         coeff_[current_level_];
+
+  const int lvl   = current_level_;
+  const int niTot = arr.GetDim3(), njTot = arr.GetDim2(), nkTot = arr.GetDim1();
+const int niInt = (size_.nx1>>(nlevel_-1-lvl)), njInt = (size_.nx2>>(nlevel_-1-lvl)),
+            nkInt = (size_.nx3>>(nlevel_-1-lvl));
+  // const int niInt = size_[lvl].nx1, njInt = size_[lvl].nx2, nkInt = size_[lvl].nx3;
+  const int ngh   = ngh_;
+
+  // if (niTot != niInt + 2*ngh || njTot != njInt + 2*ngh || nkTot != nkInt + 2*ngh) {
+  //   std::fprintf(stderr,
+  //     "LEVEL: lvl=%d  arrTot=(%d,%d,%d)  sizeInt=(%d,%d,%d) ngh=%d\n",
+  //     lvl, nkTot,njTot,niTot, nkInt,njInt,niInt, ngh);
+  //   __builtin_trap();
+  // }
+
+  int ni = arr.GetDim1();
+  int nj = arr.GetDim2();
+  int nk = arr.GetDim3();
+  int nn = arr.GetDim4();  // optional
+  if ((n < 0) || (n >= nn) ||
+    (ngh_ + i < 0) || (ngh_ + i >= ni) ||
+    (ngh_ + j < 0) || (ngh_ + j >= nj) ||
+    (ngh_ + k < 0) || (ngh_ + k >= nk)) {
+    std::fprintf(stderr,
+      "OOB in SetData(): n=%d i=%d j=%d k=%d (nn=%d ni=%d nj=%d nk=%d ngh=%d)\n",
+      n,i,j,k, nn,ni,nj,nk,ngh_);
+    __builtin_trap();  // or throw
+  }
   if (type == MGVariable::src)
     src_[current_level_](n, ngh_+k, ngh_+j, ngh_+i) = v;
   else if (type == MGVariable::u)
@@ -795,7 +1042,31 @@ void Multigrid::Restrict(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
 
 void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
      int il, int iu, int jl, int ju, int kl, int ku, int fil, int fjl, int fkl, bool th) {
-  if (pmy_driver_->fprolongation_ == 1) { // tricubic
+  const Real corr_scale = pmy_driver_->coarse_corr_scale_;
+  if (pmy_driver_->fprolongation_ == 2) { // piecewise constant
+    for (int v = 0; v < nvar_; ++v) {
+#pragma omp parallel for num_threads(pmy_driver_->nthreads_) if (th && (ku-kl)>=minth_/2)
+      for (int k = kl; k <= ku; ++k) {
+        int fk = 2*(k-kl) + fkl;
+        for (int j = jl; j <= ju; ++j) {
+          int fj = 2*(j-jl) + fjl;
+#pragma ivdep
+          for (int i = il; i <= iu; ++i) {
+            int fi = 2*(i-il) + fil;
+            const Real corr = corr_scale*src(v, k, j, i);
+            dst(v, fk  , fj  , fi  ) += corr;
+            dst(v, fk  , fj  , fi+1) += corr;
+            dst(v, fk  , fj+1, fi  ) += corr;
+            dst(v, fk  , fj+1, fi+1) += corr;
+            dst(v, fk+1, fj  , fi  ) += corr;
+            dst(v, fk+1, fj  , fi+1) += corr;
+            dst(v, fk+1, fj+1, fi  ) += corr;
+            dst(v, fk+1, fj+1, fi+1) += corr;
+          }
+        }
+      }
+    }
+  } else if (pmy_driver_->fprolongation_ == 1) { // tricubic
     for (int v=0; v<nvar_; ++v) {
 #pragma omp parallel for num_threads(pmy_driver_->nthreads_) if (th && (ku-kl)>=minth_/2)
       for (int k=kl; k<=ku; ++k) {
@@ -805,7 +1076,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
 #pragma ivdep
           for (int i=il; i<=iu; ++i) {
             int fi = 2*(i-il) + fil;
-          dst(v,fk  ,fj,  fi  ) += (
+          dst(v,fk  ,fj,  fi  ) += corr_scale*(
             + 125.*src(v,k-1,j-1,i-1)+  750.*src(v,k-1,j-1,i  )-  75.*src(v,k-1,j-1,i+1)
             + 750.*src(v,k-1,j,  i-1)+ 4500.*src(v,k-1,j,  i  )- 450.*src(v,k-1,j,  i+1)
             -  75.*src(v,k-1,j+1,i-1)-  450.*src(v,k-1,j+1,i  )+  45.*src(v,k-1,j+1,i+1)
@@ -816,7 +1087,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             - 450.*src(v,k+1,j,  i-1)- 2700.*src(v,k+1,j,  i  )+ 270.*src(v,k+1,j,  i+1)
             +  45.*src(v,k+1,j+1,i-1)+  270.*src(v,k+1,j+1,i  )-  27.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk,  fj,  fi+1) += (
+          dst(v,fk,  fj,  fi+1) += corr_scale*(
             -  75.*src(v,k-1,j-1,i-1)+  750.*src(v,k-1,j-1,i  )+ 125.*src(v,k-1,j-1,i+1)
             - 450.*src(v,k-1,j,  i-1)+ 4500.*src(v,k-1,j,  i  )+ 750.*src(v,k-1,j,  i+1)
             +  45.*src(v,k-1,j+1,i-1)-  450.*src(v,k-1,j+1,i  )-  75.*src(v,k-1,j+1,i+1)
@@ -827,7 +1098,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             + 270.*src(v,k+1,j,  i-1)- 2700.*src(v,k+1,j,  i  )- 450.*src(v,k+1,j,  i+1)
             -  27.*src(v,k+1,j+1,i-1)+  270.*src(v,k+1,j+1,i  )+  45.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk  ,fj+1,fi  ) += (
+          dst(v,fk  ,fj+1,fi  ) += corr_scale*(
             -  75.*src(v,k-1,j-1,i-1)-  450.*src(v,k-1,j-1,i  )+  45.*src(v,k-1,j-1,i+1)
             + 750.*src(v,k-1,j,  i-1)+ 4500.*src(v,k-1,j,  i  )- 450.*src(v,k-1,j,  i+1)
             + 125.*src(v,k-1,j+1,i-1)+  750.*src(v,k-1,j+1,i  )-  75.*src(v,k-1,j+1,i+1)
@@ -838,7 +1109,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             - 450.*src(v,k+1,j,  i-1)- 2700.*src(v,k+1,j,  i  )+ 270.*src(v,k+1,j,  i+1)
             -  75.*src(v,k+1,j+1,i-1)-  450.*src(v,k+1,j+1,i  )+  45.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk,  fj+1,fi+1) += (
+          dst(v,fk,  fj+1,fi+1) += corr_scale*(
             +  45.*src(v,k-1,j-1,i-1)-  450.*src(v,k-1,j-1,i  )-  75.*src(v,k-1,j-1,i+1)
             - 450.*src(v,k-1,j,  i-1)+ 4500.*src(v,k-1,j,  i  )+ 750.*src(v,k-1,j,  i+1)
             -  75.*src(v,k-1,j+1,i-1)+  750.*src(v,k-1,j+1,i  )+ 125.*src(v,k-1,j+1,i+1)
@@ -849,7 +1120,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             + 270.*src(v,k+1,j,  i-1)- 2700.*src(v,k+1,j,  i  )- 450.*src(v,k+1,j,  i+1)
             +  45.*src(v,k+1,j+1,i-1)-  450.*src(v,k+1,j+1,i  )-  75.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk+1,fj,  fi  ) += (
+          dst(v,fk+1,fj,  fi  ) += corr_scale*(
             -  75.*src(v,k-1,j-1,i-1)-  450.*src(v,k-1,j-1,i  )+  45.*src(v,k-1,j-1,i+1)
             - 450.*src(v,k-1,j,  i-1)- 2700.*src(v,k-1,j,  i  )+ 270.*src(v,k-1,j,  i+1)
             +  45.*src(v,k-1,j+1,i-1)+  270.*src(v,k-1,j+1,i  )-  27.*src(v,k-1,j+1,i+1)
@@ -860,7 +1131,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             + 750.*src(v,k+1,j,  i-1)+ 4500.*src(v,k+1,j,  i  )- 450.*src(v,k+1,j,  i+1)
             -  75.*src(v,k+1,j+1,i-1)-  450.*src(v,k+1,j+1,i  )+  45.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk+1,fj,  fi+1) += (
+          dst(v,fk+1,fj,  fi+1) += corr_scale*(
             +  45.*src(v,k-1,j-1,i-1)-  450.*src(v,k-1,j-1,i  )-  75.*src(v,k-1,j-1,i+1)
             + 270.*src(v,k-1,j,  i-1)- 2700.*src(v,k-1,j,  i  )- 450.*src(v,k-1,j,  i+1)
             -  27.*src(v,k-1,j+1,i-1)+  270.*src(v,k-1,j+1,i  )+  45.*src(v,k-1,j+1,i+1)
@@ -871,7 +1142,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             - 450.*src(v,k+1,j,  i-1)+ 4500.*src(v,k+1,j,  i  )+ 750.*src(v,k+1,j,  i+1)
             +  45.*src(v,k+1,j+1,i-1)-  450.*src(v,k+1,j+1,i  )-  75.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk+1,fj+1,fi  ) += (
+          dst(v,fk+1,fj+1,fi  ) += corr_scale*(
             +  45.*src(v,k-1,j-1,i-1)+  270.*src(v,k-1,j-1,i  )-  27.*src(v,k-1,j-1,i+1)
             - 450.*src(v,k-1,j,  i-1)- 2700.*src(v,k-1,j,  i  )+ 270.*src(v,k-1,j,  i+1)
             -  75.*src(v,k-1,j+1,i-1)-  450.*src(v,k-1,j+1,i  )+  45.*src(v,k-1,j+1,i+1)
@@ -882,7 +1153,7 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
             + 750.*src(v,k+1,j,  i-1)+ 4500.*src(v,k+1,j,  i  )- 450.*src(v,k+1,j,  i+1)
             + 125.*src(v,k+1,j+1,i-1)+  750.*src(v,k+1,j+1,i  )-  75.*src(v,k+1,j+1,i+1)
                                )/32768.0;
-          dst(v,fk+1,fj+1,fi+1) += (
+          dst(v,fk+1,fj+1,fi+1) += corr_scale*(
             -  27.*src(v,k-1,j-1,i-1)+  270.*src(v,k-1,j-1,i  )+  45.*src(v,k-1,j-1,i+1)
             + 270.*src(v,k-1,j,  i-1)- 2700.*src(v,k-1,j,  i  )- 450.*src(v,k-1,j,  i+1)
             +  45.*src(v,k-1,j+1,i-1)-  450.*src(v,k-1,j+1,i  )-  75.*src(v,k-1,j+1,i+1)
@@ -908,35 +1179,35 @@ void Multigrid::ProlongateAndCorrect(AthenaArray<Real> &dst, const AthenaArray<R
           for (int i=il; i<=iu; ++i) {
             int fi = 2*(i-il) + fil;
             dst(v,fk  ,fj  ,fi  ) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j-1,i-1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j-1,i-1)
                           +9.0*(src(v,k,j,i-1)+src(v,k,j-1,i)+src(v,k-1,j,i))
                           +3.0*(src(v,k-1,j-1,i)+src(v,k-1,j,i-1)+src(v,k,j-1,i-1)));
             dst(v,fk  ,fj  ,fi+1) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j-1,i+1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j-1,i+1)
                           +9.0*(src(v,k,j,i+1)+src(v,k,j-1,i)+src(v,k-1,j,i))
                           +3.0*(src(v,k-1,j-1,i)+src(v,k-1,j,i+1)+src(v,k,j-1,i+1)));
             dst(v,fk  ,fj+1,fi  ) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j+1,i-1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j+1,i-1)
                           +9.0*(src(v,k,j,i-1)+src(v,k,j+1,i)+src(v,k-1,j,i))
                           +3.0*(src(v,k-1,j+1,i)+src(v,k-1,j,i-1)+src(v,k,j+1,i-1)));
             dst(v,fk+1,fj  ,fi  ) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j-1,i-1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j-1,i-1)
                           +9.0*(src(v,k,j,i-1)+src(v,k,j-1,i)+src(v,k+1,j,i))
                           +3.0*(src(v,k+1,j-1,i)+src(v,k+1,j,i-1)+src(v,k,j-1,i-1)));
             dst(v,fk+1,fj+1,fi  ) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j+1,i-1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j+1,i-1)
                           +9.0*(src(v,k,j,i-1)+src(v,k,j+1,i)+src(v,k+1,j,i))
                           +3.0*(src(v,k+1,j+1,i)+src(v,k+1,j,i-1)+src(v,k,j+1,i-1)));
             dst(v,fk+1,fj  ,fi+1) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j-1,i+1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j-1,i+1)
                           +9.0*(src(v,k,j,i+1)+src(v,k,j-1,i)+src(v,k+1,j,i))
                           +3.0*(src(v,k+1,j-1,i)+src(v,k+1,j,i+1)+src(v,k,j-1,i+1)));
             dst(v,fk  ,fj+1,fi+1) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j+1,i+1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k-1,j+1,i+1)
                           +9.0*(src(v,k,j,i+1)+src(v,k,j+1,i)+src(v,k-1,j,i))
                           +3.0*(src(v,k-1,j+1,i)+src(v,k-1,j,i+1)+src(v,k,j+1,i+1)));
             dst(v,fk+1,fj+1,fi+1) +=
-                0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j+1,i+1)
+                corr_scale*0.015625*(27.0*src(v,k,j,i) + src(v,k+1,j+1,i+1)
                           +9.0*(src(v,k,j,i+1)+src(v,k,j+1,i)+src(v,k+1,j,i))
                           +3.0*(src(v,k+1,j+1,i)+src(v,k+1,j,i+1)+src(v,k,j+1,i+1)));
           }

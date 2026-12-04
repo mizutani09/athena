@@ -1,0 +1,56 @@
+COMPARE prim adaptive_on
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/base/out/wor202_collapse_base_355449.prim.00483.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/adaptive_on/out/wor202_collapse_adaptive_on_355449.prim.00483.athdf
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+H5DIFF_DIFFERENT
+COMPARE prim adaptive_off
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/base/out/wor202_collapse_base_355449.prim.00483.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/adaptive_off/out/wor202_collapse_adaptive_off_355449.prim.00483.athdf
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+H5DIFF_DIFFERENT
+COMPARE fld adaptive_on
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/base/out/wor202_collapse_base_355449.fld.00003.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/adaptive_on/out/wor202_collapse_adaptive_on_355449.fld.00003.athdf
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+H5DIFF_DIFFERENT
+COMPARE fld adaptive_off
+BASE /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/base/out/wor202_collapse_base_355449.fld.00003.athdf
+OTHER /work/mizutaniks/wor202/adaptive_ab_20261204/runs/collapse_355449/adaptive_off/out/wor202_collapse_adaptive_off_355449.fld.00003.athdf
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+   DATA {
+   (0): 1966.11
+   }
+}
+}
+H5DIFF_DIFFERENT

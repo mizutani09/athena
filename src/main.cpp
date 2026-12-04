@@ -31,23 +31,31 @@
 #include <limits>     // max_digits10
 #include <new>        // bad_alloc
 #include <string>     // string
+#ifdef NRFLD_PETSC
+#include <petscsys.h>
+#endif
 
 // Athena++ headers
 #include "athena.hpp"
+#include "bvals/bvals.hpp"
 #include "chem_rad/chem_rad.hpp"
 #include "crdiffusion/mg_crdiffusion.hpp"
 #include "fft/turbulence.hpp"
 #include "globals.hpp"
 #include "gravity/fft_gravity.hpp"
 #include "gravity/mg_gravity.hpp"
+#include "hydro/hydro.hpp"
+#include "fld/fld.hpp"
 #include "mesh/mesh.hpp"
 #include "nr_radiation/implicit/radiation_implicit.hpp"
 #include "nr_radiation/radiation.hpp"
 #include "outputs/io_wrapper.hpp"
 #include "outputs/outputs.hpp"
 #include "parameter_input.hpp"
+#include "nr_multigrid/NRFLD.hpp"
 #include "task_list/chem_rad_task_list.hpp"
 #include "utils/utils.hpp"
+#include "utils/performance_timer.hpp"
 
 // MPI/OpenMP headers
 #ifdef MPI_PARALLEL
@@ -57,6 +65,59 @@
 #ifdef OPENMP_PARALLEL
 #include <omp.h>
 #endif
+
+namespace {
+
+// The implicit NR-FLD solve changes gas pressure and radiation energy after
+// the hydro stage. Refresh their AMR and same-level boundaries before the
+// next explicit flux calculation, including remote and periodic blocks.
+void SynchronizeFLDBoundariesAfterNR(Mesh *pmesh) {
+  const BoundaryCommSubset phase = BoundaryCommSubset::newton_raphson;
+  // AMR prolongation below converts the coarse conserved buffer to
+  // primitives. The implicit gas update has changed active conserved cells,
+  // so refresh that buffer before prolongating the primitive ghosts.
+  if (pmesh->multilevel) {
+    for (int b = 0; b < pmesh->nblocal; ++b) {
+      MeshBlock *pmb = pmesh->my_blocks(b);
+      pmb->phydro->hbvar.SwapHydroQuantity(pmb->phydro->u,
+                                           HydroBoundaryQuantity::cons);
+      pmb->phydro->hbvar.StartReceiving(phase);
+      pmb->prfld->u_rad_fldbvar.StartReceiving(phase);
+    }
+    for (int b = 0; b < pmesh->nblocal; ++b) {
+      pmesh->my_blocks(b)->phydro->hbvar.SendBoundaryBuffers();
+      pmesh->my_blocks(b)->prfld->u_rad_fldbvar.SendBoundaryBuffers();
+    }
+    for (int b = 0; b < pmesh->nblocal; ++b) {
+      MeshBlock *pmb = pmesh->my_blocks(b);
+      pmb->phydro->hbvar.ReceiveAndSetBoundariesWithWait();
+      pmb->prfld->u_rad_fldbvar.ReceiveAndSetBoundariesWithWait();
+      pmb->phydro->hbvar.ClearBoundary(phase);
+      pmb->prfld->u_rad_fldbvar.ClearBoundary(phase);
+    }
+  }
+  for (int b = 0; b < pmesh->nblocal; ++b) {
+    MeshBlock *pmb = pmesh->my_blocks(b);
+    pmb->phydro->hbvar.SwapHydroQuantity(pmb->phydro->w,
+                                         HydroBoundaryQuantity::prim);
+    pmb->phydro->hbvar.StartReceiving(phase);
+  }
+  for (int b = 0; b < pmesh->nblocal; ++b)
+    pmesh->my_blocks(b)->phydro->hbvar.SendBoundaryBuffers();
+  for (int b = 0; b < pmesh->nblocal; ++b)
+    pmesh->my_blocks(b)->phydro->hbvar.ReceiveAndSetBoundariesWithWait();
+  for (int b = 0; b < pmesh->nblocal; ++b) {
+    MeshBlock *pmb = pmesh->my_blocks(b);
+    if (pmesh->multilevel)
+      pmb->pbval->ProlongateBoundaries(pmesh->time, pmesh->dt,
+          {&pmb->phydro->hbvar, &pmb->prfld->u_rad_fldbvar});
+    pmb->pbval->ApplyPhysicalBoundaries(pmesh->time, pmesh->dt,
+        {&pmb->phydro->hbvar, &pmb->prfld->u_rad_fldbvar});
+    pmb->phydro->hbvar.ClearBoundary(phase);
+  }
+}
+
+}  // namespace
 
 //----------------------------------------------------------------------------------------
 //! \fn int main(int argc, char *argv[])
@@ -393,6 +454,13 @@ int main(int argc, char *argv[]) {
   try {
 #endif
     pmesh->Initialize(res_flag, pinput);
+    if (res_flag == 1 && NRMGFLD_ENABLED) {
+      // The preceding initialization reconstructs AMR hydro ghosts from
+      // conserved variables. At the end of an NR-FLD step, the next hydro
+      // stage instead uses primitives prolongated from neighboring blocks.
+      // Restore that same boundary representation after a checkpoint load.
+      SynchronizeFLDBoundariesAfterNR(pmesh);
+    }
 #ifdef ENABLE_EXCEPTIONS
   }
   catch(std::bad_alloc& ba) {
@@ -449,6 +517,7 @@ int main(int argc, char *argv[]) {
     std::cout << "\nSetup complete, entering main loop...\n" << std::endl;
   }
 
+  PerformanceTimer performance(pinput);
   clock_t tstart = clock();
 #ifdef OPENMP_PARALLEL
   double omp_start_time = omp_get_wtime();
@@ -456,8 +525,14 @@ int main(int argc, char *argv[]) {
 
   while ((pmesh->time < pmesh->tlim) &&
          (pmesh->nlim < 0 || pmesh->ncycle < pmesh->nlim)) {
+    performance.BeginStep(pmesh->ncycle, pmesh->dt,
+        static_cast<double>(pmesh->nbtotal) *
+        pmesh->my_blocks(0)->GetNumberOfMeshBlockCells());
     if (Globals::my_rank == 0)
       pmesh->OutputCycleDiagnostics();
+    if (NRMGFLD_ENABLED)
+      for (int b = 0; b < pmesh->nblocal; ++b)
+        pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("before_step");
 
     if (STS_ENABLED) {
       pmesh->sts_loc = TaskType::op_split_before;
@@ -510,12 +585,20 @@ int main(int argc, char *argv[]) {
     }
 
     for (int stage=1; stage<=ptlist->nstages; ++stage) {
+      performance.Mark(PerformanceTimer::explicit_integrator);
       ptlist->DoTaskListOneStage(pmesh, stage);
-      if (ptlist->CheckNextMainStage(stage)) {
+      performance.Mark(PerformanceTimer::other);
+      if (NRMGFLD_ENABLED) {
+        for (int b = 0; b < pmesh->nblocal; ++b)
+          pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("after_stage", stage);
+      }
+      if (ptlist->CheckNextMainStage(stage) && SELF_GRAVITY_ENABLED) {
+        performance.Mark(PerformanceTimer::gravity_solve);
         if (SELF_GRAVITY_ENABLED == 1) // fft (0: discrete kernel, 1: continuous kernel)
           pmesh->pfgrd->Solve(stage, 0);
         else if (SELF_GRAVITY_ENABLED == 2) // multigrid
           pmesh->pmgrd->Solve(stage);
+        performance.Mark(PerformanceTimer::other);
       }
       if (IM_RADIATION_ENABLED) {
         pmesh->pimrad->Iteration(pmesh,ptlist,stage);
@@ -529,6 +612,41 @@ int main(int argc, char *argv[]) {
         pststlist->DoTaskListOneStage(pmesh, stage);
     }
 
+    // Apply one implicit FLD update after all explicit RK stages, using the
+    // full hydro timestep.  Synchronize primitives before end-of-step work,
+    // AMR, and output.
+    if (NRMGFLD_ENABLED) {
+      performance.Mark(PerformanceTimer::fld_prepare);
+      // Use the post-Godunov state for the implicit solve.  These opacities
+      // remain fixed throughout its Newton iterations.
+      for (int b = 0; b < pmesh->nblocal; ++b) {
+        MeshBlock *pmb = pmesh->my_blocks(b);
+        pmb->prfld->UpdateOpacity(pmb, pmb->prfld->u_rad, pmb->phydro->w);
+      }
+      for (int b = 0; b < pmesh->nblocal; ++b)
+        pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("before_implicit");
+      performance.Mark(PerformanceTimer::fld_solve);
+      const NewtonSolveResult nr_result = pmesh->pmnr->Solve_general(0, pmesh->dt);
+      pmesh->pmnr->HandleSolveResult(nr_result);
+      performance.Mark(PerformanceTimer::fld_sync);
+      performance.Newton(nr_result.iterations, nr_result.final_norm,
+          nr_result.final_max_norm, NewtonSolveReasonName(nr_result.reason));
+      SynchronizeFLDBoundariesAfterNR(pmesh);
+      performance.Mark(PerformanceTimer::fld_finish);
+      // Keep stored opacities consistent with the committed end-of-step
+      // gas/radiation state, including for diagnostics and user callbacks.
+      for (int b = 0; b < pmesh->nblocal; ++b) {
+        MeshBlock *pmb = pmesh->my_blocks(b);
+        pmb->prfld->UpdateOpacity(pmb, pmb->prfld->u_rad, pmb->phydro->w);
+      }
+      for (int b = 0; b < pmesh->nblocal; ++b)
+        pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("after_implicit");
+      performance.Mark(PerformanceTimer::other);
+    }
+    if (NRMGFLD_ENABLED)
+      for (int b = 0; b < pmesh->nblocal; ++b)
+        pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("after_step");
+
     pmesh->UserWorkInLoop();
 
     pmesh->ncycle++;
@@ -536,15 +654,33 @@ int main(int argc, char *argv[]) {
     mbcnt += pmesh->nbtotal;
     pmesh->step_since_lb++;
 
+    performance.Mark(PerformanceTimer::amr);
     pmesh->LoadBalancingAndAdaptiveMeshRefinement(pinput);
+    // Newly refined blocks need the same gas/radiation boundary state as a restart
+    // before the next explicit flux calculation or checkpoint.
+    if (NRMGFLD_ENABLED && pmesh->amr_updated)
+      SynchronizeFLDBoundariesAfterNR(pmesh);
+    performance.Mark(PerformanceTimer::other);
 
+    if (NRMGFLD_ENABLED) {
+      // The implicit update and AMR change the state used by the CFL estimate.
+      // Refresh opacity on newly created blocks before computing the next step.
+      for (int b = 0; b < pmesh->nblocal; ++b) {
+        MeshBlock *pmb = pmesh->my_blocks(b);
+        if (pmesh->amr_updated)
+          pmb->prfld->UpdateOpacity(pmb, pmb->prfld->u_rad, pmb->phydro->w);
+        pmb->phydro->NewBlockTimeStep();
+      }
+    }
     pmesh->NewTimeStep();
 
 #ifdef ENABLE_EXCEPTIONS
     try {
 #endif
+      performance.Mark(PerformanceTimer::output);
       if (pmesh->time < pmesh->tlim) // skip the final output as it happens later
         pouts->MakeOutputs(pmesh,pinput);
+      performance.Mark(PerformanceTimer::other);
 #ifdef ENABLE_EXCEPTIONS
     }
     catch(std::bad_alloc& ba) {
@@ -565,10 +701,12 @@ int main(int argc, char *argv[]) {
 #endif // ENABLE_EXCEPTIONS
 
     // check for signals
+    performance.EndStep();
     if (SignalHandler::CheckSignalFlags() != 0) {
       break;
     }
   } // END OF MAIN INTEGRATION LOOP ======================================================
+  performance.Write();
   // Make final outputs, print diagnostics, clean up and terminate
 
   if (Globals::my_rank == 0 && wtlim > 0)
@@ -658,6 +796,12 @@ int main(int argc, char *argv[]) {
   delete pouts;
   delete pchemradlist;
 
+#ifdef NRFLD_PETSC
+  PetscBool petsc_initialized = PETSC_FALSE, petsc_finalized = PETSC_FALSE;
+  PetscInitialized(&petsc_initialized);
+  PetscFinalized(&petsc_finalized);
+  if (petsc_initialized && !petsc_finalized) PetscFinalize();
+#endif
 #ifdef MPI_PARALLEL
   MPI_Finalize();
 #endif

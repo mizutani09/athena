@@ -89,7 +89,8 @@ class MGOctet {
 
 class Multigrid {
  public:
-  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost);
+  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+            bool fine_grid_only = false);
   virtual ~Multigrid();
 
   MGBoundaryValues *pmgbval;
@@ -102,21 +103,25 @@ class Multigrid {
   void LoadFinestData(const AthenaArray<Real> &src, int ns, int ngh);
   void LoadSource(const AthenaArray<Real> &src, int ns, int ngh, Real fac);
   void LoadCoefficients(const AthenaArray<Real> &coeff, int ngh);
+  void LoadCoefficient(const AthenaArray<Real> &coeff, int n, int ngh);
   void ApplyMask();
   void RestrictFMGSource();
+  void RestrictInitialData();
   void RetrieveResult(AthenaArray<Real> &dst, int ns, int ngh);
   void RetrieveDefect(AthenaArray<Real> &dst, int ns, int ngh);
   void ZeroClearData();
   void RestrictBlock();
   void RestrictCoefficients();
+  void RestrictCoefficient(int n);
   void ProlongateAndCorrectBlock();
   void FMGProlongateBlock();
   void SmoothBlock(int color);
   void CalculateDefectBlock();
   void CalculateFASRHSBlock();
-  void CalculateMatrixBlock(Real dt);
+  void CalculateMatrixBlockAll();
   void SetFromRootGrid(bool folddata);
   Real CalculateDefectNorm(MGNormType nrm, int n);
+  Real CalculateSourceNorm(int n);
   Real CalculateTotal(MGVariable type, int n);
   void SubtractAverage(MGVariable type, int n, Real ave);
   void StoreOldData();
@@ -134,6 +139,9 @@ class Multigrid {
   AthenaArray<Real>& GetCurrentSource() { return src_[current_level_]; }
   AthenaArray<Real>& GetCurrentOldData() { return uold_[current_level_]; }
   AthenaArray<Real>& GetCurrentCoefficient() { return coeff_[current_level_]; }
+  AthenaArray<Real>& GetDefectAtLevel(int level) { return def_[level]; }
+  void PrintGalerkinMismatch(const AthenaArray<Real> &fine_defect_before,
+                             int driver_coarse_level, int vcycle);
 
   // actual implementations of Multigrid operations
   void Restrict(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
@@ -155,8 +163,9 @@ class Multigrid {
   virtual void CalculateFASRHS(AthenaArray<Real> &def, const AthenaArray<Real> &src,
                  const AthenaArray<Real> &coeff, const AthenaArray<Real> &matrix,
                  int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) = 0;
-  virtual void CalculateMatrix(AthenaArray<Real> &matrix, const AthenaArray<Real> &coeff,
-          Real dt, int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) {}
+  virtual void CalculateMatrix(AthenaArray<Real> &matrix, const AthenaArray<Real> &u,
+               const AthenaArray<Real> &src, const AthenaArray<Real> &coeff,
+               int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) {}
 
   friend class MultigridDriver;
   friend class MultigridTaskList;
@@ -164,6 +173,7 @@ class Multigrid {
   friend class MGGravityBoundaryValues;
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
+  friend class SchurMultigridBackend;
 
  protected:
   MultigridDriver *pmy_driver_;
@@ -175,6 +185,7 @@ class Multigrid {
   Real rdx_, rdy_, rdz_;
   Real defscale_;
   AthenaArray<Real> *u_, *def_, *src_, *uold_, *coeff_, *matrix_;
+  AthenaArray<Real> iteration_backup_;
   MGCoordinates *coord_, *ccoord_;
 
  private:
@@ -189,27 +200,30 @@ class MultigridDriver {
  public:
   MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary, MGBoundaryFunc *MGCoeffBoundary,
                   MGMaskFunc MGSourceMask, MGMaskFunc MGCoeffMask, int invar, int ncoeff,
-                  int nmatrix);
+                  int nmatrix, bool allow_low_dimension = false);
   virtual ~MultigridDriver();
 
   // pure virtual function
   virtual void Solve(int step, Real dt = 0.0) = 0;
-
   friend class Multigrid;
   friend class MultigridTaskList;
   friend class MGGravity;
   friend class MGBoundaryValues;
   friend class MGGravityBoundaryValues;
   friend class MGCRDiffusion;
+  friend class linearMG;
 
  protected:
   void CheckBoundaryFunctions();
   void SubtractAverage(MGVariable type);
-  void SetupMultigrid(Real dt, bool ftrivial);
+  void SetupMultigrid(bool ftrivial = false);
   void SetupCoefficients();
-  void TransferFromBlocksToRoot(bool initflag);
+  void SetupCoefficient(int n);
+  void RestrictInitialData();
+  void TransferFromBlocksToRoot(bool initflag, bool transfer_u = false);
   void TransferFromRootToBlocks(bool folddata);
   void TransferCoefficientFromBlocksToRoot();
+  void TransferCoefficientFromBlocksToRoot(int n);
   void OneStepToFiner(int nsmooth);
   void OneStepToCoarser(int nsmooth);
   void FMGProlongate();
@@ -219,8 +233,14 @@ class MultigridDriver {
   void SolveIterativeFixedTimes();
 
   virtual void SolveCoarsestGrid();
+  virtual bool EnforcePeriodicBoundaryConsistency() const { return true; }
+  virtual void RestrictCoefficientCell(AthenaArray<Real> &dst,
+                                       const AthenaArray<Real> &src,
+                                       int ck, int cj, int ci,
+                                       int fk, int fj, int fi);
   Real CalculateDefectNorm(MGNormType nrm, int n);
-  void CalculateMatrix(Real dt);
+  Real CalculateSourceNorm(int n);
+  void CalculateMatrixAll();
   Multigrid* FindMultigrid(int tgid);
 
   // octet manipulation functions
@@ -274,10 +294,16 @@ class MultigridDriver {
   Mesh *pmy_mesh_;
   std::vector<Multigrid*> vmg_;
   Multigrid *mgroot_;
-  bool fsubtract_average_, ffas_, redblack_, needinit_, fshowdef_;
+  bool fsubtract_average_, ffas_, redblack_, symmetric_rb_, consistent_rb_colors_,
+       needinit_, fshowdef_,
+       smoothing_only_, stage_diagnostics_, stage_diagnostics_active_,
+       residual_minimizing_prolongation_;
+  bool relative_defect_;
   Real last_ave_;
-  Real eps_;
-  int niter_, npresmooth_, npostsmooth_;
+  Real eps_, dt_, coarse_corr_scale_, stage_diagnostic_reference_scale_,
+       max_transient_growth_;
+  int niter_, max_vcycles_, npresmooth_, npostsmooth_, stage_diagnostic_vcycle_,
+      divergence_patience_;
   int os_, oe_;
   int coffset_;
   int fprolongation_;
@@ -314,7 +340,6 @@ inline Real RestrictOne(const AthenaArray<Real> &src, int v, int fi, int fj, int
                +src(v, fk+1, fj,   fi)+src(v, fk+1, fj,   fi+1)
                +src(v, fk+1, fj+1, fi)+src(v, fk+1, fj+1, fi+1));
 }
-
 
 // Multigrid Boundary functions
 

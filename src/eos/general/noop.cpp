@@ -12,6 +12,7 @@
 #include <cmath>   // sqrt()
 #include <fstream>
 #include <iostream> // ifstream
+#include <limits>
 #include <sstream>
 #include <stdexcept> // std::invalid_argument
 #include <string>
@@ -39,6 +40,27 @@ Real EquationOfState::AsqFromRhoP(Real rho, Real pres) {
       << "Function should not be called with current configuration." << std::endl;
   ATHENA_ERROR(msg);
   return -1.0;
+}
+Real EquationOfState::TempFromRhoEg(Real rho, Real egas) {
+  std::stringstream msg;
+  msg << "### FATAL ERROR in EquationOfState::TempFromRhoEg" << std::endl
+      << "Function should not be called with current configuration." << std::endl;
+  ATHENA_ERROR(msg);
+  return -1.0;
+}
+Real EquationOfState::DlnTDlnEgasFromRhoEg(Real rho, Real egas) {
+  std::stringstream msg;
+  msg << "### FATAL ERROR in EquationOfState::DlnTDlnEgasFromRhoEg" << std::endl
+      << "Function should not be called with current configuration." << std::endl;
+  ATHENA_ERROR(msg);
+  return -1.0;
+}
+Real EquationOfState::NablaAdFromRhoP(Real rho, Real pres) {
+  std::stringstream msg;
+  msg << "### FATAL ERROR in EquationOfState::NablaAdFromRhoP" << std::endl
+      << "Function should not be called with current configuration." << std::endl;
+  ATHENA_ERROR(msg);
+  return std::numeric_limits<Real>::quiet_NaN();
 }
 
 //----------------------------------------------------------------------------------------

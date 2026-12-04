@@ -50,6 +50,12 @@ class Hydro;
 class CosmicRay;
 class CRDiffusion;
 class MGCRDiffusionDriver;
+class FLD;
+// class LinearSolver;
+// class LinearSolverDriver;
+class NewtonRaphson;
+class NewtonRaphsonDriver;
+class SchurLinearSolverDriver;
 class EquationOfState;
 class Field;
 class Gravity;
@@ -129,8 +135,11 @@ class MeshBlock {
   NRRadiation *pnrrad;
   CosmicRay *pcr;
   CRDiffusion *pcrdiff;
+  FLD *prfld;
+  NewtonRaphson *pnr;
   Field *pfield;
   Gravity *pgrav;
+  // LinearSolver *plinsolver;
   PassiveScalars *pscalars;
   EquationOfState *peos;
   ChemRadiation *pchemrad;
@@ -226,6 +235,9 @@ class Mesh {
   friend class MultigridDriver;
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
+  friend class NewtonRaphsonDriver;
+  friend class SchurMultigridBackend;
+  friend class SchurLisBridge;
   friend class Gravity;
   friend class HydroDiffusion;
   friend class FieldDiffusion;
@@ -243,6 +255,7 @@ class Mesh {
 
   // accessors
   int GetNumMeshThreads() const {return num_mesh_threads_;}
+  AthenaArray<Real> *GetRealUserMeshData() {return ruser_mesh_data;}
   std::int64_t GetTotalCells() {return static_cast<std::int64_t> (nbtotal)*
   my_blocks(0)->block_size.nx1*my_blocks(0)->block_size.nx2*my_blocks(0)->block_size.nx3;}
 
@@ -274,6 +287,8 @@ class Mesh {
   FFTGravityDriver *pfgrd;
   MGGravityDriver *pmgrd;
   MGCRDiffusionDriver *pmcrd;
+  // LinearSolverDriver *pmlinsolver;
+  NewtonRaphsonDriver *pmnr;
   Units *punit;
 
   // implicit radiation iteration
@@ -281,6 +296,9 @@ class Mesh {
 
   AthenaArray<Real> *ruser_mesh_data;
   AthenaArray<int> *iuser_mesh_data;
+  // Process-local user diagnostic state.  This is deliberately not restart data:
+  // a restarted executable begins a new diagnostic interval.
+  bool user_diagnostic_summary_printed = false;
 
   // functions
   void Initialize(int res_flag, ParameterInput *pin);
@@ -347,6 +365,8 @@ class Mesh {
   // radiation boundaries
   RadBoundaryFunc RadBoundaryFunc_[6];
   CRBoundaryFunc CRBoundaryFunc_[6];
+  FLDBoundaryFunc FLDBoundaryFunc_[6];
+  NRBoundaryFunc NRBoundaryFunc_[6];
 
   AMRFlagFunc AMRFlag_;
   SrcTermFunc UserSourceTerm_;
@@ -360,6 +380,8 @@ class Mesh {
   MGBoundaryFunc MGGravityBoundaryFunction_[6];
   MGBoundaryFunc MGCRDiffusionBoundaryFunction_[6];
   MGBoundaryFunc MGCRDiffusionCoeffBoundaryFunction_[6];
+  MGBoundaryFunc LinearMGBoundaryFunction_[6];
+  MGBoundaryFunc LinearMGCoeffBoundaryFunction_[6];
   MGMaskFunc MGGravitySourceMaskFunction_;
   MGMaskFunc MGCRDiffusionSourceMaskFunction_;
   MGMaskFunc MGCRDiffusionCoeffMaskFunction_;
@@ -406,14 +428,19 @@ class Mesh {
 
   void EnrollUserRadBoundaryFunction(BoundaryFace face, RadBoundaryFunc my_func);
   void EnrollUserCRBoundaryFunction(BoundaryFace face, CRBoundaryFunc my_func);
+  void EnrollUserFLDBoundaryFunction(BoundaryFace face, FLDBoundaryFunc my_func);
+  void EnrollUserNRBoundaryFunction(BoundaryFace face, NRBoundaryFunc my_func);
 
   void EnrollUserMGCRDiffusionBoundaryFunction(BoundaryFace dir, MGBoundaryFunc my_bc);
+  void EnrollUserLinearMGBoundaryFunction(BoundaryFace dir, MGBoundaryFunc my_bc);
 
   //! \deprecated (felker):
   //! * provide trivial overload for old-style BoundaryFace enum argument
   void EnrollUserBoundaryFunction(int face, BValFunc my_func);
   void EnrollUserRadBoundaryFunction(int face, RadBoundaryFunc my_func);
   void EnrollUserCRBoundaryFunction(int face, CRBoundaryFunc my_func);
+  void EnrollUserFLDBoundaryFunction(int face, FLDBoundaryFunc my_func);
+  void EnrollUserNRBoundaryFunction(int face, NRBoundaryFunc my_func);
 
   void EnrollUserRefinementCondition(AMRFlagFunc amrflag);
   void EnrollUserMeshGenerator(CoordinateDirection dir, MeshGenFunc my_mg);
