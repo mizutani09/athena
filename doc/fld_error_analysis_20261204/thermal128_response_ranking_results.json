@@ -1,0 +1,56 @@
+{
+  "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "grid": 128,
+  "reference_order": 5,
+  "normalization_erg_equivalent": 29964232.984983016,
+  "interpretation": "Independent paired response norms. L1 norms are not additive error shares.",
+  "field_sha256": {
+    "center": "6630a203b736e7f59e679c6968b55f1f60c2d7754d4290aa36ccadd4b1988c23",
+    "average": "93594d870d0deb2470246dd1f8a13d0c71ef34fee68bc5287b4a54d8203b3485",
+    "floor_off": "d30b7db719df9411995c904d2e9daf5752ac0ad0f1a2e01be74162a81db223f6",
+    "dt_half": "aaf5fb38c68e6da4f1f0de64443b6d12ba06f1ccdf3cdf81d7f89d791364da2a",
+    "block32": "fa5d36710a5945918ed8cb282af503050582a3e3dda76c92b8ba4ab1d3223705",
+    "one_initial": "eba9e56b1fe3e8862fa60b260538c04975e0a2b26cb485fb76f68f75b46db51b",
+    "one_final": "cb2f4bde76d5ff7901a61839b1da72776642f6da38f427c7cb792e5796e65c60",
+    "micro_initial": "036d9df1381f4817498449fdbce2a8d78bfbeedcca30ca79cefb7cfcc7911f72",
+    "micro_final": "b05b91de9f9eb4c3daae0b1456d4429bf836929f74d15a3609fd88528da1fb78",
+    "kappa100": "eb3211ecb608e4600b4afcf35ccaec78427c852394086debdc8fab7942a30a10"
+  },
+  "responses": {
+    "cell_average_initialization": {
+      "description": "cell-mean vs center initialization",
+      "paired_response_contrast_L1": 0.009951345382694543,
+      "max_abs_Tgas_response_K": 108.27236938476562,
+      "front_shift_cm": -0.001245644672856372
+    },
+    "remove_Rosseland_floor": {
+      "description": "remove Rosseland floor",
+      "paired_response_contrast_L1": 0.0008064384161685785,
+      "max_abs_Tgas_response_K": 5.621307373046875,
+      "front_shift_cm": 0.0158831731669693
+    },
+    "halve_dt": {
+      "description": "halve time step",
+      "paired_response_contrast_L1": 2.5018399798913444e-05,
+      "max_abs_Tgas_response_K": 0.08929443359375,
+      "front_shift_cm": -0.0001459108366645978
+    },
+    "ambient_evolution_only": {
+      "description": "1 K vs microkelvin evolution",
+      "paired_response_contrast_L1": 1.6809189353930354e-05,
+      "max_abs_Tgas_response_K": 0.113555908203125
+    },
+    "Planck_opacity_x100": {
+      "description": "Planck opacity \u00d7100",
+      "paired_response_contrast_L1": 1.27856307668452e-07,
+      "max_abs_Tgas_response_K": 0.000885009765625,
+      "front_shift_cm": -2.686943211926973e-06
+    },
+    "block_16_to_32": {
+      "description": "block 16\u00b3 vs 32\u00b3",
+      "paired_response_contrast_L1": 0.0,
+      "max_abs_Tgas_response_K": 0.0,
+      "front_shift_cm": 0.0
+    }
+  }
+}

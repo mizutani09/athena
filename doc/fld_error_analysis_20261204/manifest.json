@@ -1390,5 +1390,13 @@
       "scripts/analyze_thermal128_kappa_floor_factorial.py": "6dadb595f6134995648e04eb34649c163e57d42962b88645660be04ece7d5113",
       "logs/thermal128_kappa_floor_factorial_runs.tar.gz": "aa12d9f0a9e9a5e6d38760f6b1aea63d091c001ae5dce23d397a937f02ab5a63"
     }
+  },
+  "thermal128_common_response_ranking": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "artifact_hashes": {
+      "thermal128_response_ranking.png": "3d8aeae7d31198328531baa3bfd4b79c975b61e08531a59a89db1833dd927bc4",
+      "thermal128_response_ranking_results.json": "849938c31f66642c1fb2d3bbd3d7567b1cdd9d05a083818f3e675be44108dfcc",
+      "scripts/analyze_thermal128_response_ranking.py": "9956a7452655d5a2323ae74129947209e28d52842ad0acaa2d17a40debc1a450"
+    }
   }
 }
