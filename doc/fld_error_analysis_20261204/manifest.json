@@ -572,7 +572,9 @@
   },
   "queued_jobs": {
     "wor119_candidate_N1024": "355952 (P-large-a pending)",
-    "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure"
+    "wor119_thin8_half_runs": "355959 candidate baseline; 355960 old baseline; 355961 candidate without Riemann radiation pressure",
+    "wor119_thin8_continuations": "355968 candidate baseline; 355969 old baseline; 355970 candidate without Riemann radiation pressure (after 355959\u2013355961)",
+    "thermal128_cell_average": "local one-rank run in progress, exact same diagnostic binary"
   },
   "solar_face_reconstruction_ab": {
     "xd_job": "355944",
@@ -637,5 +639,25 @@
     "raw_logs": "logs/wor119_cancelled_segment_355954.tar.gz",
     "raw_logs_sha256": "5052db16f186639964e110ce4fe95508aca260fb8a3ed0048eba20a43aa68de9",
     "reason": "Original 32x32 transverse candidate segment was canceled after measured runtime indicated 0.02 would exceed M-test-a 30-minute limit."
+  },
+  "thermal_initial_ab_N64": {
+    "base_ghost_corrected_source_archive": "logs/thermal128_ghost_source.tar.gz",
+    "base_archive_sha256": "7ccb9183486abb18c463ae64d6efb951de3ee9709fbe3190f31f7d7000530931",
+    "diagnostic_source_patch": "thermal_cell_average_init_diagnostic.patch",
+    "diagnostic_source_patch_sha256": "bd26a17f99a2d43356453cd44893e5a193a3ae6fd7c03c1be7b6b51f12988c4b",
+    "diagnostic_pgen_sha256": "a3455b99dbfbd002d2d0c1f96c545b79731c69f1d97c2142445b9da4563463c3",
+    "binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
+    "source_preparation_script": "scripts/prepare_thermal_cell_average_source.py",
+    "run_script": "scripts/run_thermal_cell_average_ab.sh",
+    "analysis_script": "scripts/analyze_thermal_initial_ab.py",
+    "analysis": "thermal_initial_ab_results.json",
+    "analysis_sha256": "c6fc571555a4d452a6e04d7aaa9db0af9f49e8e4ac0fe8a580aae38afbc630d1",
+    "figure": "thermal_initial_ab.png",
+    "figure_sha256": "9dd95682975340da211db55d77c4e82f089b166f08a8cad1a15734646f474c0b",
+    "build_and_run_logs": "logs/thermal_initial_ab_n64_logs.tar.gz",
+    "build_and_run_logs_sha256": "c5e8b803576892a1d5aebb012fab6175081501a88821211b5bd04e17dcd84530",
+    "analysis_log": "logs/thermal_initial_ab_analysis.log.gz",
+    "analysis_log_sha256": "24d87ca07393f72d8ec983cc5718560255c6ff75e89c60b16ceee42deffdae94",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal64_initial_{center,cell_average}"
   }
 }
