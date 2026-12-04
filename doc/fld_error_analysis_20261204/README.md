@@ -6,6 +6,16 @@
 
 **Issue links:** [WOR-204](https://linear.app/work-on-fld/issue/WOR-204), [WOR-205](https://linear.app/work-on-fld/issue/WOR-205), [WOR-206](https://linear.app/work-on-fld/issue/WOR-206), [WOR-207](https://linear.app/work-on-fld/issue/WOR-207), [WOR-208](https://linear.app/work-on-fld/issue/WOR-208), [WOR-119](https://linear.app/work-on-fld/issue/WOR-119), [WOR-209](https://linear.app/work-on-fld/issue/WOR-209).
 
+| Issue | Main measured conclusion | Open control |
+| --- | --- | --- |
+| WOR-205 | Historical `SEND_FLDADV` scheduling creates non-cancelling periodic mass flux; frozen source conserves mass and total energy to roundoff. | None needed for the reported closed-box discrepancy. |
+| WOR-206 | Front estimator, cell-mean initialization, Rosseland floor and cold radiation iterate floor are separately measured; κP and nominal `dt` effects are smaller at N128. | N256 zero-Rosseland-floor A/B is queued; the remaining similarity-model versus spatial-evolution split is constrained, not uniquely identified. |
+| WOR-207 | A validated discrete operator attributes 1.43 cm of the N128 `C=0.05` front delay to the lagged limiter. | The remaining kinematic-benchmark offset is not a general exact-FLD-solution error. |
+| WOR-208 | Conserved-state cell averaging and density-registered shock phase reduce the Mach 5 spike gap; saved time/resolution controls bound the rest. | A few-kelvin residual is not uniquely partitioned between shock capture and reference assumptions. |
+| WOR-119 | Historical task scheduling interacts strongly with block layout; frozen thin-layout run lacks the old pre-shock depression. | Exact original-layout frozen-source t=0.1 and matched t=0.05 continuations are queued. |
+| WOR-209 | Same-restart top-face opacity on/off removes the early 96/48 km radiative-flux contrast. | A 10 s on/off time-series control is queued; long-term convection and lower-boundary causal shares remain open. |
+| WOR-204 | FGMRES restart can resolve subspace stagnation, while strong nonlinear acceptance, a hard cold radiation floor and lagged thin-front coefficients require different remedies. | Qualification remains problem-specific for new AMR/table-EOS and boundary combinations. |
+
 ## WOR-205 — closed-box conservation (identified)
 
 ### Reproduction and controls
