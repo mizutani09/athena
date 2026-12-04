@@ -190,7 +190,7 @@
     "thermal_wave_ghost_audit_20261204.py": "36b38ab69d4ff5fed0a6104f480e58d9a6e6ef209aacadca335870f1c0d873f1",
     "closed_global_energy_ledger_audit.py": "088d61704ee56bd340fdd8bd5fa9adac1258055204d51e1ad0b13f52b2ca0e96",
     "mach5_saved_phase_audit_20261204.py": "c61857190a85a80c6d3fe18991f3e29d033d19e6dc6f4ef6782bd8df083a0c17",
-    "solar_saved_top_flux_audit_20261204.py": "5bccd3b876ef0d5dfd7d89e2021bedf59db38606617f1b2a07b0e85407daef77",
+    "solar_saved_top_flux_audit_20261204.py": "43c6257bdc92739736621cbe63f143427f8b6f53e783cd9ee73b0185f8249a23",
     "streaming_archived_extrapolation_20261204.py": "c3993a57a5e064b3f3938ea43c800e99ca26c2b61a058a21b31f2dc4f1086b7d"
   },
   "archived_inputs": {
@@ -250,8 +250,8 @@
     "closed_global_energy_ledger.png": "22c6f60536ff6128c45c85127798410d8a043b19c830af4c7e22222a135aa7bf",
     "mach5_saved_phase_results.json": "a6b0d9e9c2dbb42a9d54334fa079b11e1a8f463f26a59ea9f2957e058dc08457",
     "mach5_saved_phase.png": "fe2284da89907d7b50500095e4a08483707165968ad706baae89762bdebed27a",
-    "solar_saved_top_flux_results.json": "4e3b2036457796d40b72f419bb7a9b7cd873fe66da4f35ee22b8accf5f7b4238",
-    "solar_saved_top_flux.png": "bd79012d44e52ff7adbc87100741b83382299f8b53928528b09ca5c069c59c17",
+    "solar_saved_top_flux_results.json": "cb91be49b94f7dca158d0b0f191084a496bde31ed128da324b30eea32040d727",
+    "solar_saved_top_flux.png": "e73228abe311103fdf4dd2aea401a5e286f4f0e33a094f25abb68b4892c9c352",
     "streaming_archived_extrapolation.json": "83ef6777bc423a8558dcb4d75f5bcd62705ec9dfe0a3a7b351acf3809008ac69",
     "streaming_archived_extrapolation.png": "01a1940bb5b46b9e992b3977376a665839951d5277d996fc8caa8e8738d652b9",
     "logs/closed_energy_diagnostic_full.input": "e6219145cb392873e5e9f6654ef7d0c17c1049cc30b52fa4c9b0eecfde62d068",

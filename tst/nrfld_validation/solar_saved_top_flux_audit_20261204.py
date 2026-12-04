@@ -45,8 +45,15 @@ def top_flux(rho, temperature, erad, dz, interp, face_mode="half",
     eg_linear = 2*eb-ei
     eg = np.where(eg_linear > 0, eg_linear, eb)
     # CalculateCoefficientsOnce: top face opacity and transverse gradients.
+    opacity_ghost_floor_fraction = 0.0
     if face_mode == "half":
-        sf = top_halfcell(si, sm)
+        half = top_halfcell(si, sm)
+        # ArithmeticFaceGhost applies a positive floor before the general
+        # capped face-opacity rule sees the cell/ghost pair.
+        raw_ghost = 2*half-si
+        opacity_ghost_floor_fraction = float(np.mean(raw_ghost <= 0))
+        sg = np.maximum(raw_ghost, np.finfo(float).tiny)
+        sf = face_opacity(si, sg, 1.0/dz)
     elif face_mode == "outer":
         sf = si
     elif face_mode == "mean_state":
@@ -67,6 +74,7 @@ def top_flux(rho, temperature, erad, dz, interp, face_mode="half",
         "mean_face_sigma_cm_inv": float(np.mean(sf)),
         "mean_face_lambda": float(np.mean(flux_limiter(r))),
         "aux_ghost_fallback_fraction": float(np.mean(eg_linear <= 0)),
+        "opacity_ghost_floor_fraction": opacity_ghost_floor_fraction,
     }
 
 
