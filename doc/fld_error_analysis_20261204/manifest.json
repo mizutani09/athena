@@ -1004,5 +1004,14 @@
       "solar_window_budget.png": "743df076449d05e9b59880b183ad856afeca74956bd832e1d561ec2d163937a4",
       "logs/solar_window_budget_analysis.log.gz": "71ef8c62877d7a017164c892ae68e159c326fb0985cbfa48f2606e993503e300"
     }
+  },
+  "wor119_candidate_exact_long_backup_pending": {
+    "job": "356033",
+    "dependency": "afterany:355992",
+    "restart_job": "355991",
+    "restart_sha256": "62dfb7b34fba56cf5a9295de5e8749b4830b0bb6f9efb87cde773ba01e52eda1",
+    "artifact_hashes": {
+      "scripts/wor119_candidate_exact_long_mlarge.sbatch": "8dcaf2193f534131f466ac8bad6fee2ec6477ba78a5653f83a783f1a5470dee2"
+    }
   }
 }
