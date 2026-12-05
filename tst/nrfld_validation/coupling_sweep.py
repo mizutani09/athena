@@ -145,9 +145,19 @@ def analyse(output_dir: Path, log_path: Path, state: str, requested_dt: float,
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
     nr_rows = [dict(re.findall(r"(\w+)=([^\s]+)", line))
                for line in log_text.splitlines() if line.startswith("[NR] status=")]
-    converged = [row for row in nr_rows if row.get("status") == "converged"]
-    nr_ok = (len(converged) == steps and len(nr_rows) == steps + 1
-             and nr_rows[0].get("status") == "dt_zero_initialization"
+    # A guarded backward retry can emit failed trial statuses before the
+    # ordinary solve ultimately accepts the same physical step.  Check the
+    # last status for each cycle/stage instead of treating trial records as
+    # additional time steps.
+    accepted = {}
+    for row in nr_rows:
+        if row.get("status") != "dt_zero_initialization":
+            accepted[(row.get("cycle"), row.get("stage"))] = row
+    converged = [row for row in accepted.values()
+                 if row.get("status") == "converged"]
+    nr_ok = (len(converged) == steps and len(accepted) == steps
+             and sum(row.get("status") == "dt_zero_initialization"
+                     for row in nr_rows) == 1
              and all(float(row["final_max"]) <= 1.0e-10
                      and float(row["final_l2"]) <= 1.0e-10 for row in converged))
     krylov_rows = [dict(re.findall(r"(\w+)=([^\s]+)", line))

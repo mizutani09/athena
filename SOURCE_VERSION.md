@@ -4,10 +4,13 @@
 
 The current fork branch `codex/wor117-fld-paper-distribution-20261204`
 contains PR #9 (thermal-wave ghost opacity), PR #10 (bounded AMR tangential
-reconstruction), and the qualified conservative-AMR default. The integration
-commit is `b0d2e650edeb88da7b17d9cd8ff66f60726f8a70`; its `src/` tree is
-`4cf09699fae97b59dc11dfa9455789a5e0ea4103`, exactly the tested
-default-on candidate's source tree. See
+reconstruction), and the qualified conservative-AMR default. Release-preparation
+integration `e7a0855038aa6e13d2a9ec099e4695df89af1ccb` has `src/` tree
+`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`. Relative to the first
+default-on integration `b0d2e650e`, the only `src/` edits make FLD diagnostics
+representable in single precision; the double-precision numerical path is
+unchanged. `configure.py` now explicitly requires double precision for NR-FLD.
+See
 [the qualification report](doc/nrfld_amr_default_qualification_20261205/README.md).
 This is a fork branch, not a Princeton upstream merge or a formal release.
 Historical figure execution sources remain those in their individual receipts.

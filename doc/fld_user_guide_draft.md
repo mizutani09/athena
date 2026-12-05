@@ -1,7 +1,8 @@
 # Gray NR-FLD in Athena++: user guide draft
 
-This draft describes the fork's paper-distribution source at `b0d2e650e`
-(`src/` tree `4cf09699fae97b59dc11dfa9455789a5e0ea4103`). It is not an
+This draft describes the fork's paper-distribution source integrated at
+`e7a0855038aa6e13d2a9ec099e4695df89af1ccb` (`src/` tree
+`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`). It is not an
 upstream Athena++ Wiki page or a released version. The native solver needs no
 Lis or PETSc installation. Historical calculations retain their recorded
 execution source, which may differ from this distribution candidate.
@@ -28,6 +29,10 @@ python3 configure.py --prob=protostellar_core_fld --coord=cartesian \
 make -j8
 ```
 
+NR-FLD requires double precision. The configure script rejects `-float`
+combined with `-nrmgfld`; the standalone closure arithmetic test in single
+precision does not qualify a full single-precision solver build or run.
+
 That build alone is not a collapse validation. The EOS and opacity files are
 separate research assets; see `COLLABORATOR_START_HERE.md` for the first-core
 v1 bundle and `fld_reproducibility_manifest_20261204.md` for the paper runs.
@@ -39,7 +44,7 @@ Replace absolute paths in inputs with paths valid on the target machine.
 | --- | --- |
 | `linear_solver` | `fgmres`; native FGMRES. `mg` selects direct MG. On the tested 3D path, FGMRES uses MG V-cycle preconditioning by default. |
 | `linear_preconditioner` | `mg_vcycle` on the tested 3D FGMRES path; `jacobi` in the low-dimensional selection. Set explicitly when comparing configurations. |
-| `fgmres_threshold`, `fgmres_restart`, `fgmres_max_iterations`, `fgmres_mg_vcycles` | Linear relative true-residual target and work limits. The published collapse settings used `2e-8`, `40`, `300`, `2`; consult the effective run manifest for each other case. |
+| `fgmres_threshold`, `fgmres_restart`, `fgmres_max_iterations`, `fgmres_mg_vcycles` | Linear relative true-residual target and work limits. A fresh adaptive table-EOS/opacity collapse completed 100 cycles with ordinary target `1e-7`, restart `40`, maximum `300`, and two MG V-cycles. Earlier plotted collapse work used different recorded settings; consult each effective run manifest. |
 | `nr_threshold`, `nr_max_iterations` | Newton normalized residual target and iteration limit. Specify a positive tolerance or a documented fixed-count mode for each run. |
 | `nr_backward_stagnation_retry` | `true`: permit one guarded full-step backward-score retry after two consecutive Newton residual ratios at least `0.95`, or a defined gas-dominated failure. |
 | `nr_backward_stagnation_ratio`, `nr_backward_stagnation_count` | `0.95`, `2`. The retry never relaxes the ordinary total-energy residual or energy positivity checks. |
@@ -103,8 +108,10 @@ boundary combinations, and long-term solar thermal stationarity have
 different evidence levels. See the integration and reproducibility records
 before extending a physical claim.
 
-A fresh table-EOS/opacity adaptive-AMR start can stall above a strict normwise
-FGMRES target of `2e-8`, even with a larger restart. The saved 30-cycle
-qualification uses an explicitly bounded inexact linear acceptance; it does
-not establish strict linear convergence. See
-`fld_fgmres_restart_release_20261205/README.md` for exact settings and logs.
+A fresh table-EOS/opacity adaptive-AMR start can stall above a normwise
+FGMRES target of `2e-8`, even with a larger restart. An independent 100-cycle
+calculation on the integrated source converged with plain target `1e-7`, no
+roundoff cap and no inexact-acceptance environment settings; every true linear
+residual was below `1e-7` and every Newton update converged. This supports
+`1e-7` for the tested input, not a universal tolerance for other table states.
+See `fld_table_eos_plain_threshold_20261206/README.md` for inputs and logs.

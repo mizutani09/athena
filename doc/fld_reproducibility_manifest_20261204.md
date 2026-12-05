@@ -2,10 +2,11 @@
 
 ## Identity rule
 
-The current fork distribution candidate is integration commit
-`b0d2e650edeb88da7b17d9cd8ff66f60726f8a70` (`src/` tree
-`4cf09699fae97b59dc11dfa9455789a5e0ea4103`), with the qualified
-conservative-AMR default. The earlier RSG-free review source was
+The current fork distribution candidate is integrated at
+`e7a0855038aa6e13d2a9ec099e4695df89af1ccb` (`src/` tree
+`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`), with the qualified
+conservative-AMR default and explicit double-precision configure guard.
+The earlier RSG-free review source was
 `07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree
 `746a47b858197419a21ad9662da3c6f3a92b5487`).
 The earlier integrated research source `2719d60f0` has `src/` tree
