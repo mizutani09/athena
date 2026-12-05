@@ -1,0 +1,60 @@
+{
+  "floor_on": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_average_xd_355985/thermal256_initial_cell_average.full3d.00001.athdf",
+    "sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 1.0000000116860974e-07,
+    "dx_cm": 1.5625,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 56.9427483260124,
+        "sampled_analytic_front_cm": 56.91530222460229,
+        "matched_front_residual_cm": 0.027446101410106394,
+        "front_shell_cell_count": 17112
+      },
+      "axis": {
+        "numerical_front_cm": 56.95116680120124,
+        "sampled_analytic_front_cm": 56.903136554669686,
+        "matched_front_residual_cm": 0.04803024653155319,
+        "front_shell_cell_count": 2448
+      },
+      "diagonal": {
+        "numerical_front_cm": 56.85861634042222,
+        "sampled_analytic_front_cm": 56.83111917319775,
+        "matched_front_residual_cm": 0.027497167224474595,
+        "front_shell_cell_count": 768
+      }
+    },
+    "axis_minus_diagonal_residual_cm": 0.020533079307078594
+  },
+  "floor_off": {
+    "file": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_floor_n256_ab/thermal256_opacity_floor_zero.full3d.00001.athdf",
+    "sha256": "56f9b1f104f67c5ef6f1c140eb138de29ca2a7de1dc7c0f0ac91fd478d78815f",
+    "axis_max_direction_cosine_cut": 0.95,
+    "diagonal_min_direction_cosine_cut": 0.48,
+    "time_s": 1.0000000116860974e-07,
+    "dx_cm": 1.5625,
+    "fronts": {
+      "all": {
+        "numerical_front_cm": 56.94978573045434,
+        "sampled_analytic_front_cm": 56.91530222460229,
+        "matched_front_residual_cm": 0.034483505852044516,
+        "front_shell_cell_count": 17112
+      },
+      "axis": {
+        "numerical_front_cm": 56.964673944367846,
+        "sampled_analytic_front_cm": 56.903136554669686,
+        "matched_front_residual_cm": 0.06153738969815947,
+        "front_shell_cell_count": 2448
+      },
+      "diagonal": {
+        "numerical_front_cm": 56.861181564064985,
+        "sampled_analytic_front_cm": 56.83111917319775,
+        "matched_front_residual_cm": 0.030062390867236388,
+        "front_shell_cell_count": 768
+      }
+    },
+    "axis_minus_diagonal_residual_cm": 0.031474998830923084
+  }
+}

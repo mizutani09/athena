@@ -1,0 +1,24 @@
+{
+  "broad": {
+    "axis_cut": 0.9,
+    "diagonal_cut": 0.4,
+    "front_shift_off_minus_on_cm": {
+      "all": 0.007037404441938122,
+      "axis": 0.013281419871198352,
+      "diagonal": 0.003137377235042038
+    },
+    "axis_minus_diagonal_residual_on_cm": 0.027813607576369748,
+    "axis_minus_diagonal_residual_off_cm": 0.03795765021252606
+  },
+  "narrow": {
+    "axis_cut": 0.95,
+    "diagonal_cut": 0.48,
+    "front_shift_off_minus_on_cm": {
+      "all": 0.007037404441938122,
+      "axis": 0.013507143166606284,
+      "diagonal": 0.0025652236427617936
+    },
+    "axis_minus_diagonal_residual_on_cm": 0.020533079307078594,
+    "axis_minus_diagonal_residual_off_cm": 0.031474998830923084
+  }
+}

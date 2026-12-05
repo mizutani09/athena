@@ -1,0 +1,23 @@
+{
+  "mask": "floor-on 5 <= Tgas < 15 K",
+  "cell_count": 2736,
+  "time_s": 1.0000000116860974e-07,
+  "runs": {
+    "on": {
+      "HDF_sha256": "631bb63a67838de70f4095578d673a18e53404da2bbd82dffb810aa6d593271d",
+      "mean_Tgas_K": 9.172321047699242,
+      "mean_Trad_K": 15.33843428112854,
+      "mean_abs_Tgas_minus_Trad_K": 6.166113233429298,
+      "p95_abs_Tgas_minus_Trad_K": 7.768458562867403
+    },
+    "off": {
+      "HDF_sha256": "56f9b1f104f67c5ef6f1c140eb138de29ca2a7de1dc7c0f0ac91fd478d78815f",
+      "mean_Tgas_K": 12.340084753538433,
+      "mean_Trad_K": 17.138301167339588,
+      "mean_abs_Tgas_minus_Trad_K": 4.798216413801153,
+      "p95_abs_Tgas_minus_Trad_K": 6.756826692073609
+    }
+  },
+  "paired_mean_abs_gas_shift_K": 3.1677637058391905,
+  "paired_mean_abs_radiation_temperature_shift_K": 1.7998668862110454
+}

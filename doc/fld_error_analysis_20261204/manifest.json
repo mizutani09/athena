@@ -1499,5 +1499,21 @@
       "logs/thermal256_chi0_segments_356341_356342.tar.gz": "213a0f3ba097244677cc29c4904eb0f8b082644de9673276036059c2fb3f2722",
       "logs/thermal256_chi0_segment_validation.txt": "883ac26dddc97534e4de112e6f03132feed42f64b517c3ffd54c16d972b6ac89"
     }
+  },
+  "thermal256_floor_angular_response": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "input_pair": "same final fields as thermal_opacity_floor_n256_direct_ab",
+    "artifact_hashes": {
+      "thermal256_floor_directional.png": "bc1ee34ad45df50ebde08f8d74d1d98b1fb35a42a1fa04f43c95b8578841d9d8",
+      "thermal256_floor_directional_results.json": "49d90147a54c52b644862d4e04cc4e8a5cf96cc95f7ad54fdb0f82b4f84ac9c8",
+      "thermal256_floor_directional_narrow.png": "0d31d87cd3a532bf01a2875c7e5cba939a2998dcb05dbd17fdf04f0a72198e68",
+      "thermal256_floor_directional_narrow_results.json": "caf6ebd6a083136d52f684b1d0f83b130fa865e368dabebb0a4393d49e7955f4",
+      "scripts/analyze_thermal_directional.py": "5e8e50248fd8c7025e06e38ccc849ed05c73d4c76c2b31a6a777aea80dd847ed",
+      "thermal256_floor_angular_response.png": "c719921662a92103c5814a777ee3fa76133f6fac9afd8d90054c5c67caf73790",
+      "thermal256_floor_angular_response_results.json": "f978dd9771f2426241983a7ac31bdaccf4fe074e86634f4b8532cd2faa37654d",
+      "scripts/summarize_thermal256_floor_direction.py": "cd2e12120037f0545967252979578bda445f22f12d9447b6e6a2529a4f25366f",
+      "thermal256_floor_nonequilibrium_results.json": "cd873b130e3e0eb5de62033f9d4f30ec4ef7825fb3ae33ca5dcbf8cf8ea27cff",
+      "scripts/analyze_thermal256_floor_nonequilibrium.py": "54747f58209f4992807effe66efb99550235d2688394db6d400334329a099e5b"
+    }
   }
 }
