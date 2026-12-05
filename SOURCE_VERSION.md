@@ -1,8 +1,20 @@
 # FLD publication source version
 
+## Integrated paper-distribution candidate (2026-12-06)
+
+The current fork branch `codex/wor117-fld-paper-distribution-20261204`
+contains PR #9 (thermal-wave ghost opacity), PR #10 (bounded AMR tangential
+reconstruction), and the qualified conservative-AMR default. The integration
+commit is `b0d2e650edeb88da7b17d9cd8ff66f60726f8a70`; its `src/` tree is
+`4cf09699fae97b59dc11dfa9455789a5e0ea4103`, exactly the tested
+default-on candidate's source tree. See
+[the qualification report](doc/nrfld_amr_default_qualification_20261205/README.md).
+This is a fork branch, not a Princeton upstream merge or a formal release.
+Historical figure execution sources remain those in their individual receipts.
+
 ## RSG-free FLD paper code freeze (2026-12-04)
 
-The current paper code reference is `07a56f059cef8e60bbd9589ed574e3636e6fc353`
+The earlier paper code reference was `07a56f059cef8e60bbd9589ed574e3636e6fc353`
 on `codex/wor117-fld-paper-distribution-20261204`, with `src/` tree
 `746a47b858197419a21ad9662da3c6f3a92b5487`. This is the integrated
 NR-FLD, WOR-202 guarded backward retry, and native Schur-solver source

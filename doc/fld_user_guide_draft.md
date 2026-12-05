@@ -1,9 +1,10 @@
 # Gray NR-FLD in Athena++: user guide draft
 
-This draft describes the RSG-free review source at `07a56f059` (`src/` tree
-`746a47b858197419a21ad9662da3c6f3a92b5487`). It is not an upstream
-Athena++ Wiki page or a released version. Check `SOURCE_VERSION.md` before
-using a later commit. The native solver needs no Lis or PETSc installation.
+This draft describes the fork's paper-distribution source at `b0d2e650e`
+(`src/` tree `4cf09699fae97b59dc11dfa9455789a5e0ea4103`). It is not an
+upstream Athena++ Wiki page or a released version. The native solver needs no
+Lis or PETSc installation. Historical calculations retain their recorded
+execution source, which may differ from this distribution candidate.
 
 ## Build and first run
 
@@ -64,9 +65,11 @@ regridding, and restart. The solar application uses its own reflective heated
 lower boundary and upper radiative condition; these are problem-generator
 conditions, not general FLD boundary implementations. Check a new boundary
 combination with a focused conservation and restart test before citing it as
-supported. The stellar SMR and RSG problem generators are excluded from this
-distribution tree. No general spherical or cylindrical FLD qualification is
-asserted here.
+supported. Conservative AMR is the default on supported Cartesian, cubic-cell
+meshes; unsupported noncubic or curvilinear AMR is rejected. The qualification
+and 12-rank checks are in `nrfld_amr_default_qualification_20261205/README.md`.
+The stellar SMR and RSG problem generators are excluded from this distribution
+tree. No general spherical or cylindrical FLD qualification is asserted here.
 
 Ideal-gas constant-opacity verification is available without external
 tables. Paper collapse uses a material-only tabulated H/He EOS and Semenov
@@ -99,3 +102,9 @@ is unresolved. The optional Lis/PETSc paths, novel
 boundary combinations, and long-term solar thermal stationarity have
 different evidence levels. See the integration and reproducibility records
 before extending a physical claim.
+
+A fresh table-EOS/opacity adaptive-AMR start can stall above a strict normwise
+FGMRES target of `2e-8`, even with a larger restart. The saved 30-cycle
+qualification uses an explicitly bounded inexact linear acceptance; it does
+not establish strict linear convergence. See
+`fld_fgmres_restart_release_20261205/README.md` for exact settings and logs.

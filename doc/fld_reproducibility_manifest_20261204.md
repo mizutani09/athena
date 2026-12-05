@@ -2,8 +2,12 @@
 
 ## Identity rule
 
-The RSG-free proposed distribution source is `07a56f059cef8e60bbd9589ed574e3636e6fc353`
-(`src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`).
+The current fork distribution candidate is integration commit
+`b0d2e650edeb88da7b17d9cd8ff66f60726f8a70` (`src/` tree
+`4cf09699fae97b59dc11dfa9455789a5e0ea4103`), with the qualified
+conservative-AMR default. The earlier RSG-free review source was
+`07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree
+`746a47b858197419a21ad9662da3c6f3a92b5487`).
 The earlier integrated research source `2719d60f0` has `src/` tree
 `8d9c05b3d54dde8ac16527498eef76e2e74c67fc`; the XD jobs documented
 below ran on that earlier tree. The exact-source short replay for the
