@@ -14,7 +14,9 @@
     "one_final": "cb2f4bde76d5ff7901a61839b1da72776642f6da38f427c7cb792e5796e65c60",
     "micro_initial": "036d9df1381f4817498449fdbce2a8d78bfbeedcca30ca79cefb7cfcc7911f72",
     "micro_final": "b05b91de9f9eb4c3daae0b1456d4429bf836929f74d15a3609fd88528da1fb78",
-    "kappa100": "eb3211ecb608e4600b4afcf35ccaec78427c852394086debdc8fab7942a30a10"
+    "kappa100": "eb3211ecb608e4600b4afcf35ccaec78427c852394086debdc8fab7942a30a10",
+    "jensen_conserved": "bddc7114ccdb5812291c0b0e26b15f09f8905a6ff666900b1d2d006fe292e446",
+    "jensen_cell_lte": "fb02834dad8af7fb8260fa45159aefe8aba70d9ab111be408c6675011ffee692"
   },
   "responses": {
     "cell_average_initialization": {
@@ -45,6 +47,12 @@
       "paired_response_contrast_L1": 1.27856307668452e-07,
       "max_abs_Tgas_response_K": 0.000885009765625,
       "front_shift_cm": -2.686943211926973e-06
+    },
+    "radiation_initial_cell_LTE": {
+      "description": "radiation cell-mean vs cell LTE",
+      "paired_response_contrast_L1": 7.357199594555437e-07,
+      "max_abs_Tgas_response_K": 0.001800537109375,
+      "front_shift_cm": -1.3373459779586483e-06
     },
     "block_16_to_32": {
       "description": "block 16\u00b3 vs 32\u00b3",

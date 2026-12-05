@@ -41,6 +41,8 @@ def main():
         'micro_initial': args.audit / 'thermal128_lowtiny_micro_floor_on/out/thermal128_lowtiny_micro_floor_on.full3d.00000.athdf',
         'micro_final': args.audit / 'thermal128_lowtiny_micro_floor_on/out/thermal128_lowtiny_micro_floor_on.full3d.00001.athdf',
         'kappa100': args.audit / 'thermal128_lowtiny_one_floor_on_kappa100/out/thermal128_lowtiny_one_floor_on_kappa100.full3d.00001.athdf',
+        'jensen_conserved': args.audit / 'thermal128_jensen_conserved/out/thermal128_jensen_conserved.full3d.00001.athdf',
+        'jensen_cell_lte': args.audit / 'thermal128_jensen_cell_lte_retry/out/thermal128_jensen_cell_lte_retry.full3d.00001.athdf',
     }
     fields = {}
     for name, path in paths.items():
@@ -56,6 +58,8 @@ def main():
         assert field['temperature'].shape == base['temperature'].shape, name
         assert field['dx'] == base['dx'], name
     assert np.array_equal(fields['average']['temperature'], fields['one_final']['temperature'])
+    assert np.array_equal(fields['average']['temperature'], fields['jensen_conserved']['temperature'])
+    assert np.array_equal(fields['average']['radiation'], fields['jensen_conserved']['radiation'])
     contrasts = {
         'cell_average_initialization': fields['average']['temperature'] - fields['center']['temperature'],
         'remove_Rosseland_floor': fields['floor_off']['temperature'] - base['temperature'],
@@ -64,6 +68,7 @@ def main():
             fields['one_final']['temperature'] - fields['one_initial']['temperature']
             - fields['micro_final']['temperature'] + fields['micro_initial']['temperature']),
         'Planck_opacity_x100': fields['kappa100']['temperature'] - base['temperature'],
+        'radiation_initial_cell_LTE': fields['jensen_cell_lte']['temperature'] - base['temperature'],
         'block_16_to_32': fields['block32']['temperature'] - fields['center']['temperature'],
     }
     names = {
@@ -72,6 +77,7 @@ def main():
         'halve_dt': 'halve time step',
         'ambient_evolution_only': '1 K vs microkelvin evolution',
         'Planck_opacity_x100': 'Planck opacity ×100',
+        'radiation_initial_cell_LTE': 'radiation cell-mean vs cell LTE',
         'block_16_to_32': 'block 16³ vs 32³',
     }
     rows = {}
@@ -91,6 +97,7 @@ def main():
     rows['remove_Rosseland_floor']['front_shift_cm'] = front('floor_off') - front('average')
     rows['halve_dt']['front_shift_cm'] = front('dt_half') - front('average')
     rows['Planck_opacity_x100']['front_shift_cm'] = front('kappa100') - front('average')
+    rows['radiation_initial_cell_LTE']['front_shift_cm'] = front('jensen_cell_lte') - front('average')
     rows['block_16_to_32']['front_shift_cm'] = front('block32') - front('center')
     result = {
         'source_tree': '746a47b858197419a21ad9662da3c6f3a92b5487',

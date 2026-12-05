@@ -1403,9 +1403,9 @@
   "thermal128_common_response_ranking": {
     "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
     "artifact_hashes": {
-      "thermal128_response_ranking.png": "3d8aeae7d31198328531baa3bfd4b79c975b61e08531a59a89db1833dd927bc4",
-      "thermal128_response_ranking_results.json": "849938c31f66642c1fb2d3bbd3d7567b1cdd9d05a083818f3e675be44108dfcc",
-      "scripts/analyze_thermal128_response_ranking.py": "9956a7452655d5a2323ae74129947209e28d52842ad0acaa2d17a40debc1a450"
+      "thermal128_response_ranking.png": "4f317dadcb27d6f30e183d51f58c1e2274e8777357224c241e2e64845a17b72d",
+      "thermal128_response_ranking_results.json": "1c7eb8f0596517e59144dc6f11b971bbbfd0a58bd8711f3bd268fa614a8646ff",
+      "scripts/analyze_thermal128_response_ranking.py": "1d848757b3ce61f155c4a2d8de91793bc01d27247db1a2cf57c554e74d2ff53e"
     }
   },
   "wor119_full_time_series": {
