@@ -1,0 +1,6 @@
+WOR-209 selected 48 km 10-second endpoint cross-state diagnostic.
+XD M-test-a job 356410, 12 ranks, submitted 2026-12-05.
+Four one-step cases in one job: evolved state on/off x face reconstruction on/off.
+Both evolved states are the t=97010.02 s final restarts from the completed
+same-restart jobs 356393 and 356394. The diagnostic binary and all physical
+inputs are common. Each first coefficient evaluation dumps its top-face CSV.

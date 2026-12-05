@@ -1533,5 +1533,21 @@
       "solar_late48_ten_second_ab.png": "f4cf1d724c47955c9766714a1476d3a303f074d9ff240af8f73397df42e8df29",
       "solar_late48_ten_second_ab_results.json": "49a5df2fd836209d6ea8c1a3ea9ec6b7cc1dfe126c1a3d09c1fd2fc8572b253d"
     }
+  },
+  "solar_face_late48_crossed_state_rule": {
+    "job": "356410",
+    "status": "completed 0:0; four one-step face coefficient evaluations at t=97010.02 s",
+    "diagnostic_binary_sha256": "e70076075f67ff560c3b52ec40e75dc8619aff7218d66d46a78579d767b75026",
+    "on_evolved_restart_sha256": "2376c9907cd328d4db86f2142894e73a546ccf722a829beb33df840ecef005ef",
+    "off_evolved_restart_sha256": "afa0e1d174b2ead291278bfbbe5411248906bda0de7361999edfb8b59249dd1a",
+    "raw_local_directory": "/home/kosuke/simulation/fld_error_runs_20261204/solar_face_cross48_356410",
+    "artifact_hashes": {
+      "scripts/solar_face_late48_cross_state.sbatch": "84e9f65ffcae543248b223f427937a5a29b42397e0a4dc35f705b843f1e32c58",
+      "scripts/analyze_solar_face_cross_state.py": "80e8bba2bf239d6866b96be42a17b1d8f30414e4afbe4ab3e6edd93d20f19c62",
+      "logs/solar_face_late48_cross_state_submission.txt": "a23864b19f9a816e72ecd020a272c6f3749d41705ea82bfa3cd59ac453403e0e",
+      "logs/solar_face_cross48_356410.tar.gz": "20195007b77f49580a06930d723c61807f46aadb6054ecf963a4f9ffd0462aa3",
+      "solar_face_cross_state.png": "c7cd6096360c3b8b1c82230c9a6e7e521d6419d3e67803d6ccee1e6cf789a1ec",
+      "solar_face_cross_state_results.json": "77c46bcd2a71f8ac0dcf3d003163c3c62563613e070e448fe8c6dfacef6d8bff"
+    }
   }
 }

@@ -1,0 +1,73 @@
+{
+  "job": "356410",
+  "cycle": 1590543,
+  "cases": {
+    "on_on": {
+      "evolved_state": "on",
+      "face_rule": "on",
+      "metadata": "# cycle=1590543 time=9.70100200000000041e+04 dt=3.16739466100539810e-02",
+      "top_block_files": 64,
+      "face_count": 16384,
+      "mean_top_flux_code": 0.04919284306747891,
+      "mean_top_erad_code": 9.441985353070093e-06,
+      "mean_face_opacity_code": 2.6556660987724254,
+      "mean_face_diffusion_code": 862.034069840952,
+      "mean_effective_conductance": 5220.128067455701,
+      "input_manifest_sha256": "4c7fb20a9fcd7f511abfb2ec3c566611fd0cf6fd0252367b83c97e69f0444302",
+      "run_log_sha256": "7a55df7e1d2c3c76d91f256d39c84d072c70afde8c1e9774851b4df5e6921f5d"
+    },
+    "on_off": {
+      "evolved_state": "on",
+      "face_rule": "off",
+      "metadata": "# cycle=1590543 time=9.70100200000000041e+04 dt=3.16739466100539810e-02",
+      "top_block_files": 64,
+      "face_count": 16384,
+      "mean_top_flux_code": 0.04701995896824469,
+      "mean_top_erad_code": 9.443445461727934e-06,
+      "mean_face_opacity_code": 3.7052618919177887,
+      "mean_face_diffusion_code": 753.0822108311927,
+      "mean_effective_conductance": 5004.6892371918,
+      "input_manifest_sha256": "4c7fb20a9fcd7f511abfb2ec3c566611fd0cf6fd0252367b83c97e69f0444302",
+      "run_log_sha256": "9c713ef5d8a8d36df6f44ead18d7bb10b80116a9246281893c09c8a7611233d1"
+    },
+    "off_on": {
+      "evolved_state": "off",
+      "face_rule": "on",
+      "metadata": "# cycle=1590543 time=9.70100200000000041e+04 dt=3.16735019526560788e-02",
+      "top_block_files": 64,
+      "face_count": 16384,
+      "mean_top_flux_code": 0.05113574152235376,
+      "mean_top_erad_code": 9.847124934994266e-06,
+      "mean_face_opacity_code": 2.7399662893771786,
+      "mean_face_diffusion_code": 852.7288998562121,
+      "mean_effective_conductance": 5204.189170215711,
+      "input_manifest_sha256": "61ce4530d6a2bdb6b4cef22ed9dc68b951e55aa03eafdbea04810e7ac9c18fd1",
+      "run_log_sha256": "6a0f16a6525a84e34a755aaee48946c8d6ba9e7cbfabb4410a2150cde110ba30"
+    },
+    "off_off": {
+      "evolved_state": "off",
+      "face_rule": "off",
+      "metadata": "# cycle=1590543 time=9.70100200000000041e+04 dt=3.16735019526560788e-02",
+      "top_block_files": 64,
+      "face_count": 16384,
+      "mean_top_flux_code": 0.04875783262983199,
+      "mean_top_erad_code": 9.848583613696547e-06,
+      "mean_face_opacity_code": 3.8265957667421997,
+      "mean_face_diffusion_code": 742.7392862701342,
+      "mean_effective_conductance": 4981.087494379232,
+      "input_manifest_sha256": "61ce4530d6a2bdb6b4cef22ed9dc68b951e55aa03eafdbea04810e7ac9c18fd1",
+      "run_log_sha256": "633f7cf1225f984ee4531b5a43794626034e8b6392c6eab6ced6558afe97c1be"
+    }
+  },
+  "observed_on_state_on_rule_minus_off_state_off_rule_code": 0.00043501043764691827,
+  "observed_on_over_off_flux": 1.0089218575597794,
+  "shapley_face_rule_effect_code": 0.002275396495877994,
+  "shapley_evolved_state_effect_code": -0.0018403860582310756,
+  "shapley_face_rule_effect_fraction_of_observed": 5.2306710344381395,
+  "shapley_evolved_state_effect_fraction_of_observed": -4.2306710344381395,
+  "face_rule_effect_on_on_state_code": 0.002172884099234218,
+  "face_rule_effect_on_off_state_code": 0.00237790889252177,
+  "face_rule_by_state_interaction_code": -0.0002050247932875518,
+  "top_erad_observed_on_over_off": 0.9587150521765391,
+  "mean_flux_units": "Athena code units; ratios and fractions dimensionless"
+}
