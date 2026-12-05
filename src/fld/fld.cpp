@@ -219,18 +219,19 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   const bool mach5_problem =
       std::string(PROBLEM_GENERATOR) == "nrfld_radiative_shock"
       && pin->GetOrAddString("problem", "problem_type", "") == "mach5";
+  const bool thermal_wave_problem =
+      std::string(PROBLEM_GENERATOR) == "nrfld_thermal_wave";
   // WOR-92 diagnostic only: permit an explicit conservative A/B trial for
   // periodic protostellar_core_fld. This does not change the supported default.
   const bool protostar_trial =
       std::string(PROBLEM_GENERATOR) == "protostellar_core_fld"
       && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE");
-  // Enable the common-face operator by default only in the two AMR problem
-  // families with analytic or same-checkpoint accuracy and conservation
-  // checks. Other multilevel problem generators stop until separately
-  // validated. The explicit legacy flag is reserved for A/B diagnostics.
+  // Enable the common-face operator only for qualified multilevel tests.
+  // Other problem generators stop until separately validated.
   NRFLDPrototype::ConfigureDefault(pmb->pmy_mesh->multilevel
-      && (test_c_problem || mach5_problem), test_c_problem, mach5_problem,
-      fixed_flux_limiter);
+      && (test_c_problem || mach5_problem || thermal_wave_problem),
+      test_c_problem, mach5_problem,
+      fixed_flux_limiter, thermal_wave_problem);
   if (NRFLDPrototype::Legacy()
       && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE")) {
     std::stringstream msg;
@@ -272,7 +273,16 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
         && pmb->pmy_mesh->mesh_bcs[3] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[4] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[5] == BoundaryFlag::periodic;
-    if ((!test_c && !mach5 && !protostar_trial)
+    bool thermal_wave_boundaries = true;
+    for (int face = 0; face < 6; ++face) {
+      thermal_wave_boundaries &=
+          pmb->pmy_mesh->mesh_bcs[face] == BoundaryFlag::user;
+    }
+    const bool thermal_wave = thermal_wave_problem
+        && thermal_wave_boundaries
+        && pin->GetOrAddString("hydro", "active", "") == "background"
+        && fixed_flux_limiter && is_couple && !only_rad;
+    if ((!test_c && !mach5 && !protostar_trial && !thermal_wave)
           || std::string(COORDINATE_SYSTEM) != "cartesian"
           || ((is_couple || !only_rad) && !NRFLDPrototype::CoupledTrial())
           || ((is_couple || !only_rad) && NRFLDPrototype::DifferenceJv())
@@ -296,9 +306,9 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
           || (pmb->pmy_mesh->adaptive && !NRFLDPrototype::RegridTrial())) {
       std::stringstream msg;
       msg << "### FATAL ERROR in function [FLD::FLD]" << std::endl
-          << "Conservative NR-FLD requires either periodic "
-          << "Test C or validated Mach 5 on a Cartesian "
-          << "cubic mesh with user x1 and periodic transverse boundaries. "
+          << "Conservative NR-FLD requires a qualified Test C, Mach 5, "
+          << "or thermal-wave configuration on a Cartesian "
+          << "cubic mesh. "
           << "The centered-face trial is limited to Test C and requires "
           << "assembled Jv. Coupling also requires assembled Jv, "
           << "and variable limiters must "
