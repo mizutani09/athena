@@ -21,12 +21,17 @@ a valid strict-solve success: its stopping test refers to a different state
 from the one supplied to Newton. The diagnostic source must not be merged as
 a solver fix. Its single Newton step converged in two iterations, but that
 does not repair the inconsistent strict linear-solve claim.
+Two cheaper fused multiply-add (FMA) controls also failed: FMA only for
+solution-vector updates ended at `4.9782356205e-8`; FMA for every Schur
+vector AXPY ended at `4.7681107044e-8`.
 
 ![Matched arithmetic comparison](comparison.png)
 
 | Matched 4-rank first step | Second solve iterations | Internal residual | Residual of stored double correction | Strict `2e-8`? |
 | --- | ---: | ---: | ---: | --- |
 | Current double update | 300 | `4.27469610e-8` | `4.27469610e-8` | No |
+| FMA for solution-vector update only | 300 | `4.97823562e-8` | `4.97823562e-8` | No |
+| FMA for all Schur vector AXPY | 300 | `4.76811070e-8` | `4.76811070e-8` | No |
 | One `long double` accumulator across restarts, cast to `Real` | 300 | `3.72179144e-8` | `3.72179144e-8` | No |
 | High/low split in residual evaluation | 204 | `1.98779678e-8` | `2.93266528e-8` | No |
 
@@ -63,9 +68,11 @@ accumulation and a rounded high/low solution do not.
 
 ## Cost and code decision
 
-The cheapest arithmetic change tested here is extended accumulation: one
-`long double` value per active cell, with no extra matrix-vector product.
-It misses the target and is rejected. The split method adds one `Real` low
+The cheapest arithmetic changes tested here are FMA for either only the
+solution update or all vector AXPY operations; both miss the target and are
+rejected. Extended accumulation adds one `long double` value per active cell
+with no extra matrix-vector product; it also misses the target. The split
+method adds one `Real` low
 vector, one operator application per restart and diagnostic reductions. A
 correct production implementation would have to carry that low component
 through correction boundary exchange, Newton updates and the physical
@@ -85,9 +92,13 @@ but no new cap or solver default is introduced here.
 
 ## Exact reproduction
 
-All three controls used one binary SHA-256
+The double, extended and split controls used one binary SHA-256
 `e73d74ad9860ddb06ebb6e1cb6af608497c986a45e232bae01ed3d08e48143ee`,
-the same [effective input](input.used) SHA-256
+the FMA-all AXPY control binary SHA-256
+`56a260dbfb832646659a15abe78056de8249a6c04810b9a6018ddb3e941ef070`,
+and the FMA-solution-only control binary SHA-256
+`3714d5ea53c4509b0a9cb419105118e94640366fbee0bcbc91cb26557262728e`.
+All five use the same [effective input](input.used) SHA-256
 `d4bac7961aa7070c92f712f33c3e9f2354f65420397c716de9f66dab2b5cdc4a`,
 four MPI ranks, root `32^3`, adaptive AMR, Tomida table EOS, Semenov opacity,
 CFL `0.3`, FGMRES restart `40`/maximum `300`/two MG V-cycles, and no
@@ -102,14 +113,19 @@ python3 configure.py --prob=protostellar_core_fld --coord=cartesian \
 make -j12
 ```
 
-The [compressed diagnostic patch](diagnostic.patch.gz) applies to the integrated source
-commit above. In a new, isolated worktree, apply it with
-`gzip -dc diagnostic.patch.gz | git apply`, then run the three modes
+The [compressed first diagnostic patch](diagnostic.patch.gz) and the
+[FMA-all patch](diagnostic_fma_axpy.patch.gz) and
+[FMA-solution-only patch](diagnostic_fma_xonly.patch.gz) each apply
+independently to the integrated source commit above. In a new, isolated
+worktree, apply one with `gzip -dc diagnostic.patch.gz | git apply` (replace
+the patch name for an FMA build). Then run the first three modes
 with `env -u ATHENA_WOR92_EXTENDED_ACCUMULATOR -u ATHENA_WOR92_SPLIT_CORRECTION`,
 `env ATHENA_WOR92_EXTENDED_ACCUMULATOR=1`, or
 `env ATHENA_WOR92_SPLIT_CORRECTION=1`, respectively. For each mode, use a
 fresh output directory and `mpirun --oversubscribe -np 4 bin/athena -i
-input.used -d OUTPUT_DIR`. The complete compressed logs and binary hashes
+input.used -d OUTPUT_DIR`. For the FMA builds, select
+`ATHENA_WOR92_FMA_AXPY=1` or `ATHENA_WOR92_FMA_X_ONLY=1`, with the other
+diagnostic flags unset. The complete compressed logs and binary hashes
 are in [artifacts](artifacts/); the uncompressed logs and HDF fields remain
 under `/home/kosuke/simulation/fld_arithmetic_trials_20261206/`.
 `python3 analyze.py` regenerates [results.json](results.json),

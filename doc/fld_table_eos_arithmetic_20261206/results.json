@@ -9,6 +9,24 @@
     "stored_passes_strict_target": false
   },
   {
+    "case": "fma_xonly",
+    "iterations": 300,
+    "reported_relative_residual": 4.978235620458399e-08,
+    "target": 2e-08,
+    "log_sha256": "d657ebed0bc4427a2e2c6fd33cdc5bf06adc55ed3f0dfb089bc63025d7dc7039",
+    "stored_double_relative_residual": 4.978235620458399e-08,
+    "stored_passes_strict_target": false
+  },
+  {
+    "case": "fma_axpy",
+    "iterations": 300,
+    "reported_relative_residual": 4.768110704390572e-08,
+    "target": 2e-08,
+    "log_sha256": "0e9b85ca1d7b8c4351fd4f67c838e33402dbdf1e4433c9536ec700399a3f71d8",
+    "stored_double_relative_residual": 4.768110704390572e-08,
+    "stored_passes_strict_target": false
+  },
+  {
     "case": "extended",
     "iterations": 300,
     "reported_relative_residual": 3.7217914390310825e-08,

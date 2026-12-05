@@ -10,7 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 TARGET = 2.0e-8
 INPUT_SHA = "d4bac7961aa7070c92f712f33c3e9f2354f65420397c716de9f66dab2b5cdc4a"
-BINARY_SHA = "e73d74ad9860ddb06ebb6e1cb6af608497c986a45e232bae01ed3d08e48143ee"
+EXPECTED_BINARY = {
+    "baseline": "e73d74ad9860ddb06ebb6e1cb6af608497c986a45e232bae01ed3d08e48143ee",
+    "extended": "e73d74ad9860ddb06ebb6e1cb6af608497c986a45e232bae01ed3d08e48143ee",
+    "split": "e73d74ad9860ddb06ebb6e1cb6af608497c986a45e232bae01ed3d08e48143ee",
+    "fma_axpy": "56a260dbfb832646659a15abe78056de8249a6c04810b9a6018ddb3e941ef070",
+    "fma_xonly": "3714d5ea53c4509b0a9cb419105118e94640366fbee0bcbc91cb26557262728e",
+}
 
 
 def sha(path):
@@ -28,10 +34,10 @@ def main():
     if sha(ROOT / "input.used") != INPUT_SHA:
         raise ValueError("effective input checksum changed")
     records = []
-    for name in ("baseline", "extended", "split"):
+    for name in ("baseline", "fma_xonly", "fma_axpy", "extended", "split"):
         log_path = ROOT / "artifacts" / name / "run.log.gz"
         recorded_binary = (ROOT / "artifacts" / name / "binary.sha256").read_text().split()[0]
-        if recorded_binary != BINARY_SHA:
+        if recorded_binary != EXPECTED_BINARY[name]:
             raise ValueError(f"{name}: binary checksum changed")
         lines = gzip.open(log_path, "rt").read().splitlines()
         solves = [line for line in lines if line.startswith("[LINEAR_FGMRES] ")]
@@ -77,18 +83,22 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(7.2, 3.7))
-    labels = ["double", "extended accumulator", "split: internal", "split: stored"]
+    fig, ax = plt.subplots(figsize=(9, 3.8))
+    labels = ["double", "FMA update", "FMA all AXPY", "extended sum",
+              "split: internal", "split: stored"]
     values = [records[0]["stored_double_relative_residual"],
               records[1]["stored_double_relative_residual"],
-              records[2]["reported_relative_residual"],
-              records[2]["stored_double_relative_residual"]]
-    colors = ["#b44b42", "#e4a64b", "#448b76", "#b44b42"]
+              records[2]["stored_double_relative_residual"],
+              records[3]["stored_double_relative_residual"],
+              records[4]["reported_relative_residual"],
+              records[4]["stored_double_relative_residual"]]
+    colors = ["#b44b42", "#c76a46", "#c76a46", "#e4a64b",
+              "#448b76", "#b44b42"]
     ax.bar(labels, [v * 1.0e8 for v in values], color=colors)
     ax.axhline(TARGET * 1.0e8, color="black", linestyle="--", linewidth=1,
                label="strict target")
     ax.set_ylabel("relative residual (×10⁻⁸)")
-    ax.set_ylim(0, 5)
+    ax.set_ylim(0, 5.5)
     ax.legend(frameon=False)
     ax.tick_params(axis="x", labelrotation=15)
     fig.tight_layout()
