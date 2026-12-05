@@ -1414,9 +1414,12 @@
     "artifact_hashes": {
       "wor119_full_time_series.png": "8432468ab039dfd9b5ab361d22daf9d17b352837c78e22ba5a472ff7e6391833",
       "wor119_full_time_series_results.json": "c325733eb42e6317bae88619598a170649af8a785c6ee88fad789d8228bba406",
-      "scripts/analyze_wor119_full_time_series.py": "ec40c9670ab5ee8ab71040a85104e4a185b31f72a10b0ffed87dd2fc3e3c90a8",
+      "scripts/analyze_wor119_full_time_series.py": "688d86ee83e06f972a68c0159f746f5fb65ffab12187faa52d9357c7a06c858f",
       "logs/wor119_exact_t060_356089.tar.gz": "8e43491a9aa6beca0ff3ef24eb2021bfb7a942780cb568a89f2c0057efbc2539",
-      "logs/wor119_exact_t075_356094.tar.gz": "94c716ff59c2b04b93b52693e44b5058b00ceb77b7ea79e24229465ee3d2fd04"
+      "logs/wor119_exact_t075_356094.tar.gz": "94c716ff59c2b04b93b52693e44b5058b00ceb77b7ea79e24229465ee3d2fd04",
+      "wor119_full_profile_00006.png": "3c69501f80551fc3663fe5157623da31a221be616f5231cad1e952b444934678",
+      "wor119_full_profile_00012.png": "1e0a4ced3c95dae10dabbf55a4be565eb34d340d08e24e818719042fd51b3191",
+      "wor119_full_profile_00015.png": "f5d07f85881a9d83b2f3c25ed99184d32ac0fc084906d41d680fe897735ca06d"
     },
     "jobs": [
       "356089",

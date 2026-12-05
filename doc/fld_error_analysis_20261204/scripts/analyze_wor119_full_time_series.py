@@ -126,6 +126,27 @@ def main():
                 'frozen_vs_reference_local_velocity_L1': metric(
                     frozen, ref_at_frozen_time, window)['local_velocity_L1'],
             }
+        fig_profile, profile_axes = plt.subplots(2, 1, figsize=(8, 5.8),
+                                                  sharex=True, constrained_layout=True)
+        for name, item in [('Rad EoS N4096', ref), ('old full N1024', old),
+                           ('fixed full N1024', frozen)]:
+            profile_axes[0].plot(item['x'], item['velocity'], label=name)
+        for name, item in [('old−Rad EoS', old), ('fixed−Rad EoS', frozen)]:
+            reference_velocity = np.interp(item['x'], ref['x'], ref['velocity'])
+            profile_axes[1].plot(item['x'], item['velocity'] - reference_velocity,
+                                 label=name)
+        for axis in profile_axes:
+            axis.set_xlim(window[0] - .025, window[1] + .025)
+            axis.axvspan(*window, color='gray', alpha=.1)
+            axis.grid(alpha=.25)
+            axis.legend(fontsize=8)
+        profile_axes[0].set_ylabel('velocity (code units)')
+        profile_axes[1].set_ylabel('velocity difference')
+        profile_axes[1].set_xlabel('x (code lengths)')
+        fig_profile.suptitle(f'Full-layout right shock at t≈{frozen["time"]:.3f}')
+        args.out.mkdir(parents=True, exist_ok=True)
+        fig_profile.savefig(args.out / f'wor119_full_profile_{archive_index}.png', dpi=180)
+        plt.close(fig_profile)
     ordered = sorted(results, key=int)
     time = [results[key]['files']['frozen_full']['time_code'] for key in ordered]
     series = lambda section, measure: [results[key][section][measure] for key in ordered]
