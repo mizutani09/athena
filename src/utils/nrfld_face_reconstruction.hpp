@@ -1,6 +1,9 @@
 #ifndef UTILS_NRFLD_FACE_RECONSTRUCTION_HPP_
 #define UTILS_NRFLD_FACE_RECONSTRUCTION_HPP_
 
+#include <algorithm>
+#include <limits>
+
 #include "../athena_arrays.hpp"
 #include "../mesh/mesh.hpp"
 
@@ -33,6 +36,53 @@ inline Real TangentialOffset(const AthenaArray<Real> &u, int n,
   if (face < 4)
     return 0.5*(center-u(n,k,j,pi))+0.5*(center-u(n,pk,j,i));
   return 0.5*(center-u(n,k,j,pi))+0.5*(center-u(n,k,pj,i));
+}
+
+// Use one scale for all four subfaces of a coarse face. This retains a
+// linear reconstruction when it is positive, and prevents any reconstructed
+// coarse radiation energy from becoming negative near a sharp front.
+// The common scale preserves the zero area-mean of the four offsets.
+inline Real PositiveTangentialScale(const AthenaArray<Real> &base_fine,
+                                   const AthenaArray<Real> &base_coarse,
+                                   const MeshBlock *mb, int face,
+                                   int k, int j, int i) {
+  const int pi=mb->is+((i-mb->is)^1);
+  const int pj=mb->js+((j-mb->js)^1);
+  const int pk=mb->ks+((k-mb->ks)^1);
+  Real minimum=0.0;
+  if (face < 2) {
+    minimum=std::min({minimum,
+        TangentialOffset(base_fine,0,mb,face,k,j,i),
+        TangentialOffset(base_fine,0,mb,face,k,pj,i),
+        TangentialOffset(base_fine,0,mb,face,pk,j,i),
+        TangentialOffset(base_fine,0,mb,face,pk,pj,i)});
+  } else if (face < 4) {
+    minimum=std::min({minimum,
+        TangentialOffset(base_fine,0,mb,face,k,j,i),
+        TangentialOffset(base_fine,0,mb,face,k,j,pi),
+        TangentialOffset(base_fine,0,mb,face,pk,j,i),
+        TangentialOffset(base_fine,0,mb,face,pk,j,pi)});
+  } else {
+    minimum=std::min({minimum,
+        TangentialOffset(base_fine,0,mb,face,k,j,i),
+        TangentialOffset(base_fine,0,mb,face,k,j,pi),
+        TangentialOffset(base_fine,0,mb,face,k,pj,i),
+        TangentialOffset(base_fine,0,mb,face,k,pj,pi)});
+  }
+  if (minimum >= 0.0) return 1.0;
+  const Real coarse=CoarseReference(base_coarse,mb,face,k,j,i);
+  if (coarse >= -minimum) return 1.0;
+  const Real margin=1.0-32.0*std::numeric_limits<Real>::epsilon();
+  return margin*std::max(coarse,static_cast<Real>(0.0))/(-minimum);
+}
+
+inline Real PositiveTangentialOffset(const AthenaArray<Real> &field,
+                                    const AthenaArray<Real> &base_fine,
+                                    const AthenaArray<Real> &base_coarse,
+                                    const MeshBlock *mb, int face,
+                                    int k, int j, int i) {
+  return PositiveTangentialScale(base_fine,base_coarse,mb,face,k,j,i)
+      *TangentialOffset(field,0,mb,face,k,j,i);
 }
 }  // namespace NRFLDFaceReconstruction
 

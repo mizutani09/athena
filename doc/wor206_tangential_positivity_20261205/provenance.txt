@@ -1,0 +1,21 @@
+Base branch commit: fcf115057f0284383ddec539c64e3c6f59b86eb6
+Base branch: codex/wor206-thermal-amr-qualification-20261205
+Candidate branch: codex/wor206-tangent-positivity-20261205
+Candidate src/ Git tree: c9a01ce08e0901a33e07ccc79b1064e47e0563fb
+
+Thermal build: python3 configure.py --prob=nrfld_thermal_wave --eos=general/thermal_wave -nrmgfld -hdf5 -mpi -debug
+Thermal executable SHA-256: 7c811c1a7aa4ab5e4f5eb91cd71f60c7fedfbd81d9efcde5ddd35f7fafadd23d
+Full default-on runs: static50_default_full, static25_default_full, paper_amr_default_full
+All used four MPI ranks and no ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION override.
+Static50 full log SHA-256: 99fb2c0fdadd2768bb29b04840627a1c81892857cd1e24932b62fb123974847c
+Static25 full log SHA-256: c1b365699885bae4e9b59f2ec18cce25c56dd89479f4f6057c5ec592bf181610
+Paper AMR full log SHA-256: ec5904640af7716b3d9665aa511b711ee6f15dd96bcaae21f76016f91b29d206
+
+Test C build: python3 configure.py --prob=nrfld_diff_amr_interface -nrmgfld -hdf5 -mpi
+Test C candidate executable SHA-256: 923b9948d62b5e4f2e7c1c989a26d73c3c8cace49fa11e8408844856607420d0
+Test C baseline executable SHA-256: 22c70a57f6ce2508225278b851920aa9a0fe9519e04ae5284c16cdce0e69ab8b
+Test C runs: testc_limited_default_n32, testc_unlimited_n32, testc_limited_variable_n32, testc_unlimited_variable_n32
+
+Run root: /home/kosuke/simulation/wor206_tangent_runs_20261205
+Stored prior controls: /home/kosuke/simulation/wor206_amr_runs_20261205
+Metric derivation: analyze.py (this directory)

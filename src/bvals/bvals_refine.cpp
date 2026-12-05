@@ -771,6 +771,10 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
     const AthenaArray<Real>& coarse) {
   MeshBlock *pmb = pmy_block_;
   if (nb.ni.type != NeighborConnect::face) return;
+  const bool direction = &fine == &pmb->pnr->delta_u_;
+  const AthenaArray<Real> &base_fine = direction ? pmb->pnr->u_ : fine;
+  const AthenaArray<Real> &base_coarse = direction
+      ? pmb->pnr->coarse_u_ : coarse;
   if (nb.ni.ox1 != 0) {
     const int fi = nb.ni.ox1 < 0 ? pmb->is : pmb->ie;
     const int gi = fi + nb.ni.ox1;
@@ -780,7 +784,8 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int cj=pmb->cjs+(j-pmb->js)/2;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::TangentialOffset(fine,0,pmb,
+            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,
                 nb.ni.ox1<0 ? 0 : 1,k,j,fi) : 0.0;
         fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
@@ -793,7 +798,8 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::TangentialOffset(fine,0,pmb,
+            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,
                 nb.ni.ox2<0 ? 2 : 3,k,fj,i) : 0.0;
         fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
@@ -806,7 +812,8 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int cj=pmb->cjs+(j-pmb->js)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::TangentialOffset(fine,0,pmb,
+            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,
                 nb.ni.ox3<0 ? 4 : 5,fk,j,i) : 0.0;
         fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
