@@ -24,10 +24,15 @@ ulimit -c 0
 
 repository=${WOR182_REPOSITORY:-$HOME/simulation/athena-wor182-tabulated-eos-simd}
 athena_binary=${WOR182_ATHENA_BINARY:-bin/athena}
+expected_athena_sha256=${WOR182_ATHENA_SHA256:-}
 restart=${WOR182_RESTART:-/work/mizutaniks/wor182/q025_corot_tabulated_eos_347871/mesa_scf_rsg_corecut7p00_q025_corot_fld4wz_l4_tabulated.final.rst}
 input=${WOR182_INPUT:-inputs/rsg/athinput.mesa_scf_rsg_corecut7p00_q025_corot_fld4wz_l4_tabulated}
 preflight_job=${WOR182_PREFLIGHT_JOB:-}
-restart_input_overlay=${WOR182_RESTART_INPUT_OVERLAY:-true}
+# A restart already carries the complete ParameterInput used to construct its
+# mesh and problem.  Loading the generic input file again can replace mesh
+# dimensions or problem parameters and makes non-default reduced meshes look
+# like broken restart files.  Keep overlays opt-in for deliberate migrations.
+restart_input_overlay=${WOR182_RESTART_INPUT_OVERLAY:-false}
 model_tag=${WOR182_MODEL_TAG:-q025_corot}
 target_time=${WOR182_TARGET_TIME:-0.1}
 cfl=${WOR182_CFL:-0.2}
@@ -101,9 +106,16 @@ run=/work/mizutaniks/wor182/${model_tag}_tabulated_eos_cfl${cfl_tag}_t${time_tag
 
 mkdir -p "$run"
 cd "$repository"
+repository=$(pwd -P)
 test -x "$athena_binary"
 test -s "$restart"
 test -s "$input"
+actual_athena_sha256=$(sha256sum "$athena_binary" | awk '{print $1}')
+if [[ -n "$expected_athena_sha256" \
+      && "$actual_athena_sha256" != "$expected_athena_sha256" ]]; then
+  echo "Athena binary digest mismatch: expected $expected_athena_sha256, got $actual_athena_sha256" >&2
+  exit 2
+fi
 case ${SLURM_JOB_PARTITION:-} in
   M-bulk*|M-large*|P-bulk*|P-large*)
     if [[ -z "$preflight_job" ]]; then
@@ -125,8 +137,9 @@ git status --short > "$run/git_status.txt"
 sha256sum "$athena_binary" "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
-  "$athena_binary" "$restart" "$input" "$preflight_job" \
+printf 'repository=%s\nathena_binary=%s\nathena_sha256=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+  "$repository" "$athena_binary" "$actual_athena_sha256" \
+  "$restart" "$input" "$preflight_job" \
   "$restart_input_overlay" "$model_tag" \
   "$target_time" "$cfl" "$nlim" "$integrator" "$xorder" \
   "$restart_dcycle" "$history_dcycle" "$slice_output_dt" "$fgmres_threshold" \

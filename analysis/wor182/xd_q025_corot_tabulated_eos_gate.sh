@@ -23,6 +23,7 @@ export OMP_NUM_THREADS=1
 ulimit -c 0
 
 repository=${WOR182_REPOSITORY:-$HOME/simulation/athena-wor182-tabulated-eos}
+expected_athena_sha256=${WOR182_ATHENA_SHA256:-}
 input=${WOR182_INPUT:-inputs/rsg/athinput.mesa_scf_rsg_corecut7p00_q025_corot_fld4wz_l4_tabulated}
 model_tag=${WOR182_MODEL_TAG:-q025_corot}
 profile_file=${WOR182_PROFILE_FILE:-data/ic/rsg21_mesa_scf_corecut7p00_q025_corot_nr16384_taper_rho3e-9_gamma5_3_atm1p7e-11_t1e4.csv}
@@ -106,9 +107,16 @@ run=/work/mizutaniks/wor182/${model_tag}_tabulated_eos_${SLURM_JOB_ID}
 
 mkdir -p "$run"
 cd "$repository"
+repository=$(pwd -P)
 test -x bin/athena
 test -s "$input"
 test -s "$profile_file"
+actual_athena_sha256=$(sha256sum bin/athena | awk '{print $1}')
+if [[ -n "$expected_athena_sha256" \
+      && "$actual_athena_sha256" != "$expected_athena_sha256" ]]; then
+  echo "Athena binary digest mismatch: expected $expected_athena_sha256, got $actual_athena_sha256" >&2
+  exit 2
+fi
 actual_profile_sha256=$(sha256sum "$profile_file" | awk '{print $1}')
 if [[ -n "$expected_profile_sha256" ]]; then
   if [[ "$actual_profile_sha256" != "$expected_profile_sha256" ]]; then
@@ -121,7 +129,8 @@ git status --short > "$run/git_status.txt"
 sha256sum bin/athena "$input" "$profile_file" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\ncore_mass_g=%s\ncore_support_radius_cm=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nmesh_root_nx=%s\nmesh_half_width_rsun=%s\nsurface_refinement_level=%s\nsurface_refinement_density_g_cm3=%s\nsurface_refinement_use_tracer=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
+printf 'repository=%s\nathena_sha256=%s\ninput=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velocity_rad_s=%s\natmosphere_density_g_cm3=%s\natmosphere_pressure_dyn_cm2=%s\natmosphere_reference_radius_cm=%s\nsurface_polar_radius_cm=%s\nsurface_match_radius_cm=%s\nsurface_match_polar_radius_cm=%s\nrotate_atmosphere=%s\ngas_mass_g=%s\ncore_mass_g=%s\ncore_support_radius_cm=%s\nplanck_taper_radius_cm=%s\nplanck_taper_polar_radius_cm=%s\nmesh_root_nx=%s\nmesh_half_width_rsun=%s\nsurface_refinement_level=%s\nsurface_refinement_density_g_cm3=%s\nsurface_refinement_use_tracer=%s\nintegrator=%s\nnlim=%s\ntlim=%s\ncfl=%s\ncore_luminosity_lsun=%s\nluminosity_heating_radius_cm=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\npointwise_fld_surface_cells=%s\nsurface_mach_diagnostic_threshold=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ntasks_per_node=%s\n' \
+  "$repository" "$actual_athena_sha256" \
   "$input" "$model_tag" "$profile_file" "$actual_profile_sha256" "$angular_velocity" \
   "$atmosphere_density" "$atmosphere_pressure" \
   "$atmosphere_reference_radius" "$surface_polar_radius" \

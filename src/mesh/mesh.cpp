@@ -939,17 +939,29 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
   for (int i=gids_; i<=gide_; i++) {
     if (i - gids_ < nbmin) {
       // load MeshBlock (parallel)
-      if (resfile.Read_at_all(mbdata, datasize, 1, headeroffset+i*datasize) != 1) {
+      const auto blocks_read =
+          resfile.Read_at_all(mbdata, datasize, 1, headeroffset+i*datasize);
+      if (blocks_read != 1) {
         msg << "### FATAL ERROR in Mesh constructor" << std::endl
-            << "The restart file is broken or input parameters are inconsistent."
+            << "Restart MeshBlock collective read failed: gid=" << i
+            << ", offset=" << headeroffset+i*datasize
+            << ", block_bytes=" << datasize
+            << ", blocks_read=" << blocks_read
+            << ", file_bytes=" << resfile.GetSize() << "."
             << std::endl;
         ATHENA_ERROR(msg);
       }
     } else {
       // load MeshBlock (serial)
-      if (resfile.Read_at(mbdata, datasize, 1, headeroffset+i*datasize) != 1) {
+      const auto blocks_read =
+          resfile.Read_at(mbdata, datasize, 1, headeroffset+i*datasize);
+      if (blocks_read != 1) {
         msg << "### FATAL ERROR in Mesh constructor" << std::endl
-            << "The restart file is broken or input parameters are inconsistent."
+            << "Restart MeshBlock independent read failed: gid=" << i
+            << ", offset=" << headeroffset+i*datasize
+            << ", block_bytes=" << datasize
+            << ", blocks_read=" << blocks_read
+            << ", file_bytes=" << resfile.GetSize() << "."
             << std::endl;
         ATHENA_ERROR(msg);
       }
@@ -966,14 +978,18 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
                     my_blocks(0)->pnrrad->restart_from_gray > 0) {
     if (datasize != my_blocks(0)->GetBlockSizeInBytesGray()) {
         msg << "### FATAL ERROR in Mesh constructor" << std::endl
-            << "The restart file is broken or input parameters are inconsistent."
+            << "Restart MeshBlock size mismatch for gray radiation: header has "
+            << datasize << " bytes, current configuration expects "
+            << my_blocks(0)->GetBlockSizeInBytesGray() << " bytes."
             << std::endl;
         ATHENA_ERROR(msg);
     }
   } else {
     if (datasize != my_blocks(0)->GetBlockSizeInBytes()) {
         msg << "### FATAL ERROR in Mesh constructor" << std::endl
-            << "The restart file is broken or input parameters are inconsistent."
+            << "Restart MeshBlock size mismatch: header has " << datasize
+            << " bytes, current configuration expects "
+            << my_blocks(0)->GetBlockSizeInBytes() << " bytes."
             << std::endl;
         ATHENA_ERROR(msg);
     }

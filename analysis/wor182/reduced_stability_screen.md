@@ -43,9 +43,11 @@ has been constructed.
 
 ## Execution protocol
 
-1. Build the radiation-startup checkpoint once, retaining the conservative
-   `dt=1e-5` cap through code time `1e-3` and writing restart files every 50
-   cycles.
+1. Start directly at the CFL timestep when the first implicit solve converges
+   cleanly.  The enlarged-core screens do not need the old 100-step
+   `dt=1e-5` radiation ramp: their first CFL-limited steps converge in three
+   Newton iterations.  Retain a capped-start comparison only when a new
+   model, table, or coupling change fails this check.
 2. Run the coarse model for at least three dynamical times.  Reject only a
    solver failure, a runaway, or a clear secular trend; do not reject bounded
    convection merely because Mach numbers grow from zero.
@@ -54,9 +56,13 @@ has been constructed.
 4. Run the surviving nonrotating and rotating models for at least three
    undamped dynamical times on the production mesh before CE handoff.
 
-The startup and restart wrappers record the binary, input, profile, EOS,
-opacity and restart hashes together with the effective FGMRES and timestep
-settings.  Independent run directories are used for every comparison.
+The startup and restart wrappers record the repository path and binary,
+input, profile, EOS, opacity and restart hashes together with the effective
+FGMRES and timestep settings.  `WOR182_ATHENA_SHA256` can make a launch fail
+before MPI startup if it points at a different build.  Independent run
+directories are used for every comparison.  Restart input overlays are
+opt-in because a generic input file can replace the reduced mesh dimensions
+stored in a restart.
 
 ## Enlarged-core result
 
@@ -84,4 +90,22 @@ only a preflight.  At equal code time near 329, however, the enlarged-core
 model had radial Mach RMS `0.0194` instead of `0.0485` and about one tenth the
 radial kinetic energy of the original-core root-32 job `356528`.  This points
 to resolved core force balance as a critical contributor to the original
-transient.  Job `356550` is the three-dynamical-time coarse follow-up.
+transient.
+
+Coarse root-16 job `356550` reached `3 t_dyn` in 9 minutes 15 seconds on two
+nodes.  It remained conservative (mass drift `-4.26e-6`, source-adjusted
+energy drift `-1.69e-4 |W|`) and its final flow was noncoherent convection:
+radial Mach RMS `0.0850`, radial kinetic energy `1.73e-3 |W|`, and coherent
+radial kinetic energy only `0.047%` of the radial component.  Its late kinetic
+energy was still increasing, so a fresh-start `6 t_dyn` replication is job
+`356584`; the coarse mesh is a screen, not a final stability claim.
+
+The otherwise identical luminous root-16 job `356554` also completed
+`3 t_dyn` in 9 minutes 22 seconds.  Injecting `1.1631598e5 L_sun` raised the
+final radial Mach RMS to `0.1046`, the radial kinetic energy to
+`2.49e-3 |W|`, and the mean-radius drift to `2.70%`.  The flow remains highly
+noncoherent (`0.017%` coherent radial fraction), but the final-one-dynamical-
+time kinetic-energy slope is `+0.415/t_dyn`; job `356588` therefore extends it
+to `6 t_dyn` before deciding whether this is convective saturation or secular
+heating-driven expansion.  Medium root-32 nonluminous continuation job
+`356589` supplies the resolution check.
