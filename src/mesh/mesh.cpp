@@ -934,10 +934,18 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
   nblocal = nblist[Globals::my_rank];
   gids_ = nslist[Globals::my_rank];
   gide_ = gids_ + nblocal - 1;
+  // Some MPI-IO implementations fail a collective read when each rank uses a
+  // different explicit MeshBlock offset.  Restart I/O is infrequent, so allow
+  // a robust independent-read path without changing the file format.
+  const bool restart_independent_io = pin->GetOrAddBoolean(
+      "mesh", "restart_independent_io", false);
+  if (restart_independent_io && Globals::my_rank == 0) {
+    std::cout << "Restart MeshBlock I/O mode: independent" << std::endl;
+  }
   char *mbdata = new char[datasize];
   my_blocks.NewAthenaArray(nblocal);
   for (int i=gids_; i<=gide_; i++) {
-    if (i - gids_ < nbmin) {
+    if (!restart_independent_io && i - gids_ < nbmin) {
       // load MeshBlock (parallel)
       const auto blocks_read =
           resfile.Read_at_all(mbdata, datasize, 1, headeroffset+i*datasize);

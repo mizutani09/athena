@@ -33,6 +33,7 @@ preflight_job=${WOR182_PREFLIGHT_JOB:-}
 # dimensions or problem parameters and makes non-default reduced meshes look
 # like broken restart files.  Keep overlays opt-in for deliberate migrations.
 restart_input_overlay=${WOR182_RESTART_INPUT_OVERLAY:-false}
+restart_independent_io=${WOR182_RESTART_INDEPENDENT_IO:-false}
 model_tag=${WOR182_MODEL_TAG:-q025_corot}
 target_time=${WOR182_TARGET_TIME:-0.1}
 cfl=${WOR182_CFL:-0.2}
@@ -137,10 +138,10 @@ git status --short > "$run/git_status.txt"
 sha256sum "$athena_binary" "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'repository=%s\nathena_binary=%s\nathena_sha256=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+printf 'repository=%s\nathena_binary=%s\nathena_sha256=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nrestart_independent_io=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
   "$repository" "$athena_binary" "$actual_athena_sha256" \
   "$restart" "$input" "$preflight_job" \
-  "$restart_input_overlay" "$model_tag" \
+  "$restart_input_overlay" "$restart_independent_io" "$model_tag" \
   "$target_time" "$cfl" "$nlim" "$integrator" "$xorder" \
   "$restart_dcycle" "$history_dcycle" "$slice_output_dt" "$fgmres_threshold" \
   "$fgmres_restart" "$fgmres_max_iterations" "$fgmres_mg_vcycles" \
@@ -176,6 +177,7 @@ fi
   srun --nodes="$job_nodes" -n"$launch_tasks" \
   --ntasks-per-node="$tasks_per_node" \
   "$athena_binary" "${restart_arguments[@]}" -d "$run" \
+  mesh/restart_independent_io="$restart_independent_io" \
   time/integrator="$integrator" time/xorder="$xorder" \
   time/cfl_number="$cfl" time/nlim="$nlim" time/tlim="$target_time" \
   time/ncycle_out=1 \
