@@ -1,0 +1,8 @@
+source_commit=8c5a659462667a8881d406b5f67459624e60f882
+source_tree=4cf09699fae97b59dc11dfa9455789a5e0ea4103
+configure=python3 configure.py --prob=protostellar_core_fld --coord=cartesian --eos=general/eos_table -b --grav=mg -nrmgfld --flux=hlld_fld --nscalars=1 -hdf5 -mpi
+build=make -j12
+binary_sha256=61f4ade67c927357e5278cee37e075df5ee220528fb61406787a0fa20d976891
+eos_sha256=742a3456923d4c7056c3705accbcc793af3e0c79408a2f597a0cd9271b13ba43
+opacity_sha256=6c42445452bca6aeca1253f31ab049b2ff107dea3601f946b4c61c93db022f94
+mpicxx_version=g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
