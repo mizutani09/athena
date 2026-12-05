@@ -1408,14 +1408,20 @@
       "scripts/analyze_thermal128_response_ranking.py": "9956a7452655d5a2323ae74129947209e28d52842ad0acaa2d17a40debc1a450"
     }
   },
-  "wor119_full_t060_time_series": {
+  "wor119_full_time_series": {
     "job": "356089",
     "candidate_field_sha256": "c5e55cfd0f20295b144a4869ae51029454b333d505197cf8e0e74ee606111428",
     "artifact_hashes": {
-      "wor119_full_time_series.png": "85971aee4de75bb34cdacea2207cd498ce0e95deb93a5543a0649734f33b7031",
-      "wor119_full_time_series_results.json": "2e6a129ddfb85bcc50853e36f04d0e03c61ef67daaf0efae7af0d0c0a98796d2",
+      "wor119_full_time_series.png": "8432468ab039dfd9b5ab361d22daf9d17b352837c78e22ba5a472ff7e6391833",
+      "wor119_full_time_series_results.json": "e7cdc57585d8b1dd80e29824d1c2ddef90b7f30b42e5933cbf61e6aefe266f3c",
       "scripts/analyze_wor119_full_time_series.py": "399ee09b72069c61955c8228fcdf9051f41c3a1313431be04374148f07c99ba8",
-      "logs/wor119_exact_t060_356089.tar.gz": "8e43491a9aa6beca0ff3ef24eb2021bfb7a942780cb568a89f2c0057efbc2539"
-    }
+      "logs/wor119_exact_t060_356089.tar.gz": "8e43491a9aa6beca0ff3ef24eb2021bfb7a942780cb568a89f2c0057efbc2539",
+      "logs/wor119_exact_t075_356094.tar.gz": "94c716ff59c2b04b93b52693e44b5058b00ceb77b7ea79e24229465ee3d2fd04"
+    },
+    "jobs": [
+      "356089",
+      "356094"
+    ],
+    "candidate_t075_field_sha256": "00b3b6ebd71aa6c73f0279410df9085dafdab21484ab1d9e16facd216d410e02"
   }
 }
