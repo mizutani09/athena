@@ -28,12 +28,20 @@ mhd_probs = set(['hb3', 'hgb', 'jgg', 'cpaw', 'field_loop',
                  'orszag_tang', 'rotor', 'resist', 'magnoh'])
 grav_mg_probs = set(['binary_gravity', 'collapse'])
 crdiff_probs = set(['cr_diffusion_mg'])
+# FLD-only problem generators require -nrmgfld.  The full solver is qualified
+# in double precision; compile these separately from the generic float matrix.
+fld_probs = {pgen for pgen in pgen_choices if pgen.startswith('nrfld_')}
+fld_probs.update({'test_opacity_table', 'test_optab_eos',
+                  'simple_convection_lhllc_fld', 'protostellar_core_fld'}
+                 & pgen_choices)
+fld_protostellar = {'protostellar_core_fld'} & pgen_choices
+fld_hydro_probs = fld_probs - fld_protostellar
 # Chemistry problems
 chem_probs = set([pgen for pgen in pgen_choices if pgen[0:5] == 'chem_'])
 # Newtonian Hydro-only or MHD-optional problems are all leftover pgen/ files
 # --rsolver=hllc by default
 hydro_probs = pgen_choices - gr_probs - mhd_probs - grav_mg_probs \
-            - chem_probs - crdiff_probs
+            - chem_probs - crdiff_probs - fld_probs
 # Curvilinear problems
 # Define configure flags for each set:
 gr_args = ['g', 't', '-coord=minkowski']
@@ -59,7 +67,7 @@ def prepare(**kwargs):
             # "make clean" and link into executable only for the first problem
             # in the set that shares ./configure.py flags (except --pgen)
             first = True
-            for pgen in pgen_set:
+            for pgen in sorted(pgen_set):
                 if first:
                     athena.configure(*args_lcl, prob=pgen, **kwargs)
                     athena.make(clean_first=True, obj_only=False)
@@ -67,6 +75,18 @@ def prepare(**kwargs):
                 else:
                     athena.configure(*args_lcl, prob=pgen, **kwargs)
                     athena.make(clean_first=False, obj_only=True)
+    # Keep FLD-only pgens in the matrix using supported double-precision
+    # configurations.  The collapse pgen additionally needs MHD and MG gravity.
+    first = True
+    for pgen in sorted(fld_hydro_probs):
+        athena.configure('nrmgfld', 'hdf5', 'mpi',
+                         prob=pgen, eos='adiabatic', **kwargs)
+        athena.make(clean_first=first, obj_only=not first)
+        first = False
+    for pgen in sorted(fld_protostellar):
+        athena.configure('b', 'nrmgfld', 'hdf5', 'mpi',
+                         prob=pgen, eos='general/eos_table', grav='mg', **kwargs)
+        athena.make(clean_first=True, obj_only=False)
 
 
 # Run Athena++
