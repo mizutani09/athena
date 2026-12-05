@@ -1,0 +1,346 @@
+{
+  "status": "complete_with_accuracy_gap",
+  "selected": [
+    "couple",
+    "diffusion",
+    "marshak",
+    "streaming",
+    "shock_tube",
+    "radiative_shock",
+    "advection_pulse",
+    "static_equilibrium",
+    "thermal_wave",
+    "closed_box",
+    "fgmres_amr_restart",
+    "mixed_frame"
+  ],
+  "cases": {
+    "couple": {
+      "status": "passed",
+      "overview": "simple 2 \u4ef6\u3001sweep 4 \u4ef6\u3002\u5f8c\u534a\u8aa4\u5dee \u6700\u5927 0.00023",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/coupling_sweep.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "couple",
+            "--run-timeout",
+            "86400",
+            "--max-cores",
+            "4",
+            "--steps",
+            "4",
+            "--dt-values",
+            "1e-5",
+            "1e-4"
+          ],
+          "log": "logs/couple.log",
+          "resource": "resources/couple.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 837244,
+          "peak_athena_rss_sum_kib": 33400,
+          "mpi_rank_hwm_kib": {
+            "pid:2742318": 24120,
+            "pid:2742368": 33400,
+            "pid:2742484": 22764,
+            "pid:2742537": 13160,
+            "pid:2742560": 24220
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "couple/index.html"
+    },
+    "diffusion": {
+      "status": "passed",
+      "overview": "\u7a7a\u9593 2.05 \u6b21\u3001\u6642\u9593 1.00 \u6b21",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/diffusion_validation.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "diffusion",
+            "--run-timeout",
+            "86400",
+            "--max-cores",
+            "4",
+            "--resolutions",
+            "16",
+            "32",
+            "64",
+            "--base-steps",
+            "40"
+          ],
+          "log": "logs/diffusion.log",
+          "resource": "resources/diffusion.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 847564,
+          "peak_athena_rss_sum_kib": 174408,
+          "mpi_rank_hwm_kib": {
+            "pid:2591004": 14556,
+            "0": 43632,
+            "1": 43832,
+            "2": 43680,
+            "3": 43428
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "diffusion/index.html"
+    },
+    "marshak": {
+      "status": "passed",
+      "overview": "N64 \u306e\u6700\u7d42 L1 0.348%",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/marshak_validation.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "marshak",
+            "--run-timeout",
+            "86400",
+            "--max-cores",
+            "4",
+            "--resolutions",
+            "32",
+            "64",
+            "--steps",
+            "170"
+          ],
+          "log": "logs/marshak.log",
+          "resource": "resources/marshak.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 850320,
+          "peak_athena_rss_sum_kib": 241104,
+          "mpi_rank_hwm_kib": {
+            "pid:2594526": 14616,
+            "0": 120612,
+            "1": 120492
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "marshak/index.html"
+    },
+    "streaming": {
+      "status": "passed",
+      "overview": "50% \u524d\u7dda\u306e\u6700\u5927\u4f4d\u7f6e\u5dee -8.55 cm",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/streaming_validation.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "streaming",
+            "--run-timeout",
+            "86400",
+            "--max-cores",
+            "4"
+          ],
+          "log": "logs/streaming.log",
+          "resource": "resources/streaming.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 855356,
+          "peak_athena_rss_sum_kib": 525208,
+          "mpi_rank_hwm_kib": {
+            "0": 131232,
+            "1": 131408,
+            "2": 131564,
+            "3": 131004
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "streaming/index.html"
+    },
+    "shock_tube": {
+      "status": "passed",
+      "overview": "Newton \u53b3\u5bc6\u53ce\u675f 3997/3997 step\u3001Tgas L1 0.82%",
+      "commands": [
+        {
+          "recovered_completed_child_report": true,
+          "prior_status": "failed",
+          "resource_monitor_incomplete": false
+        }
+      ],
+      "report": "shock_tube/index.html"
+    },
+    "radiative_shock": {
+      "status": "accuracy_not_met",
+      "overview": "Mach 2/5 Trad L1 0.557% / 0.295%; Mach 5 \u30b9\u30d1\u30a4\u30af\u518d\u73fe 2.5%",
+      "commands": [
+        {
+          "recovered_completed_child_report": true,
+          "prior_status": "failed",
+          "resource_monitor_incomplete": false
+        }
+      ],
+      "report": "radiative_shock/index.html"
+    },
+    "advection_pulse": {
+      "status": "passed",
+      "overview": "\u79fb\u6d41\u3042\u308a/\u306a\u3057 Tgas L1 0.314%",
+      "commands": [
+        {
+          "recovered_completed_child_report": true,
+          "prior_status": "failed",
+          "resource_monitor_incomplete": false
+        }
+      ],
+      "report": "advection_pulse/index.html"
+    },
+    "static_equilibrium": {
+      "status": "passed",
+      "overview": "Tgas \u6700\u5927\u76f8\u5bfe\u305a\u308c 0%",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/static_equilibrium_validation.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "static_equilibrium",
+            "--run-timeout",
+            "86400",
+            "--mpi-ranks",
+            "4",
+            "--nx",
+            "32"
+          ],
+          "log": "logs/static_equilibrium.log",
+          "resource": "resources/static_equilibrium.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 1244232,
+          "peak_athena_rss_sum_kib": 239284,
+          "mpi_rank_hwm_kib": {
+            "pid:2744020": 14728,
+            "0": 60796,
+            "1": 59560,
+            "2": 59228,
+            "3": 59700
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "static_equilibrium/index.html"
+    },
+    "thermal_wave": {
+      "status": "passed",
+      "overview": "\u9ad8\u89e3\u50cf\u5ea6 AMR Tgas L1 0.868%",
+      "commands": [
+        {
+          "imported_from": "/home/kosuke/simulation/fld_release_thermal_20261206/final_source",
+          "typography_normalized_html_files": 1
+        }
+      ],
+      "report": "thermal_wave/index.html"
+    },
+    "closed_box": {
+      "status": "passed",
+      "overview": "\u5168\u30a8\u30cd\u30eb\u30ae\u30fc\u6700\u5927\u76f8\u5bfe\u305a\u308c 8.8e-15",
+      "commands": [
+        {
+          "imported_from": "/home/kosuke/simulation/fld_release_closed_box_20261206/final_source",
+          "typography_normalized_html_files": 1
+        }
+      ],
+      "report": "closed_box/index.html"
+    },
+    "fgmres_amr_restart": {
+      "status": "passed",
+      "overview": "\u518d\u8d77\u52d5\u5f8c\u306e\u6700\u5927\u76f8\u5bfe L1 0",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/fgmres_amr_restart_validation.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "fgmres_amr_restart",
+            "--max-cores",
+            "4",
+            "--timeout",
+            "86400"
+          ],
+          "log": "logs/fgmres_amr_restart.log",
+          "resource": "resources/fgmres_amr_restart.json",
+          "returncode": 0,
+          "peak_process_tree_rss_kib": 896720,
+          "peak_athena_rss_sum_kib": 164260,
+          "mpi_rank_hwm_kib": {
+            "pid:2664448": 126576,
+            "pid:2664632": 119012,
+            "pid:2664683": 121584,
+            "0": 83668,
+            "1": 83036
+          },
+          "oom_classification": "none"
+        }
+      ],
+      "report": "fgmres_amr_restart/index.html"
+    },
+    "mixed_frame": {
+      "status": "passed",
+      "overview": "7 \u6bd4\u8f03\u3001Jacobian \u8a3a\u65ad passed",
+      "commands": [
+        {
+          "command": [
+            "/usr/bin/python3",
+            "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206/tst/nrfld_validation/run_mixed_frame_matrix.py",
+            "--output-root",
+            "/home/kosuke/simulation/fld_release_full_validation_20261206/final_source",
+            "--run-name",
+            "mixed_frame",
+            "--mpi-ranks",
+            "4",
+            "--run-timeout",
+            "86400",
+            "--preset",
+            "fast"
+          ],
+          "log": "logs/mixed_frame.log",
+          "resource": "resources/mixed_frame.json",
+          "returncode": 1,
+          "peak_process_tree_rss_kib": 1353484,
+          "peak_athena_rss_sum_kib": 170888,
+          "mpi_rank_hwm_kib": {
+            "0": 44336,
+            "1": 42820,
+            "2": 42684,
+            "3": 42680
+          },
+          "oom_classification": "none"
+        },
+        {
+          "recovered_completed_child_report": true,
+          "prior_status": "failed",
+          "resource_monitor_incomplete": false
+        }
+      ],
+      "report": "mixed_frame/index.html"
+    }
+  },
+  "tier": "fast",
+  "layout": "direct",
+  "started_at": "2026-12-05T15:53:34.763025+00:00",
+  "max_concurrent_heavy_cases": 1,
+  "max_cores": 4,
+  "import_sources": {
+    "thermal_wave": "/home/kosuke/simulation/fld_release_thermal_20261206/final_source",
+    "closed_box": "/home/kosuke/simulation/fld_release_closed_box_20261206/final_source"
+  },
+  "finished_at": "2026-12-05T17:11:23.596976+00:00"
+}

@@ -1,0 +1,33 @@
+{
+  "quadrature_order": 7,
+  "cases": {
+    "uniform64_final": {
+      "initial": {
+        "elapsed_time_s": 0.0,
+        "numerical_shell_front_10K_cm": 59.69856564623149,
+        "cell_average_reference_shell_front_10K_cm": 59.700871771532825,
+        "Tgas_contrast_L1": 0.0008267053512367267
+      },
+      "final": {
+        "elapsed_time_s": 1.0000000116860974e-07,
+        "numerical_shell_front_10K_cm": 60.75429256139995,
+        "cell_average_reference_shell_front_10K_cm": 61.22006751568556,
+        "Tgas_contrast_L1": 0.0034026525772191795
+      }
+    },
+    "amr32_final": {
+      "initial": {
+        "elapsed_time_s": 0.0,
+        "numerical_shell_front_10K_cm": 59.69856564623149,
+        "cell_average_reference_shell_front_10K_cm": 59.700871771532825,
+        "Tgas_contrast_L1": 0.0008267053512367267
+      },
+      "final": {
+        "elapsed_time_s": 1.0000000116860974e-07,
+        "numerical_shell_front_10K_cm": 60.75429256139995,
+        "cell_average_reference_shell_front_10K_cm": 61.22006751568556,
+        "Tgas_contrast_L1": 0.0034026525772191795
+      }
+    }
+  }
+}

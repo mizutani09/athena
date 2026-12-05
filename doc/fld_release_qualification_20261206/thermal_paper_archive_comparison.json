@@ -1,0 +1,521 @@
+{
+  "cases": {
+    "uniform64": {
+      "00000": {
+        "paper_gzip_sha256": "2979731c53eda7a061ddf92a74891bdbdaf206de4ce87a43cf584c9edbe67700",
+        "matched_hdf_sha256": "91a3bbed581388171e9874179b8da4c7f7c028ff94dfcc7d35094ad944520835",
+        "datasets": {
+          "Levels": {
+            "present_in_both": true,
+            "shape_old": [
+              512
+            ],
+            "shape_new": [
+              512
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "LogicalLocations": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              3
+            ],
+            "shape_new": [
+              512,
+              3
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "user_out_var": {
+            "present_in_both": true,
+            "shape_old": [
+              6,
+              512,
+              8,
+              8,
+              8
+            ],
+            "shape_new": [
+              6,
+              512,
+              8,
+              8,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        },
+        "all_datasets_equal": true
+      },
+      "00001": {
+        "paper_gzip_sha256": "821d80cb7440a27be1b2b97cd84ab1b5730782cdc01ed7655e8a60d1d0276a1f",
+        "matched_hdf_sha256": "6586f82a13533469eaae85413f6de4f7783e33f49f4f1f357067542d00a7eae3",
+        "datasets": {
+          "Levels": {
+            "present_in_both": true,
+            "shape_old": [
+              512
+            ],
+            "shape_new": [
+              512
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "LogicalLocations": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              3
+            ],
+            "shape_new": [
+              512,
+              3
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "user_out_var": {
+            "present_in_both": true,
+            "shape_old": [
+              6,
+              512,
+              8,
+              8,
+              8
+            ],
+            "shape_new": [
+              6,
+              512,
+              8,
+              8,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3f": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              9
+            ],
+            "shape_new": [
+              512,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3v": {
+            "present_in_both": true,
+            "shape_old": [
+              512,
+              8
+            ],
+            "shape_new": [
+              512,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        },
+        "all_datasets_equal": true
+      }
+    },
+    "amr32": {
+      "00000": {
+        "paper_gzip_sha256": "39a1720a1ebbcc5b0bc85acb1d113e579090f37b8e5b3275f217ce26896a8a1d",
+        "matched_hdf_sha256": "a20ed7aa7b0da2c2a437d20a4179e36f12c67d34320208f54832f59d5f29e7c2",
+        "datasets": {
+          "Levels": {
+            "present_in_both": true,
+            "shape_old": [
+              120
+            ],
+            "shape_new": [
+              120
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "LogicalLocations": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              3
+            ],
+            "shape_new": [
+              120,
+              3
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "user_out_var": {
+            "present_in_both": true,
+            "shape_old": [
+              6,
+              120,
+              8,
+              8,
+              8
+            ],
+            "shape_new": [
+              6,
+              120,
+              8,
+              8,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        },
+        "all_datasets_equal": true
+      },
+      "00001": {
+        "paper_gzip_sha256": "89f1a82948470e37a161c11e1c00ed87b17e2dc7414722c90e693c3ae6cadb7d",
+        "matched_hdf_sha256": "1306d8852f1959774539ca30739625e96c4d0b3d232458664040c1dbfd088e3d",
+        "datasets": {
+          "Levels": {
+            "present_in_both": true,
+            "shape_old": [
+              120
+            ],
+            "shape_new": [
+              120
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "LogicalLocations": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              3
+            ],
+            "shape_new": [
+              120,
+              3
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "user_out_var": {
+            "present_in_both": true,
+            "shape_old": [
+              6,
+              120,
+              8,
+              8,
+              8
+            ],
+            "shape_new": [
+              6,
+              120,
+              8,
+              8,
+              8
+            ],
+            "equal": false,
+            "max_abs_difference": 1.9229626518697845e-16
+          },
+          "x1f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x1v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x2v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3f": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              9
+            ],
+            "shape_new": [
+              120,
+              9
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          },
+          "x3v": {
+            "present_in_both": true,
+            "shape_old": [
+              120,
+              8
+            ],
+            "shape_new": [
+              120,
+              8
+            ],
+            "equal": true,
+            "max_abs_difference": 0.0
+          }
+        },
+        "all_datasets_equal": false
+      }
+    }
+  },
+  "all_datasets_equal": false
+}

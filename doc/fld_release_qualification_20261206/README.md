@@ -42,7 +42,8 @@ on 2026-12-06. Paper-ready verification data are archived separately below.
 | --- | --- | --- |
 | Standard `nrmgfld` regression on final `src/` tree `6c1200...` | **9/9 PASS** after updating the standalone single-precision closure-header probe to respect the full-solver precision guard | [Full regression log](artifacts/regression/nrmgfld_final_9.log.gz) |
 | Corrected closed-box conservation on final `src/` tree `6c1200...` | Five tolerance/CFL controls PASS; maximum relative mass drift `8.66e-15`, total-energy drift `8.77e-15`. All five case summaries are exactly equal to the predecessor source | [Inputs, logs, histories, plots and hashes](artifacts/closed_box_final/README.md) |
-| 3D thermal wave on final `src/` tree `6c1200...` | Four uniform/AMR cases PASS; 101/101 strict Newton steps in each high-resolution pair. At `dx=6.25 cm`, Uniform and AMR each give `Tgas` contrast L1 `0.00868229809`; mass drift zero, total-energy drifts `7.19e-15` and `6.20e-16`. All 92 saved HDF files and 828 datasets match the predecessor source numerically | [Inputs, logs, high-resolution fields, plots and hashes](artifacts/thermal_wave_final/README.md), [replay comparison](thermal_replay_results.json), [script](analyze_thermal_replay.py) |
+| 3D thermal wave point-initialized control on final `src/` tree `6c1200...` | Four uniform/AMR cases PASS; 101/101 strict Newton steps in each high-resolution pair. At `dx=6.25 cm`, both give point-sampled-reference contrast L1 `0.00868229809`; mass drift zero, energy drifts `7.19e-15` and `6.20e-16`. All 92 saved HDF files and 828 datasets match the predecessor source numerically | [Control receipt](artifacts/thermal_wave_final/README.md), [replay comparison](thermal_replay_results.json), [script](analyze_thermal_replay.py) |
+| Paper-ready 3D thermal wave with cell-average initialization and reference on final source | Uniform 64 and AMR root 32 at the same `dx=6.25 cm` each complete 101/101 strict Newton steps. Their 10 K shell front is `60.75429 cm` versus the projected similarity reference `61.22007 cm`; both give contrast L1 `0.003402653`. Mass drift is zero, energy drift is `+4.97e-15` and `-2.24e-15`; AMR and uniform saved leaf temperatures agree | [Full matched receipt, plots and hashes](artifacts/thermal_wave_matched_final/README.md), [analysis script](analyze_thermal_matched.py), [comparison to the earlier paper diagnostic](thermal_paper_archive_comparison.json) |
 | Fresh table-EOS/opacity adaptive AMR on pre-diagnostic source | 100/100 physical Newton updates, 256 ordinary FGMRES solves with true relative residual at most `9.94470e-8`; no cap or inexact acceptance | [Plain-threshold report](../fld_table_eos_plain_threshold_20261206/README.md) |
 | Predecessor-source table-EOS/opacity adaptive AMR, `src/` tree `8d9263...` | **30/30 Newton steps**, 71 FGMRES solves, all ordinary true residuals at most `9.94470e-8`; no nonstandard acceptance. The full-precision history is byte-identical to the earlier control, and every saved HDF numeric array is equal | [Replay results](table_replay_results.json), [input/log/field/hash receipt](artifacts/table_exact_30cycle/), [comparison script](analyze_table_replay.py) |
 | Final-source table-EOS/opacity adaptive AMR, `src/` tree `6c1200...` | **30/30 Newton steps**, 71 FGMRES solves, maximum true relative residual `9.94470e-8` at ordinary target `1e-7`, no nonstandard acceptance. The full-precision history is byte-identical to the plain-threshold control and all 10 final-field datasets are numerically equal | [Final replay results](table_final_replay_results.json), [input/log/field/hash receipt](artifacts/table_final_30cycle/), [comparison script](analyze_table_replay.py) |
@@ -54,17 +55,26 @@ on 2026-12-06. Paper-ready verification data are archived separately below.
 | Additional standard radiation, diffusion, OpenMP and fourth-order hydro regression | **19/19 PASS**, including NR radiation 3/3, implicit radiation 3/3, diffusion 10/10, OpenMP 1/1 and fourth-order hydro 2/2 | Local `fld_release_regression_20261206_extra.log` |
 | Advected radiation pulse on the immediately preceding source | **PASS** after counting a guarded backward retry as the final status of its physical step: static 1729/1729 and moving 1778/1778 strict accepted updates; no relaxed accepts | Local `fld_release_full_validation_20261206/final_source/advection_pulse/summary.json`, effective inputs and solver logs |
 | Mach-2/Mach-5 radiative shock fast smoke test | Both N64 runs complete. Mach-2 meets all profile and spike checks; Mach-5 bulk L1 agrees within 1.4%, but its 93.75 cm cell width cannot resolve the temperature spike and fails the spike-only acceptance gate (20.0% peak error, 2.54% spike-amplitude recovery) | Local `fld_release_full_validation_20261206/final_source/radiative_shock/summary.json`; higher-resolution historical evidence in the error audit |
+| 12-case NR-FLD fast validation suite | **11/12 scientific PASS**. The only accuracy gap is the known N64 Mach-5 spike resolution; all jobs terminate cleanly. Static equilibrium and corrected shock tube pass. Harness retry accounting and process monitoring have been fixed | [Suite status and 256 compressed receipts](artifacts/fast_suite/README.md) |
 
-The thermal-wave AMR high-resolution case has 56 coarse and 64 refined
-MeshBlocks, versus 512 uniform MeshBlocks at the same finest spacing. The
-AMR–uniform comparison in the saved single-precision HDF fields is zero to
-file precision, including coarse cells adjacent to refinement. This does not
-assert bitwise equality of internal double-precision states. The measured
-10 K front at the final time is `59.71844 cm` in both grids; the similarity
-reference is `55.48039 cm`. The front threshold already differs at the
-initial time because the sampled initial profile and threshold convention
-are distinct from the continuous similarity front; this is not evidence of
-an AMR-specific propagation error.
+The matched thermal-wave AMR high-resolution case has 56 coarse and 64
+refined MeshBlocks, versus 512 uniform MeshBlocks at the same finest spacing.
+The AMR–uniform comparison in the saved HDF fields is zero to file precision,
+including coarse cells adjacent to refinement. This does not assert bitwise
+equality of internal double-precision states. The old paper diagnostic and
+the final-source matched run have exactly equal initial HDF datasets and
+uniform final datasets; the AMR final user field differs by at most
+`1.923e-16`, a floating-point rounding effect.
+
+The continuous pointwise 10 K similarity front is `55.48039 cm`. That is a
+different observable from the numerical *shell-interpolated* 10 K front.
+Cell projection and radial shell averaging move the similarity reference
+crossing to `61.22007 cm`; the measured shell front is `60.75429 cm`, or
+`0.46577 cm` inside that projected reference. The cell-average reference
+reduces the final contrast L1 from a point-sampled comparison's `0.03262`
+to `0.00340265` for the same numerical field. The matched initializer and
+7-point reference quadrature reproduce the earlier paper diagnostic metrics
+exactly. No opacity floor or other physical parameter was changed.
 The AMR adoption blocker stated in the immutable 2026-12-05 paper-data
 package applies to its older frozen source. The final-source run above
 resolves that blocker; the earlier package and its 68-file hash manifest are
@@ -122,8 +132,9 @@ their original execution-source and binary receipts.
 
 ## Remaining release gates
 
-The broad standard HD/MHD/gravity/EOS/AMR/MPI/output/PGen regression and the
-12-case FLD fast validation suite are running. Initial standard results found
+The broad standard PGen compilation matrix is still running. The 12-case
+FLD fast validation suite finished with 11 passes and the known N64 Mach-5
+spike accuracy gap documented above. Initial standard results found
 an unallocated FLD face-velocity write in non-FLD LHLLD MHD, now fixed and
 reproduced in the 769-cycle carbuncle control. The initial HDF5 failures
 required this host's parallel-HDF5 compiler wrapper; a separate legacy EOS
@@ -195,6 +206,9 @@ The local raw work is outside the Git tree under `/home/kosuke/simulation/`:
   `fld_release_thermal_final_src6c_20261206/final/` contain effective inputs,
   source/binary hashes, logs, outputs, JSON summaries and plots. Essential
   portions are in this Git report's `artifacts/` tree.
+- `fld_release_thermal_matched_src6c_20261206/matched/` contains the
+  cell-average initialized Uniform/AMR paper pair; its 7-point reference
+  analysis and selected full 3D fields are archived in this report.
 - `fld_release_full_validation_20261206/final_source/` contains the running
   FLD suite.
 - `fld_release_table_exact_20261206/` contains the predecessor-source

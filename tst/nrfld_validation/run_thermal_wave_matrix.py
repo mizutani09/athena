@@ -32,6 +32,8 @@ def main():
     parser.add_argument("--build-timeout", type=float, default=900)
     parser.add_argument("--run-timeout", type=float, default=21600)
     parser.add_argument("--reuse-build", type=Path)
+    parser.add_argument("--analytic-init-cell-average", action="store_true",
+                        help="Initialize gas/radiation conserved energies by cell quadrature.")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     if min(args.mpi_ranks, args.build_jobs, args.build_timeout, args.run_timeout) <= 0:
@@ -81,6 +83,8 @@ def main():
                    "nrfld/fgmres_threshold=1e-8", "nrfld/nr_threshold=1e-7",
                    "nrfld/threshold=1e-10", "nrfld/failure_policy=abort",
                    f"job/problem_id={tag}"]
+        if args.analytic_init_cell_average:
+            updates.append("problem/analytic_init_cell_average=true")
         materialize_input(template, directory / "input.used", updates)
         command = ["/usr/bin/time", "-v", "-o", str(directory / "resources.txt"),
                    "mpirun", "-np", str(args.mpi_ranks), str(executable),
