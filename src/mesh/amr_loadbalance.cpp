@@ -95,12 +95,24 @@ void Mesh::CalculateLoadBalance(double *clist, int *rlist, int *slist, int *nlis
     }
     mycost += clist[i];
     rlist[i] = j;
-    if (mycost >= targetcost && j>0) {
+    // Keep at least one remaining MeshBlock for every remaining rank.  A
+    // restart can carry strongly heterogeneous measured costs; without the
+    // i==j guard, the greedy target can consume too many blocks on high ranks
+    // and leave one or more low ranks absent from rlist.  Their uninitialized
+    // slist entries then produce negative neighbor local IDs and invalid MPI
+    // tags during boundary setup.
+    if ((mycost >= targetcost || i == j) && j>0) {
       j--;
       totalcost -= mycost;
       mycost = 0.0;
       targetcost = totalcost/(j+1);
     }
+  }
+  if (j != 0) {
+    msg << "### FATAL ERROR in CalculateLoadBalance" << std::endl
+        << "Unable to assign at least one MeshBlock to every MPI rank."
+        << std::endl;
+    ATHENA_ERROR(msg);
   }
   slist[0] = 0;
   j = 0;
