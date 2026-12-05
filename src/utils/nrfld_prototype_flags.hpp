@@ -10,7 +10,6 @@ struct DefaultMode {
   bool test_c = false;
   bool mach5 = false;
   bool fixed_limiter = false;
-  bool thermal_wave = false;
 };
 
 inline DefaultMode &Mode() {
@@ -43,13 +42,12 @@ inline void SetTangentialOverride(int value) {
 }
 
 inline void ConfigureDefault(bool enabled, bool test_c, bool mach5,
-                             bool fixed_limiter, bool thermal_wave) {
+                             bool fixed_limiter) {
   DefaultMode &mode = Mode();
   mode.enabled = enabled;
   mode.test_c = test_c;
   mode.mach5 = mach5;
   mode.fixed_limiter = fixed_limiter;
-  mode.thermal_wave = thermal_wave;
 }
 
 inline bool Legacy() {
@@ -78,11 +76,10 @@ inline bool CenteredFaceTrial() {
 
 inline bool TangentialReconstruction() {
   const int override = TangentialOverride();
-  // Thermal-wave front cells can acquire negative fine ghost Er from the
-  // tangential offset. The common-face, zero-offset form remains conservative.
+  // Coarse-side subface values use a common positivity scale at AMR faces.
   return Enabled() && (override >= 0 ? override != 0 : FlagOrDefault(
       "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION",
-      DefaultEnabled() && !Mode().thermal_wave));
+      DefaultEnabled()));
 }
 
 inline bool SeriesResistance() {

@@ -373,7 +373,8 @@ int CellCenteredBoundaryVariable::LoadBoundaryBufferToCoarser(Real *buf,
       && NRFLDPrototype::TangentialReconstruction();
   auto effective_delta=[&](int n,int face,int k,int j,int i) {
     const Real correction=tangential_delta
-        ? NRFLDFaceReconstruction::TangentialOffset(var,n,pmb,face,k,j,i)
+        ? NRFLDFaceReconstruction::PositiveTangentialOffset(
+            var,pmb->pnr->u_,pmb->pnr->coarse_u_,pmb,face,k,j,i)
         : 0.0;
     return var(n,k,j,i)-correction;
   };

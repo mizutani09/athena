@@ -231,7 +231,7 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   NRFLDPrototype::ConfigureDefault(pmb->pmy_mesh->multilevel
       && (test_c_problem || mach5_problem || thermal_wave_problem),
       test_c_problem, mach5_problem,
-      fixed_flux_limiter, thermal_wave_problem);
+      fixed_flux_limiter);
   if (NRFLDPrototype::Legacy()
       && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE")) {
     std::stringstream msg;
