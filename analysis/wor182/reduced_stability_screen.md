@@ -97,8 +97,18 @@ nodes.  It remained conservative (mass drift `-4.26e-6`, source-adjusted
 energy drift `-1.69e-4 |W|`) and its final flow was noncoherent convection:
 radial Mach RMS `0.0850`, radial kinetic energy `1.73e-3 |W|`, and coherent
 radial kinetic energy only `0.047%` of the radial component.  Its late kinetic
-energy was still increasing, so a fresh-start `6 t_dyn` replication is job
-`356584`; the coarse mesh is a screen, not a final stability claim.
+energy was still increasing, so fresh-start job `356584` extended the same
+case to `6 t_dyn`.  It completed in 18 minutes 18 seconds with mass drift
+`-6.61e-6` and source-adjusted energy drift `-2.18e-4 |W|`.  Over its final
+dynamical time the radial kinetic energy was flat (`-0.0071/t_dyn`) and total
+perturbation kinetic energy grew only `+0.042/t_dyn`; the coherent radial
+fraction fell to `0.0038%`.  Nonradial kinetic energy and mean radius still
+change slowly, so job `356604` extended the screen to `10 t_dyn`.  In the
+final dynamical time its Mach RMS slope was `-0.0019/t_dyn`, total kinetic-
+energy slope `+0.021/t_dyn`, nonradial kinetic-energy slope `-0.039/t_dyn`,
+mean-radius slope `+0.0024/t_dyn`, and coherent radial fraction `0.025%`.
+This is statistically stationary, bounded convection on the coarse mesh.
+It remains a screening result rather than a photospheric validation.
 
 The otherwise identical luminous root-16 job `356554` also completed
 `3 t_dyn` in 9 minutes 22 seconds.  Injecting `1.1631598e5 L_sun` raised the
@@ -110,6 +120,21 @@ to `6 t_dyn` before deciding whether this is convective saturation or secular
 heating-driven expansion.  Medium root-32 nonluminous continuation job
 `356602` supplies the resolution check.
 
+That root-32 nonrotating run reached `3 t_dyn` with radial Mach RMS `0.0320`,
+radial kinetic energy `2.85e-4 |W|`, coherent radial fraction `1.5e-6`, and
+only `0.050%` additional mean-radius drift from `1` to `3 t_dyn`.  Its radial
+kinetic energy is about one sixth of the root-16 value, confirming that coarse
+resolution amplifies the transient.  Job `356610` extends this promising
+medium mesh to `6 t_dyn`.
+
+At `6 t_dyn`, the luminous nonrotating case remained numerically robust but
+had not become stationary: radial Mach RMS was `0.186`, total perturbation
+kinetic energy grew `+0.121/t_dyn`, and mean radius grew `+0.0172/t_dyn` over
+the final dynamical time.  The coherent radial fraction was only `0.188%`, so
+this is not a coherent radial instability; it may be the envelope response to
+continuous `1.1631598e5 L_sun` injection.  Job `356608` extends it to
+`10 t_dyn` to distinguish saturation from persistent expansion.
+
 Rotating root-32 nonluminous job `356552` completed `3 t_dyn` in 18 minutes
 34 seconds.  It is the strongest reduced-mesh result so far: mass drift
 `-3.41e-7`, source-adjusted energy drift `-1.81e-4 |W|`, angular-momentum
@@ -117,8 +142,18 @@ drift `0.119%`, radial Mach RMS `0.0427`, and mean-radius drift `0.458%`.
 Radial kinetic energy was statistically flat over the final dynamical time
 (`-0.0196/t_dyn`), while nonradial kinetic energy continued to grow.  The
 coherent radial fraction was only `0.114%`, so this is consistent with
-developing convection rather than a radial runaway.  Job `356603` extends it
-to `6 t_dyn`.
+developing convection rather than a radial runaway.  Job `356603` extended it
+to `6 t_dyn`.  Over the final dynamical time, Mach RMS decreased
+`-0.048/t_dyn`, total kinetic energy decreased `-0.0226/t_dyn`, nonradial
+kinetic energy changed only `+0.0095/t_dyn`, and mean radius changed
+`+1.7e-4/t_dyn`.  The coherent radial fraction was `0.043%`.  This is bounded,
+statistically stationary convection in the rotating root-32 FLD model.
+
+The corresponding rotating luminous job `356555` completed `3 t_dyn` with
+mass drift `-4.40e-7`, angular-momentum drift `0.108%`, source-adjusted energy
+drift `-1.94e-4 |W|`, radial Mach RMS `0.0602`, and coherent radial fraction
+`0.0205%`.  Its kinetic energy was still growing from the initial equilibrium,
+so job `356609` extends it to `6 t_dyn`.
 
 ## Restart rank-count failure
 
