@@ -19,8 +19,8 @@ The configuration script now rejects `-float -nrmgfld`: a complete
 single-precision FLD build exposed type mismatches across FLD, Multigrid and
 the FLD Riemann solver, and no single-precision solver accuracy qualification
 exists. Ordinary non-FLD `-float` builds and double-precision FLD
-configurations are supported. The standard PGen compilation matrix is
-running on the corrected source.
+configurations are supported. The corrected standard PGen compilation matrix
+passed all 141 configure/build checks.
 
 The existing optional FGMRES roundoff cap and precision-floor controls remain
 default OFF for historical reproduction. No new cap, precision fallback, or
@@ -51,8 +51,8 @@ on 2026-12-06. Paper-ready verification data are archived separately below.
 | Archived paper-ready coupling, Marshak, shock-tube and closed-box figure data | 68/68 archived-file SHA-256 checks match the original PR #8 package | [Verification package](../fld_paper_verification_20261205/README.md) |
 | Legacy and FLD HDF5 EOS schema | Standard three-field non-FLD EOS test PASS; four- and five-field FLD initialization PASS; three-field FLD table fails early with a specific missing-temperature message | [Synthetic input, logs, and SHA-256 receipt](artifacts/hdf_eos_schema/README.md) |
 | Non-FLD LHLLD MHD carbuncle | The source crash was localized to a write into an unallocated FLD-only face-velocity array; the corrected debug case completed 769 cycles and the full five-flux standard regression passed 1/1 | [Backtrace, reproducer and corrected run](artifacts/lhlld_crash_fix/README.md) |
-| Standard non-FLD regression recovery | Of the initial 21 selected tests, 14 passed immediately; HDF5 compiler adjustment and EOS compatibility recovered 3/3, local FFTW headers recovered 2/2, and the corrected LHLLD run recovered 1/1. The all-PGen compilation matrix is still running | Local standard and focused rerun logs under `/home/kosuke/simulation/fld_release_regression_*20261206.*` |
-| Additional standard radiation, diffusion, OpenMP and fourth-order hydro regression | **19/19 PASS**, including NR radiation 3/3, implicit radiation 3/3, diffusion 10/10, OpenMP 1/1 and fourth-order hydro 2/2 | Local `fld_release_regression_20261206_extra.log` |
+| Standard non-FLD regression recovery | **21/21 PASS** after HDF5 compiler adjustment and EOS compatibility (3), local FFTW headers (2), LHLLD guard (1), and PGen matrix correction (1). The PGen test compiled 141 configurations: 61 generic generators in both precisions and 19 FLD generators in supported double precision | [Full compressed logs and hashes](artifacts/regression/README.md) |
+| Additional standard radiation, diffusion, OpenMP and fourth-order hydro regression | **19/19 PASS**, including NR radiation 3/3, implicit radiation 3/3, diffusion 10/10, OpenMP 1/1 and fourth-order hydro 2/2 | [Full regression log](artifacts/regression/standard_extra_19.log.gz) |
 | Advected radiation pulse on the immediately preceding source | **PASS** after counting a guarded backward retry as the final status of its physical step: static 1729/1729 and moving 1778/1778 strict accepted updates; no relaxed accepts | Local `fld_release_full_validation_20261206/final_source/advection_pulse/summary.json`, effective inputs and solver logs |
 | Mach-2/Mach-5 radiative shock fast smoke test | Both N64 runs complete. Mach-2 meets all profile and spike checks; Mach-5 bulk L1 agrees within 1.4%, but its 93.75 cm cell width cannot resolve the temperature spike and fails the spike-only acceptance gate (20.0% peak error, 2.54% spike-amplitude recovery) | Local `fld_release_full_validation_20261206/final_source/radiative_shock/summary.json`; higher-resolution historical evidence in the error audit |
 | 12-case NR-FLD fast validation suite | **11/12 scientific PASS**. The only accuracy gap is the known N64 Mach-5 spike resolution; all jobs terminate cleanly. Static equilibrium and corrected shock tube pass. Harness retry accounting and process monitoring have been fixed | [Suite status and 256 compressed receipts](artifacts/fast_suite/README.md) |
@@ -130,32 +130,53 @@ free-streaming radiation. These physical model limits are separate from
 the implementation defects fixed above. The selected paper figures retain
 their original execution-source and binary receipts.
 
+## Error-analysis issue disposition
+
+The [separate full audit](https://github.com/mizutani09/athena/blob/515a81f73934c7c3c1c57fa7cc40b105081bd334/doc/fld_error_analysis_20261204/README.md)
+provides each issue's controls, plots, source SHA, logs, rejected hypotheses,
+remaining uncertainty, user cautions, paper wording and code-impact judgment.
+Its calculations ran on their recorded earlier sources; the final-source
+qualification above does not rewrite that provenance.
+
+| Issue | Mechanism and release disposition |
+| --- | --- |
+| [WOR-205](https://linear.app/work-on-fld/issue/WOR-205) | Historical `SEND_FLDADV` task ordering caused non-cancelling periodic mass flux. The corrected schedule and final-source replay conserve mass and total energy to roundoff. No further solver change is needed. |
+| [WOR-206](https://linear.app/work-on-fld/issue/WOR-206) | Initial and reference cell projection, the 10 K front convention, Rosseland floor and finite exchange were separated by controls. The matched final-source Uniform/AMR pair above is the paper candidate; it retains the specified `0.01 cm^-1` floor. |
+| [WOR-207](https://linear.app/work-on-fld/issue/WOR-207) | The saved 13-condition streaming study and discrete operator explain the front delay and widening; one N128, `C=0.05` control attributes 1.43 cm of delay to the lagged limiter. `x0+ct` is a kinematic comparator, not a general exact FLD solution. No release source fix follows from this test. |
+| [WOR-208](https://linear.app/work-on-fld/issue/WOR-208) | Conserved-state cell averaging and shock subcell phase account for much of the Mach-5 temperature-spike discrepancy. The remaining few-kelvin share between shock capture and reference assumptions is bounded, not uniquely assigned. The N64 fast-suite spike gap is a resolution check, not a solver failure. |
+| [WOR-119](https://linear.app/work-on-fld/issue/WOR-119) | The corrected full-layout N1024 shock tube removes the archived pre-shock velocity depression and reduces the local velocity discrepancy by 87.4%. The paper-ready N64/128/1024 comparison is retained with its own execution SHA; no further large run is required. |
+| [WOR-209](https://linear.app/work-on-fld/issue/WOR-209) | Same-restart top-face opacity controls remove the first-stage 96/48 km flux contrast; evolved-state feedback partly offsets the direct face-rule effect over 10 s. Long-term convection and lower-boundary shares remain outside the paper-code release claim. |
+| [WOR-204](https://linear.app/work-on-fld/issue/WOR-204) | Wider FGMRES restart resolves subspace stagnation in the tested cases, but cannot cure strong nonlinear acceptance, hard cold-radiation floors or lagged thin-front coefficients. The final-source table-AMR replay meets ordinary `1e-7` with restart 40 and no cap. |
+
 ## Remaining release gates
 
-The broad standard PGen compilation matrix is still running. The 12-case
-FLD fast validation suite finished with 11 passes and the known N64 Mach-5
-spike accuracy gap documented above. Initial standard results found
+The code-side release regression is complete: final-source NR-FLD 9/9,
+selected standard non-FLD 21/21 after the documented compatibility and host
+dependency fixes, additional standard physics 19/19, and the 141-configuration
+PGen matrix 1/1. The 12-case FLD fast validation suite finished with 11 passes
+and the known N64 Mach-5 spike accuracy gap documented above. Initial
+standard results found
 an unallocated FLD face-velocity write in non-FLD LHLLD MHD, now fixed and
 reproduced in the 769-cycle carbuncle control. The initial HDF5 failures
 required this host's parallel-HDF5 compiler wrapper; a separate legacy EOS
 schema issue was fixed and its standard test passed. Two FFTW gravity tests
 passed after the missing development headers were provided in a local test
-prefix. The full carbuncle rerun passed; the PGen matrix remains active.
+prefix. The full carbuncle rerun and PGen matrix passed.
 
 The FLD suite's first coupling
 sweep initially reported a false failure: all physical steps converged, but
 the analysis counted failed *trial* records from the guarded Newton retry as
 extra time steps. `coupling_sweep.py` now checks the final accepted status per
 cycle/stage. Direct reanalysis of all four saved sweep cases gives four PASS
-results; the suite will be resumed with this corrected analyzer after its
-other cases finish. A second harness fault arose when its process-tree memory
+results; the resumed suite passed the sweep with this corrected analyzer.
+A second harness fault arose when its process-tree memory
 sampler read `/proc` for a child that had just exited: an uncaught
 `ProcessLookupError` abandoned monitoring while the MPI child kept running.
 The sampler now tolerates that race and terminates child processes on any
 unexpected monitor exception. A 100-process rapid-exit stress check and an
-injected exception/child-cleanup check passed. Three affected long-running
-cases are being retained and recovered, with active MPI ranks held within
-the local 12-rank budget. Static equilibrium separately tried to reuse an
+injected exception/child-cleanup check passed. The three affected long-running
+children completed and their reports were recovered, with active MPI ranks
+held within the local 12-rank budget. Static equilibrium separately tried to reuse an
 advection build before the binary existed; the suite now builds that case
 independently. These were validation-harness faults, not solver failures.
 The mixed-frame matrix also completed all 11 calculations, but its first
@@ -191,6 +212,12 @@ software code can be distributed without them. See
 The author still needs to select a release name/tag and DOI, review contributor
 credit and external data terms, and confirm that the manuscript cites each
 figure's actual execution source rather than the later distribution SHA.
+Within the tested Cartesian, cubic-cell, double-precision NR-FLD scope, no
+unresolved implementation defect remains as a fork-code release blocker.
+The cited N64 Mach-5 spike miss is a deliberate under-resolution of a narrow
+feature; the complete high-resolution shock evidence is separate. Formal
+publication, citation metadata and any Princeton upstream submission remain
+author/coauthor decisions.
 The selected historical application figures are scientific evidence with
 their own source receipts; they are not claimed to have been recomputed on
 this candidate. This record qualifies code behavior and does not silently
