@@ -1,0 +1,7 @@
+WOR-209 late selected 48 km same-restart on/off control, 2026-12-05.
+Submitted to XD M-test-a with 12 ranks and 30-minute wall limit each.
+356393: RECONSTRUCT=on, no dependency.
+356394: RECONSTRUCT=off, afterok:356393.
+Both use the archived 344424 final restart at t=97000 s, the same diagnostic
+binary and physical parameters. Only problem/reconstruct_top_face_opacity
+differs. Output histories are scheduled every 0.1 s to t=97010.02 s.

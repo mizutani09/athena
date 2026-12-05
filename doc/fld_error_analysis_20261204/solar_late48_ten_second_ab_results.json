@@ -1,0 +1,95 @@
+{
+  "time_alignment": "common 0.2\u201310.0 s history output ordinal",
+  "sample_count": 99,
+  "cases": {
+    "early_on": {
+      "history_sha256": "6757b4ffb84faa1266807d6b2d1a45a829b5673b1083743bf8c7879468d52ee7",
+      "history_path": "/home/kosuke/simulation/fld_error_runs_20261204/solar_face_10s_xd/solar_face_10s_48_on_356117/out/solar_face_10s_48_on_356117.hst",
+      "first_saved": {
+        "time_s": 90000.2,
+        "top_rad_cgs": 45669300000.0
+      },
+      "top_rad_first_cgs": 45669300000.0,
+      "top_rad_last_cgs": 55546900000.0,
+      "top_rad_mean_cgs": 54309839393.93939,
+      "top_rad_last_1s_mean_cgs": 55678972727.27273,
+      "top_total_last_1s_mean_cgs": 56070190909.09091,
+      "bottom_total_last_1s_mean_cgs": 34790249833.0
+    },
+    "early_off": {
+      "history_sha256": "6cc68c875d5914e81fd7e1a1b96efa4b14ab73f623a39861ae8110502e3269da",
+      "history_path": "/home/kosuke/simulation/fld_error_runs_20261204/solar_face_10s_xd/solar_face_10s_48_off_356118/out/solar_face_10s_48_off_356118.hst",
+      "first_saved": {
+        "time_s": 90000.2,
+        "top_rad_cgs": 45304700000.0
+      },
+      "top_rad_first_cgs": 45304700000.0,
+      "top_rad_last_cgs": 55074900000.0,
+      "top_rad_mean_cgs": 53757570707.07071,
+      "top_rad_last_1s_mean_cgs": 55171572727.27273,
+      "top_total_last_1s_mean_cgs": 55612654545.454544,
+      "bottom_total_last_1s_mean_cgs": 34604675330.63636
+    },
+    "late_on": {
+      "history_sha256": "f072147259b3d9972bb57ed8b8c5f11bfa5f4485709cb0c9ec796625b3e20d7e",
+      "history_path": "/home/kosuke/simulation/fld_error_runs_20261204/solar_late48_10s_xd/solar_face_late10_48_on_356393/out/solar_face_late10_48_on_356393.hst",
+      "first_saved": {
+        "time_s": 97000.1,
+        "top_rad_cgs": 54986800000.0
+      },
+      "top_rad_first_cgs": 54997200000.0,
+      "top_rad_last_cgs": 54896300000.0,
+      "top_rad_mean_cgs": 54750417171.71717,
+      "top_rad_last_1s_mean_cgs": 54806118181.818184,
+      "top_total_last_1s_mean_cgs": 55481536363.63636,
+      "bottom_total_last_1s_mean_cgs": 67882241063.181816
+    },
+    "late_off": {
+      "history_sha256": "0d330c46d0c01d279e3eb18fc9907e1c9d005f95d9d2c5b0fa1b49a87f5dec3f",
+      "history_path": "/home/kosuke/simulation/fld_error_runs_20261204/solar_late48_10s_xd/solar_face_late10_48_off_356394/out/solar_face_late10_48_off_356394.hst",
+      "first_saved": {
+        "time_s": 97000.1,
+        "top_rad_cgs": 53508200000.0
+      },
+      "top_rad_first_cgs": 53766300000.0,
+      "top_rad_last_cgs": 54420900000.0,
+      "top_rad_mean_cgs": 54222796969.69697,
+      "top_rad_last_1s_mean_cgs": 54330472727.27273,
+      "top_total_last_1s_mean_cgs": 55016463636.36364,
+      "bottom_total_last_1s_mean_cgs": 67125691785.36364
+    }
+  },
+  "pairs": {
+    "early": {
+      "first_saved_time_s": 90000.2,
+      "on_over_off_first_saved": 1.0080477301472033,
+      "on_over_off_first": 1.0080477301472033,
+      "on_over_off_at_1s": 1.0082667499535465,
+      "on_over_off_at_2s": 1.013762402500298,
+      "on_over_off_at_5s": 1.0102597478573727,
+      "on_over_off_at_10s": 1.008570147199541,
+      "on_over_off_mean": 1.010262354412036,
+      "on_over_off_last_1s_mean": 1.0091965944334127,
+      "on_minus_off_flux_mean_cgs": 552268686.8686869,
+      "on_minus_off_flux_last_1s_mean_cgs": 507400000.0,
+      "on_minus_off_top_total_last_1s_mean_cgs": 457536363.6363636,
+      "on_minus_off_bottom_total_last_1s_mean_cgs": 185574502.36363637
+    },
+    "late": {
+      "first_saved_time_s": 97000.1,
+      "on_over_off_first_saved": 1.0276331478165963,
+      "on_over_off_first": 1.0228935225224722,
+      "on_over_off_at_1s": 1.0141421659843692,
+      "on_over_off_at_2s": 1.0108150859413079,
+      "on_over_off_at_5s": 1.0082608326535434,
+      "on_over_off_at_10s": 1.0087356144422455,
+      "on_over_off_mean": 1.0097312525120479,
+      "on_over_off_last_1s_mean": 1.0087546367952294,
+      "on_minus_off_flux_mean_cgs": 527620202.02020204,
+      "on_minus_off_flux_last_1s_mean_cgs": 475645454.54545456,
+      "on_minus_off_top_total_last_1s_mean_cgs": 465072727.27272725,
+      "on_minus_off_bottom_total_last_1s_mean_cgs": 756549277.8181819
+    }
+  },
+  "late_minus_early_boost_last_1s_percentage_points": -0.044195763818333234
+}

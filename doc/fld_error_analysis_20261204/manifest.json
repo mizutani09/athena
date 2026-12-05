@@ -1515,5 +1515,23 @@
       "thermal256_floor_nonequilibrium_results.json": "cd873b130e3e0eb5de62033f9d4f30ec4ef7825fb3ae33ca5dcbf8cf8ea27cff",
       "scripts/analyze_thermal256_floor_nonequilibrium.py": "54747f58209f4992807effe66efb99550235d2688394db6d400334329a099e5b"
     }
+  },
+  "solar_face_selected_48km_10s_ab": {
+    "jobs": [
+      "356393",
+      "356394"
+    ],
+    "status": "both completed normally, 12 ranks each, same selected t=97000 s restart",
+    "diagnostic_binary_sha256": "e70076075f67ff560c3b52ec40e75dc8619aff7218d66d46a78579d767b75026",
+    "seed_restart_sha256": "f50a09a990b812209ced96e96d570dadb3b6a3fedd70b5b1a877ec6aed43d1fe",
+    "raw_local_directory": "/home/kosuke/simulation/fld_error_runs_20261204/solar_late48_10s_xd",
+    "artifact_hashes": {
+      "scripts/solar_face_late48_ten_second_ab.sbatch": "0ca76733814cfe5f8d3e4e8011d5d870dad74466510c2a7e00b61ed43e35c011",
+      "scripts/analyze_solar_late48_ten_second_ab.py": "aa639811e43ea92ea02a1af7d7076183f672735819719e89fa2af40a2f696dcc",
+      "logs/solar_face_late48_10s_submission.txt": "b7e1ae2a8397f4f5cf8edf684e7cddd4832e46659afcc9379c53b093b04c6aca",
+      "logs/solar_face_late10_356393_356394.tar.gz": "fa77194f8942e48f079fe2a4272b42b500340d471fbce4af7965b7f5beec735f",
+      "solar_late48_ten_second_ab.png": "f4cf1d724c47955c9766714a1476d3a303f074d9ff240af8f73397df42e8df29",
+      "solar_late48_ten_second_ab_results.json": "49a5df2fd836209d6ea8c1a3ea9ec6b7cc1dfe126c1a3d09c1fd2fc8572b253d"
+    }
   }
 }
