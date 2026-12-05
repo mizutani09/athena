@@ -1,0 +1,103 @@
+{
+  "build_commit": "1c8f8d0ec29dbf18f0c02ad544a7b05a477fc407",
+  "source_tree": "8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29",
+  "binary_sha256": "995c5326a3ddb40f9e79512765684944b160c567d7c74e09a21d069954febbcf",
+  "history_byte_equal": true,
+  "history_sha256": "d55f9ada6986c7c83f94cc370e33adf42a9fb4ad58ae1efe83b40b0b7ca1f26d",
+  "field_datasets": {
+    "B": {
+      "present_in_both": true,
+      "shape": [
+        3,
+        120,
+        8,
+        8,
+        8
+      ],
+      "equal": true
+    },
+    "Levels": {
+      "present_in_both": true,
+      "shape": [
+        120
+      ],
+      "equal": true
+    },
+    "LogicalLocations": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        3
+      ],
+      "equal": true
+    },
+    "prim": {
+      "present_in_both": true,
+      "shape": [
+        9,
+        120,
+        8,
+        8,
+        8
+      ],
+      "equal": true
+    },
+    "x1f": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        9
+      ],
+      "equal": true
+    },
+    "x1v": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        8
+      ],
+      "equal": true
+    },
+    "x2f": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        9
+      ],
+      "equal": true
+    },
+    "x2v": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        8
+      ],
+      "equal": true
+    },
+    "x3f": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        9
+      ],
+      "equal": true
+    },
+    "x3v": {
+      "present_in_both": true,
+      "shape": [
+        120,
+        8
+      ],
+      "equal": true
+    }
+  },
+  "all_field_datasets_equal": true,
+  "newton_converged_steps": 30,
+  "newton_final_max_max": 9.78406195838232e-06,
+  "linear_solve_count": 71,
+  "linear_iterations_total": 3479,
+  "linear_true_relative_residual_max": 9.944695843070102e-08,
+  "linear_all_at_target": true,
+  "nonstandard_linear_acceptance_count": 0,
+  "fatal_message": false
+}
