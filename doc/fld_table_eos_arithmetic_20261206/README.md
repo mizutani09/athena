@@ -53,7 +53,7 @@ the projected residual was `6.53e-11` and the stored-vector residual
 `9.12e-8`. Larger restart widths through 300 and iteration limits through
 600 were tested separately on the integrated default-on source and did not
 solve this fresh table state; see the
-[restart report](../fld_fgmres_restart_release_20261205/README.md).
+[restart report](https://github.com/mizutani09/athena/blob/d72423e20d32f118019cc7430b21f5e56c45d55f/doc/fld_fgmres_restart_release_20261205/README.md).
 WOR-92 is marked Done because the [WOR-118 corrected cycle-0 to first-core
 run](https://github.com/mizutani09/athena/blob/3629a3a1748aa0ab6d8f85a41676a0c9ff27073f/tst/nrfld_validation/wor92_firstcore_20261109/wor118_c0_full_run_20261109.md)
 completed its physical objective with mass conservation near roundoff.
