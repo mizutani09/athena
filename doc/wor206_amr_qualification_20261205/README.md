@@ -48,8 +48,10 @@ in [raw](raw), with logs in [logs](logs).
 ## Numerical results
 
 The numerical front is the 10 K crossing of the volume-weighted radial-shell
-mean at elapsed time 10^-7 s. `all_E` includes gas plus radiation and is read
-from `%.16e` history output. The maximum drift covers every recorded cycle.
+mean at elapsed time 10^-7 s. The PGen `all_E` is the volume integral of gas
+plus radiation energy **after subtracting the constant 1 K ambient energy**;
+it is read from `%.16e` history output. The maximum drift covers every
+recorded cycle.
 
 | Run | Front (cm) | Max |Δall_E/all_E₀| | Final Δall_E/all_E₀ | Max |Δmass/mass₀| |
 | --- | ---: | ---: | ---: | ---: |
