@@ -1,0 +1,31 @@
+[
+  {
+    "case": "baseline",
+    "iterations": 300,
+    "reported_relative_residual": 4.274696100431445e-08,
+    "target": 2e-08,
+    "log_sha256": "1bfff50ce0cca927be1b95fe4625923a6e4d107024e81f5b985cf82e5a85e220",
+    "stored_double_relative_residual": 4.274696100431445e-08,
+    "stored_passes_strict_target": false
+  },
+  {
+    "case": "extended",
+    "iterations": 300,
+    "reported_relative_residual": 3.7217914390310825e-08,
+    "target": 2e-08,
+    "log_sha256": "ad5942c4c041e2e7d67a0a52cf75afb3814cb3f69c8538d4a99fbad029ddc4c3",
+    "stored_double_relative_residual": 3.7217914390310825e-08,
+    "stored_passes_strict_target": false
+  },
+  {
+    "case": "split",
+    "iterations": 204,
+    "reported_relative_residual": 1.98779678251583e-08,
+    "target": 2e-08,
+    "log_sha256": "01f8633b34c9a1fd7fdb536bcaeba3907adc733fd382008116812863ca7f6794",
+    "stored_double_relative_residual": 2.932665281139525e-08,
+    "low_relative_norm": 4.327942234636713e-17,
+    "low_operator_relative_norm": 2.1525340294581216e-08,
+    "stored_passes_strict_target": false
+  }
+]
