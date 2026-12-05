@@ -1,0 +1,13 @@
+Original N256 floor-off XD job 356110 reached cycle 91 at t=9.1e-8 s, then
+hit the M-test-a 30-minute wall limit. Its scheduler state was TIMEOUT;
+the last saved Newton and FGMRES iterations were converged. It did not
+write a final full-volume HDF or restart.
+
+The same binary and physics input were requeued with only an additional
+restart output block and two absolute stop times:
+  356341  stage 1, tlim=5e-8 s, dependency=afterany:356180
+  356342  stage 2, tlim=1e-7 s, dependency=afterok:356341
+  stage-2 restart: /work/mizutaniks/wor91/fld_error_audit_20261204/thermal256_chi0_segment1_356341/out/thermal256_opacity_floor_zero.final.rst
+
+Both request 12 ranks, 96 GiB and a 30-minute wall limit. The original
+publication candidate source and defaults are unchanged.

@@ -1,0 +1,16 @@
+The full-layout, single-SEND_FLDADV-dependency reversal was originally
+submitted as serial XD jobs 356171 through 356204 (t=0.003 to 0.100).
+
+After the frozen-source original-layout run completed to t=0.1, its
+right-shock local velocity L1 to Rad EoS was 0.017227 versus 0.136773
+for the historical old-source archive at the exact same saved time.
+The frozen full/thin layout difference at t=0.1 was 1.37e-8, whereas
+the old full/thin difference was 0.064417. In the thin layout, the
+single-dependency reversal already matches the old source to local
+velocity L1 0.000226 at t=0.1.
+
+Jobs 356181 through 356204 were canceled while job 356179 was running.
+Job 356180 was retained to reach t=0.030 and save an early full-layout
+single-dependency checkpoint. The two-segment N256 Rosseland-floor
+control 356341-356342 depends on 356180 and uses the freed allocation.
+This is a prioritization decision, not a failure of the shock solver.

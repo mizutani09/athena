@@ -1,0 +1,129 @@
+{
+  "source_tree_note": "one diagnostic solar binary shared by all four runs",
+  "time_alignment_note": "Matched by 0.1-s history output ordinal; printed absolute timestamps have only six significant figures and repeat.",
+  "matched_time_count": 99,
+  "first_time_s": 90000.2,
+  "last_time_s": 90010.0,
+  "cases": {
+    "96_on": {
+      "job": "356115",
+      "history_sha256": "9f072040c8f6c0af0b2c536a0a002bec992733d786797662b2b269920ff39565",
+      "reported_time_first_s": 90000.2,
+      "reported_time_last_s": 90010.0,
+      "max_reported_time_minus_ordinal_s": 0.10000000000582077,
+      "max_neighbor_top_rad_fractional_step": 0.0007903000740623795,
+      "last_1s_max_neighbor_top_rad_fractional_step": 0.0006593158114214747,
+      "log_sha256": "78883daeb54499b051715d07c8c9b1e0b2fa907274f0a31803aef535f3b9da25",
+      "input_manifest_sha256": "c8fcec568de2961bc6752f9205335bba3be775a0541556739011a3fce066cec8",
+      "top_rad_first_cgs": 63017100000.0,
+      "top_rad_last_cgs": 64156400000.0,
+      "top_rad_mean_cgs": 63014039393.93939,
+      "top_rad_first_1s_mean_cgs": 62955733333.333336,
+      "top_rad_last_1s_mean_cgs": 64005745454.545456,
+      "top_total_mean_cgs": 63165917171.71717,
+      "bottom_total_mean_cgs": 70975188830.10101,
+      "top_rad_integrated_erg_cm2": 617480315000.1865,
+      "top_total_minus_bottom_integrated_erg_cm2": -77007386889.55852
+    },
+    "96_off": {
+      "job": "356116",
+      "history_sha256": "df9565081780e3f87342615b43572af976382b4ac28a48c8c89d2641c0b98828",
+      "reported_time_first_s": 90000.2,
+      "reported_time_last_s": 90010.0,
+      "max_reported_time_minus_ordinal_s": 0.10000000000582077,
+      "max_neighbor_top_rad_fractional_step": 0.009358144806697694,
+      "last_1s_max_neighbor_top_rad_fractional_step": 0.0007683919008555593,
+      "log_sha256": "d0564205d9b5459225263f90450622059369c2d38fe6aaf5a7c7cfd27a2eb075",
+      "input_manifest_sha256": "c8fcec568de2961bc6752f9205335bba3be775a0541556739011a3fce066cec8",
+      "top_rad_first_cgs": 56454700000.0,
+      "top_rad_last_cgs": 60721400000.0,
+      "top_rad_mean_cgs": 59648574747.47475,
+      "top_rad_first_1s_mean_cgs": 57679488888.888885,
+      "top_rad_last_1s_mean_cgs": 60646136363.63636,
+      "top_total_mean_cgs": 59883157575.757576,
+      "bottom_total_mean_cgs": 70335473504.11111,
+      "top_rad_integrated_erg_cm2": 584662085000.1748,
+      "top_total_minus_bottom_integrated_erg_cm2": -103677285239.2625
+    },
+    "48_on": {
+      "job": "356117",
+      "history_sha256": "6757b4ffb84faa1266807d6b2d1a45a829b5673b1083743bf8c7879468d52ee7",
+      "reported_time_first_s": 90000.2,
+      "reported_time_last_s": 90010.0,
+      "max_reported_time_minus_ordinal_s": 1.4551915228366852e-11,
+      "max_neighbor_top_rad_fractional_step": 0.030633491436648543,
+      "last_1s_max_neighbor_top_rad_fractional_step": 0.0012590031131386795,
+      "log_sha256": "fa99428aa86479c94c5f5c23457abda11eba37ffca15493915952f5671120ec3",
+      "input_manifest_sha256": "d57c8804802ee2d4b16101b27134c02451e0e03167e6af0a701da72d1ea6d2c2",
+      "top_rad_first_cgs": 45669300000.0,
+      "top_rad_last_cgs": 55546900000.0,
+      "top_rad_mean_cgs": 54309839393.93939,
+      "top_rad_first_1s_mean_cgs": 49194566666.666664,
+      "top_rad_last_1s_mean_cgs": 55678972727.27273,
+      "top_total_mean_cgs": 54994635353.535355,
+      "bottom_total_mean_cgs": 13827165165.787878,
+      "top_rad_integrated_erg_cm2": 532606600000.16034,
+      "top_total_minus_bottom_integrated_erg_cm2": 377619568749.21857
+    },
+    "48_off": {
+      "job": "356118",
+      "history_sha256": "6cc68c875d5914e81fd7e1a1b96efa4b14ab73f623a39861ae8110502e3269da",
+      "reported_time_first_s": 90000.2,
+      "reported_time_last_s": 90010.0,
+      "max_reported_time_minus_ordinal_s": 1.4551915228366852e-11,
+      "max_neighbor_top_rad_fractional_step": 0.03113607958813224,
+      "last_1s_max_neighbor_top_rad_fractional_step": 0.0010911416337102456,
+      "log_sha256": "8a765dd1d2b869ea0f9232065bc55d01ba08202c5031cb673e3206b392147d0d",
+      "input_manifest_sha256": "d57c8804802ee2d4b16101b27134c02451e0e03167e6af0a701da72d1ea6d2c2",
+      "top_rad_first_cgs": 45304700000.0,
+      "top_rad_last_cgs": 55074900000.0,
+      "top_rad_mean_cgs": 53757570707.07071,
+      "top_rad_first_1s_mean_cgs": 48869188888.888885,
+      "top_rad_last_1s_mean_cgs": 55171572727.27273,
+      "top_total_mean_cgs": 54463021212.121216,
+      "bottom_total_mean_cgs": 13863097884.20202,
+      "top_rad_integrated_erg_cm2": 527180970000.1587,
+      "top_total_minus_bottom_integrated_erg_cm2": 372007344216.2685
+    }
+  },
+  "ratios": {
+    "48_over_96_on": {
+      "first": 0.7247128160451687,
+      "last": 0.8658045027464134,
+      "mean": 0.8618582830557369,
+      "first_1s_mean": 0.7814330785934154,
+      "last_1s_mean": 0.8699081193909094
+    },
+    "48_over_96_off": {
+      "first": 0.8024965149048706,
+      "last": 0.9070097198022443,
+      "mean": 0.9009489212173021,
+      "first_1s_mean": 0.8469983787552571,
+      "last_1s_mean": 0.9097297804501643
+    },
+    "on_over_off_96": {
+      "first": 1.1162418718016391,
+      "last": 1.0565698419338156,
+      "mean": 1.0565903952723341,
+      "first_1s_mean": 1.0916006780416252,
+      "last_1s_mean": 1.05539639443572
+    },
+    "on_over_off_48": {
+      "first": 1.0080477301472033,
+      "last": 1.008570147199541,
+      "mean": 1.010262354412036,
+      "first_1s_mean": 1.0066475517415199,
+      "last_1s_mean": 1.0091965944334127
+    }
+  },
+  "top_total_96_minus_48_on_mean_cgs": 8171281818.181818,
+  "bottom_total_96_minus_48_on_mean_cgs": 57148023664.31313,
+  "top_rad_difference_in_differences_mean_cgs": 2813195959.5959597,
+  "top_rad_difference_in_differences_first_1s_mean_cgs": 4950866666.666667,
+  "top_rad_difference_in_differences_last_1s_mean_cgs": 2852209090.909091,
+  "top_rad_difference_in_differences_integrated_erg_cm2": 27392600000.010002,
+  "rounded_timestamp_alignment_last_1s_ratio": {
+    "on": 0.8699711851943955,
+    "off": 0.9097505003154172
+  }
+}

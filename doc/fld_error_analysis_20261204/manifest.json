@@ -1240,8 +1240,17 @@
       "scripts/thermal256_opacity_floor_zero_xd.sbatch": "f4dfd7828414f27bab25d739d500a4c458ca2bd7578d73b14ba888d7ebdb934b",
       "logs/thermal256_opacity_floor_zero.input": "a5454b4160effdca669df20aea028a38c437e6e8dc7d38612c5a18cae8f5d912",
       "logs/thermal256_opacity_floor_zero_submission.txt": "0cc5dfcd6543b04bef5464b470d283d6640ecad7c5934ac533348ac1fea8f9b5",
-      "logs/thermal_local_control_runs.tar.gz": "9143acf62c584c1999b090acb77df9f74dac78af42dbf0f9e23d03d0c5ee1a54"
-    }
+      "logs/thermal_local_control_runs.tar.gz": "9143acf62c584c1999b090acb77df9f74dac78af42dbf0f9e23d03d0c5ee1a54",
+      "scripts/thermal256_opacity_floor_zero_segment.sbatch": "9a42960fc5c2a280cd8e04260982411024e4c6b4a5a767867c1000d564349663",
+      "logs/thermal256_opacity_floor_zero_segment.input": "0c4de5a8bfa7887bd1f2943de27566cc5667cc0c68cb703c7cb757078c563322",
+      "logs/thermal256_chi0_segment_submission.txt": "68efda1f332ac33fcdcc638e2d17dde34c93ddf185f13dd6e112c54bf5c6ddac",
+      "logs/thermal256_chi0_timeout_356110.tar.gz": "ca5d73d3c559658359060ee0b327e683a8a760632921fea8ad7eaf4cd1d2c0fb"
+    },
+    "n256_xd_job_status": "356110 TIMEOUT at cycle 91/101, t=9.1e-8 s",
+    "n256_segment_jobs": [
+      "356341",
+      "356342"
+    ]
   },
   "thermal_ambient_controls": {
     "local_binary_sha256": "40be0a20c4449014b5ee1d7d4e0a875d72806138a6aed09701d3091158856d7c",
@@ -1357,20 +1366,6 @@
       "logs/thermal_low_rad_floor_n128_runs.tar.gz": "3bedbe9d1b4a7c3604bee31ec494f4e18a4274c9764baa4f8245250f294d22d5"
     }
   },
-  "solar_face_10s_pending": {
-    "jobs": [
-      "356115",
-      "356116",
-      "356117",
-      "356118"
-    ],
-    "dependency": "afterany:356110 then serial afterany",
-    "artifact_hashes": {
-      "scripts/solar_face_ten_second_ab.sbatch": "e0e8734f5933a9875ce71dd22722ee8a3eb11f2986526d15d597c9cf3eeb8fc3",
-      "logs/solar_face_10s_submission.log": "bb5540247456e52ee3ba3f3fd53f2c2d4ca1ba63950ca0d6f721c7c2ac7841e0",
-      "scripts/analyze_solar_face_ten_second_ab.py": "a3aa1f48ec3eebb1efdbb951dafba39dd230ba1283d01363582211cab0c52205"
-    }
-  },
   "thermal128_radiation_floor_sensitivity": {
     "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
     "diagnostic_binary_sha256": "e7d8ce5d4cf0f43470925fc1551df2c05e1f6656388f0395182b89f938ebd563",
@@ -1380,13 +1375,6 @@
       "scripts/run_thermal128_rad_floor_1e50.sh": "effa6257c6b349f36fd0694cbf3baa4e233547b8150ed4c093cab7cb04939665",
       "scripts/analyze_thermal128_rad_floor_1e50.py": "d83cc6f380f8c195600c59b58f5866673a327ab0a2fe7d794e8a0aec9195f39c",
       "logs/thermal128_rad_floor_1e50_run.tar.gz": "8ecfde581f21ac57e20f4a7a50ee63c480a2f0de050dd882afac2304bdfd7ebd"
-    }
-  },
-  "wor119_exact_t050_pending": {
-    "job": "356119",
-    "dependency": "afterany:356118",
-    "artifact_hashes": {
-      "logs/wor119_t050_exact_submission.txt": "c1aceee63a2aa7d336001e2fa72488adb252e11eb82048d6d9b8400cedf28ba8"
     }
   },
   "thermal128_kappa_floor_factorial": {
@@ -1412,33 +1400,78 @@
     "job": "356089",
     "candidate_field_sha256": "c5e55cfd0f20295b144a4869ae51029454b333d505197cf8e0e74ee606111428",
     "artifact_hashes": {
-      "wor119_full_time_series.png": "8432468ab039dfd9b5ab361d22daf9d17b352837c78e22ba5a472ff7e6391833",
-      "wor119_full_time_series_results.json": "c325733eb42e6317bae88619598a170649af8a785c6ee88fad789d8228bba406",
+      "wor119_full_time_series.png": "ccafe25be502d257a58924aa1f0d544d8545a2dda8c01f5237741d116cf02e7a",
+      "wor119_full_time_series_results.json": "c8975c5a9e8550dc1149e36d146f41d1f978b63b5b97c99edb9040d37276b318",
       "scripts/analyze_wor119_full_time_series.py": "688d86ee83e06f972a68c0159f746f5fb65ffab12187faa52d9357c7a06c858f",
       "logs/wor119_exact_t060_356089.tar.gz": "8e43491a9aa6beca0ff3ef24eb2021bfb7a942780cb568a89f2c0057efbc2539",
       "logs/wor119_exact_t075_356094.tar.gz": "94c716ff59c2b04b93b52693e44b5058b00ceb77b7ea79e24229465ee3d2fd04",
       "wor119_full_profile_00006.png": "3c69501f80551fc3663fe5157623da31a221be616f5231cad1e952b444934678",
       "wor119_full_profile_00012.png": "1e0a4ced3c95dae10dabbf55a4be565eb34d340d08e24e818719042fd51b3191",
-      "wor119_full_profile_00015.png": "f5d07f85881a9d83b2f3c25ed99184d32ac0fc084906d41d680fe897735ca06d"
+      "wor119_full_profile_00015.png": "f5d07f85881a9d83b2f3c25ed99184d32ac0fc084906d41d680fe897735ca06d",
+      "wor119_full_profile_00018.png": "22d1cec16d9141bfc242085d139c42f2dc99f8146039004cfb44555ec3ca07c9",
+      "wor119_full_profile_00020.png": "2ec00a71bd5a88d6a82abc53c07d3e2c3b8d287dce4a01b237dbd25489a54cdf",
+      "logs/wor119_exact_t090_356100.tar.gz": "1b3fdedb091168e2368f3fa67da4ee16145d20806bcd69320e8b1ebdabf9962f",
+      "logs/wor119_exact_t100_356104.tar.gz": "3e3ecf51b614058ddc192c94a2180ff10ae00746efff11b011ffb402e5757dba",
+      "wor119_thin_full_00020_exact.png": "ab7d7b8ee0a3534ddcece3e55fd32c8ad8cea1175320f9c9ed5af5d0c4c24642",
+      "wor119_thin_full_00020_exact.json": "f767e9e476dbd5cca499fb4d95845a397273f1df374ec802d7b5763e5f64cb29",
+      "scripts/analyze_wor119_thin_full.py": "c49bc9a5a7710ae5f20bd70bf31ee31f45e87f154acf9bf7184f02c91fdf3e68"
     },
     "jobs": [
       "356089",
-      "356094"
+      "356094",
+      "356100",
+      "356104"
     ],
-    "candidate_t075_field_sha256": "00b3b6ebd71aa6c73f0279410df9085dafdab21484ab1d9e16facd216d410e02"
+    "candidate_t075_field_sha256": "00b3b6ebd71aa6c73f0279410df9085dafdab21484ab1d9e16facd216d410e02",
+    "candidate_t090_field_sha256": "9892b2d31f6e0a915a1b63a8ae034d891a8455e765fba9cdb595dbd2c2cf394d",
+    "candidate_t100_field_sha256": "1a55d8c56d7dbea7cc24992b198d2642aec44d1befb1ec33b874e025cd0a2d9d"
   },
-  "wor119_send_only_full_queued": {
+  "solar_face_10s_completed": {
+    "jobs": [
+      "356115",
+      "356116",
+      "356117",
+      "356118"
+    ],
+    "dependency": "afterany:356110 then serial afterany",
+    "artifact_hashes": {
+      "scripts/solar_face_ten_second_ab.sbatch": "e0e8734f5933a9875ce71dd22722ee8a3eb11f2986526d15d597c9cf3eeb8fc3",
+      "logs/solar_face_10s_submission.log": "bb5540247456e52ee3ba3f3fd53f2c2d4ca1ba63950ca0d6f721c7c2ac7841e0",
+      "scripts/analyze_solar_face_ten_second_ab.py": "72a6607a33faf02d059673e0e5fdd24ef559c299d37044aa5f75ed151610ee84",
+      "solar_face_ten_second_ab.png": "f6483f692723b1c492acc32666e08e2c79cecc1279d5b37b6c9c643860900a87",
+      "solar_face_ten_second_ab_results.json": "2d30e594ea17e84fddeb914c7025cc1dda03d6ad88237553e6ca9eb10582bb43",
+      "logs/solar_face_10s_runs_356115_356118.tar.gz": "2d4a05458a330e5179c5e5c21d3a909037573142e71569d9a904301a1f7ff5f9"
+    },
+    "status": "completed and analyzed; matched by 0.1-s history output ordinal",
+    "raw_local_directory": "/home/kosuke/simulation/fld_error_runs_20261204/solar_face_10s_xd"
+  },
+  "wor119_exact_t050_completed": {
+    "job": "356119",
+    "dependency": "afterany:356118",
+    "artifact_hashes": {
+      "logs/wor119_t050_exact_submission.txt": "c1aceee63a2aa7d336001e2fa72488adb252e11eb82048d6d9b8400cedf28ba8",
+      "logs/wor119_exact_t050_356119.tar.gz": "1f72237cac4707930fdba570c702c7516a15beb5fb6123244dd79d62ef2b1f9e",
+      "wor119_thin_full_00010_exact.png": "20aa95aa22052cf6aebe89a2f95cdc0f9e51f65657856f5642365eb47048c1c5",
+      "wor119_thin_full_00010_exact.json": "f30d4ec48019c27b3fd0e6e2a8fcfaba439e3870c8d688e11757ca82d919a53a"
+    },
+    "status": "completed and analyzed",
+    "candidate_field_sha256": "b97069efd6a53b7dd718d9032394527c886dd899399bc48c82947b84ac079fe4"
+  },
+  "wor119_send_only_full_stopped_t030": {
     "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
     "diagnostic_binary_sha256": "39dab37376205d1033b81e5ff8997afd60d43cbf93f8ea735ed4d559f95c9be5",
     "first_job": "356171",
-    "last_job": "356204",
     "dependency": "afterany:356119",
     "artifact_hashes": {
       "scripts/wor119_send_only_full_segment.sbatch": "cda54475c7b33236d6c634e967ac9b968d069df351ec603021809fe1721c8723",
       "scripts/submit_wor119_send_only_full_chain.sh": "d28dd4c6987795c04cf6f48da0d835bfe178e635540ce05f978d6488aa18d3f5",
       "logs/wor119_send_only_full_chain_submission.log": "c1126d8992d38be42463d03af95f26125c7577bd2b4da17b53a02e30642070e9",
       "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98",
-      "scripts/analyze_wor119_full_dependency.py": "c12470c4033ef32c4b7db12411d209b8cd3a5d70f99368c9a9f8c2d996e812cb"
-    }
+      "scripts/analyze_wor119_full_dependency.py": "c12470c4033ef32c4b7db12411d209b8cd3a5d70f99368c9a9f8c2d996e812cb",
+      "logs/wor119_send_only_full_stop.txt": "cf3a7e1a3c096b92b3f50b7b3c19bdbc48fc992935b0d6f4d8d3c64ca90f44a6"
+    },
+    "status": "jobs 356181-356204 canceled; retained 356171-356180 to t=0.03",
+    "original_last_job": "356204",
+    "retained_last_job": "356180"
   }
 }

@@ -30,7 +30,7 @@ def read_run(root, grid, mode, job):
     assert 'Terminating on time limit' in log
     valid = values[:, 0] >= 90000.1 - 1e-5
     values = values[valid]
-    assert len(values) >= 2 and values[-1, 0] >= 90009.9
+    assert len(values) >= 90 and values[-1, 0] >= 90009.9
     return {
         'time': values[:, 0],
         'top_rad': values[:, 19],
@@ -41,6 +41,14 @@ def read_run(root, grid, mode, job):
         'log_sha256': sha(run / 'run.log'),
         'input_manifest_sha256': sha(run / 'inputs.sha256'),
     }
+
+
+def rounded_time_interpolate(row, time):
+    """Alternative alignment after averaging duplicate printed timestamps."""
+    unique, inverse = np.unique(row['time'], return_inverse=True)
+    means = (np.bincount(inverse, weights=row['top_rad'])
+             / np.bincount(inverse))
+    return np.interp(time, unique, means)
 
 
 def main():
@@ -56,22 +64,34 @@ def main():
             '48_on': args.job48on, '48_off': args.job48off}
     data = {label: read_run(args.root, label[:2], label[3:], job)
             for label, job in jobs.items()}
-    common = sorted(set.intersection(*(set(np.round(row['time'], 2)) for row in data.values())))
-    time = np.array([t for t in common if 90000.1 <= t <= 90010.0])
-    assert len(time) >= 90, (len(time), time[:3], time[-3:])
-    top = {label: np.interp(time, row['time'], row['top_rad']) for label, row in data.items()}
-    top_total = {label: np.interp(time, row['time'], row['top_total']) for label, row in data.items()}
-    bottom_total = {label: np.interp(time, row['time'], row['bottom_total']) for label, row in data.items()}
+    counts = {len(row['time']) for row in data.values()}
+    assert len(counts) == 1, counts
+    count = counts.pop()
+    # Athena history uses six significant figures by default: around 90000 s,
+    # 0.1-s output times round to one decimal and can repeat. The four runs
+    # share the same output schedule, so pair by output ordinal instead.
+    time = 90000.2 + .1 * np.arange(count)
+    for row in data.values():
+        assert np.max(np.abs(row['time'] - time)) <= .11
+    top = {label: row['top_rad'] for label, row in data.items()}
+    top_total = {label: row['top_total'] for label, row in data.items()}
+    bottom_total = {label: row['bottom_total'] for label, row in data.items()}
     ratios = {
         '48_over_96_on': top['48_on'] / top['96_on'],
         '48_over_96_off': top['48_off'] / top['96_off'],
         'on_over_off_96': top['96_on'] / top['96_off'],
         'on_over_off_48': top['48_on'] / top['48_off'],
     }
+    rounded_top = {label: rounded_time_interpolate(row, time)
+                   for label, row in data.items()}
+    rounded_ratios = {mode: rounded_top[f'48_{mode}'] / rounded_top[f'96_{mode}']
+                      for mode in ('on', 'off')}
     difference_in_differences = ((top['96_on'] - top['48_on'])
                                  - (top['96_off'] - top['48_off']))
     result = {
         'source_tree_note': 'one diagnostic solar binary shared by all four runs',
+        'time_alignment_note': ('Matched by 0.1-s history output ordinal; printed absolute '
+                                'timestamps have only six significant figures and repeat.'),
         'matched_time_count': int(len(time)),
         'first_time_s': float(time[0]),
         'last_time_s': float(time[-1]),
@@ -86,11 +106,22 @@ def main():
             difference_in_differences[time >= 90009.])),
         'top_rad_difference_in_differences_integrated_erg_cm2': float(np.trapezoid(
             difference_in_differences, time)),
+        'rounded_timestamp_alignment_last_1s_ratio': {
+            mode: float(np.mean(rounded_ratios[mode][time >= 90009.]))
+            for mode in ('on', 'off')},
     }
     for label, row in data.items():
         values = top[label]
         result['cases'][label] = {
             'job': row['job'], 'history_sha256': row['history_sha256'],
+            'reported_time_first_s': float(row['time'][0]),
+            'reported_time_last_s': float(row['time'][-1]),
+            'max_reported_time_minus_ordinal_s': float(np.max(np.abs(row['time'] - time))),
+            'max_neighbor_top_rad_fractional_step': float(np.max(np.abs(np.diff(values)))
+                                                       / np.mean(np.abs(values))),
+            'last_1s_max_neighbor_top_rad_fractional_step': float(np.max(
+                np.abs(np.diff(values[time >= 90009.])))
+                / np.mean(np.abs(values[time >= 90009.]))),
             'log_sha256': row['log_sha256'],
             'input_manifest_sha256': row['input_manifest_sha256'],
             'top_rad_first_cgs': float(values[0]),

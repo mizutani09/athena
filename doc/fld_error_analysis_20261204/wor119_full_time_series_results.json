@@ -235,5 +235,163 @@
       "old_vs_reference_local_velocity_L1": 0.05342510972313465,
       "frozen_vs_reference_local_velocity_L1": 0.01312581004113644
     }
+  },
+  "00018": {
+    "reference_shock_density_gradient_location": 0.7596435546875,
+    "local_window": [
+      0.7096435546875,
+      0.8096435546875
+    ],
+    "files": {
+      "old_full": {
+        "path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00018.athdf",
+        "sha256": "2125218eb9c6114bfd6cb55b79a61a656d94e7b1314c2e874c576720b909aedd",
+        "time_code": 0.09000110626220703
+      },
+      "RadEoS_N4096": {
+        "path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00018.athdf",
+        "sha256": "bae1a376c7a0cb68710a4e79562abef07f70952c79b89898071f69a881048fa1",
+        "time_code": 0.09000097215175629
+      },
+      "frozen_full": {
+        "path": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_full_t090_356100.athdf",
+        "sha256": "9892b2d31f6e0a915a1b63a8ae034d891a8455e765fba9cdb595dbd2c2cf394d",
+        "time_code": 0.09000000357627869
+      }
+    },
+    "old_vs_reference": {
+      "local_rho_L1": 0.08228939654780369,
+      "whole_rho_relative_L1": 0.015260970877063542,
+      "local_velocity_L1": 0.10758471365076311,
+      "whole_velocity_relative_L1": 0.010107412070807247,
+      "local_pressure_L1": 1.470713375830183,
+      "whole_pressure_relative_L1": 0.8753460151038677,
+      "density_phase_shift_code": 0.001604878031137924,
+      "local_velocity_L1_after_density_phase_fit": 0.09398449975682792
+    },
+    "frozen_vs_reference": {
+      "local_rho_L1": 0.019333270250582228,
+      "whole_rho_relative_L1": 0.008804087475960396,
+      "local_velocity_L1": 0.01523022129069634,
+      "whole_velocity_relative_L1": 0.0022233184519651473,
+      "local_pressure_L1": 1.4506626107236917,
+      "whole_pressure_relative_L1": 0.8750317260591902,
+      "density_phase_shift_code": 0.0006073800925913935,
+      "local_velocity_L1_after_density_phase_fit": 0.004085916543764766
+    },
+    "old_vs_frozen": {
+      "local_rho_L1": 0.0680904049499362,
+      "whole_rho_relative_L1": 0.007064247155041914,
+      "local_velocity_L1": 0.0923912789443599,
+      "whole_velocity_relative_L1": 0.007883801099821447,
+      "local_pressure_L1": 0.055628944991850386,
+      "whole_pressure_relative_L1": 0.006824956399400127,
+      "density_phase_shift_code": 0.0010267223676742746,
+      "local_velocity_L1_after_density_phase_fit": 0.09030841075104987
+    },
+    "old_minus_frozen_time_code": 1.1026859283447266e-06,
+    "reference_minus_frozen_time_code": 9.685754776000977e-07,
+    "linear_time_offset_control": {
+      "old": {
+        "local_rho_L1_time_adjustment": 0.00012425246632882532,
+        "local_velocity_L1_time_adjustment": 6.96980655987365e-05,
+        "local_pressure_L1_time_adjustment": 0.00012234721617189416,
+        "previous_path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00017.athdf",
+        "previous_sha256": "a72d4278e492d5f001e6d652d30d501b14065e57986ec4e3b6ba676616a408d9",
+        "previous_time_code": 0.0850042998790741,
+        "linear_extrapolation_fraction": -0.0002206781379536576
+      },
+      "reference": {
+        "local_rho_L1_time_adjustment": 9.902176438531177e-05,
+        "local_velocity_L1_time_adjustment": 6.285222859482586e-05,
+        "local_pressure_L1_time_adjustment": 0.00018117620143964108,
+        "previous_path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00017.athdf",
+        "previous_sha256": "35120433560a3a2e36a3d8edf6864bee42f4a522d1bf663249da519a1bd64d4e",
+        "previous_time_code": 0.08500602096319199,
+        "linear_extrapolation_fraction": -0.00019391089943333268
+      },
+      "old_vs_frozen_local_velocity_L1": 0.09244612223734652,
+      "old_vs_reference_local_velocity_L1": 0.10757581180250031,
+      "frozen_vs_reference_local_velocity_L1": 0.015259399046196553
+    }
+  },
+  "00020": {
+    "reference_shock_density_gradient_location": 0.7884521484375,
+    "local_window": [
+      0.7384521484375,
+      0.8384521484375
+    ],
+    "files": {
+      "old_full": {
+        "path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00020.athdf",
+        "sha256": "f304b2a6a6c7c916934b1167c6be5ace91d81978d1d4eb3670a6b7788d988ced",
+        "time_code": 0.10000000149011612
+      },
+      "RadEoS_N4096": {
+        "path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00020.athdf",
+        "sha256": "f0180aa0736c036e76091757243f1a03d3be1c61f4da1bb91b74ac83bdcf256d",
+        "time_code": 0.10000000149011612
+      },
+      "frozen_full": {
+        "path": "/home/kosuke/simulation/fld_error_runs_20261204/wor119_full_t100_356104.athdf",
+        "sha256": "1a55d8c56d7dbea7cc24992b198d2642aec44d1befb1ec33b874e025cd0a2d9d",
+        "time_code": 0.10000000149011612
+      }
+    },
+    "old_vs_reference": {
+      "local_rho_L1": 0.11325925183527678,
+      "whole_rho_relative_L1": 0.01880747101664683,
+      "local_velocity_L1": 0.13677259910387488,
+      "whole_velocity_relative_L1": 0.011525359159294883,
+      "local_pressure_L1": 1.4705317250443894,
+      "whole_pressure_relative_L1": 0.8731069931538685,
+      "density_phase_shift_code": 0.0012833379321685752,
+      "local_velocity_L1_after_density_phase_fit": 0.12378256128611612
+    },
+    "frozen_vs_reference": {
+      "local_rho_L1": 0.023309601163401188,
+      "whole_rho_relative_L1": 0.009482984597279061,
+      "local_velocity_L1": 0.01722744470146216,
+      "whole_velocity_relative_L1": 0.002163912089054768,
+      "local_pressure_L1": 1.4407943701281132,
+      "whole_pressure_relative_L1": 0.872628522507736,
+      "density_phase_shift_code": 0.0002542523089228326,
+      "local_velocity_L1_after_density_phase_fit": 0.007892285147643702
+    },
+    "old_vs_frozen": {
+      "local_rho_L1": 0.09011815010922626,
+      "whole_rho_relative_L1": 0.009483511385594234,
+      "local_velocity_L1": 0.12200898125782218,
+      "whole_velocity_relative_L1": 0.009544924955896943,
+      "local_pressure_L1": 0.07196861462106982,
+      "whole_pressure_relative_L1": 0.008876565838098491,
+      "density_phase_shift_code": 0.0013243749207870515,
+      "local_velocity_L1_after_density_phase_fit": 0.11707355370058244
+    },
+    "old_minus_frozen_time_code": 0.0,
+    "reference_minus_frozen_time_code": 0.0,
+    "linear_time_offset_control": {
+      "old": {
+        "local_rho_L1_time_adjustment": 0.0,
+        "local_velocity_L1_time_adjustment": 0.0,
+        "local_pressure_L1_time_adjustment": 0.0,
+        "previous_path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/fld/cases/n1024/output/shock_fld_n1024_full.prim_x_slice.00019.athdf",
+        "previous_sha256": "83af2e66a71fa54371d760c9a27e2a8d5cb66f0c1b28d191e859ea9a399c8bee",
+        "previous_time_code": 0.09500274807214737,
+        "linear_extrapolation_fraction": 0.0
+      },
+      "reference": {
+        "local_rho_L1_time_adjustment": 0.0,
+        "local_velocity_L1_time_adjustment": 0.0,
+        "local_pressure_L1_time_adjustment": 0.0,
+        "previous_path": "/home/kosuke/simulation/test/rad_nr/wor119_20261111/shock_tube_high_res/reference/cases/r4096/output/rad_eos_ref4096.prim_x_slice.00019.athdf",
+        "previous_sha256": "b9b6641f68b136da6b8b84cdd8125ac88f226c055b0463301668b71248b0abdd",
+        "previous_time_code": 0.09500782191753387,
+        "linear_extrapolation_fraction": 0.0
+      },
+      "old_vs_frozen_local_velocity_L1": 0.12200898125782218,
+      "old_vs_reference_local_velocity_L1": 0.13677259910387488,
+      "frozen_vs_reference_local_velocity_L1": 0.01722744470146216
+    }
   }
 }
