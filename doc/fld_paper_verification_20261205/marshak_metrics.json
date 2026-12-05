@@ -1,0 +1,26 @@
+{
+  "dx_cm": 0.01953125,
+  "dimensionless_time": 0.3,
+  "cases": {
+    "z5_n256": {
+      "profile_final.csv": "db0269c52efc5b645764b1e567968bb3163760b6627b42d4dea4261c6895f38c",
+      "input.used": "4d61a49de29176631907b1a63326839ba90b65be6684fb333a004bdc0d793b6a",
+      "run.log": "1eb45b52488d2fec5e163a8b6643b32fa7b93705d47fadd31186e15508622985"
+    },
+    "z7p5_n384": {
+      "profile_final.csv": "96f1d64c83885e4abbdfdda2ceb5f225736cec0ee57c1e877f566b9804e3ab35",
+      "input.used": "d2079da13c178ab9e93c79e863ee27f809fb03be816e57ac2b05e442b3608f83",
+      "run.log": "6666745b2033c998fd4c116fe52758a95c647b1ce08a8027c0b9e08110d2d907"
+    }
+  },
+  "at_original_last_cell": {
+    "u": {
+      "z5_n256": 0.10871088891615355,
+      "z7p5_n384": 1.008991065672158
+    },
+    "v": {
+      "z5_n256": 0.12096750250034521,
+      "z7p5_n384": 1.0208831986289242
+    }
+  }
+}

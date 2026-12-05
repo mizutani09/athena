@@ -1,0 +1,47 @@
+{
+  "equilibrium_erg_cm3": 70479349.58797072,
+  "cases": {
+    "low": {
+      "steps": 175,
+      "time_final_s": 1e-06,
+      "gas_final_erg_cm3": 70479349.58722967,
+      "relative_equilibrium_final": 1.0514367154712545e-11,
+      "relative_analytic_final": 1.0514367154712545e-11,
+      "first_step_relative_analytic_error": 1.6786572132332367e-13,
+      "overlap_rows": 101,
+      "overlap_max_relative_time_gas_radiation": [
+        0.04997995766284978,
+        0.04992035286602393,
+        0.0
+      ],
+      "overlap_gas_max_relative_at_archived_times": 5.74543521580928e-06,
+      "radiation_max_relative_drift": 0.0,
+      "nr_converged_steps": 175,
+      "input_sha256": "d1ff0f508530c66605e96f2dba428336836472b640e5dab3ce9525aea34a6a15",
+      "history_sha256": "4015f18d75f95c3dd85c48739ea9ab3cefbd573810d8b53864ea6947c324edc7",
+      "run_log_sha256": "f60e92cea4d644c4a2bf11d5650292e7a9e1f0f53c11abfa9520e2106b1581fa",
+      "old_history_sha256": "6cd52ac0c9abe5e7ae533bb11f4f34bd1f17c1ebc30d0e3cc3d6f07fb9d1451f"
+    },
+    "high": {
+      "steps": 785,
+      "time_final_s": 1e-06,
+      "gas_final_erg_cm3": 70479349.65535404,
+      "relative_equilibrium_final": 9.560718883250274e-10,
+      "relative_analytic_final": 9.560718883250274e-10,
+      "first_step_relative_analytic_error": 1.2835669177027027,
+      "overlap_rows": 101,
+      "overlap_max_relative_time_gas_radiation": [
+        0.04997995766284978,
+        0.015925956255101396,
+        0.0
+      ],
+      "overlap_gas_max_relative_at_archived_times": 0.02682318594905464,
+      "radiation_max_relative_drift": 0.0,
+      "nr_converged_steps": 785,
+      "input_sha256": "77b37ffaf65b199100421efb1d0b885e4a2eddac074dd5a5b475c2f6f9f40ca0",
+      "history_sha256": "6bf4f70fa76b680fa03436df8ea60f1a086f912eedfe77b8554f68c0524f55d8",
+      "run_log_sha256": "448743324f9832d3c6df8857f6b13c9c3aebc53479b812103d06bdf051179ffc",
+      "old_history_sha256": "44f76e4e2701558065830079d3abe74cd0d3adf34d94ae17942866a70a4b711d"
+    }
+  }
+}

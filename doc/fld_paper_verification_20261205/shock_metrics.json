@@ -1,0 +1,54 @@
+{
+  "source_commit": "07a56f059cef8e60bbd9589ed574e3636e6fc353",
+  "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "cases": {
+    "64": {
+      "time_code": 0.10000000149011612,
+      "cycles": 1331,
+      "strict_newton_steps": 1331,
+      "relative_L1": {
+        "rho": 0.10041344292421717,
+        "velocity": 0.0380464235181471,
+        "total_pressure": 0.016782982675146045,
+        "radiation_energy": 0.021414400436599437
+      },
+      "field_sha256": "8ab7ee0be33c0f04dc32b6295940cfd34cbcf0ca3134434919c0ab3a549b2f21",
+      "reference_profile_sha256": "7deacef836d79cc02115f3c2e1fa7b29ff7e2c8ef77e5a3ec0136301c652202b",
+      "input_sha256": "e58fd8db8b838ca2c66f98d9432739c452003a088ea8ff8b9cc8c887005fc295",
+      "run_log_sha256": "f3fd603f0b61423c0a3e990015bb187d40d088613384b3f1872b5fa4421e4285",
+      "binary_sha256": "dcb7a93dac700b7ad89cf0bef6427316ab6876b57a3e6ec54409a879874a6b21"
+    },
+    "128": {
+      "time_code": 0.10000000149011612,
+      "cycles": 2666,
+      "strict_newton_steps": 2666,
+      "relative_L1": {
+        "rho": 0.06107357295451522,
+        "velocity": 0.01917758235755322,
+        "total_pressure": 0.009055884441071563,
+        "radiation_energy": 0.013035753373680603
+      },
+      "field_sha256": "ca7eb5105307cab60451c5d972f22a8f6d91b6d8a0ecf0ba82e09d1ba16462b1",
+      "reference_profile_sha256": "6dc092a8cece8c25a999b8653aa0799ec3df54a619eaf8ba5d651eeabd07bc7c",
+      "input_sha256": "8c11c0481a0e76ba7b8fe54cc318e34510233d9a935a99dc182e073b6adaf9fd",
+      "run_log_sha256": "defda0377f02cd43dfa264a490a4024904739cbb2f5db22559ea1f823e6b9988",
+      "binary_sha256": "dcb7a93dac700b7ad89cf0bef6427316ab6876b57a3e6ec54409a879874a6b21"
+    },
+    "1024": {
+      "time_code": 0.10000000149011612,
+      "cycles": 21372,
+      "strict_newton_steps": 21372,
+      "relative_L1": {
+        "rho": 0.009081195141660805,
+        "velocity": 0.002061538542529324,
+        "total_pressure": 0.0009739880040060912,
+        "radiation_energy": 0.001709584829054864
+      },
+      "field_sha256": "1a55d8c56d7dbea7cc24992b198d2642aec44d1befb1ec33b874e025cd0a2d9d",
+      "reference_profile_sha256": "a5debdecbeca08b5ba53620fc24e5d6447203a0a82753e95576e89692a74d8b7",
+      "input_sha256": null,
+      "run_log_sha256": null,
+      "binary_sha256": "744394db47054ddaf63d28e3a6e24dfd2a04b6d02e1a0a496f192cd618cc804b"
+    }
+  }
+}

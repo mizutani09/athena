@@ -1,0 +1,88 @@
+--- a/src/pgen/nrfld_thermal_wave.cpp
++++ b/src/pgen/nrfld_thermal_wave.cpp
+@@ -60,7 +60,7 @@
+ Real analytic_init_front_radius_phys;
+ Real similarity_alpha, similarity_beta, similarity_A, similarity_B, similarity_K;
+ bool use_discrete_hot_volume, use_amr_dt, allow_debug_toggles;
+-bool use_analytic_profile_init, analytic_init_lte;
++bool use_analytic_profile_init, analytic_init_lte, analytic_init_cell_average;
+ std::string hot_init_mode;
+ 
+ Real FixedTimeStep(MeshBlock *pmb);
+@@ -378,7 +378,6 @@
+ 
+ void ThermalWaveOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Real> &prim) {
+   (void)u_fld;
+-  (void)prim;
+   FLD *prfld = pmb->prfld;
+   int kl = pmb->ks;
+   int ku = pmb->ke;
+@@ -400,7 +399,13 @@
+     for (int j = jl; j <= ju; ++j) {
+ #pragma omp simd
+       for (int i = il; i <= iu; ++i) {
+-        Real temp_phys = TemperaturePhysFromGasEnergyCode(prfld->u_gas(k, j, i));
++        const bool active = k >= pmb->ks && k <= pmb->ke
++                         && j >= pmb->js && j <= pmb->je
++                         && i >= pmb->is && i <= pmb->ie;
++        const Real egas = active ? prfld->u_gas(k, j, i)
++            : pmb->peos->EgasFromRhoP(
++                  prim(IDN, k, j, i), prim(IPR, k, j, i));
++        Real temp_phys = TemperaturePhysFromGasEnergyCode(egas);
+         Real sigma_r_code = std::max(RosselandOpacityPhysFromTemp(temp_phys),
+                                      sigma_r_floor_phys) * leng_unit;
+         prfld->sigma_p(k, j, i) = (prfld->is_couple ? sigma_p_code : 0.0);
+@@ -605,6 +610,7 @@
+   use_analytic_profile_init =
+       pin->GetOrAddBoolean("problem", "use_analytic_profile_init", false);
+   analytic_init_lte = pin->GetOrAddBoolean("problem", "analytic_init_lte", true);
++  analytic_init_cell_average = pin->GetOrAddBoolean("problem", "analytic_init_cell_average", false);
+   hot_init_mode = pin->GetOrAddString("problem", "hot_init_mode", "gas_total");
+   analytic_init_front_radius_phys =
+       pin->GetOrAddReal("problem", "init_front_radius", 50.0);
+@@ -733,9 +739,42 @@
+         if (use_analytic_profile_init) {
+           Real radius_phys = std::sqrt(x_phys * x_phys + y_phys * y_phys + z_phys * z_phys);
+           Real temp_phys = ThermalWaveAnalyticTemperature(radius_phys, analytic_init_time_phys);
+-          egas_code = std::max(GasEnergyCodeFromTemp(temp_phys), egas_floor);
+-          if (analytic_init_lte) {
+-            erad_code = std::max(RadiationEnergyCodeFromTemp(temp_phys), erad_floor);
++          if (analytic_init_cell_average) {
++            // Five-point tensor Gauss rule. Gas energy is linear in T; radiation
++            // energy is averaged as a conserved T^4 density, independently.
++            constexpr Real nodes[5] = {0.0, -0.5384693101056831, 0.5384693101056831,
++                                       -0.9061798459386640, 0.9061798459386640};
++            constexpr Real weights[5] = {0.5688888888888889, 0.4786286704993665,
++                                         0.4786286704993665, 0.2369268850561891,
++                                         0.2369268850561891};
++            Real mean_t = 0.0;
++            Real mean_t4 = 0.0;
++            const Real hx = 0.5 * pcoord->dx1v(i) * leng_unit;
++            const Real hy = 0.5 * pcoord->dx2v(j) * leng_unit;
++            const Real hz = 0.5 * pcoord->dx3v(k) * leng_unit;
++            for (int qz = 0; qz < 5; ++qz) {
++              for (int qy = 0; qy < 5; ++qy) {
++                for (int qx = 0; qx < 5; ++qx) {
++                  const Real xq = x_phys + hx * nodes[qx];
++                  const Real yq = y_phys + hy * nodes[qy];
++                  const Real zq = z_phys + hz * nodes[qz];
++                  const Real tq = ThermalWaveAnalyticTemperature(
++                      std::sqrt(xq*xq+yq*yq+zq*zq), analytic_init_time_phys);
++                  const Real wq = weights[qx]*weights[qy]*weights[qz]/8.0;
++                  mean_t += wq*tq;
++                  mean_t4 += wq*tq*tq*tq*tq;
++                }
++              }
++            }
++            egas_code = std::max(GasEnergyCodeFromTemp(mean_t), egas_floor);
++            if (analytic_init_lte) {
++              erad_code = std::max(kRadiationConst*mean_t4/egas_unit, erad_floor);
++            }
++          } else {
++            egas_code = std::max(GasEnergyCodeFromTemp(temp_phys), egas_floor);
++            if (analytic_init_lte) {
++              erad_code = std::max(RadiationEnergyCodeFromTemp(temp_phys), erad_floor);
++            }
+           }
+         } else {
+           Real frac = HotspotVolumeFractionInCell(x_phys, y_phys, z_phys,
