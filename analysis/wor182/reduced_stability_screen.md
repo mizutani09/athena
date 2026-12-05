@@ -105,7 +105,36 @@ The otherwise identical luminous root-16 job `356554` also completed
 final radial Mach RMS to `0.1046`, the radial kinetic energy to
 `2.49e-3 |W|`, and the mean-radius drift to `2.70%`.  The flow remains highly
 noncoherent (`0.017%` coherent radial fraction), but the final-one-dynamical-
-time kinetic-energy slope is `+0.415/t_dyn`; job `356588` therefore extends it
+time kinetic-energy slope is `+0.415/t_dyn`; job `356601` therefore extends it
 to `6 t_dyn` before deciding whether this is convective saturation or secular
 heating-driven expansion.  Medium root-32 nonluminous continuation job
-`356589` supplies the resolution check.
+`356602` supplies the resolution check.
+
+Rotating root-32 nonluminous job `356552` completed `3 t_dyn` in 18 minutes
+34 seconds.  It is the strongest reduced-mesh result so far: mass drift
+`-3.41e-7`, source-adjusted energy drift `-1.81e-4 |W|`, angular-momentum
+drift `0.119%`, radial Mach RMS `0.0427`, and mean-radius drift `0.458%`.
+Radial kinetic energy was statistically flat over the final dynamical time
+(`-0.0196/t_dyn`), while nonradial kinetic energy continued to grow.  The
+coherent radial fraction was only `0.114%`, so this is consistent with
+developing convection rather than a radial runaway.  Job `356603` extends it
+to `6 t_dyn`.
+
+## Restart rank-count failure
+
+The first reduced-model continuation attempts failed during MPI startup, not
+in the fluid or FLD solve.  A one-rank read proved the files were intact.
+With 56 ranks, the invalid MPI tag was `-2047`, corresponding to a neighbor
+local ID of `-1`.  Restart files preserve measured, heterogeneous MeshBlock
+costs; the greedy load balancer could consume too many blocks on high ranks
+when the block count was only slightly larger than the rank count, leaving
+some ranks absent from `ranklist` and their `nslist` entries uninitialized.
+
+Commit `9b741786e` forces the assignment to retain at least one MeshBlock for
+every remaining rank and explicitly rejects an incomplete assignment.  Jobs
+`356599` (56 ranks) and `356600` (112 ranks) both reloaded the same 120-block
+checkpoint with collective MPI-IO and advanced two steps.  Independent
+restart reads remain available as a diagnostic, but are not needed for this
+failure.  Subsequent continuation jobs use `356600` as their short-queue
+preflight and pin binary SHA-256
+`6615c99853f5fb45c22dc87f795ecd47a54150d50daf435f97c4dec2a9a983b0`.
