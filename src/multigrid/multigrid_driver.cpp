@@ -1204,13 +1204,13 @@ void MultigridDriver::SolveVCycle(int npresmooth, int npostsmooth) {
                   << " before_smooth=" << before_smooth
                   << " after_smooth=" << after_smooth
                   << " smooth_factor="
-                  << after_smooth/std::max(before_smooth, TINY_NUMBER)
+                  << after_smooth/std::max(before_smooth, static_cast<Real>(TINY_NUMBER))
                   << " coarse_level=" << current_level_
                   << " coarse_valid=" << coarse_valid
                   << " after_restrict=" << after_restrict
                   << " restriction_factor="
                   << (coarse_valid
-                      ? after_restrict/std::max(after_smooth, TINY_NUMBER) : 0.0)
+                      ? after_restrict/std::max(after_smooth, static_cast<Real>(TINY_NUMBER)) : 0.0)
                   << std::endl;
       }
     } else {
@@ -1337,7 +1337,7 @@ void MultigridDriver::SolveVCycle(int npresmooth, int npostsmooth) {
                   << " after_prolong=" << level_after_prolong
                   << " after_smooth=" << level_after_smooth
                   << " smooth_factor="
-                  << level_after_smooth/std::max(level_after_prolong, TINY_NUMBER)
+                  << level_after_smooth/std::max(level_after_prolong, static_cast<Real>(TINY_NUMBER))
                   << std::endl;
       }
       if (fine_level == startlevel) {
@@ -1357,18 +1357,18 @@ void MultigridDriver::SolveVCycle(int npresmooth, int npostsmooth) {
               << " coarse_metrics_valid=" << measure_block_coarse
               << " coarse_after_restrict=" << coarse_after_restrict
               << " restriction_factor="
-              << coarse_after_restrict/std::max(after_pre, TINY_NUMBER)
+              << coarse_after_restrict/std::max(after_pre, static_cast<Real>(TINY_NUMBER))
               << " coarse_before_prolong=" << coarse_before_prolong
               << " coarse_solve_factor="
-              << coarse_before_prolong/std::max(coarse_after_restrict, TINY_NUMBER)
+              << coarse_before_prolong/std::max(coarse_after_restrict, static_cast<Real>(TINY_NUMBER))
               << " after_prolong_before_post=" << after_prolong
               << " correction_factor="
-              << after_prolong/std::max(after_pre, TINY_NUMBER)
+              << after_prolong/std::max(after_pre, static_cast<Real>(TINY_NUMBER))
               << " after_post=" << after_post
               << " post_factor="
-              << after_post/std::max(after_prolong, TINY_NUMBER)
+              << after_post/std::max(after_prolong, static_cast<Real>(TINY_NUMBER))
               << " full_factor="
-              << after_post/std::max(before_pre, TINY_NUMBER) << std::endl;
+              << after_post/std::max(before_pre, static_cast<Real>(TINY_NUMBER)) << std::endl;
   }
   coffset_ = presmooth_coffset;
   if (fshowdef_ && Globals::my_rank == 0) {
@@ -1501,7 +1501,7 @@ void MultigridDriver::SolveIterative() {
                   << "Rejecting divergent V-cycle sequence: defect norm = "
                   << rejected_def << ", cycle convergence factor = " << cycle_factor
                   << ", best-relative factor = "
-                  << rejected_def/std::max(best_def, TINY_NUMBER)
+                  << rejected_def/std::max(best_def, static_cast<Real>(TINY_NUMBER))
                   << ", patience = " << divergence_patience_
                   << ", and niter = " << n << "." << std::endl;
       break;

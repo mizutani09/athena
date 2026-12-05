@@ -150,7 +150,7 @@ void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
                                      +0.25*std::cos(4.0*3.141592653589793*x));
           s.direction(k,j,i)=v;
           amplitude=std::max(amplitude,std::abs(v)/
-                             std::max(std::abs(s.baseline(k,j,i)),TINY_NUMBER));
+                             std::max(std::abs(s.baseline(k,j,i)),static_cast<Real>(TINY_NUMBER)));
         }
   }
 #ifdef MPI_PARALLEL

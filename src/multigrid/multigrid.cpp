@@ -675,13 +675,13 @@ void Multigrid::PrintGalerkinMismatch(const AthenaArray<Real> &fine_defect_befor
           mismatch2 += mismatch*mismatch;
           dot += rahp*ahe;
           max_relative = std::max(max_relative, std::abs(mismatch)
-              /std::max({std::abs(rahp), std::abs(ahe), TINY_NUMBER}));
+              /std::max({std::abs(rahp), std::abs(ahe), static_cast<Real>(TINY_NUMBER)}));
         }
       }
     }
   }
   const Real denom = std::sqrt(std::max(ahp2, ah2));
-  const Real relative_l2 = std::sqrt(mismatch2)/std::max(denom, TINY_NUMBER);
+  const Real relative_l2 = std::sqrt(mismatch2)/std::max(denom, static_cast<Real>(TINY_NUMBER));
   const Real cosine = dot/std::max(std::sqrt(ahp2*ah2),
                                    std::numeric_limits<Real>::min());
   if (Globals::my_rank == 0) {

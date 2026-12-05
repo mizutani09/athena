@@ -220,7 +220,7 @@ Real FLD::RadiationSoundSpeedSquared(int k, int j, int i, int dir) const {
       "RadiationSoundSpeedSquared", k, j, i);
   const Real lambda = closure.lambda;
   (void)dir;
-  const Real p = std::max(lambda*erad, 0.0);
-  const Real rho = std::max(pmb->phydro->w(IDN,k,j,i), TINY_NUMBER);
-  return std::max(lambda, 0.0)*(erad+p)/rho;
+  const Real p = std::max(lambda*erad, Real(0));
+  const Real rho = std::max(pmb->phydro->w(IDN,k,j,i), static_cast<Real>(TINY_NUMBER));
+  return std::max(lambda, Real(0))*(erad+p)/rho;
 }
