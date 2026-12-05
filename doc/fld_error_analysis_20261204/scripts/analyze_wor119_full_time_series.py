@@ -52,6 +52,24 @@ def metric(current, reference, window):
     return result
 
 
+def linear_time_adjust(current, previous, target_time, window):
+    """Small same-grid time offset estimate from adjacent archived snapshots."""
+    assert np.array_equal(current['x'], previous['x'])
+    fraction = (target_time - current['time']) / (current['time'] - previous['time'])
+    adjusted = {name: current[name] + fraction * (current[name] - previous[name])
+                for name in ('rho', 'velocity', 'pressure')}
+    adjusted.update({'x': current['x'], 'time': target_time})
+    near = (current['x'] >= window[0]) & (current['x'] <= window[1])
+    sizes = {f'local_{name}_L1_time_adjustment': float(np.mean(
+        np.abs(adjusted[name][near] - current[name][near])))
+        for name in ('rho', 'velocity', 'pressure')}
+    sizes.update({'previous_path': str(previous['path']),
+                  'previous_sha256': previous['sha256'],
+                  'previous_time_code': float(previous['time']),
+                  'linear_extrapolation_fraction': float(fraction)})
+    return adjusted, sizes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, required=True)
@@ -88,6 +106,26 @@ def main():
             'old_minus_frozen_time_code': float(old['time'] - frozen['time']),
             'reference_minus_frozen_time_code': float(ref['time'] - frozen['time']),
         }
+        if index > 0:
+            previous_index = f'{index - 1:05d}'
+            old_previous = read(root / 'fld/cases/n1024/output' /
+                                f'shock_fld_n1024_full.prim_x_slice.{previous_index}.athdf')
+            ref_previous = read(root / 'reference/cases/r4096/output' /
+                                f'rad_eos_ref4096.prim_x_slice.{previous_index}.athdf')
+            old_at_frozen_time, old_time_scale = linear_time_adjust(
+                old, old_previous, frozen['time'], window)
+            ref_at_frozen_time, ref_time_scale = linear_time_adjust(
+                ref, ref_previous, frozen['time'], window)
+            results[archive_index]['linear_time_offset_control'] = {
+                'old': old_time_scale,
+                'reference': ref_time_scale,
+                'old_vs_frozen_local_velocity_L1': metric(
+                    old_at_frozen_time, frozen, window)['local_velocity_L1'],
+                'old_vs_reference_local_velocity_L1': metric(
+                    old_at_frozen_time, ref_at_frozen_time, window)['local_velocity_L1'],
+                'frozen_vs_reference_local_velocity_L1': metric(
+                    frozen, ref_at_frozen_time, window)['local_velocity_L1'],
+            }
     ordered = sorted(results, key=int)
     time = [results[key]['files']['frozen_full']['time_code'] for key in ordered]
     series = lambda section, measure: [results[key][section][measure] for key in ordered]
