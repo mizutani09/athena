@@ -57,3 +57,31 @@ has been constructed.
 The startup and restart wrappers record the binary, input, profile, EOS,
 opacity and restart hashes together with the effective FGMRES and timestep
 settings.  Independent run directories are used for every comparison.
+
+## Enlarged-core result
+
+BSCF branch `wor182-coarse-core-screen-20261205` at commit `521b658`
+provides an independent 8.0066-Msun cut model with a 128.88-Rsun support
+radius.  Its gas mass differs from the 7.00-Msun model by `-0.334%` and its
+binding energy by about `-5.8%`; this is an explicit outer-envelope-focused
+model systematic, not a silent softening change.
+
+Root-32 job `356548` tested the enlarged-core nonrotating profile without the
+100-step radiation timestep ramp.  The first step used `dt=0.681` and the
+implicit solve converged in three Newton iterations with at most nine FGMRES
+iterations.  It reached `1.0248 t_dyn` in about 15 minutes on one shared
+M-debug node.  At the endpoint:
+
+- mass drift was `-3.49e-7`;
+- source-adjusted energy drift was `-9.86e-5 |W|`;
+- radial Mach RMS was `0.0230`;
+- coherent radial kinetic energy was only `0.239%` of radial kinetic energy;
+- mean-radius drift was `0.396%`;
+- full and core-region force residuals were `0.00465` and `0.00484`.
+
+The kinetic energies were still growing, so this one-dynamical-time result is
+only a preflight.  At equal code time near 329, however, the enlarged-core
+model had radial Mach RMS `0.0194` instead of `0.0485` and about one tenth the
+radial kinetic energy of the original-core root-32 job `356528`.  This points
+to resolved core force balance as a critical contributor to the original
+transient.  Job `356550` is the three-dynamical-time coarse follow-up.
