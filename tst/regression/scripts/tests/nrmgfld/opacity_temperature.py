@@ -66,12 +66,12 @@ def _write_hydrogen_eos_table(path):
 
 
 def prepare(**kwargs):
-    athena.configure('nrmgfld', 'hdf5', prob='simple_convection_lhllc_fld',
+    athena.configure('nrmgfld', 'hdf5', 'mpi', prob='simple_convection_lhllc_fld',
                      coord='cartesian', flux='lhllc', eos='adiabatic', **kwargs)
     athena.make()
     move(os.path.join('bin', 'athena'), os.path.join('bin', 'athena_adiabatic'))
 
-    athena.configure('nrmgfld', 'hdf5', prob='simple_convection_lhllc_fld',
+    athena.configure('nrmgfld', 'hdf5', 'mpi', prob='simple_convection_lhllc_fld',
                      coord='cartesian', flux='lhllc', eos='general/eos_table',
                      **kwargs)
     athena.make()
