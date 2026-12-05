@@ -26,6 +26,11 @@ FLD requires the fourth temperature field. A historical fifth HDF5
 `dlnT_dlnEgas` field is ignored because the current Jacobian differentiates
 the temperature interpolant directly; the fifth table slot has entropy
 semantics in the current EOS interface.
+For backward compatibility, `ideal_five_field.hdf5` adds the historical
+fifth dataset and ratio to the four-field fixture. `shock_five.used` and
+`run_five.log` show that the final-source FLD binary also initializes this
+five-field file successfully at zero cycles. The current loader consumes
+the first four thermodynamic fields and ignores the redundant fifth one.
 
 An exploratory one-cycle run of the generic Athena++ `shock_tube` PGen with
 the synthetic four-field table is also retained. This PGen reports

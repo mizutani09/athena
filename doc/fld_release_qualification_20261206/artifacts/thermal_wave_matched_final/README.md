@@ -51,6 +51,10 @@ python3 doc/fld_release_qualification_20261206/analyze_thermal_matched.py \
   OUTPUT_DIR/matched ANALYSIS_DIR
 ```
 
+The analysis can also run directly against this archived directory in place
+of `OUTPUT_DIR/matched`; its high-resolution full 3D fields and exact inputs
+are included here.
+
 This archive includes all four inputs and solver logs, high-resolution
 initial/final full 3D HDF fields, high-resolution histories, radial CSVs,
 figure previews, summaries and SHA-256 receipts. The raw complete outputs

@@ -29,8 +29,9 @@ def main() -> None:
         snapshots = {}
         for index in (0, 1):
             old = paper / f"thermal_{name}_{index:05d}.athdf.gz"
-            new = (args.matched_root / "matched" / f"{name}_final" / "output" /
-                   f"{name}_final.full3d.{index:05d}.athdf")
+            run_output = args.matched_root / "matched" / f"{name}_final" / "output"
+            field_directory = run_output if run_output.is_dir() else args.matched_root / f"{name}_final"
+            new = field_directory / f"{name}_final.full3d.{index:05d}.athdf"
             datasets = {}
             with h5py.File(io.BytesIO(gzip.decompress(old.read_bytes()))) as a, h5py.File(new) as b:
                 for key in sorted(set(a) | set(b)):

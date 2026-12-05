@@ -78,7 +78,8 @@ def main() -> None:
         if settings.get("problem/analytic_init_cell_average") != "true":
             raise ValueError(f"cell-average initializer is not enabled for {name}")
         constants = similarity(settings)
-        files = sorted((directory / "output").glob("*.full3d.*.athdf"))
+        field_directory = directory / "output" if (directory / "output").is_dir() else directory
+        files = sorted(field_directory.glob("*.full3d.*.athdf"))
         if len(files) != 2:
             raise ValueError(f"expected initial and final full3d fields: {name}")
         records = {}

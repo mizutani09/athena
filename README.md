@@ -22,8 +22,11 @@ Athena++ radiation GRMHD code and adaptive mesh refinement (AMR) framework
 
 The review candidate for the gray flux-limited diffusion implementation is
 identified in [SOURCE_VERSION.md](SOURCE_VERSION.md). The
-[code-freeze record](doc/fld_code_freeze_20261204.md) pins its source tree
-and validation limits. The
+[2026-12-06 release qualification report](doc/fld_release_qualification_20261206/README.md)
+records the final source tree, matched paper Verification data, regression
+results, effective inputs, logs and SHA-256 receipts. The
+[code-freeze record](doc/fld_code_freeze_20261204.md) documents the earlier
+source freeze and validation limits. The
 [FLD user guide draft](doc/fld_user_guide_draft.md) covers building, inputs,
 solver selection, supported tests, and limitations. The
 [integration record](doc/fld_publication_integration_20261204.md) and
@@ -38,6 +41,9 @@ and [pre-tag checks](doc/fld_pretag_readiness_20261204.md) identify the
 distribution tree and the remaining validation steps.
 The [contributor provenance draft](doc/fld_contributor_provenance_20261204.md)
 links this compact snapshot to the preserved development history.
+The Zenodo badge and `CITATION.cff` below describe upstream Athena++ v21;
+they are not a citation or DOI for this FLD fork. The authors will provide
+the fork-specific release citation and immutable tag after their review.
 
 Please read [our contributing guidelines](./CONTRIBUTING.md) for details on how to participate.
 

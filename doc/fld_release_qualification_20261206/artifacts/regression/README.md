@@ -14,6 +14,7 @@ HDF5 installation requires `--config=--ccmd=mpicxx` for HDF5 tests.
 | `carbuncle.log.gz` | `6c12005803535e0e57a4dd1e751db847fed7482f` | 1/1 MHD carbuncle pass after LHLLD guard |
 | `fftw_gravity.log.gz` | `844328ec83761439473e5ef693cbb4ed08f30928` | 2/2 pass with locally supplied FFTW development headers |
 | `nonfld_float_build.log.gz` | `844328ec83761439473e5ef693cbb4ed08f30928` | Full ordinary non-FLD single-precision executable build passes |
+| `float_guard.log` | `6c12005803535e0e57a4dd1e751db847fed7482f` | Expected configuration rejection for `--prob=nrfld_diff -nrmgfld -float` |
 
 The corrected all-PGen compile matrix is retained separately because its
 log contains many configure/build records. The final run and hash receipt
