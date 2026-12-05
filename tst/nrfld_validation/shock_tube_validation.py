@@ -263,15 +263,32 @@ def save_csv(path: Path, numerical: dict, reference: dict):
 
 def parse_solver_log(path: Path, cycles: int) -> dict:
     log = path.read_text(errors="replace")
-    status = re.findall(r"\[NR\] status=([^\s]+)", log)
-    active = [s for s in status if s != "dt_zero_initialization"]
+    # A guarded backward retry logs the rejected trial before its accepted
+    # final result for the same cycle/stage.  Count physical solves by their
+    # last status, while retaining the retry count for the report.
+    final = {}
+    for line in re.findall(r"^\[NR\] [^\n]+", log, re.M):
+        fields = dict(re.findall(r"([a-z_][a-z0-9_]*)=([^\s]+)", line))
+        if fields.get("status") == "dt_zero_initialization":
+            continue
+        if "cycle" not in fields or "stage" not in fields:
+            continue
+        final[(int(fields["cycle"]), int(fields["stage"]))] = fields
+    active = [item["status"] for item in final.values()]
+    retries = active.count("accepted_backward_retry")
+    accepted_gates = len(re.findall(r"\[NR_BACKWARD_RETRY_GATE\] accepted=1\b", log))
     linear = re.findall(r"\[LINEAR_FGMRES\].*?relative_residual=([^\s]+).*?target=([^\s]+)", log)
-    l2 = [float(x) for x in re.findall(r"\[NR\] status=[^\n]+? final_l2=([^\s]+)", log)]
-    mx = [float(x) for x in re.findall(r"\[NR\] status=[^\n]+? final_max=([^\s]+)", log)]
-    good = (len(active) == cycles and all(s in {"converged", "accepted_relaxed"} for s in active)
+    l2 = [float(item["final_l2"]) for item in final.values()]
+    mx = [float(item["final_max"]) for item in final.values()]
+    good = (len(active) == cycles
+            and all(s in {"converged", "accepted_relaxed", "accepted_backward_retry"}
+                    for s in active)
+            and retries <= accepted_gates
             and bool(linear) and all(float(a) <= float(b)*1.000001 for a,b in linear))
     return {"good": bool(good), "cycles": cycles, "nr_status_count": len(active),
-            "strict_converged": active.count("converged"),
+            "strict_converged": active.count("converged") + retries,
+            "direct_converged": active.count("converged"),
+            "backward_retry_accepted": retries,
             "relaxed_accepted": active.count("accepted_relaxed"),
             "fgmres_calls": len(linear), "max_final_l2": max(l2) if l2 else None,
             "max_final_point": max(mx) if mx else None}

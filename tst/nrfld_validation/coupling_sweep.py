@@ -451,7 +451,7 @@ Gas energy is compared with the analytic ODE for a fixed radiation bath. The equ
 <div class="scroll"><table><thead><tr><th>Case</th><th>Status</th><th>First dt [s]</th><th>Max dt [s]</th><th>Max dt/t_couple</th><th>Max log error</th><th>Newton steps</th><th>Files</th></tr></thead><tbody>{''.join(simple_rows)}</tbody></table></div>
 {''.join(simple_figures)}</section>
 <section id="sweep"><h2>2. Detailed test: fixed-dt sweep</h2>
-<p>Low/high each use dt = 1e-7, 1e-6, 1e-5 and 1e-4 s for 10 steps. <strong>First-step error</strong> is shown separately from later relaxation. Acceptance requires relative analytic error &lt; 0.5% in the last three steps, the requested dt, convergence of every Newton/linear solve, and a constant radiation field.</p>
+<p>Low/high each use the fixed step sizes and step count recorded in this report's summary. <strong>First-step error</strong> is shown separately from later relaxation. Acceptance requires relative analytic error &lt; 0.5% in the last three steps, the requested dt, convergence of every accepted Newton step and linear solve, and a constant radiation field.</p>
 <div class="scroll"><table><thead><tr><th>Case</th><th>Status</th><th>First dt [s]</th><th>dt/t_couple</th><th>First error</th><th>Max later error</th><th>Last-3 max error</th><th>First sustained step &lt; 0.5%</th><th>Files</th></tr></thead><tbody>{''.join(sweep_rows)}</tbody></table></div>
 {sweep_figures}</section>
 <p><a href="summary.json">All results (JSON)</a> · <a href="first_step_errors.csv">Sweep errors (CSV)</a> · <a href="build/configure.log">Configure log</a> · <a href="build/build.log">Build log</a></p>

@@ -1,0 +1,12 @@
+
+Setup complete, entering main loop...
+
+The scheme looks stable against the Carbuncle phenomenon : delta s = 0.0133074
+
+Terminating on time limit
+time=0.4 cycle=769
+tlim=0.4 nlim=-1
+
+zone-cycles = 1574912
+cpu time used  = 6.02865
+zone-cycles/cpu_second = 261238

@@ -1,0 +1,28 @@
+HDF5-DIAG: Error detected in HDF5 (1.14.6) MPI-process 0:
+  #000: ../../../src/H5L.c line 1215 in H5Lexists(): unable to synchronously check link existence
+    major: Links
+    minor: Can't get value
+  #001: ../../../src/H5L.c line 1189 in H5L__exists_api_common(): unable to get link info
+    major: Links
+    minor: Can't get value
+  #002: ../../../src/H5VLcallback.c line 5318 in H5VL_link_specific(): unable to execute link specific callback
+    major: Virtual Object Layer
+    minor: Can't operate on object
+  #003: ../../../src/H5VLcallback.c line 5284 in H5VL__link_specific(): unable to execute link specific callback
+    major: Virtual Object Layer
+    minor: Can't operate on object
+  #004: ../../../src/H5VLnative_link.c line 341 in H5VL__native_link_specific(): unable to specific link info
+    major: Links
+    minor: Object not found
+  #005: ../../../src/H5Lint.c line 1754 in H5L__exists(): link doesn't exist
+    major: Links
+    minor: Object already exists
+  #006: ../../../src/H5Gtraverse.c line 824 in H5G_traverse(): internal path traversal failed
+### FATAL ERROR in EosTable::EosTable, ReadHDF5Table
+NR-FLD table EOS requires the HDF5 temperature field 'T(e/rho,rho)' in /home/kosuke/simulation/fld_release_hdf_schema_20261206/ideal_three_field.hdf5
+
+    major: Symbol table
+    minor: Object not found
+  #007: ../../../src/H5Gtraverse.c line 719 in H5G__traverse_real(): component not found
+    major: Symbol table
+    minor: Object not found

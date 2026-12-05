@@ -1,0 +1,19 @@
+[SCHUR_DRIVER] solver=fgmres mg_backend=0 mg_hierarchy=0 post_schur_smooth=0 reasons=none coarse_scale_supported=0 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=legacy selection=unvalidated_problem
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=3.0257682167259024e-06
+[NR] status=converged iterations=0 initial_l2=7.3600462125444302e-10 initial_max=9.2648654191039210e-10 initial_gas_l2=7.3600462125444302e-10 initial_gas_max=9.2648654191039210e-10 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=0.0000000000000000e+00 initial_total_energy_max=0.0000000000000000e+00 final_l2=7.3600462125444302e-10 final_max=9.2648654191039210e-10 final_gas_l2=7.3600462125444302e-10 final_gas_max=9.2648654191039210e-10 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=0.0000000000000000e+00 final_total_energy_max=0.0000000000000000e+00 cycle=0 time=0.0000000000000000e+00 stage=0 dt=3.0257682167259024e-06
+cycle=1 time=3.0257682167259024e-06 dt=3.0249347029471572e-06
+
+Terminating on cycle limit
+time=3.0257682167259024e-06 cycle=1
+tlim=2.5000000000000000e-01 nlim=1
+
+zone-cycles = 256
+cpu time used  = 9.2000000000000003e-04
+zone-cycles/cpu_second = 2.7826086956521741e+05

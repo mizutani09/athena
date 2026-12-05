@@ -1,0 +1,31 @@
+[SCHUR_DRIVER] solver=fgmres mg_backend=0 mg_hierarchy=0 post_schur_smooth=0 reasons=none coarse_scale_supported=0 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=legacy selection=unvalidated_problem
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=2.4206145733807220e-03
+[LINEAR_FGMRES] iterations=200 relative_residual=7.9545226292682425e-01 target=1.0000000000000000e-08 restart=20 preconditioner=jacobi mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=612 basis_bytes=83968 workspace_bytes=92160 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve
+FGMRES did not reach its requested relative residual: iterations=200, relative_residual=0.795452, target=1e-08, breakdown=0.
+
+[DESKTOP-BRHDH8H:2726623] *** Process received signal ***
+[DESKTOP-BRHDH8H:2726623] Signal: Aborted (6)
+[DESKTOP-BRHDH8H:2726623] Signal code:  (-6)
+[DESKTOP-BRHDH8H:2726623] [ 0] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x45cb0) [0x7405b0045cb0]
+[DESKTOP-BRHDH8H:2726623] [ 1] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c) [0x7405b00a616c]
+[DESKTOP-BRHDH8H:2726623] [ 2] /usr/lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e) [0x7405b0045b7e]
+[DESKTOP-BRHDH8H:2726623] [ 3] /usr/lib/x86_64-linux-gnu/libc.so.6(abort+0x27) [0x7405b00288ec]
+[DESKTOP-BRHDH8H:2726623] [ 4] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xac275) [0x7405b04ac275]
+[DESKTOP-BRHDH8H:2726623] [ 5] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xc364a) [0x7405b04c364a]
+[DESKTOP-BRHDH8H:2726623] [ 6] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0) [0x7405b04abc6c]
+[DESKTOP-BRHDH8H:2726623] [ 7] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xabc86) [0x7405b04abc86]
+[DESKTOP-BRHDH8H:2726623] [ 8] /home/kosuke/simulation/athena_fld_release_regression_20261206/bin/athena(+0x33697) [0x640b145d7697]
+[DESKTOP-BRHDH8H:2726623] [ 9] /home/kosuke/simulation/athena_fld_release_regression_20261206/bin/athena(+0x4ffd0) [0x640b145f3fd0]
+[DESKTOP-BRHDH8H:2726623] [10] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7405b002a601]
+[DESKTOP-BRHDH8H:2726623] [11] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7405b002a718]
+[DESKTOP-BRHDH8H:2726623] [12] /home/kosuke/simulation/athena_fld_release_regression_20261206/bin/athena(+0xc70b5) [0x640b1466b0b5]
+[DESKTOP-BRHDH8H:2726623] *** End of error message ***

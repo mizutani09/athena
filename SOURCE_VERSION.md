@@ -5,13 +5,15 @@
 The current fork branch `codex/wor117-fld-paper-distribution-20261204`
 contains PR #9 (thermal-wave ghost opacity), PR #10 (bounded AMR tangential
 reconstruction), and the qualified conservative-AMR default. Release-preparation
-integration `e7a0855038aa6e13d2a9ec099e4695df89af1ccb` has `src/` tree
-`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`. Relative to the first
-default-on integration `b0d2e650e`, the only `src/` edits make FLD diagnostics
-representable in single precision; the double-precision numerical path is
-unchanged. `configure.py` now explicitly requires double precision for NR-FLD.
-See
-[the qualification report](doc/nrfld_amr_default_qualification_20261205/README.md).
+integration `f1c87418610f01895b12a520e75be204ae638193` has `src/` tree
+`6c12005803535e0e57a4dd1e751db847fed7482f`. Relative to the first
+default-on integration `b0d2e650e`, subsequent source fixes make the optional
+FLD diagnostic time window representable, retain ordinary non-FLD
+single-precision builds, guard an MHD LHLLD face-velocity write, and support
+the legacy three-field HDF5 EOS schema. The double-precision FLD numerical
+operator and stopping rules are unchanged. `configure.py` explicitly requires
+double precision for NR-FLD. See [the release qualification report](doc/fld_release_qualification_20261206/README.md)
+and [the conservative-AMR report](doc/nrfld_amr_default_qualification_20261205/README.md).
 This is a fork branch, not a Princeton upstream merge or a formal release.
 Historical figure execution sources remain those in their individual receipts.
 

@@ -378,10 +378,6 @@ def command_for(name: str, root: Path, args) -> list[str]:
             command += ["--nx1", "512"]
         elif name == "static_equilibrium":
             command += ["--nx", "128"]
-    if name == "static_equilibrium":
-        source = base/"advection_pulse/build/build_source"
-        if source.is_dir():
-            command += ["--reuse-build", str(source)]
     return command
 
 

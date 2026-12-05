@@ -1,8 +1,8 @@
 # Gray NR-FLD in Athena++: user guide draft
 
 This draft describes the fork's paper-distribution source integrated at
-`e7a0855038aa6e13d2a9ec099e4695df89af1ccb` (`src/` tree
-`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`). It is not an
+`f1c87418610f01895b12a520e75be204ae638193` (`src/` tree
+`6c12005803535e0e57a4dd1e751db847fed7482f`). It is not an
 upstream Athena++ Wiki page or a released version. The native solver needs no
 Lis or PETSc installation. Historical calculations retain their recorded
 execution source, which may differ from this distribution candidate.
@@ -37,6 +37,9 @@ That build alone is not a collapse validation. The EOS and opacity files are
 separate research assets; see `COLLABORATOR_START_HERE.md` for the first-core
 v1 bundle and `fld_reproducibility_manifest_20261204.md` for the paper runs.
 Replace absolute paths in inputs with paths valid on the target machine.
+For HDF5 EOS, the ordinary hydrodynamic loader accepts three thermodynamic
+fields. NR-FLD additionally requires a fourth temperature field
+`T(e/rho,rho)`; an absent field causes an explicit initialization error.
 
 ## Basic input controls
 

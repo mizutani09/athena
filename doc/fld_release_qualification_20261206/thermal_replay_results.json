@@ -1,0 +1,10 @@
+{
+  "old": "/home/kosuke/simulation/fld_release_thermal_20261206/final_source",
+  "new": "/home/kosuke/simulation/fld_release_thermal_final_src6c_20261206/final",
+  "cases": 4,
+  "hdf_files": 92,
+  "datasets": 828,
+  "analysis_equal": true,
+  "differences": [],
+  "passed": true
+}

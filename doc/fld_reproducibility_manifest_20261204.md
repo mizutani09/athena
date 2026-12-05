@@ -3,8 +3,8 @@
 ## Identity rule
 
 The current fork distribution candidate is integrated at
-`e7a0855038aa6e13d2a9ec099e4695df89af1ccb` (`src/` tree
-`8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`), with the qualified
+`f1c87418610f01895b12a520e75be204ae638193` (`src/` tree
+`6c12005803535e0e57a4dd1e751db847fed7482f`), with the qualified
 conservative-AMR default and explicit double-precision configure guard.
 The earlier RSG-free review source was
 `07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree

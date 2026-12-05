@@ -97,9 +97,9 @@ int main() {
 
 
 def _configure_and_compile(name, precision):
-    arguments = ['nrmgfld']
-    if precision == 'single':
-        arguments.append('float')
+    # The probe compiles the standalone closure header.  Full single-precision
+    # NR-FLD is intentionally rejected by configure.py until qualified.
+    arguments = ['nrmgfld'] if precision == 'double' else ['float']
     athena.configure(*arguments, prob='nrfld_sound', coord='cartesian',
                      eos='adiabatic', cxx='g++')
     os.makedirs('bin', exist_ok=True)

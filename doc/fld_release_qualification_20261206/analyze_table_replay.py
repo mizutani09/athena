@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import hashlib
 import json
@@ -23,16 +24,23 @@ def sha256(data: bytes) -> str:
 
 
 def main() -> None:
-    old_history = gzip.decompress((OLD / "history.hst.gz").read_bytes())
-    new_history = gzip.decompress((NEW / "history.hst.gz").read_bytes())
-    log = gzip.decompress((NEW / "run.log.gz").read_bytes()).decode()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", type=Path, default=NEW)
+    parser.add_argument("--control", type=Path, default=OLD)
+    parser.add_argument("--result", type=Path,
+                        default=HERE / "table_replay_results.json")
+    args = parser.parse_args()
+    candidate, control = args.candidate, args.control
+    old_history = gzip.decompress((control / "history.hst.gz").read_bytes())
+    new_history = gzip.decompress((candidate / "history.hst.gz").read_bytes())
+    log = gzip.decompress((candidate / "run.log.gz").read_bytes()).decode()
     nr = [dict(re.findall(r"(\w+)=([^\s]+)", line))
           for line in log.splitlines() if line.startswith("[NR] status=")]
     linear = [dict(re.findall(r"(\w+)=([^\s]+)", line))
               for line in log.splitlines() if line.startswith("[LINEAR_FGMRES]")]
     converged = [r for r in nr if r.get("status") == "converged"]
     fields = {}
-    with h5py.File(OLD / "field.athdf") as old, h5py.File(NEW / "field.athdf") as new:
+    with h5py.File(control / "field.athdf") as old, h5py.File(candidate / "field.athdf") as new:
         for name in sorted(set(old).union(new)):
             if name not in old or name not in new:
                 fields[name] = {"present_in_both": False, "equal": False}
@@ -44,9 +52,9 @@ def main() -> None:
                 "equal": bool(a.shape == b.shape and np.array_equal(a, b)),
             }
     result = {
-        "build_commit": (NEW / "build_commit.txt").read_text().strip(),
-        "source_tree": (NEW / "source_tree.txt").read_text().strip(),
-        "binary_sha256": (NEW / "binary.sha256").read_text().split()[0],
+        "build_commit": (candidate / "build_commit.txt").read_text().strip(),
+        "source_tree": (candidate / "source_tree.txt").read_text().strip(),
+        "binary_sha256": (candidate / "binary.sha256").read_text().split()[0],
         "history_byte_equal": old_history == new_history,
         "history_sha256": sha256(new_history),
         "field_datasets": fields,
@@ -65,7 +73,7 @@ def main() -> None:
             for r in linear),
         "fatal_message": "FATAL ERROR" in log,
     }
-    (HERE / "table_replay_results.json").write_text(json.dumps(result, indent=2) + "\n")
+    args.result.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({key: result[key] for key in (
         "history_byte_equal", "all_field_datasets_equal", "newton_converged_steps",
         "linear_solve_count", "linear_all_at_target", "nonstandard_linear_acceptance_count",

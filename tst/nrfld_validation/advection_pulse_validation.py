@@ -192,10 +192,17 @@ def verify_case(directory: Path, case: str, repo: Path) -> dict:
     solver = parse_solver_log(directory/"run.log", cycles)
     if not solver["good"] or solver["relaxed_accepted"]:
         raise ValueError(f"solver failed strict convergence: {directory}: {solver}")
-    step_sizes = [float(value) for value in re.findall(
-        r"^\[NR\] status=converged[^\n]+? dt=([^\s]+)", log, re.M)]
-    if len(step_sizes) != cycles:
+    # A guarded backward retry may accept a physical step after a rejected
+    # trial.  Its final status carries the same physical timestep as an
+    # ordinary converged record.
+    accepted_steps = {}
+    for cycle, value in re.findall(
+            r"^\[NR\] status=(?:converged|accepted_backward_retry)[^\n]+?"
+            r" cycle=(\d+) [^\n]+? stage=0 dt=([^\s]+)", log, re.M):
+        accepted_steps[int(cycle)] = float(value)
+    if len(accepted_steps) != cycles or set(accepted_steps) != set(range(cycles)):
         raise ValueError(f"missing timestep log entries: {directory}")
+    step_sizes = list(accepted_steps.values())
     dx = float(np.median(np.diff(final["x"])))
     if not np.allclose(np.diff(final["x"]), dx, atol=1e-7):
         raise ValueError("non-uniform pulse grid")

@@ -2,9 +2,16 @@
 
 **Version name and tag: to be agreed by the authors. This is a draft, not a release.**
 
-Current code baseline: integration commit `e7a0855038aa6e13d2a9ec099e4695df89af1ccb`; `src/` tree `8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`. The eventual tag should point to a reviewed commit on `codex/wor117-fld-paper-distribution-20261204` with that source tree. The earlier RSG-free freeze was `07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`). Preserved lineage and contributor records are in `SOURCE_VERSION.md` and `doc/fld_contributor_provenance_20261204.md`.
+Current code baseline: integration commit `f1c87418610f01895b12a520e75be204ae638193`; `src/` tree `6c12005803535e0e57a4dd1e751db847fed7482f`. The eventual tag should point to a reviewed commit on `codex/wor117-fld-paper-distribution-20261204` with that source tree. The earlier RSG-free freeze was `07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree `746a47b858197419a21ad9662da3c6f3a92b5487`). Preserved lineage and contributor records are in `SOURCE_VERSION.md` and `doc/fld_contributor_provenance_20261204.md`.
 
 This version contains gray mixed-frame NR-FLD, Newton–Schur coupling, native FGMRES+MG as the tested standard 3D solver, and the guarded backward retry (default ON, `failure_policy=abort`). Lis and PETSc are optional backends. RSG calculations, dedicated RSG pgens and RSG tables are not part of this distribution. Application EOS/opacity tables and large figure data are separate from the software source; acquisition and checksum instructions are in the user guide and paper reproducibility manifest.
+
+Release-preparation compatibility fixes guard the FLD-only face-velocity array
+in non-FLD LHLLD MHD, preserve ordinary non-FLD single-precision builds, and
+read legacy three-field HDF5 EOS tables for hydrodynamics. FLD tables require
+the temperature field and fail explicitly at initialization when it is
+absent. These fixes do not change the qualified double-precision FLD
+numerical operator.
 
 The current source tree passed all 9 standard NR-FLD regression tests, including the MPI/HDF5 opacity test and single-precision closure-header test. A full single-precision NR-FLD build is unqualified and now rejected at configuration; ordinary non-FLD single-precision builds remain available. A 100-cycle, 12-rank table-EOS/opacity adaptive-AMR calculation passed with ordinary FGMRES target `1e-7`, restart 40, no roundoff cap, and converged Newton steps throughout. The earlier exact-source XD saved-restart jobs `355816` (collapse) and `355817` (solar) completed 30 cycles with strict Newton convergence, finite history data, and zero backward retries on the RSG-free freeze source. These XD jobs are historical cross-source evidence, not executions of the current source tree. Current-source physical regression results are recorded in the release qualification report.
 

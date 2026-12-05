@@ -1,0 +1,21 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Setup complete, entering main loop...
+
+
+Program received signal SIGSEGV, Segmentation fault.
+0x00005555557633b3 in Hydro::RiemannSolver (this=0x555555972750, k=0, j=1, il=2, iu=130, ivx=1, bx=..., wl=..., wr=..., flx=..., ey=..., ez=..., wct=..., dxw=...) at src/hydro/rsolvers/mhd/lhlld.cpp:391
+391	    pmy_block->phydro->vf[ivx-IVX](k,j,i) = vf;
+#0  0x00005555557633b3 in Hydro::RiemannSolver (this=0x555555972750, k=0, j=1, il=2, iu=130, ivx=1, bx=..., wl=..., wr=..., flx=..., ey=..., ez=..., wct=..., dxw=...) at src/hydro/rsolvers/mhd/lhlld.cpp:391
+#1  0x0000555555682c83 in Hydro::CalculateFluxes (this=0x555555972750, w=..., b=..., bcc=..., order=1) at src/hydro/calculate_fluxes.cpp:100
+#2  0x0000555555864c4f in TimeIntegratorTaskList::CalculateHydroFlux (this=0x555555aca5a0, pmb=0x555555960ba0, stage=1) at src/task_list/time_integrator.cpp:1805
+#3  0x000055555585a974 in TaskList::DoAllAvailableTasks (this=0x555555aca5a0, pmb=0x555555960ba0, stage=1, ts=...) at src/task_list/task_list.cpp:41
+#4  0x000055555585ab3e in TaskList::DoTaskListOneStage (this=0x555555aca5a0, pmesh=0x555555961b90, stage=1) at src/task_list/task_list.cpp:84
+#5  0x0000555555567317 in main (argc=4, argv=0x7fffffffd868) at src/main.cpp:589

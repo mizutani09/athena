@@ -4,21 +4,23 @@
 
 The release-preparation integration is on
 `codex/wor117-fld-paper-distribution-20261204`. Its qualified numerical
-source tree is `8d9263016c7ecd864e4f7e382c1e2e5dd1dc4c29`. It includes
+source tree is `6c12005803535e0e57a4dd1e751db847fed7482f`. It includes
 PR #9's thermal-wave ghost-opacity fix, PR #10's bounded tangential AMR
 reconstruction, and the conservative common-face AMR operator as the default
 on supported Cartesian cubic meshes. The publication fork and Princeton
 upstream are distinct; this work did not change upstream.
 
 Relative to the first default-on source tree `4cf09699fae97b59dc11dfa9455789a5e0ea4103`,
-the only `src/` edits replace the default end of an optional FLD diagnostic
-time window with `std::numeric_limits<Real>::max()`. For the double-precision
-paper calculations, this does not change the numerical operator or stopping
-rules. The configuration script now rejects `-float -nrmgfld`: a complete
+the later `src/` edits make an optional FLD diagnostic time window
+representable, preserve non-FLD single-precision builds, guard an MHD LHLLD
+face-velocity write, and restore three-field HDF5 EOS compatibility. The
+double-precision FLD numerical operator and stopping rules are unchanged.
+The configuration script now rejects `-float -nrmgfld`: a complete
 single-precision FLD build exposed type mismatches across FLD, Multigrid and
 the FLD Riemann solver, and no single-precision solver accuracy qualification
-exists. Ordinary non-FLD `-float` and double-precision FLD configurations
-both pass the configuration check.
+exists. Ordinary non-FLD `-float` builds and double-precision FLD
+configurations are supported. The standard PGen compilation matrix is
+running on the corrected source.
 
 The existing optional FGMRES roundoff cap and precision-floor controls remain
 default OFF for historical reproduction. No new cap, precision fallback, or
@@ -26,17 +28,32 @@ solver acceptance path was added. The recommended table-EOS example uses
 ordinary `fgmres_threshold=1e-7`, restart 40, maximum 300 iterations and two
 MG V-cycles. `failure_policy=abort` remains the solver default.
 
+The detailed numerical-error mechanism and figure comparisons for WOR-205,
+206, 207, 208, 119 and 209 remain in the separately versioned
+[verification/application error audit](https://github.com/mizutani09/athena/blob/515a81f73934c7c3c1c57fa7cc40b105081bd334/doc/fld_error_analysis_20261204/README.md).
+That 60 MB evidence tree preserves the original experimental provenance; this
+release record links to it without copying the raw audit into the source
+distribution. Its validator rechecked 330 artifact hashes with zero failures
+on 2026-12-06. Paper-ready verification data are archived separately below.
+
 ## Completed numerical checks
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
-| Standard `nrmgfld` regression after the two-line diagnostic fix | **9/9 PASS**, including MPI/HDF5 opacity and single-precision closure-header checks | Local `fld_release_regression_20261206_nrmgfld_final.stdout` and `.log` |
-| Corrected closed-box conservation on the final `src/` tree | Five tolerance/CFL controls PASS; maximum relative mass drift `8.66e-15`, total-energy drift `8.77e-15` | `fld_release_closed_box_20261206/final_source/summary.json` |
-| 3D thermal wave, final `src/` tree | Four uniform/AMR fast cases PASS; 101/101 strict Newton steps in each high-resolution pair. At `dx=6.25 cm`, Uniform and AMR each give `Tgas` contrast L1 `0.00868229809`; mass drift zero, total-energy drifts `7.19e-15` and `6.20e-16` | `fld_release_thermal_20261206/final_source/summary.json` |
+| Standard `nrmgfld` regression on final `src/` tree `6c1200...` | **9/9 PASS** after updating the standalone single-precision closure-header probe to respect the full-solver precision guard | [Full regression log](artifacts/regression/nrmgfld_final_9.log.gz) |
+| Corrected closed-box conservation on final `src/` tree `6c1200...` | Five tolerance/CFL controls PASS; maximum relative mass drift `8.66e-15`, total-energy drift `8.77e-15`. All five case summaries are exactly equal to the predecessor source | [Inputs, logs, histories, plots and hashes](artifacts/closed_box_final/README.md) |
+| 3D thermal wave on final `src/` tree `6c1200...` | Four uniform/AMR cases PASS; 101/101 strict Newton steps in each high-resolution pair. At `dx=6.25 cm`, Uniform and AMR each give `Tgas` contrast L1 `0.00868229809`; mass drift zero, total-energy drifts `7.19e-15` and `6.20e-16`. All 92 saved HDF files and 828 datasets match the predecessor source numerically | [Inputs, logs, high-resolution fields, plots and hashes](artifacts/thermal_wave_final/README.md), [replay comparison](thermal_replay_results.json), [script](analyze_thermal_replay.py) |
 | Fresh table-EOS/opacity adaptive AMR on pre-diagnostic source | 100/100 physical Newton updates, 256 ordinary FGMRES solves with true relative residual at most `9.94470e-8`; no cap or inexact acceptance | [Plain-threshold report](../fld_table_eos_plain_threshold_20261206/README.md) |
-| Exact-current-source table-EOS/opacity adaptive AMR | **30/30 Newton steps**, 71 FGMRES solves, all ordinary true residuals at most `9.94470e-8`; no nonstandard acceptance. The full-precision history is byte-identical to the pre-diagnostic source control, and every saved HDF numeric array is equal | [Replay results](table_replay_results.json), [input/log/field/hash receipt](artifacts/table_exact_30cycle/), [comparison script](analyze_table_replay.py) |
+| Predecessor-source table-EOS/opacity adaptive AMR, `src/` tree `8d9263...` | **30/30 Newton steps**, 71 FGMRES solves, all ordinary true residuals at most `9.94470e-8`; no nonstandard acceptance. The full-precision history is byte-identical to the earlier control, and every saved HDF numeric array is equal | [Replay results](table_replay_results.json), [input/log/field/hash receipt](artifacts/table_exact_30cycle/), [comparison script](analyze_table_replay.py) |
+| Final-source table-EOS/opacity adaptive AMR, `src/` tree `6c1200...` | **30/30 Newton steps**, 71 FGMRES solves, maximum true relative residual `9.94470e-8` at ordinary target `1e-7`, no nonstandard acceptance. The full-precision history is byte-identical to the plain-threshold control and all 10 final-field datasets are numerically equal | [Final replay results](table_final_replay_results.json), [input/log/field/hash receipt](artifacts/table_final_30cycle/), [comparison script](analyze_table_replay.py) |
 | GNU MPI+OpenMP double-precision diffusion | Two MPI ranks, 40 cycles, 1 versus 2 OpenMP threads: both complete, full histories byte-identical and all initial/final HDF numeric arrays equal | [Thread comparison](omp_diffusion_results.json), [input/log/output receipt](artifacts/omp_diffusion/), [script](analyze_omp_diffusion.py) |
 | Archived paper-ready coupling, Marshak, shock-tube and closed-box figure data | 68/68 archived-file SHA-256 checks match the original PR #8 package | [Verification package](../fld_paper_verification_20261205/README.md) |
+| Legacy and FLD HDF5 EOS schema | Standard three-field non-FLD EOS test PASS; four-field FLD initialization PASS; three-field FLD table fails early with a specific missing-temperature message | [Synthetic input, logs, and SHA-256 receipt](artifacts/hdf_eos_schema/README.md) |
+| Non-FLD LHLLD MHD carbuncle | The source crash was localized to a write into an unallocated FLD-only face-velocity array; the corrected debug case completed 769 cycles and the full five-flux standard regression passed 1/1 | [Backtrace, reproducer and corrected run](artifacts/lhlld_crash_fix/README.md) |
+| Standard non-FLD regression recovery | Of the initial 21 selected tests, 14 passed immediately; HDF5 compiler adjustment and EOS compatibility recovered 3/3, local FFTW headers recovered 2/2, and the corrected LHLLD run recovered 1/1. The all-PGen compilation matrix is still running | Local standard and focused rerun logs under `/home/kosuke/simulation/fld_release_regression_*20261206.*` |
+| Additional standard radiation, diffusion, OpenMP and fourth-order hydro regression | **19/19 PASS**, including NR radiation 3/3, implicit radiation 3/3, diffusion 10/10, OpenMP 1/1 and fourth-order hydro 2/2 | Local `fld_release_regression_20261206_extra.log` |
+| Advected radiation pulse on the immediately preceding source | **PASS** after counting a guarded backward retry as the final status of its physical step: static 1729/1729 and moving 1778/1778 strict accepted updates; no relaxed accepts | Local `fld_release_full_validation_20261206/final_source/advection_pulse/summary.json`, effective inputs and solver logs |
+| Mach-2/Mach-5 radiative shock fast smoke test | Both N64 runs complete. Mach-2 meets all profile and spike checks; Mach-5 bulk L1 agrees within 1.4%, but its 93.75 cm cell width cannot resolve the temperature spike and fails the spike-only acceptance gate (20.0% peak error, 2.54% spike-amplitude recovery) | Local `fld_release_full_validation_20261206/final_source/radiative_shock/summary.json`; higher-resolution historical evidence in the error audit |
 
 The thermal-wave AMR high-resolution case has 56 coarse and 64 refined
 MeshBlocks, versus 512 uniform MeshBlocks at the same finest spacing. The
@@ -48,6 +65,10 @@ reference is `55.48039 cm`. The front threshold already differs at the
 initial time because the sampled initial profile and threshold convention
 are distinct from the continuous similarity front; this is not evidence of
 an AMR-specific propagation error.
+The AMR adoption blocker stated in the immutable 2026-12-05 paper-data
+package applies to its older frozen source. The final-source run above
+resolves that blocker; the earlier package and its 68-file hash manifest are
+retained unchanged as historical provenance.
 
 The 100-cycle table-EOS run used `src/` tree `4cf09699fae97b59dc11dfa9455789a5e0ea4103`
 and binary SHA-256 `61f4ade67c927357e5278cee37e075df5ee220528fb61406787a0fa20d976891`.
@@ -60,21 +81,93 @@ The effective input is archived. Its 30 physical cycles ended at code time
 diagnostics. This direct reproduction establishes that the diagnostic-only
 source change did not perturb this table-EOS trajectory through cycle 30.
 The earlier cap comparison remains in the linked plain-threshold report.
+The final `src/` tree `6c1200...` and binary SHA-256
+`b39b1ad48d495c5e2a00c9ec395911d3daf9f1d04b61a6f6765f7b0d3184234c`
+repeated the same 12-rank input. Its 30-step history is byte-identical to
+the original plain-threshold control, all 10 saved final-field datasets are
+equal, and its 71 true FGMRES residuals meet `1e-7` with zero cap or
+inexact acceptance. This establishes final-source reproduction of the
+observed early adaptive table-EOS trajectory.
 The MPI+OpenMP diffusion binary SHA-256 was
 `e719f9caa30652930a75c9d58f0173e19525b88b52f0b3ad7a68b6b2860e68af`.
 Its two thread-count runs used the same exact input and binary; their runtime
 logs differ in timing, while scientific history and HDF arrays agree.
 
+## Publication use and code limits
+
+The intended default double-precision, Cartesian, cubic-cell NR-FLD path uses
+the conservative common-face AMR operator and bounded tangential
+reconstruction. For the tested table-EOS/opacity adaptive case, the practical
+linear settings are native FGMRES with MG V-cycle preconditioning,
+`fgmres_threshold=1e-7`, restart width 40, at most 300 iterations and two
+MG V-cycles. The ordinary outer Newton criterion and `failure_policy=abort`
+remain in force. The optional roundoff cap and precision-floor controls are
+not needed for that case and remain default OFF.
+
+Full single-precision NR-FLD is not qualified and configuration rejects it.
+The single-precision closure-header probe checks only the local analytic
+closure functions. The standard non-FLD single-precision Athena++ build is
+retained. Extended HDF5 EOS tables must contain `T(e/rho,rho)` for FLD; a
+legacy three-field table is valid for standard hydro, where only the first
+three thermodynamic fields are needed. The solver differentiates the
+temperature interpolant for its Jacobian, so a separately stored fifth HDF5
+derivative field is not part of this schema.
+
+Non-Cartesian, non-cubic AMR interfaces, problem-specific boundary closures,
+and different EOS/opacity tables need their own scoped validation. The grey
+FLD closure cannot model multi-frequency transport or sharply directed
+free-streaming radiation. These physical model limits are separate from
+the implementation defects fixed above. The selected paper figures retain
+their original execution-source and binary receipts.
+
 ## Remaining release gates
 
 The broad standard HD/MHD/gravity/EOS/AMR/MPI/output/PGen regression and the
-12-case FLD fast validation suite are running. The latter's first coupling
+12-case FLD fast validation suite are running. Initial standard results found
+an unallocated FLD face-velocity write in non-FLD LHLLD MHD, now fixed and
+reproduced in the 769-cycle carbuncle control. The initial HDF5 failures
+required this host's parallel-HDF5 compiler wrapper; a separate legacy EOS
+schema issue was fixed and its standard test passed. Two FFTW gravity tests
+passed after the missing development headers were provided in a local test
+prefix. The full carbuncle rerun passed; the PGen matrix remains active.
+
+The FLD suite's first coupling
 sweep initially reported a false failure: all physical steps converged, but
 the analysis counted failed *trial* records from the guarded Newton retry as
 extra time steps. `coupling_sweep.py` now checks the final accepted status per
 cycle/stage. Direct reanalysis of all four saved sweep cases gives four PASS
 results; the suite will be resumed with this corrected analyzer after its
-other cases finish. No solver change was required.
+other cases finish. A second harness fault arose when its process-tree memory
+sampler read `/proc` for a child that had just exited: an uncaught
+`ProcessLookupError` abandoned monitoring while the MPI child kept running.
+The sampler now tolerates that race and terminates child processes on any
+unexpected monitor exception. A 100-process rapid-exit stress check and an
+injected exception/child-cleanup check passed. Three affected long-running
+cases are being retained and recovered, with active MPI ranks held within
+the local 12-rank budget. Static equilibrium separately tried to reuse an
+advection build before the binary existed; the suite now builds that case
+independently. These were validation-harness faults, not solver failures.
+The mixed-frame matrix also completed all 11 calculations, but its first
+postprocessing pass counted an initial rejected Newton trial as a separate
+physical step. The same cycle then passed the default backward retry with
+`final_max=2.59e-11` against `1e-8` and raw total-energy residual
+`5.17e-17`. The parser now selects the final cycle/stage status and records
+the retry separately. Reanalysis passed the full fast matrix, with one
+accepted backward retry and zero relaxed accepts in that 1729-step pulse.
+The same accepted retry initially caused the advection-pulse verifier's
+hard-coded `status=converged` timestep counter to reject a completed run.
+That counter now includes accepted backward retries. Reanalysis of its saved
+static and moving outputs passes all scientific acceptance checks.
+This suite started before the final HDF5 EOS loader change. Its isolated
+build sources differ from the final source only in that loader and generated
+`defs.hpp`; the pulse and shock use the unchanged ideal-gas FLD operator.
+
+The fast radiative-shock preset uses only 64 cells along Mach 5's 6000 cm
+domain. Its 93.75 cm cells do not sample the narrow gas-temperature spike;
+the failed spike-specific gate is a known resolution effect, while bulk
+profile errors are 0.29–1.37% and the run is numerically stable. This
+low-resolution smoke test is not a substitute for the archived N2048/4096
+uniform/AMR shock validation or a paper figure.
 
 The public source snapshot contains no RSG EOS/opacity payload directories and
 no private credentials found by a targeted tracked-text scan. The Tomida and
@@ -96,16 +189,19 @@ replace those figure provenances.
 
 The local raw work is outside the Git tree under `/home/kosuke/simulation/`:
 
-- `athena_fld_release_regression_20261206/` contains the standard regression
-  harness build; its `src/` tree matches the candidate.
-- `fld_release_closed_box_20261206/final_source/` and
-  `fld_release_thermal_20261206/final_source/` contain effective inputs,
-  source/binary hashes, logs, outputs, JSON summaries and plots.
+- `athena_fld_release_regression_20261206/` contains standard regression
+  harness builds; its `src/` tree matches the candidate.
+- `fld_release_closed_box_final_src6c_20261206/final/` and
+  `fld_release_thermal_final_src6c_20261206/final/` contain effective inputs,
+  source/binary hashes, logs, outputs, JSON summaries and plots. Essential
+  portions are in this Git report's `artifacts/` tree.
 - `fld_release_full_validation_20261206/final_source/` contains the running
   FLD suite.
-- `fld_release_table_exact_20261206/` contains the exact-source table-EOS
-  input, source commit/tree, binary SHA, log and outputs; the compact receipt
-  needed to rerun the comparison is also archived in this Git directory.
+- `fld_release_table_exact_20261206/` contains the predecessor-source
+  table-EOS input, source commit/tree, binary SHA, log and outputs; its compact
+  comparison receipt is archived in this Git directory.
+- `fld_release_table_final_src6c_20261206/` contains the final-source 12-rank
+  30-cycle table-EOS/opacity adaptive-AMR replay.
 - `fld_release_omp_run_20261206/` contains the full MPI+OpenMP diffusion
   outputs; the essential input, logs, histories and HDF slices are archived
   in this Git directory.

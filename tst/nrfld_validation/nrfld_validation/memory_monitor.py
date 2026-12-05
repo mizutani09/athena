@@ -23,7 +23,7 @@ def _status(pid: int):
     name = re.search(r"^Name:\s*(\S+)", text, re.M)
     try:
         command = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
-    except (FileNotFoundError, PermissionError):
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
         command = ""
     rank = None
     if name and name[1] == "athena":
@@ -34,7 +34,7 @@ def _status(pid: int):
                 if found is not None:
                     rank = int(found)
                     break
-        except (FileNotFoundError, PermissionError, ValueError):
+        except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError):
             pass
     return {"pid": pid, "ppid": value("PPid"), "name": name[1] if name else "unknown",
             "rss_kib": value("VmRSS"), "hwm_kib": value("VmHWM"),
@@ -45,7 +45,10 @@ def _tree(root_pid: int):
     records = {}
     for item in Path("/proc").iterdir():
         if item.name.isdigit():
-            record = _status(int(item.name))
+            try:
+                record = _status(int(item.name))
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                record = None
             if record is not None:
                 records[record["pid"]] = record
     descendants = {root_pid}
@@ -99,38 +102,58 @@ def run_monitored(command: list[str], cwd: Path, log: Path, timeout: float,
     max_process = {}
     samples = 0
     timeout_hit = False
-    with log.open("w") as handle:
-        process = subprocess.Popen(command, cwd=cwd, stdout=handle,
-                                   stderr=subprocess.STDOUT, start_new_session=True)
-        while True:
-            live = _tree(process.pid)
-            if live:
-                samples += 1
-                peak_sum = max(peak_sum, sum(item["rss_kib"] for item in live))
-                peak_athena_sum = max(peak_athena_sum, sum(
-                    item["rss_kib"] for item in live if item["name"] == "athena"))
-                for item in live:
-                    key = str(item["pid"])
-                    if item["hwm_kib"] > max_process.get(key, {}).get("hwm_kib", 0):
-                        max_process[key] = item
-                    if item["name"] == "athena":
-                        rank = str(item["mpi_rank"]) if item["mpi_rank"] is not None else f"pid:{item['pid']}"
-                        if item["hwm_kib"] > max_rank.get(rank, {}).get("hwm_kib", 0):
-                            max_rank[rank] = item
-            returncode = process.poll()
-            if returncode is not None:
-                break
-            if time.monotonic()-started > timeout:
-                timeout_hit = True
+    process = None
+    try:
+        with log.open("w") as handle:
+            process = subprocess.Popen(command, cwd=cwd, stdout=handle,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            while True:
+                live = _tree(process.pid)
+                if live:
+                    samples += 1
+                    peak_sum = max(peak_sum, sum(item["rss_kib"] for item in live))
+                    peak_athena_sum = max(peak_athena_sum, sum(
+                        item["rss_kib"] for item in live if item["name"] == "athena"))
+                    for item in live:
+                        key = str(item["pid"])
+                        if item["hwm_kib"] > max_process.get(key, {}).get("hwm_kib", 0):
+                            max_process[key] = item
+                        if item["name"] == "athena":
+                            rank = str(item["mpi_rank"]) if item["mpi_rank"] is not None else f"pid:{item['pid']}"
+                            if item["hwm_kib"] > max_rank.get(rank, {}).get("hwm_kib", 0):
+                                max_rank[rank] = item
+                returncode = process.poll()
+                if returncode is not None:
+                    break
+                if time.monotonic()-started > timeout:
+                    timeout_hit = True
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                    try:
+                        process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait()
+                    returncode = process.returncode
+                    break
+                time.sleep(sample_seconds)
+    except BaseException:
+        if process is not None and process.poll() is None:
+            try:
                 os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
                 try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
-                    process.wait()
-                returncode = process.returncode
-                break
-            time.sleep(sample_seconds)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+        raise
     final_events = _cgroup_events()
     event_delta = {key: final_events.get(key, 0)-initial_events.get(key, 0)
                    for key in set(initial_events) | set(final_events)}

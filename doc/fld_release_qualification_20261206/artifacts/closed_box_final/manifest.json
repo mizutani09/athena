@@ -1,0 +1,378 @@
+{
+  "analysis_script_sha256": "3445441a824d7ad72c1533c0c033df263642e174b290a5a52949e56e77ed03a3",
+  "artifacts": {},
+  "binary_sha256": "97a3f318b524d03a020ef89fdfa63149e1631fc15482c21e99c36e78b3a3ff19",
+  "build_source_sha256": "16ab2c3ebe146cffee4d19acc38ab69a4de80f7b3f6bbd8f9b9f8cc571c69a2f",
+  "case": "WOR-64_closed_box",
+  "commands": {
+    "build": [
+      {
+        "command": "/usr/bin/python3 /home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/configure.py --prob=nrfld_advect_radiation_pulse -nrmgfld -hdf5 -mpi --cflag=-O3",
+        "cwd": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source",
+        "elapsed_seconds": 0.1733446290018037,
+        "finished_at": "2026-12-05T16:37:05.864643+00:00",
+        "log": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/configure.log",
+        "phase": "configure",
+        "returncode": 0,
+        "started_at": "2026-12-05T16:37:05.691302+00:00",
+        "status": "passed",
+        "timeout_seconds": 600
+      },
+      {
+        "command": "make -j4",
+        "cwd": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source",
+        "elapsed_seconds": 126.68306944402866,
+        "finished_at": "2026-12-05T16:39:12.547732+00:00",
+        "log": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build.log",
+        "phase": "build",
+        "returncode": 0,
+        "started_at": "2026-12-05T16:37:05.864693+00:00",
+        "status": "passed",
+        "timeout_seconds": 600
+      },
+      {
+        "command": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena -c",
+        "cwd": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final",
+        "elapsed_seconds": 0.37233797006774694,
+        "finished_at": "2026-12-05T16:39:12.920199+00:00",
+        "log": "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/config.log",
+        "phase": "binary_config",
+        "returncode": 0,
+        "started_at": "2026-12-05T16:39:12.547929+00:00",
+        "status": "passed",
+        "timeout_seconds": 30
+      }
+    ]
+  },
+  "environment": {
+    "HDF5_ROOT": "/home/kosuke/local/hdf5-openmpi",
+    "OMP_NUM_THREADS": "1"
+  },
+  "finished_at": "2026-12-05T16:39:21.089230+00:00",
+  "git": {
+    "branch": "codex/fld-unified-release-docs-20261206",
+    "commit": "f1c87418610f01895b12a520e75be204ae638193",
+    "dirty": true,
+    "status": [
+      "M doc/fld_release_qualification_20261206/README.md",
+      " M tst/nrfld_validation/coupling_sweep.py",
+      " M tst/regression/scripts/tests/nrmgfld/stable_fld_closure.py",
+      "?? doc/fld_release_qualification_20261206/artifacts/hdf_eos_schema/"
+    ]
+  },
+  "host": {
+    "cpu_count": 16,
+    "hostname": "DESKTOP-BRHDH8H",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4"
+  },
+  "input": {},
+  "input_sha256": "cd94af8585b85f3ef26a8630123d242fe9589b1e80b46e2ea8b87e00613f1d07",
+  "metrics": {
+    "cases": {
+      "cfl_0.1": {
+        "Tgas_max_final_K": 10780176.161004342,
+        "Tgas_max_initial_K": 11764993.805169191,
+        "cfl_number": 0.1,
+        "cycles": 56,
+        "energy_balance_residual_erg": -11.0,
+        "energy_final_relative_drift": -1.7763568394002505e-15,
+        "energy_initial_erg": 6346707602137133.0,
+        "energy_max_relative_drift": 8.770761894538737e-15,
+        "fgmres_calls": 120,
+        "fgmres_converged": true,
+        "fgmres_iterations": 478,
+        "gas_momentum_max_abs_g_cm_s": [
+          9.783805406758569e-11,
+          1.0880622330114765e-24,
+          1.0231277266281437e-24
+        ],
+        "mass_initial_g": 9.6,
+        "mass_max_relative_drift": 8.659739592076221e-15,
+        "newton_calls": 56,
+        "newton_converged": true,
+        "newton_max_final_residual": 9.569304547950246e-09,
+        "passed": true,
+        "periodic_boundary_net_flux_erg": 0.0,
+        "positive_finite_final_fields": true,
+        "requested_newton_tolerance": 1e-08,
+        "time_code": 1.0,
+        "tolerance": 1e-08
+      },
+      "cfl_0.4": {
+        "Tgas_max_final_K": 10787715.567351036,
+        "Tgas_max_initial_K": 11764993.805169191,
+        "cfl_number": 0.4,
+        "cycles": 14,
+        "energy_balance_residual_erg": 23.0,
+        "energy_final_relative_drift": 3.552713678800501e-15,
+        "energy_initial_erg": 6346707602137133.0,
+        "energy_max_relative_drift": 7.771561172376096e-15,
+        "fgmres_calls": 41,
+        "fgmres_converged": true,
+        "fgmres_iterations": 202,
+        "gas_momentum_max_abs_g_cm_s": [
+          4.1930594600393866e-11,
+          3.7978501212436693e-25,
+          5.4348544838487e-25
+        ],
+        "mass_initial_g": 9.6,
+        "mass_max_relative_drift": 7.105427357601002e-15,
+        "newton_calls": 14,
+        "newton_converged": true,
+        "newton_max_final_residual": 6.978871758235147e-09,
+        "passed": true,
+        "periodic_boundary_net_flux_erg": 0.0,
+        "positive_finite_final_fields": true,
+        "requested_newton_tolerance": 1e-08,
+        "time_code": 1.0,
+        "tolerance": 1e-08
+      },
+      "tol_1e-06": {
+        "Tgas_max_final_K": 10782748.490871757,
+        "Tgas_max_initial_K": 11764993.805169191,
+        "cfl_number": 0.2,
+        "cycles": 28,
+        "energy_balance_residual_erg": -12.0,
+        "energy_final_relative_drift": -1.887379141862766e-15,
+        "energy_initial_erg": 6346707602137133.0,
+        "energy_max_relative_drift": 8.548717289613705e-15,
+        "fgmres_calls": 59,
+        "fgmres_converged": true,
+        "fgmres_iterations": 252,
+        "gas_momentum_max_abs_g_cm_s": [
+          6.297268786139739e-11,
+          3.1703317822450746e-25,
+          4.081597544095208e-25
+        ],
+        "mass_initial_g": 9.6,
+        "mass_max_relative_drift": 7.105427357601002e-15,
+        "newton_calls": 28,
+        "newton_converged": true,
+        "newton_max_final_residual": 8.536035485514085e-07,
+        "passed": true,
+        "periodic_boundary_net_flux_erg": 0.0,
+        "positive_finite_final_fields": true,
+        "requested_newton_tolerance": 1e-06,
+        "time_code": 1.0,
+        "tolerance": 1e-06
+      },
+      "tol_1e-08": {
+        "Tgas_max_final_K": 10782748.49087298,
+        "Tgas_max_initial_K": 11764993.805169191,
+        "cfl_number": 0.2,
+        "cycles": 28,
+        "energy_balance_residual_erg": -16.0,
+        "energy_final_relative_drift": -2.55351295663786e-15,
+        "energy_initial_erg": 6346707602137133.0,
+        "energy_max_relative_drift": 7.549516567451064e-15,
+        "fgmres_calls": 62,
+        "fgmres_converged": true,
+        "fgmres_iterations": 265,
+        "gas_momentum_max_abs_g_cm_s": [
+          1.1273647046406264e-10,
+          3.792393440034986e-25,
+          6.504364000750652e-25
+        ],
+        "mass_initial_g": 9.6,
+        "mass_max_relative_drift": 7.549516567451064e-15,
+        "newton_calls": 28,
+        "newton_converged": true,
+        "newton_max_final_residual": 6.327658305943831e-09,
+        "passed": true,
+        "periodic_boundary_net_flux_erg": 0.0,
+        "positive_finite_final_fields": true,
+        "requested_newton_tolerance": 1e-08,
+        "time_code": 1.0,
+        "tolerance": 1e-08
+      },
+      "tol_1e-10": {
+        "Tgas_max_final_K": 10782748.490871174,
+        "Tgas_max_initial_K": 11764993.805169191,
+        "cfl_number": 0.2,
+        "cycles": 28,
+        "energy_balance_residual_erg": 4.0,
+        "energy_final_relative_drift": 6.661338147750939e-16,
+        "energy_initial_erg": 6346707602137133.0,
+        "energy_max_relative_drift": 7.549516567451064e-15,
+        "fgmres_calls": 81,
+        "fgmres_converged": true,
+        "fgmres_iterations": 348,
+        "gas_momentum_max_abs_g_cm_s": [
+          7.863906386594015e-11,
+          5.718601906700237e-25,
+          8.687036484224024e-25
+        ],
+        "mass_initial_g": 9.6,
+        "mass_max_relative_drift": 7.105427357601002e-15,
+        "newton_calls": 28,
+        "newton_converged": true,
+        "newton_max_final_residual": 9.081457297849933e-11,
+        "passed": true,
+        "periodic_boundary_net_flux_erg": 0.0,
+        "positive_finite_final_fields": true,
+        "requested_newton_tolerance": 1e-10,
+        "time_code": 1.0,
+        "tolerance": 1e-10
+      }
+    },
+    "status": "passed",
+    "target_time_code": 1.0
+  },
+  "provenance": {
+    "analysis": {
+      "git": {
+        "branch": "codex/fld-unified-release-docs-20261206",
+        "commit": "f1c87418610f01895b12a520e75be204ae638193",
+        "dirty": true,
+        "status": [
+          "M doc/fld_release_qualification_20261206/README.md",
+          " M tst/nrfld_validation/coupling_sweep.py",
+          " M tst/regression/scripts/tests/nrmgfld/stable_fld_closure.py",
+          "?? doc/fld_release_qualification_20261206/artifacts/hdf_eos_schema/"
+        ]
+      },
+      "repository": "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206"
+    },
+    "calculation": null
+  },
+  "repository": "/home/kosuke/simulation/athena_fld_unified_release_docs_20261206",
+  "resources": {
+    "max_cores": 4
+  },
+  "runs": [
+    {
+      "case": "tol_1e-06",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "resources.txt",
+        "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "nrfld/nr_threshold=1e-06",
+        "time/tlim=1",
+        "time/cfl_number=0.20000000000000001",
+        "time/nlim=100",
+        "time/ncycle_out=10",
+        "output2/dcycle=10",
+        "job/problem_id=closed_box_tol_1e-06"
+      ],
+      "returncode": 0
+    },
+    {
+      "case": "tol_1e-08",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "resources.txt",
+        "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "nrfld/nr_threshold=1e-08",
+        "time/tlim=1",
+        "time/cfl_number=0.20000000000000001",
+        "time/nlim=100",
+        "time/ncycle_out=10",
+        "output2/dcycle=10",
+        "job/problem_id=closed_box_tol_1e-08"
+      ],
+      "returncode": 0
+    },
+    {
+      "case": "tol_1e-10",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "resources.txt",
+        "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "nrfld/nr_threshold=1e-10",
+        "time/tlim=1",
+        "time/cfl_number=0.20000000000000001",
+        "time/nlim=100",
+        "time/ncycle_out=10",
+        "output2/dcycle=10",
+        "job/problem_id=closed_box_tol_1e-10"
+      ],
+      "returncode": 0
+    },
+    {
+      "case": "cfl_0.1",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "resources.txt",
+        "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "nrfld/nr_threshold=1e-08",
+        "time/tlim=1",
+        "time/cfl_number=0.10000000000000001",
+        "time/nlim=100",
+        "time/ncycle_out=10",
+        "output2/dcycle=10",
+        "job/problem_id=closed_box_cfl_0.1"
+      ],
+      "returncode": 0
+    },
+    {
+      "case": "cfl_0.4",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "resources.txt",
+        "/home/kosuke/simulation/fld_release_closed_box_final_src6c_20261206/final/build_source/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "nrfld/nr_threshold=1e-08",
+        "time/tlim=1",
+        "time/cfl_number=0.40000000000000002",
+        "time/nlim=100",
+        "time/ncycle_out=10",
+        "output2/dcycle=10",
+        "job/problem_id=closed_box_cfl_0.4"
+      ],
+      "returncode": 0
+    }
+  ],
+  "schema_version": 2,
+  "started_at": "2026-12-05T16:37:05.549027+00:00",
+  "status": "passed",
+  "termination": {
+    "reached_cycle": null,
+    "reached_time": null,
+    "reason": "created"
+  },
+  "toolchain": {
+    "binary_configuration": null,
+    "compiler": {
+      "command": "g++",
+      "path": "/usr/bin/g++",
+      "returncode": 0,
+      "version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+    },
+    "mpi_launcher": {
+      "command": "mpirun",
+      "path": "/usr/bin/mpirun",
+      "returncode": 0,
+      "version": "--------------------------------------------------------------------------"
+    }
+  }
+}
