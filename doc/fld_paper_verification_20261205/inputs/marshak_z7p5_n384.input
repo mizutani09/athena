@@ -1,0 +1,104 @@
+<comment>
+problem = Non-equilibrium Marshak wave for NR-FLD
+reference = Zhang et al. 2011 section 6.2 / Su-Olson type test
+configure = --prob=nrfld_marshak --eos=general/marshak -nrmgfld -hdf5 -mpi -debug
+
+<job>
+problem_id = marshak_n384
+
+<output1>
+file_type = hst
+dcycle = 10
+
+<output3>
+file_type = hdf5
+id = uov_x_early
+x2_slice = 0.3125
+x3_slice = 0.3125
+variable = uov
+dcycle = 34
+
+<output4>
+file_type = hdf5
+id = uov_x_final
+x2_slice = 0.3125
+x3_slice = 0.3125
+variable = uov
+dcycle = 1000
+
+<time>
+cfl_number = 0.3
+nlim = 1000
+tlim = 3
+integrator = rk2
+xorder = 2
+ncycle_out = 100
+
+<mesh>
+nx1 = 384
+x1min = 0.0
+x1max = 7.5
+ix1_bc = user
+ox1_bc = user
+nx2 = 32
+x2min = 0
+x2max = 0.625
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 32
+x3min = 0
+x3max = 0.625
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 32
+nx2 = 32
+nx3 = 32
+
+<hydro>
+active = fixed
+gamma = 1.666666666667
+rho_unit = 1.0e-18
+egas_unit = 8.987551787368176e2
+leng_unit = 1.0
+T_unit = 1.0809540868997617e13
+mu = 1.0
+
+<nrfld>
+mgmode = FMG
+fas = false
+smoother = jacobi-rb
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-11
+nr_threshold = 1e-10
+ix1_bc = user
+ox1_bc = user
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+linear_solver = fgmres
+diagnostic_verbosity = 0
+failure_policy = abort
+
+<fld>
+output_defect = true
+is_couple = true
+only_rad = true
+cut_diff = false
+include_radiation_force = false
+fixed_flux_limiter = true
+
+<problem>
+rho0 = 1.0
+kappa = 1.0
+beta = 0.1
+delta_tau = 3.0e-4
+Finc = 1e7
+Tgas0 = 1.0
+egas_floor = 1e-42
+erad_floor = 1e-50
+native_marshak_left = false
