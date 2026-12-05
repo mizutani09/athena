@@ -1,0 +1,60 @@
+
+--- simplified protostellar core FLD initial condition ---
+mode                     = collapse
+rho_core                 = 5.251585416e-18 g cm^-3
+core mass on grid        = 1.010346828 Msun
+expected M_core          = 1 Msun
+relative core mass error = 0.01034682825
+initial gas temperature  = 14 K
+initial rad temperature  = 14 K
+max core rotation speed  = 6350.330495 cm s^-1
+B0                       = 0.000129 G
+kappa_P                  = 1 cm^2 g^-1
+kappa_R                  = 1 cm^2 g^-1
+tau_core                 = 0.2356877988
+alpha=Ethermal/|Egrav|   = 0.4132993354
+beta=Erot/|Egrav|        = 0.00497298798
+free-fall time           = 29047.48451 yr
+Jeans target N_J         = 1 cells
+refinement mode          = jeans
+target cell mass         = 3.33e-07 Msun
+background temperature   = 14 K
+background heat sink     = 0
+background radiation fix = 1
+background sink timing    = before_implicit
+root/minimum dx          = 375 / 187.5 au
+hydro/FLD boundaries     = periodic
+gravity boundaries       = isolated multipole (set in athinput)
+---------------------------------------------------------
+[LINEAR_MG_CONFIG] threshold=0.000000000000000e+00 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=solve_then_extended_jacobi
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=0 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.439633027747082e-01, final defect norm = 9.221114422449966e-21.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=1.4051078457314092e+00
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.7958883674557939e-01, final defect norm = 9.1885484336846340e-21.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.5709995632857570e-01, final defect norm = 9.0302164003594897e-21.
+[LINEAR_FGMRES] iterations=34 relative_residual=8.0428537685102839e-09 target=1.0000000000000000e-08 restart=20 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=106 basis_bytes=2686976 workspace_bytes=2949120 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES] iterations=60 relative_residual=9.6840220156375612e-09 target=1.0000000000000000e-08 restart=20 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=185 basis_bytes=2686976 workspace_bytes=2949120 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[NR] status=converged iterations=2 initial_l2=6.7783399531146216e-01 initial_max=1.0000000000000000e+00 initial_gas_l2=3.3812495983761917e-02 initial_gas_max=4.5875933664216106e-01 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=6.7699013310036316e-01 initial_total_energy_max=1.0000000000000000e+00 final_l2=1.0525986048981203e-07 final_max=3.9963094479855172e-06 final_gas_l2=1.0525329543684587e-07 final_gas_max=3.9963094479855172e-06 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=1.1755977282783131e-09 final_total_energy_max=3.4440456646668079e-09 cycle=0 time=0.0000000000000000e+00 stage=0 dt=1.4051078457314092e+00
+cycle=1 time=1.4051078457314092e+00 dt=1.4043683739208741e+00
+
+Terminating on cycle limit
+time=1.4051078457314092e+00 cycle=1
+tlim=1.0000000000000000e+03 nlim=1
+
+Number of MeshBlocks = 64; 0  created, 0 destroyed during this simulation.
+
+zone-cycles = 32768
+cpu time used  = 8.5236500000000004e-01
+zone-cycles/cpu_second = 3.8443624503587074e+04

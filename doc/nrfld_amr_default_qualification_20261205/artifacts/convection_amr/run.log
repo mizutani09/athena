@@ -1,0 +1,31 @@
+[LINEAR_MG_CONFIG] threshold=0.000000000000000e+00 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=0 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+### NR-FLD simple convection (LHLLC-FLD, opacity table)
+poly_n=1.480000000000000e+00 rho_top=1.000000000000000e+00 T_top=9.977412000000001e-01 grav=5.480000000000000e+00 opacity=external_table initial_profile=polytrope temp_noise_amp=1.000000000000000e-03 smooth_temp_noise=1 top_outflow_only=1 top_impenetrable=0 top_bc_mode=rempel_outflow bottom_inflow_speed=0.000000000000000e+00 bottom_bc_mode=rempel_hd2 PBND=1.521049830715694e+02 s_in=2.476462525388801e-02 Cdmp=9.500000000000000e-01 mass_balance_on=1 mass_balance_relax_time=1.000000000000000e+01 mass_balance_gain=1.000000000000000e+01 mass_balance_rate_gain=1.000000000000000e+01 rad_flux_cgs=6.300000000000000e+10
+simple initial sample rho=2.008320314292881e+01 egas=2.281718262839361e+02 u_gas=2.281718262839361e+02 u_rad=6.512737926256414e-02 P_EOS=1.521145508559582e+02 T_EOS=7.574217607290246e+00
+initial EOS pressure target=1.521049830715694e+02 reconstructed=1.521049830715694e+02 ratio=1.000000000000000e+00 PBND=1.521049830715694e+02 s_in=2.476462525388801e-02 entropy_table=0
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=3.5905167705237050e-05
+[LINEAR_FGMRES] iterations=1 relative_residual=2.8873299669619697e-10 target=1.0000000000000000e-08 restart=20 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=6 basis_bytes=1511424 workspace_bytes=1658880 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[NR] status=converged iterations=1 initial_l2=2.2328030088491396e-01 initial_max=5.3987399555753091e-01 initial_gas_l2=2.2328030088406106e-01 initial_gas_max=5.3987399555753091e-01 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=6.1715749098599257e-07 initial_total_energy_max=3.4087615585585094e-06 final_l2=4.1167935331802375e-10 final_max=1.6540535717388733e-09 final_gas_l2=4.1167935331683168e-10 final_gas_max=1.6540535717388733e-09 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=9.9071942966005534e-16 final_total_energy_max=4.0439324655394268e-15 cycle=0 time=0.0000000000000000e+00 stage=0 dt=3.5905167705237050e-05
+cycle=1 time=3.5905167705237050e-05 dt=3.5905073005895684e-05
+[LINEAR_FGMRES] iterations=1 relative_residual=1.1646380035975491e-09 target=1.0000000000000000e-08 restart=20 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=6 basis_bytes=1511424 workspace_bytes=1658880 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[NR] status=converged iterations=1 initial_l2=6.0255234746077260e-02 initial_max=1.7275547442925260e-01 initial_gas_l2=6.0255234742917087e-02 initial_gas_max=1.7275547442925260e-01 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=6.1711791260038665e-07 initial_total_energy_max=3.4084649463203311e-06 final_l2=4.5342892607780339e-10 final_max=1.8200925446302612e-09 final_gas_l2=4.5342892607434437e-10 final_gas_max=1.8200925446302612e-09 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=1.7711141175476783e-15 final_total_energy_max=7.1705135673370122e-15 cycle=1 time=3.5905167705237050e-05 stage=0 dt=3.5905073005895684e-05
+cycle=2 time=7.1810240711132726e-05 dt=3.5904978301133260e-05
+FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 negative_results=0 zero_results=0 nonfinite_results=0
+
+Terminating on cycle limit
+time=7.1810240711132726e-05 cycle=2
+tlim=9.9999999999999995e+59 nlim=2
+
+zone-cycles = 36864
+cpu time used  = 1.4909700000000001e-01
+zone-cycles/cpu_second = 2.4724843558220487e+05

@@ -1,0 +1,120 @@
+
+--- simplified protostellar core FLD initial condition ---
+mode                     = collapse
+rho_core                 = 5.251585416e-18 g cm^-3
+core mass on grid        = 1.010346828 Msun
+expected M_core          = 1 Msun
+relative core mass error = 0.01034682825
+initial gas temperature  = 14 K
+initial rad temperature  = 14 K
+max core rotation speed  = 0 cm s^-1
+B0                       = 0 G
+kappa_P                  = 1 cm^2 g^-1
+kappa_R                  = 1 cm^2 g^-1
+tau_core                 = 0.2356877988
+alpha=Ethermal/|Egrav|   = 0.4132993354
+beta=Erot/|Egrav|        = 0
+free-fall time           = 29047.48451 yr
+Jeans target N_J         = 32 cells
+refinement mode          = jeans
+target cell mass         = 3.33e-07 Msun
+background temperature   = 14 K
+background heat sink     = 1
+background radiation fix = 1
+background sink timing    = before_implicit
+root/minimum dx          = 375 / 187.5 au
+hydro/FLD boundaries     = periodic
+gravity boundaries       = isolated multipole (set in athinput)
+---------------------------------------------------------
+[NR_RELAXED_CONFIG] target=1.000000000000000e-05 accept_l2=1.000000000000000e-05 accept_max=1.000000000000000e-05
+[LINEAR_MG_CONFIG] threshold=1.000000000000000e-08 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=40 max_iterations=300 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=0 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.439633027747082e-01, final defect norm = 9.221114422449966e-21.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.182107387669659e-01, final defect norm = 2.253227876652821e-20.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.215931451170519e-01, final defect norm = 2.265835048543343e-20.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.310285723314512e-01, final defect norm = 2.288566258987659e-20.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=3.1114819909241852e+01
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2558519159350872e-01, final defect norm = 2.2618879690368067e-20.
+[BACKGROUND_SINK] timing=before_implicit radiation=1
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2632864572677753e-01, final defect norm = 2.2782938087631477e-20.
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=6.4326363695732750e-03 progress_ratio=6.4326363695732750e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=80 true_relative_residual=1.1531815630977050e-05 progress_ratio=1.7927044167338874e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=120 true_relative_residual=8.6080691127269260e-08 progress_ratio=7.4646260295765715e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=142 true_relative_residual=1.7774635768114581e-08 progress_ratio=2.0648806991843266e-01 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=142 relative_residual=1.7774635768114581e-08 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=432 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=8.4867274262036253e-09 note=AMR_ghosts_are_interpolated
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=3.7245205563049243e-02 progress_ratio=3.7245205563049243e-02 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=80 true_relative_residual=7.6522197462718620e-04 progress_ratio=2.0545516209644944e-02 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=120 true_relative_residual=1.8152880340759568e-05 progress_ratio=2.3722371994875861e-02 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=160 true_relative_residual=3.4837275384973680e-07 progress_ratio=1.9191045570190760e-02 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=197 true_relative_residual=1.3413971105668725e-07 progress_ratio=3.8504650428128939e-01 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=202 true_relative_residual=5.1605268632502442e-08 progress_ratio=3.8471283578875559e-01 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=209 true_relative_residual=6.0545090991029157e-08 progress_ratio=1.1732346831132696e+00 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=209 relative_residual=6.0545090991029157e-08 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=636 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=1 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=7.5487076999488658e-14 note=AMR_ghosts_are_interpolated
+[NR] status=converged iterations=2 initial_l2=2.6994278855072718e-01 initial_max=1.0000000000000000e+00 initial_gas_l2=1.1111515437606963e-01 initial_gas_max=1.0000000000000000e+00 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=2.4601327516726576e-01 initial_total_energy_max=1.0000000000000000e+00 final_l2=5.3325458084337062e-07 final_max=4.7092103380004275e-06 final_gas_l2=3.5835181438143792e-13 final_gas_max=7.2282334271204853e-13 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=5.3325458084325024e-07 final_total_energy_max=4.7092103380004275e-06 cycle=0 time=0.0000000000000000e+00 stage=0 dt=3.1114819909241852e+01
+[WOR92_OPACITY_ACCEPTED] cycle=0 Tmin_K=1.3936988369978669e+01
+cycle=1 time=3.1114819909241852e+01 dt=2.8461281696086026e+01
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2071132334935302e-01, final defect norm = 2.2563539999014462e-20.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2039347326758270e-01, final defect norm = 2.2474222608014552e-20.
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=1.5851302839636668e-06 progress_ratio=1.5851302839636668e-06 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=51 true_relative_residual=5.8845172028094637e-09 progress_ratio=3.7123240041159571e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=51 relative_residual=5.8845172028094637e-09 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=157 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=1.4287668540132250e-09 note=AMR_ghosts_are_interpolated
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=2.6308666720679900e-06 progress_ratio=2.6308666720679900e-06 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=50 true_relative_residual=2.0190974419155538e-08 progress_ratio=7.6746475347929527e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=51 true_relative_residual=1.9887597486669602e-08 progress_ratio=9.8497462647478184e-01 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=51 relative_residual=1.9887597486669602e-08 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=158 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=3.0413390034068759e-14 note=AMR_ghosts_are_interpolated
+[NR] status=converged iterations=2 initial_l2=3.0481687757223885e-01 initial_max=1.0000000000000000e+00 initial_gas_l2=1.1872314652666571e-01 initial_gas_max=1.0000000000000000e+00 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=2.8074569156390827e-01 initial_total_energy_max=1.0000000000000000e+00 final_l2=4.8986040174976973e-07 final_max=4.7697860419083871e-06 final_gas_l2=3.2696416802991139e-13 final_gas_max=7.1994229974997020e-13 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=4.8986040174966057e-07 final_total_energy_max=4.7697860419083871e-06 cycle=1 time=3.1114819909241852e+01 stage=0 dt=2.8461281696086026e+01
+[WOR92_OPACITY_ACCEPTED] cycle=1 Tmin_K=1.3958723489290088e+01
+cycle=2 time=5.9576101605327878e+01 dt=2.8641683024824456e+01
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2811283190533123e-01, final defect norm = 2.2436091292739482e-20.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.3233357577900677e-01, final defect norm = 2.2770192449141725e-20.
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=1.0808560352614015e-05 progress_ratio=1.0808560352614015e-05 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=69 true_relative_residual=7.8206112312743386e-09 progress_ratio=7.2355715989344961e-04 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=69 relative_residual=7.8206112312743386e-09 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=211 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=3.9339148309724157e-09 note=AMR_ghosts_are_interpolated
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=2.3789998146429618e-07 progress_ratio=2.3789998146429618e-07 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=59 true_relative_residual=1.6154860882799608e-08 progress_ratio=6.7906103999525180e-02 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=59 relative_residual=1.6154860882799608e-08 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=181 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=1.5389604256809665e-11 note=AMR_ghosts_are_interpolated
+[LINEAR_FGMRES_RESTART] iterations=40 true_relative_residual=2.0186544685672972e-06 progress_ratio=2.0186544685672972e-06 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES_RESTART] iterations=68 true_relative_residual=1.6209665915499487e-08 progress_ratio=8.0299358646574118e-03 inexact_cap=9.9999999999999995e-08 stagnation_ratio=9.0000000000000002e-01
+[LINEAR_FGMRES] iterations=68 relative_residual=1.6209665915499487e-08 target=2.0000000000000000e-08 restart=40 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=208 basis_bytes=9953280 workspace_bytes=10444800 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=1 inexact_cap=9.9999999999999995e-08 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=2.3420460839104375e-11 note=AMR_ghosts_are_interpolated
+[NR] status=converged iterations=3 initial_l2=3.1142486337469921e-01 initial_max=1.0000000000000000e+00 initial_gas_l2=1.2870220247463929e-01 initial_gas_max=1.0000000000000000e+00 initial_radiation_l2=0.0000000000000000e+00 initial_radiation_max=0.0000000000000000e+00 initial_total_energy_l2=2.8358629833990046e-01 initial_total_energy_max=1.0000000000000000e+00 final_l2=4.8182154934905213e-07 final_max=4.2444053356536764e-06 final_gas_l2=3.3089651802574591e-13 final_gas_max=7.1825592361285970e-13 final_radiation_l2=0.0000000000000000e+00 final_radiation_max=0.0000000000000000e+00 final_total_energy_l2=4.8182154934893852e-07 final_total_energy_max=4.2444053356536764e-06 cycle=2 time=5.9576101605327878e+01 stage=0 dt=2.8641683024824456e+01
+[WOR92_OPACITY_ACCEPTED] cycle=2 Tmin_K=1.3964551182718264e+01
+cycle=3 time=8.8217784630152337e+01 dt=2.8847516157979776e+01
+FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 negative_results=0 zero_results=0 nonfinite_results=0
+
+Terminating on cycle limit
+time=8.8217784630152337e+01 cycle=3
+tlim=2.1000000000000000e+03 nlim=3
+
+Number of MeshBlocks = 120; 56  created, 0 destroyed during this simulation.
+
+zone-cycles = 184320
+cpu time used  = 1.4342560000000001e+01
+zone-cycles/cpu_second = 1.2851262257226046e+04

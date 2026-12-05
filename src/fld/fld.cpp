@@ -219,17 +219,11 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   const bool mach5_problem =
       std::string(PROBLEM_GENERATOR) == "nrfld_radiative_shock"
       && pin->GetOrAddString("problem", "problem_type", "") == "mach5";
-  const bool thermal_wave_problem =
-      std::string(PROBLEM_GENERATOR) == "nrfld_thermal_wave";
-  // WOR-92 diagnostic only: permit an explicit conservative A/B trial for
-  // periodic protostellar_core_fld. This does not change the supported default.
-  const bool protostar_trial =
-      std::string(PROBLEM_GENERATOR) == "protostellar_core_fld"
-      && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE");
-  // Enable the common-face operator only for qualified multilevel tests.
-  // Other problem generators stop until separately validated.
-  NRFLDPrototype::ConfigureDefault(pmb->pmy_mesh->multilevel
-      && (test_c_problem || mach5_problem || thermal_wave_problem),
+  const bool protostar_problem =
+      std::string(PROBLEM_GENERATOR) == "protostellar_core_fld";
+  // Use the conservative common-face operator by default on multilevel meshes.
+  // The guards below still reject unsupported equation/mesh combinations.
+  NRFLDPrototype::ConfigureDefault(pmb->pmy_mesh->multilevel,
       test_c_problem, mach5_problem,
       fixed_flux_limiter);
   if (NRFLDPrototype::Legacy()
@@ -273,24 +267,14 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
         && pmb->pmy_mesh->mesh_bcs[3] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[4] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[5] == BoundaryFlag::periodic;
-    bool thermal_wave_boundaries = true;
-    for (int face = 0; face < 6; ++face) {
-      thermal_wave_boundaries &=
-          pmb->pmy_mesh->mesh_bcs[face] == BoundaryFlag::user;
-    }
-    const bool thermal_wave = thermal_wave_problem
-        && thermal_wave_boundaries
-        && pin->GetOrAddString("hydro", "active", "") == "background"
-        && fixed_flux_limiter && is_couple && !only_rad;
-    if ((!test_c && !mach5 && !protostar_trial && !thermal_wave)
-          || std::string(COORDINATE_SYSTEM) != "cartesian"
+    if (std::string(COORDINATE_SYSTEM) != "cartesian"
           || ((is_couple || !only_rad) && !NRFLDPrototype::CoupledTrial())
           || ((is_couple || !only_rad) && NRFLDPrototype::DifferenceJv())
           || (NRFLDPrototype::CenteredFaceTrial()
               && NRFLDPrototype::DifferenceJv())
           || (NRFLDPrototype::Flag("ATHENA_NRFLD_CENTERED_FACE_TRIAL") && !test_c)
           || (NRFLDPrototype::Flag("ATHENA_WOR92_CENTERED_FACE_TRIAL")
-              && !protostar_trial)
+              && !protostar_problem)
           || (NRFLDPrototype::TangentialReconstruction()
               && !NRFLDPrototype::SharedCoeff())
           || (NRFLDPrototype::SeriesResistance()
@@ -300,15 +284,14 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
           || (!fixed_flux_limiter && !variable_trial)
           || fixed_u_rad || !cubic
           || (test_c && (include_mixed_frame_terms || !periodic))
-          || (protostar_trial && !periodic)
+          || (protostar_problem && !periodic)
           || (mach5 && (!fixed_flux_limiter || !is_couple || only_rad
                         || !mach5_boundaries))
           || (pmb->pmy_mesh->adaptive && !NRFLDPrototype::RegridTrial())) {
       std::stringstream msg;
       msg << "### FATAL ERROR in function [FLD::FLD]" << std::endl
-          << "Conservative NR-FLD requires a qualified Test C, Mach 5, "
-          << "or thermal-wave configuration on a Cartesian "
-          << "cubic mesh. "
+          << "Conservative NR-FLD currently requires a Cartesian "
+          << "cubic mesh and supported solver options. "
           << "The centered-face trial is limited to Test C and requires "
           << "assembled Jv. Coupling also requires assembled Jv, "
           << "and variable limiters must "
@@ -316,7 +299,7 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
           << "Tangential reconstruction requires shared coefficients. "
           << "Series resistance requires Test C with shared coefficients, "
           << "and a fixed limiter when gas is coupled. "
-          << "Adaptive regrid requires ATHENA_NRFLD_EXPERIMENTAL_REGRID=1.";
+          << "Adaptive regrid requires the conservative regrid mode.";
       ATHENA_ERROR(msg);
     }
   }
