@@ -68,6 +68,8 @@ def main():
         'on_over_off_96': top['96_on'] / top['96_off'],
         'on_over_off_48': top['48_on'] / top['48_off'],
     }
+    difference_in_differences = ((top['96_on'] - top['48_on'])
+                                 - (top['96_off'] - top['48_off']))
     result = {
         'source_tree_note': 'one diagnostic solar binary shared by all four runs',
         'matched_time_count': int(len(time)),
@@ -77,6 +79,13 @@ def main():
         'ratios': {},
         'top_total_96_minus_48_on_mean_cgs': float(np.mean(top_total['96_on'] - top_total['48_on'])),
         'bottom_total_96_minus_48_on_mean_cgs': float(np.mean(bottom_total['96_on'] - bottom_total['48_on'])),
+        'top_rad_difference_in_differences_mean_cgs': float(np.mean(difference_in_differences)),
+        'top_rad_difference_in_differences_first_1s_mean_cgs': float(np.mean(
+            difference_in_differences[time <= 90001.])),
+        'top_rad_difference_in_differences_last_1s_mean_cgs': float(np.mean(
+            difference_in_differences[time >= 90009.])),
+        'top_rad_difference_in_differences_integrated_erg_cm2': float(np.trapezoid(
+            difference_in_differences, time)),
     }
     for label, row in data.items():
         values = top[label]
@@ -91,6 +100,9 @@ def main():
             'top_rad_last_1s_mean_cgs': float(np.mean(values[time >= 90009.])),
             'top_total_mean_cgs': float(np.mean(top_total[label])),
             'bottom_total_mean_cgs': float(np.mean(bottom_total[label])),
+            'top_rad_integrated_erg_cm2': float(np.trapezoid(values, time)),
+            'top_total_minus_bottom_integrated_erg_cm2': float(np.trapezoid(
+                top_total[label] - bottom_total[label], time)),
         }
     for label, values in ratios.items():
         result['ratios'][label] = {
@@ -101,14 +113,18 @@ def main():
         }
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'solar_face_ten_second_ab_results.json').write_text(json.dumps(result, indent=2) + '\n')
-    fig, axes = plt.subplots(2, 1, figsize=(8, 6), sharex=True, constrained_layout=True)
+    fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharex=True, constrained_layout=True)
     for label, values in top.items():
         axes[0].plot(time - 90000., values / 1e10, label=label)
     for label in ('48_over_96_on', '48_over_96_off'):
         axes[1].plot(time - 90000., ratios[label], label=label)
+    axes[2].plot(time - 90000., difference_in_differences / 1e10,
+                 color='purple', label='on−off effect on 96−48 gap')
+    axes[2].axhline(0., color='gray', lw=.8)
     axes[0].set_ylabel('top radiative flux (10¹⁰ erg cm⁻² s⁻¹)')
     axes[1].set_ylabel('48/96 top radiative flux')
-    axes[1].set_xlabel('time after 90000 s (s)')
+    axes[2].set_ylabel('difference in differences (10¹⁰ cgs)')
+    axes[2].set_xlabel('time after 90000 s (s)')
     for ax in axes:
         ax.grid(alpha=.25)
         ax.legend(fontsize=8)
