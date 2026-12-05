@@ -388,7 +388,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     ey(k,j,i) = -flxi[IBY];
     ez(k,j,i) =  flxi[IBZ];
 
-    pmy_block->phydro->vf[ivx-IVX](k,j,i) = vf;
+    if (NRMGFLD_ENABLED) pmy_block->phydro->vf[ivx-IVX](k,j,i) = vf;
 
     wct(k,j,i) = GetWeightForCT(flxi[IDN], wli[IDN], wri[IDN], dxw(i), dt);
   }

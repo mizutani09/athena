@@ -740,7 +740,7 @@ void FLD::UpdateHydroVariables(AthenaArray<Real> &w, AthenaArray<Real> &hydro_u,
           if (k >= pmy_block->ks && k <= pmy_block->ke &&
               j >= pmy_block->js && j <= pmy_block->je &&
               i >= pmy_block->is && i <= pmy_block->ie) {
-            const Real rho_cons = std::max(hydro_u(IDN,k,j,i), TINY_NUMBER);
+            const Real rho_cons = std::max(hydro_u(IDN,k,j,i), static_cast<Real>(TINY_NUMBER));
             const Real mx = hydro_u(IM1,k,j,i);
             const Real my = hydro_u(IM2,k,j,i);
             const Real mz = hydro_u(IM3,k,j,i);

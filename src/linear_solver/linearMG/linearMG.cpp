@@ -766,7 +766,7 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
             const Real diag = a(linearSolver::CCC,k,j,i);
             const Real diffusion_diag = std::abs(diag - dccs);
             const Real reaction_fraction = std::abs(dccs)
-                                         / std::max(std::abs(diag), TINY_NUMBER);
+                                         / std::max(std::abs(diag), static_cast<Real>(TINY_NUMBER));
             const Real rowsum = diag
                 + a(linearSolver::CCM,k,j,i) + a(linearSolver::CCP,k,j,i)
                 + a(linearSolver::CMC,k,j,i) + a(linearSolver::CPC,k,j,i)
@@ -778,9 +778,9 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
             const Real local_schur_diagonal = expected_rowsum;
             const Real drift_center = dccs - local_schur_diagonal;
             const Real drift_fraction = std::abs(drift_center)
-                                      / std::max(std::abs(diag), TINY_NUMBER);
+                                      / std::max(std::abs(diag), static_cast<Real>(TINY_NUMBER));
             const Real row_error = std::abs(rowsum - expected_rowsum)
-                                 / std::max(std::abs(diag), TINY_NUMBER);
+                                 / std::max(std::abs(diag), static_cast<Real>(TINY_NUMBER));
             const Real offdiag_abs =
                 std::abs(a(linearSolver::CCM,k,j,i))
               + std::abs(a(linearSolver::CCP,k,j,i))
@@ -789,7 +789,7 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
               + std::abs(a(linearSolver::MCC,k,j,i))
               + std::abs(a(linearSolver::PCC,k,j,i));
             const Real dominance = (diag - offdiag_abs)
-                                 / std::max(std::abs(diag), TINY_NUMBER);
+                                 / std::max(std::abs(diag), static_cast<Real>(TINY_NUMBER));
             vmin[0] = std::min(vmin[0], std::abs(dccs));
             vmin[1] = std::min(vmin[1], diffusion_diag);
             vmin[3] = std::min(vmin[3], std::abs(diag));
@@ -821,7 +821,7 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
             }
             auto update_asymmetry = [&](Real lhs, Real rhs) {
               vmax[6] = std::max(vmax[6], std::abs(lhs-rhs)
-                  /std::max({std::abs(lhs), std::abs(rhs), TINY_NUMBER}));
+                  /std::max({std::abs(lhs), std::abs(rhs), static_cast<Real>(TINY_NUMBER)}));
             };
             if (i < ie)
               update_asymmetry(a(linearSolver::CCP,k,j,i),
@@ -852,7 +852,7 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
                   MPI_COMM_WORLD);
 #endif
     if (Globals::my_rank == 0) {
-      const Real face_contrast = vmax[2]/std::max(vmin[2], TINY_NUMBER);
+      const Real face_contrast = vmax[2]/std::max(vmin[2], static_cast<Real>(TINY_NUMBER));
       std::cout << "[NRFLD coefficients] solve=" << coefficient_diagnostic_count_
                 << " kind=" << kind << " level=" << lev
                 << " cells=" << nx << "x" << ny << "x" << nz
@@ -932,7 +932,7 @@ void SchurMultigridBackend::PrintCoefficientDiagnostics() {
                 + oct.coeff(linearSolver::DZPS,k,j,i);
             row_error_max = std::max(row_error_max,
                 std::abs(actual - expected)
-                / std::max(std::abs(diag), TINY_NUMBER));
+                / std::max(std::abs(diag), static_cast<Real>(TINY_NUMBER)));
           }
         }
       }

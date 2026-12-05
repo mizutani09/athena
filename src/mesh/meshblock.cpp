@@ -496,12 +496,12 @@ MeshBlock::MeshBlock(int igid, int ilid, Mesh *pm, ParameterInput *pin,
     for (int k=ks; k<=ke; ++k) {
       for (int j=js; j<=je; ++j) {
         for (int i=is; i<=ie; ++i) {
-          const Real rho = std::max(phydro->u(IDN,k,j,i), TINY_NUMBER);
+          const Real rho = std::max(phydro->u(IDN,k,j,i), static_cast<Real>(TINY_NUMBER));
           const Real kinetic = 0.5*(phydro->u(IM1,k,j,i)*phydro->u(IM1,k,j,i)
                                    +phydro->u(IM2,k,j,i)*phydro->u(IM2,k,j,i)
                                    +phydro->u(IM3,k,j,i)*phydro->u(IM3,k,j,i))/rho;
           prfld->u_gas(k,j,i) = std::max(phydro->u(IEN,k,j,i) - kinetic,
-                                         TINY_NUMBER);
+                                         static_cast<Real>(TINY_NUMBER));
         }
       }
     }

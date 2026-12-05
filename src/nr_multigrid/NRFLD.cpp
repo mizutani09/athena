@@ -122,9 +122,9 @@ inline Real MarshakFlux(const FLD *fld, const int face, const int k,
     if (derivative != nullptr) *derivative = 0.0;
     return fld->fixed_face_flux_outward[face];
   }
-  const Real dface = std::max(fld->marshak_dface_all(face,k,j,i), TINY_NUMBER);
+  const Real dface = std::max(fld->marshak_dface_all(face,k,j,i), static_cast<Real>(TINY_NUMBER));
   const Real acoef = fld->marshak_top_alpha*fld->c_ph*0.5*dx;
-  const Real denom = std::max(dface + acoef, TINY_NUMBER);
+  const Real denom = std::max(dface + acoef, static_cast<Real>(TINY_NUMBER));
   const Real eb = (dface*erad + acoef*fld->marshak_top_erad_ext)/denom;
   if (derivative != nullptr) {
     *derivative = fld->marshak_top_alpha*fld->c_ph*dface/denom;
@@ -435,10 +435,10 @@ bool NRFLDDriver::DirectionRequiresFullRetry() {
         for (int i=mb->is; i<=mb->ie; ++i) {
           const Real delta = LimitNewtonCorrection(
               nr->delta_u_(k,j,i),
-              std::max(std::abs(nr->u_(k,j,i)), TINY_NUMBER),
+              std::max(std::abs(nr->u_(k,j,i)), static_cast<Real>(TINY_NUMBER)),
               nr->max_update_fraction_);
           if (!(delta < 0.0) || !std::isfinite(delta)) continue;
-          const Real scale = (nr->u_(k,j,i)-TINY_NUMBER)/(-delta);
+          const Real scale = (nr->u_(k,j,i)-static_cast<Real>(TINY_NUMBER))/(-delta);
           local_min_scale = std::min(local_min_scale, scale);
           if (!(scale >= 1.0)) ++local_crossings;
         }
@@ -952,9 +952,9 @@ void NRFLD::RunJacobianDiagnostic(Real dt) {
     for (int j = js; j <= je; ++j) {
       for (int i = is; i <= ie; ++i) {
         const Real phase = 0.173*(i-is+1) + 0.311*(j-js+1) + 0.419*(k-ks+1);
-        vr(k,j,i) = std::max(std::abs(u_(k,j,i)), TINY_NUMBER)
+        vr(k,j,i) = std::max(std::abs(u_(k,j,i)), static_cast<Real>(TINY_NUMBER))
                   *(0.5 + 0.25*std::sin(phase));
-        vg(k,j,i) = std::max(std::abs(u_gas_(k,j,i)), TINY_NUMBER)
+        vg(k,j,i) = std::max(std::abs(u_gas_(k,j,i)), static_cast<Real>(TINY_NUMBER))
                   *(0.5 + 0.25*std::cos(phase));
         ur0[index(k,j,i)] = u_(k,j,i);
         ug0[index(k,j,i)] = u_gas_(k,j,i);
@@ -1019,9 +1019,9 @@ void NRFLD::RunJacobianDiagnostic(Real dt) {
           fr_diff2 += static_cast<long double>(dr)*dr;
           fr_jv2 += static_cast<long double>(jvr)*jvr;
           fg_max_rel = std::max(fg_max_rel,
-              std::abs(dg)/std::max({std::abs(fdg), std::abs(jvg), TINY_NUMBER}));
+              std::abs(dg)/std::max({std::abs(fdg), std::abs(jvg), static_cast<Real>(TINY_NUMBER)}));
           fr_max_rel = std::max(fr_max_rel,
-              std::abs(dr)/std::max({std::abs(fdr), std::abs(jvr), TINY_NUMBER}));
+              std::abs(dr)/std::max({std::abs(fdr), std::abs(jvr), static_cast<Real>(TINY_NUMBER)}));
           ++count;
         }
       }
@@ -1131,7 +1131,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
       pmy_block_->pbval->nblevel[0][1][1] < level,
       pmy_block_->pbval->nblevel[2][1][1] < level};
   auto face_opacity = [&](int face, int k, int j, int i,
-                          Real own, Real other, Real inverse_width) {
+                          Real own, Real other, Real inverse_width) -> Real {
     const bool at_boundary = face < 2 ? (face == 0 ? i == is : i == ie)
         : face < 4 ? (face == 2 ? j == js : j == je)
         : (face == 4 ? k == ks : k == ke);
@@ -1785,7 +1785,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
         diff_term *= idx2;
         diff_abs_term *= idx2;
         const Real mixed_term = MixedDriftTerm(
-            mixed_drift_, u, k,j,i,0.5/std::max(dx, TINY_NUMBER));
+            mixed_drift_, u, k,j,i,0.5/std::max(dx, static_cast<Real>(TINY_NUMBER)));
 
         Real Fg = (u_gas(k,j,i) - pfld->u_gas(k,j,i))
                 + dt*(src_term - mixed_term);
@@ -1831,7 +1831,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
               std::max(std::abs(u_gas(k,j,i)),
                        std::abs(pfld->u_gas(k,j,i))),
               static_cast<Real>(1.0e-30));
-          if (std::isfinite(jacobian) && std::abs(jacobian) > TINY_NUMBER) {
+          if (std::isfinite(jacobian) && std::abs(jacobian) > static_cast<Real>(TINY_NUMBER)) {
             const Real backward_error = std::abs(Fg/jacobian)/state_scale;
             gas_defect_(k,j,i) = std::copysign(
                 std::min(std::abs(normalized_gas_residual), backward_error),
@@ -1844,7 +1844,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
         // for the constrained local solve).  Keeping the raw residual in the
         // convergence norm would make every floor cell fail forever even
         // though AddDifference correctly refuses the inadmissible update.
-        Real egas_lower_bound = TINY_NUMBER;
+        Real egas_lower_bound = static_cast<Real>(TINY_NUMBER);
 #if GENERAL_EOS
         const Real rho = def_coeff(NewtonRaphsonFLD::DRHO,k,j,i);
         if (std::isfinite(rho) && rho > pmy_block_->peos->GetDensityFloor()) {
@@ -1856,7 +1856,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
         const Real gas_jacobian =
             derivetive_(NewtonRaphsonFLD::dFg_deg,k,j,i);
         const Real bound_tol = 64.0*std::numeric_limits<Real>::epsilon()
-            *std::max(egas_lower_bound, TINY_NUMBER);
+            *std::max(egas_lower_bound, static_cast<Real>(TINY_NUMBER));
         if (u_gas(k,j,i) <= egas_lower_bound + bound_tol
             && std::isfinite(gas_jacobian)
             && gas_jacobian > 0.0 && Fg > 0.0) {
@@ -1888,7 +1888,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
           def(k,j,i) = Fr/scale;
           if (backward_error_convergence_
               && std::isfinite(radiation_matrix_scale)
-              && radiation_matrix_scale > TINY_NUMBER) {
+              && radiation_matrix_scale > static_cast<Real>(TINY_NUMBER)) {
             // The last few bits of E can no longer realize an accurately
             // solved correction when the diffusion matrix has O(1e13) row
             // entries.  Measure the residual also as a normwise backward
@@ -1917,7 +1917,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
           def(k,j,i) = total_residual/total_scale;
           if (backward_error_convergence_
               && std::isfinite(radiation_matrix_scale)
-              && radiation_matrix_scale > TINY_NUMBER) {
+              && radiation_matrix_scale > static_cast<Real>(TINY_NUMBER)) {
             const Real backward_error =
                 std::abs(total_residual)/radiation_matrix_scale;
             def(k,j,i) = std::copysign(
@@ -2015,12 +2015,12 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
         for (int i = 0; i < delta_u.GetDim1(); ++i) {
           Real delta = pfld->fixed_u_rad ? 0.0 : delta_u(k,j,i);
           delta = LimitNewtonCorrection(delta,
-              std::max(std::abs(u_rad(k,j,i)), TINY_NUMBER),
+              std::max(std::abs(u_rad(k,j,i)), static_cast<Real>(TINY_NUMBER)),
               max_update_fraction_);
           const Real next = u_rad(k,j,i) + step_scale*delta;
           const Real applied = pfld->fixed_u_rad ? 0.0
-              : ((std::isfinite(next) && next > TINY_NUMBER)
-                 ? next - u_rad(k,j,i) : TINY_NUMBER - u_rad(k,j,i));
+              : ((std::isfinite(next) && next > static_cast<Real>(TINY_NUMBER))
+                 ? next - u_rad(k,j,i) : static_cast<Real>(TINY_NUMBER) - u_rad(k,j,i));
           last_delta_rad_(1,k,j,i) = applied/step_scale;
         }
       }
@@ -2033,14 +2033,14 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
         const Real raw_delta_ur = delta_u(k,j,i);
         Real delta_ur = pfld->fixed_u_rad ? 0.0 : raw_delta_ur;
         delta_ur = LimitNewtonCorrection(delta_ur,
-            std::max(std::abs(u_rad(k,j,i)), TINY_NUMBER),
+            std::max(std::abs(u_rad(k,j,i)), static_cast<Real>(TINY_NUMBER)),
             max_update_fraction_);
         const Real scaled_delta_ur = step_scale*delta_ur;
         const Real u_rad_before = u_rad(k,j,i);
         if (!pfld->fixed_u_rad) {
           const Real ur_next = u_rad(k,j,i) + scaled_delta_ur;
-          u_rad(k,j,i) = (std::isfinite(ur_next) && ur_next > TINY_NUMBER)
-                         ? ur_next : TINY_NUMBER;
+          u_rad(k,j,i) = (std::isfinite(ur_next) && ur_next > static_cast<Real>(TINY_NUMBER))
+                         ? ur_next : static_cast<Real>(TINY_NUMBER);
         } else {
           // Enforce the prescribed value explicitly on every NR iteration.
           u_rad(k,j,i) = uold_(k,j,i);
@@ -2064,7 +2064,7 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
         const Real egas_delta = -(derivetive(NewtonRaphsonFLD::Fg,k,j,i)
             + derivetive(NewtonRaphsonFLD::dFg_dEr,k,j,i)*coupled_delta_ur
             - pmy_driver_->dt_*mixed_delta)/denom;
-        Real egas_floor = TINY_NUMBER;
+        Real egas_floor = static_cast<Real>(TINY_NUMBER);
 #if GENERAL_EOS
         const Real rho = pmy_block_->phydro->w(IDN,k,j,i);
         if (std::isfinite(rho) && rho > pmy_block_->peos->GetDensityFloor()) {
@@ -2118,7 +2118,7 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
             const Real upper_bound = std::nextafter(
                 total, -std::numeric_limits<Real>::infinity());
             const Real radiation_temperature = std::pow(
-                std::max(erad_old, TINY_NUMBER)/pfld->a_r, 0.25);
+                std::max(erad_old, static_cast<Real>(TINY_NUMBER))/pfld->a_r, 0.25);
             const Real egas_lte = pmy_block_->peos->EgasFromRhoT(
                 rho, radiation_temperature);
             const Real bracket_upper = std::min(
@@ -2153,7 +2153,7 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
                 }
                 const Real egas = 0.5*(lower+upper);
                 const Real erad = erad_old + (egas_old-egas);
-                if (std::isfinite(erad) && erad > TINY_NUMBER) {
+                if (std::isfinite(erad) && erad > static_cast<Real>(TINY_NUMBER)) {
                   u_gas_(k,j,i) = egas;
                   u_rad(k,j,i) = erad;
                   last_delta_rad_(1,k,j,i) = erad-u_rad_before;
@@ -2169,7 +2169,7 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
               local_gas_solved = true;
             } else if (std::isfinite(f_floor)) {
               const Real radiation_temperature = std::pow(
-                  std::max(u_rad(k,j,i), TINY_NUMBER)/pfld->a_r, 0.25);
+                  std::max(u_rad(k,j,i), static_cast<Real>(TINY_NUMBER))/pfld->a_r, 0.25);
               const Real egas_lte = pmy_block_->peos->EgasFromRhoT(
                   rho, radiation_temperature);
               if (std::isfinite(egas_lte) && egas_lte > 0.0) {
@@ -2331,7 +2331,7 @@ void NRFLD::PrintFailurePhysicsDebug(Real gas_max) {
         // attaining that global maximum, not one diagnostic per MPI rank.
         if (std::abs(gas_defect_(k,j,i)) != gas_max) continue;
         const Real rho = def_coeff_(NewtonRaphsonFLD::DRHO,k,j,i);
-        Real egas_floor = TINY_NUMBER;
+        Real egas_floor = static_cast<Real>(TINY_NUMBER);
         Real dT_deg = def_coeff_(NewtonRaphsonFLD::DCOUPLE,k,j,i);
 #if GENERAL_EOS
         const Real temperature = mb->peos->TempFromRhoEg(rho, u_gas_(k,j,i));
@@ -2397,7 +2397,7 @@ void NRFLD::PrintCellPhysicsDebug(int k, int j, int i) {
       pmy_block_->pbval->nblevel[1][2][1] < level,
       pmy_block_->pbval->nblevel[0][1][1] < level,
       pmy_block_->pbval->nblevel[2][1][1] < level};
-  auto debug_face_opacity = [&](int face, Real own, Real other, Real inverse_width) {
+  auto debug_face_opacity = [&](int face, Real own, Real other, Real inverse_width) -> Real {
     if (!NRFLDPrototype::SeriesResistance()) {
       return RadFLD::FaceOpacity(own, other, inverse_width);
     }
