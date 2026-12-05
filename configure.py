@@ -376,6 +376,9 @@ parser.add_argument(
 
 # Parse command-line inputs
 args = vars(parser.parse_args())
+if args['nrmgfld'] and args['float']:
+    raise SystemExit('### CONFIGURE ERROR: NR-FLD requires double precision; '
+                     'omit -float')
 if args['petsc'] and (not args['nrmgfld'] or not args['mpi'] or args['float']):
     raise SystemExit('### CONFIGURE ERROR: --petsc requires -nrmgfld -mpi and double precision')
 
