@@ -1,0 +1,26 @@
+{
+  "merge_commit": "428d1d7b882d1f7f27894fba62f5bcaa4cedc06a",
+  "source_tree": "c9a01ce08e0901a33e07ccc79b1064e47e0563fb",
+  "binary_sha256": "4e058a60b058fc759038fee939ec0b0c960ad72204db1220425aabadec1258e5",
+  "ranks": 4,
+  "cases": {
+    "strict": {
+      "completed": false,
+      "fatal": true,
+      "last_iterations": 300,
+      "last_true_relative_residual": 4.274696100431445e-08,
+      "last_roundoff_accepted": false,
+      "input_sha256": "d4bac7961aa7070c92f712f33c3e9f2354f65420397c716de9f66dab2b5cdc4a",
+      "log_gz_sha256": "0ec7b029c190cad26b4e19a87f44ea03862ae1edace85bf71b3bf933cc1e2b57"
+    },
+    "roundoff": {
+      "completed": true,
+      "fatal": false,
+      "last_iterations": 202,
+      "last_true_relative_residual": 5.160526863250244e-08,
+      "last_roundoff_accepted": true,
+      "input_sha256": "987570060038cecfcad8635426824ca60249f94e789e5015a9aa8e438f94c6f7",
+      "log_gz_sha256": "f034ef11d1f9166aee0eebc7666042fce4cc41932b3992c901876449140ce5c7"
+    }
+  }
+}

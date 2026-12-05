@@ -11,4 +11,12 @@ for name, expected in manifest.items():
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != expected:
         raise SystemExit(f"SHA-256 mismatch: {name}: {digest} != {expected}")
-print(f"Verified {len(manifest)} archived files")
+postmerge = json.loads((base / "postmerge/result.json").read_text())
+for name, record in postmerge["cases"].items():
+    for filename, key in (("input.used", "input_sha256"),
+                          ("run.log.gz", "log_gz_sha256")):
+        path = base / "postmerge" / name / filename
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != record[key]:
+            raise SystemExit(f"SHA-256 mismatch: {path}: {digest} != {record[key]}")
+print(f"Verified {len(manifest) + 4} archived files")
