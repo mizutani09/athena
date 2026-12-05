@@ -1468,10 +1468,14 @@
       "logs/wor119_send_only_full_chain_submission.log": "c1126d8992d38be42463d03af95f26125c7577bd2b4da17b53a02e30642070e9",
       "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98",
       "scripts/analyze_wor119_full_dependency.py": "c12470c4033ef32c4b7db12411d209b8cd3a5d70f99368c9a9f8c2d996e812cb",
-      "logs/wor119_send_only_full_stop.txt": "cf3a7e1a3c096b92b3f50b7b3c19bdbc48fc992935b0d6f4d8d3c64ca90f44a6"
+      "logs/wor119_send_only_full_stop.txt": "cf3a7e1a3c096b92b3f50b7b3c19bdbc48fc992935b0d6f4d8d3c64ca90f44a6",
+      "wor119_full_dependency.png": "9b3d5edfd48306583f4ceecf0055854e5f8ca56457b93a7b3fa381dd30f01a93",
+      "wor119_full_dependency_results.json": "2c21210297a64744d78a5037da04376d7cd2ce0aba052e8807f93bdec44fc512",
+      "logs/wor119_send_only_full_t030_356180.tar.gz": "f541988de06ebd3589cc9e8ce7588f834f155a4ae1059864bdc98759a22c2a9c"
     },
-    "status": "jobs 356181-356204 canceled; retained 356171-356180 to t=0.03",
+    "status": "jobs 356181-356204 canceled; retained 356171-356180 completed to t=0.03 and analyzed",
     "original_last_job": "356204",
-    "retained_last_job": "356180"
+    "retained_last_job": "356180",
+    "retained_t030_field_sha256": "97be6f778db6a8682d7a5c27c2ae45afe1c09f21b06fba9c41a8b5"
   }
 }
