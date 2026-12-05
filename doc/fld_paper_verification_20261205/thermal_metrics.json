@@ -1,0 +1,57 @@
+{
+  "cases": {
+    "uniform64": {
+      "time_s": 1.0000000116860974e-07,
+      "finest_dx_cm": 6.25,
+      "front_10K_cm": 60.75429256139995,
+      "analytic_cell_average_front_10K_cm": 61.22006751568556,
+      "initial_contrast_L1": 0.0008267053512367267,
+      "final_contrast_L1": 0.0034026525772191795,
+      "energy_relative_max": 5.7180872556332205e-15,
+      "energy_relative_final": 4.972249787507148e-15,
+      "input_sha256": "375679aed784137c0cbfb72fc5fab54e1aece0686dba9732cf4948b795e81d66",
+      "log_sha256": "0a1bd1f3ee95d9a83fc0beabd0010285e796db85ab789388997c6fe829e8d5ea",
+      "initial_HDF_sha256": "46c28980eeddfcf07764358995f7cef6dfafdf7cdea8e101e0850d9dcb58c2e8",
+      "final_HDF_sha256": "ba1fdcdf61785fc5535a94592aac2d589e66b6d62b6881b8ef8797805a964aa1",
+      "history_sha256": "ed62a71a4aa0e8b9180448177b1e347626f0e0a023604a8f3595597a7a206a9c"
+    },
+    "amr32": {
+      "time_s": 1.0000000116860974e-07,
+      "finest_dx_cm": 6.25,
+      "front_10K_cm": 60.75429256139995,
+      "analytic_cell_average_front_10K_cm": 61.22006751568556,
+      "initial_contrast_L1": 0.0008267053512367267,
+      "final_contrast_L1": 0.0034026525772191795,
+      "energy_relative_max": 3.2319623618796462e-15,
+      "energy_relative_final": -2.2375124043782166e-15,
+      "input_sha256": "d9a08d9567692f500b26c9383f097d9233ee526247f76395966eb98a8e801c23",
+      "log_sha256": "7ae50eb036d41ba45f2cd0f7e29eacc13474027f12cedbb5f5576caabac68ef5",
+      "initial_HDF_sha256": "a6c962fb6d2df73c80848b8b8fd3e445f3dbf9c0fe38d07f4719e0b59ac5cd17",
+      "final_HDF_sha256": "24611b2b11297b21003d7cc367cd6d73cdce132bd4a9fccb4b6bced644799fe7",
+      "history_sha256": "3632b5ee21e0ac89c5ef1ba74391fd5f227c40295210f3f079beb2d10e8fb945"
+    }
+  },
+  "AMR_vs_uniform": {
+    "all": {
+      "cells": 61440,
+      "volume_weighted_relative_L1": 0.0,
+      "max_abs_K": 0.0
+    },
+    "refined": {
+      "cells": 32768,
+      "volume_weighted_relative_L1": 0.0,
+      "max_abs_K": 0.0
+    },
+    "coarse": {
+      "cells": 28672,
+      "volume_weighted_relative_L1": 0.0,
+      "max_abs_K": 0.0
+    },
+    "coarse_cells_touching_refinement": {
+      "cells": 1536,
+      "volume_weighted_relative_L1": 0.0,
+      "max_abs_K": 0.0
+    }
+  },
+  "AMR_status": "diagnostic only: ATHENA_NRFLD_LEGACY_INTERFACE=1; publication candidate guard rejects thermal AMR"
+}

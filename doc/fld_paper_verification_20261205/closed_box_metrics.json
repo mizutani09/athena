@@ -1,0 +1,20 @@
+{
+  "source_commit": "07a56f059cef8e60bbd9589ed574e3636e6fc353",
+  "source_src_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+  "binary_sha256": "2b8d944ad406998c51832971841ac7338026b67ac845f1f1bf51da4461b81a36",
+  "history_sha256": "4fcc974367dc9ffcab91ac245c5da755afe472d720fbdffddd9292ec7297e06d",
+  "input_sha256": "cd94af8585b85f3ef26a8630123d242fe9589b1e80b46e2ea8b87e00613f1d07",
+  "run_log_sha256": "954266d44a8e7c54001125239ab9ecac2384256db35e7fe86ed03646abff84f8",
+  "effective_overrides": {
+    "time/tlim": 1,
+    "time/nlim": 1000
+  },
+  "cfl": 0.2,
+  "cells": "8^3",
+  "cycles": 28,
+  "final_time_code": 1.0,
+  "final_mass_relative": 1.8750000000000001e-16,
+  "max_abs_mass_relative": 7.583333333333334e-15,
+  "final_energy_relative": -2.52099214317236e-15,
+  "max_abs_energy_relative": 7.56297642951708e-15
+}
