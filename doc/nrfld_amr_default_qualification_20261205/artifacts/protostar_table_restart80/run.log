@@ -1,0 +1,153 @@
+
+--- simplified protostellar core FLD initial condition ---
+mode                     = collapse
+rho_core                 = 5.251585416e-18 g cm^-3
+core mass on grid        = 1.010346828 Msun
+expected M_core          = 1 Msun
+relative core mass error = 0.01034682825
+initial gas temperature  = 14 K
+initial rad temperature  = 14 K
+max core rotation speed  = 0 cm s^-1
+B0                       = 0 G
+kappa_P                  = 1 cm^2 g^-1
+kappa_R                  = 1 cm^2 g^-1
+tau_core                 = 0.2356877988
+alpha=Ethermal/|Egrav|   = 0.4132993354
+beta=Erot/|Egrav|        = 0
+free-fall time           = 29047.48451 yr
+Jeans target N_J         = 32 cells
+refinement mode          = jeans
+target cell mass         = 3.33e-07 Msun
+background temperature   = 14 K
+background heat sink     = 1
+background radiation fix = 1
+background sink timing    = before_implicit
+root/minimum dx          = 375 / 187.5 au
+hydro/FLD boundaries     = periodic
+gravity boundaries       = isolated multipole (set in athinput)
+---------------------------------------------------------
+[NR_RELAXED_CONFIG] target=1.000000000000000e-05 accept_l2=1.000000000000000e-05 accept_max=1.000000000000000e-05
+[LINEAR_MG_CONFIG] threshold=1.000000000000000e-08 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=80 max_iterations=300 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=0 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.439633027747082e-01, final defect norm = 9.221114422449966e-21.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.182107387669659e-01, final defect norm = 2.253227876652821e-20.
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.215931451170519e-01, final defect norm = 2.265835048543343e-20.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.310285723314512e-01, final defect norm = 2.288566258987659e-20.
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=3.1114819909241852e+01
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2558519159350872e-01, final defect norm = 2.2618879690368067e-20.
+[BACKGROUND_SINK] timing=before_implicit radiation=1
+### Warning in MultigridDriver::SolveIterative
+Slow multigrid convergence occurred 1 times in this solve; worst convergence factor = 9.2632864572677753e-01, final defect norm = 2.2782938087631477e-20.
+[LINEAR_FGMRES] iterations=94 relative_residual=9.9988825491426113e-09 target=2.0000000000000000e-08 restart=80 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=286 basis_bytes=19783680 workspace_bytes=20275200 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=2.8816042354568452e-09 note=AMR_ghosts_are_interpolated
+[LINEAR_FGMRES] iterations=300 relative_residual=5.3901170636417757e-08 target=2.0000000000000000e-08 restart=80 preconditioner=mg_vcycle mg_vcycles=2 compact=1 reuse=1 batched_reductions=1 reduction_calls=976 basis_bytes=19783680 workspace_bytes=20275200 workspace_rebuilt=0 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[LINEAR_FGMRES_BACKWARD] local_stencil_eta_max=3.7747649268307503e-15 note=AMR_ghosts_are_interpolated
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve
+FGMRES did not reach its requested relative residual: iterations=300, relative_residual=5.39012e-08, target=2e-08, breakdown=0.
+
+[DESKTOP-BRHDH8H:2534694] *** Process received signal ***
+[DESKTOP-BRHDH8H:2534694] Signal: Aborted (6)
+[DESKTOP-BRHDH8H:2534694] Signal code:  (-6)
+[DESKTOP-BRHDH8H:2534694] [ 0] terminate called after throwing an instance of 'std::runtime_error'
+  what():  ### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve
+FGMRES did not reach its requested relative residual: iterations=300, relative_residual=5.39012e-08, target=2e-08, breakdown=0.
+
+[DESKTOP-BRHDH8H:2534692] *** Process received signal ***
+[DESKTOP-BRHDH8H:2534692] Signal: Aborted (6)
+[DESKTOP-BRHDH8H:2534692] Signal code:  (-6)
+[DESKTOP-BRHDH8H:2534692] [ 0] terminate called after throwing an instance of 'std::runtime_error'
+  what():  ### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve
+FGMRES did not reach its requested relative residual: iterations=300, relative_residual=5.39012e-08, target=2e-08, breakdown=0.
+
+[DESKTOP-BRHDH8H:2534693] *** Process received signal ***
+[DESKTOP-BRHDH8H:2534693] Signal: Aborted (6)
+[DESKTOP-BRHDH8H:2534693] Signal code:  (-6)
+[DESKTOP-BRHDH8H:2534693] [ 0] terminate called after throwing an instance of 'std::runtime_error'
+  what():  ### FATAL ERROR in NativeFGMRESSchurLinearSolver::Solve
+FGMRES did not reach its requested relative residual: iterations=300, relative_residual=5.39012e-08, target=2e-08, breakdown=0.
+
+[DESKTOP-BRHDH8H:2534691] *** Process received signal ***
+[DESKTOP-BRHDH8H:2534691] Signal: Aborted (6)
+[DESKTOP-BRHDH8H:2534691] Signal code:  (-6)
+[DESKTOP-BRHDH8H:2534691] [ 0] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x45cb0) [0x7c2c0c045cb0]
+[DESKTOP-BRHDH8H:2534691] [ 1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x45cb0) [0x7b3bf1445cb0]
+[DESKTOP-BRHDH8H:2534692] [ 1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x45cb0) [0x707dd3845cb0]
+[DESKTOP-BRHDH8H:2534694] [ 1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x45cb0) [0x780cb6c45cb0]
+[DESKTOP-BRHDH8H:2534693] [ 1] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c) [0x7b3bf14a616c]
+[DESKTOP-BRHDH8H:2534692] [ 2] /usr/lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e) [0x7b3bf1445b7e]
+/usr/lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c) [0x7c2c0c0a616c]
+[DESKTOP-BRHDH8H:2534691] [ 2] /usr/lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e) [0x7c2c0c045b7e]
+[DESKTOP-BRHDH8H:2534691] [ 3] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c) [0x707dd38a616c]
+[DESKTOP-BRHDH8H:2534694] [ 2] /usr/lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e) [0x707dd3845b7e]
+[DESKTOP-BRHDH8H:2534694] [ 3] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c) [0x780cb6ca616c]
+[DESKTOP-BRHDH8H:2534693] [ 2] /usr/lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e) [0x780cb6c45b7e]
+[DESKTOP-BRHDH8H:2534693] [ 3] [DESKTOP-BRHDH8H:2534692] [ 3] /usr/lib/x86_64-linux-gnu/libc.so.6(abort+0x27) [0x7b3bf14288ec]
+[DESKTOP-BRHDH8H:2534692] [ 4] /usr/lib/x86_64-linux-gnu/libc.so.6(abort+0x27) [0x7c2c0c0288ec]
+[DESKTOP-BRHDH8H:2534691] [ 4] /usr/lib/x86_64-linux-gnu/libc.so.6(abort+0x27) [0x780cb6c288ec]
+[DESKTOP-BRHDH8H:2534693] [ 4] /usr/lib/x86_64-linux-gnu/libc.so.6(abort+0x27) [0x707dd38288ec]
+[DESKTOP-BRHDH8H:2534694] [ 4] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xac275) [0x780cb70ac275]
+[DESKTOP-BRHDH8H:2534693] [ 5] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xac275) [0x707dd3cac275]
+[DESKTOP-BRHDH8H:2534694] [ 5] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xac275) [0x7b3bf18ac275]
+[DESKTOP-BRHDH8H:2534692] [ 5] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xac275) [0x7c2c0c4ac275]
+[DESKTOP-BRHDH8H:2534691] [ 5] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xc364a) [0x7c2c0c4c364a]
+[DESKTOP-BRHDH8H:2534691] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xc364a) [0x7b3bf18c364a]
+[DESKTOP-BRHDH8H:2534692] [ 6] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xc364a) [0x707dd3cc364a]
+[DESKTOP-BRHDH8H:2534694] [ 6] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xc364a) [0x780cb70c364a]
+[DESKTOP-BRHDH8H:2534693] [ 6] [ 6] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0) [0x7b3bf18abc6c]
+[DESKTOP-BRHDH8H:2534692] [ 7] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0) [0x707dd3cabc6c]
+[DESKTOP-BRHDH8H:2534694] [ 7] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xabc86) [0x707dd3cabc86]
+[DESKTOP-BRHDH8H:2534694] [ 8] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0) [0x780cb70abc6c]
+[DESKTOP-BRHDH8H:2534693] [ 7] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xabc86) [0x780cb70abc86]
+[DESKTOP-BRHDH8H:2534693] [ 8] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x33041) [0x5aa10c637041]
+[DESKTOP-BRHDH8H:2534693] [ 9] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x50e40) [0x5aa10c654e40]
+[DESKTOP-BRHDH8H:2534693] [10] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(_ZSt10unexpectedv+0x0) [0x7c2c0c4abc6c]
+[DESKTOP-BRHDH8H:2534691] [ 7] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xabc86) [0x7c2c0c4abc86]
+[DESKTOP-BRHDH8H:2534691] [ 8] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x33041) [0x5915e5a3c041]
+[DESKTOP-BRHDH8H:2534691] [ 9] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x50e40) [0x5915e5a59e40]
+[DESKTOP-BRHDH8H:2534691] [10] /usr/lib/x86_64-linux-gnu/libstdc++.so.6(+0xabc86) [0x7b3bf18abc86]
+[DESKTOP-BRHDH8H:2534692] [ 8] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x33041) [0x5591741c8041]
+[DESKTOP-BRHDH8H:2534692] [ 9] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x50e40) [0x5591741e5e40]
+[DESKTOP-BRHDH8H:2534692] [10] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x33041) [0x5f663487a041]
+[DESKTOP-BRHDH8H:2534694] [ 9] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0x50e40) [0x5f6634897e40]
+[DESKTOP-BRHDH8H:2534694] [10] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x780cb6c2a601]
+[DESKTOP-BRHDH8H:2534693] [11] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7b3bf142a601]
+[DESKTOP-BRHDH8H:2534692] [11] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x707dd382a601]
+[DESKTOP-BRHDH8H:2534694] [11] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a601) [0x7c2c0c02a601]
+[DESKTOP-BRHDH8H:2534691] [11] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7c2c0c02a718]
+[DESKTOP-BRHDH8H:2534691] [12] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0xc7f25) [0x5915e5ad0f25]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7b3bf142a718]
+[DESKTOP-BRHDH8H:2534692] [12] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0xc7f25) [0x55917425cf25]
+[DESKTOP-BRHDH8H:2534692] *** End of error message ***
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x780cb6c2a718]
+[DESKTOP-BRHDH8H:2534693] [12] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0xc7f25) [0x5aa10c6cbf25]
+[DESKTOP-BRHDH8H:2534693] *** End of error message ***
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x707dd382a718]
+[DESKTOP-BRHDH8H:2534694] [12] /home/kosuke/simulation/athena_nrfld_amr_default_20261205/bin/athena(+0xc7f25) [0x5f663490ef25]
+[DESKTOP-BRHDH8H:2534694] *** End of error message ***
+[DESKTOP-BRHDH8H:2534691] *** End of error message ***
+--------------------------------------------------------------------------
+Sorry!  You were supposed to get help about:
+    prun:proc-aborted-strsignal
+But I couldn't open the help file:
+    /usr/lib/x86_64-linux-gnu/pmix2/share/pmix/help-prun.txt: No such file or directory
+    /usr/lib/x86_64-linux-gnu/prrte3/share/prte/help-prun.txt: No such file or directory.
+Sorry!
+--------------------------------------------------------------------------
+ 

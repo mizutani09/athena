@@ -1,0 +1,304 @@
+{
+  "closed_box_amr": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 8,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 25,
+    "fgmres_max_iterations": 10,
+    "fgmres_max_relative_residual": 7.453021804477784e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 10,
+    "box_mass_final_relative_change": 0.0,
+    "box_mass_max_relative_change": 4.440892098500626e-16,
+    "box_energy_final_relative_change": -1.1102230246251565e-16,
+    "box_energy_max_relative_change": 4.440892098500626e-16
+  },
+  "closed_box_12rank": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 8,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 25,
+    "fgmres_max_iterations": 10,
+    "fgmres_max_relative_residual": 7.453021801482792e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 10,
+    "box_mass_final_relative_change": -3.3306690738754696e-16,
+    "box_mass_max_relative_change": 8.881784197001252e-16,
+    "box_energy_final_relative_change": 0.0,
+    "box_energy_max_relative_change": 2.220446049250313e-16
+  },
+  "closed_box_final_source": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 8,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 25,
+    "fgmres_max_iterations": 10,
+    "fgmres_max_relative_residual": 7.453021801482792e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 10,
+    "box_mass_final_relative_change": -3.3306690738754696e-16,
+    "box_mass_max_relative_change": 8.881784197001252e-16,
+    "box_energy_final_relative_change": 0.0,
+    "box_energy_max_relative_change": 2.220446049250313e-16
+  },
+  "closed_box_legacy": {
+    "interface_default": false,
+    "newton_status_counts": {
+      "converged": 8,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 40,
+    "fgmres_max_iterations": 22,
+    "fgmres_max_relative_residual": 9.703225322283624e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 10,
+    "box_mass_final_relative_change": -3.3306690738754696e-16,
+    "box_mass_max_relative_change": 4.440892098500626e-16,
+    "box_energy_final_relative_change": -7.096923771610086e-05,
+    "box_energy_max_relative_change": 7.096923771610086e-05
+  },
+  "shock_tube_amr": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "accepted_backward_retry": 12,
+      "backtracking_exhausted": 4,
+      "dt_zero_initialization": 1,
+      "stagnation": 8
+    },
+    "fgmres_solves": 145,
+    "fgmres_max_iterations": 2,
+    "fgmres_max_relative_residual": 9.645429694753204e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 14
+  },
+  "shock_tube_uniform": {
+    "interface_default": false,
+    "newton_status_counts": {
+      "accepted_backward_retry": 12,
+      "backtracking_exhausted": 8,
+      "dt_zero_initialization": 1,
+      "stagnation": 4
+    },
+    "fgmres_solves": 142,
+    "fgmres_max_iterations": 1,
+    "fgmres_max_relative_residual": 6.002101556569774e-16,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 14
+  },
+  "protostar_ideal_amr": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 3,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 6,
+    "fgmres_max_iterations": 62,
+    "fgmres_max_relative_residual": 8.981935154080608e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 5
+  },
+  "protostar_ideal_amr_strict": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 3,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 9,
+    "fgmres_max_iterations": 79,
+    "fgmres_max_relative_residual": 9.86163376463035e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 5
+  },
+  "protostar_ideal_adaptive": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 3,
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 6,
+    "fgmres_max_iterations": 62,
+    "fgmres_max_relative_residual": 9.914832095290708e-09,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "120",
+        "56",
+        "0"
+      ]
+    ],
+    "history_rows": 5
+  },
+  "protostar_regrid_seed": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 1,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 2,
+    "fgmres_max_iterations": 60,
+    "fgmres_max_relative_residual": 9.684022015637561e-09,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "64",
+        "0",
+        "0"
+      ]
+    ],
+    "history_rows": 3
+  },
+  "protostar_regrid_refine": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 4
+    },
+    "fgmres_solves": 4,
+    "fgmres_max_iterations": 60,
+    "fgmres_max_relative_residual": 8.528683847027398e-09,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "120",
+        "56",
+        "0"
+      ]
+    ],
+    "history_rows": 3
+  },
+  "protostar_table_default": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 2,
+    "fgmres_max_iterations": 300,
+    "fgmres_max_relative_residual": 4.274696100431445e-08,
+    "fatal": true,
+    "regrid_summary": [],
+    "history_rows": 1
+  },
+  "protostar_table_restart80": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 2,
+    "fgmres_max_iterations": 300,
+    "fgmres_max_relative_residual": 5.390117063641776e-08,
+    "fatal": true,
+    "regrid_summary": [],
+    "history_rows": 1
+  },
+  "protostar_table_inexact_only": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 3,
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 7,
+    "fgmres_max_iterations": 209,
+    "fgmres_max_relative_residual": 6.054509099102916e-08,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "120",
+        "56",
+        "0"
+      ]
+    ],
+    "history_rows": 5
+  },
+  "protostar_table_flags2": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 3,
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 7,
+    "fgmres_max_iterations": 207,
+    "fgmres_max_relative_residual": 5.4046506705698005e-08,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "120",
+        "56",
+        "0"
+      ]
+    ],
+    "history_rows": 5
+  },
+  "protostar_table_30cycle": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 30,
+      "dt_zero_initialization": 3
+    },
+    "fgmres_solves": 61,
+    "fgmres_max_iterations": 228,
+    "fgmres_max_relative_residual": 9.748623536370656e-08,
+    "fatal": false,
+    "regrid_summary": [
+      [
+        "120",
+        "56",
+        "0"
+      ]
+    ],
+    "history_rows": 32,
+    "final_hdf_cycle": 30,
+    "final_hdf_time": 829.902099609375,
+    "final_primitive_ranges": {
+      "rho": {
+        "minimum": 0.04174020141363144,
+        "maximum": 7.79731559753418,
+        "nonfinite": 0
+      },
+      "press": {
+        "minimum": 0.02022496983408928,
+        "maximum": 3.778636932373047,
+        "nonfinite": 0
+      },
+      "Er": {
+        "minimum": 0.28933432698249817,
+        "maximum": 0.28933456540107727,
+        "nonfinite": 0
+      }
+    }
+  },
+  "convection_amr": {
+    "interface_default": true,
+    "newton_status_counts": {
+      "converged": 2,
+      "dt_zero_initialization": 1
+    },
+    "fgmres_solves": 2,
+    "fgmres_max_iterations": 1,
+    "fgmres_max_relative_residual": 1.1646380035975491e-09,
+    "fatal": false,
+    "regrid_summary": [],
+    "history_rows": 1
+  },
+  "rect_testc_amr": {
+    "interface_default": false,
+    "newton_status_counts": {},
+    "fgmres_solves": 0,
+    "fgmres_max_iterations": null,
+    "fgmres_max_relative_residual": null,
+    "fatal": true,
+    "regrid_summary": []
+  }
+}

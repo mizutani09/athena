@@ -1,0 +1,22 @@
+TEST_C_SETUP density_low=1 density_high=0.1 slab_left=0.25 slab_right=0.75 interface_width=0 profile_axis=1 transverse_amplitude=0.8 pulse_center=0.25 pulse_width=0.08
+[LINEAR_MG_CONFIG] threshold=1.000000000000000e-10 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+### Warning in Multigrid::Multigrid
+The root grid can not be reduced to a single cell.
+Multigrid should still work, but this is not the most efficient configuration as the coarsest level is not solved exactly but iteratively.
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=1 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=off active=0 source_force=0 pressure_flux=0 mixed_frame_source=0 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=0 only_rad=1 include_radiation_force=0 riemann_pressure=0
+### FATAL ERROR in Multigrid::Multigrid
+The cell size must be cubic.
+
+### FATAL ERROR in Multigrid::Multigrid
+The cell size must be cubic.
+
+### FATAL ERROR in Multigrid::Multigrid
+The cell size must be cubic.
+
+### FATAL ERROR in Multigrid::Multigrid
+The cell size must be cubic.
