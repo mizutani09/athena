@@ -1398,5 +1398,15 @@
       "thermal128_response_ranking_results.json": "849938c31f66642c1fb2d3bbd3d7567b1cdd9d05a083818f3e675be44108dfcc",
       "scripts/analyze_thermal128_response_ranking.py": "9956a7452655d5a2323ae74129947209e28d52842ad0acaa2d17a40debc1a450"
     }
+  },
+  "wor119_full_t060_time_series": {
+    "job": "356089",
+    "candidate_field_sha256": "c5e55cfd0f20295b144a4869ae51029454b333d505197cf8e0e74ee606111428",
+    "artifact_hashes": {
+      "wor119_full_time_series.png": "85971aee4de75bb34cdacea2207cd498ce0e95deb93a5543a0649734f33b7031",
+      "wor119_full_time_series_results.json": "2e6a129ddfb85bcc50853e36f04d0e03c61ef67daaf0efae7af0d0c0a98796d2",
+      "scripts/analyze_wor119_full_time_series.py": "399ee09b72069c61955c8228fcdf9051f41c3a1313431be04374148f07c99ba8",
+      "logs/wor119_exact_t060_356089.tar.gz": "8e43491a9aa6beca0ff3ef24eb2021bfb7a942780cb568a89f2c0057efbc2539"
+    }
   }
 }
