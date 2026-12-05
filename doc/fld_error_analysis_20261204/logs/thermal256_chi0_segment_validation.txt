@@ -1,0 +1,29 @@
+WOR-206 N256 Rosseland-floor-zero direct control, 2026-12-05
+
+XD job 356341: COMPLETED 0:0 in 17m27s; t=0 to 5e-8 s, 50 finite steps.
+XD job 356342: FAILED 1:0 in 17m29s, solely because the submitted post-run
+shell check expected full3d.00001.athdf after restart. Athena++ inherited the
+output counter and wrote full3d.00002.athdf at HDF Time=1e-7 s, 512 blocks,
+then logged "Terminating on time limit" and exited successfully. The shell
+check occurred after that exit. Its actual final HDF is valid and has SHA-256
+56f9b1f104f67c5ef6f1c140eb138de29ca2a7de1dc7c0f0ac91fd478d78815f.
+It was copied locally under the analysis prefix full3d.00001.athdf without
+changing bytes. This naming normalization makes the generic A/B analyzer find
+the paired merged history file. The submitted script is preserved verbatim.
+
+Both run logs contain only converged Newton solves after initialization;
+FGMRES used at most three iterations, with no fatal solver messages. The
+stage-one final restart SHA-256 was
+718dfd43d2aae9e6f717e59207aa85646f8dd89a44771b05b0cf56ced8a13b6a.
+The second stage recorded that exact restart in inputs.sha256. The two history
+segments contain 51+51 numeric rows. A final ~2.9e-22 s numerical step was
+taken to reach the time limit exactly, hence 102 rows instead of the nominal
+101. The merge script checks monotonic time and the 1e-7 s endpoint. The
+merged history SHA-256 is
+1fca89ee75d5dad1ca7fd6dbc77763472186f3dd201cbc8411e387795d7437a6.
+
+Local raw fields and history:
+/home/kosuke/simulation/fld_error_runs_20261204/thermal256_floor_n256_ab/
+Remote run directories:
+/work/mizutaniks/wor91/fld_error_audit_20261204/thermal256_chi0_segment1_356341/
+/work/mizutaniks/wor91/fld_error_audit_20261204/thermal256_chi0_segment2_356342/

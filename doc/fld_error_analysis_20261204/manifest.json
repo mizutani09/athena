@@ -1477,5 +1477,27 @@
     "original_last_job": "356204",
     "retained_last_job": "356180",
     "retained_t030_field_sha256": "97be6f778db6a8682d7a5c27c2ae45afe1c09f21b06fba9c41a8b5"
+  },
+  "thermal_opacity_floor_n256_direct_ab": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "diagnostic_binary_sha256": "d818335d8861507b288efc2d96fbafc12d27a67174d60fc9a99c5bad94d98205",
+    "jobs": [
+      "356341",
+      "356342"
+    ],
+    "status": "physics complete; second Slurm job failed only the post-run output-index shell assertion",
+    "raw_directory": "/home/kosuke/simulation/fld_error_runs_20261204/thermal256_floor_n256_ab",
+    "final_HDF_sha256": "56f9b1f104f67c5ef6f1c140eb138de29ca2a7de1dc7c0f0ac91fd478d78815f",
+    "artifact_hashes": {
+      "thermal_opacity_floor_n256_ab.png": "8b51b4e49081c7de83bd4a837a83dd5e1a297951320ed9f99ae381164169045d",
+      "thermal_opacity_floor_n256_ab_results.json": "aa3856ff9314ca46a024f5e29169a9339a74c8b4f3ae68eb85db488d41b45703",
+      "scripts/analyze_thermal_variant_ab.py": "92f6923370212adee515d7254009c283cfd4f35ec16b3e62653658e0bebcc7b2",
+      "scripts/merge_thermal256_segment_history.py": "2ec26dd1e7fb30e2c303b670658062c31cc64aa4bc0bd525fe265b2aa5370937",
+      "scripts/thermal256_opacity_floor_zero_segment.sbatch": "9a42960fc5c2a280cd8e04260982411024e4c6b4a5a767867c1000d564349663",
+      "logs/thermal256_opacity_floor_zero_segment.input": "0c4de5a8bfa7887bd1f2943de27566cc5667cc0c68cb703c7cb757078c563322",
+      "logs/thermal256_chi0_segment_submission.txt": "68efda1f332ac33fcdcc638e2d17dde34c93ddf185f13dd6e112c54bf5c6ddac",
+      "logs/thermal256_chi0_segments_356341_356342.tar.gz": "213a0f3ba097244677cc29c4904eb0f8b082644de9673276036059c2fb3f2722",
+      "logs/thermal256_chi0_segment_validation.txt": "883ac26dddc97534e4de112e6f03132feed42f64b517c3ffd54c16d972b6ac89"
+    }
   }
 }
