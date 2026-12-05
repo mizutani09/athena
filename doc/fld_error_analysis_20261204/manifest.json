@@ -1423,5 +1423,18 @@
       "356094"
     ],
     "candidate_t075_field_sha256": "00b3b6ebd71aa6c73f0279410df9085dafdab21484ab1d9e16facd216d410e02"
+  },
+  "wor119_send_only_full_queued": {
+    "source_tree": "746a47b858197419a21ad9662da3c6f3a92b5487",
+    "diagnostic_binary_sha256": "39dab37376205d1033b81e5ff8997afd60d43cbf93f8ea735ed4d559f95c9be5",
+    "first_job": "356171",
+    "last_job": "356204",
+    "dependency": "afterany:356119",
+    "artifact_hashes": {
+      "scripts/wor119_send_only_full_segment.sbatch": "cda54475c7b33236d6c634e967ac9b968d069df351ec603021809fe1721c8723",
+      "scripts/submit_wor119_send_only_full_chain.sh": "d28dd4c6987795c04cf6f48da0d835bfe178e635540ce05f978d6488aa18d3f5",
+      "logs/wor119_send_only_full_chain_submission.log": "c1126d8992d38be42463d03af95f26125c7577bd2b4da17b53a02e30642070e9",
+      "wor119_old_send_only.patch": "754ba69cc14ebdc2b5bbf264005c949152f16fde0a328fa9cb296ad044956f98"
+    }
   }
 }
