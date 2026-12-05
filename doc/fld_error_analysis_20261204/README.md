@@ -399,6 +399,20 @@ The disposable lower-floor experiment was repeated at **N128** for all 1 K/10⁻
 
 The N=64 thermal-wave defect is specifically a problem-generator opacity callback using an unsynchronized gas cache in ghost cells. It demonstrates that strict nonlinear/linear convergence alone does not certify global conservation across block faces when opacity varies. Audit ghost-state provenance in a new temperature-dependent opacity callback.
 
+## Remaining verification decisions
+
+The following decisions use the controls above and measured run costs; they do not turn unresolved comparisons into exact error budgets.
+
+| Issue | Remaining separation | Next discriminating work | Current decision |
+| --- | --- | --- | --- |
+| WOR-205 | No material closed-box cause remains open. | None. | The single-dependency flux ledger and same-source A/B explain mass and energy drift. |
+| WOR-206 | The floor-off N256 reference L1=0.001154 still combines Cartesian evolution error with adapted-similarity assumptions. | A qualified independent reference/model hierarchy plus further spatial refinement, not only a smaller `dt`. | The N128 time-step, κP and ambient controls, N256 projection/floor A/B, angular response and conservation establish the reported mechanism. A 512³ pair would increase cell count eightfold and would still not alone identify the reference-model contribution. |
+| WOR-207 | The new-state closure remains an offline counterfactual. | A production outer nonlinear coefficient solve with flux-bound convergence tests. | This is new solver development, outside the present error audit; the validated discrete operator already quantifies the lag contribution. |
+| WOR-208 | The 4.55–8.24 K density-registered finest-grid spike residual mixes shock capture and reference/time effects. | A controlled N4096 time-step pair and independent finite-volume reference. | The [archived uniform N4096 run manifest](logs/mach5_uniform_n4096_archived_manifest.json) records 128 ranks and 27,137 s (7.54 h); halving CFL is not a small 12-rank control. Saved phase/time/layout data bound the residual relative to the observed spike variability, so this is not prioritized without a stricter target accuracy. |
+| WOR-119 | Single-`SEND_FLDADV` attribution at t=0.1 in the original full block layout remains inferential. | Resume the 24 canceled full-layout segments from t=0.03 (about seven hours at the measured 17m45s/segment). | The old and fixed full-layout t=0.1 fields, paired thin-layout single-change reversal and early full-layout intervention support the current-source conclusion. The remaining run would formalize the historical full-layout causal fraction but is not required for that conclusion. |
+| WOR-209 | The paper-selected 96/48 km states are 7000 s apart; their long-term convective/lower-boundary causal shares remain open. | Independently evolve matched 96/48 km × boundary-rule branches long enough to sample convective adjustment, with controlled lower-boundary inputs. | The early 10 s factorial, selected-state 48 km 10 s A/B, and crossed final-state face evaluation establish the boundary/state feedback at short times. At the observed 48 km cost of about 12 min per 10 simulated seconds, a 7000 s branch would be order 140 h before additional controls. Such a run could still be confounded by evolving convection; no further large run is justified for the paper's stated qualitative conclusion. |
+| WOR-204 | New AMR, table-EOS or boundary combinations need problem-specific qualification. | Targeted regression on each new application. | Existing measured linear/nonlinear failure modes and source constraints support the solver-setting guidance; no generic new solver is needed here. |
+
 ## Reproduction
 
 The additional strong-equilibrium saved-profile reproducer is [wor119_saved_shock_phase_audit_20261204.py](../../tst/nrfld_validation/wor119_saved_shock_phase_audit_20261204.py); it reads the archived HDF snapshots without rerunning the solver. The near-synchronous solar refinement analysis is [solar_refinement_transition_audit_20261204.py](../../tst/nrfld_validation/solar_refinement_transition_audit_20261204.py).

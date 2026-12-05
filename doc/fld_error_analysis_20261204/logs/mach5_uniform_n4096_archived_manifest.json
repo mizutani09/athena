@@ -1,0 +1,420 @@
+{
+  "acceptance": {
+    "checks": [
+      {
+        "case": "uniform/mach5",
+        "limit": 2.0,
+        "passed": true,
+        "quantity": "aligned rho relative L1 [%]",
+        "relation": "<=",
+        "value": 0.06481747706024876
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 2.0,
+        "passed": true,
+        "quantity": "aligned tgas relative L1 [%]",
+        "relation": "<=",
+        "value": 0.08647684901660559
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 2.0,
+        "passed": true,
+        "quantity": "aligned trad relative L1 [%]",
+        "relation": "<=",
+        "value": 0.07447581093535154
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 0.05,
+        "passed": true,
+        "quantity": "shock position error / domain width",
+        "relation": "<=",
+        "value": 0.030843098958333263
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 0.01,
+        "passed": true,
+        "quantity": "previous aligned snapshot change",
+        "relation": "<=",
+        "value": 0.0005205497227324038
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 0.1,
+        "passed": true,
+        "quantity": "gas spike peak relative error",
+        "relation": "<=",
+        "value": 0.04008822425893776
+      },
+      {
+        "case": "uniform/mach5",
+        "limit": 0.5,
+        "passed": true,
+        "quantity": "gas spike amplitude recovery",
+        "relation": ">=",
+        "value": 0.8049563908355534
+      }
+    ],
+    "passed": true,
+    "rationale": "The resolved steady shock must agree with the semi-analytic bulk profile within 2% L1, lie within 5% of the domain width, change by at most 1% between the final snapshots, and recover at least half the gas-temperature spike with peak error at most 10%. Alignment is used only for the shape L1."
+  },
+  "analysis_dependency_hashes": {
+    "diagnose_mach5_convergence.py": "b6bc9dad35825c299537802fd7a1a42bda1898f142ca859373ea73c1e0c124e3",
+    "nrfld_validation/acceptance.py": "01f994a0eed7bbe03258376b60744272408b7145c0f6ed67b8a0048c11757a20",
+    "nrfld_validation/report_style.py": "b203e3ca374cd4abcda636716858d3498ae2a8f6849b539dca1bac9ffaa0ecfd",
+    "plots/plot_radiative_shock.py": "f8b8836590e0be8378412bd2a3fc7ac9614ed77320c47c529bfc9f9c66f53434",
+    "radiative_shock_validation.py": "bf085a4659689d1768d5a02aa20cfbd57b3cca4bc7de4f79d3cc708e6f34c2ce"
+  },
+  "analysis_script_sha256": "bf085a4659689d1768d5a02aa20cfbd57b3cca4bc7de4f79d3cc708e6f34c2ce",
+  "analytic_references": {
+    "mach5": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46"
+  },
+  "artifacts": {},
+  "build": {
+    "binary_sha256": "325b082b3545b6fa52fe57a00c91c703960cd3f6eb6f38088c20c31bab9e9659",
+    "configuration": {
+      "compilation_command": "mpicxx -O3 -std=c++11 -O3   -lhdf5",
+      "compiler": "g++",
+      "coordinate_system": "cartesian",
+      "cosmic_ray_diffusion": "OFF",
+      "cosmic_ray_transport": "OFF",
+      "equation_of_state": "adiabatic",
+      "fft": "OFF",
+      "fld_with_newton-raphson": "ON",
+      "floating-point_precision": "double",
+      "general_relativity": "OFF",
+      "hdf5_output": "ON",
+      "hdf5_precision": "single",
+      "implicit_radiation": "OFF",
+      "magnetic_fields": "OFF",
+      "mpi_parallelism": "ON",
+      "number_of_ghost_cells": "2",
+      "openmp_parallelism": "OFF",
+      "problem_generator": "nrfld_radiative_shock",
+      "radiative_transfer": "OFF",
+      "relativistic_dynamics": "OFF",
+      "riemann_solver": "hllc_fld",
+      "self-gravity": "OFF",
+      "super-time-stepping": "OFF",
+      "this_athena++_executable_is_configured_with": ""
+    },
+    "source_sha256": "8efeaeb81de22ac1873ea76179f7d15beef7217c8099d0f1211cbb5a7431eea1"
+  },
+  "build_imported_from": "/work/mizutaniks/wor100/output/wor100_uniform_n2048_debug10_v2/build/build_source",
+  "case": "radiative_shock_validation",
+  "case_inputs": {
+    "mach5": {
+      "dx_cm": 1.46484375,
+      "effective_settings": {
+        "comment/configure": "--prob=nrfld_radiative_shock --eos=adiabatic -nrmgfld -hdf5 -mpi",
+        "comment/note": "Quasi-1D 3D mesh; transverse extent keeps cells cubic for NR-FLD multigrid.",
+        "comment/problem": "Non-equilibrium radiative shock for NR-FLD",
+        "comment/reference": "Zhang et al. 2011 section 6.6, Mach 2 and Mach 5 shocks",
+        "fld/cut_diff": "false",
+        "fld/fixed_flux_limiter": "true",
+        "fld/include_radiation_force": "true",
+        "fld/is_couple": "true",
+        "fld/only_rad": "false",
+        "fld/output_defect": "true",
+        "hydro/egas_unit": "1.0",
+        "hydro/gamma": "1.666666666667",
+        "hydro/leng_unit": "1.0",
+        "hydro/mu": "1.0",
+        "hydro/rho_unit": "1.0",
+        "job/problem_id": "radshock_mach5_validation",
+        "mesh/derefine_count": "5",
+        "mesh/ix1_bc": "user",
+        "mesh/ix2_bc": "periodic",
+        "mesh/ix3_bc": "periodic",
+        "mesh/numlevel": "1",
+        "mesh/nx1": "4096",
+        "mesh/nx2": "4",
+        "mesh/nx3": "4",
+        "mesh/ox1_bc": "user",
+        "mesh/ox2_bc": "periodic",
+        "mesh/ox3_bc": "periodic",
+        "mesh/refinement": "none",
+        "mesh/x1max": "2000.0",
+        "mesh/x1min": "-4000.0",
+        "mesh/x2max": "2.9296875",
+        "mesh/x2min": "-2.9296875",
+        "mesh/x3max": "2.9296875",
+        "mesh/x3min": "-2.9296875",
+        "meshblock/nx1": "4",
+        "meshblock/nx2": "4",
+        "meshblock/nx3": "4",
+        "nrfld/failure_policy": "abort",
+        "nrfld/fas": "false",
+        "nrfld/ix1_bc": "user",
+        "nrfld/ix2_bc": "periodic",
+        "nrfld/ix3_bc": "periodic",
+        "nrfld/linear_solver": "fgmres",
+        "nrfld/mgmode": "FMG",
+        "nrfld/npostsmooth": "2",
+        "nrfld/npresmooth": "2",
+        "nrfld/nr_threshold": "1e-8",
+        "nrfld/omega": "1.0",
+        "nrfld/ox1_bc": "user",
+        "nrfld/ox2_bc": "periodic",
+        "nrfld/ox3_bc": "periodic",
+        "nrfld/smoother": "jacobi-rb",
+        "nrfld/threshold": "1e-10",
+        "output1/dcycle": "1",
+        "output1/file_type": "hst",
+        "output2/dt": "0.002",
+        "output2/file_type": "hdf5",
+        "output2/ghost_zones": "false",
+        "output2/id": "prim_x",
+        "output2/variable": "prim",
+        "output2/x2_slice": "0.0",
+        "output2/x3_slice": "0.0",
+        "output3/dt": "0.002",
+        "output3/file_type": "hdf5",
+        "output3/ghost_zones": "false",
+        "output3/id": "uov_x",
+        "output3/variable": "uov",
+        "output3/x2_slice": "0.0",
+        "output3/x3_slice": "0.0",
+        "output4/dt": "1e60",
+        "output4/file_type": "rst",
+        "problem/amr_curvature_eps": "0.02",
+        "problem/amr_curvature_threshold": "0.8",
+        "problem/amr_derefine_threshold": "0.2",
+        "problem/chi_R": "0.848902",
+        "problem/force_lambda_one_third": "true",
+        "problem/kappa_P": "3.92664e-5",
+        "problem/problem_type": "mach5",
+        "problem/use_amr_refinement": "false",
+        "problem/x_discont": "0.0",
+        "time/cfl_number": "0.3",
+        "time/integrator": "rk2",
+        "time/ncycle_out": "100",
+        "time/nlim": "-1",
+        "time/tlim": "0.04",
+        "time/xorder": "2"
+      },
+      "input_sha256": "f2f88e52395f098ec2ddc1fc28255f3cb1b63703bf2bb320f1e7d4f76e1beb0d",
+      "layout": "uniform",
+      "ranks": 128,
+      "resolution": [
+        4096,
+        4,
+        4
+      ]
+    }
+  },
+  "commands": {
+    "records": [
+      {
+        "command": "mpirun -np 1 /work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/build/build_source/bin/athena -c",
+        "cwd": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/build",
+        "elapsed_seconds": 1.3680751479696482,
+        "finished_at": "2026-11-26T22:00:59.436926+00:00",
+        "log": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/build/config.log",
+        "phase": "binary_config",
+        "returncode": 0,
+        "started_at": "2026-11-26T22:00:58.068863+00:00",
+        "status": "passed",
+        "timeout_seconds": 30.0
+      },
+      {
+        "command": "/usr/bin/time -v -o /work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/resources.txt mpirun -np 128 /work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/build/build_source/bin/athena -i /work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/input.used -d /work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/output",
+        "cwd": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5",
+        "elapsed_seconds": 27137.766636717133,
+        "finished_at": "2026-11-27T05:33:17.424536+00:00",
+        "log": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/run.log",
+        "phase": "run_mach5",
+        "returncode": 0,
+        "started_at": "2026-11-26T22:00:59.658285+00:00",
+        "status": "passed",
+        "timeout_seconds": 84600.0
+      }
+    ]
+  },
+  "environment": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "finished_at": null,
+  "git": {
+    "branch": "codex/wor100-n4096-20261127",
+    "commit": "a3e43f83847c550106eb596d2af4cdd10e06a08e",
+    "dirty": false,
+    "status": []
+  },
+  "host": {
+    "cpu_count": 224,
+    "hostname": "cna080",
+    "platform": "Linux-4.18.0-553.184.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "python": "3.11.11"
+  },
+  "input": {},
+  "metrics": {
+    "mach5": {
+      "analysis": {
+        "aligned_change_since_previous": {
+          "rho": 0.0005205497227324038,
+          "tgas": 0.00041404843569364124,
+          "trad": 0.000250196150608458
+        },
+        "analytic_sha256": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46",
+        "final": {
+          "Trad_near_shock_max_abs_relative_percent": 0.010318283193182905,
+          "Trad_peak_near_shock_K": 855.5867919921875,
+          "agreement": {
+            "rho": {
+              "global_relative_L1_percent": 0.06481747706024876,
+              "outside_shock_max_relative_percent": 0.0931777625831458
+            },
+            "tgas": {
+              "global_relative_L1_percent": 0.08647684901660559,
+              "outside_shock_max_relative_percent": 1.428919357786456
+            },
+            "trad": {
+              "global_relative_L1_percent": 0.07447581093535154,
+              "outside_shock_max_relative_percent": 2.2981624111129446
+            }
+          },
+          "bump_fwhm": null,
+          "bump_height_K": 0.0,
+          "bump_height_relative_percent": 0.0,
+          "bump_peak_cell_width_cm": 1.46484375,
+          "bump_peak_offset_from_shock_cm": null,
+          "bump_width_above_one_percent": null,
+          "file": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/output/radshock_mach5_validation.uov_x.00020.athdf",
+          "near_shock_cell_width_min_max_cm": [
+            1.46484375,
+            1.46484375
+          ],
+          "profile_points": 4096,
+          "sha256": "b6aba7bcdc74a8d75984408e651f4b22ca7eb97a087b971677e79e9245027095",
+          "shock_alignment_shift_cm": -185.05859374999957,
+          "shock_dx_cm": 1.46484375,
+          "shock_raw_cm": 185.05859375,
+          "time_s": 0.03999999910593033
+        },
+        "gas_temperature_peak": {
+          "analytic_K": 1077.1014476648656,
+          "cells_within_20cm": 28,
+          "numerical_K": 1033.92236328125,
+          "relative_peak_error": 0.04008822425893776,
+          "spike_amplitude_recovery": 0.8049563908355534
+        },
+        "initial_far_state_relative_difference": {
+          "rho": {
+            "left": 4.919704963025455e-07,
+            "right": 5.219393118361736e-07
+          },
+          "tgas": {
+            "left": 0.00017093744010589944,
+            "right": 2.5233174584969444e-07
+          },
+          "trad": {
+            "left": 0.0,
+            "right": 3.4236520155290094e-08
+          }
+        },
+        "previous": {
+          "Trad_near_shock_max_abs_relative_percent": 0.017594743429413574,
+          "Trad_peak_near_shock_K": 855.5994873046875,
+          "agreement": {
+            "rho": {
+              "global_relative_L1_percent": 0.0750053186090509,
+              "outside_shock_max_relative_percent": 0.12056649234106166
+            },
+            "tgas": {
+              "global_relative_L1_percent": 0.06515752607485888,
+              "outside_shock_max_relative_percent": 1.1457246173470985
+            },
+            "trad": {
+              "global_relative_L1_percent": 0.056162466748695634,
+              "outside_shock_max_relative_percent": 2.282954139800417
+            }
+          },
+          "bump_fwhm": null,
+          "bump_height_K": 0.0,
+          "bump_height_relative_percent": 0.0,
+          "bump_peak_cell_width_cm": 1.46484375,
+          "bump_peak_offset_from_shock_cm": null,
+          "bump_width_above_one_percent": null,
+          "file": "/work/mizutaniks/wor100/output/wor100_uniform_n4096_20261127_full/cases/mach5/output/radshock_mach5_validation.uov_x.00019.athdf",
+          "near_shock_cell_width_min_max_cm": [
+            1.46484375,
+            1.46484375
+          ],
+          "profile_points": 4096,
+          "sha256": "185c40d4223ab67ce65a539bbf14cdb1c6b483041ff9f38f9cec26f67da4de58",
+          "shock_alignment_shift_cm": -183.59374999999957,
+          "shock_dx_cm": 1.46484375,
+          "shock_raw_cm": 183.59375,
+          "time_s": 0.03800017386674881
+        },
+        "video": null,
+        "video_unavailable_reason": "ffmpeg is not installed"
+      },
+      "execution": {
+        "cycles": 73451,
+        "final_output_sha256": "b6aba7bcdc74a8d75984408e651f4b22ca7eb97a087b971677e79e9245027095",
+        "max_rss_kib_launcher": 10416,
+        "mesh_levels_final": [
+          0
+        ],
+        "meshblocks_final": 1024,
+        "snapshots": 21,
+        "solver": {
+          "cycles": 73451,
+          "fgmres_calls": 220352,
+          "good": true,
+          "max_final_l2": 1.067630990975162e-09,
+          "max_final_point": 2.1758188928466518e-09,
+          "nr_status_count": 73451,
+          "relaxed_accepted": 0,
+          "strict_converged": 73451
+        },
+        "time": 0.03999999910593033,
+        "wall_seconds": 27137.0
+      }
+    }
+  },
+  "provenance": {
+    "analysis": {
+      "git": {
+        "branch": "codex/wor100-n4096-20261127",
+        "commit": "a3e43f83847c550106eb596d2af4cdd10e06a08e",
+        "dirty": false,
+        "status": []
+      },
+      "repository": "/work/mizutaniks/wor100/athena"
+    },
+    "calculation": null
+  },
+  "repository": "/work/mizutaniks/wor100/athena",
+  "resources": {
+    "max_cores": 128
+  },
+  "schema_version": 2,
+  "started_at": "2026-11-26T22:00:56.253365+00:00",
+  "status": "passed",
+  "termination": {
+    "reached_cycle": null,
+    "reached_time": null,
+    "reason": "created"
+  },
+  "toolchain": {
+    "binary_configuration": null,
+    "compiler": {
+      "command": "g++",
+      "path": "/usr/bin/g++",
+      "returncode": 0,
+      "version": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-18)"
+    },
+    "mpi_launcher": {
+      "command": "mpirun",
+      "path": "/work/opt/intel/oneapi/mpi/2021.15/bin/mpirun",
+      "returncode": 0,
+      "version": "Intel(R) MPI Library for Linux* OS, Version 2021.15 Build 20250213 (id: d233448)"
+    }
+  }
+}

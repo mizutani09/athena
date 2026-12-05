@@ -1549,5 +1549,11 @@
       "solar_face_cross_state.png": "c7cd6096360c3b8b1c82230c9a6e7e521d6419d3e67803d6ccee1e6cf789a1ec",
       "solar_face_cross_state_results.json": "77c46bcd2a71f8ac0dcf3d003163c3c62563613e070e448fe8c6dfacef6d8bff"
     }
+  },
+  "remaining_verification_cost_audit": {
+    "archived_mach5_uniform_n4096_manifest_source": "/mnt/d/output/rad/WOR100_Mach5_uniform_N4096_20261127/full/manifest.json",
+    "artifact_hashes": {
+      "logs/mach5_uniform_n4096_archived_manifest.json": "d334e70fdb2bb4ac6680515b12bd4c938421fee72ba1f81fea5186161da301bf"
+    }
   }
 }
