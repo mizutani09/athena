@@ -76,6 +76,7 @@ bool Pass(const Gate& gate) { return gate.maximum <= gate.limit; }
 // emerge.  Treat three dynamical times after the selected analysis start as
 // the minimum interval for a production stability decision.
 constexpr double kMinimumAcceptanceDurationOverTdyn = 3.0;
+constexpr double kDurationToleranceOverTdyn = 1.0e-8;
 
 }  // namespace
 
@@ -185,7 +186,8 @@ int main(int argc, char** argv) {
     const double evaluated_duration =
         final[time]-table.rows[reference_row][time];
     const bool minimum_duration_gate_pass =
-        evaluated_duration+1.0e-12 >= kMinimumAcceptanceDurationOverTdyn;
+        evaluated_duration+kDurationToleranceOverTdyn
+            >= kMinimumAcceptanceDurationOverTdyn;
     const bool acceptance_gates_pass =
         all_numeric_gates_pass && minimum_duration_gate_pass;
     std::ofstream output(argv[2]);

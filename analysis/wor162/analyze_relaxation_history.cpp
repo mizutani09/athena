@@ -16,6 +16,10 @@ constexpr double kDynamicalTime = 1.03413107e7;
 constexpr double kGravitationalConstant = 6.67430e-8;
 constexpr double kCodeTimeSeconds = 2.19999657e4;
 constexpr double kMinimumStabilityAssessmentDurationTdyn = 3.0;
+// History output and target times are decimal text.  A run aimed exactly at
+// three dynamical times can therefore round a few parts in 1e10 below the
+// mathematical target.  This tolerance is far below one hydrodynamic step.
+constexpr double kDurationToleranceTdyn = 1.0e-8;
 
 struct History {
   std::vector<std::string> names;
@@ -638,11 +642,11 @@ int main(int argc, char** argv) {
          << "  \"stability_assessment_minimum_duration_tdyn\": "
          << kMinimumStabilityAssessmentDurationTdyn << ",\n"
          << "  \"eligible_for_stability_assessment\": "
-         << (history_duration_tdyn
+         << (history_duration_tdyn+kDurationToleranceTdyn
                  >= kMinimumStabilityAssessmentDurationTdyn
              ? "true" : "false") << ",\n"
          << "  \"stability_assessment_status\": \""
-         << (history_duration_tdyn
+         << (history_duration_tdyn+kDurationToleranceTdyn
                  >= kMinimumStabilityAssessmentDurationTdyn
              ? "eligible" : "preflight_only") << "\",\n"
          << "  \"final_mass_relative_drift\": "
