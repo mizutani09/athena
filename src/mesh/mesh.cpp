@@ -937,8 +937,27 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
   // Some MPI-IO implementations fail a collective read when each rank uses a
   // different explicit MeshBlock offset.  Restart I/O is infrequent, so allow
   // a robust independent-read path without changing the file format.
-  const bool restart_independent_io = pin->GetOrAddBoolean(
+  bool restart_independent_io = pin->GetOrAddBoolean(
       "mesh", "restart_independent_io", false);
+  // Command-line overrides can only modify parameters already present in an
+  // old restart.  The environment override therefore permits recovery of an
+  // existing file without loading a generic input overlay that changes its
+  // mesh geometry.
+  const char* restart_io_environment =
+      std::getenv("ATHENA_RESTART_INDEPENDENT_IO");
+  if (restart_io_environment != nullptr) {
+    const std::string value(restart_io_environment);
+    if (value == "1" || value == "true" || value == "yes") {
+      restart_independent_io = true;
+    } else if (value == "0" || value == "false" || value == "no") {
+      restart_independent_io = false;
+    } else {
+      msg << "### FATAL ERROR in Mesh constructor" << std::endl
+          << "ATHENA_RESTART_INDEPENDENT_IO must be true or false, got '"
+          << value << "'." << std::endl;
+      ATHENA_ERROR(msg);
+    }
+  }
   if (restart_independent_io && Globals::my_rank == 0) {
     std::cout << "Restart MeshBlock I/O mode: independent" << std::endl;
   }

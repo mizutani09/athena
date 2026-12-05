@@ -173,11 +173,11 @@ elif [[ "$restart_input_overlay" != false ]]; then
   echo 'WOR182_RESTART_INPUT_OVERLAY must be true or false' >&2
   exit 2
 fi
+export ATHENA_RESTART_INDEPENDENT_IO="$restart_independent_io"
 /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o "$run/time.log" \
   srun --nodes="$job_nodes" -n"$launch_tasks" \
   --ntasks-per-node="$tasks_per_node" \
   "$athena_binary" "${restart_arguments[@]}" -d "$run" \
-  mesh/restart_independent_io="$restart_independent_io" \
   time/integrator="$integrator" time/xorder="$xorder" \
   time/cfl_number="$cfl" time/nlim="$nlim" time/tlim="$target_time" \
   time/ncycle_out=1 \
