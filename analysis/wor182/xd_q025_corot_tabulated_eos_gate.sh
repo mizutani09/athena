@@ -44,6 +44,7 @@ nlim=${WOR182_NLIM:-0}
 tlim=${WOR182_TLIM:-1.0e-3}
 integrator=${WOR182_INTEGRATOR:-rk4}
 cfl=${WOR182_CFL:-0.1}
+restart_dcycle=${WOR182_RESTART_DCYCLE:-1000}
 core_luminosity_lsun=${WOR182_CORE_LUMINOSITY_LSUN:-1.1631598e5}
 luminosity_heating_radius_cm=${WOR182_LUMINOSITY_HEATING_RADIUS_CM:-4.5207406562668779e12}
 rebuild_radiative_surface=${WOR182_REBUILD_RADIATIVE_SURFACE:-false}
@@ -51,6 +52,21 @@ radiative_surface_match_density=${WOR182_RADIATIVE_SURFACE_MATCH_DENSITY:-1.0e-9
 radiative_surface_superadiabatic_peak=${WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK:-0.0}
 radiative_surface_superadiabatic_width=${WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_WIDTH:-0.1}
 pointwise_fld_surface_cells=${WOR182_POINTWISE_FLD_SURFACE_CELLS:-false}
+radiation_startup_dt_cap=${WOR182_RADIATION_STARTUP_DT_CAP:-input}
+radiation_startup_dt_end=${WOR182_RADIATION_STARTUP_DT_END:-input}
+radiation_startup_arguments=()
+if [[ -n ${WOR182_RADIATION_STARTUP_DT_CAP+x} ]]; then
+  radiation_startup_arguments+=(
+    problem/radiation_startup_dt_cap="$radiation_startup_dt_cap")
+fi
+if [[ -n ${WOR182_RADIATION_STARTUP_DT_END+x} ]]; then
+  radiation_startup_arguments+=(
+    problem/radiation_startup_dt_end="$radiation_startup_dt_end")
+fi
+fgmres_threshold=${WOR182_FGMRES_THRESHOLD:-1.0e-4}
+fgmres_restart=${WOR182_FGMRES_RESTART:-20}
+fgmres_max_iterations=${WOR182_FGMRES_MAX_ITERATIONS:-200}
+fgmres_mg_vcycles=${WOR182_FGMRES_MG_VCYCLES:-1}
 surface_refinement_level=${WOR182_SURFACE_REFINEMENT_LEVEL:-2}
 surface_refinement_density=${WOR182_SURFACE_REFINEMENT_DENSITY:-3.0e-9}
 surface_refinement_use_tracer=${WOR182_SURFACE_REFINEMENT_USE_TRACER:-false}
@@ -128,6 +144,12 @@ printf 'input=%s\nmodel_tag=%s\nprofile_file=%s\nprofile_sha256=%s\nangular_velo
   "$relaxation_core_radius" "$relaxation_core_taper_width" \
   "$relaxation_core_strength" "$relaxation_core_tau" "$tasks_per_node" \
   > "$run/run_config.txt"
+printf 'fgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\n' \
+  "$fgmres_threshold" "$fgmres_restart" "$fgmres_max_iterations" \
+  "$fgmres_mg_vcycles" >> "$run/run_config.txt"
+printf 'restart_dcycle=%s\nradiation_startup_dt_cap=%s\nradiation_startup_dt_end=%s\n' \
+  "$restart_dcycle" "$radiation_startup_dt_cap" \
+  "$radiation_startup_dt_end" >> "$run/run_config.txt"
 
 set +e
 /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o "$run/time.log" \
@@ -160,12 +182,17 @@ set +e
   problem/radiative_surface_superadiabatic_peak="$radiative_surface_superadiabatic_peak" \
   problem/radiative_surface_superadiabatic_width_fraction="$radiative_surface_superadiabatic_width" \
   problem/pointwise_fld_surface_cells="$pointwise_fld_surface_cells" \
+  "${radiation_startup_arguments[@]}" \
+  nrfld/fgmres_threshold="$fgmres_threshold" \
+  nrfld/fgmres_restart="$fgmres_restart" \
+  nrfld/fgmres_max_iterations="$fgmres_max_iterations" \
+  nrfld/fgmres_mg_vcycles="$fgmres_mg_vcycles" \
   problem/surface_mach_diagnostic_threshold="$surface_mach_diagnostic_threshold" \
   problem/relaxation_velocity_tau="$relaxation_velocity_tau" \
   problem/relaxation_taper_start="$relaxation_taper_start" \
   problem/relaxation_taper_end="$relaxation_taper_end" \
   "${core_relaxation_arguments[@]}" \
-  output1/dcycle=1 output2/dcycle=1000 \
+  output1/dcycle=1 output2/dcycle="$restart_dcycle" \
   output3/dt=-1 output4/dt=-1 \
   > "$run/stdout.log" 2> "$run/stderr.log"
 status=$?

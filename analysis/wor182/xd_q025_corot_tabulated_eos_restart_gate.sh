@@ -38,6 +38,9 @@ restart_dcycle=${WOR182_RESTART_DCYCLE:-100}
 history_dcycle=${WOR182_HISTORY_DCYCLE:-1}
 slice_output_dt=${WOR182_SLICE_OUTPUT_DT:--1}
 fgmres_threshold=${WOR182_FGMRES_THRESHOLD:-1.0e-4}
+fgmres_restart=${WOR182_FGMRES_RESTART:-20}
+fgmres_max_iterations=${WOR182_FGMRES_MAX_ITERATIONS:-200}
+fgmres_mg_vcycles=${WOR182_FGMRES_MG_VCYCLES:-1}
 diagnostic_verbosity=${WOR182_DIAGNOSTIC_VERBOSITY:-0}
 surface_mach_diagnostic_threshold=${WOR182_SURFACE_MACH_DIAGNOSTIC_THRESHOLD:--1.0}
 surface_pressure_ratio_diagnostic_threshold=${WOR182_SURFACE_PRESSURE_RATIO_DIAGNOSTIC_THRESHOLD:--1.0}
@@ -122,11 +125,12 @@ git status --short > "$run/git_status.txt"
 sha256sum "$athena_binary" "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"
-printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
+printf 'athena_binary=%s\nrestart=%s\ninput=%s\npreflight_job=%s\nrestart_input_overlay=%s\nmodel_tag=%s\ntarget_time=%s\ncfl=%s\nnlim=%s\nintegrator=%s\nxorder=%s\nrestart_dcycle=%s\nhistory_dcycle=%s\nslice_output_dt=%s\nfgmres_threshold=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nfgmres_mg_vcycles=%s\ndiagnostic_verbosity=%s\nsurface_mach_diagnostic_threshold=%s\nsurface_pressure_ratio_diagnostic_threshold=%s\ntaper_exchange_diagnostic_time_threshold=%s\nnr_backtrack_max=%s\nnr_min_step_scale=%s\nmixed_frame_terms=%s\nmixed_frame_transport=%s\njacobian_check=%s\njacobian_check_epsilon=%s\nsurface_refinement_level=%s\nsurface_refinement_density=%s\nsurface_refinement_use_tracer=%s\nrebuild_radiative_surface=%s\nradiative_surface_match_density_g_cm3=%s\nradiative_surface_superadiabatic_peak=%s\nradiative_surface_superadiabatic_width_fraction=%s\nrelaxation_velocity_tau=%s\nrelaxation_taper_start=%s\nrelaxation_taper_end=%s\nrelaxation_core_radius_cm=%s\nrelaxation_core_taper_width_cm=%s\nrelaxation_core_strength=%s\nrelaxation_core_tau=%s\ncore_luminosity_lsun=%s\ntasks_per_node=%s\njob_nodes=%s\nlaunch_tasks=%s\nslurm_ntasks_environment=%s\n' \
   "$athena_binary" "$restart" "$input" "$preflight_job" \
   "$restart_input_overlay" "$model_tag" \
   "$target_time" "$cfl" "$nlim" "$integrator" "$xorder" \
   "$restart_dcycle" "$history_dcycle" "$slice_output_dt" "$fgmres_threshold" \
+  "$fgmres_restart" "$fgmres_max_iterations" "$fgmres_mg_vcycles" \
   "$diagnostic_verbosity" "$surface_mach_diagnostic_threshold" \
   "$surface_pressure_ratio_diagnostic_threshold" \
   "$taper_exchange_diagnostic_time_threshold" \
@@ -165,6 +169,9 @@ fi
   fld/include_mixed_frame_terms="$mixed_frame_terms" \
   fld/mixed_frame_transport="$mixed_frame_transport" \
   nrfld/linear_solver=fgmres nrfld/fgmres_threshold="$fgmres_threshold" \
+  nrfld/fgmres_restart="$fgmres_restart" \
+  nrfld/fgmres_max_iterations="$fgmres_max_iterations" \
+  nrfld/fgmres_mg_vcycles="$fgmres_mg_vcycles" \
   nrfld/diagnostic_verbosity="$diagnostic_verbosity" \
   nrfld/nr_backtrack_max="$nr_backtrack_max" \
   nrfld/nr_min_step_scale="$nr_min_step_scale" \
