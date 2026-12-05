@@ -124,16 +124,23 @@ That root-32 nonrotating run reached `3 t_dyn` with radial Mach RMS `0.0320`,
 radial kinetic energy `2.85e-4 |W|`, coherent radial fraction `1.5e-6`, and
 only `0.050%` additional mean-radius drift from `1` to `3 t_dyn`.  Its radial
 kinetic energy is about one sixth of the root-16 value, confirming that coarse
-resolution amplifies the transient.  Job `356610` extends this promising
-medium mesh to `6 t_dyn`.
+resolution amplifies the transient.  Job `356610` extended this promising
+medium mesh to `6 t_dyn`.  It remained low amplitude (Mach RMS `0.0407`, total
+kinetic energy `4.44e-4 |W|`, coherent radial fraction `0.012%`, mass drift
+`-1.24e-6`), but its nonradial convection was still growing slowly.  Job
+`356616` extends it to `10 t_dyn` to measure saturation.
 
 At `6 t_dyn`, the luminous nonrotating case remained numerically robust but
 had not become stationary: radial Mach RMS was `0.186`, total perturbation
 kinetic energy grew `+0.121/t_dyn`, and mean radius grew `+0.0172/t_dyn` over
 the final dynamical time.  The coherent radial fraction was only `0.188%`, so
 this is not a coherent radial instability; it may be the envelope response to
-continuous `1.1631598e5 L_sun` injection.  Job `356608` extends it to
-`10 t_dyn` to distinguish saturation from persistent expansion.
+continuous `1.1631598e5 L_sun` injection.  Job `356608` extended it to
+`10 t_dyn`.  Over the final dynamical time Mach RMS, radial, nonradial and
+total kinetic energy all declined, while the mean-radius slope fell to
+`+0.0013/t_dyn`; the heated coarse model therefore also saturates rather than
+running away.  Its local Mach numbers remain larger than desirable, so job
+`356612` repeats the luminous nonrotating case on the root-32 mesh.
 
 Rotating root-32 nonluminous job `356552` completed `3 t_dyn` in 18 minutes
 34 seconds.  It is the strongest reduced-mesh result so far: mass drift
@@ -153,7 +160,12 @@ The corresponding rotating luminous job `356555` completed `3 t_dyn` with
 mass drift `-4.40e-7`, angular-momentum drift `0.108%`, source-adjusted energy
 drift `-1.94e-4 |W|`, radial Mach RMS `0.0602`, and coherent radial fraction
 `0.0205%`.  Its kinetic energy was still growing from the initial equilibrium,
-so job `356609` extends it to `6 t_dyn`.
+so job `356609` extended it to `6 t_dyn`.  In the final dynamical time total
+kinetic energy changed only `+0.0071/t_dyn`, Mach RMS decreased
+`-0.049/t_dyn`, mean radius changed `+0.0035/t_dyn`, and the coherent radial
+fraction was `0.024%`.  Mass and angular-momentum drift from `3` to `6 t_dyn`
+were `+1.7e-7` and `0.0318%`.  This is a statistically stationary rotating,
+luminous FLD model on the root-32 mesh; job `356614` extends it to `10 t_dyn`.
 
 ## Restart rank-count failure
 
