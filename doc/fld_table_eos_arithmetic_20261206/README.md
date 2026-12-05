@@ -54,8 +54,15 @@ the projected residual was `6.53e-11` and the stored-vector residual
 600 were tested separately on the integrated default-on source and did not
 solve this fresh table state; see the
 [restart report](../fld_fgmres_restart_release_20261205/README.md).
-The evolved cycle-2400 restart in the publication archive is a different
-state and passed its historical strict gate. These outcomes are compatible.
+WOR-92 is marked Done because the [WOR-118 corrected cycle-0 to first-core
+run](https://github.com/mizutani09/athena/blob/3629a3a1748aa0ab6d8f85a41676a0c9ff27073f/tst/nrfld_validation/wor92_firstcore_20261109/wor118_c0_full_run_20261109.md)
+completed its physical objective with mass conservation near roundoff.
+That run's earlier segments allowed an explicit `1e-7` inexact true-residual
+cap; the final job's maximum accepted true residual was below `2e-8`.
+Completion of the application therefore does not establish strict `2e-8`
+convergence for every fresh source/mesh configuration. The evolved cycle-2400
+restart in the publication archive is another different state and passed its
+historical strict gate. These outcomes are compatible.
 
 The Schur matvec is already using the optional flux-difference form in this
 input. A fixed Rosseland-opacity control passed in the earlier audit, but
