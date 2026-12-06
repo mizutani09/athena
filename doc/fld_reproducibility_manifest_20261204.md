@@ -1,11 +1,14 @@
-# FLD paper reproducibility inventory (review draft, 2026-12-04)
+# FLD paper reproducibility inventory (historical review, updated 2026-12-06)
 
 ## Identity rule
 
-The current fork distribution candidate is integrated at
-`f1c87418610f01895b12a520e75be204ae638193` (`src/` tree
+The authors fixed the paper distribution source at full commit
+`c1601bde19c4589ff4ab406f324e75686f24ef56` (`src/` tree
 `6c12005803535e0e57a4dd1e751db847fed7482f`), with the qualified
 conservative-AMR default and explicit double-precision configure guard.
+The [2026-12-06 figure-by-figure handoff](fld_publication_freeze_20261206.md)
+supersedes this older draft's paper-figure selection and release status.
+This file preserves historical provenance and earlier validation receipts.
 The earlier RSG-free review source was
 `07a56f059cef8e60bbd9589ed574e3636e6fc353` (`src/` tree
 `746a47b858197419a21ad9662da3c6f3a92b5487`).

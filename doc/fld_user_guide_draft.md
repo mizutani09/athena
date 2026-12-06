@@ -1,11 +1,12 @@
 # Gray NR-FLD in Athena++: user guide draft
 
-This draft describes the fork's paper-distribution source integrated at
-`f1c87418610f01895b12a520e75be204ae638193` (`src/` tree
-`6c12005803535e0e57a4dd1e751db847fed7482f`). It is not an
-upstream Athena++ Wiki page or a released version. The native solver needs no
-Lis or PETSc installation. Historical calculations retain their recorded
-execution source, which may differ from this distribution candidate.
+This historical detailed guide describes the author-selected fork paper
+source at full commit `c1601bde19c4589ff4ab406f324e75686f24ef56`
+(`src/` tree `6c12005803535e0e57a4dd1e751db847fed7482f`). For a concise
+user-facing Wiki draft use [fld_wiki_draft_20261206.md](fld_wiki_draft_20261206.md).
+This is not an upstream Athena++ Wiki page or a released version. The native
+solver needs no Lis or PETSc installation. Historical calculations retain
+their recorded execution source.
 
 ## Build and first run
 

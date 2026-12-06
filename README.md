@@ -20,19 +20,28 @@ Athena++ radiation GRMHD code and adaptive mesh refinement (AMR) framework
 
 ## NR-FLD publication preparation
 
-The review candidate for the gray flux-limited diffusion implementation is
-identified in [SOURCE_VERSION.md](SOURCE_VERSION.md). The
+The author-selected gray flux-limited diffusion paper code is fixed at
+`c1601bde19c4589ff4ab406f324e75686f24ef56` (`src/` tree
+`6c12005803535e0e57a4dd1e751db847fed7482f`), as recorded in
+[SOURCE_VERSION.md](SOURCE_VERSION.md). The
 [2026-12-06 release qualification report](doc/fld_release_qualification_20261206/README.md)
 records the final source tree, matched paper Verification data, regression
 results, effective inputs, logs and SHA-256 receipts. The
+[publication handoff](doc/fld_publication_freeze_20261206.md) lists every
+active Verification and Application figure with its actual execution
+provenance. The [concise Wiki draft](doc/fld_wiki_draft_20261206.md),
+[upstream integration plan](doc/fld_upstream_plan_20261206.md), and
+[citation/archive plan](doc/fld_citation_release_plan_20261206.md) prepare
+the remaining author review. The
 [code-freeze record](doc/fld_code_freeze_20261204.md) documents the earlier
 source freeze and validation limits. The
 [FLD user guide draft](doc/fld_user_guide_draft.md) covers building, inputs,
 solver selection, supported tests, and limitations. The
 [integration record](doc/fld_publication_integration_20261204.md) and
 [reproducibility manifest](doc/fld_reproducibility_manifest_20261204.md)
-separate this candidate from the source and settings that generated existing
-paper figures. These documents are drafts for author and collaborator review.
+separate the frozen distribution source from the settings that generated
+existing paper figures. The handoff documents are drafts for author and
+collaborator review.
 The [external-asset inventory](doc/fld_external_asset_review_20261204.md)
 identifies tables that need provenance and redistribution review before any
 public fork release.
