@@ -1,0 +1,55 @@
+{
+  "source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "binary_sha256": "f04f935016d68b3f579819dbb0da4b51caffb3600a39f37d4f9db95eb8e2b820",
+  "original_repeats_per_scale": 3,
+  "additional_repeats_per_scale": 5,
+  "nodes": {
+    "1": {
+      "seconds_per_step": [
+        1.1853572667188321,
+        1.157258937189666,
+        1.2671304395111898,
+        1.168262509124664,
+        1.2727485455029333,
+        1.1897085733090838,
+        1.186208630974094,
+        1.192272812159111
+      ],
+      "median": 1.1879586021415889,
+      "mean": 1.2023684643111967,
+      "range": [
+        1.157258937189666,
+        1.2727485455029333
+      ]
+    },
+    "20": {
+      "seconds_per_step": [
+        1.2923021986614913,
+        1.3283201998487735,
+        1.3051378162655358,
+        1.3065868478656435,
+        1.3190662430599331,
+        1.3116252876197299,
+        1.3134711635842298,
+        1.2817310124247645
+      ],
+      "median": 1.3091060677426867,
+      "mean": 1.3072800961662627,
+      "range": [
+        1.2817310124247645,
+        1.3283201998487735
+      ]
+    }
+  },
+  "efficiency_ratio_of_medians": 0.9074578687042568,
+  "efficiency_ratio_of_means": 0.9197481609620383,
+  "observed_cross_range": [
+    0.871219858977841,
+    0.9929919251116205
+  ],
+  "bootstrap_median_ratio_95pct_interval": [
+    0.8940498888651243,
+    0.9647188873590613
+  ],
+  "bootstrap_note": "Descriptive resampling of eight windows per scale; node allocations are not randomized or paired."
+}

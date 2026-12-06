@@ -144,9 +144,14 @@ Both percentages are ratios of three-run **medians**, not averages of
 many samples. The ratio of the current arithmetic means is 91.95%,
 while the observed min/max cross-range is 87.12–98.05%. The 300 to
 271 FGMRES iteration change across current node counts also means the
-wall-time efficiency includes changing solver work. A five-extra-run
-per-scale stability check is being performed separately; it does not
-silently replace Figure 11's original three-repeat series.
+wall-time efficiency includes changing solver work. Five additional
+valid runs per scale give eight-run medians of 1.1880 and 1.3091
+s/step, or **90.75%** weak efficiency. The ratio of eight-run means is
+91.97%; descriptive bootstrap resampling gives a 95% interval of
+89.40–96.47% for the median ratio. These supplemental runs support
+the roughly 91% point estimate but do not establish that efficiency
+exceeds a sharp 90% threshold. They do not replace Figure 11's
+original three-repeat series; see `efficiency_replication/`.
 
 ## Matched ideal-gas control
 

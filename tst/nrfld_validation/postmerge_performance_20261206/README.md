@@ -65,6 +65,9 @@ separately labeled as pre-fix measurements in closed historical PR #11.
 
 `efficiency_replication/README.md` explains why the earlier 80.78%
 optimized, nonmagnetic HD+FLD weak efficiency differs from this 90.82%
-strict MHD+FLD result. It records a separate five-extra-run per-scale
-stability check using the unchanged final binary. The supplement does
-not change the original Figure 11 values without an explicit review.
+strict MHD+FLD result. Ten additional validated windows bring the
+1/20-node replication to eight runs per scale and give 90.75% from
+the medians. The supplement does not change the original Figure 11
+values without an explicit review. `hd_fld_weak/` contains a separate
+strict native FGMRES+MG nonmagnetic campaign requested to measure that
+physics and solver combination directly.

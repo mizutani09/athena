@@ -43,11 +43,16 @@ validates all ranks and combines the eight windows per scale. Its
 bootstrap interval is descriptive because the two node allocations
 are not randomized or paired.
 
-Job 357106 has completed: its five one-node step times are 1.1683,
-1.2727, 1.1897, 1.1862 and 1.1923 s/step (median 1.1897). This agrees
-closely with the original three-run median 1.1854. Job 357107 remains
-queued for twenty dedicated nodes; no combined eight-repeat efficiency
-is claimed until its rank records and solver logs pass validation.
+Both jobs completed, and all ten new windows passed the all-rank timing,
+fixed-timestep and convergence checks in `analyze_replication.py`. With
+the original three windows, the eight-run medians are 1.1880 s/step
+at one node and 1.3091 s/step at twenty nodes. Their ratio is **90.75%**;
+the ratio of arithmetic means is 91.97%. The descriptive bootstrap
+95% interval for the ratio of medians is 89.40–96.47%, so these runs
+support a roughly 91% point estimate without resolving a sharp 90%
+threshold. The recorded cross-run range is 87.12–99.30%. Exact run
+values and iteration diagnostics are in `replication_runs.csv` and
+`replication_summary.json`; both raw archives are retained here.
 
 ## Code-side closure audit
 

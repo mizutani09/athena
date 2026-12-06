@@ -1,0 +1,110 @@
+{
+  "source_job": "validate_357193",
+  "files": {
+    "prim:0": {
+      "time": 0.0,
+      "variables": {
+        "rho": {
+          "min": 950.1804640177462,
+          "max": 1049.8195359822537,
+          "finite": true
+        },
+        "press": {
+          "min": 588.0433113642591,
+          "max": 611.956688635741,
+          "finite": true
+        },
+        "vel1": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "vel2": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "vel3": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "Er": {
+          "min": 0.5874544646760848,
+          "max": 0.7463850572500804,
+          "finite": true
+        }
+      }
+    },
+    "prim:2": {
+      "time": 0.0004,
+      "variables": {
+        "rho": {
+          "min": 950.1817407024319,
+          "max": 1049.8176921383265,
+          "finite": true
+        },
+        "press": {
+          "min": 587.7374751716741,
+          "max": 612.2399413461466,
+          "finite": true
+        },
+        "vel1": {
+          "min": -3.042602390576231e-05,
+          "max": 3.042602390576085e-05,
+          "finite": true
+        },
+        "vel2": {
+          "min": -3.042602390576304e-05,
+          "max": 3.042602390576085e-05,
+          "finite": true
+        },
+        "vel3": {
+          "min": -3.0426023905763036e-05,
+          "max": 3.042602390576085e-05,
+          "finite": true
+        },
+        "Er": {
+          "min": 0.6598585611684951,
+          "max": 0.6598594421736299,
+          "finite": true
+        }
+      }
+    },
+    "uov:0": {
+      "time": 0.0,
+      "variables": {
+        "Er": {
+          "min": 0.5874544646760848,
+          "max": 0.7463850572500804,
+          "finite": true
+        },
+        "egas": {
+          "min": 882.0649670463886,
+          "max": 917.9350329536113,
+          "finite": true
+        }
+      }
+    },
+    "uov:2": {
+      "time": 0.0004,
+      "variables": {
+        "Er": {
+          "min": 0.6598585611684951,
+          "max": 0.6598594421736299,
+          "finite": true
+        },
+        "egas": {
+          "min": 881.606212757511,
+          "max": 918.3599120192197,
+          "finite": true
+        }
+      }
+    }
+  },
+  "mass_relative_drift": 3.0695446184836328e-15,
+  "gas_plus_radiation_relative_drift": -1.931948424734253e-10,
+  "final_time": 0.0004,
+  "all_finite": true,
+  "positive_rho_pressure_er": true
+}
