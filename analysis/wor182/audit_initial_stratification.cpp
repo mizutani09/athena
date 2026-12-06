@@ -324,7 +324,8 @@ void Write(const std::vector<AuditRow>& rows, const std::string& path) {
       "material_entropy_cgs,material_nabla_ad,mixture_nabla_ad,"
       "mixture_gamma1,profile_nabla,gamma_profile,superadiabaticity,"
       "effective_gravity_cm_s2,brunt_vaisala_frequency_squared_s-2,"
-      "convective_growth_time_s,convective_growth_time_over_tdyn\n"
+      "convective_growth_time_s,convective_growth_time_over_tdyn,"
+      "pressure_scale_height_cm\n"
       << std::scientific << std::setprecision(12);
   for (const AuditRow& row : rows) {
     output << row.profile.radius << ',' << row.profile.mu << ','
@@ -339,7 +340,10 @@ void Write(const std::vector<AuditRow>& rows, const std::string& path) {
         << row.brunt_vaisala_frequency_squared << ',';
     const double growth_time = row.brunt_vaisala_frequency_squared < 0.0
         ? 1.0/std::sqrt(-row.brunt_vaisala_frequency_squared) : NAN;
-    output << growth_time << ',' << growth_time/kDynamicalTimeSeconds << '\n';
+    const double pressure_scale_height = row.effective_gravity > 0.0
+        ? row.profile.pressure/(row.profile.density*row.effective_gravity) : NAN;
+    output << growth_time << ',' << growth_time/kDynamicalTimeSeconds << ','
+           << pressure_scale_height << '\n';
   }
 }
 
