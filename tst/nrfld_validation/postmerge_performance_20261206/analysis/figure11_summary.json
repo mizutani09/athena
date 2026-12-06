@@ -1,0 +1,542 @@
+{
+  "hd:1": {
+    "nodes": 1,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.06773184242968758,
+    "seconds_per_step_range": [
+      0.06759026119640718,
+      0.06803448887852331
+    ],
+    "zone_updates_s_rank_median": 3870321.411559588,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 350.30078125,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357008"
+    ]
+  },
+  "hd:5": {
+    "nodes": 5,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.06976160684910913,
+    "seconds_per_step_range": [
+      0.06862688465820005,
+      0.07497696987508486
+    ],
+    "zone_updates_s_rank_median": 3757711.610155488,
+    "weak_efficiency": 0.9709042765627255,
+    "peak_rss_mib_rank_max": 397.16015625,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357009"
+    ]
+  },
+  "hd:10": {
+    "nodes": 10,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.07034410967025906,
+    "seconds_per_step_range": [
+      0.0701384042777742,
+      0.07048337665231277
+    ],
+    "zone_updates_s_rank_median": 3726594.895134943,
+    "weak_efficiency": 0.9628644494497607,
+    "peak_rss_mib_rank_max": 385.41015625,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357010"
+    ]
+  },
+  "hd:20": {
+    "nodes": 20,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.07180049553668748,
+    "seconds_per_step_range": [
+      0.07124090755824,
+      0.07190288855539013
+    ],
+    "zone_updates_s_rank_median": 3651005.44279745,
+    "weak_efficiency": 0.9433339132747216,
+    "peak_rss_mib_rank_max": 390.94921875,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357011"
+    ]
+  },
+  "mhd:1": {
+    "nodes": 1,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.168883074944218,
+    "seconds_per_step_range": [
+      0.1679075897593672,
+      0.17186078258479634
+    ],
+    "zone_updates_s_rank_median": 1552221.8557814988,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 514.47265625,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357008"
+    ]
+  },
+  "mhd:5": {
+    "nodes": 5,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.1744014002227535,
+    "seconds_per_step_range": [
+      0.1742939099902287,
+      0.17604913065054764
+    ],
+    "zone_updates_s_rank_median": 1503107.1979076867,
+    "weak_efficiency": 0.9683584806573385,
+    "peak_rss_mib_rank_max": 562.515625,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357009"
+    ]
+  },
+  "mhd:10": {
+    "nodes": 10,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.1768188776448369,
+    "seconds_per_step_range": [
+      0.1764248070345881,
+      0.1777508988743648
+    ],
+    "zone_updates_s_rank_median": 1482556.6336109736,
+    "weak_efficiency": 0.9551190302397522,
+    "peak_rss_mib_rank_max": 557.1484375,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357010"
+    ]
+  },
+  "mhd:20": {
+    "nodes": 20,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.17789281885294864,
+    "seconds_per_step_range": [
+      0.17748520843063792,
+      0.17887756845448166
+    ],
+    "zone_updates_s_rank_median": 1473606.4203732463,
+    "weak_efficiency": 0.9493529645163566,
+    "peak_rss_mib_rank_max": 560.125,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "357011"
+    ]
+  },
+  "mhd_fld:1": {
+    "nodes": 1,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 1.1853572667188321,
+    "seconds_per_step_range": [
+      1.157258937189666,
+      1.2671304395111898
+    ],
+    "zone_updates_s_rank_median": 221151.89011802027,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 1018.83203125,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      300,
+      300,
+      300
+    ],
+    "mg_vcycles_inferred": [
+      300,
+      300,
+      300
+    ],
+    "max_true_linear_residual": 8.227828595341292e-09,
+    "max_nonlinear_l2": 2.3095288417140582e-11,
+    "max_nonlinear_max": 1.1716685352674787e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.5880293090905597,
+    "job_ids": [
+      "357008"
+    ]
+  },
+  "mhd_fld:5": {
+    "nodes": 5,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 1.2991869814073047,
+    "seconds_per_step_range": [
+      1.286725771947143,
+      1.3042585099659239
+    ],
+    "zone_updates_s_rank_median": 201775.42089903064,
+    "weak_efficiency": 0.9123838859860111,
+    "peak_rss_mib_rank_max": 1074.21484375,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      300,
+      300,
+      300
+    ],
+    "mg_vcycles_inferred": [
+      300,
+      300,
+      300
+    ],
+    "max_true_linear_residual": 2.192520147805382e-09,
+    "max_nonlinear_l2": 2.2669577637437645e-11,
+    "max_nonlinear_max": 1.1716676285570004e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.6086640954593151,
+    "job_ids": [
+      "357009"
+    ]
+  },
+  "mhd_fld:10": {
+    "nodes": 10,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 1.3034808725661908,
+    "seconds_per_step_range": [
+      1.29761232372839,
+      1.3554761232342571
+    ],
+    "zone_updates_s_rank_median": 201110.7378076914,
+    "weak_efficiency": 0.9093783358594237,
+    "peak_rss_mib_rank_max": 1077.84765625,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      286,
+      286,
+      286
+    ],
+    "mg_vcycles_inferred": [
+      286,
+      286,
+      286
+    ],
+    "max_true_linear_residual": 9.955030653762363e-09,
+    "max_nonlinear_l2": 2.261475701849687e-11,
+    "max_nonlinear_max": 1.1716676391271255e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.5943532520789745,
+    "job_ids": [
+      "357010"
+    ]
+  },
+  "mhd_fld:20": {
+    "nodes": 20,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 1.3051378162655358,
+    "seconds_per_step_range": [
+      1.2923021986614913,
+      1.3283201998487735
+    ],
+    "zone_updates_s_rank_median": 200855.41674831504,
+    "weak_efficiency": 0.908223830423182,
+    "peak_rss_mib_rank_max": 1079.3828125,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      271,
+      271,
+      271
+    ],
+    "mg_vcycles_inferred": [
+      271,
+      271,
+      271
+    ],
+    "max_true_linear_residual": 5.766253111030683e-09,
+    "max_nonlinear_l2": 2.2600235647258866e-11,
+    "max_nonlinear_max": 1.1716674468024123e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.5997551717233631,
+    "job_ids": [
+      "357011"
+    ]
+  }
+}
