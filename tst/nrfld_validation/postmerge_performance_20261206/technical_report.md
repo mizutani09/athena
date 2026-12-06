@@ -131,6 +131,23 @@ it is not a paired hardware A/B estimate. The new 20-node weak
 efficiency is lower in percentage than that old result because the
 one-node compute time fell substantially.
 
+The separate **80.78%** historical number is from the 2026-11-29
+WOR-183/187 selected *nonmagnetic HD+FLD* sample, not the pre-fix
+MHD+FLD row above. That sample used `hllc_fld`, the experimental FMG
+predictor/MG 2+2 path, an inner FGMRES target of `1e-5`, and 29 timed
+steps. Its three-run medians were 0.7812 and 0.9671 s/step at 1 and
+20 nodes. The present magnetic `hlld_fld`/native FGMRES/strict `1e-8`
+row has 30 timed steps and medians 1.1854 and 1.3051 s/step. Thus the
+higher 90.82% percentage does not indicate a same-workload absolute
+speedup; the older selected workload had a shorter 20-node step time.
+Both percentages are ratios of three-run **medians**, not averages of
+many samples. The ratio of the current arithmetic means is 91.95%,
+while the observed min/max cross-range is 87.12–98.05%. The 300 to
+271 FGMRES iteration change across current node counts also means the
+wall-time efficiency includes changing solver work. A five-extra-run
+per-scale stability check is being performed separately; it does not
+silently replace Figure 11's original three-repeat series.
+
 ## Matched ideal-gas control
 
 Job 357012 used the ordinary ideal-gas release binaries on dedicated

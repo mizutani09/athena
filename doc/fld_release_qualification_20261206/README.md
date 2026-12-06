@@ -1,5 +1,15 @@
 # NR-FLD fork release qualification (2026-12-06)
 
+The full regression receipt below qualifies `src/` tree `6c120058...`.
+The later paper performance source is PR #12 commit
+`54494e9ee31c8abf87e2a7b9429748516383dd5d`, `src/` tree
+`62db17d416cd7f2e733b134d95f939a7c33746cf`, which hoists three
+interface-mode checks without changing the algorithm or defaults. Its
+targeted numerical gates and 60 validated performance executions are
+recorded in [the post-merge campaign](../../tst/nrfld_validation/postmerge_performance_20261206/README.md).
+The older full-suite results are not relabeled as executions of the
+later `src/` tree. Neither record is a Princeton upstream change.
+
 ## Candidate identity and scope
 
 The release-preparation integration is on

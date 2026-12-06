@@ -61,4 +61,10 @@ methods and results; `paper_text.md` gives English Section 4, caption,
 Abstract and Summary candidates. `run_manifest.json` maps each of
 the 60 production process launches to its input overrides, binary SHA,
 Slurm script and raw archive. The older Figure 11 and Table 1 remain
-separately labeled as pre-fix measurements in Draft PR #11.
+separately labeled as pre-fix measurements in closed historical PR #11.
+
+`efficiency_replication/README.md` explains why the earlier 80.78%
+optimized, nonmagnetic HD+FLD weak efficiency differs from this 90.82%
+strict MHD+FLD result. It records a separate five-extra-run per-scale
+stability check using the unchanged final binary. The supplement does
+not change the original Figure 11 values without an explicit review.

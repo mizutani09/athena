@@ -1,8 +1,26 @@
 # FLD publication source version
 
-## Integrated paper-distribution candidate (2026-12-06)
+## Current measured paper-distribution source (2026-12-06)
 
-The current fork branch `codex/wor117-fld-paper-distribution-20261204`
+The current fork publication branch
+`codex/wor117-fld-paper-distribution-20261204` contains the measured
+solver commit `54494e9ee31c8abf87e2a7b9429748516383dd5d` from PR #12.
+Its exact `src/` tree is `62db17d416cd7f2e733b134d95f939a7c33746cf`.
+Relative to the preceding `c1601bde` source, only three solver files
+changed to hoist interface-mode flag checks out of repeated inner loops;
+solver algorithms, tolerances and defaults are unchanged. PR #13 added
+the final-code performance inputs, binary/source hashes, 60 validated
+production run records, Figure 11 and Table 1, and English paper wording.
+It was merged as `2b34bd22424e1072c40e3ee734f3f3378bfb6172`, whose
+`src/` tree remains `62db17d416cd7f2e733b134d95f939a7c33746cf`.
+See the [performance campaign](tst/nrfld_validation/postmerge_performance_20261206/README.md)
+for the exact benchmark conditions. The manuscript TeX and Princeton
+upstream are separate and were not changed. No official publication tag
+or release is asserted by these commits.
+
+## Earlier integrated paper-distribution candidate (2026-12-06)
+
+At this earlier stage, the fork branch `codex/wor117-fld-paper-distribution-20261204`
 contains PR #9 (thermal-wave ghost opacity), PR #10 (bounded AMR tangential
 reconstruction), and the qualified conservative-AMR default. Release-preparation
 integration `f1c87418610f01895b12a520e75be204ae638193` has `src/` tree

@@ -1,8 +1,27 @@
 # FLD paper reproducibility inventory (review draft, 2026-12-04)
 
+## 2026-12-06 performance addendum
+
+This dated inventory preserves the earlier manuscript/source audit. For
+the final-code Figure 11 and matched Table 1, use the post-merge campaign
+at `tst/nrfld_validation/postmerge_performance_20261206/` instead of the
+historical WOR-183 performance row below. Its execution source is
+`54494e9ee31c8abf87e2a7b9429748516383dd5d`, `src/` tree
+`62db17d416cd7f2e733b134d95f939a7c33746cf`; the complete
+performance-only artifact PR #13 was merged as
+`2b34bd22424e1072c40e3ee734f3f3378bfb6172`. The campaign includes
+Figure 11 PDF/SVG/PNG and plotted CSV, matched material/ideal EoS
+tables, 60-run input/binary/source manifest, Slurm scripts, raw logs,
+solver residual and RSS records, and paper wording. All 60 production
+process launches passed their numerical and timing gates. The older
+80.78% optimized nonmagnetic HD+FLD series below uses different solver
+settings and is not the final Figure 11's MHD+FLD series. The exact
+distinction and supplementary repeat check are documented in
+`tst/nrfld_validation/postmerge_performance_20261206/efficiency_replication/README.md`.
+
 ## Identity rule
 
-The current fork distribution candidate is integrated at
+At the 2026-12-04 review point, the fork distribution candidate was integrated at
 `f1c87418610f01895b12a520e75be204ae638193` (`src/` tree
 `6c12005803535e0e57a4dd1e751db847fed7482f`), with the qualified
 conservative-AMR default and explicit double-precision configure guard.
