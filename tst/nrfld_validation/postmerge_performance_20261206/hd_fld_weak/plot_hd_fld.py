@@ -37,6 +37,7 @@ fig, (speed_ax, efficiency_ax) = plt.subplots(
     1, 2, figsize=(7.8, 3.1), constrained_layout=True)
 all_rates = []
 all_eff = []
+summary_rows = []
 nodes = (1, 5, 10, 20)
 for variant, (label, color, marker) in STYLES.items():
     windows = [groups[variant, n] for n in nodes]
@@ -50,6 +51,13 @@ for variant, (label, color, marker) in STYLES.items():
     eff_lo = [100 * min(base) / max(w) for w in windows]
     eff_hi = [100 * max(base) / min(w) for w in windows]
     eff[0] = eff_lo[0] = eff_hi[0] = 100.0
+    for i, n in enumerate(nodes):
+        summary_rows.append(dict(variant=variant, nodes=n, ranks=112*n,
+                                 seconds_per_step_median=med[i],
+                                 seconds_per_step_min=min(windows[i]),
+                                 seconds_per_step_max=max(windows[i]),
+                                 zone_updates_s_rank_median=64**3/med[i],
+                                 weak_efficiency_percent=eff[i]))
     style = dict(label=label, color=color, marker=marker, linewidth=1.7,
                  markersize=4.8, capsize=2.4)
     speed_ax.errorbar(nodes, rate,
@@ -66,10 +74,9 @@ speed_ax.set_ylim(min(all_rates)*0.75, max(all_rates)*1.35)
 speed_ax.yaxis.set_major_locator(FixedLocator([0.1, 0.25, 0.5, 1, 2, 4]))
 speed_ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))
 speed_ax.set_ylabel(r"Throughput ($10^6$ zone-cycles s$^{-1}$ rank$^{-1}$)")
-speed_ax.legend(frameon=True, loc="center left")
+speed_ax.legend(frameon=True, loc="lower left")
 efficiency_ax.axhline(100, color="#888888", linewidth=0.8, linestyle=":")
 efficiency_ax.axhline(90, color="#666666", linewidth=0.8, linestyle="--")
-efficiency_ax.text(20.6, 90, "90%", color="#555555", va="center", fontsize=7)
 efficiency_ax.set_ylabel("Weak-scaling efficiency vs 1 node (%)")
 efficiency_ax.set_ylim(min(70, min(all_eff)-3), max(105, max(all_eff)+3))
 for ax, panel in ((speed_ax, "(a)"), (efficiency_ax, "(b)")):
@@ -86,3 +93,8 @@ for suffix in ("svg", "pdf", "png"):
 plt.close(fig)
 svg = HERE / "hd_fld_comparison.svg"
 svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
+with (HERE / "hd_fld_comparison_data.csv").open("w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=list(summary_rows[0]),
+                            lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(summary_rows)

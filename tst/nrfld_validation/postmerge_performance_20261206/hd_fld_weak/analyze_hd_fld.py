@@ -90,9 +90,12 @@ def analyze_run(run, nodes, variant, repeat, job_id):
         job = run.parent
         if not (job / "complete.txt").exists():
             raise ValueError("job incomplete")
-        actual_hashes = {Path(parts[1]).name: parts[0] for line in
-                         (job / "input_binary_source.sha256").read_text().splitlines()
-                         if len(parts := line.split()) == 2}
+        actual_hashes = {}
+        for line in (job / "input_binary_source.sha256").read_text().splitlines():
+            parts = line.split()
+            if len(parts) != 2:
+                raise ValueError("malformed SHA-256 record")
+            actual_hashes[Path(parts[1]).name] = parts[0]
         if actual_hashes != EXPECTED_HASHES:
             raise ValueError("input/binary/source SHA-256 mismatch")
         placement = [line.split() for line in (job / "placement.txt").read_text().splitlines()]

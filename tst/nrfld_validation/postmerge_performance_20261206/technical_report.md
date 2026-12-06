@@ -153,6 +153,22 @@ the roughly 91% point estimate but do not establish that efficiency
 exceeds a sharp 90% threshold. They do not replace Figure 11's
 original three-repeat series; see `efficiency_replication/`.
 
+A separate fixed-source **HD+FLD** control has now tested the
+nonmagnetic `hllc_fld` path with the same native Newton–FGMRES+MG
+solver and `1e-8` true linear/nonlinear targets. Its 12/12 production
+windows passed all-rank and convergence checks. At 1, 5, 10 and 20
+XD2000 nodes, three-run median step times were 0.9726, 1.0917,
+1.0385 and 1.0617 s; weak efficiencies were 100.0%, 89.1%, 93.7%
+and **91.6%**. The 20-node value is close to the corresponding
+MHD+FLD 90.8%, with 246,910 versus 200,855 zone updates/s/rank.
+The HD+FLD FGMRES work changed from 300 to 271 iterations over 30
+timed steps between 1 and 20 nodes; the result is full-workload
+efficiency rather than a pure communication measure. Output-enabled
+pilot fields were finite and positive, mass drift was `3.07e-15`,
+and gas+radiation energy drift was `-1.93e-10` over four steps. Exact
+data, figure, raw logs and method are in `hd_fld_weak/`. The historical
+80.78% HD+FLD campaign is not paired with this strict-solver test.
+
 ## Matched ideal-gas control
 
 Job 357012 used the ordinary ideal-gas release binaries on dedicated

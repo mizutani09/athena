@@ -31,6 +31,15 @@ of 4.95 and 5.74, respectively. These ratios describe the specified
 fixed-grid, fixed-timestep tests; they should not be extrapolated to
 different EOS or radiation regimes.
 
+An additional nonmagnetic HD+FLD control, using the same fixed source,
+periodic weak-scaling problem and native Newton–FGMRES+MG targets of
+10⁻⁸, achieved 0.247 million zone updates s⁻¹ rank⁻¹ and 91.6%
+weak-scaling efficiency at 20 nodes. All twelve runs at 1, 5, 10
+and 20 nodes satisfied the convergence criteria. This supplementary
+control confirms that the nonmagnetic FLD path also retains good
+scaling under the final strict solver configuration; it is not part
+of the three-series Figure 11.
+
 ## Figure 11 caption
 
 Weak scaling on XD2000 for HD, MHD, and MHD+FLD with 112 MPI ranks per
