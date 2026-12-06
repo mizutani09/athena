@@ -1,0 +1,140 @@
+{
+  "source_job": "356857",
+  "files": {
+    "prim:0": {
+      "time": 0.0,
+      "variables": {
+        "rho": {
+          "min": 950.1804640177462,
+          "max": 1049.8195359822537,
+          "finite": true
+        },
+        "press": {
+          "min": 588.0433113642591,
+          "max": 611.956688635741,
+          "finite": true
+        },
+        "vel1": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "vel2": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "vel3": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        },
+        "Er": {
+          "min": 0.5874544646760848,
+          "max": 0.7463850572500804,
+          "finite": true
+        },
+        "Bcc1": {
+          "min": 1.7320508075688772,
+          "max": 1.7320508075688772,
+          "finite": true
+        },
+        "Bcc2": {
+          "min": 1.0,
+          "max": 1.0,
+          "finite": true
+        },
+        "Bcc3": {
+          "min": 0.0,
+          "max": 0.0,
+          "finite": true
+        }
+      }
+    },
+    "prim:2": {
+      "time": 0.0004,
+      "variables": {
+        "rho": {
+          "min": 950.1817390613762,
+          "max": 1049.8176944715233,
+          "finite": true
+        },
+        "press": {
+          "min": 587.7374733608527,
+          "max": 612.2399435577767,
+          "finite": true
+        },
+        "vel1": {
+          "min": -3.0426006487737434e-05,
+          "max": 3.0426006487737427e-05,
+          "finite": true
+        },
+        "vel2": {
+          "min": -3.042598719318556e-05,
+          "max": 3.0425987193185556e-05,
+          "finite": true
+        },
+        "vel3": {
+          "min": -3.0425964636178943e-05,
+          "max": 3.0425964636177693e-05,
+          "finite": true
+        },
+        "Er": {
+          "min": 0.6598585611680498,
+          "max": 0.6598594421731825,
+          "finite": true
+        },
+        "Bcc1": {
+          "min": 1.7320488498681033,
+          "max": 1.73205257432202,
+          "finite": true
+        },
+        "Bcc2": {
+          "min": 0.9999988634260394,
+          "max": 1.0000010118694593,
+          "finite": true
+        },
+        "Bcc3": {
+          "min": -1.200376137077056e-07,
+          "max": 1.2003761370770588e-07,
+          "finite": true
+        }
+      }
+    },
+    "uov:0": {
+      "time": 0.0,
+      "variables": {
+        "Er": {
+          "min": 0.5874544646760848,
+          "max": 0.7463850572500804,
+          "finite": true
+        },
+        "egas": {
+          "min": 882.0649670463886,
+          "max": 917.9350329536113,
+          "finite": true
+        }
+      }
+    },
+    "uov:2": {
+      "time": 0.0004,
+      "variables": {
+        "Er": {
+          "min": 0.6598585611680498,
+          "max": 0.6598594421731825,
+          "finite": true
+        },
+        "egas": {
+          "min": 881.606210041279,
+          "max": 918.3599153366648,
+          "finite": true
+        }
+      }
+    }
+  },
+  "mass_relative_drift": 6.0254023992456494e-15,
+  "gas_plus_radiation_relative_drift": -1.9328017131261865e-10,
+  "final_time": 0.0004,
+  "all_finite": true,
+  "positive_rho_pressure_er": true
+}

@@ -1,0 +1,272 @@
+{
+  "hd:1": {
+    "nodes": 1,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.06719883466915538,
+    "seconds_per_step_range": [
+      0.06710786918799082,
+      0.06821418468219538
+    ],
+    "zone_updates_s_rank_median": 3901020.0294488957,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 569.10546875,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "356851"
+    ]
+  },
+  "hd:5": {
+    "nodes": 5,
+    "variant": "hd",
+    "n": 3,
+    "seconds_per_step_median": 0.07054483624330411,
+    "seconds_per_step_range": [
+      0.07017626479112854,
+      0.07066484109964222
+    ],
+    "zone_updates_s_rank_median": 3715991.332035757,
+    "weak_efficiency": 0.952569149602834,
+    "peak_rss_mib_rank_max": 621.20703125,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "356853"
+    ]
+  },
+  "mhd:1": {
+    "nodes": 1,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.1717660450687011,
+    "seconds_per_step_range": [
+      0.1671549092202137,
+      0.17289163197856397
+    ],
+    "zone_updates_s_rank_median": 1526168.9229390507,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 731.5703125,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "356851"
+    ]
+  },
+  "mhd:5": {
+    "nodes": 5,
+    "variant": "mhd",
+    "n": 3,
+    "seconds_per_step_median": 0.17714734515175223,
+    "seconds_per_step_range": [
+      0.1770602567975099,
+      0.18004447165876628
+    ],
+    "zone_updates_s_rank_median": 1479807.6695726707,
+    "weak_efficiency": 0.9696224627106815,
+    "peak_rss_mib_rank_max": 784.55859375,
+    "newton_iterations": [
+      0,
+      0,
+      0
+    ],
+    "fgmres_iterations": [
+      0,
+      0,
+      0
+    ],
+    "mg_vcycles_inferred": [
+      0,
+      0,
+      0
+    ],
+    "max_true_linear_residual": 0,
+    "max_nonlinear_l2": 0,
+    "max_nonlinear_max": 0,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.0,
+    "job_ids": [
+      "356853"
+    ]
+  },
+  "mhd_fld:1": {
+    "nodes": 1,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 3.1145795417018234,
+    "seconds_per_step_range": [
+      3.107225442584604,
+      3.451759868146231
+    ],
+    "zone_updates_s_rank_median": 84166.73791440981,
+    "weak_efficiency": 1.0,
+    "peak_rss_mib_rank_max": 1246.37109375,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      300,
+      300,
+      300
+    ],
+    "mg_vcycles_inferred": [
+      300,
+      300,
+      300
+    ],
+    "max_true_linear_residual": 8.227828595341292e-09,
+    "max_nonlinear_l2": 2.3095288417140582e-11,
+    "max_nonlinear_max": 1.1716685352674787e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.8428869183243023,
+    "job_ids": [
+      "356851"
+    ]
+  },
+  "mhd_fld:5": {
+    "nodes": 5,
+    "variant": "mhd_fld",
+    "n": 3,
+    "seconds_per_step_median": 3.2245235642185435,
+    "seconds_per_step_range": [
+      3.2235594647626082,
+      3.2553667962473507
+    ],
+    "zone_updates_s_rank_median": 81296.97140654329,
+    "weak_efficiency": 0.9659037931256784,
+    "peak_rss_mib_rank_max": 1312.60546875,
+    "newton_iterations": [
+      30,
+      30,
+      30
+    ],
+    "fgmres_iterations": [
+      300,
+      300,
+      300
+    ],
+    "mg_vcycles_inferred": [
+      300,
+      300,
+      300
+    ],
+    "max_true_linear_residual": 2.192520147805382e-09,
+    "max_nonlinear_l2": 2.2669577637437645e-11,
+    "max_nonlinear_max": 1.1716676285570004e-10,
+    "backup_events": [
+      0,
+      0,
+      0
+    ],
+    "linear_special_accepts": [
+      0,
+      0,
+      0
+    ],
+    "implicit_fraction_median": 0.8429037214773472,
+    "job_ids": [
+      "356853"
+    ]
+  }
+}

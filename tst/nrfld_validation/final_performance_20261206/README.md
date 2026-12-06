@@ -1,0 +1,30 @@
+# Final-source FLD paper performance artifacts
+
+The immutable benchmark source is commit
+`c1601bde19c4589ff4ab406f324e75686f24ef56` in `mizutani09/athena`;
+`src/` has tree `6c12005803535e0e57a4dd1e751db847fed7482f`.
+This directory contains inputs, job scripts, measurements and reporting
+artifacts only. See `METHODS_AND_PROVENANCE.md` for hashes, hardware,
+literature and legacy-result distinctions.
+
+| Artifact | Purpose |
+| :--- | :--- |
+| `TECHNICAL_REPORT.md` | Conditions, results, numerical gates and interpretation |
+| `MANUSCRIPT_TEXT.md` | Section 4 and Figure 11 English drafts, Abstract/Summary values |
+| `figure11_final.{svg,pdf,png}` | Publication-style plot of validated complete groups |
+| `figure11_runs.csv`, `figure11_summary.json` | Individual runs and three-repeat summaries |
+| `table1_ideal_runs.csv`, `table1_ideal_summary.json` | Final-source ideal-gas matched control; **not** the requested table-EOS Table 1 |
+| `athinput.weak64` | Weak and ideal-gas matched input; launch scripts provide mesh and run-length overrides |
+| `run_weak.sbatch`, `run_matched_ideal.sbatch` | XD2000 Slurm reproducers |
+| `analyze_weak.py`, `analyze_matched_ideal.py`, `plot_figure11.py`, `validate_fields.py` | Validation, reduction and plotting |
+| `pilot_field_validation.json` | Four-step pilot field and conservation screen |
+| `matched_ideal_initial_state_validation.json` | One-rank initial fluid and magnetic field comparison |
+| `build_configs/` | Executable configuration output and SHA-256 for all three physics builds |
+| `raw_*.tar.gz` | Source/build/pilot and individual run logs, timing JSON, RSS, module and placement records |
+| `legacy_wor201_reference/` | Archived old table-EOS PGen and job; reference only, not built for the final source |
+
+The full run directories and original HDF5 fields are retained at
+`/work/mizutaniks/fld_final_perf_20261206/` on XD2000. Raw archives omit
+large HDF5 fields but preserve performance and solver records. The 10- and
+20-node jobs are still queued; the plotted and reported point set must be
+regenerated after they pass validation.

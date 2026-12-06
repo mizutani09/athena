@@ -1,0 +1,122 @@
+# FLD paper final-source performance: technical report
+
+## Scope and code identity
+
+This report replaces the old, nonmagnetic HD+FLD Figure 11 measurements with
+HD, MHD, and MHD+FLD measurements from commit
+`c1601bde19c4589ff4ab406f324e75686f24ef56` (`src` tree
+`6c12005803535e0e57a4dd1e751db847fed7482f`). The independent worktree,
+remote source inventory, build configuration, input and binary hashes are in
+`METHODS_AND_PROVENANCE.md`. The solver and all files under `src/` are unchanged.
+
+## Measurement and physical control
+
+The weak-scaling experiment repeats the same smooth, periodic unit-length
+fluid and radiation state as the domain expands. Every MPI rank owns one
+64³-cell block at the same cell width and fixed `dt=1e-4`; 112 ranks occupy
+each active XD2000 node. The calculation uses double precision, VL2+PLM,
+HLLC HD, HLLD MHD, and native Newton–FGMRES+MG MHD+FLD. Strict nonlinear and
+true linear targets are `1e-8`; no experimental FMG predictor or tolerance
+relaxation is enabled. Thirty post-warm-up cycles form each timing window.
+The wall time is the maximum rank-local window divided by 30. The median of
+three independent runs is plotted, with their observed min–max range.
+
+The 1-active-node configuration reserves two exclusive nodes because of the
+partition's minimum allocation but places all 112 ranks on exactly one.
+Placement is recorded. All variants use CPU core binding and identical MPI
+mapping, input family, timestep and timing method. Initial and final HDF5
+output occur outside the timing window. Each run's per-rank JSON and MaxRSS,
+solver log, module list, Slurm allocation, and placement are archived.
+
+## Weak-scaling results
+
+The following are measured medians. Throughput is in million zone updates
+per second per rank; efficiency is relative to each variant's 1-node median.
+The linked JSON and CSV retain the three individual measurements, ranges,
+solver iterations and memory data.
+
+| Nodes | Ranks | Physics | s/step | Million zone updates/s/rank | Efficiency | Peak RSS/rank (MiB) |
+| ---: | ---: | :--- | ---: | ---: | ---: | ---: |
+| 1 | 112 | HD | 0.067199 | 3.9010 | 100.0% | 569 |
+| 1 | 112 | MHD | 0.171766 | 1.5262 | 100.0% | 732 |
+| 1 | 112 | MHD+FLD | 3.114580 | 0.08417 | 100.0% | 1246 |
+| 5 | 560 | HD | 0.070545 | 3.7160 | 95.3% | 621 |
+| 5 | 560 | MHD | 0.177147 | 1.4798 | 97.0% | 785 |
+| 5 | 560 | MHD+FLD | 3.224524 | 0.08130 | 96.6% | 1313 |
+
+The 10- and 20-node jobs are queued; those values are not estimated or
+included in this report until the jobs and validation finish.
+
+Across the completed 1- and 5-node MHD+FLD groups, each 30-step measured
+window has 30 converged Newton updates, 300 FGMRES iterations and 300 inferred
+MG preconditioner V-cycles. The largest true linear residuals are
+`8.23e-9` and `2.19e-9`; the largest nonlinear L2 residuals are
+`2.31e-11` and `2.27e-11`. No backup event occurred. The implicit solve
+occupies about 84.3% of rank-local measured wall time. The MG V-cycle number
+is inferred from the logged preconditioner applications and is not an
+independently instrumented counter.
+
+## Matched MHD to MHD+FLD cost
+
+The final source does not contain the historical WOR-201 table-EOS benchmark
+problem generator, so the exact requested material-EOS/opacity-table Table 1
+has **not** been measured from this source. The following same-source,
+same-node, same-fluid-state *ideal-gas/constant-opacity* control is an
+independent physical configuration and must be captioned as such.
+
+| MPI ranks | MHD s/step | MHD+FLD s/step | Cost ratio | Peak RSS/rank MHD→FLD | Implicit solve fraction |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.110443 | 1.808262 | 16.373 | 288.7→743.1 MiB | 80.94% |
+| 8 | 0.131095 | 2.006246 | 15.304 | 349.2→810.9 MiB | 81.55% |
+
+All 12 individual runs passed the measured-window and solver checks. Both
+physics variants advance 15 steps of `1e-4`. Their median measured times
+for the same physical interval `0.0015` are 1.657→27.124 s (1 rank) and
+1.966→30.094 s (8 ranks). Paired ratios span 16.219–16.382 and
+15.204–15.446. Every FLD run has 15 converged Newton steps, 91 FGMRES
+iterations, a maximum true linear residual of `9.86e-9`, and no backup.
+The saved one-rank initial primitive fields agree to a maximum
+`2.27e-13` absolute difference (`2.17e-16` relative to the field scale);
+velocities and magnetic fields agree exactly. All initial density, pressure
+and radiation-energy values are positive. The field comparison is saved as
+`matched_ideal_initial_state_validation.json`.
+This result must not be merged with or described as a continuation of the
+historical roughly 6× table-EOS result, which came from a different source,
+opacity treatment and build.
+
+## Numerical screening and exclusions
+
+The final 1-rank pilot converged for HD, MHD and MHD+FLD. A separate
+output-enabled MHD+FLD pilot found finite, positive density, pressure and
+radiation energy, mass drift `6.03e-15`, and gas-plus-radiation energy drift
+`-1.93e-10` over four steps. The timestep is well below the explicit CFL
+limit for the common physical state. The production validator checks every
+rank's 30-step window, timestep, cell count and completion, and the logged
+nonlinear and true linear convergence. Every completed weak-scaling run is
+valid. Early pilots using the separate `nrfld_performance` PGen failed strict
+Newton convergence and were excluded; the failed logs and reasons are
+preserved. An initial invalid output request was corrected before production
+runs. No nonconverged or incomplete run appears in the plot.
+
+## Performance interpretation and possible follow-up
+
+The 1- and 5-node MHD+FLD runs show that the implicit solve dominates this
+configuration's time, while the observed loss to five nodes is only 3.4%.
+This aggregate timer does not identify a safe source-level shortcut.
+Earlier WOR-183 profiling found MG V-cycles and communication/task polling
+important in a different convection workload, and a centered-face matvec
+important in a collapse workload. The current source and input are different,
+so those findings are hypotheses for a separately validated optimization
+study. This performance campaign keeps the frozen solver, ordinary build
+flags and strict convergence settings.
+
+## Reproducibility and handoff
+
+Use `athinput.weak64`, `run_weak.sbatch`, `run_matched_ideal.sbatch`, the
+analysis and plotting scripts, and the raw archives in this directory.
+`METHODS_AND_PROVENANCE.md` lists hashes, hardware, build flags, old-result
+context, validation and known limitations. The full initial field files,
+build tree and logs are retained at
+`/work/mizutaniks/fld_final_perf_20261206/` on XD2000. The paper editor
+should use the final Figure 11 only after the 10- and 20-node rows are
+validated; the ideal-gas cost control is not the requested table-EOS Table 1.

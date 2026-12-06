@@ -1,0 +1,14 @@
+{
+  "rank_count": 1,
+  "initial_time_equal": true,
+  "initial_time": 0.0,
+  "fluid_max_absolute_difference": 2.2737367544323206e-13,
+  "fluid_max_difference_relative_to_field_scale": 2.1658358189199826e-16,
+  "density_max_absolute_difference": 2.2737367544323206e-13,
+  "pressure_max_absolute_difference": 2.2737367544323206e-13,
+  "velocity_exact": true,
+  "magnetic_field_exact": true,
+  "density_positive": true,
+  "pressure_positive": true,
+  "radiation_energy_positive": true
+}
