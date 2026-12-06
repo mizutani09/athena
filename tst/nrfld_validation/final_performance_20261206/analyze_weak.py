@@ -125,8 +125,9 @@ def analyze_run(run, nodes, variant, repeat, job_id):
         if rank0 is None:
             raise ValueError("missing rank 0")
         solver = solver_log(run / "stdout.log", set(range(1, 31))) if variant == "mhd_fld" else {}
-        if variant == "mhd_fld" and solver["nr_calls"] == 0:
-            raise ValueError("no NR calls")
+        if variant == "mhd_fld" and (solver["nr_calls"] != 30
+                                     or solver["linear_calls"] == 0):
+            raise ValueError("incomplete NR/linear log")
         base.update(status="valid", reason="", seconds_per_step=wall / 30,
                     zone_updates_s_rank=64**3 * 30 / wall,
                     window_wall_s=wall, physical_time=30e-4,

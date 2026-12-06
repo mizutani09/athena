@@ -77,7 +77,7 @@ for job in sorted(root.glob("matched_ideal_[0-9]*")):
                                 lin.extend(pending)
                             pending.clear()
                     if variant == "mhd_fld":
-                        if not nr or any("status=converged" not in line for line in nr):
+                        if len(nr) != 15 or any("status=converged" not in line for line in nr):
                             raise ValueError("missing/nonconverged NR log")
                         residuals = [float(re.search(r"relative_residual=([^\s]+)", line).group(1))
                                      for line in lin]

@@ -11,6 +11,7 @@ literature and legacy-result distinctions.
 | :--- | :--- |
 | `TECHNICAL_REPORT.md` | Conditions, results, numerical gates and interpretation |
 | `MANUSCRIPT_TEXT.md` | Section 4 and Figure 11 English drafts, Abstract/Summary values |
+| `OPTIMIZATION_AUDIT.md` | Measured bottleneck and code-free follow-up assessment |
 | `figure11_final.{svg,pdf,png}` | Publication-style plot of validated complete groups |
 | `figure11_runs.csv`, `figure11_summary.json` | Individual runs and three-repeat summaries |
 | `table1_ideal_runs.csv`, `table1_ideal_summary.json` | Final-source ideal-gas matched control; **not** the requested table-EOS Table 1 |
