@@ -43,14 +43,18 @@ solver iterations and memory data.
 | 5 | 560 | HD | 0.070545 | 3.7160 | 95.3% | 621 |
 | 5 | 560 | MHD | 0.177147 | 1.4798 | 97.0% | 785 |
 | 5 | 560 | MHD+FLD | 3.224524 | 0.08130 | 96.6% | 1313 |
+| 10 | 1120 | HD | 0.070741 | 3.7057 | 95.0% | 625 |
+| 10 | 1120 | MHD | 0.178687 | 1.4671 | 96.1% | 787 |
+| 10 | 1120 | MHD+FLD | 3.367354 | 0.07785 | 92.5% | 1314 |
 
-The 10- and 20-node jobs are queued; those values are not estimated or
-included in this report until the jobs and validation finish.
+The 20-node job is queued; that value is not estimated or included in this
+report until the job and validation finish.
 
-Across the completed 1- and 5-node MHD+FLD groups, each 30-step measured
-window has 30 converged Newton updates, 300 FGMRES iterations and 300 inferred
-MG preconditioner V-cycles. The largest true linear residuals are
-`8.23e-9` and `2.19e-9`; the largest nonlinear L2 residuals are
+Across the completed 1-, 5- and 10-node MHD+FLD groups, each 30-step measured
+window has 30 converged Newton updates. FGMRES iterations and inferred MG
+preconditioner V-cycles are 300 for 1 and 5 nodes, and 286 for 10 nodes.
+The largest true linear residuals are `8.23e-9`, `2.19e-9` and `9.96e-9`;
+the largest nonlinear L2 residuals are
 `2.31e-11` and `2.27e-11`. No backup event occurred. The implicit solve
 occupies about 84.3% of rank-local measured wall time. The MG V-cycle number
 is inferred from the logged preconditioner applications and is not an
@@ -58,11 +62,34 @@ independently instrumented counter.
 
 ## Matched MHD to MHD+FLD cost
 
-The final source does not contain the historical WOR-201 table-EOS benchmark
-problem generator, so the exact requested material-EOS/opacity-table Table 1
-has **not** been measured from this source. The following same-source,
-same-node, same-fluid-state *ideal-gas/constant-opacity* control is an
-independent physical configuration and must be captioned as such.
+The historical WOR-201 table-EOS benchmark PGen was brought from commit
+`bb908fa7` into isolated copies of the fixed final-source tree. No fixed
+source file, solver algorithm or default was changed. Both variants used the
+same old material-EOS and opacity-table input, fluid state, grid, fixed
+`dt=1e-5`, exclusive M-test-a allocation, rank binding, and matched
+`-O3 -ipo -xhost -qno-openmp-simd` builds. The last flag was required to
+compile the preexisting table-EOS error path with this compiler and applied
+equally to MHD and MHD+FLD. One warm-up step precedes 15 timed steps; each
+configuration has three independent runs.
+
+| MPI ranks | MHD s/step | MHD+FLD s/step | Cost ratio | Peak RSS/rank MHD→FLD | Implicit solve fraction |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.436885 | 2.525780 | 5.781 | 296.0→705.2 MiB | 67.44% |
+| 8 | 0.514819 | 2.728410 | 5.300 | 367.6→775.4 MiB | 68.42% |
+
+All 12 table-EOS runs passed the measured-window and numerical checks. Both
+variants advance the same physical interval `1.5e-4`; median timed wall
+times are 6.553→37.887 s (1 rank) and 7.722→40.926 s (8 ranks). Paired
+ratios span 5.705–5.901 and 5.287–5.325. Each FLD run has 15 converged
+Newton steps and 93/94 FGMRES iterations at 1/8 ranks. Maximum true linear
+residuals are `9.98e-9`/`9.71e-9`, and maximum nonlinear residuals are
+`1.80e-11`/`1.89e-11`. No backup event or special linear acceptance occurred.
+The pilot confirmed bitwise identical initial fluid and magnetic fields.
+See `TABLE_EOS_OVERLAY_PROVENANCE.md`, `table1_table_runs.csv` and
+`table1_table_summary.json` for full provenance and repeat values.
+
+The following *ideal-gas/constant-opacity* control is a distinct physical
+configuration and is retained only to explain the earlier apparent 16× ratio.
 
 | MPI ranks | MHD s/step | MHD+FLD s/step | Cost ratio | Peak RSS/rank MHD→FLD | Implicit solve fraction |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -80,13 +107,11 @@ The saved one-rank initial primitive fields agree to a maximum
 velocities and magnetic fields agree exactly. All initial density, pressure
 and radiation-energy values are positive. The field comparison is saved as
 `matched_ideal_initial_state_validation.json`.
-This result must not be merged with or described as a continuation of the
-historical roughly 6× table-EOS result, which came from a different source,
-opacity treatment and build. The earlier job also used `dt=1e-5`, an
-explicit `-qno-openmp-simd` build option and a shared node; the present
-ideal-gas control uses `dt=1e-4`, the normal release vectorization flags and
-an exclusive allocation. The two ratios answer different physical and
-measurement questions.
+The ideal-gas ratio must not replace the table-EOS Table 1. The earlier
+table-EOS job used a different source and a shared node; the new table-EOS
+measurements use the final solver source and exclusive nodes. The ideal-gas
+control additionally changes EOS, opacity treatment, fluid state, timestep
+and SIMD flag. `COST_RATIO_DIAGNOSIS.md` compares the three experiments.
 
 ## Numerical screening and exclusions
 
@@ -123,11 +148,12 @@ flags and strict convergence settings.
 
 ## Reproducibility and handoff
 
-Use `athinput.weak64`, `run_weak.sbatch`, `run_matched_ideal.sbatch`, the
+Use `athinput.weak64`, the archived table-EOS input/PGen,
+`run_weak.sbatch`, `run_matched_table_overlay.sbatch`, the
 analysis and plotting scripts, and the raw archives in this directory.
 `METHODS_AND_PROVENANCE.md` lists hashes, hardware, build flags, old-result
 context, validation and known limitations. The full initial field files,
 build tree and logs are retained at
 `/work/mizutaniks/fld_final_perf_20261206/` on XD2000. The paper editor
-should use the final Figure 11 only after the 10- and 20-node rows are
-validated; the ideal-gas cost control is not the requested table-EOS Table 1.
+should use the final Figure 11 only after the 20-node rows are
+validated; Table 1 should use the table-EOS overlay results above.

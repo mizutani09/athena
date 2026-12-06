@@ -12,14 +12,16 @@ literature and legacy-result distinctions.
 | `TECHNICAL_REPORT.md` | Conditions, results, numerical gates and interpretation |
 | `MANUSCRIPT_TEXT.md` | Section 4 and Figure 11 English drafts, Abstract/Summary values |
 | `OPTIMIZATION_AUDIT.md` | Measured bottleneck and code-free follow-up assessment |
-| `RESUME_AFTER_SLURM.md` | Exact continuation and handoff steps once 10/20-node jobs finish |
+| `RESUME_AFTER_SLURM.md` | Exact continuation and handoff steps for the pending 20-node job |
 | `figure11_final.{svg,pdf,png}` | Publication-style plot of validated complete groups |
 | `figure11_runs.csv`, `figure11_summary.json` | Individual runs and three-repeat summaries |
 | `table1_ideal_runs.csv`, `table1_ideal_summary.json` | Final-source ideal-gas matched control; **not** the requested table-EOS Table 1 |
+| `table1_table_runs.csv`, `table1_table_summary.json` | Validated final-solver table-EOS/opacity Table 1 data, three repeats per size |
 | `COST_RATIO_DIAGNOSIS.md` | Why the ideal-gas ratio exceeds the historical table-EOS ratio |
 | `TABLE_EOS_OVERLAY_PROVENANCE.md` | Fixed-solver plus historical PGen-only overlay, table assets, build and pilot audit |
 | `build_table_overlay_pilot.sbatch`, `run_matched_table_overlay.sbatch` | Table-EOS/opacity build, pilot and exclusive-node matched reproducer |
 | `table_overlay_initial_state_validation.json`, `table_overlay_build_pilots_356911_356912.tar.gz` | Exact initial-field comparison and build/pilot logs |
+| `raw_matched_table_356917.tar.gz` | Complete table-EOS matched production logs, rank timing, residuals, RSS and allocation |
 | `athinput.weak64` | Weak and ideal-gas matched input; launch scripts provide mesh and run-length overrides |
 | `run_manifest.json`, `generate_run_manifest.py` | Per-run source, input, binary, build, Slurm and command-override index |
 | `run_weak.sbatch`, `run_matched_ideal.sbatch` | XD2000 Slurm reproducers |
@@ -29,10 +31,10 @@ literature and legacy-result distinctions.
 | `matched_ideal_initial_state_validation.json` | One-rank initial fluid and magnetic field comparison |
 | `build_configs/` | Executable configuration output and SHA-256 for all three physics builds |
 | `raw_*.tar.gz` | Source/build/pilot and individual run logs, timing JSON, RSS, module and placement records |
-| `legacy_wor201_reference/` | Archived old table-EOS PGen and job; reference only, not built for the final source |
+| `legacy_wor201_reference/` | Archived old table-EOS PGen and job; PGen overlaid onto isolated final-source build copies for WOR-201 |
 
 The full run directories and original HDF5 fields are retained at
 `/work/mizutaniks/fld_final_perf_20261206/` on XD2000. Raw archives omit
-large HDF5 fields but preserve performance and solver records. The 10- and
-20-node jobs are still queued; the plotted and reported point set must be
-regenerated after they pass validation.
+large HDF5 fields but preserve performance and solver records. The 20-node
+job is still queued; the plotted and reported point set must be regenerated
+after it passes validation.

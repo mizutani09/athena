@@ -1,43 +1,36 @@
-# Resume after XD2000 allocations
+# Resume after XD2000 allocation
 
-The benchmark work is paused while Slurm waits for the larger allocations.
-Jobs `356854` (10 active nodes) and `356855` (20 active nodes) were already
-submitted to `M-test-a`. One active node and five active nodes are complete
-and validated. Both pending jobs use the same immutable source archive,
-input, binaries and `run_weak.sbatch` as the completed points. Do not change
-their physics settings, tolerances or binary while waiting.
+Weak-scaling job `356855` (20 active nodes) remains queued in `M-test-a`.
+The 1-, 5- and 10-node groups are complete: all 27 runs passed validation.
+The 1-/8-rank table-EOS matched job `356917` is complete: all 12 runs
+passed validation, with cost ratios 5.781 and 5.300. Those data and raw
+logs are already archived locally. No fixed source or solver file changed.
 
 Remote root: `/work/mizutaniks/fld_final_perf_20261206`.
 Independent local worktree:
 `/home/kosuke/simulation/athena_fld_perf_final_20261206`.
 GitHub Draft PR: <https://github.com/mizutani09/athena/pull/11>.
 
-1. Check `sacct -j 356854,356855 --format=JobID,State,Elapsed,Start,End`
-   and each `weak_nN_JOBID/complete.txt`. Do not infer a completed point from
-   a partially filled directory. A failed or timed-out job requires a
-   recorded cause and a consistent retry.
+1. Check `sacct -j 356855 --format=JobID,State,Elapsed,Start,End` and
+   `weak_n20_356855/complete.txt`. A failed or timed-out job requires a
+   recorded cause and consistent retry. Do not infer a result from a
+   partially filled directory.
 2. On XD, run `analyze_weak.py REMOTE_ROOT REMOTE_ROOT/analysis` and
    `analyze_phase_spread.py REMOTE_ROOT REMOTE_ROOT/analysis/phase_spread.json`.
-   Inspect the invalid-run list and confirm 3 valid repeats for every
-   physics/node group. Save failed runs with reasons; do not plot them.
+   Inspect the invalid-run list and confirm three valid repeats for each
+   physics/node group. Keep exclusions with reasons.
 3. Copy `figure11_runs.csv`, `figure11_summary.json` and
-   `phase_spread.json` from remote `analysis/` into this directory. Archive
-   each completed job directory and Slurm stdout as `raw_weak_nN_JOBID.tar.gz`,
-   excluding `*.athdf` and `*.xdmf` only. Copy the archive locally and check
-   SHA-256. The full field files remain on XD.
-4. Run `plot_figure11.py` and `generate_run_manifest.py` locally. Inspect the
-   figure and verify its axes, markers, ranges and 1/5/10/20 completeness.
-5. Replace the pending language in `TECHNICAL_REPORT.md`,
+   `phase_spread.json` into this directory. Archive the completed 20-node
+   job and Slurm stdout as `raw_weak_n20_356855.tar.gz`, excluding
+   `*.athdf` and `*.xdmf` only. Check SHA-256 after copying.
+4. Run `plot_figure11.py` and `generate_run_manifest.py` locally. Inspect
+   the figure for the complete 1/5/10/20-node point set and consistent
+   markers, axes and error bars.
+5. Replace pending language in `TECHNICAL_REPORT.md`,
    `METHODS_AND_PROVENANCE.md`, `MANUSCRIPT_TEXT.md`, `README.md` and
-   `OPTIMIZATION_AUDIT.md` with verified values. Report iteration counts,
-   true residuals, nonlinear status, backup flags and peak RSS.
-6. Commit and push this artifact-only branch. Update Draft PR #11 and Linear
+   `OPTIMIZATION_AUDIT.md` with verified 20-node values. Report iteration
+   counts, true residuals, nonlinear status, backup flags and peak RSS.
+6. Commit and push the artifact-only branch. Update Draft PR #11 and Linear
    WOR-187, WOR-201, WOR-189 and WOR-89. Hand the paper Codex the figure,
-   input/build hashes, caption, Section 4 wording and Abstract/Summary values.
-   Do not edit the paper TeX in this branch.
-
-The exact historical WOR-201 material-EOS/opacity-table PGen is absent from
-the pinned source tree. The ideal-gas matched control is complete but is not
-the requested table-EOS Table 1. A benchmark-only PGen overlay was raised
-for user clarification. Until resolved, keep that Table 1 claim open and do
-not substitute either the ideal-gas 16× ratios or the old roughly 6× values.
+   input/build hashes, caption, Section 4 wording and Abstract/Summary
+   values. Do not edit the paper TeX in this branch.

@@ -1042,5 +1042,527 @@
       "amr": 1.2891367077827454e-05,
       "output": 2.022087574005127e-05
     }
+  },
+  "hd:10:r0": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 311,
+    "wall_seconds": {
+      "min": 2.123819668777287,
+      "median": 2.1238446665229276,
+      "max": 2.1238646027632058
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 1.9472978455014527,
+        "median": 2.036818771623075,
+        "max": 2.0874046126846224
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.03531917231157422,
+        "median": 0.08569833124056458,
+        "max": 0.17541772569529712
+      },
+      "output": {
+        "min": 8.359085768461227e-06,
+        "median": 2.1310755982995033e-05,
+        "max": 8.169887587428093e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.16308397217653692,
+      "explicit_integrator": 1.95969438389875,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 1.8740538507699966e-06,
+      "output": 1.4638993889093399e-05
+    }
+  },
+  "hd:10:r1": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 864,
+    "wall_seconds": {
+      "min": 2.116036498453468,
+      "median": 2.116055571939796,
+      "max": 2.1160929640755057
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 1.9636396805290133,
+        "median": 2.0382354017347097,
+        "max": 2.0901483935303986
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.024684350471943617,
+        "median": 0.0766047210781835,
+        "max": 0.15137246320955455
+      },
+      "output": {
+        "min": 7.755821570754051e-06,
+        "median": 2.1520827431231737e-05,
+        "max": 8.82886815816164e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.07009954540990293,
+      "explicit_integrator": 2.0447240713983774,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 1.2249220162630081e-06,
+      "output": 1.929420977830887e-05
+    }
+  },
+  "hd:10:r2": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 189,
+    "wall_seconds": {
+      "min": 2.122187186498195,
+      "median": 2.122210308094509,
+      "max": 2.1222274836618453
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 1.9453328142408282,
+        "median": 2.0357439902145416,
+        "max": 2.086859049042687
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.033994347555562854,
+        "median": 0.08519997971598059,
+        "max": 0.1757446473930031
+      },
+      "output": {
+        "min": 8.217757567763329e-06,
+        "median": 2.1373387426137924e-05,
+        "max": 8.193706162273884e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.06860160082578659,
+      "explicit_integrator": 2.05243723327294,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 4.929723218083382e-06,
+      "output": 1.4137476682662964e-05
+    }
+  },
+  "mhd:10:r0": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 331,
+    "wall_seconds": {
+      "min": 5.277658173115924,
+      "median": 5.277697795303538,
+      "max": 5.277731008129194
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 5.024848957546055,
+        "median": 5.1190414351876825,
+        "max": 5.200038907816634
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.07627987395972013,
+        "median": 0.15735511912498623,
+        "max": 0.2517344111111015
+      },
+      "output": {
+        "min": 1.0760501027107239e-05,
+        "median": 3.308581653982401e-05,
+        "max": 7.965462282299995e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.1685967850498855,
+      "explicit_integrator": 5.10792150371708,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 2.9623042792081833e-06,
+      "output": 4.100566729903221e-05
+    }
+  },
+  "mhd:10:r1": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 28,
+    "wall_seconds": {
+      "min": 5.361903575714678,
+      "median": 5.361928670492489,
+      "max": 5.361954715917818
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 5.048091719392687,
+        "median": 5.159552279044874,
+        "max": 5.285711989039555
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.07470965478569269,
+        "median": 0.20117535581812263,
+        "max": 0.3126719663850963
+      },
+      "output": {
+        "min": 1.1677155271172523e-05,
+        "median": 3.295252099633217e-05,
+        "max": 8.023204281926155e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.26620940875727683,
+      "explicit_integrator": 5.0945578317623585,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 1.2622913345694542e-06,
+      "output": 5.065323784947395e-05
+    }
+  },
+  "mhd:10:r2": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 511,
+    "wall_seconds": {
+      "min": 5.3605589986545965,
+      "median": 5.36059214011766,
+      "max": 5.360624149441719
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 5.033698607701808,
+        "median": 5.183311863569543,
+        "max": 5.293874806491658
+      },
+      "fld_solve": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_prepare": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_sync": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "fld_finish": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "other": {
+        "min": 0.06539862114004791,
+        "median": 0.17594317207112908,
+        "max": 0.32559471344575286
+      },
+      "output": {
+        "min": 1.193629577755928e-05,
+        "median": 3.379408735781908e-05,
+        "max": 7.384782657027245e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 0.1165806739591062,
+      "explicit_integrator": 5.242678643204272,
+      "gravity_solve": 0,
+      "fld_prepare": 0,
+      "fld_solve": 0,
+      "fld_sync": 0,
+      "fld_finish": 0,
+      "amr": 1.9441358745098114e-06,
+      "output": 4.124338738620281e-05
+    }
+  },
+  "mhd_fld:10:r0": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 45,
+    "wall_seconds": {
+      "min": 101.2665111059323,
+      "median": 101.2669842367759,
+      "max": 101.26739889767487
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 12.589456581277773,
+        "median": 12.784277498954907,
+        "max": 13.843412576941773
+      },
+      "fld_solve": {
+        "min": 84.13382898666896,
+        "median": 85.18893042893615,
+        "max": 85.38545738183893
+      },
+      "fld_prepare": {
+        "min": 0.040751124965026975,
+        "median": 0.043867028900422156,
+        "max": 0.04921088693663478
+      },
+      "fld_sync": {
+        "min": 0.10218400764279068,
+        "median": 0.11083804134977981,
+        "max": 0.12315445672720671
+      },
+      "fld_finish": {
+        "min": 0.044191933469846845,
+        "median": 0.04640270216623321,
+        "max": 0.050410948228091
+      },
+      "other": {
+        "min": 3.0748371880035847,
+        "median": 3.0903847467852756,
+        "max": 3.100387663114816
+      },
+      "output": {
+        "min": 1.8776627257466316e-05,
+        "median": 3.194937016814947e-05,
+        "max": 7.392512634396553e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 3.0877707325853407,
+      "explicit_integrator": 12.653746474417858,
+      "gravity_solve": 0,
+      "fld_prepare": 0.04486023762729019,
+      "fld_solve": 85.31892868108116,
+      "fld_sync": 0.11413263611029834,
+      "fld_finish": 0.0465937111293897,
+      "amr": 9.342213161289692e-06,
+      "output": 2.4210079573094845e-05
+    }
+  },
+  "mhd_fld:10:r1": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 429,
+    "wall_seconds": {
+      "min": 99.31941262912005,
+      "median": 99.31985288392752,
+      "max": 99.32027873094194
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 12.457206232473254,
+        "median": 12.594842790393159,
+        "max": 12.989042251603678
+      },
+      "fld_solve": {
+        "min": 84.00345467496663,
+        "median": 84.39454528421629,
+        "max": 84.53417883021757
+      },
+      "fld_prepare": {
+        "min": 0.040805265540257096,
+        "median": 0.04386339255142957,
+        "max": 0.04983077000360936
+      },
+      "fld_sync": {
+        "min": 0.10065725771710277,
+        "median": 0.10975752701051533,
+        "max": 0.12206198810599744
+      },
+      "fld_finish": {
+        "min": 0.0436671650968492,
+        "median": 0.04662736167665571,
+        "max": 0.0497375859413296
+      },
+      "other": {
+        "min": 2.1114618175197393,
+        "median": 2.127967362757772,
+        "max": 2.1377817690372467
+      },
+      "output": {
+        "min": 1.8626917153596878e-05,
+        "median": 3.1324801966547966e-05,
+        "max": 7.175887003540993e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 2.1306170301977545,
+      "explicit_integrator": 12.543998879846185,
+      "gravity_solve": 0,
+      "fld_prepare": 0.045373786240816116,
+      "fld_solve": 84.44457240775228,
+      "fld_sync": 0.10841314005665481,
+      "fld_finish": 0.046037594554945827,
+      "amr": 8.031027391552925e-06,
+      "output": 3.410200588405132e-05
+    }
+  },
+  "mhd_fld:10:r2": {
+    "job_id": "356854",
+    "ranks": 1120,
+    "max_wall_rank": 41,
+    "wall_seconds": {
+      "min": 101.01015405799262,
+      "median": 101.01063166407403,
+      "max": 101.02062788582407
+    },
+    "phase_seconds": {
+      "explicit_integrator": {
+        "min": 12.614033941878006,
+        "median": 12.87354765762575,
+        "max": 13.432412159163505
+      },
+      "fld_solve": {
+        "min": 85.17064226535149,
+        "median": 85.72593041113578,
+        "max": 85.9858720843913
+      },
+      "fld_prepare": {
+        "min": 0.039777625584974885,
+        "median": 0.0438977062003687,
+        "max": 0.048203815473243594
+      },
+      "fld_sync": {
+        "min": 0.1004009407479316,
+        "median": 0.11032368557062,
+        "max": 0.12139404169283807
+      },
+      "fld_finish": {
+        "min": 0.04425025638192892,
+        "median": 0.046633910737000406,
+        "max": 0.05021077208220959
+      },
+      "other": {
+        "min": 2.194594900822267,
+        "median": 2.208591889240779,
+        "max": 2.219344733050093
+      },
+      "output": {
+        "min": 1.8798746168613434e-05,
+        "median": 3.2237148843705654e-05,
+        "max": 7.007713429629803e-05
+      }
+    },
+    "max_wall_rank_phases": {
+      "other": 2.2109778587473556,
+      "explicit_integrator": 12.735899180057459,
+      "gravity_solve": 0,
+      "fld_prepare": 0.043755773920565844,
+      "fld_solve": 85.87399484508205,
+      "fld_sync": 0.10637179692275822,
+      "fld_finish": 0.04813431459479034,
+      "amr": 1.1763651855289936e-05,
+      "output": 2.3855711333453655e-05
+    }
   }
 }

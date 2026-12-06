@@ -5,8 +5,9 @@ an optimization result and introduces no solver or default change.
 
 The current periodic MHD+FLD workload spends a median 84.3% of the 1- and
 5-node measured windows in `fld_solve`. Every measured step so far needs one
-Newton update and ten FGMRES iterations, with one MG V-cycle configured per
-Krylov iteration. Backup and special linear-acceptance flags are all zero.
+Newton update; the 30-step windows require 300 FGMRES iterations at 1/5 nodes
+and 286 at 10 nodes, with one MG V-cycle configured per Krylov iteration.
+Backup and special linear-acceptance flags are all zero.
 The 1→5-node efficiency of 96.6% implies only about 0.110 s/step of
 additional wall time at five nodes, far less than the 3.225 s total. A
 change targeting this particular scaling loss alone has limited near-term

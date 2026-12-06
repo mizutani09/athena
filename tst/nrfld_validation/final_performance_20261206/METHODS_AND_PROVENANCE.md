@@ -132,7 +132,23 @@ The validators also count precision-floor, inexact, roundoff, stagnation and
 breakdown acceptance flags in the linear log. All completed runs have zero
 such flags and zero Newton backup log events.
 
-## Matched-cost control and limit
+## Matched table-EOS cost measurement and ideal-gas control
+
+The old WOR-201 material-EOS benchmark PGen was recovered from commit
+`bb908fa7a94ba041e71872a27f9c908456725c77` and copied only into
+isolated final-source build directories. The fixed worktree and its
+`src` tree remain unchanged. `TABLE_EOS_OVERLAY_PROVENANCE.md` records
+the PGen, input, EOS and opacity hashes, source comparison, build flags,
+compile issue and exclusive-node placement. Job 356917 completed 12
+independent runs. The validated table-EOS cost ratios are 5.781 at one
+rank and 5.300 at eight ranks, with 15 measured steps at `dt=1e-5` after
+warm-up. `table1_table_runs.csv`, `table1_table_summary.json` and
+`raw_matched_table_356917.tar.gz` preserve the data and logs. The
+one-rank initial fluid and magnetic fields are bitwise identical across
+MHD and MHD+FLD; all FLD runs converged without backup.
+
+The following ideal-gas control is an independent physical configuration
+used to diagnose the previously reported large ratio.
 
 Job 356852 measures 1 and 8 ranks with the same final-source *ideal-gas*
 PGen, initial fluid and magnetic field, input, binary family, fixed dt,
@@ -145,9 +161,9 @@ factor. `table1_ideal_runs.csv` and `table1_ideal_summary.json` provide
 the results. The saved one-rank initial fluid primitives agree to
 `2.27e-13` absolute (`2.17e-16` relative to field scale), and velocities
 and magnetic fields agree exactly; see
-`matched_ideal_initial_state_validation.json`. This **does not fulfill the requested material-EOS/opacity
-table match** because the required dedicated PGen is absent from the
-specified source tree. No historical 6× value is substituted for it.
+`matched_ideal_initial_state_validation.json`. Its 16× ratios must not
+be used for the material-EOS/opacity-table Table 1. The table-EOS match
+above supplies fresh final-solver values; no historical value is substituted.
 
 | MPI ranks | MHD s/step | MHD+FLD s/step | ratio | peak RSS/rank MHD→FLD | implicit solve fraction |
 | ---: | ---: | ---: | ---: | ---: | ---: |

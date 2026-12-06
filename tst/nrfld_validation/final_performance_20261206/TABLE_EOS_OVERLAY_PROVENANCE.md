@@ -41,15 +41,16 @@ algorithm change is made to work around the compile error. This build flag
 must be reported because the ideal-gas control used `-qopenmp-simd` and is
 not a direct cost-ratio comparator.
 
-Pilot, production measurements and numerical validation will be appended
-after the jobs complete. The complete build and run logs are under
+Production measurements and numerical validation appear below. The complete
+build and run logs are under
 `/work/mizutaniks/fld_final_perf_20261206/table_overlay/` on XD2000.
 
 ## One-rank pilot, job 356912
 
 Both builds completed four cycles with `dt=1e-5`. The three post-warm-up
 MHD+FLD steps each converged in one Newton iteration with true FGMRES
-residuals below `1e-8`; peak RSS was 703 MiB for MHD+FLD and 293 MiB for
+residuals below `1e-8` (largest `7.41e-9`); no backup or special linear
+acceptance occurred. Peak RSS was 703 MiB for MHD+FLD and 293 MiB for
 MHD. The two build copies' `src/` inventories match the frozen source
 exactly before configuration when the added PGen is excluded. After
 configuration, only the generated `src/defs.hpp` also appears. Pilot binary
@@ -63,3 +64,28 @@ the one-rank MHD and MHD+FLD pilots are bitwise identical. Radiation energy
 is finite and positive in every cell. The comparison is in
 `table_overlay_initial_state_validation.json`. Pilot elapsed times include
 initialization and output and are not paper timing values.
+The three measured pilot steps gave 1.310 s/step for MHD and 7.661 s/step
+for MHD+FLD (ratio 5.85); this is a convergence and setup check only.
+
+## Exclusive-node matched production, job 356917
+
+The M-test-a job reserved two exclusive nodes due to the partition minimum
+and placed all active ranks on one node for both physics variants. It
+completed in 5 min 32 s. Each of 1 and 8 ranks was measured in three
+independent 15-step windows after one warm-up step at `dt=1e-5`. Both
+variants used the same allocation, compiler, build flags, CPU core binding,
+MPI placement, fluid state and table assets. All 12 runs passed validation.
+
+| Ranks | MHD median s/step | MHD+FLD median s/step | Ratio | Peak RSS/rank MHD→FLD | Implicit solve share |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.436885 | 2.525780 | 5.781 | 296.0→705.2 MiB | 67.44% |
+| 8 | 0.514819 | 2.728410 | 5.300 | 367.6→775.4 MiB | 68.42% |
+
+The physical time is `1.5e-4` for every run. Each FLD run completed 15
+Newton updates and 93/94 FGMRES iterations at 1/8 ranks. Maximum true
+linear residuals are `9.98e-9`/`9.71e-9`, maximum nonlinear residuals
+`1.80e-11`/`1.89e-11`, with zero backup and zero special linear accepts.
+The measured-window CSV, summary JSON, run manifest and raw archive are
+`table1_table_runs.csv`, `table1_table_summary.json`, `run_manifest.json`,
+and `raw_matched_table_356917.tar.gz` (SHA-256
+`9a2a2315f24b60263ea9cdfc8a04355e5dfc76276a413f12cd4c1466f32558a7`).

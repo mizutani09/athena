@@ -28,7 +28,14 @@ effects of EOS lookup, SIMD, opacity, source version or node sharing.
 
 The controlled follow-up uses the exact old WOR-201 PGen and input with the
 final solver source, material EOS and opacity tables, matched MHD/FLD
-build flags, and an exclusive node allocation. Its one-rank four-cycle pilot
-converged and gave a **nonpublication** ratio of about 5.85. The final
-three-repeat 1-/8-rank numbers will be inserted here when Slurm job 356917
-finishes and passes the full validator.
+build flags, and an exclusive node allocation. Job 356917 completed all
+three independent runs for each of 1 and 8 ranks. The median ratios are
+**5.781× (1 rank)** and **5.300× (8 ranks)**. The corresponding median wall
+times per step are 0.436885→2.525780 s and 0.514819→2.728410 s.
+All 12 runs passed the numerical and measurement validator. Each FLD run
+had 15 converged Newton updates, 93/94 FGMRES iterations at 1/8 ranks,
+true linear residuals below `1e-8`, and no backup or special acceptance.
+The old job's 6.275×/5.801× ratios are broadly consistent but use an older
+solver and shared node. The new table-EOS results are the appropriate
+final-solver Table 1 values; the ideal-gas 16× values remain a separately
+labeled control.
