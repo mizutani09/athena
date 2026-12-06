@@ -13,7 +13,10 @@ and 0.201 million zone updates s⁻¹ rank⁻¹ for HD, MHD, and MHD+FLD,
 respectively. Relative to one active node, the weak-scaling efficiencies
 were 94.3%, 94.9%, and 90.8%. The observed efficiency range for
 MHD+FLD at 20 nodes was 87.1–98.1%, including variation in the
-one-node reference. Every measured radiation step converged with one
+one-node reference. These are wall-time efficiencies: measured FGMRES
+iterations fell from 300 to 271 over 30 steps between one and twenty
+nodes, so the percentages also reflect changing solver work. Every
+measured radiation step converged with one
 Newton iteration; the true FGMRES residual remained below 10⁻⁸, and
 no backup mechanism was invoked.
 
@@ -28,6 +31,15 @@ of 4.95 and 5.74, respectively. These ratios describe the specified
 fixed-grid, fixed-timestep tests; they should not be extrapolated to
 different EOS or radiation regimes.
 
+An additional nonmagnetic HD+FLD control, using the same fixed source,
+periodic weak-scaling problem and native Newton–FGMRES+MG targets of
+10⁻⁸, achieved 0.247 million zone updates s⁻¹ rank⁻¹ and 91.6%
+weak-scaling efficiency at 20 nodes. All twelve runs at 1, 5, 10
+and 20 nodes satisfied the convergence criteria. This supplementary
+control confirms that the nonmagnetic FLD path also retains good
+scaling under the final strict solver configuration; it is not part
+of the three-series Figure 11.
+
 ## Figure 11 caption
 
 Weak scaling on XD2000 for HD, MHD, and MHD+FLD with 112 MPI ranks per
@@ -39,7 +51,9 @@ is enlarged by repeating a periodic unit cell while cell width,
 local initial state, fixed timestep (10⁻⁴), and strict solver tolerances
 remain fixed. Timing excludes initialization, one warm-up step, and
 field output. The native Newton–FGMRES+MG solver was used without the
-experimental FMG predictor.
+experimental FMG predictor. The FLD FGMRES count changes with node
+count; this is a measured wall-time efficiency rather than a fixed-work
+communication efficiency.
 
 ## Table 1 caption
 

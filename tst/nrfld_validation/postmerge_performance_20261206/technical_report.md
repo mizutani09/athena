@@ -131,6 +131,44 @@ it is not a paired hardware A/B estimate. The new 20-node weak
 efficiency is lower in percentage than that old result because the
 one-node compute time fell substantially.
 
+The separate **80.78%** historical number is from the 2026-11-29
+WOR-183/187 selected *nonmagnetic HD+FLD* sample, not the pre-fix
+MHD+FLD row above. That sample used `hllc_fld`, the experimental FMG
+predictor/MG 2+2 path, an inner FGMRES target of `1e-5`, and 29 timed
+steps. Its three-run medians were 0.7812 and 0.9671 s/step at 1 and
+20 nodes. The present magnetic `hlld_fld`/native FGMRES/strict `1e-8`
+row has 30 timed steps and medians 1.1854 and 1.3051 s/step. Thus the
+higher 90.82% percentage does not indicate a same-workload absolute
+speedup; the older selected workload had a shorter 20-node step time.
+Both percentages are ratios of three-run **medians**, not averages of
+many samples. The ratio of the current arithmetic means is 91.95%,
+while the observed min/max cross-range is 87.12–98.05%. The 300 to
+271 FGMRES iteration change across current node counts also means the
+wall-time efficiency includes changing solver work. Five additional
+valid runs per scale give eight-run medians of 1.1880 and 1.3091
+s/step, or **90.75%** weak efficiency. The ratio of eight-run means is
+91.97%; descriptive bootstrap resampling gives a 95% interval of
+89.40–96.47% for the median ratio. These supplemental runs support
+the roughly 91% point estimate but do not establish that efficiency
+exceeds a sharp 90% threshold. They do not replace Figure 11's
+original three-repeat series; see `efficiency_replication/`.
+
+A separate fixed-source **HD+FLD** control has now tested the
+nonmagnetic `hllc_fld` path with the same native Newton–FGMRES+MG
+solver and `1e-8` true linear/nonlinear targets. Its 12/12 production
+windows passed all-rank and convergence checks. At 1, 5, 10 and 20
+XD2000 nodes, three-run median step times were 0.9726, 1.0917,
+1.0385 and 1.0617 s; weak efficiencies were 100.0%, 89.1%, 93.7%
+and **91.6%**. The 20-node value is close to the corresponding
+MHD+FLD 90.8%, with 246,910 versus 200,855 zone updates/s/rank.
+The HD+FLD FGMRES work changed from 300 to 271 iterations over 30
+timed steps between 1 and 20 nodes; the result is full-workload
+efficiency rather than a pure communication measure. Output-enabled
+pilot fields were finite and positive, mass drift was `3.07e-15`,
+and gas+radiation energy drift was `-1.93e-10` over four steps. Exact
+data, figure, raw logs and method are in `hd_fld_weak/`. The historical
+80.78% HD+FLD campaign is not paired with this strict-solver test.
+
 ## Matched ideal-gas control
 
 Job 357012 used the ordinary ideal-gas release binaries on dedicated

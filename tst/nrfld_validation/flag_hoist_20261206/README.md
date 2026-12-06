@@ -1,5 +1,18 @@
 # NR-FLD interface-mode flag hoist
 
+## Publication disposition (2026-12-06)
+
+The candidate documented below was merged by PR #12 as source commit
+`54494e9ee31c8abf87e2a7b9429748516383dd5d`, `src/` tree
+`62db17d416cd7f2e733b134d95f939a7c33746cf`. PR #13 then
+re-measured the fixed code and merged the new Figure 11, matched cost
+table and run records as `2b34bd22424e1072c40e3ee734f3f3378bfb6172`
+without a further `src/` change. See the
+[post-merge performance campaign](../postmerge_performance_20261206/README.md).
+The pre-fix Figure/Table in closed historical PR #11 are not the
+publication measurements. The candidate-stage wording below is
+retained to preserve the original A/B experiment's chronology.
+
 ## Scope and source identity
 
 This is a source-level candidate based on pinned commit
