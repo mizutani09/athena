@@ -8,7 +8,7 @@ import h5py
 import numpy as np
 
 root = Path(sys.argv[1])
-result = {"source_job": "356857", "files": {}}
+result = {"source_job": root.name, "files": {}}
 for kind in ("prim", "uov"):
     for index in (0, 2):
         path = root / f"final_weak64.{kind}.{index:05d}.athdf"

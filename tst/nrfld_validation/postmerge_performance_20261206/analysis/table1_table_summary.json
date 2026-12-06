@@ -1,0 +1,36 @@
+{
+  "1": {
+    "ranks": 1,
+    "mhd_seconds_per_step": 0.4377289889535556,
+    "mhd_fld_seconds_per_step": 1.21139001812165,
+    "cost_ratio": 2.7674429811414254,
+    "physical_time": 0.00015000000000000001,
+    "mhd_wall_for_physical_time": 6.565934834303334,
+    "mhd_fld_wall_for_physical_time": 18.170850271824747,
+    "mhd_peak_rss_mib_rank": 292.96875,
+    "mhd_fld_peak_rss_mib_rank": 705.421875,
+    "implicit_fraction_median": 0.32083098791536346,
+    "paired_ratios": [
+      2.7923217873594295,
+      2.7684750478467657,
+      2.7674429811414254
+    ]
+  },
+  "8": {
+    "ranks": 8,
+    "mhd_seconds_per_step": 0.5156913073423008,
+    "mhd_fld_seconds_per_step": 1.399827369224901,
+    "cost_ratio": 2.714467646234216,
+    "physical_time": 0.00015000000000000001,
+    "mhd_wall_for_physical_time": 7.735369610134512,
+    "mhd_fld_wall_for_physical_time": 20.997410538373515,
+    "mhd_peak_rss_mib_rank": 365.5625,
+    "mhd_fld_peak_rss_mib_rank": 776.0078125,
+    "implicit_fraction_median": 0.3859926550261495,
+    "paired_ratios": [
+      2.727392090913412,
+      2.70350107157366,
+      2.7937949942450513
+    ]
+  }
+}

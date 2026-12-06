@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
+analysis = here / "analysis"
 remote = Path("/work/mizutaniks/fld_postmerge_perf_20261206")
 source_commit = "54494e9ee31c8abf87e2a7b9429748516383dd5d"
 src_tree = "62db17d416cd7f2e733b134d95f939a7c33746cf"
@@ -35,11 +36,11 @@ def record(row, kind, overrides):
                                   else "run_matched_ideal.sbatch"),
                 partition="M-test-a", mpi="srun --mpi=pmi2 --cpu-bind=cores",
                 remote_run_directory=str(remote / job_dir / name),
-                raw_log_archive=f"raw_{job_dir}.tar.gz")
+                raw_log_archive=f"analysis/raw_{job_dir}.tar.gz")
 
 
 records = []
-with (here / "figure11_runs.csv").open(newline="") as f:
+with (analysis / "figure11_runs.csv").open(newline="") as f:
     for row in csv.DictReader(f):
         n = int(row["nodes"])
         records.append(record(row, "weak", {
@@ -49,7 +50,7 @@ with (here / "figure11_runs.csv").open(newline="") as f:
             "problem/dt": 1e-4, "performance/enabled": True,
             "performance/warmup": 1, "output1/dcycle": 1000000,
             "output2/dcycle": -1}))
-with (here / "table1_ideal_runs.csv").open(newline="") as f:
+with (analysis / "table1_ideal_runs.csv").open(newline="") as f:
     for row in csv.DictReader(f):
         size = 64 if int(row["ranks"]) == 1 else 128
         length = 1 if int(row["ranks"]) == 1 else 2
@@ -60,7 +61,7 @@ with (here / "table1_ideal_runs.csv").open(newline="") as f:
             "time/tlim": 1e99, "problem/dt": 1e-4,
             "performance/enabled": True, "performance/warmup": 1,
             "output1/dcycle": 1000000, "output2/dcycle": 1000000}))
-table_csv = here / "table1_table_runs.csv"
+table_csv = analysis / "table1_table_runs.csv"
 if table_csv.exists():
     table_input = here / "table_overlay" / "athinput.nrfld_performance_table_64"
     table_pgen = here / "table_overlay" / "nrfld_performance_table.cpp"
@@ -91,6 +92,7 @@ if table_csv.exists():
                     "mesh/nx3": size, "mesh/x1max": length,
                     "mesh/x2max": length, "mesh/x3max": length,
                     "time/nlim": 16, "time/tlim": 1e99,
+                    "time/ncycle_out": 1000000,
                     "time/cfl_number": 0.3, "problem/dt": 1e-5,
                     "problem/opacity_mode": "table",
                     "performance/enabled": True, "performance/warmup": 1,
@@ -102,6 +104,7 @@ if table_csv.exists():
                 partition="M-test-a", mpi="srun --mpi=pmi2 --cpu-bind=cores",
                 remote_run_directory=str(remote / "table_overlay" /
                     f"matched_table_{job_id}" / name),
-                raw_log_archive=f"raw_matched_table_{job_id}.tar.gz"))
+                raw_log_archive=("analysis/raw_table_overlay_"
+                    f"357006_{job_id}.tar.gz")))
 (here / "run_manifest.json").write_text(json.dumps(records, indent=2) + "\n")
 print(f"Indexed {len(records)} runs; input SHA-256 {input_sha}")

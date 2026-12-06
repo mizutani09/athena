@@ -1,6 +1,6 @@
 <comment>
 problem = Final-source 3-D periodic LTE smooth benchmark, repeated unit-cell physics
-source = c1601bde19c4589ff4ab406f324e75686f24ef56
+source = 54494e9ee31c8abf87e2a7b9429748516383dd5d
 grid = 64^3 cells per rank; set mesh dimensions and domain lengths at launch
 
 <job>

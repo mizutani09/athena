@@ -25,9 +25,9 @@ final HDF5 output are disabled consistently in the weak-scaling timing
 runs; the pilot retains field output. All runs use fixed `dt=1e-4`, normal
 strict Newton–FGMRES+MG settings and core binding. Figure 11 is built from
 validated medians and observed min–max ranges.
-The copied weak input differs from the previous file only by removal of
-an empty line at EOF; its SHA-256 is
-`f28c78ff26ef91e644011869dde7875b64f617dd28d3d88dd295916ca8439d23`.
+The copied weak input differs from the previous file only in the source
+commit comment and removal of an empty line at EOF; its SHA-256 is
+`36971952472603f3f5e650e4a2879d365019d120a715e827433dbea7e7e1e012`.
 
 The historical WOR-201 PGen from `bb908fa7` is overlaid into *isolated
 build copies only* for a matched material-EOS/opacity Table 1. Both MHD
@@ -40,14 +40,21 @@ saved with each job.
 
 ## Current status
 
-The fixed source and all scripts are prepared locally. XD login
-`xd02.cfca.nao.ac.jp:22` timed out during staging on 2026-12-06, before
-any new-source job was submitted. **No post-merge performance result is
-claimed yet.** `stage_xd.sh` establishes one persistent SSH master
-connection, stages the exact commit and verifies the source inventory.
-After staging, submit `build_pilot.sbatch`, inspect its numerical and
-memory results, then submit `run_weak.sbatch` at 1/5/10/20 active nodes
-and `build_table_overlay_pilot.sbatch`. Submit
-`run_matched_table_overlay.sbatch` only after its pilot passes.
-The older Figure 11 and Table 1 remain separately labeled as measurements
-of the pre-fix source in Draft PR #11; they are not post-merge values.
+XD staging succeeded on 2026-12-06 through a persistent SSH master.
+All 462 source files passed the `src.sha256` inventory check. Build/pilot
+job 357005 completed with double-precision HD, MHD and MHD+FLD binaries.
+Its three timed FLD steps each converged in one Newton iteration with
+strict FGMRES target `1e-8`; no backup or relaxed acceptance was seen.
+The 1-rank pilot elapsed times were 0.82, 1.15 and 3.45 seconds and peak
+RSS values were 227, 296 and 757 MB for HD, MHD and MHD+FLD respectively.
+These are short pilot process times, not paper benchmark estimates.
+
+Field/output validation job 357007 passed finite/positive-field and
+conservation checks. Table-overlay build pilot 357006 passed, and matched
+table job 357015 completed with all 12 windows valid. Its medians are
+recorded in `analysis/table1_table_summary.json` and
+`technical_report.md`. Weak-scaling 1-node job 357008 passed all nine
+windows; jobs 357009–357011 and ideal-EOS control 357012 are submitted
+and awaiting XD resources. Figure 11 and final claims await all validated
+production results. The older Figure 11 and Table 1 remain separately
+labeled as pre-fix measurements in Draft PR #11.
