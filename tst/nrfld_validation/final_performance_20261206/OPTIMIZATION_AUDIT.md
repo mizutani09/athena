@@ -12,6 +12,11 @@ additional wall time at five nodes, far less than the 3.225 s total. A
 change targeting this particular scaling loss alone has limited near-term
 absolute benefit; reducing the cost of the existing preconditioned linear
 solve would matter more for this workload.
+The rank-phase summary in `phase_spread.json` gives median-rank `fld_solve`
+times of 2.625 and 2.720 s/step at 1 and 5 nodes. Thus about 0.095 s of
+the roughly 0.110 s/step observed increase is recorded inside the aggregate
+implicit phase. These phase timers include synchronization and rank arrival
+waits; they do not isolate arithmetic, MPI traffic or coarse-grid work.
 
 The final build logs warn that the global coarsest MG grid has 560 degrees
 of freedom at five nodes and is solved iteratively, not exactly. With the

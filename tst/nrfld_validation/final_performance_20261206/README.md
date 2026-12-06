@@ -19,6 +19,7 @@ literature and legacy-result distinctions.
 | `run_manifest.json`, `generate_run_manifest.py` | Per-run source, input, binary, build, Slurm and command-override index |
 | `run_weak.sbatch`, `run_matched_ideal.sbatch` | XD2000 Slurm reproducers |
 | `analyze_weak.py`, `analyze_matched_ideal.py`, `plot_figure11.py`, `validate_fields.py` | Validation, reduction and plotting |
+| `analyze_phase_spread.py`, `phase_spread.json` | Per-rank measured phase distribution for the efficiency audit |
 | `pilot_field_validation.json` | Four-step pilot field and conservation screen |
 | `matched_ideal_initial_state_validation.json` | One-rank initial fluid and magnetic field comparison |
 | `build_configs/` | Executable configuration output and SHA-256 for all three physics builds |

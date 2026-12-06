@@ -102,6 +102,9 @@ runs. No nonconverged or incomplete run appears in the plot.
 
 The 1- and 5-node MHD+FLD runs show that the implicit solve dominates this
 configuration's time, while the observed loss to five nodes is only 3.4%.
+The median-rank implicit phase rises from 2.625 to 2.720 s/step, accounting
+for about 0.095 s of the 0.110 s/step increase in total wall time; rank
+waiting is included in these phase timers.
 This aggregate timer does not identify a safe source-level shortcut.
 Earlier WOR-183 profiling found MG V-cycles and communication/task polling
 important in a different convection workload, and a centered-face matvec
