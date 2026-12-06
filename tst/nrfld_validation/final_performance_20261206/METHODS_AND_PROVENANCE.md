@@ -72,6 +72,8 @@ under `/work/mizutaniks/fld_final_perf_20261206/` on XD2000. The source
 archive unpacked there matches the local inventory above.
 
 The final input SHA-256 is `9774cdcd3f9f063b7c28f8fe0450f0f75e48e5c4cbc13497415752fc9685dd3a`.
+`run_manifest.json` records this input and every command-line override,
+binary SHA, build configuration, job script and raw-log path for each run.
 Binary SHA-256 values are HD `a2e91a62531f0751136a55bd645ba766d496284bef62fd82b96b5e061bcae201`,
 MHD `e6e17d6edc6463627946eb8b1bb82d926e75659a487761b013c82fdf94217c07`,
 and MHD+FLD `1d35e7f2c15de94bf8018f134c7d06753bf9e6d0a8494bf20dc2f587cd7e7b25`.

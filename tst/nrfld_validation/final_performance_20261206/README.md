@@ -16,6 +16,7 @@ literature and legacy-result distinctions.
 | `figure11_runs.csv`, `figure11_summary.json` | Individual runs and three-repeat summaries |
 | `table1_ideal_runs.csv`, `table1_ideal_summary.json` | Final-source ideal-gas matched control; **not** the requested table-EOS Table 1 |
 | `athinput.weak64` | Weak and ideal-gas matched input; launch scripts provide mesh and run-length overrides |
+| `run_manifest.json`, `generate_run_manifest.py` | Per-run source, input, binary, build, Slurm and command-override index |
 | `run_weak.sbatch`, `run_matched_ideal.sbatch` | XD2000 Slurm reproducers |
 | `analyze_weak.py`, `analyze_matched_ideal.py`, `plot_figure11.py`, `validate_fields.py` | Validation, reduction and plotting |
 | `pilot_field_validation.json` | Four-step pilot field and conservation screen |
