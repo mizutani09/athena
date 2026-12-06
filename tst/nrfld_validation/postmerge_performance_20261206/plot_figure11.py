@@ -11,13 +11,14 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FuncFormatter
 
 HERE = Path(__file__).resolve().parent
+OUT = HERE / "analysis"
 STYLES = {
     "hd": ("HD", "#0072B2", "o"),
     "mhd": ("MHD", "#009E73", "s"),
     "mhd_fld": ("MHD+FLD", "#D55E00", "^"),
 }
 groups = defaultdict(list)
-with (HERE / "figure11_runs.csv").open(newline="") as f:
+with (OUT / "figure11_runs.csv").open(newline="") as f:
     for row in csv.DictReader(f):
         if row["status"] == "valid":
             groups[row["variant"], int(row["nodes"])].append(float(row["seconds_per_step"]))
@@ -46,6 +47,7 @@ for variant, (label, color, marker) in STYLES.items():
     eff = [100 * anchor / t for t in med]
     eff_lo = [100 * min(base) / max(w) for w in windows]
     eff_hi = [100 * max(base) / min(w) for w in windows]
+    eff[0] = 100.0
     eff_lo[0] = eff_hi[0] = 100
     style = dict(label=label, color=color, marker=marker, linewidth=1.7,
                  markersize=4.8, capsize=2.4)
@@ -80,5 +82,7 @@ for ax, panel in ((speed_ax, "(a)"), (efficiency_ax, "(b)")):
     ax.text(0.02, 0.97, panel, transform=ax.transAxes,
             va="top", fontweight="bold")
 for suffix in ("svg", "pdf", "png"):
-    fig.savefig(HERE / f"figure11_final.{suffix}", dpi=300, bbox_inches="tight")
+    fig.savefig(OUT / f"figure11_final.{suffix}", dpi=300, bbox_inches="tight")
 plt.close(fig)
+svg = OUT / "figure11_final.svg"
+svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")

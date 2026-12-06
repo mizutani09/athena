@@ -10,6 +10,7 @@ analysis = here / "analysis"
 remote = Path("/work/mizutaniks/fld_postmerge_perf_20261206")
 source_commit = "54494e9ee31c8abf87e2a7b9429748516383dd5d"
 src_tree = "62db17d416cd7f2e733b134d95f939a7c33746cf"
+source_inventory_sha = hashlib.sha256((here / "src.sha256").read_bytes()).hexdigest()
 input_sha = hashlib.sha256((here / "athinput.weak64").read_bytes()).hexdigest()
 binary_sha = {}
 for variant in ("hd", "mhd", "mhd_fld"):
@@ -29,6 +30,7 @@ def record(row, kind, overrides):
     return dict(kind=kind, job_id=job_id, nodes_active=nodes,
                 ranks=ranks, repeat=rep, variant=variant, status=row["status"],
                 source_commit=source_commit, src_tree=src_tree,
+                source_inventory_sha256=source_inventory_sha,
                 input_file="athinput.weak64", input_sha256=input_sha,
                 input_overrides=overrides, binary_sha256=binary_sha[variant],
                 build_configuration=f"build_configs/{variant}.config.txt",
@@ -84,7 +86,9 @@ if table_csv.exists():
                 nodes_active=1, ranks=int(row["ranks"]),
                 repeat=int(row["repeat"]), variant=row["variant"],
                 status=row["status"], source_commit=source_commit,
-                src_tree=src_tree, overlay_pgen_sha256=table_pgen_sha,
+                src_tree=src_tree,
+                source_inventory_sha256=source_inventory_sha,
+                overlay_pgen_sha256=table_pgen_sha,
                 overlay_pgen_source_commit="bb908fa7a94ba041e71872a27f9c908456725c77",
                 input_file=str(table_input.relative_to(here)),
                 input_sha256=table_input_sha, table_assets=table_assets,
@@ -94,6 +98,12 @@ if table_csv.exists():
                     "time/nlim": 16, "time/tlim": 1e99,
                     "time/ncycle_out": 1000000,
                     "time/cfl_number": 0.3, "problem/dt": 1e-5,
+                    "hydro/eos_file_name": str(Path(
+                        "/work/mizutaniks/wor183/paper64_build/source_nr/data/eos/"
+                        "protostellar_tomida2015_material.tab")),
+                    "fld/opacity_table_file": str(Path(
+                        "/work/mizutaniks/wor183/paper64_build/source_nr/data/opacity/"
+                        "protostellar_semenov2003_nrm_c_a.h5")),
                     "problem/opacity_mode": "table",
                     "performance/enabled": True, "performance/warmup": 1,
                     "output1/dcycle": 1000000, "output2/dcycle": 1000000,

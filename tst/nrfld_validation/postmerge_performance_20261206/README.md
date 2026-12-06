@@ -50,11 +50,15 @@ RSS values were 227, 296 and 757 MB for HD, MHD and MHD+FLD respectively.
 These are short pilot process times, not paper benchmark estimates.
 
 Field/output validation job 357007 passed finite/positive-field and
-conservation checks. Table-overlay build pilot 357006 passed, and matched
-table job 357015 completed with all 12 windows valid. Its medians are
-recorded in `analysis/table1_table_summary.json` and
-`technical_report.md`. Weak-scaling 1-node job 357008 passed all nine
-windows; jobs 357009–357011 and ideal-EOS control 357012 are submitted
-and awaiting XD resources. Figure 11 and final claims await all validated
-production results. The older Figure 11 and Table 1 remain separately
-labeled as pre-fix measurements in Draft PR #11.
+conservation checks. Table-overlay build pilot 357006 passed. All 36
+weak-scaling windows in jobs 357008–357011, all 12 matched table windows
+in job 357015, and all 12 matched ideal windows in job 357012 passed the
+numerical and timing gates. The final Figure 11 is in `analysis/` as
+PDF, SVG and PNG; its CSV/JSON data, Table 1 data, phase-spread data,
+per-job raw logs, build configurations and SHA-256 values are saved
+there or alongside this README. `technical_report.md` records the
+methods and results; `paper_text.md` gives English Section 4, caption,
+Abstract and Summary candidates. `run_manifest.json` maps each of
+the 60 production process launches to its input overrides, binary SHA,
+Slurm script and raw archive. The older Figure 11 and Table 1 remain
+separately labeled as pre-fix measurements in Draft PR #11.
