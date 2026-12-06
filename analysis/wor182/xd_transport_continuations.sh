@@ -11,6 +11,10 @@ export WOR182_RESTART_DCYCLE=500 WOR182_HISTORY_DCYCLE=5
 export WOR182_TARGET_TIME=9401.2062
 smoke_time=4703
 case "$case_id" in
+  outer_coupling) parent=m8_nor_outer_coupling_long_20261206_tabulated_eos_357128 ;;
+  rebuilt_surface)
+    parent=m8_nor_radiative_surface_long_20261206_tabulated_eos_357130
+    export WOR182_REBUILD_RADIATIVE_SURFACE=true ;;
   nor_l1) parent=m8_nor_root32_Lon_long_20261206_tabulated_eos_cfl0p3_t4700p6031_356832 ;;
   nor_l2)
     parent=m8_nor_surface_l2_long_20261206_tabulated_eos_356842

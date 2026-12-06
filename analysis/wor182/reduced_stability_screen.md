@@ -1,5 +1,102 @@
 # Reduced stability screens
 
+## Review on 2026-12-07: thermal balance and surface initialization
+
+Five runs completed; L2 continuation 357125 was still running at 19.066
+t_dyn when sampled. L3 357129 and thin-atmosphere 357131 were still queued.
+JSONs under `results/20261207` use five-t_dyn late windows; the partial L2
+snapshot is explicitly named as partial. Radius refers to tracer-mass-
+weighted mean radius, not the photospheric radius.
+
+| job | interval t_dyn | final radial Mach RMS | radius change over segment | late radius slope per t_dyn |
+|---|---|---:|---:|---:|
+| 357124 nonrotating L1 | 10--20 | 0.0974 | +3.78% | +0.753% |
+| 357125 nonrotating L2, partial | 10--19.066 | 0.1076 | +4.44% | +0.933% |
+| 357126 rotating L1 | 20--30 | 0.1117 | +6.04% | +0.541% |
+| 357127 larger box | 10--20 | 0.1173 | +3.85% | +0.668% |
+| 357128 extended thermal coupling | 0--10 | 0.3678 | -2.49% | -1.324% |
+| 357130 reconstructed surface, extended coupling | 0--10 | 0.3923 | -4.28% | -1.279% |
+
+Trapezoidal time averages of the recorded physical-boundary radiation flux,
+divided by input luminosity, are 4.97%, 4.19% (partial), 3.27%, and 5.82% for
+the first four rows. Thus low outgoing luminosity persists over many dynamical
+times. These configurations are mechanically bounded but not thermally
+stationary; no further identical baseline extension is submitted now.
+
+Extending Planck coupling reverses expansion into contraction. Global energy
+minus injected luminosity changes by -0.0482 |W| (357128) and -0.0472 |W|
+(357130). These are not automatically numerical conservation errors: the
+old binaries did not record outgoing radiation flux. New diagnostic restart
+357305 measures L_out=1.662e39 erg/s at t=4703, about 3.73 times L_in. The
+next interval must test whether cooling decays toward balance as the initial
+thermal structure adjusts. Contraction and increased Mach alone do not
+justify stopping these models.
+
+The C++ `audit_surface_exchange_depth.cpp` integrates the original spherical
+profile's opacity-density product from a specified radius to its endpoint.
+It omits exterior atmosphere, so its optical depth is a lower bound for that
+initial profile, not an evolved Cartesian radiation diagnostic. At the start
+and end of the original Planck taper it obtains tau=425446 and 196720, with
+0.4493 and 0.2916 M_sun of profile gas remaining outside. This means the old
+thermal decoupling reaches substantial optically thick envelope material,
+not just negligible artificial atmosphere. Results and integration inputs
+are in `results/20261207/initial_exchange_depth.csv`. An analytic fixture
+with constant extinction and constant r^2 rho verifies the partial-interval
+integration (cut 1.5, tau 4.5, mass 6 pi in fixture units).
+
+### Additional tests and a localized initialization failure
+
+- 357305 / 357306: debug restart checks for extended coupling and rebuilt
+  surface completed (28 / 46 seconds). Long continuations 357310 / 357311
+  target 20 t_dyn on 2 nodes, M-bulk-a, six-hour limits, recording transport.
+- 357307 / 357308: surface reconstruction with superadiabatic gradient-cap
+  additions 0.2 / 0.5 failed on the first CFL step in debug; no long run was
+  submitted for these inputs. Their reconstructed edges were 7.59089e13 and
+  7.40076e13 cm, while the Planck taper still started at 7.82134e13 cm.
+  The 0.2 case's failing cell lay at r approximately 1106 R_sun, outside its
+  rebuilt star: rho=1.70193e-11 g/cm3, T_gas=10785 K, radiation energy about
+  2.6e4 times below its local LTE value. Full thermal coupling had inadvertently
+  included hot artificial atmosphere. NR backtracking failed at iteration 0;
+  this is a surface-initialization mismatch, not a timestep-growth failure.
+- Corrected inputs end the 3e12 cm Planck taper at each measured rebuilt edge.
+  This leaves a thin explicitly approximate surface transition; it is not a
+  claim of a resolved photosphere. The 0.2 corrected case (357312) passed ten
+  CFL=0.3 steps in 42 seconds; long job 357315 targets 10 t_dyn on 2 nodes.
+  Matching 0.5 and zero-addition controls are checked separately (357313,
+  357314). The zero-addition control is essential to distinguish the gradient
+  change from alignment of the thermal-coupling region.
+
+These profile experiments use the unchanged diagnostic binary
+52bf95578b592e596b635e102e2ea7e292b2f9b544cc44e5be9963283cba039d,
+FGMRES(40)/400 and unrestricted CFL-selected steps at CFL 0.3. No density,
+opacity or EOS table smoothing is imposed. The gradient cap is an approximate
+preparation prescription, not a self-consistent mixing-length flux solution;
+adoption requires several undamped dynamical times and measured thermal and
+structural stationarity.
+
+Corrected 0.5 and zero-addition starts (357313/357314) also passed ten CFL
+steps, in 38/49 seconds. Their 10-t_dyn long jobs are 357316/357317,
+respectively, each 2 nodes with a 4-hour limit. Thus the new follow-ups are
+357310, 357311, and 357315--357317. At final review 357315/357316 were
+running; the other three were queued. Existing L2 job 357125 was still running.
+
+The analyzer now integrates the measured boundary radiation luminosity by
+the trapezoidal rule. Adding this known sink to the source-adjusted energy
+change gives residuals +2.70e-4 |W| (357124), -1.40e-5 |W| (357126), and
++3.19e-4 |W| (357127). Advected gas/radiation energy and gravitational boundary
+fluxes remain unaccounted for, so this is not a complete numerical energy
+error. Nevertheless the retained heating is much larger than these residuals,
+supporting a thermal-transport interpretation rather than unexplained energy
+creation. The emitted/injected ratios agree with an independent integration;
+legacy histories without flux diagnostics reproduce their previous JSON.
+
+Priority decision: cancel pending old-model L3 job 357129, which retains the
+deep Planck cutoff. L1/L2 already show similar long-term trends and the
+measured heat-retention mechanism is not removed by refining that model.
+Spend the high-resolution budget on promising corrected surface treatments
+after their multi-t_dyn screening. Keep thin-atmosphere 357131 as a distinct
+control of external transport. No running production job was canceled.
+
 ## Completed-control review, 2026-12-06 evening
 
 All six previously queued reduced-model jobs completed successfully. This

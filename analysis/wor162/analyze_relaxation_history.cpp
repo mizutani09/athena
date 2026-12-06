@@ -253,6 +253,8 @@ int main(int argc, char** argv) {
         h, "relaxation_corot_power_erg_s");
     const std::size_t core_luminosity = OptionalColumn(
         h, "core_luminosity_injected_erg_s");
+    const std::size_t boundary_luminosity = OptionalColumn(
+        h, "boundary_radiative_luminosity_erg_s");
     const std::size_t material_force_error = OptionalColumn(h, "force_error2");
     const std::size_t material_force_norm = OptionalColumn(h, "force_norm2");
     const std::size_t full_force_error = OptionalColumn(h, "full_force_error2");
@@ -372,6 +374,7 @@ int main(int argc, char** argv) {
     double budget_relaxation_inertial_work = 0.0;
     double cumulative_relaxation_corot_removed = 0.0;
     double cumulative_core_luminosity_injected = 0.0;
+    double cumulative_boundary_radiation_escaped = 0.0;
     double maximum_abs_relaxation_inertial_power = 0.0;
     double maximum_relaxation_corot_power = 0.0;
     double maximum_material_force_l2 = 0.0;
@@ -393,6 +396,12 @@ int main(int argc, char** argv) {
     full_force_series.reserve(h.rows.size());
     for (std::size_t row_index = 0; row_index < h.rows.size(); ++row_index) {
       const std::vector<double>& row = h.rows[row_index];
+      if (boundary_luminosity < h.names.size() && row_index > 0) {
+        const auto& previous = h.rows[row_index-1];
+        cumulative_boundary_radiation_escaped += 0.5*kCodeTimeSeconds
+            *(row[time]-previous[time])
+            *(row[boundary_luminosity]+previous[boundary_luminosity]);
+      }
       if (has_core_luminosity && row_index > 0) {
         const std::vector<double>& previous = h.rows[row_index-1];
         const double interval_seconds =
@@ -647,9 +656,22 @@ int main(int argc, char** argv) {
     }
     std::ofstream json(argv[3]);
     if (!json) throw std::runtime_error("cannot create JSON output");
-    json << std::scientific << std::setprecision(12)
-         << "{\n"
-         << "  \"samples\": " << h.rows.size() << ",\n"
+    json << std::scientific << std::setprecision(12) << "{\n";
+    if (boundary_luminosity < h.names.size()) {
+      // Advected boundary energy and gravity fluxes remain unaccounted for.
+      // This residual is not a complete numerical conservation error.
+      json << "  \"cumulative_boundary_radiation_escaped_erg\": "
+           << cumulative_boundary_radiation_escaped << ",\n"
+           << "  \"escaped_radiation_over_injected_energy\": ";
+      if (cumulative_core_luminosity_injected > 0.0)
+        json << cumulative_boundary_radiation_escaped/cumulative_core_luminosity_injected;
+      else json << "null";
+      json << ",\n  \"source_and_radiative_boundary_adjusted_energy_delta_over_abs_W\": "
+           << (initial_abs_gravitational_energy > 0.0
+               ? (final_source_adjusted_total_energy_delta+cumulative_boundary_radiation_escaped)
+                   /initial_abs_gravitational_energy : 0.0) << ",\n";
+    }
+    json << "  \"samples\": " << h.rows.size() << ",\n"
          << "  \"final_time_code\": " << h.rows.back()[time] << ",\n"
          << "  \"final_time_over_tdyn\": "
          << h.rows.back()[time]*kCodeTimeSeconds/dynamical_time << ",\n"

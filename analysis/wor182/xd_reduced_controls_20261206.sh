@@ -32,14 +32,33 @@ case "$variant" in
     export WOR182_ATMOSPHERE_DENSITY=1.7e-12
     export WOR182_ATMOSPHERE_PRESSURE=2.224714707
     ;;
-  outer_coupling|radiative_surface)
+  outer_coupling|radiative_surface|superad_02|superad_05|superad_00_aligned|superad_02_aligned|superad_05_aligned)
     # Retain gas/radiation exchange through the extended stellar taper.
     # This changes the physical surface treatment and is a separate control.
     export WOR182_PLANCK_TAPER_RADIUS=7.8213363850990188e13
     export WOR182_PLANCK_TAPER_POLAR_RADIUS=7.8213363850990188e13
-    if [[ "$variant" == radiative_surface ]]; then
+    if [[ "$variant" != outer_coupling ]]; then
       export WOR182_REBUILD_RADIATIVE_SURFACE=true
       export WOR182_RADIATIVE_SURFACE_MATCH_DENSITY=1.0e-9
+    fi
+    if [[ "$variant" == superad_* ]]; then
+      export WOR182_REPOSITORY=/home/mizutaniks/simulation/athena-wor182-thermal-budget
+      export WOR182_ATHENA_SHA256=52bf95578b592e596b635e102e2ea7e292b2f9b544cc44e5be9963283cba039d
+      export WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK=0.2
+      [[ "$variant" != superad_05* ]] || export WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK=0.5
+      # Reconstructed profiles have smaller radii. End the 3e12 cm exchange
+      # taper at that measured edge, rather than coupling hot artificial gas.
+      if [[ "$variant" == superad_00_aligned ]]; then
+        export WOR182_RADIATIVE_SURFACE_SUPERADIABATIC_PEAK=0.0
+        export WOR182_PLANCK_TAPER_RADIUS=7.60803731e13
+        export WOR182_PLANCK_TAPER_POLAR_RADIUS=7.60803731e13
+      elif [[ "$variant" == superad_02_aligned ]]; then
+        export WOR182_PLANCK_TAPER_RADIUS=7.29089444e13
+        export WOR182_PLANCK_TAPER_POLAR_RADIUS=7.29089444e13
+      elif [[ "$variant" == superad_05_aligned ]]; then
+        export WOR182_PLANCK_TAPER_RADIUS=7.10076083e13
+        export WOR182_PLANCK_TAPER_POLAR_RADIUS=7.10076083e13
+      fi
     fi
     ;;
   half_heating) export WOR182_CORE_LUMINOSITY_LSUN=5.815799e4 ;;
