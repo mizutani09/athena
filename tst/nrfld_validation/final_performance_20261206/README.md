@@ -16,6 +16,10 @@ literature and legacy-result distinctions.
 | `figure11_final.{svg,pdf,png}` | Publication-style plot of validated complete groups |
 | `figure11_runs.csv`, `figure11_summary.json` | Individual runs and three-repeat summaries |
 | `table1_ideal_runs.csv`, `table1_ideal_summary.json` | Final-source ideal-gas matched control; **not** the requested table-EOS Table 1 |
+| `COST_RATIO_DIAGNOSIS.md` | Why the ideal-gas ratio exceeds the historical table-EOS ratio |
+| `TABLE_EOS_OVERLAY_PROVENANCE.md` | Fixed-solver plus historical PGen-only overlay, table assets, build and pilot audit |
+| `build_table_overlay_pilot.sbatch`, `run_matched_table_overlay.sbatch` | Table-EOS/opacity build, pilot and exclusive-node matched reproducer |
+| `table_overlay_initial_state_validation.json`, `table_overlay_build_pilots_356911_356912.tar.gz` | Exact initial-field comparison and build/pilot logs |
 | `athinput.weak64` | Weak and ideal-gas matched input; launch scripts provide mesh and run-length overrides |
 | `run_manifest.json`, `generate_run_manifest.py` | Per-run source, input, binary, build, Slurm and command-override index |
 | `run_weak.sbatch`, `run_matched_ideal.sbatch` | XD2000 Slurm reproducers |

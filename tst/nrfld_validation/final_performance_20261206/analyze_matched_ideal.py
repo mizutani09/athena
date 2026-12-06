@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the fixed-source MHD/FLD matched ideal-EOS control."""
+"""Validate a fixed-solver matched MHD/FLD control (ideal or table overlay)."""
 import csv
 import json
 import math
@@ -10,9 +10,12 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 out = Path(sys.argv[2])
+job_prefix = sys.argv[3] if len(sys.argv) > 3 else "matched_ideal"
+expected_dt = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-4
+output_stem = sys.argv[5] if len(sys.argv) > 5 else "table1_ideal"
 out.mkdir(parents=True, exist_ok=True)
 rows = []
-for job in sorted(root.glob("matched_ideal_[0-9]*")):
+for job in sorted(root.glob(f"{job_prefix}_[0-9]*")):
     if not job.is_dir():
         continue
     for ranks in (1, 8):
@@ -41,7 +44,7 @@ for job in sorted(root.glob("matched_ideal_[0-9]*")):
                         steps = item["steps"]
                         if len(steps) != 15 or [s["cycle"] for s in steps] != list(range(1, 16)):
                             raise ValueError("wrong window")
-                        if any(not math.isclose(s["dt"], 1e-4, rel_tol=1e-12)
+                        if any(not math.isclose(s["dt"], expected_dt, rel_tol=1e-12)
                                or s["global_cells"] != ranks*64**3 for s in steps):
                             raise ValueError("dt/cell mismatch")
                         if variant == "mhd_fld" and any(
@@ -95,7 +98,7 @@ for job in sorted(root.glob("matched_ideal_[0-9]*")):
                         special_accepts = 0
                     row.update(status="valid", seconds_per_step=maxwall/15,
                                same_physical_time_wall_s=maxwall,
-                               physical_time=15e-4, mean_dt=1e-4,
+                               physical_time=15*expected_dt, mean_dt=expected_dt,
                                peak_rss_mib_rank=max(rss),
                                implicit_fraction_rank_mean=sumimplicit/sumwall,
                                newton_iterations=maxnewton,
@@ -115,7 +118,7 @@ fields = ("job_id", "ranks", "repeat", "variant", "status", "reason",
           "peak_rss_mib_rank", "implicit_fraction_rank_mean", "newton_iterations",
           "fgmres_iterations", "max_true_linear_residual", "max_nonlinear_residual",
           "backup_events", "linear_special_accepts")
-with (out / "table1_ideal_runs.csv").open("w", newline="") as f:
+with (out / f"{output_stem}_runs.csv").open("w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
     w.writeheader(); w.writerows(rows)
 summary = {}
@@ -128,7 +131,7 @@ for ranks in (1, 8):
     f = statistics.median(r["seconds_per_step"] for r in group["mhd_fld"])
     summary[ranks] = dict(ranks=ranks, mhd_seconds_per_step=m,
                           mhd_fld_seconds_per_step=f, cost_ratio=f/m,
-                          physical_time=15e-4, mhd_wall_for_physical_time=15*m,
+                          physical_time=15*expected_dt, mhd_wall_for_physical_time=15*m,
                           mhd_fld_wall_for_physical_time=15*f,
                           mhd_peak_rss_mib_rank=max(x["peak_rss_mib_rank"] for x in group["mhd"]),
                           mhd_fld_peak_rss_mib_rank=max(x["peak_rss_mib_rank"] for x in group["mhd_fld"]),
@@ -136,7 +139,7 @@ for ranks in (1, 8):
                               x["implicit_fraction_rank_mean"] for x in group["mhd_fld"]),
                           paired_ratios=[group["mhd_fld"][i]["seconds_per_step"]/
                                          group["mhd"][i]["seconds_per_step"] for i in range(3)])
-(out / "table1_ideal_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+(out / f"{output_stem}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 print(json.dumps({"valid": sum(x["status"] == "valid" for x in rows),
                   "invalid": [x for x in rows if x["status"] != "valid"],
                   "summary": summary}, indent=2))

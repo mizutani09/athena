@@ -1,0 +1,22 @@
+{
+  "initial_time_equal": true,
+  "fluid_max_absolute_difference": 0.0,
+  "fluid_max_difference_relative_to_field_scale": 0.0,
+  "density_max_absolute_difference": 0.0,
+  "pressure_max_absolute_difference": 0.0,
+  "velocity_exact": true,
+  "magnetic_field_exact": true,
+  "density_range": [
+    950.1804640177462,
+    1049.8195359822537
+  ],
+  "pressure_range": [
+    645.3362950227161,
+    742.0036064480788
+  ],
+  "radiation_energy_range": [
+    1.1168667336863483,
+    1.3099262382666177
+  ],
+  "all_fields_finite": true
+}
