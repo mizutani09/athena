@@ -1,18 +1,37 @@
 # Frozen-source efficiency audit
 
 This is an interpretation of the measured, unchanged final build. It is not
-an optimization result and introduces no solver or default change.
+an optimization result and introduces no solver or default change. The
+controlled ideal-gas A/B diagnosis in `COST_RATIO_DIAGNOSIS.md` supersedes
+the earlier assumption that this workload's MG iteration cost was the first
+optimization target.
+
+The principal measured regression is repeated evaluation of
+`NRFLDPrototype::CenteredFaceTrial()` in cell/face loops. Its legacy-mode
+result is false, but each call traverses `SharedCoeff()`, `Enabled()` and
+`getenv`. The same-input old/final comparison gives 0.253 versus 1.535
+s/step in the implicit phase with identical 106 timed FGMRES iterations.
+A diagnostic build that fixes this already-false predicate reduced the
+instrumented final implicit phase from about 1.55 to 0.35 s/step and the
+Schur matvec from 5.476 to 0.422 s over the full run. MG V-cycle time
+changed little. This benchmark must not use the diagnostic binary; a safe
+general implementation would evaluate the runtime mode outside inner loops
+while preserving its replay/override semantics, then pass numerical and
+performance checks across legacy and prototype AMR cases.
 
 The current periodic MHD+FLD workload spends a median 84.3% of the 1- and
-5-node measured windows in `fld_solve`. Every measured step so far needs one
-Newton update; the 30-step windows require 300 FGMRES iterations at 1/5 nodes
-and 286 at 10 nodes, with one MG V-cycle configured per Krylov iteration.
+5-node measured windows in `fld_solve`. Every measured step needs one
+Newton update; the 30-step windows require 300 FGMRES iterations at 1/5 nodes,
+286 at 10 nodes and 271 at 20 nodes, with one MG V-cycle configured per
+Krylov iteration.
 Backup and special linear-acceptance flags are all zero.
 The 1→5-node efficiency of 96.6% implies only about 0.110 s/step of
 additional wall time at five nodes, far less than the 3.225 s total. A
 change targeting this particular scaling loss alone has limited near-term
-absolute benefit; reducing the cost of the existing preconditioned linear
-solve would matter more for this workload.
+absolute benefit; removing the repeated flag evaluation would matter more
+for this legacy-mode workload. The 20-node raw wall-time efficiency is
+97.0%, but the iteration count also falls, so this value is not pure
+communication efficiency.
 The rank-phase summary in `phase_spread.json` gives median-rank `fld_solve`
 times of 2.625 and 2.720 s/step at 1 and 5 nodes. Thus about 0.095 s of
 the roughly 0.110 s/step observed increase is recorded inside the aggregate

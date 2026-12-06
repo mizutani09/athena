@@ -1,41 +1,113 @@
-# Why the ideal-gas ratio is much larger than the old table-EOS ratio
+# Ideal-gas FLD cost regression: controlled diagnosis
 
-The 16.37×/15.30× ratios in `table1_ideal_summary.json` are valid for the
-final-source ideal-gas/constant-opacity control, but they are **not** a
-remeasurement of the old WOR-201 table-EOS experiment. The old and ideal-gas
-controls change the PGen, EOS, opacity treatment, fluid state, fixed timestep,
-build SIMD option and node sharing at once. A ratio of two wall times is
-sensitive to changes in its MHD denominator as well as its FLD numerator.
+## Finding and correction
 
-| Case | Old table MHD s/step | Old table MHD+FLD s/step | Old ratio | New ideal MHD s/step | New ideal MHD+FLD s/step | New ideal ratio |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 rank | 0.4645 | 2.9150 | 6.275 | 0.1104 | 1.8083 | 16.373 |
-| 8 ranks | 0.5710 | 3.3128 | 5.801 | 0.1311 | 2.0062 | 15.304 |
+The final-source ideal-gas ratio of 16.37× at one rank is a real performance
+regression relative to the older *ideal-gas* benchmark. Comparing it only
+with the old table-EOS benchmark was incomplete. Old WOR-183 job 350599
+measured MHD 0.122868 s/step and MHD+FLD 0.564054 s/step (4.591×); final
+job 356852 measured 0.110443 and 1.808262 s/step (16.373×). The MHD
+baseline is similar; the implicit FLD phase rose from 0.282274 to 1.464344
+s/step. Explicit work remained similar: 0.277807 versus 0.294513 s/step.
+These historical jobs differ in node sharing and run options, so the paired
+experiment below is the stronger source comparison.
 
-At one rank the ideal-gas MHD run is 4.21 times faster than old table MHD,
-while the ideal-gas MHD+FLD run is only 1.61 times faster than old table
-MHD+FLD. That unequal change raises the ratio by a factor 2.61. The same
-pattern holds at eight ranks (4.36× and 1.65× absolute speedups). The
-old/new 15-step FGMRES counts are 93/91 at one rank and 94/91 at eight ranks;
-a large increase in Krylov work does not explain the ratio shift.
+## Same-input, same-node A/B experiment
 
-The one-rank old MHD timer attributes approximately 0.457 s/step to the
-explicit integrator, versus 0.112 s/step for the new ideal-gas MHD run. In
-contrast, the old and ideal-gas FLD implicit phases are approximately
-1.99 and 1.48 s/step. This is an aggregate timer comparison across
-different physical and build conditions; it cannot isolate the separate
-effects of EOS lookup, SIMD, opacity, source version or node sharing.
+Job 356929 ran old WOR-183 and pinned final-source executables on the same
+XD2000 M-debug node, one rank with core binding. Both use the byte-identical
+PGen (SHA-256 `8bd1437a0ddd7dbee09782837b199603ba714a8cb496da0bfc41ba474e6adfc5`),
+old input, `mpiicpx -O3 -std=c++11 -ipo -xhost -qopenmp-simd`, double
+precision, HLLD-FLD, fixed `dt=1e-4`, 15 timed steps after one warm-up and
+the same `jacobi-rb` smoother and FGMRES restart 10. Three independent
+processes per case passed the convergence and timing gates. Initial
+primitive fluid fields, magnetic fields and coordinates were bitwise
+identical. Every case had 15 converged Newton steps, 106 FGMRES iterations
+over the window, true linear residual below `3.91e-9`, nonlinear max
+residual below `1.18e-10` and no backup event. Full results are in
+`ideal_old_final_ab_summary.json`.
 
-The controlled follow-up uses the exact old WOR-201 PGen and input with the
-final solver source, material EOS and opacity tables, matched MHD/FLD
-build flags, and an exclusive node allocation. Job 356917 completed all
-three independent runs for each of 1 and 8 ranks. The median ratios are
-**5.781× (1 rank)** and **5.300× (8 ranks)**. The corresponding median wall
-times per step are 0.436885→2.525780 s and 0.514819→2.728410 s.
-All 12 runs passed the numerical and measurement validator. Each FLD run
-had 15 converged Newton updates, 93/94 FGMRES iterations at 1/8 ranks,
-true linear residuals below `1e-8`, and no backup or special acceptance.
-The old job's 6.275×/5.801× ratios are broadly consistent but use an older
-solver and shared node. The new table-EOS results are the appropriate
-final-solver Table 1 values; the ideal-gas 16× values remain a separately
-labeled control.
+| Code/setting | Wall s/step | Explicit s/step | Implicit FLD s/step |
+| :--- | ---: | ---: | ---: |
+| Final, jacobi-rb, restart 10 | 1.880043 | 0.295247 | 1.535392 |
+| Old, jacobi-rb, restart 10 | 0.509867 | 0.253606 | 0.252564 |
+| Old, historical rb-inplace, restart 10 | 0.502943 | 0.252381 | 0.246886 |
+| Old, historical rb-inplace, restart 20 | 0.504879 | 0.252836 | 0.248568 |
+
+The final implicit phase is **6.08×** the matched old phase. Changing the
+old smoother or restart setting accounts for only about 2%, and solver
+iteration work is identical. Tolerance relaxation, Krylov counts, PGen
+differences and table lookups do not explain the gap.
+
+## Function-level location
+
+Disposable timed copies of the two builds ran the same input on the same
+node (jobs 356932 and 356934). Timers add overhead and include warm-up, so
+their absolute times should not replace production measurements. They locate
+the extra work:
+
+| Function | Old inclusive seconds | Final inclusive seconds | Calls |
+| :--- | ---: | ---: | ---: |
+| Newton solve | 4.387 | 26.702 | 17 |
+| Coefficient update | 0.238 | 7.760 | 34 |
+| One-time face coefficient setup | 0.380 | 2.932 | 17 |
+| Defect | 0.169 | 7.631 | 34 |
+| Newton norm | 0.182 | 7.647 | 34 |
+| FGMRES | 3.289 | 8.048 | 17 |
+| Schur matvec | 0.420 | 5.476 | 143 |
+| MG V-cycles | 1.861 | 1.752 | 126 |
+| MG smoothing | 1.383 | 1.421 | 6048 |
+
+These timers overlap and must not be summed. MG work is nearly unchanged;
+the added time is in nonlinear coefficients/defects and the Schur operator.
+
+The final `CalculateCoefficients` and `CalculateDefect` call
+`NRFLD::CenteredInterfaceFaceTerm` for each face in each cell. That helper
+calls `NRFLDPrototype::CenteredFaceTrial()`, which enters `SharedCoeff()`,
+`Enabled()` and repeated `getenv` lookups. The Schur operator also calls
+`CenteredFaceTrial()` in its innermost cell loop. For this periodic
+benchmark, the logged interface path is `legacy` and the predicate is
+always false. This is the principal avoidable overhead.
+
+Job 356935 tested the hypothesis in a **disposable diagnostic copy** of
+the final source by forcing that already-false predicate to `false`. The
+paper source and publication binaries were untouched. Wall time fell from
+about 1.889 to 0.689 s/step in the matched instrumented runs, and
+`NewtonSolve` from 26.702 to 6.134 s over 17 calls. Coefficient update
+fell 7.760→0.295 s, defect 7.631→0.142 s, Newton norm 7.647→0.157 s,
+and Schur matvec 5.476→0.422 s. The guarded run retained one converged
+Newton update per step and the same 106 measured FGMRES iterations. Its
+true linear and nonlinear residuals stayed below the strict targets.
+The one-time face setup has a second repeated runtime predicate:
+`NRFLDPrototype::SeriesResistance()` inside the face-opacity lambda.
+Diagnostic job 356936 forced this already-false legacy-mode predicate to
+`false` in a separate disposable copy. The one-time face setup fell from
+2.932 to 0.886 s over 17 calls; the Schur matvec remained 5.378 s and
+Newton solve remained 24.187 s, consistent with an independent, smaller
+cost. The remaining difference from the old 0.380 s face setup can include
+closure arithmetic and checks; this probe does not isolate them. These
+diagnostic binaries are **not** used in Figure 11 or Table 1.
+
+Combined disposable probe 356939 forced **both** already-false predicates
+to `false`. Its instrumented implicit phase was 0.251 s/step versus
+0.247 s/step in the old `rb-inplace` run and 0.253 s/step in the old
+`jacobi-rb` run. `NewtonSolve` was 4.422 s over 17 calls, versus 4.387 s
+in the old timed build; measured Newton/FGMRES counts and strict residuals
+were unchanged. This near-recovery in an independent combined probe is
+strong evidence that the two runtime checks explain almost all of the
+*implicit* performance regression for this legacy-mode benchmark. The
+overall wall time was 0.592 s/step, still above the old 0.50–0.51 s/step
+because the final explicit phase is also modestly slower. The combined
+probe does not establish a general fix for prototype/AMR modes.
+
+## Relation to the table-EOS cost table
+
+The matched final-source table-EOS/opacity benchmark completed separately
+in job 356917, with 5.781× and 5.300× MHD+FLD/MHD ratios at one and eight
+ranks. Those are valid measurements of the *frozen* code but should be
+interpreted alongside this ideal-gas regression. A near-5× table-EOS ratio
+does not show that the final implicit solver preserved its old ideal-gas
+performance: the physical and EOS cost balance differs. No measured value
+was extrapolated or replaced by a diagnostic build. A general fix needs a
+separate source change and numerical validation; it is outside this
+immutable-source paper benchmark.

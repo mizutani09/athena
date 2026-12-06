@@ -1,0 +1,32 @@
+{
+  "job_id": "356929",
+  "comparison": "final_jacobi_r0 versus old_jacobi_r0",
+  "source_PGen_sha256": "8bd1437a0ddd7dbee09782837b199603ba714a8cb496da0bfc41ba474e6adfc5",
+  "fields": {
+    "prim": {
+      "same_shape": true,
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0
+    },
+    "B": {
+      "same_shape": true,
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0
+    },
+    "x1f": {
+      "same_shape": true,
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0
+    },
+    "x2f": {
+      "same_shape": true,
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0
+    },
+    "x3f": {
+      "same_shape": true,
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0
+    }
+  }
+}

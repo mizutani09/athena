@@ -1,0 +1,564 @@
+{
+  "old": {
+    "job_archive": "raw_old_ideal_profile_356934.tar.gz",
+    "archive_sha256": "1cf1d498659184be3f57780bcfd882a35d5b5108dddb89256b18f4db120cb710",
+    "timed_steps": 15,
+    "wall_seconds_per_step": 0.500215606453518,
+    "explicit_seconds_per_step": 0.2501121977188935,
+    "fld_solve_seconds_per_step": 0.2466071251469354,
+    "newton_iterations_timed": 15,
+    "fgmres_iterations_timed": 106,
+    "max_true_linear_residual_timed": 3.894900845535848e-09,
+    "max_nonlinear_residual_timed": 1.171668902643769e-10,
+    "timers_include_warmup": {
+      "FGMRES_Operator": {
+        "inclusive_seconds": 0.42038921099999993,
+        "calls": 143
+      },
+      "MG_RootToBlock": {
+        "inclusive_seconds": 4.2549000000000016e-05,
+        "calls": 126
+      },
+      "MG_Finer": {
+        "inclusive_seconds": 0.7653680840000011,
+        "calls": 756
+      },
+      "MG_Defect": {
+        "inclusive_seconds": 0.297181982,
+        "calls": 756
+      },
+      "MG_Smooth": {
+        "inclusive_seconds": 1.3826464070000017,
+        "calls": 6048
+      },
+      "MG_Coarser": {
+        "inclusive_seconds": 1.094592418999999,
+        "calls": 756
+      },
+      "MG_VCycle": {
+        "inclusive_seconds": 1.860725644,
+        "calls": 126
+      },
+      "FGMRES_Preconditioner": {
+        "inclusive_seconds": 1.9296580380000004,
+        "calls": 126
+      },
+      "LinearFGMRES": {
+        "inclusive_seconds": 3.289237107000001,
+        "calls": 17
+      },
+      "Galerkin": {
+        "inclusive_seconds": 1.4010000000000002e-06,
+        "calls": 17
+      },
+      "MG_BlockToRoot": {
+        "inclusive_seconds": 0.0003102580000000003,
+        "calls": 159
+      },
+      "MG_Setup": {
+        "inclusive_seconds": 0.11831962800000001,
+        "calls": 17
+      },
+      "LinearSolve": {
+        "inclusive_seconds": 3.5152781400000004,
+        "calls": 17
+      },
+      "NewtonOneCycle": {
+        "inclusive_seconds": 3.6307764390000004,
+        "calls": 17
+      },
+      "NR_Defect": {
+        "inclusive_seconds": 0.169422996,
+        "calls": 34
+      },
+      "NewtonNorm": {
+        "inclusive_seconds": 0.18209217100000002,
+        "calls": 34
+      },
+      "NR_Coeff": {
+        "inclusive_seconds": 0.23789189500000002,
+        "calls": 34
+      },
+      "NR_CoeffOnce": {
+        "inclusive_seconds": 0.38018797800000004,
+        "calls": 17
+      },
+      "NewtonSolve": {
+        "inclusive_seconds": 4.387472580000002,
+        "calls": 17
+      }
+    }
+  },
+  "final": {
+    "job_archive": "raw_ideal_profile_356932.tar.gz",
+    "archive_sha256": "1b016a3e7765ec10aeced816428152e53f0df62a6296547e5ce2cb1380c8cfe3",
+    "timed_steps": 15,
+    "wall_seconds_per_step": 1.889034751181801,
+    "explicit_seconds_per_step": 0.2917718811426312,
+    "fld_solve_seconds_per_step": 1.5480820417559396,
+    "newton_iterations_timed": 15,
+    "fgmres_iterations_timed": 106,
+    "max_true_linear_residual_timed": 3.9047836165788466e-09,
+    "max_nonlinear_residual_timed": 1.171667976339894e-10,
+    "timers_include_warmup": {
+      "CorrectionSmooth": {
+        "inclusive_seconds": 7.750000000000002e-06,
+        "calls": 17
+      },
+      "MG_Finish": {
+        "inclusive_seconds": 0.0016632589999999998,
+        "calls": 17
+      },
+      "VectorAxpy": {
+        "inclusive_seconds": 0.30874957599999986,
+        "calls": 1219
+      },
+      "VectorReduceMany": {
+        "inclusive_seconds": 0.000184621,
+        "calls": 252
+      },
+      "SchurApply": {
+        "inclusive_seconds": 5.476127602000004,
+        "calls": 143
+      },
+      "MG_Up": {
+        "inclusive_seconds": 0.7259894549999999,
+        "calls": 756
+      },
+      "MG_Smooth": {
+        "inclusive_seconds": 1.420998909999997,
+        "calls": 6048
+      },
+      "MG_Down": {
+        "inclusive_seconds": 1.0247344270000007,
+        "calls": 756
+      },
+      "MG_VCycle": {
+        "inclusive_seconds": 1.75168612,
+        "calls": 126
+      },
+      "MG_Preconditioner": {
+        "inclusive_seconds": 1.832238394,
+        "calls": 126
+      },
+      "SchurPreconditioner": {
+        "inclusive_seconds": 1.832342378,
+        "calls": 126
+      },
+      "VectorScale": {
+        "inclusive_seconds": 0.014399667,
+        "calls": 143
+      },
+      "VectorLocalDot": {
+        "inclusive_seconds": 0.35986790699999993,
+        "calls": 1253
+      },
+      "VectorCopy": {
+        "inclusive_seconds": 0.009417053999999998,
+        "calls": 51
+      },
+      "VectorMake": {
+        "inclusive_seconds": 0.02882539500000001,
+        "calls": 89
+      },
+      "FGMRES": {
+        "inclusive_seconds": 8.047853565000002,
+        "calls": 17
+      },
+      "MG_Setup": {
+        "inclusive_seconds": 0.11999599999999999,
+        "calls": 17
+      },
+      "MG_Prepare": {
+        "inclusive_seconds": 0.22770844300000004,
+        "calls": 17
+      },
+      "SchurSolve": {
+        "inclusive_seconds": 8.277307742,
+        "calls": 17
+      },
+      "NewtonOneCycle": {
+        "inclusive_seconds": 12.194928438000003,
+        "calls": 17
+      },
+      "NR_Defect": {
+        "inclusive_seconds": 7.630713029999999,
+        "calls": 34
+      },
+      "NewtonNorm": {
+        "inclusive_seconds": 7.646796587000001,
+        "calls": 34
+      },
+      "NR_Coeff": {
+        "inclusive_seconds": 7.760482378999998,
+        "calls": 34
+      },
+      "NR_CoeffOnce": {
+        "inclusive_seconds": 2.9317650150000003,
+        "calls": 17
+      },
+      "NewtonSolveOnce": {
+        "inclusive_seconds": 26.701925507000002,
+        "calls": 17
+      },
+      "NewtonSolve": {
+        "inclusive_seconds": 26.701943101,
+        "calls": 17
+      }
+    }
+  },
+  "final_centered_false": {
+    "job_archive": "raw_ideal_guard_356935.tar.gz",
+    "archive_sha256": "8fcb5df18dcb03d0352ec56a0987e8a07d26886278b8b3e3b60f3e6ab86128cb",
+    "timed_steps": 15,
+    "wall_seconds_per_step": 0.689033982064575,
+    "explicit_seconds_per_step": 0.28873621152403456,
+    "fld_solve_seconds_per_step": 0.3513780425147464,
+    "newton_iterations_timed": 15,
+    "fgmres_iterations_timed": 106,
+    "max_true_linear_residual_timed": 3.9047836165788466e-09,
+    "max_nonlinear_residual_timed": 1.171667976339894e-10,
+    "timers_include_warmup": {
+      "CorrectionSmooth": {
+        "inclusive_seconds": 7.349e-06,
+        "calls": 17
+      },
+      "MG_Finish": {
+        "inclusive_seconds": 0.001469134,
+        "calls": 17
+      },
+      "VectorAxpy": {
+        "inclusive_seconds": 0.25663001600000007,
+        "calls": 1219
+      },
+      "VectorReduceMany": {
+        "inclusive_seconds": 0.00013545800000000003,
+        "calls": 252
+      },
+      "SchurApply": {
+        "inclusive_seconds": 0.4224462380000001,
+        "calls": 143
+      },
+      "MG_Up": {
+        "inclusive_seconds": 0.6137938889999998,
+        "calls": 756
+      },
+      "MG_Smooth": {
+        "inclusive_seconds": 1.149808321999998,
+        "calls": 6048
+      },
+      "MG_Down": {
+        "inclusive_seconds": 0.8187111170000007,
+        "calls": 756
+      },
+      "MG_VCycle": {
+        "inclusive_seconds": 1.4333372700000002,
+        "calls": 126
+      },
+      "MG_Preconditioner": {
+        "inclusive_seconds": 1.4984787960000006,
+        "calls": 126
+      },
+      "SchurPreconditioner": {
+        "inclusive_seconds": 1.498566779,
+        "calls": 126
+      },
+      "VectorScale": {
+        "inclusive_seconds": 0.013579758000000006,
+        "calls": 143
+      },
+      "VectorLocalDot": {
+        "inclusive_seconds": 0.32052863200000026,
+        "calls": 1253
+      },
+      "VectorCopy": {
+        "inclusive_seconds": 0.008409675000000004,
+        "calls": 51
+      },
+      "VectorMake": {
+        "inclusive_seconds": 0.028425167000000008,
+        "calls": 89
+      },
+      "FGMRES": {
+        "inclusive_seconds": 2.565297846,
+        "calls": 17
+      },
+      "MG_Setup": {
+        "inclusive_seconds": 0.11823175100000001,
+        "calls": 17
+      },
+      "MG_Prepare": {
+        "inclusive_seconds": 0.22379176,
+        "calls": 17
+      },
+      "SchurSolve": {
+        "inclusive_seconds": 2.7906311750000006,
+        "calls": 17
+      },
+      "NewtonOneCycle": {
+        "inclusive_seconds": 2.9476525039999997,
+        "calls": 17
+      },
+      "NR_Defect": {
+        "inclusive_seconds": 0.142058452,
+        "calls": 34
+      },
+      "NewtonNorm": {
+        "inclusive_seconds": 0.15694732300000003,
+        "calls": 34
+      },
+      "NR_Coeff": {
+        "inclusive_seconds": 0.29539736299999997,
+        "calls": 34
+      },
+      "NR_CoeffOnce": {
+        "inclusive_seconds": 2.8148047370000002,
+        "calls": 17
+      },
+      "NewtonSolveOnce": {
+        "inclusive_seconds": 6.133490223,
+        "calls": 17
+      },
+      "NewtonSolve": {
+        "inclusive_seconds": 6.133514011999999,
+        "calls": 17
+      }
+    }
+  },
+  "final_series_false": {
+    "job_archive": "raw_ideal_series_356936.tar.gz",
+    "archive_sha256": "b975c0a40736dcace1c6b1fc2549b75efe1a5e9765b7bcb49fcd343df8a053d0",
+    "timed_steps": 15,
+    "wall_seconds_per_step": 1.7424210654571652,
+    "explicit_seconds_per_step": 0.29286572613442935,
+    "fld_solve_seconds_per_step": 1.4000092293446262,
+    "newton_iterations_timed": 15,
+    "fgmres_iterations_timed": 106,
+    "max_true_linear_residual_timed": 3.9047836165788466e-09,
+    "max_nonlinear_residual_timed": 1.171667976339894e-10,
+    "timers_include_warmup": {
+      "CorrectionSmooth": {
+        "inclusive_seconds": 7.377000000000001e-06,
+        "calls": 17
+      },
+      "MG_Finish": {
+        "inclusive_seconds": 0.0015945719999999998,
+        "calls": 17
+      },
+      "VectorAxpy": {
+        "inclusive_seconds": 0.306084419,
+        "calls": 1219
+      },
+      "VectorReduceMany": {
+        "inclusive_seconds": 0.00018342600000000004,
+        "calls": 252
+      },
+      "SchurApply": {
+        "inclusive_seconds": 5.378019468999999,
+        "calls": 143
+      },
+      "MG_Up": {
+        "inclusive_seconds": 0.7373722930000004,
+        "calls": 756
+      },
+      "MG_Smooth": {
+        "inclusive_seconds": 1.4332849519999975,
+        "calls": 6048
+      },
+      "MG_Down": {
+        "inclusive_seconds": 1.0252215299999998,
+        "calls": 756
+      },
+      "MG_VCycle": {
+        "inclusive_seconds": 1.763591958,
+        "calls": 126
+      },
+      "MG_Preconditioner": {
+        "inclusive_seconds": 1.8439539769999993,
+        "calls": 126
+      },
+      "SchurPreconditioner": {
+        "inclusive_seconds": 1.8440669000000005,
+        "calls": 126
+      },
+      "VectorScale": {
+        "inclusive_seconds": 0.014770438000000006,
+        "calls": 143
+      },
+      "VectorLocalDot": {
+        "inclusive_seconds": 0.36226293899999923,
+        "calls": 1253
+      },
+      "VectorCopy": {
+        "inclusive_seconds": 0.009630102000000003,
+        "calls": 51
+      },
+      "VectorMake": {
+        "inclusive_seconds": 0.028089266999999998,
+        "calls": 89
+      },
+      "FGMRES": {
+        "inclusive_seconds": 7.96104814,
+        "calls": 17
+      },
+      "MG_Setup": {
+        "inclusive_seconds": 0.12000202299999999,
+        "calls": 17
+      },
+      "MG_Prepare": {
+        "inclusive_seconds": 0.22754558700000005,
+        "calls": 17
+      },
+      "SchurSolve": {
+        "inclusive_seconds": 8.190266538000001,
+        "calls": 17
+      },
+      "NewtonOneCycle": {
+        "inclusive_seconds": 11.998295373999998,
+        "calls": 17
+      },
+      "NR_Defect": {
+        "inclusive_seconds": 7.442529029000002,
+        "calls": 34
+      },
+      "NewtonNorm": {
+        "inclusive_seconds": 7.458536481999999,
+        "calls": 34
+      },
+      "NR_Coeff": {
+        "inclusive_seconds": 7.549919067000001,
+        "calls": 34
+      },
+      "NR_CoeffOnce": {
+        "inclusive_seconds": 0.88571051,
+        "calls": 17
+      },
+      "NewtonSolveOnce": {
+        "inclusive_seconds": 24.186745654000003,
+        "calls": 17
+      },
+      "NewtonSolve": {
+        "inclusive_seconds": 24.186765757,
+        "calls": 17
+      }
+    }
+  },
+  "final_both_false": {
+    "job_archive": "raw_ideal_both_356939.tar.gz",
+    "archive_sha256": "405ad203655b2f14c68ca20ecb97e443ebe0920bf2cd339bcdffdb7de7c7c423",
+    "timed_steps": 15,
+    "wall_seconds_per_step": 0.5921660048887134,
+    "explicit_seconds_per_step": 0.29246751588458814,
+    "fld_solve_seconds_per_step": 0.25051969308406113,
+    "newton_iterations_timed": 15,
+    "fgmres_iterations_timed": 106,
+    "max_true_linear_residual_timed": 3.9047836165788466e-09,
+    "max_nonlinear_residual_timed": 1.171667976339894e-10,
+    "timers_include_warmup": {
+      "CorrectionSmooth": {
+        "inclusive_seconds": 5.5e-06,
+        "calls": 17
+      },
+      "MG_Finish": {
+        "inclusive_seconds": 0.0014952240000000003,
+        "calls": 17
+      },
+      "VectorAxpy": {
+        "inclusive_seconds": 0.293117916,
+        "calls": 1219
+      },
+      "VectorReduceMany": {
+        "inclusive_seconds": 0.00014145200000000003,
+        "calls": 252
+      },
+      "SchurApply": {
+        "inclusive_seconds": 0.4396426440000002,
+        "calls": 143
+      },
+      "MG_Up": {
+        "inclusive_seconds": 0.6570282550000001,
+        "calls": 756
+      },
+      "MG_Smooth": {
+        "inclusive_seconds": 1.2418734420000006,
+        "calls": 6048
+      },
+      "MG_Down": {
+        "inclusive_seconds": 0.885547604,
+        "calls": 756
+      },
+      "MG_VCycle": {
+        "inclusive_seconds": 1.543439605,
+        "calls": 126
+      },
+      "MG_Preconditioner": {
+        "inclusive_seconds": 1.6133855019999996,
+        "calls": 126
+      },
+      "SchurPreconditioner": {
+        "inclusive_seconds": 1.6134770840000001,
+        "calls": 126
+      },
+      "VectorScale": {
+        "inclusive_seconds": 0.015988111999999995,
+        "calls": 143
+      },
+      "VectorLocalDot": {
+        "inclusive_seconds": 0.3615613730000005,
+        "calls": 1253
+      },
+      "VectorCopy": {
+        "inclusive_seconds": 0.009229439,
+        "calls": 51
+      },
+      "VectorMake": {
+        "inclusive_seconds": 0.027603431999999994,
+        "calls": 89
+      },
+      "FGMRES": {
+        "inclusive_seconds": 2.778215682,
+        "calls": 17
+      },
+      "MG_Setup": {
+        "inclusive_seconds": 0.118117902,
+        "calls": 17
+      },
+      "MG_Prepare": {
+        "inclusive_seconds": 0.22211740900000002,
+        "calls": 17
+      },
+      "SchurSolve": {
+        "inclusive_seconds": 3.001891143,
+        "calls": 17
+      },
+      "NewtonOneCycle": {
+        "inclusive_seconds": 3.1589730800000004,
+        "calls": 17
+      },
+      "NR_Defect": {
+        "inclusive_seconds": 0.13983567500000002,
+        "calls": 34
+      },
+      "NewtonNorm": {
+        "inclusive_seconds": 0.155159434,
+        "calls": 34
+      },
+      "NR_Coeff": {
+        "inclusive_seconds": 0.29233301400000006,
+        "calls": 34
+      },
+      "NR_CoeffOnce": {
+        "inclusive_seconds": 0.8903233020000001,
+        "calls": 17
+      },
+      "NewtonSolveOnce": {
+        "inclusive_seconds": 4.422067837,
+        "calls": 17
+      },
+      "NewtonSolve": {
+        "inclusive_seconds": 4.422084494000001,
+        "calls": 17
+      }
+    }
+  }
+}

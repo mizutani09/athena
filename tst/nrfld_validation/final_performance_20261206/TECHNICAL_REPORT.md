@@ -46,14 +46,22 @@ solver iterations and memory data.
 | 10 | 1120 | HD | 0.070741 | 3.7057 | 95.0% | 625 |
 | 10 | 1120 | MHD | 0.178687 | 1.4671 | 96.1% | 787 |
 | 10 | 1120 | MHD+FLD | 3.367354 | 0.07785 | 92.5% | 1314 |
+| 20 | 2240 | HD | 0.071857 | 3.6481 | 93.5% | 623 |
+| 20 | 2240 | MHD | 0.180302 | 1.4539 | 95.3% | 798 |
+| 20 | 2240 | MHD+FLD | 3.210853 | 0.08164 | 97.0% | 1316 |
 
-The 20-node job is queued; that value is not estimated or included in this
-report until the job and validation finish.
+The 20-node job 356855 completed. All 36 weak-scaling runs passed the
+numerical and measurement validator. The 20-node FLD efficiency is a raw
+wall-time ratio: FGMRES work falls to 271 iterations per 30-step window,
+from 300 at one node and 286 at ten nodes, so the 97.0% figure combines
+scaling with a changing solver workload. It must not be interpreted as a
+pure communication efficiency.
 
-Across the completed 1-, 5- and 10-node MHD+FLD groups, each 30-step measured
+Across the completed 1-, 5-, 10- and 20-node MHD+FLD groups, each 30-step measured
 window has 30 converged Newton updates. FGMRES iterations and inferred MG
-preconditioner V-cycles are 300 for 1 and 5 nodes, and 286 for 10 nodes.
-The largest true linear residuals are `8.23e-9`, `2.19e-9` and `9.96e-9`;
+preconditioner V-cycles are 300 for 1 and 5 nodes, 286 for 10 nodes,
+and 271 for 20 nodes. The largest true linear residuals are `8.23e-9`,
+`2.19e-9`, `9.96e-9` and `5.77e-9`;
 the largest nonlinear L2 residuals are
 `2.31e-11` and `2.27e-11`. No backup event occurred. The implicit solve
 occupies about 84.3% of rank-local measured wall time. The MG V-cycle number
@@ -89,7 +97,9 @@ See `TABLE_EOS_OVERLAY_PROVENANCE.md`, `table1_table_runs.csv` and
 `table1_table_summary.json` for full provenance and repeat values.
 
 The following *ideal-gas/constant-opacity* control is a distinct physical
-configuration and is retained only to explain the earlier apparent 16× ratio.
+configuration. Its 16× ratio also exposed a genuine final-source
+implicit-solver performance regression against the old ideal-gas code;
+see `COST_RATIO_DIAGNOSIS.md`.
 
 | MPI ranks | MHD s/step | MHD+FLD s/step | Cost ratio | Peak RSS/rank MHD→FLD | Implicit solve fraction |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -111,7 +121,15 @@ The ideal-gas ratio must not replace the table-EOS Table 1. The earlier
 table-EOS job used a different source and a shared node; the new table-EOS
 measurements use the final solver source and exclusive nodes. The ideal-gas
 control additionally changes EOS, opacity treatment, fluid state, timestep
-and SIMD flag. `COST_RATIO_DIAGNOSIS.md` compares the three experiments.
+and SIMD flag relative to table EOS. Crucially, a same-input old/final
+*ideal-gas* A/B experiment gives an implicit-phase median of 0.253 versus
+1.535 s/step with identical 106 measured FGMRES iterations. The final
+legacy-mode code repeatedly evaluates getenv-based interface predicates
+inside its nonlinear residual and Schur matvec loops. A disposable
+diagnostic build that fixed one already-false predicate reduced the
+instrumented Schur matvec from 5.476 to 0.422 s over the full run. The
+frozen-source Figure and Table retain the unchanged binaries; this
+regression should be resolved before treating them as optimized performance.
 
 ## Numerical screening and exclusions
 
@@ -138,13 +156,13 @@ configuration's time, while the observed loss to five nodes is only 3.4%.
 The median-rank implicit phase rises from 2.625 to 2.720 s/step, accounting
 for about 0.095 s of the 0.110 s/step increase in total wall time; rank
 waiting is included in these phase timers.
-This aggregate timer does not identify a safe source-level shortcut.
-Earlier WOR-183 profiling found MG V-cycles and communication/task polling
-important in a different convection workload, and a centered-face matvec
-important in a collapse workload. The current source and input are different,
-so those findings are hypotheses for a separately validated optimization
-study. This performance campaign keeps the frozen solver, ordinary build
-flags and strict convergence settings.
+The controlled A/B profile now identifies a major legacy-mode cost in
+repeated interface-mode predicates inside cell and face loops. This is a
+candidate for a separately validated source change that hoists mode
+evaluation without changing prototype/AMR semantics. The performance
+campaign keeps the frozen solver, ordinary build flags and strict
+convergence settings. The 20-node 97.0% FLD weak efficiency reflects fewer
+FGMRES iterations as well as scaling.
 
 ## Reproducibility and handoff
 
@@ -155,5 +173,7 @@ analysis and plotting scripts, and the raw archives in this directory.
 context, validation and known limitations. The full initial field files,
 build tree and logs are retained at
 `/work/mizutaniks/fld_final_perf_20261206/` on XD2000. The paper editor
-should use the final Figure 11 only after the 20-node rows are
-validated; Table 1 should use the table-EOS overlay results above.
+should review the confirmed ideal-gas solver cost regression documented in
+`COST_RATIO_DIAGNOSIS.md` before adopting Figure 11 as final performance;
+Table 1 should use the table-EOS overlay results above if reporting this
+frozen code.

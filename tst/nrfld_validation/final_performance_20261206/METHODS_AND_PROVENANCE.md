@@ -3,9 +3,12 @@
 ## Immutable code identity
 
 - Repository: `mizutani09/athena`, branch `codex/wor117-fld-paper-distribution-20261204`.
-- Detached independent worktree: `/home/kosuke/simulation/athena_fld_perf_final_20261206`.
-- `git rev-parse HEAD`: `c1601bde19c4589ff4ab406f324e75686f24ef56`.
-- `git rev-parse HEAD:src`: `6c12005803535e0e57a4dd1e751db847fed7482f`.
+- Independent worktree: `/home/kosuke/simulation/athena_fld_perf_final_20261206`.
+- At the initial pinned checkout, `git rev-parse HEAD` returned
+  `c1601bde19c4589ff4ab406f324e75686f24ef56` and
+  `git rev-parse HEAD:src` returned
+  `6c12005803535e0e57a4dd1e751db847fed7482f`. Later artifact-only
+  commits advance HEAD but preserve this `src` tree exactly.
 - The sorted SHA-256 inventory of the committed `src/` is `src.sha256`. Its
   own SHA-256 is `b28132440fed724ca83b59af03f54b7e23b7df2541801e3dbab5a4250b219f33`.
   The unpacked XD source inventory has the same hash.
@@ -176,3 +179,24 @@ corresponding median measured windows are 1.657→27.124 s and
 1.966→30.094 s. Each FLD run has 15 converged Newton steps and 91
 FGMRES iterations over the measured window, with maximum true linear
 residual 9.86e-9 and no backup event.
+
+## Controlled ideal-gas regression investigation
+
+The old WOR-183 ideal-gas result was 4.591×, so the 16× final-source
+ideal-gas ratio is a real regression and cannot be explained solely by
+the faster ideal-gas MHD denominator versus old table EOS. Job 356929
+compared the byte-identical old/final ideal PGen and old input on the same
+M-debug node with matched compiler flags, core binding, timestep, smoother,
+restart and measurement window. The three-repeat old/final medians were
+0.509867/1.880043 s/step overall and 0.252564/1.535392 s/step for the
+implicit phase. All 12 A/B runs converged, and each had 106 measured
+FGMRES iterations. Initial fluid and magnetic fields were bitwise equal.
+
+The disposable profiling runs 356932/356934 locate the regression in
+nonlinear coefficient/defect calculation and the Schur matvec; MG V-cycle
+time is nearly unchanged. Isolated diagnostic copies 356935 and 356936
+show that repeated getenv-backed `CenteredFaceTrial()` and
+`SeriesResistance()` predicates account for most of the extra work in
+this legacy-mode case. The pinned source and publication binaries were
+not changed. The full per-function table, scripts, source patches and
+raw logs are in `COST_RATIO_DIAGNOSIS.md` and `raw_ideal_*.tar.gz`.

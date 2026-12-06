@@ -1,8 +1,11 @@
 # Paper-ready wording from the final-source measurements
 
-**Status:** The 20-node measurement is queued. Update the weak-scaling
-sentence, Figure 11 caption and Abstract/Summary values after it passes
-validation. The table-EOS cost experiment is complete.
+**Status:** All 1/5/10/20-node measurements and the table-EOS cost experiment
+are complete and validated for the frozen source. A controlled A/B experiment
+confirmed a large ideal-gas implicit-solver performance regression caused
+primarily by repeated runtime-mode checks inside cell/face loops. The paper
+editor should review `COST_RATIO_DIAGNOSIS.md` before adopting the Figure 11
+wording as a statement about optimized code performance.
 
 ## Section 4 draft
 
@@ -26,6 +29,10 @@ and 92.5% for HD, MHD and MHD+FLD, respectively, with throughputs of
 3.706, 1.467 and 0.07785 million zone updates per second per rank. All
 measured FLD steps converged; the ten-node runs used 286 FGMRES iterations
 over 30 measured steps and no backup events.
+At 20 nodes, HD, MHD and MHD+FLD efficiencies were 93.5%, 95.3% and
+97.0%, respectively. The 20-node FLD window used 271 FGMRES iterations,
+compared with 300 at one node, so the wall-time efficiency also reflects
+less solver work per step.
 
 A matched material-EOS and opacity-table benchmark used the historical
 WOR-201 problem generator with the final solver source in isolated build
@@ -47,13 +54,18 @@ and the right panel shows efficiency relative to the one-node median. Symbols
 are medians of three independent runs; bars span their observed minima and
 maxima. The same periodic local state, cell width and fixed time step are
 used at every size. The FLD curve uses native Newton–FGMRES+MG with strict
-convergence targets. [Update with the 20-node point after validation.]
+convergence targets. The 20-node FLD iteration count is lower than at
+one node; the reported efficiency is the observed wall-time ratio.
 
 ## Abstract and Summary values
 
-Current validated ten-node weak-scaling efficiency: HD 95.0%, MHD 96.1%,
-MHD+FLD 92.5%. The 20-node headline value is **pending measurement**.
+Validated 20-node weak-scaling efficiency: HD 93.5%, MHD 95.3%,
+MHD+FLD 97.0%. The FLD value includes a decrease from 300 to 271
+FGMRES iterations per 30 measured steps and remains under performance
+interpretation review.
 The final-solver table-EOS cost ratios are 5.78× (one rank) and 5.30×
 (eight ranks). These are fresh measurements, not carried over historical
 values. The separate ideal-gas control gave 16.37× and 15.30× under
-different physics and build conditions.
+different physics and build conditions, and exposed an old-to-final
+ideal-gas implicit-solver regression. Do not quote those control ratios as
+the table-EOS cost or imply that the Figure 11 throughput is optimized.
