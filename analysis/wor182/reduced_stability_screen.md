@@ -1,5 +1,143 @@
 # Reduced stability screens
 
+## Completed-control review, 2026-12-06 evening
+
+All six previously queued reduced-model jobs completed successfully. This
+does not establish stationary stellar structure. Numerical summaries are
+preserved in `results/20261206/wor182_JOB.json`; continuation drifts use the
+first sample of that segment as their reference.
+
+| job | interval (t_dyn) | wall time | final radial Mach RMS | mean radius change in interval |
+|---|---|---|---:|---:|
+| 356832 nonrotating L1 | 3--10 | 44m05s | 0.1678 | +5.40% |
+| 356833 rotating L1 | 10--20 | 57m42s | 0.0920 | +6.01% |
+| 356840 nonrotating box1800 | 0--10 | 56m53s | 0.1876 | +8.71% |
+| 356842 nonrotating L2 | 0--10 | 3h13m02s | 0.1704 | +7.22% |
+| 356843 half core heating | 0--10 | 1h02m56s | 0.1167 | +4.07% |
+| 356844 temporary damping | 0--10 | 1h03m01s | 0.1693 | +8.37% |
+
+The nonrotating L1 full-chain radius change is approximately +7.40%, close
+to L2. During 8--10 t_dyn their mean Mach numbers are 0.1837 and 0.1875;
+mean perturbation kinetic energies are 0.00448 and 0.00461 |W|. Both radii
+decrease over that interval (-0.94%, -1.24%). This argues against surface L1
+resolution as the sole driver of the slow evolution, but is not a full
+resolution-convergence claim. The larger-box control loses only 4.5e-7 of
+stellar tracer mass, versus roughly 8.4e-4 for L1/small-box continuation and
+9.6e-4 for L2. The proximity of the small-box boundary deserves attention.
+
+Rotating expansion persists across all five two-t_dyn windows from 10 to 20:
+radius grows 1.34%, 1.06%, 1.33%, 0.99%, and 1.15%, respectively. Its mean
+perturbation kinetic energy also grows from 0.00289 to 0.00481 |W| between
+the first and last window. This is secular evolution, not a claim of a
+stationary convective state based on a quiet final single-window slope.
+
+The analyzer now accepts an optional final `LATE_WINDOW_TDYN` argument;
+the default remains 1 and reproduces the original JSON exactly. Five-t_dyn
+fits are saved separately as `wor182_JOB_5td.json`. Radius slopes over these
+longer windows are +0.720%, +0.529%, +0.854%, +0.712%, +0.337%, and +1.283%
+per t_dyn for jobs 356832, 356833, 356840, 356842, 356843, and 356844.
+The fits are sample-weighted, as in the original analyzer; the independent
+two-t_dyn interval comparisons above guard against overinterpreting one fit.
+
+Temporary damping delays convective development but does not cure expansion.
+Half heating approximately halves the radius response. Source-adjusted global
+energy changes are small compared with injected energy (e.g. -4.68e-4 |W|
+versus +0.0200 |W| injected in L2); this motivates measuring outgoing fluxes.
+That residual includes boundary transport and numerical effects and must not
+be labeled an exact radiative luminosity measurement.
+
+### Thermal-transport diagnosis
+
+Code inspection confirms physical Marshak radiation boundaries on all six
+faces with external radiation temperature 100 K. Radiation ghost copying is
+not itself evidence of a zero-flux physical boundary: NRFLD applies its
+explicit Marshak face term separately.
+
+However, the current Planck opacity multiplier starts decreasing at
+5.64164e13 cm (811 R_sun) and reaches zero 3e12 cm farther out (854 R_sun),
+inside the profile's 1124 R_sun outer radius. Rosseland transport remains
+enabled there. Gas beyond the taper cannot efficiently exchange heat with
+radiation; this is a candidate bottleneck for convectively transported heat,
+not yet a proven cause. The unmodified initial-profile audit estimates
+L_diff/L around 0.014 at 800--900 R_sun and 0.030 at 900--1000 R_sun. Its
+dimensional convective speed estimate becomes transonic outside 900 R_sun,
+so a physically adjusted radiative surface may be needed rather than merely
+a smaller numerical timestep.
+
+New independent startup controls: surface L3; tenfold lower artificial
+atmosphere density/pressure (same P/rho); Planck taper moved to the outer
+profile radius; and the latter combined with the existing radiative-surface
+reconstruction anchored at rho=1e-9 g/cm3. Each must pass its own debug
+test before a long submission. The reconstructed model changes the initial
+surface and must be assessed for mass/radius changes as well as dynamics.
+
+The separate `exp/wor182-thermal-budget-20261206` branch adds ten read-only
+history diagnostics: physical-boundary radiative luminosity and radiative,
+gas-enthalpy, and mass fluxes in shells centered at 400, 800, and 1100 R_sun
+(100 R_sun width). Boundary flux uses NRFLD's Marshak law. Shell fluxes are
+finite-width averages, not exactly conservative AMR surface integrals.
+Gas enthalpy includes bulk motion; it is not the convective correlation flux.
+Radiation advection, kinetic and gravitational energy transport are not
+included in those shell columns. Positive flux is outward. No solver or
+source equation is changed, and restart storage layout is unchanged.
+
+Build 357098 completed on M-debug in 1m29s, binary SHA-256
+`52bf95578b592e596b635e102e2ea7e292b2f9b544cc44e5be9963283cba039d`;
+source scf_rsg.cpp SHA-256
+`ce1ff0d0b31381fe786e8323f3d05825d84ead6849e3a2bd3b2845707478b984`.
+An old/new binary continuation comparison is required before using it for
+long transport-budget runs. Existing production job 355864 continues
+independently on P-large-a; the collapse dependency chain is outside this
+task and has not been modified.
+
+Diagnostic regression: new-binary job 357116 and old-binary job 357119
+restarted the same nonrotating L1 checkpoint, on 56 ranks, to code time 4703.
+Every value in the original 100 history columns matched at the written
+12-digit precision. The extended history also passed the C++ schema/finite
+value checks. L2 and rotating restart checks 357117 and 357118 completed.
+Their final outgoing boundary radiative luminosities were 2.77e37 (L1),
+2.58e37 (L2), and 1.28e37 erg/s (rotation), respectively: approximately 6.2%,
+5.8%, and 2.9% of the injected luminosity. These are snapshot measurements,
+not time-averaged thermal equilibrium or numerical energy-error estimates.
+
+Transport continuations: 357124 (nonrotating L1, 10--20 t_dyn), 357125
+(nonrotating L2, 10--20), and 357126 (rotating, 20--30), each 2 nodes /112
+ranks, M-bulk-a, 6-hour limit. History spacing is five cycles. Existing
+run directories, checkpoints, and binaries are untouched.
+
+Additional transport continuation 357127 uses the nonrotating +/-1800 R_sun
+domain (10--20 t_dyn), after preflight 357120. Surface L3 preflight 357099
+completed ten steps in 9m01s with 2808 blocks. M-bulk-a permits at most three
+nodes per job, so the initially proposed eight-node submission was rejected
+without creating a job. The accepted L3 job 357129 uses 3 nodes/168 ranks,
+a 12-hour limit, and initially targets 3 t_dyn; it is a convergence screen,
+not a final stationary-star acceptance run. Actual parallel cost will decide
+extensions. Outer-coupling preflight 357121 passed and long job 357128 targets
+10 t_dyn on 2 nodes (4-hour limit).
+
+Radiative reconstruction preflight 357122 passed in 50 seconds. The rebuilt
+outer radius is 7.90804e13 cm, endpoint temperature 8296 K, and the anchor's
+radiative fraction is only 0.0215. The routine selected its convective branch
+throughout (31568 convective substeps, zero radiative substeps). Thus this is
+not a demonstrated radiative-equilibrium surface, despite the option name;
+it is an EOS-consistent convectively limited surface reconstruction. The
+initial profile remains an approximation that must be evaluated dynamically.
+Its 10-t_dyn run is 357130 (2 nodes, M-bulk-a, 4-hour limit). The thin-
+atmosphere replacement preflight 357123 completed in 21 seconds; its
+10-t_dyn run is 357131 with the same resources. Thus jobs 357124--357131
+are the eight new long tests. All were pending for priority at final review.
+The light speed is the physical c converted to code units; the present FLD
+implementation rejects the removed reduced_c_factor parameter. A reduced
+light-speed approximation is therefore not the explanation for low escape
+luminosity in these runs.
+
+Queue migration note: in-place partition changes triggered XD's submission
+plugin and reset the allocated task count of the first atmosphere smoke to
+one. That startup was stopped (357100); its results are not used. Replacement
+357123 requests 56 ranks explicitly. Other pending short checks were likewise
+replaced with explicit M-test-a submissions, and their predecessors canceled.
+No production run or checkpoint was canceled or overwritten.
+
 ## Controlled follow-ups submitted on 2026-12-06
 
 All four new runs start from the same nonrotating m8.0066/r129 profile,

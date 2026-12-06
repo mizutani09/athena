@@ -23,6 +23,25 @@ export WOR182_RESTART_DCYCLE=200 WOR182_NLIM=-1 WOR182_TLIM=4700.6031
 case "$variant" in
   matched_box) export WOR182_MESH_HALF_WIDTH_RSUN=1800 ;;
   surface_l2) export WOR182_SURFACE_REFINEMENT_LEVEL=2 ;;
+  surface_l3)
+    export WOR182_SURFACE_REFINEMENT_LEVEL=3
+    # First refinement comparison spans three dynamical times; extend only
+    # after measured cost and transport diagnostics are available.
+    export WOR182_TLIM=1410.18093 ;;
+  thin_atmosphere)
+    export WOR182_ATMOSPHERE_DENSITY=1.7e-12
+    export WOR182_ATMOSPHERE_PRESSURE=2.224714707
+    ;;
+  outer_coupling|radiative_surface)
+    # Retain gas/radiation exchange through the extended stellar taper.
+    # This changes the physical surface treatment and is a separate control.
+    export WOR182_PLANCK_TAPER_RADIUS=7.8213363850990188e13
+    export WOR182_PLANCK_TAPER_POLAR_RADIUS=7.8213363850990188e13
+    if [[ "$variant" == radiative_surface ]]; then
+      export WOR182_REBUILD_RADIATIVE_SURFACE=true
+      export WOR182_RADIATIVE_SURFACE_MATCH_DENSITY=1.0e-9
+    fi
+    ;;
   half_heating) export WOR182_CORE_LUMINOSITY_LSUN=5.815799e4 ;;
   tapered_relaxation)
     # Linear taper of drag coefficient, not Ohlmann's exponential tau law.
@@ -37,7 +56,7 @@ export WOR182_MODEL_TAG=m8_nor_${variant}_${phase}_20261206
 case "$phase" in
   smoke)
     export WOR182_NLIM=10
-    options=(--partition=M-debug --nodes=1 --ntasks=56 --time=00:15:00)
+    options=(--partition="${WOR182_SMOKE_PARTITION:-M-debug}" --nodes=1 --ntasks=56 --time=00:15:00)
     ;;
   long)
     preflight=${3:?successful preflight job ID required}
@@ -45,6 +64,9 @@ case "$phase" in
     [[ "$state" == COMPLETED ]] || { echo "Preflight state: $state" >&2; exit 2; }
     export WOR182_PREFLIGHT_JOB_ID="$preflight"
     options=(--partition=M-bulk-a --nodes=2 --ntasks=112 --time=04:00:00)
+    if [[ "$variant" == surface_l3 ]]; then
+      options=(--partition=M-bulk-a --nodes=3 --ntasks=168 --time=12:00:00)
+    fi
     ;;
   *) exit 2 ;;
 esac

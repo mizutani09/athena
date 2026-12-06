@@ -144,7 +144,13 @@ constexpr int kCoreForceHistoryCount = 2;
 #else
 constexpr int kCoreForceHistoryCount = 0;
 #endif
-constexpr int kHistoryCount = kCoreForceHistoryStart+kCoreForceHistoryCount;
+constexpr int kTransportHistoryStart = kCoreForceHistoryStart+kCoreForceHistoryCount;
+#if NRMGFLD_ENABLED
+constexpr int kTransportHistoryCount = 10;
+#else
+constexpr int kTransportHistoryCount = 0;
+#endif
+constexpr int kHistoryCount = kTransportHistoryStart+kTransportHistoryCount;
 
 int SurfaceRefinementCondition(MeshBlock* block);
 
@@ -1329,6 +1335,72 @@ Real HistoryTotalEnergy(MeshBlock* block, int) {
 }
 
 #if NRMGFLD_ENABLED
+// Read-only transport diagnostics. Boundary flux uses the same Marshak law
+// as NRFLD.cpp. Shell fluxes are finite-width volume averages, not conservative
+// AMR face sums; gas enthalpy includes bulk advection, not just convection.
+Real HistoryTransportBudget(MeshBlock* block, int output) {
+  const int index = output-kTransportHistoryStart;
+  const auto& er = block->prfld->u_rad;
+  const auto& d = block->prfld->marshak_dface_all;
+  const auto& u = block->phydro->u;
+  const RegionSize& bs = block->block_size;
+  const RegionSize& ms = block->pmy_mesh->mesh_size;
+  const bool edge[6] = {bs.x1min == ms.x1min, bs.x1max == ms.x1max,
+      bs.x2min == ms.x2min, bs.x2max == ms.x2max,
+      bs.x3min == ms.x3min, bs.x3max == ms.x3max};
+  const Real rsun = 6.957e10/length_unit;
+  const Real radii[3] = {400.0*rsun, 800.0*rsun, 1100.0*rsun};
+  const Real width = 100.0*rsun;
+  Real sum = 0.0;
+  for (int k=block->ks; k<=block->ke; ++k)
+    for (int j=block->js; j<=block->je; ++j)
+      for (int i=block->is; i<=block->ie; ++i) {
+        const Real dx[3] = {block->pcoord->dx1f(i), block->pcoord->dx2f(j),
+                           block->pcoord->dx3f(k)};
+        const Real volume = block->pcoord->GetCellVolume(k,j,i);
+        if (index == 0) {
+          const bool cell_edge[6] = {i==block->is, i==block->ie,
+              j==block->js, j==block->je, k==block->ks, k==block->ke};
+          for (int f=0; f<6; ++f) if (edge[f] && cell_edge[f]) {
+            const Real df = std::max(d(f,k,j,i), TINY_NUMBER);
+            const Real ac = block->prfld->marshak_top_alpha*block->prfld->c_ph;
+            const Real flux = ac*df/(df+ac*0.5*dx[f/2])
+                *(er(k,j,i)-block->prfld->marshak_top_erad_ext);
+            sum += flux*volume/dx[f/2];
+          }
+          continue;
+        }
+        const int shell = (index-1)/3;
+        const int quantity = (index-1)%3;
+        const Real x[3] = {block->pcoord->x1v(i), block->pcoord->x2v(j),
+                          block->pcoord->x3v(k)};
+        const Real r = std::sqrt(SQR(x[0])+SQR(x[1])+SQR(x[2]));
+        if (std::abs(r-radii[shell]) >= width*0.5) continue;
+        const Real rho = u(IDN,k,j,i);
+        const Real vr = (x[0]*u(IM1,k,j,i)+x[1]*u(IM2,k,j,i)
+                         +x[2]*u(IM3,k,j,i))/(rho*r);
+        Real flux = rho*vr;
+        if (quantity == 0) {
+          const Real grad[6] = {
+            (er(k,j,i)-std::max(er(k,j,i-1), TINY_NUMBER))/dx[0],
+            (std::max(er(k,j,i+1), TINY_NUMBER)-er(k,j,i))/dx[0],
+            (er(k,j,i)-std::max(er(k,j-1,i), TINY_NUMBER))/dx[1],
+            (std::max(er(k,j+1,i), TINY_NUMBER)-er(k,j,i))/dx[1],
+            (er(k,j,i)-std::max(er(k-1,j,i), TINY_NUMBER))/dx[2],
+            (std::max(er(k+1,j,i), TINY_NUMBER)-er(k,j,i))/dx[2]};
+          flux = 0.0;
+          for (int f=0; f<6; ++f) flux -= 0.5*x[f/2]/r*d(f,k,j,i)*grad[f];
+        } else if (quantity == 1) {
+          const Real internal = u(IEN,k,j,i)-0.5/rho*(SQR(u(IM1,k,j,i))
+              +SQR(u(IM2,k,j,i))+SQR(u(IM3,k,j,i)));
+          flux = (internal+block->phydro->w(IPR,k,j,i))*vr;
+        }
+        sum += flux*volume/width;
+      }
+  const bool mass_flux = index > 0 && (index-1)%3 == 2;
+  return sum*(mass_flux ? rho_unit : pressure_unit)*velocity_unit*SQR(length_unit);
+}
+
 void UpdateTaperRadiationDiagnostics(MeshBlock* block) {
   constexpr int kDiffusionHeating = 19;
   constexpr int kThermalExchange = 20;
@@ -2510,6 +2582,19 @@ void Mesh::InitUserMeshData(ParameterInput* pin) {
                           "core_region_full_force_error2");
   EnrollUserHistoryOutput(kCoreForceHistoryStart+1, HistoryGravityDiagnostic,
                           "core_region_full_force_norm2");
+#endif
+#if NRMGFLD_ENABLED
+  const char* transport_names[kTransportHistoryCount] = {
+    "boundary_radiative_luminosity_erg_s",
+    "shell400_radiative_luminosity_erg_s", "shell400_gas_enthalpy_luminosity_erg_s",
+    "shell400_mass_flux_g_s",
+    "shell800_radiative_luminosity_erg_s", "shell800_gas_enthalpy_luminosity_erg_s",
+    "shell800_mass_flux_g_s",
+    "shell1100_radiative_luminosity_erg_s", "shell1100_gas_enthalpy_luminosity_erg_s",
+    "shell1100_mass_flux_g_s"};
+  for (int n=0; n<kTransportHistoryCount; ++n)
+    EnrollUserHistoryOutput(kTransportHistoryStart+n, HistoryTransportBudget,
+                           transport_names[n]);
 #endif
   if (Globals::my_rank == 0) {
     std::cout << std::scientific << std::setprecision(8)

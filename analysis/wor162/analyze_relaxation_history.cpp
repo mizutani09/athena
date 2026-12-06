@@ -83,9 +83,22 @@ History ReadHistory(const std::string& filename,
   // original header was written, so extend an external legacy header when
   // the row width identifies exactly that schema change.
   if (!header_filename.empty()
-      && history.rows.front().size() == history.names.size()+2) {
+      && (history.rows.front().size() == history.names.size()+2
+          || history.rows.front().size() == history.names.size()+12)) {
     history.names.push_back("core_region_full_force_error2");
     history.names.push_back("core_region_full_force_norm2");
+  }
+  if (!header_filename.empty()
+      && history.rows.front().size() == history.names.size()+10) {
+    const char* transport[] = {
+      "boundary_radiative_luminosity_erg_s",
+      "shell400_radiative_luminosity_erg_s", "shell400_gas_enthalpy_luminosity_erg_s",
+      "shell400_mass_flux_g_s",
+      "shell800_radiative_luminosity_erg_s", "shell800_gas_enthalpy_luminosity_erg_s",
+      "shell800_mass_flux_g_s",
+      "shell1100_radiative_luminosity_erg_s", "shell1100_gas_enthalpy_luminosity_erg_s",
+      "shell1100_mass_flux_g_s"};
+    for (const char* name : transport) history.names.push_back(name);
   }
   for (const std::vector<double>& row : history.rows) {
     if (row.size() != history.names.size()) {
@@ -169,10 +182,10 @@ WindowStats SummarizeWindow(const std::vector<double>& times,
 
 int main(int argc, char** argv) {
   try {
-    if (argc != 4 && argc != 5 && argc != 6) {
+    if (argc < 4 || argc > 7) {
       std::cerr << "usage: " << argv[0]
                 << " INPUT.hst OUTPUT.csv SUMMARY.json [TDYN_SECONDS]"
-                   " [HEADER.hst]\n";
+                   " [HEADER.hst] [LATE_WINDOW_TDYN]\n";
       return 2;
     }
     const double dynamical_time = argc >= 5
@@ -180,7 +193,10 @@ int main(int argc, char** argv) {
     if (!(dynamical_time > 0.0)) {
       throw std::invalid_argument("dynamical time must be positive");
     }
-    const History h = ReadHistory(argv[1], argc == 6 ? argv[5] : "");
+    const double late_window_tdyn = argc >= 7 ? std::stod(argv[6]) : 1.0;
+    if (!(late_window_tdyn > 0.0) || !std::isfinite(late_window_tdyn))
+      throw std::invalid_argument("late window must be finite and positive");
+    const History h = ReadHistory(argv[1], argc >= 6 ? argv[5] : "");
     const std::size_t time = Column(h, "time");
     const std::size_t mass = Column(h, "mapped_stellar_mass_g");
     const std::size_t angular_momentum = Column(h, "mapped_Jz_g_cm2_s");
@@ -605,7 +621,7 @@ int main(int argc, char** argv) {
     const double history_duration_tdyn =
         (sample_times.back()-sample_times.front())/dynamical_time_code;
     const double late_window_start = std::max(
-        sample_times.front(), sample_times.back()-dynamical_time_code);
+        sample_times.front(), sample_times.back()-late_window_tdyn*dynamical_time_code);
     const double late_window_duration_tdyn =
         (sample_times.back()-late_window_start)/dynamical_time_code;
     const WindowStats late_radial_ke = SummarizeWindow(
