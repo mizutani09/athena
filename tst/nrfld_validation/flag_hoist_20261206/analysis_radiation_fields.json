@@ -1,0 +1,47 @@
+{
+  "job_id": 356990,
+  "cycle": 16,
+  "time": 0.0016,
+  "variable_names": [
+    "Er",
+    "egas"
+  ],
+  "datasets": [
+    {
+      "dataset": "Levels",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "LogicalLocations",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "user_out_var",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x1f",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x1v",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x2f",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x2v",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x3f",
+      "bitwise_equal": true
+    },
+    {
+      "dataset": "x3v",
+      "bitwise_equal": true
+    }
+  ]
+}
