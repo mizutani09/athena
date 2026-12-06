@@ -704,6 +704,7 @@ bool NRFLDDriver::BackwardErrorRetryGate(Real target, Real &raw_total_max,
 
 void NRFLDDriver::RunCommittedDiagnostic() {
   if (vnr_.empty() || dt_ <= 0.0) return;
+  const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
   FLD *first = static_cast<NRFLD*>(vnr_.front())->pmy_block_->prfld;
   if (std::getenv("ATHENA_NRFLD_ENERGY_LEDGER") != nullptr
       && ((first->is_couple && !first->only_rad && !first->fixed_u_rad)
@@ -746,7 +747,7 @@ void NRFLDDriver::RunCommittedDiagnostic() {
               } else {
                 face_term = nr->CenteredInterfaceFaceTerm(
                     nr->u_,face_coeff[face],neighbor[face],center,
-                    face,k,j,i);
+                    face,k,j,i,centered_face_trial);
               }
               face_sum += face_term;
               if (interface_ledger &&
@@ -1119,6 +1120,9 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
   Real dy = pmy_block_->pcoord->dx2f(js);
   Real dz = pmy_block_->pcoord->dx3f(ks);
   const NRFLDGeometry geometry(pmy_block_);
+  // The interface mode is fixed throughout this coefficient pass. Evaluate
+  // its environment-backed flag once, outside the face-opacity cell loop.
+  const bool series_resistance = NRFLDPrototype::SeriesResistance();
   Real idx = 1.0/dx;
   Real idy = pmy_block_->block_size.nx2 > 1 ? 1.0/dy : 0.0;
   Real idz = pmy_block_->block_size.nx3 > 1 ? 1.0/dz : 0.0;
@@ -1135,7 +1139,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
     const bool at_boundary = face < 2 ? (face == 0 ? i == is : i == ie)
         : face < 4 ? (face == 2 ? j == js : j == je)
         : (face == 4 ? k == ks : k == ke);
-    if (NRFLDPrototype::SeriesResistance()) {
+    if (series_resistance) {
       // Experimental diffusion resistance, derived for a fixed limiter.
       // With a variable limiter this is an exploratory effective opacity.
       // At equal-width
@@ -1397,8 +1401,9 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
 
 long double NRFLD::CenteredInterfaceFaceTerm(const AthenaArray<Real> &state,
                                      Real coefficient, Real neighbor, Real center,
-                                     int face, int k, int j, int i) const {
-  if (!NRFLDPrototype::CenteredFaceTrial())
+                                     int face, int k, int j, int i,
+                                     bool centered_face_trial) const {
+  if (!centered_face_trial)
     return coefficient*(neighbor-center);
   MeshBlock *mb=pmy_block_;
   const bool at_face[6]={i==mb->is,i==mb->ie,j==mb->js,j==mb->je,
@@ -1442,6 +1447,7 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
   Real dx = pmy_block_->pcoord->dx1f(is);
   Real idx2 = 1.0/(dx*dx);
   const NRFLDGeometry geometry(pmy_block_);
+  const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
   for (int k=ks; k<=ke; k++) {
     for (int j=js; j<=je; j++) {
 #pragma omp simd
@@ -1494,7 +1500,7 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
           } else {
             diff_term += CenteredInterfaceFaceTerm(
                 u_rad_new,face_coeff[face],neighbor[face],center,
-                face,k,j,i);
+                face,k,j,i,centered_face_trial);
           }
         }
         diff_term *= idx2;
@@ -1743,6 +1749,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
   Real idx2 = 1.0/SQR(dx);
   const NRFLDGeometry geometry(pmb);
   Real dt = pmy_driver_->dt_;
+  const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
 
 #pragma omp parallel for num_threads(pmy_driver_->nthreads_) if (th && (ku-kl) >= minth_)
   for (int k=kl; k<=ku; k++) {
@@ -1777,7 +1784,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
           } else {
             face_term = CenteredInterfaceFaceTerm(
                 u,matrix_face[face],neighbor[face],center,
-                face,k,j,i);
+                face,k,j,i,centered_face_trial);
           }
           diff_term += face_term;
           diff_abs_term += std::abs(face_term);

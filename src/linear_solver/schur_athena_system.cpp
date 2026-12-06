@@ -109,7 +109,8 @@ void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
 
 void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector &y) const {
     StoreCorrection(x);
-    if (NRFLDPrototype::CenteredFaceTrial())
+    const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
+    if (centered_face_trial)
       static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
           ->SyncCorrectionFaceMoments();
     if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {
@@ -161,7 +162,7 @@ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector 
       for (int k = pmb->ks; k <= pmb->ke; ++k) {
         for (int j = pmb->js; j <= pmb->je; ++j) {
           for (int i = pmb->is; i <= pmb->ie; ++i) {
-            if (NRFLDPrototype::CenteredFaceTrial()) {
+            if (centered_face_trial) {
               const long double center = delta(k,j,i);
               long double face_sum = coeff(linearSolver::DCCF,k,j,i);
               long double centered_value = static_cast<long double>(
@@ -174,7 +175,8 @@ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector 
                 face_sum += flux;
                 centered_value -= static_cast<long double>(fac)
                     *static_cast<NRFLD*>(pmb->pnr)->CenteredInterfaceFaceTerm(
-                        delta,-flux,neighbor[face],center,face,k,j,i);
+                        delta,-flux,neighbor[face],center,face,k,j,i,
+                        centered_face_trial);
                 centered_value += static_cast<long double>(
                     coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
               }

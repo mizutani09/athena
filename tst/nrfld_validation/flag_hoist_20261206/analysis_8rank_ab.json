@@ -1,0 +1,76 @@
+{
+  "job_id": 356995,
+  "runs": [
+    {
+      "variant": "frozen",
+      "repeat": 0,
+      "wall_seconds_per_step": 2.117079553132256,
+      "implicit_seconds_per_step_rank_mean": 1.7439522284490523,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    },
+    {
+      "variant": "frozen",
+      "repeat": 1,
+      "wall_seconds_per_step": 2.1205559908257174,
+      "implicit_seconds_per_step_rank_mean": 1.7453571753828632,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    },
+    {
+      "variant": "frozen",
+      "repeat": 2,
+      "wall_seconds_per_step": 2.137271182037269,
+      "implicit_seconds_per_step_rank_mean": 1.7626072056824342,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    },
+    {
+      "variant": "corrected",
+      "repeat": 0,
+      "wall_seconds_per_step": 0.7875504191654424,
+      "implicit_seconds_per_step_rank_mean": 0.41900474042825714,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    },
+    {
+      "variant": "corrected",
+      "repeat": 1,
+      "wall_seconds_per_step": 0.7951089673675596,
+      "implicit_seconds_per_step_rank_mean": 0.42475954646167036,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    },
+    {
+      "variant": "corrected",
+      "repeat": 2,
+      "wall_seconds_per_step": 0.79243684161144,
+      "implicit_seconds_per_step_rank_mean": 0.4223804516640181,
+      "fgmres_iterations": 91,
+      "max_true_linear_residual": 9.860345220110006e-09,
+      "max_nonlinear_residual": 1.1716684693969635e-10,
+      "backup_events": 0
+    }
+  ],
+  "summary": {
+    "frozen": {
+      "wall_seconds_per_step_median": 2.1205559908257174,
+      "implicit_seconds_per_step_rank_mean_median": 1.7453571753828632
+    },
+    "corrected": {
+      "wall_seconds_per_step_median": 0.79243684161144,
+      "implicit_seconds_per_step_rank_mean_median": 0.4223804516640181
+    }
+  },
+  "frozen_to_corrected_wall_speedup": 2.675993693722662
+}

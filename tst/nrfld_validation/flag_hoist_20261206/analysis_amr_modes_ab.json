@@ -1,0 +1,166 @@
+{
+  "default_amr": {
+    "logs": [
+      {
+        "variant": "baseline",
+        "fgmres_iterations": [
+          6,
+          6
+        ],
+        "max_true_linear_residual": 4.101919216033618e-09,
+        "interface_mode_lines": [
+          "[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default"
+        ]
+      },
+      {
+        "variant": "candidate",
+        "fgmres_iterations": [
+          6,
+          6
+        ],
+        "max_true_linear_residual": 4.101919216033618e-09,
+        "interface_mode_lines": [
+          "[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "dataset": "Levels",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "LogicalLocations",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "user_out_var",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x1f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x1v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x2f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x2v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x3f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x3v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      }
+    ]
+  },
+  "centered_series": {
+    "logs": [
+      {
+        "variant": "baseline",
+        "fgmres_iterations": [
+          6,
+          6
+        ],
+        "max_true_linear_residual": 4.10191928766667e-09,
+        "interface_mode_lines": [
+          "[NRFLD_INTERFACE_MODE] path=conservative selection=explicit_prototype"
+        ]
+      },
+      {
+        "variant": "candidate",
+        "fgmres_iterations": [
+          6,
+          6
+        ],
+        "max_true_linear_residual": 4.101919287654946e-09,
+        "interface_mode_lines": [
+          "[NRFLD_INTERFACE_MODE] path=conservative selection=explicit_prototype"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "dataset": "Levels",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "LogicalLocations",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "user_out_var",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x1f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x1v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x2f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x2v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x3f",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      },
+      {
+        "dataset": "x3v",
+        "bitwise_equal": true,
+        "max_abs_difference": 0.0,
+        "max_difference_over_field_scale": 0.0
+      }
+    ]
+  }
+}

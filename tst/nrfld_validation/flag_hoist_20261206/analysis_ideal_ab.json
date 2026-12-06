@@ -1,0 +1,300 @@
+{
+  "runs": [
+    {
+      "variant": "baseline",
+      "repeat": 0,
+      "wall_seconds_per_step": 2.104857310419902,
+      "explicit_seconds_per_step": 0.29448165559830763,
+      "fld_solve_seconds_per_step": 1.7538509504403919,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 711.74609375
+    },
+    {
+      "variant": "baseline",
+      "repeat": 1,
+      "wall_seconds_per_step": 2.076979136156539,
+      "explicit_seconds_per_step": 0.29326578974723816,
+      "fld_solve_seconds_per_step": 1.7303242297998318,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 715.6171875
+    },
+    {
+      "variant": "baseline",
+      "repeat": 2,
+      "wall_seconds_per_step": 2.100895803173383,
+      "explicit_seconds_per_step": 0.2950444139229755,
+      "fld_solve_seconds_per_step": 1.751636736576135,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 711.59375
+    },
+    {
+      "variant": "candidate",
+      "repeat": 0,
+      "wall_seconds_per_step": 0.6092505761732657,
+      "explicit_seconds_per_step": 0.2914981778245419,
+      "fld_solve_seconds_per_step": 0.26505532405960064,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 709.66015625
+    },
+    {
+      "variant": "candidate",
+      "repeat": 1,
+      "wall_seconds_per_step": 0.5974391842105736,
+      "explicit_seconds_per_step": 0.29180393209680916,
+      "fld_solve_seconds_per_step": 0.2535626727311561,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 711.8046875
+    },
+    {
+      "variant": "candidate",
+      "repeat": 2,
+      "wall_seconds_per_step": 0.598077866792058,
+      "explicit_seconds_per_step": 0.2918542608929177,
+      "fld_solve_seconds_per_step": 0.2520355371447901,
+      "newton_iterations": 15,
+      "fgmres_iterations": 106,
+      "max_true_linear_residual": 3.9047836165788466e-09,
+      "max_nonlinear_residual": 1.171667976339894e-10,
+      "peak_rss_mib": 711.69140625
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "wall_seconds_per_step_median": 2.100895803173383,
+      "explicit_seconds_per_step_median": 0.29448165559830763,
+      "fld_solve_seconds_per_step_median": 1.751636736576135
+    },
+    "candidate": {
+      "wall_seconds_per_step_median": 0.598077866792058,
+      "explicit_seconds_per_step_median": 0.29180393209680916,
+      "fld_solve_seconds_per_step_median": 0.2535626727311561
+    }
+  },
+  "field_checks": [
+    {
+      "repeat": 0,
+      "dataset": "B",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "Levels",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "LogicalLocations",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "prim",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x1f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x1v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x2f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x2v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x3f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 0,
+      "dataset": "x3v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "B",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "Levels",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "LogicalLocations",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "prim",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x1f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x1v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x2f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x2v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x3f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 1,
+      "dataset": "x3v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "B",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "Levels",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "LogicalLocations",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "prim",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x1f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x1v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x2f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x2v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x3f",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    },
+    {
+      "repeat": 2,
+      "dataset": "x3v",
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "max_difference_over_field_scale": 0.0
+    }
+  ]
+}

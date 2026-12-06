@@ -97,7 +97,8 @@ class NRFLD : public NewtonRaphson {
                        bool th) final;
   long double CenteredInterfaceFaceTerm(const AthenaArray<Real> &state,
                                  Real coefficient, Real neighbor, Real center,
-                                 int face, int k, int j, int i) const;
+                                 int face, int k, int j, int i,
+                                 bool centered_face_trial) const;
   void CalculateAdditionalDefectNorms(Real &l2_sum, Real &max_norm,
                                       bool &active, bool &finite) const final;
   bool PrimaryDefectIsGas() const final;
