@@ -55,7 +55,10 @@ independent provenance; they are not bundled with this source checkout.
 ## Solver settings
 
 The native 3D path uses `linear_solver=fgmres` with MG V-cycle
-preconditioning. The tested tabular-EOS adaptive example specifies:
+preconditioning. When omitted, the source uses a true-relative-residual
+target `1e-8`, restart 20, at most 200 iterations and one MG V-cycle;
+these are defaults, not guaranteed settings for any historical run. The
+tested tabular-EOS adaptive example instead specifies:
 
 ```ini
 <nrfld>
