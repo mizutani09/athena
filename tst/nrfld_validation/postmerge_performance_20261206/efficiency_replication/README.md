@@ -48,3 +48,23 @@ Job 357106 has completed: its five one-node step times are 1.1683,
 closely with the original three-run median 1.1854. Job 357107 remains
 queued for twenty dedicated nodes; no combined eight-repeat efficiency
 is claimed until its rank records and solver logs pass validation.
+
+## Code-side closure audit
+
+The fixed `src/` tree is unchanged by this follow-up. The earlier
+release-qualification report records completed general regression on
+its explicitly named predecessor tree, while the flag-hoist report
+records targeted bitwise field/AMR and matched timing gates for the
+three-file source delta. The final-code campaign has 60/60 production
+windows passing convergence and timing checks. `SOURCE_VERSION.md`,
+the release-qualification header and the dated reproducibility
+inventory now identify the later measured tree without pretending
+the older broad test suite ran on it. Figure 11's plotted values and
+Table 1 remain fixed unless the supplementary repeats reveal a
+specific problem.
+
+Remaining decisions are with the author/paper team: whether to adopt
+the proposed Figure/Table text, the formal release name/tag/DOI and
+external table redistribution terms. No solver edit, new optimization,
+strong-scaling campaign or Princeton upstream action follows from
+the present code-side evidence.
