@@ -82,7 +82,11 @@ and radiation-energy values are positive. The field comparison is saved as
 `matched_ideal_initial_state_validation.json`.
 This result must not be merged with or described as a continuation of the
 historical roughly 6× table-EOS result, which came from a different source,
-opacity treatment and build.
+opacity treatment and build. The earlier job also used `dt=1e-5`, an
+explicit `-qno-openmp-simd` build option and a shared node; the present
+ideal-gas control uses `dt=1e-4`, the normal release vectorization flags and
+an exclusive allocation. The two ratios answer different physical and
+measurement questions.
 
 ## Numerical screening and exclusions
 
@@ -90,7 +94,11 @@ The final 1-rank pilot converged for HD, MHD and MHD+FLD. A separate
 output-enabled MHD+FLD pilot found finite, positive density, pressure and
 radiation energy, mass drift `6.03e-15`, and gas-plus-radiation energy drift
 `-1.93e-10` over four steps. The timestep is well below the explicit CFL
-limit for the common physical state. The production validator checks every
+limit for the common physical state.
+The four-cycle pilot elapsed times and peak RSS were 1.42 s/222 MiB (HD),
+1.14 s/289 MiB (MHD), and 9.94 s/743 MiB (MHD+FLD); these include setup
+and output and are not used as performance results. The production validator
+checks every
 rank's 30-step window, timestep, cell count and completion, and the logged
 nonlinear and true linear convergence. Every completed weak-scaling run is
 valid. Early pilots using the separate `nrfld_performance` PGen failed strict
