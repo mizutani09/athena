@@ -238,7 +238,18 @@ void NewtonRaphson::ProlongateBoundary(Real dt) {
             for (int z=0; z<2; ++z)
               for (int y=0; y<2; ++y)
                 for (int x=0; x<2; ++x)
-                  u_(fk+z,fj+y,fi+x)=mean+theta*(u_(fk+z,fj+y,fi+x)-mean);
+                  {
+                    // Form the cancellation-prone convex scaling with extra
+                    // precision, then enforce its mathematical lower bound.
+                    // Every member of this group has at least one ghost
+                    // index, so this does not alter an owning active cell.
+                    const long double parent = mean;
+                    const long double child = u_(fk+z,fj+y,fi+x);
+                    const long double limiter = theta;
+                    const Real bounded = static_cast<Real>(
+                        parent + limiter*(child-parent));
+                    u_(fk+z,fj+y,fi+x) = std::max(bounded, TINY_NUMBER);
+                  }
             clipped+=8;
           }
     if (clipped > 0)
