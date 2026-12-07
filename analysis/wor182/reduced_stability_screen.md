@@ -1,5 +1,12 @@
 # Reduced stability screens
 
+## 2026-12-07: common solver / pressure-floor correction
+
+最新の検証は [エネルギー・人工大気監査](energy_atmosphere_review_20261207.md)。
+共通ソルバ統合、保存的粗細面演算子、低圧力floorの別branchへ移行した。
+旧長期runには粗細面非保存と人工的なfloor加熱があるため、安定性の認定は保留。
+長期比較357796/357798/357799/357810を参照。
+
 ### 重要な運用上の訂正：旧P-large-aジョブ
 
 2026-12-07 12:52 JSTに355864を再確認したところ、Slurm上のRUNNING表示に
