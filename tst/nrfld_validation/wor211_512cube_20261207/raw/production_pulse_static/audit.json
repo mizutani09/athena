@@ -1,0 +1,43 @@
+{
+  "stages": [
+    {
+      "stage": 0,
+      "job_id": "357781",
+      "nr_calls": 24592,
+      "fgmres_calls": 49615,
+      "fgmres_iterations": 112449,
+      "max_true_linear_residual": 9.996919401436663e-09,
+      "backup_events": 0,
+      "end_time_code": 762.6936888492548,
+      "end_cycle": 24592,
+      "termination": "Terminating on wall-time limit",
+      "peak_rank_rss_mib": 692.12890625
+    },
+    {
+      "stage": 1,
+      "job_id": "358338",
+      "nr_calls": 4028,
+      "fgmres_calls": 8056,
+      "fgmres_iterations": 16112,
+      "max_true_linear_residual": 1.3084403933711454e-09,
+      "backup_events": 0,
+      "end_time_code": 906.75278,
+      "end_cycle": 28620,
+      "termination": "Terminating on time limit",
+      "peak_rank_rss_mib": 774.21875
+    }
+  ],
+  "newton_calls": 28620,
+  "newton_iterations": 57671,
+  "fgmres_calls": 57671,
+  "fgmres_iterations": 128561,
+  "mg_vcycles_inferred": 128561,
+  "max_true_linear_residual": 9.996919401436663e-09,
+  "max_final_nonlinear_l2": 8.902798602342507e-10,
+  "max_final_nonlinear_max": 9.975425781872894e-09,
+  "backup_events": 0,
+  "relaxed_accepts": 0,
+  "peak_rank_rss_mib": 774.21875,
+  "cycles": 28620,
+  "status": "passed"
+}
