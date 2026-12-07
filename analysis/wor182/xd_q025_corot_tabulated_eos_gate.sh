@@ -169,6 +169,9 @@ printf 'atmosphere_temperature_k=%s\natmosphere_pressure_from_eos=%s\natmosphere
   "${WOR182_LUMINOSITY_RAMP_START:-0}" \
   "${WOR182_LUMINOSITY_RAMP_DURATION:-0}" >> "$run/run_config.txt"
 
+printf 'radiation_external_temperature=%s\n' \
+  "${WOR182_EXTERNAL_RADIATION_TEMPERATURE:-100}" >> "$run/run_config.txt"
+
 set +e
 /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o "$run/time.log" \
   srun -n"$SLURM_NTASKS" --ntasks-per-node="$tasks_per_node" \
@@ -179,6 +182,7 @@ set +e
   "${mesh_arguments[@]}" \
   problem/scf_profile_file="$profile_file" \
   problem/angular_velocity_rad_s="$angular_velocity" \
+  problem/radiation_external_temperature="${WOR182_EXTERNAL_RADIATION_TEMPERATURE:-100}" \
   problem/atmosphere_temperature_k="${WOR182_ATMOSPHERE_TEMPERATURE:-1.0e4}" \
   problem/atmosphere_pressure_from_eos="${WOR182_ATMOSPHERE_PRESSURE_FROM_EOS:-false}" \
   problem/atmosphere_planck_taper_enabled="${WOR182_PLANCK_TAPER_ENABLED:-true}" \
