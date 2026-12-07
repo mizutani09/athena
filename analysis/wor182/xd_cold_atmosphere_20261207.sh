@@ -35,6 +35,12 @@ export WOR182_RADIATIVE_SURFACE_MATCH_DENSITY=1.0e-9
 export WOR182_LUMINOSITY_RAMP_START=0 WOR182_LUMINOSITY_RAMP_DURATION=0
 case "$variant" in
  cold3000) ;;
+ cold1000_lowpfloor)
+  export WOR182_ATMOSPHERE_TEMPERATURE=1000 WOR182_PRESSURE_FLOOR=1.0e-12 ;;
+ cold3000_lowpfloor)
+  export WOR182_PRESSURE_FLOOR=1.0e-12 ;;
+ cold3000_lowpfloor_ramp)
+  export WOR182_PRESSURE_FLOOR=1.0e-12 WOR182_LUMINOSITY_RAMP_DURATION=1410.18093 ;;
  cold1000_matched_lowpfloor)
   export WOR182_ATMOSPHERE_TEMPERATURE=1000 WOR182_EXTERNAL_RADIATION_TEMPERATURE=1000
   export WOR182_PRESSURE_FLOOR=1.0e-12 ;;
@@ -56,8 +62,8 @@ case "$phase" in
   options=(--partition=M-debug --nodes=1 --ntasks=56 --time=00:15:00) ;;
  screen)
   export WOR182_PREFLIGHT_JOB=${3:?completed debug preflight}
-  export WOR182_NLIM=-1 WOR182_TLIM=1410.18093
-  options=(--partition="${WOR182_SCREEN_PARTITION:-M-test-a}" --nodes=1 --ntasks=56 --time=00:30:00) ;;
+  export WOR182_NLIM=-1 WOR182_TLIM=${WOR182_SCREEN_TLIM:-1410.18093}
+  options=(--partition="${WOR182_SCREEN_PARTITION:-M-test-a}" --nodes=1 --ntasks=56 --time="${WOR182_SCREEN_WALLTIME:-00:30:00}") ;;
  long)
   export WOR182_PREFLIGHT_JOB=${3:?completed debug preflight}
   export WOR182_NLIM=-1 WOR182_TLIM=4700.6031
