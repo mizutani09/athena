@@ -43,6 +43,10 @@ xorder=${WOR182_XORDER:-4wz}
 restart_dcycle=${WOR182_RESTART_DCYCLE:-100}
 history_dcycle=${WOR182_HISTORY_DCYCLE:-1}
 slice_output_dt=${WOR182_SLICE_OUTPUT_DT:--1}
+positivity_arguments=()
+if [[ -n ${WOR182_EXPLICIT_POSITIVITY_DIAGNOSTICS+x} ]]; then
+  positivity_arguments+=(fld/explicit_positivity_diagnostics="$WOR182_EXPLICIT_POSITIVITY_DIAGNOSTICS")
+fi
 fgmres_threshold=${WOR182_FGMRES_THRESHOLD:-1.0e-4}
 fgmres_restart=${WOR182_FGMRES_RESTART:-20}
 fgmres_max_iterations=${WOR182_FGMRES_MAX_ITERATIONS:-200}
@@ -164,6 +168,8 @@ printf 'repository=%s\nathena_binary=%s\nathena_sha256=%s\nrestart=%s\ninput=%s\
   "$tasks_per_node" "$job_nodes" "$launch_tasks" \
   "$slurm_ntasks_environment" \
   > "$run/run_config.txt"
+printf 'explicit_positivity_diagnostics=%s\n' \
+  "${WOR182_EXPLICIT_POSITIVITY_DIAGNOSTICS:-input}" >> "$run/run_config.txt"
 
 set +e
 restart_arguments=(-r "$restart")
@@ -183,6 +189,7 @@ export ATHENA_RESTART_INDEPENDENT_IO="$restart_independent_io"
   time/ncycle_out=1 \
   fld/include_mixed_frame_terms="$mixed_frame_terms" \
   fld/mixed_frame_transport="$mixed_frame_transport" \
+  "${positivity_arguments[@]}" \
   nrfld/linear_solver=fgmres nrfld/fgmres_threshold="$fgmres_threshold" \
   nrfld/fgmres_restart="$fgmres_restart" \
   nrfld/fgmres_max_iterations="$fgmres_max_iterations" \
