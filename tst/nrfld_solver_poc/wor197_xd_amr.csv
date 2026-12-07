@@ -1,0 +1,15 @@
+case,solver,ranks,nodes,cycles,initial_blocks,final_blocks,linear_solves,inner_iterations_sum,max_relative_residual,residual_kind,field_scaled_diff_vs_native,field_scaled_diff_vs_1node,field_scaled_diff_vs_local4,lis_solve_seconds_sum,lis_peak_rank_rss_mib,result
+static_3d,native_fgmres,8,1,4,72,72,4,26,9.160042326e-09,reported,0.00000000000000000e+00,,,,,PASS
+static_3d,lis_fgmres,8,1,4,72,72,4,26,9.160042325e-09,independent_true,2.00843423655417451e-16,,,2.440198510e-01,222.441406,PASS
+adaptive_3d,native_fgmres,8,1,6,72,16,6,31,9.661665616e-09,reported,0.00000000000000000e+00,,,,,PASS
+adaptive_3d,lis_fgmres,8,1,6,72,16,6,31,9.661665559e-09,independent_true,1.01523002348295168e-16,,,2.055332250e-01,222.914062,PASS
+adaptive_3d,lis_bicgstab,8,1,6,72,16,6,63,9.618258223e-09,independent_true,1.24325068675722268e-12,,,6.697814600e-02,223.562500,PASS
+adaptive_3d,lis_orthomin,8,1,6,72,16,6,105,7.440089705e-09,independent_true,1.26426594824331971e-12,,,6.545306200e-02,225.214844,PASS
+adaptive_3d_2node,native_fgmres,8,2,6,72,16,6,31,9.661665616e-09,reported,0.00000000000000000e+00,0.00000000000000000e+00,,,,PASS
+adaptive_3d_2node,lis_fgmres,8,2,6,72,16,6,31,9.661665561e-09,independent_true,1.01523002348295168e-16,0.00000000000000000e+00,,1.173233230e-01,216.640625,PASS
+static_cuboid_2node,native_fgmres,8,2,4,50,50,4,33,9.164769677e-09,reported,0.00000000000000000e+00,,,,,PASS
+static_cuboid_2node,lis_fgmres,8,2,4,50,50,4,33,9.164769714e-09,independent_true,2.00671378558166938e-16,,,1.470644860e-01,197.460938,PASS
+adaptive_cuboid_2node,native_fgmres,8,2,6,50,36,6,37,9.134626723e-09,reported,0.00000000000000000e+00,,0.00000000000000000e+00,,,PASS
+adaptive_cuboid_2node,lis_fgmres,8,2,6,50,36,6,37,9.134626730e-09,independent_true,0.00000000000000000e+00,,2.02488608551913444e-16,1.536680630e-01,215.472656,PASS
+adaptive_cuboid_2node,lis_bicgstab,8,2,6,50,36,6,83,8.722495884e-09,independent_true,4.54283193286217779e-13,,,6.154365600e-02,215.265625,PASS
+adaptive_cuboid_2node,lis_orthomin,8,2,6,50,36,6,134,9.834691609e-09,independent_true,6.92511041247543924e-13,,,6.885042000e-02,215.710938,PASS

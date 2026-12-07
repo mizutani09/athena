@@ -1,0 +1,23 @@
+{
+  "source_tree": "fd6d725904a98398c44295ec9eae944fac9374b8",
+  "binary_sha256": "d5e9d2806654d85ba7b1ecece88ee9d13687654ed2476bb38f9203862acdb979",
+  "input_sha256": "aad81db83087d27351db59ef70b9b14a68e8a2dc3e6fc164a4cb73e8d413e7e6",
+  "run_log_sha256": "592437685cbefa12cd0b5bafe7af9e44b487ce03e86cf5a066343104895372c8",
+  "ranks": 2,
+  "cycles": 1,
+  "newton_statuses": [
+    "dt_zero_initialization",
+    "dt_zero_initialization",
+    "dt_zero_initialization",
+    "converged"
+  ],
+  "linear_true_relative_residuals": [
+    1.7739241370152457e-08,
+    5.7348670354221436e-08
+  ],
+  "linear_inexact_caps": [
+    1e-07,
+    1e-07
+  ],
+  "terminated_on_cycle_limit": true
+}

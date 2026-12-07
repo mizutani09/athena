@@ -139,8 +139,10 @@ void SetHydroStaticBoundary(AthenaArray<Real> &prim, int ngh, bool inner,
 
 void ConstantOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Real> &prim) {
   FLD *prfld = pmb->prfld;
-  int kl = pmb->ks - NGHOST, ku = pmb->ke + NGHOST;
-  int jl = pmb->js - NGHOST, ju = pmb->je + NGHOST;
+  int kl = pmb->ks, ku = pmb->ke;
+  int jl = pmb->js, ju = pmb->je;
+  if (pmb->block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (pmb->block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = pmb->is - NGHOST, iu = pmb->ie + NGHOST;
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
@@ -277,8 +279,16 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
                           hydro_p_floor);
 
   kappa_sim = kappa_phys * leng_unit;
-  // delta_tau = beta*c*kappa*dt = 3e-4, so 1000 cycles reach tau=0.3.
-  fixed_dt_sim = 3.0e-4 / (beta_marshak * c_light_sim * kappa_sim);
+  // delta_tau = beta*c*kappa*dt. The default reaches tau=0.3 in 1000 cycles;
+  // smaller values permit independent time-error and spatial-error studies.
+  const Real delta_tau_target = pin->GetOrAddReal("problem", "delta_tau", 3.0e-4);
+  if (!(delta_tau_target > 0.0) || !std::isfinite(delta_tau_target)) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR in nrfld_marshak: problem/delta_tau must be "
+        << "finite and positive." << std::endl;
+    ATHENA_ERROR(msg);
+  }
+  fixed_dt_sim = delta_tau_target / (beta_marshak * c_light_sim * kappa_sim);
 
   EnrollUserFLDBoundaryFunction(BoundaryFace::inner_x1, FLDFixedInnerX1);
   EnrollUserFLDBoundaryFunction(BoundaryFace::outer_x1, FLDFixedOuterX1);
@@ -313,8 +323,10 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
 
 void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   constexpr Real c_ph_dim = 2.99792458e10;
-  int kl = ks - NGHOST, ku = ke + NGHOST;
-  int jl = js - NGHOST, ju = je + NGHOST;
+  int kl = ks, ku = ke;
+  int jl = js, ju = je;
+  if (block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = is - NGHOST, iu = ie + NGHOST;
 
   for (int k = kl; k <= ku; ++k) {
@@ -412,8 +424,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 void MeshBlock::UserWorkBeforeOutput(ParameterInput *pin) {
   constexpr Real c_ph_dim = 2.99792458e10;
   Real u_norm = 4.0 * std::max(finc_phys, TINY_NUMBER);
-  int kl = ks - NGHOST, ku = ke + NGHOST;
-  int jl = js - NGHOST, ju = je + NGHOST;
+  int kl = ks, ku = ke;
+  int jl = js, ju = je;
+  if (block_size.nx3 > 1) kl -= NGHOST, ku += NGHOST;
+  if (block_size.nx2 > 1) jl -= NGHOST, ju += NGHOST;
   int il = is - NGHOST, iu = ie + NGHOST;
 
   for (int k = kl; k <= ku; ++k) {

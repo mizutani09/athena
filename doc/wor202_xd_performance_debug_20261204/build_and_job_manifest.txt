@@ -1,0 +1,28 @@
+# The v2 stage/source_*.sha256 lines below were overwritten by canceled v3 preparation; authoritative source file hashes are in source_copy_hashes.txt. Binary hashes are unchanged.
+linear_profile_binaries
+274de464e63a525a1b330fed3611ebd3a6052e48ba33aa7930e699260bd1ffea  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries/athena_base
+261a125fd1bbf461d27f3295829156b22543305569aed7b32b3c241c705f6654  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries/athena_adaptive
+f40c2973975b68c01c70891b8d908c29c7101c92d3f26db55e62a458a8a32964  src/linear_solver/linearMG/linearMG.cpp
+012b88018ab336e52927b395ea5da03e537b9c2ec9ccdcd6ffedc7f58abaf6a3  src/linear_solver/linearMG/linearMG.cpp
+linear_profile_binaries_v4
+94401b1dfabecca884692b328994526e7e471eea1b0247d3b7df4a7b8066a861  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries_v4/athena_base
+14ed6afbcc05115a0a84d5ee2c9157eed00349400e873dab2223b53e15eb0d49  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries_v4/athena_adaptive
+012b88018ab336e52927b395ea5da03e537b9c2ec9ccdcd6ffedc7f58abaf6a3  src/linear_solver/linearMG/linearMG.cpp
+012b88018ab336e52927b395ea5da03e537b9c2ec9ccdcd6ffedc7f58abaf6a3  src/linear_solver/linearMG/linearMG.cpp
+linear_profile_binaries_v5
+21e3b101872325b8b1874fca31463f54d347d9326cc1046274669783e92f3db7  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries_v5/athena_base
+a7e7550da251c767d4cc740baf67207c6a4d286bdf3453d79dde6f04e0c542a2  /work/mizutaniks/wor202/adaptive_ab_20261204/stage/linear_profile_binaries_v5/athena_adaptive
+38007fd1d5e474ed50d27342e7e2a7e6375bf178add330feb0ab65f888b6c477  src/linear_solver/linearMG/linearMG.cpp
+38007fd1d5e474ed50d27342e7e2a7e6375bf178add330feb0ab65f888b6c477  src/linear_solver/linearMG/linearMG.cpp
+355537          M-debug          cna208     FAILED      1:0   00:00:12
+355538          M-debug          cna208     FAILED      1:0   00:06:47
+355550          M-debug          cna208     FAILED      1:0   00:00:17
+355552          M-debug          cna208  COMPLETED      0:0   00:03:11
+355554          M-debug          cna208  COMPLETED      0:0   00:06:46
+355566          M-debug          cna208  COMPLETED      0:0   00:07:10
+355572          M-debug          cna208 CANCELLED+      0:0   00:00:10
+355575          M-debug          cna208  COMPLETED      0:0   00:03:03
+355740          M-debug          cna208  COMPLETED      0:0   00:03:39
+355742          M-debug          cna208  COMPLETED      0:0   00:03:02
+355745          M-debug          cna208  COMPLETED      0:0   00:03:41
+355751          M-debug          cna208  COMPLETED      0:0   00:03:35

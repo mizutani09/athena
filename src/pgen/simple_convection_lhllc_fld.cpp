@@ -40,6 +40,7 @@
 #include "../fld/fld.hpp"
 #include "../fld/opacity_table.hpp"
 #include "../globals.hpp"
+#include "solar_top_face_opacity.hpp"
 
 
 #if !NRMGFLD_ENABLED
@@ -60,6 +61,45 @@ namespace {
   std::vector<Real> initial_profile_rho;
   std::vector<Real> initial_profile_pres;
   std::vector<Real> initial_profile_erad;
+  // Opt-in restart-independent initialization from a WOR-91 cell-average dump.
+  std::string import_uniform_volume_file;
+  std::vector<Real> import_uniform_volume;
+  int import_nx = 0, import_ny = 0, import_nz = 0;
+  void LoadUniformVolume(const std::string &path) {
+    if (sizeof(Real) != sizeof(double)) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: imported volume requires 64-bit Real.";
+      ATHENA_ERROR(msg);
+    }
+    std::ifstream stream(path, std::ios::binary);
+    int header[4] = {};
+    stream.read(reinterpret_cast<char *>(header), sizeof(header));
+    const bool known_grid =
+        (header[0] == 64 && header[1] == 64 && header[2] == 40) ||
+        (header[0] == 128 && header[1] == 128 && header[2] == 80) ||
+        (header[0] == 256 && header[1] == 256 && header[2] == 160);
+    if (!stream || !known_grid || header[3] != 7) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: invalid imported WOR-91 volume " << path;
+      ATHENA_ERROR(msg);
+    }
+    import_nx = header[0]; import_ny = header[1]; import_nz = header[2];
+    import_uniform_volume.resize(static_cast<std::size_t>(7)*import_nx*import_ny*import_nz);
+    stream.read(reinterpret_cast<char *>(import_uniform_volume.data()),
+                import_uniform_volume.size()*sizeof(Real));
+    if (!stream || stream.peek() != std::char_traits<char>::eof()) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: truncated/oversized imported WOR-91 volume " << path;
+      ATHENA_ERROR(msg);
+    }
+  }
+  inline Real ImportedValue(int var, int k, int j, int i) {
+    const std::size_t plane = static_cast<std::size_t>(import_nx)*import_ny;
+    const std::size_t cube = plane*import_nz;
+    return import_uniform_volume[static_cast<std::size_t>(var)*cube
+        + static_cast<std::size_t>(k)*plane
+        + static_cast<std::size_t>(j)*import_nx + i];
+  }
   Real noise_lx, noise_ly;
   Real bottom_inflow_speed;
   std::string profile_output;
@@ -71,6 +111,8 @@ namespace {
   std::string bottom_bc_mode;
   Real bottom_pbnd = 0.0;
   Real bottom_s_in = 0.0;
+  Real bottom_heating_cgs = 0.0;
+  bool gravity_work_face_flux = false;
   bool bottom_s_in_from_profile = true;
   Real eos_dens_pow = -1.0;
   Real bottom_cdmp = 0.95;
@@ -87,7 +129,9 @@ namespace {
   bool top_impenetrable;
   std::string top_bc_mode;
   bool verify_opacity_temperature = false;
+  bool reconstruct_top_face_opacity = false;
   Real rad_flux_cgs;
+  bool exact_bottom_radiative_flux = false;
   Real rad_top_alpha;
   Real rad_top_erad_ext;
   Real HistoryTg(MeshBlock *pmb, int iout);
@@ -116,6 +160,8 @@ namespace {
   Real HistoryBottomRadiationFluxCgs(MeshBlock *pmb, int iout);
   Real HistoryTopHydroFluxCgs(MeshBlock *pmb, int iout);
   Real HistoryTopTotalFluxCgs(MeshBlock *pmb, int iout);
+  Real HistoryBottomAdvectiveRadiationFluxCgs(MeshBlock *pmb, int iout);
+  Real HistoryTopAdvectiveRadiationFluxCgs(MeshBlock *pmb, int iout);
   // Real HistoryL1norm(MeshBlock *pmb, int iout);
 }
 
@@ -709,6 +755,33 @@ static void SimpleHydroBoundary(MeshBlock *pmb, Coordinates *pco,
   (void)pco; (void)b; (void)time; (void)dt; (void)ke;
   if (inner && bottom_bc_mode == "rempel_hd2") {
     SimpleHD2Bottom(pmb, prim, is, ie, js, je, ks, ke, ngh);
+    return;
+  }
+  if (inner && bottom_bc_mode == "reflective_heated") {
+    // Mirror the thermodynamic state across the lower face and reverse the
+    // normal velocity so the Riemann solver sees a reflecting boundary.
+    for (int j = js; j <= je; ++j) {
+      for (int i = is; i <= ie; ++i) {
+        for (int n = 1; n <= ngh; ++n) {
+          const int kg = ks - n;
+          const int ka = ks + n - 1;
+          const Real rho_g = prim(IDN,ka,j,i);
+          const Real p_g = prim(IPR,ka,j,i);
+          const Real egas_g = GasEgasFromRhoP(pmb->peos,rho_g,p_g);
+          const Real temp_g = GasTempFromRhoEg(pmb->peos,rho_g,egas_g);
+          const Real vx_g = prim(IVX,ka,j,i);
+          const Real vy_g = prim(IVY,ka,j,i);
+          const Real vz_g = -prim(IVZ,ka,j,i);
+          prim(IDN,kg,j,i) = rho_g;
+          prim(IPR,kg,j,i) = p_g;
+          prim(IVX,kg,j,i) = vx_g;
+          prim(IVY,kg,j,i) = vy_g;
+          prim(IVZ,kg,j,i) = vz_g;
+          SetHydroGhostConserved(pmb,kg,j,i,rho_g,p_g,vx_g,vy_g,vz_g,
+                                 egas_g,temp_g);
+        }
+      }
+    }
     return;
   }
   for (int n = 1; n <= ngh; ++n) {
@@ -1336,36 +1409,59 @@ void TableOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
   // Keep the production loop free of per-cell diagnostic branches.  This
   // opt-in pass is used by the focused regression test; a temperature-
   // dependent table makes the legacy P/rho expression fail this comparison.
-  if (!verify_opacity_temperature) return;
-  Real max_opacity_error = 0.0;
-  for (int k=kl; k<=ku; ++k) {
-    for (int j=jl; j<=ju; ++j) {
+  if (verify_opacity_temperature) {
+    Real max_opacity_error = 0.0;
+    for (int k=kl; k<=ku; ++k) {
+      for (int j=jl; j<=ju; ++j) {
 #pragma omp simd reduction(max:max_opacity_error)
-      for (int i=il; i<=iu; ++i) {
-        const Real rho_code = std::max(prim(IDN,k,j,i), TINY_NUMBER);
-        const Real pres_code = std::max(prim(IPR,k,j,i), TINY_NUMBER);
-        const Real temp_code = std::max(
-            GasTempFromRhoP(pmb->peos, rho_code, pres_code), TINY_NUMBER);
-        const Real rho_cgs = rho_code*rho_unit;
-        const Real scale = rho_cgs*leng_unit;
-        const Real ref_sigma_p = puser_table->GetOpacity(
-            RadFLD::SIGMA_P, rho_cgs, temp_code*T_unit)*scale;
-        const Real ref_sigma_r = puser_table->GetOpacity(
-            RadFLD::SIGMA_R, rho_cgs, temp_code*T_unit)*scale;
-        max_opacity_error = std::max(max_opacity_error,
-            std::max(std::abs(prfld->sigma_p(k,j,i)
-                              /std::max(ref_sigma_p, TINY_NUMBER) - 1.0),
-                     std::abs(prfld->sigma_r(k,j,i)
-                              /std::max(ref_sigma_r, TINY_NUMBER) - 1.0)));
+        for (int i=il; i<=iu; ++i) {
+          const Real rho_code = std::max(prim(IDN,k,j,i), TINY_NUMBER);
+          const Real pres_code = std::max(prim(IPR,k,j,i), TINY_NUMBER);
+          const Real temp_code = std::max(
+              GasTempFromRhoP(pmb->peos, rho_code, pres_code), TINY_NUMBER);
+          const Real rho_cgs = rho_code*rho_unit;
+          const Real scale = rho_cgs*leng_unit;
+          const Real ref_sigma_p = puser_table->GetOpacity(
+              RadFLD::SIGMA_P, rho_cgs, temp_code*T_unit)*scale;
+          const Real ref_sigma_r = puser_table->GetOpacity(
+              RadFLD::SIGMA_R, rho_cgs, temp_code*T_unit)*scale;
+          max_opacity_error = std::max(max_opacity_error,
+              std::max(std::abs(prfld->sigma_p(k,j,i)
+                                /std::max(ref_sigma_p, TINY_NUMBER) - 1.0),
+                       std::abs(prfld->sigma_r(k,j,i)
+                                /std::max(ref_sigma_r, TINY_NUMBER) - 1.0)));
+        }
       }
     }
+    if (!std::isfinite(max_opacity_error) || max_opacity_error > 1.0e-12) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: opacity temperature does not match the selected EOS"
+          << " for the current primitive state (max relative opacity error="
+          << max_opacity_error << ").";
+      ATHENA_ERROR(msg);
+    }
   }
-  if (!std::isfinite(max_opacity_error) || max_opacity_error > 1.0e-12) {
-    std::stringstream msg;
-    msg << "### FATAL ERROR: opacity temperature does not match the selected EOS"
-        << " for the current primitive state (max relative opacity error="
-        << max_opacity_error << ").";
-    ATHENA_ERROR(msg);
+
+  // At the physical upper face only, represent the log-linear half-cell
+  // integral of sigma_R with the ghost value expected by the thin-limit
+  // arithmetic branch of the FLD face-opacity rule.  This is opt-in because
+  // it changes the solar application boundary closure, not the general FLD
+  // discretization.
+  if (reconstruct_top_face_opacity && IsPhysicalUpperBoundary(pmb) &&
+      pmb->block_size.nx3 > 1) {
+    const int k_outer = pmb->ke;
+    const int k_inward = k_outer - 1;
+    for (int j=jl; j<=ju; ++j) {
+#pragma omp simd
+      for (int i=il; i<=iu; ++i) {
+        const Real ghost = solar_top_face_opacity::ArithmeticFaceGhost(
+            prfld->sigma_r(k_outer,j,i), prfld->sigma_r(k_inward,j,i),
+            TINY_NUMBER);
+        for (int k=k_outer+1; k<=ku; ++k) {
+          prfld->sigma_r(k,j,i) = ghost;
+        }
+      }
+    }
   }
 }
 
@@ -1436,9 +1532,22 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   rho_ref = pin->GetReal("problem", "rho_top")/rho_unit;
   T_ref = pin->GetReal("problem", "T_top")/T_unit;
   grav_acc = pin->GetReal("problem", "grav_acc")/(leng_unit/(time_unit*time_unit));
+  gravity_work_face_flux = pin->GetOrAddBoolean(
+      "problem", "gravity_work_face_flux", false);
   z_ref = pin->GetOrAddReal("problem", "z_ref", 0.0);
   use_initial_profile = pin->GetOrAddBoolean(
       "problem", "use_initial_profile", false);
+  import_uniform_volume_file = pin->GetOrAddString(
+      "problem", "import_uniform_volume_file", "");
+  if (!import_uniform_volume_file.empty()) {
+    LoadUniformVolume(import_uniform_volume_file);
+    const RegionSize &mesh = mesh_size;
+    if (mesh.nx1 != import_nx || mesh.nx2 != import_ny || mesh.nx3 != import_nz) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: imported WOR-91 volume dimensions do not match mesh.";
+      ATHENA_ERROR(msg);
+    }
+  }
   initial_profile_file = pin->GetOrAddString(
       "problem", "initial_profile_file", "");
   if (use_initial_profile) {
@@ -1455,6 +1564,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   top_bc_mode = pin->GetOrAddString("problem", "top_bc_mode", "rempel_outflow");
   verify_opacity_temperature = pin->GetOrAddBoolean(
       "problem", "verify_opacity_temperature", false);
+  reconstruct_top_face_opacity = pin->GetOrAddBoolean(
+      "problem", "reconstruct_top_face_opacity", false);
   bottom_inflow_speed = pin->GetOrAddReal("problem", "bottom_inflow_speed", 0.0);
   bottom_bc_mode = pin->GetOrAddString("problem", "bottom_bc_mode", "rempel_hd2");
   profile_output = pin->GetOrAddString("problem", "profile_output",
@@ -1469,6 +1580,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   ruser_mesh_data[0](kHD2InitialMass) = -1.0;
   ruser_mesh_data[0](kHD2PressureMean1) = 0.0;
   ruser_mesh_data[0](kHD2PressureMean2) = 0.0;
+  if (!import_uniform_volume_file.empty()) {
+    // Preserve the lower-boundary controller state from the volume's parent.
+    ruser_mesh_data[0](kHD2PressureScale) = pin->GetReal("problem", "import_hd2_pressure_scale");
+    ruser_mesh_data[0](kHD2InitialMass) = pin->GetReal("problem", "import_hd2_initial_mass");
+    ruser_mesh_data[0](kHD2PressureMean1) = pin->GetReal("problem", "import_hd2_pressure_mean1");
+    ruser_mesh_data[0](kHD2PressureMean2) = pin->GetReal("problem", "import_hd2_pressure_mean2");
+  }
   eos_dens_pow = pin->GetOrAddReal("hydro", "dens_pow", -1.0);
   bottom_cdmp = pin->GetOrAddReal("problem", "Cdmp", 0.95);
   boundary_diagnostic_verbosity = pin->GetOrAddInteger(
@@ -1482,6 +1600,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   bottom_s_in_from_profile = pin->GetOrAddBoolean(
       "problem", "s_in_from_profile", true);
   bottom_s_in = pin->GetOrAddReal("problem", "s_in", 0.0);
+  bottom_heating_cgs = pin->GetOrAddReal(
+      "problem", "bottom_heating_cgs", 0.0);
+  if (!std::isfinite(bottom_heating_cgs) || bottom_heating_cgs < 0.0) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR: problem/bottom_heating_cgs must be finite and nonnegative.";
+    ATHENA_ERROR(msg);
+  }
   bottom_pbnd = pin->GetOrAddReal("problem", "PBND", 0.0);
   hd2_mass_balance_on = pin->GetOrAddBoolean("problem", "mass_balance_on", true);
   hd2_mass_balance_relax_time = pin->GetOrAddReal(
@@ -1510,6 +1635,13 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
     ATHENA_ERROR(msg);
   }
   rad_flux_cgs = pin->GetOrAddReal("problem", "rad_flux_cgs", 6.3e10);
+  exact_bottom_radiative_flux = pin->GetOrAddBoolean(
+      "problem", "exact_bottom_radiative_flux", false);
+  if (!std::isfinite(rad_flux_cgs) || rad_flux_cgs < 0.0) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR: problem/rad_flux_cgs must be finite and nonnegative.";
+    ATHENA_ERROR(msg);
+  }
   rad_top_alpha = pin->GetOrAddReal("problem", "rad_top_alpha", 0.5);
   rad_top_erad_ext = pin->GetOrAddReal("problem", "rad_top_erad_ext", 0.0);
   if (!(rad_top_alpha > 0.0) || !std::isfinite(rad_top_alpha)) {
@@ -1538,7 +1670,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
     EnrollUserNRBoundaryFunction(BoundaryFace::outer_x3, SimpleNROuter);
   }
 
-  AllocateUserHistoryOutput(26);
+  AllocateUserHistoryOutput(28);
   EnrollUserHistoryOutput(0, HistoryTg, "T_gas", UserHistoryOperation::max);
   EnrollUserHistoryOutput(1, HistoryTr, "T_rad", UserHistoryOperation::max);
   EnrollUserHistoryOutput(2, HistoryEg, "e_gas", UserHistoryOperation::max);
@@ -1565,6 +1697,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   EnrollUserHistoryOutput(23, HistoryBottomRadiationFluxCgs, "FradBottom", UserHistoryOperation::sum);
   EnrollUserHistoryOutput(24, HistoryTopHydroFluxCgs, "FhydTop", UserHistoryOperation::sum);
   EnrollUserHistoryOutput(25, HistoryTopTotalFluxCgs, "FtotTop", UserHistoryOperation::sum);
+  EnrollUserHistoryOutput(26, HistoryBottomAdvectiveRadiationFluxCgs,
+                          "FadvRadBottom", UserHistoryOperation::sum);
+  EnrollUserHistoryOutput(27, HistoryTopAdvectiveRadiationFluxCgs,
+                          "FadvRadTop", UserHistoryOperation::sum);
   // EnrollUserHistoryOutput(7, HistoryL1norm, "L1norm", UserHistoryOperation::sum);
 
   EnrollUserExplicitSourceFunction(AddRadiativeForceAndWork);
@@ -1588,6 +1724,9 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
   prfld->marshak_top_boundary = (top_bc_mode == "rempel_outflow");
   prfld->marshak_top_alpha = rad_top_alpha;
   prfld->marshak_top_erad_ext = rad_top_erad_ext;
+  prfld->fixed_face_flux_boundary[4] = exact_bottom_radiative_flux;
+  prfld->fixed_face_flux_outward[4] =
+      -rad_flux_cgs/(egas_unit*leng_unit/time_unit);
   InitializeHD2BoundaryState(this);
   return;
 }
@@ -1677,6 +1816,38 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   for(int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
       for (int i=il; i<=iu; ++i) {
+        if (!import_uniform_volume_file.empty()) {
+          const RegionSize &mesh = pmy_mesh->mesh_size;
+          const Real dx = (mesh.x1max-mesh.x1min)/mesh.nx1;
+          const Real dy = (mesh.x2max-mesh.x2min)/mesh.nx2;
+          const Real dz = (mesh.x3max-mesh.x3min)/mesh.nx3;
+          int ix = static_cast<int>(std::floor((pcoord->x1v(i)-mesh.x1min)/dx));
+          int iy = static_cast<int>(std::floor((pcoord->x2v(j)-mesh.x2min)/dy));
+          int iz = static_cast<int>(std::floor((pcoord->x3v(k)-mesh.x3min)/dz));
+          ix = (ix%import_nx+import_nx)%import_nx;
+          iy = (iy%import_ny+import_ny)%import_ny;
+          iz = std::max(0, std::min(import_nz-1, iz));
+          const Real rho = ImportedValue(0,iz,iy,ix);
+          const Real pres = ImportedValue(1,iz,iy,ix);
+          const Real vx = ImportedValue(2,iz,iy,ix);
+          const Real vy = ImportedValue(3,iz,iy,ix);
+          const Real vz = ImportedValue(4,iz,iy,ix);
+          const Real egas = ImportedValue(5,iz,iy,ix);
+          const Real erad = ImportedValue(6,iz,iy,ix);
+          if (!(rho > 0.0 && pres > 0.0 && egas > 0.0 && erad > 0.0)) {
+            std::stringstream msg;
+            msg << "### FATAL ERROR: nonpositive imported WOR-91 state.";
+            ATHENA_ERROR(msg);
+          }
+          phydro->u(IDN,k,j,i) = rho;
+          phydro->u(IM1,k,j,i) = rho*vx;
+          phydro->u(IM2,k,j,i) = rho*vy;
+          phydro->u(IM3,k,j,i) = rho*vz;
+          phydro->u(IEN,k,j,i) = egas+0.5*rho*(vx*vx+vy*vy+vz*vz);
+          prfld->u_gas(k,j,i) = egas;
+          prfld->u_rad(k,j,i) = erad;
+          continue;
+        }
         Real rho, p, erad;
         SimplePolytrope(pcoord->x3v(k), rho, p, erad);
         const Real x = pcoord->x1v(i);
@@ -1866,7 +2037,35 @@ void AddRadiativeForceAndWork(MeshBlock *pmb, const Real time, const Real dt,
         for (int i = pmb->is; i <= pmb->ie; ++i) {
           const Real rho = prim(IDN,k,j,i);
           cons(IM3,k,j,i) -= rho*grav_acc*dt;
-          cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+          if (gravity_work_face_flux) {
+            // Use the mass flux from the finite-volume update for the work
+            // of the uniform vertical gravitational potential.
+            const Real phi_center = grav_acc*pmb->pcoord->x3v(k);
+            const Real phi_lower = grav_acc*pmb->pcoord->x3f(k);
+            const Real phi_upper = grav_acc*pmb->pcoord->x3f(k+1);
+            const Real lower = (phi_center - phi_lower)
+                *pmb->phydro->flux[X3DIR](IDN,k,j,i)
+                *pmb->pcoord->GetFace3Area(k,j,i);
+            const Real upper = (phi_upper - phi_center)
+                *pmb->phydro->flux[X3DIR](IDN,k+1,j,i)
+                *pmb->pcoord->GetFace3Area(k+1,j,i);
+            cons(IEN,k,j,i) -= dt*(lower + upper)
+                /pmb->pcoord->GetCellVolume(k,j,i);
+          } else {
+            cons(IEN,k,j,i) -= rho*grav_acc*prim(IVZ,k,j,i)*dt;
+          }
+          if (bottom_heating_cgs > 0.0) {
+            const Real zmin = pmb->pmy_mesh->mesh_size.x3min;
+            const Real height = pmb->pmy_mesh->mesh_size.x3max-zmin;
+            const Real heated_depth = 0.1*height;
+            const Real lower = pmb->pcoord->x3f(k);
+            const Real upper = pmb->pcoord->x3f(k+1);
+            const Real overlap = std::max(0.0,
+                std::min(upper,zmin+heated_depth)-std::max(lower,zmin));
+            const Real q_code = bottom_heating_cgs*time_unit/
+                (egas_unit*leng_unit*heated_depth);
+            cons(IEN,k,j,i) += dt*q_code*overlap/(upper-lower);
+          }
         }
       }
     }
@@ -2257,6 +2456,30 @@ Real HistoryTopHydroFluxCgs(MeshBlock *pmb, int iout) {
 
 Real HistoryTopTotalFluxCgs(MeshBlock *pmb, int iout) {
   return HistoryTopHydroFluxCgs(pmb, iout) + HistoryTopFlux(pmb, iout);
+}
+
+Real HistoryBottomAdvectiveRadiationFluxCgs(MeshBlock *pmb, int iout) {
+  (void)iout;
+  if (pmb->block_size.x3min != pmb->pmy_mesh->mesh_size.x3min) return 0.0;
+  Real flux = 0.0;
+  const int k = pmb->ks;
+  for (int j=pmb->js; j<=pmb->je; ++j)
+    for (int i=pmb->is; i<=pmb->ie; ++i)
+      flux += pmb->prfld->u_rad_flux[X3DIR](k,j,i)
+              *pmb->pcoord->GetFace3Area(k,j,i);
+  return flux/HorizontalArea(pmb)*egas_unit*leng_unit/time_unit;
+}
+
+Real HistoryTopAdvectiveRadiationFluxCgs(MeshBlock *pmb, int iout) {
+  (void)iout;
+  if (!IsPhysicalUpperBoundary(pmb)) return 0.0;
+  Real flux = 0.0;
+  const int k = pmb->ke+1;
+  for (int j=pmb->js; j<=pmb->je; ++j)
+    for (int i=pmb->is; i<=pmb->ie; ++i)
+      flux += pmb->prfld->u_rad_flux[X3DIR](k,j,i)
+              *pmb->pcoord->GetFace3Area(k,j,i);
+  return flux/HorizontalArea(pmb)*egas_unit*leng_unit/time_unit;
 }
 
 // Real HistoryL1norm(MeshBlock *pmb, int iout) {

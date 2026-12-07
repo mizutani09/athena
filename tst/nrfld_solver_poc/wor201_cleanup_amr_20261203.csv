@@ -1,0 +1,5 @@
+case,method,ranks,passed,linear_solves,linear_iterations,max_linear_residual,elapsed_seconds,leaf_blocks,field_scaled_diff_vs_native,binary_sha256
+amr_static_3d,native,4,True,4,25,7.729229291464449e-09,1.9331491478951648,18,0,b5cb75edbb281c6fcbc167bda907a0f7c5fcce3bd23c4d56258a45fc5a04d2da
+amr_static_3d,lis,4,True,4,25,7.729229446963827e-09,1.374955308972858,18,0.0,b5cb75edbb281c6fcbc167bda907a0f7c5fcce3bd23c4d56258a45fc5a04d2da
+amr_adaptive_3d,native,4,True,6,39,7.729229291464449e-09,2.6322693339316174,18,0,b5cb75edbb281c6fcbc167bda907a0f7c5fcce3bd23c4d56258a45fc5a04d2da
+amr_adaptive_3d,lis,4,True,6,39,7.729229446963827e-09,1.9914764560526237,18,0.0,b5cb75edbb281c6fcbc167bda907a0f7c5fcce3bd23c4d56258a45fc5a04d2da

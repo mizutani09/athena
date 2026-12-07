@@ -89,7 +89,8 @@ class MGOctet {
 
 class Multigrid {
  public:
-  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost);
+  Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+            bool fine_grid_only = false);
   virtual ~Multigrid();
 
   MGBoundaryValues *pmgbval;
@@ -172,7 +173,7 @@ class Multigrid {
   friend class MGGravityBoundaryValues;
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
-  friend class linearMGDriver;
+  friend class SchurMultigridBackend;
 
  protected:
   MultigridDriver *pmy_driver_;
@@ -199,7 +200,7 @@ class MultigridDriver {
  public:
   MultigridDriver(Mesh *pm, MGBoundaryFunc *MGBoundary, MGBoundaryFunc *MGCoeffBoundary,
                   MGMaskFunc MGSourceMask, MGMaskFunc MGCoeffMask, int invar, int ncoeff,
-                  int nmatrix);
+                  int nmatrix, bool allow_low_dimension = false);
   virtual ~MultigridDriver();
 
   // pure virtual function
@@ -293,7 +294,8 @@ class MultigridDriver {
   Mesh *pmy_mesh_;
   std::vector<Multigrid*> vmg_;
   Multigrid *mgroot_;
-  bool fsubtract_average_, ffas_, redblack_, symmetric_rb_, needinit_, fshowdef_,
+  bool fsubtract_average_, ffas_, redblack_, symmetric_rb_, consistent_rb_colors_,
+       needinit_, fshowdef_,
        smoothing_only_, stage_diagnostics_, stage_diagnostics_active_,
        residual_minimizing_prolongation_;
   bool relative_defect_;

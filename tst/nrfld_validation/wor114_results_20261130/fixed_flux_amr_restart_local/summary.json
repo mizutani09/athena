@@ -1,0 +1,371 @@
+{
+  "status": "passed",
+  "cases": {
+    "direct": {
+      "newton_calls": 7,
+      "fgmres_calls": 6,
+      "newton_converged": true,
+      "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+      "fgmres_converged": true,
+      "fgmres_restart_exercised": true,
+      "fgmres_iterations": 30,
+      "ranks": 1,
+      "cycles": 6,
+      "time": 0.003346672112964526,
+      "topology": [
+        {
+          "cycle": 0,
+          "time": 0.0,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "direct.fields.00000.athdf"
+        },
+        {
+          "cycle": 1,
+          "time": 0.0003893729935742848,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "direct.fields.00001.athdf"
+        },
+        {
+          "cycle": 2,
+          "time": 0.0007787459871485696,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "direct.fields.00002.athdf"
+        },
+        {
+          "cycle": 3,
+          "time": 0.0011681189807228544,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "direct.fields.00003.athdf"
+        },
+        {
+          "cycle": 4,
+          "time": 0.001894303358136745,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "direct.fields.00004.athdf"
+        },
+        {
+          "cycle": 5,
+          "time": 0.0026204877355506355,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "direct.fields.00005.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "direct.fields.00006.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "direct.fields.00007.athdf"
+        }
+      ]
+    },
+    "split": {
+      "newton_calls": 2,
+      "fgmres_calls": 2,
+      "newton_converged": true,
+      "max_true_fgmres_relative_residual": 4.695125257381775e-09,
+      "fgmres_converged": true,
+      "fgmres_restart_exercised": true,
+      "fgmres_iterations": 12,
+      "ranks": 1,
+      "cycles": 2,
+      "time": 0.0007787459871485696,
+      "topology": [
+        {
+          "cycle": 0,
+          "time": 0.0,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "split.fields.00000.athdf"
+        },
+        {
+          "cycle": 1,
+          "time": 0.0003893729935742848,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "split.fields.00001.athdf"
+        },
+        {
+          "cycle": 2,
+          "time": 0.0007787459871485696,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "split.fields.00002.athdf"
+        },
+        {
+          "cycle": 2,
+          "time": 0.0007787459871485696,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "split.fields.00003.athdf"
+        }
+      ]
+    },
+    "restart1": {
+      "newton_calls": 6,
+      "fgmres_calls": 4,
+      "newton_converged": true,
+      "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+      "fgmres_converged": true,
+      "fgmres_restart_exercised": true,
+      "fgmres_iterations": 18,
+      "ranks": 1,
+      "cycles": 6,
+      "time": 0.003346672112964526,
+      "topology": [
+        {
+          "cycle": 3,
+          "time": 0.0011681189807228544,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart1.fields.00004.athdf"
+        },
+        {
+          "cycle": 4,
+          "time": 0.001894303358136745,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart1.fields.00005.athdf"
+        },
+        {
+          "cycle": 5,
+          "time": 0.0026204877355506355,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart1.fields.00006.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart1.fields.00007.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart1.fields.00008.athdf"
+        }
+      ]
+    },
+    "mpi2": {
+      "newton_calls": 7,
+      "fgmres_calls": 6,
+      "newton_converged": true,
+      "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+      "fgmres_converged": true,
+      "fgmres_restart_exercised": true,
+      "fgmres_iterations": 30,
+      "ranks": 2,
+      "cycles": 6,
+      "time": 0.003346672112964526,
+      "topology": [
+        {
+          "cycle": 0,
+          "time": 0.0,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "mpi2.fields.00000.athdf"
+        },
+        {
+          "cycle": 1,
+          "time": 0.0003893729935742848,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "mpi2.fields.00001.athdf"
+        },
+        {
+          "cycle": 2,
+          "time": 0.0007787459871485696,
+          "blocks": 18,
+          "levels": {
+            "0": 2,
+            "1": 16
+          },
+          "file": "mpi2.fields.00002.athdf"
+        },
+        {
+          "cycle": 3,
+          "time": 0.0011681189807228544,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "mpi2.fields.00003.athdf"
+        },
+        {
+          "cycle": 4,
+          "time": 0.001894303358136745,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "mpi2.fields.00004.athdf"
+        },
+        {
+          "cycle": 5,
+          "time": 0.0026204877355506355,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "mpi2.fields.00005.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "mpi2.fields.00006.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "mpi2.fields.00007.athdf"
+        }
+      ]
+    },
+    "restart2": {
+      "newton_calls": 6,
+      "fgmres_calls": 4,
+      "newton_converged": true,
+      "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+      "fgmres_converged": true,
+      "fgmres_restart_exercised": true,
+      "fgmres_iterations": 18,
+      "ranks": 2,
+      "cycles": 6,
+      "time": 0.003346672112964526,
+      "topology": [
+        {
+          "cycle": 3,
+          "time": 0.0011681189807228544,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart2.fields.00004.athdf"
+        },
+        {
+          "cycle": 4,
+          "time": 0.001894303358136745,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart2.fields.00005.athdf"
+        },
+        {
+          "cycle": 5,
+          "time": 0.0026204877355506355,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart2.fields.00006.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart2.fields.00007.athdf"
+        },
+        {
+          "cycle": 6,
+          "time": 0.003346672112964526,
+          "blocks": 4,
+          "levels": {
+            "0": 4
+          },
+          "file": "restart2.fields.00008.athdf"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "restart1": {
+      "relative_L1": 0.0,
+      "relative_max": 0.0
+    },
+    "mpi2": {
+      "relative_L1": 0.0,
+      "relative_max": 0.0
+    },
+    "restart2": {
+      "relative_L1": 0.0,
+      "relative_max": 0.0
+    }
+  },
+  "checkpoint": "split/output/split.final.rst",
+  "topology_changed": true
+}

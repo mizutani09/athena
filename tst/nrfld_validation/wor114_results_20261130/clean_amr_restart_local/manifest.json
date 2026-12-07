@@ -1,0 +1,513 @@
+{
+  "analysis_script_sha256": "2680c54000eaca4f9526f1110c5f4f1853415cd853318a94da33e7eafeac8005",
+  "artifacts": {},
+  "binary_sha256": "c67f20940764276939dbeee28e474ea939ab3173b5e00586a6a6b37b3f1e976f",
+  "build_source": "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130",
+  "case": "WOR-65_amr_fgmres_restart",
+  "commands": {},
+  "environment": {
+    "OMP_NUM_THREADS": "22"
+  },
+  "finished_at": "2026-11-30T10:30:13.996557+00:00",
+  "git": {
+    "branch": "codex/wor114-paper-integration-clean-20261130",
+    "commit": "b01a637708542e64a8c395a28192e7294ac25772",
+    "dirty": false,
+    "status": []
+  },
+  "host": {
+    "cpu_count": 8,
+    "hostname": "LAPTOP-5UJG61I9",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "input": {},
+  "input_sha256": "866d0e6b00691a6c112a3994e9b358615d7b42cba4f6a0d200110b477e6027ac",
+  "metrics": {
+    "cases": {
+      "direct": {
+        "cycles": 6,
+        "fgmres_calls": 6,
+        "fgmres_converged": true,
+        "fgmres_iterations": 30,
+        "fgmres_restart_exercised": true,
+        "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+        "newton_calls": 7,
+        "newton_converged": true,
+        "ranks": 1,
+        "time": 0.003346672112964526,
+        "topology": [
+          {
+            "blocks": 18,
+            "cycle": 0,
+            "file": "direct.fields.00000.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0
+          },
+          {
+            "blocks": 18,
+            "cycle": 1,
+            "file": "direct.fields.00001.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0003893729935742848
+          },
+          {
+            "blocks": 18,
+            "cycle": 2,
+            "file": "direct.fields.00002.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0007787459871485696
+          },
+          {
+            "blocks": 4,
+            "cycle": 3,
+            "file": "direct.fields.00003.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0011681189807228544
+          },
+          {
+            "blocks": 4,
+            "cycle": 4,
+            "file": "direct.fields.00004.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.001894303358136745
+          },
+          {
+            "blocks": 4,
+            "cycle": 5,
+            "file": "direct.fields.00005.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0026204877355506355
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "direct.fields.00006.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "direct.fields.00007.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          }
+        ]
+      },
+      "mpi2": {
+        "cycles": 6,
+        "fgmres_calls": 6,
+        "fgmres_converged": true,
+        "fgmres_iterations": 30,
+        "fgmres_restart_exercised": true,
+        "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+        "newton_calls": 7,
+        "newton_converged": true,
+        "ranks": 2,
+        "time": 0.003346672112964526,
+        "topology": [
+          {
+            "blocks": 18,
+            "cycle": 0,
+            "file": "mpi2.fields.00000.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0
+          },
+          {
+            "blocks": 18,
+            "cycle": 1,
+            "file": "mpi2.fields.00001.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0003893729935742848
+          },
+          {
+            "blocks": 18,
+            "cycle": 2,
+            "file": "mpi2.fields.00002.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0007787459871485696
+          },
+          {
+            "blocks": 4,
+            "cycle": 3,
+            "file": "mpi2.fields.00003.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0011681189807228544
+          },
+          {
+            "blocks": 4,
+            "cycle": 4,
+            "file": "mpi2.fields.00004.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.001894303358136745
+          },
+          {
+            "blocks": 4,
+            "cycle": 5,
+            "file": "mpi2.fields.00005.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0026204877355506355
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "mpi2.fields.00006.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "mpi2.fields.00007.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          }
+        ]
+      },
+      "restart1": {
+        "cycles": 6,
+        "fgmres_calls": 4,
+        "fgmres_converged": true,
+        "fgmres_iterations": 18,
+        "fgmres_restart_exercised": true,
+        "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+        "newton_calls": 6,
+        "newton_converged": true,
+        "ranks": 1,
+        "time": 0.003346672112964526,
+        "topology": [
+          {
+            "blocks": 4,
+            "cycle": 3,
+            "file": "restart1.fields.00004.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0011681189807228544
+          },
+          {
+            "blocks": 4,
+            "cycle": 4,
+            "file": "restart1.fields.00005.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.001894303358136745
+          },
+          {
+            "blocks": 4,
+            "cycle": 5,
+            "file": "restart1.fields.00006.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0026204877355506355
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "restart1.fields.00007.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "restart1.fields.00008.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          }
+        ]
+      },
+      "restart2": {
+        "cycles": 6,
+        "fgmres_calls": 4,
+        "fgmres_converged": true,
+        "fgmres_iterations": 18,
+        "fgmres_restart_exercised": true,
+        "max_true_fgmres_relative_residual": 8.061078496542926e-09,
+        "newton_calls": 6,
+        "newton_converged": true,
+        "ranks": 2,
+        "time": 0.003346672112964526,
+        "topology": [
+          {
+            "blocks": 4,
+            "cycle": 3,
+            "file": "restart2.fields.00004.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0011681189807228544
+          },
+          {
+            "blocks": 4,
+            "cycle": 4,
+            "file": "restart2.fields.00005.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.001894303358136745
+          },
+          {
+            "blocks": 4,
+            "cycle": 5,
+            "file": "restart2.fields.00006.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.0026204877355506355
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "restart2.fields.00007.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          },
+          {
+            "blocks": 4,
+            "cycle": 6,
+            "file": "restart2.fields.00008.athdf",
+            "levels": {
+              "0": 4
+            },
+            "time": 0.003346672112964526
+          }
+        ]
+      },
+      "split": {
+        "cycles": 2,
+        "fgmres_calls": 2,
+        "fgmres_converged": true,
+        "fgmres_iterations": 12,
+        "fgmres_restart_exercised": true,
+        "max_true_fgmres_relative_residual": 4.695125257381775e-09,
+        "newton_calls": 2,
+        "newton_converged": true,
+        "ranks": 1,
+        "time": 0.0007787459871485696,
+        "topology": [
+          {
+            "blocks": 18,
+            "cycle": 0,
+            "file": "split.fields.00000.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0
+          },
+          {
+            "blocks": 18,
+            "cycle": 1,
+            "file": "split.fields.00001.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0003893729935742848
+          },
+          {
+            "blocks": 18,
+            "cycle": 2,
+            "file": "split.fields.00002.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0007787459871485696
+          },
+          {
+            "blocks": 18,
+            "cycle": 2,
+            "file": "split.fields.00003.athdf",
+            "levels": {
+              "0": 2,
+              "1": 16
+            },
+            "time": 0.0007787459871485696
+          }
+        ]
+      }
+    },
+    "checkpoint": "split/output/split.final.rst",
+    "comparison": {
+      "mpi2": {
+        "relative_L1": 0.0,
+        "relative_max": 0.0
+      },
+      "restart1": {
+        "relative_L1": 0.0,
+        "relative_max": 0.0
+      },
+      "restart2": {
+        "relative_L1": 0.0,
+        "relative_max": 0.0
+      }
+    },
+    "status": "passed",
+    "topology_changed": true
+  },
+  "provenance": {
+    "analysis": {
+      "git": {
+        "branch": "codex/wor114-paper-integration-clean-20261130",
+        "commit": "b01a637708542e64a8c395a28192e7294ac25772",
+        "dirty": false,
+        "status": []
+      },
+      "repository": "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130"
+    },
+    "calculation": null
+  },
+  "repository": "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130",
+  "resources": {
+    "max_cores": 4
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "time/nlim=6",
+        "job/problem_id=direct"
+      ],
+      "returncode": 0,
+      "tag": "direct"
+    },
+    {
+      "command": [
+        "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "time/nlim=2",
+        "job/problem_id=split"
+      ],
+      "returncode": 0,
+      "tag": "split"
+    },
+    {
+      "command": [
+        "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130/bin/athena",
+        "-r",
+        "/tmp/wor114_clean_amr_20261130/split/output/split.final.rst",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "time/nlim=6",
+        "job/problem_id=restart1"
+      ],
+      "returncode": 0,
+      "tag": "restart1"
+    },
+    {
+      "command": [
+        "mpirun",
+        "-np",
+        "2",
+        "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130/bin/athena",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "time/nlim=6",
+        "job/problem_id=mpi2"
+      ],
+      "returncode": 0,
+      "tag": "mpi2"
+    },
+    {
+      "command": [
+        "mpirun",
+        "-np",
+        "2",
+        "/home/kosuke/simulation/athena-wor114-paper-integration-clean-20261130/bin/athena",
+        "-r",
+        "/tmp/wor114_clean_amr_20261130/split/output/split.final.rst",
+        "-i",
+        "input.used",
+        "-d",
+        "output",
+        "time/nlim=6",
+        "job/problem_id=restart2"
+      ],
+      "returncode": 0,
+      "tag": "restart2"
+    }
+  ],
+  "schema_version": 2,
+  "started_at": "2026-11-30T10:30:00.924912+00:00",
+  "status": "passed",
+  "termination": {
+    "reached_cycle": null,
+    "reached_time": null,
+    "reason": "created"
+  },
+  "toolchain": {
+    "binary_configuration": null,
+    "compiler": {
+      "command": "g++",
+      "path": "/home/kosuke/mesasdk-26.3.2/bin/g++",
+      "returncode": 0,
+      "version": "g++.exec (GCC) 15.2.0"
+    },
+    "mpi_launcher": {
+      "command": "mpirun",
+      "path": "/usr/bin/mpirun",
+      "returncode": 0,
+      "version": "mpirun (Open MPI) 4.1.6"
+    }
+  }
+}

@@ -14,6 +14,8 @@
 #include <cstdint>  // std::int64_t
 #include <cstdio> // std::size_t
 #include <iostream>
+#include <memory>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -25,6 +27,9 @@
 #include "../../mesh/mesh.hpp"
 #include "../../multigrid/multigrid.hpp"
 #include "../../newton_raphson/Newton_Raphson.hpp"
+#include "../schur_linear_solver.hpp"
+#include "../schur_solver_options.hpp"
+#include "../schur_lis_options.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -35,11 +40,15 @@ class ParameterInput;
 class Coordinates;
 class Multigrid;
 class NewtonRaphson;
-class LinearMGBoundaryTaskList;
+class SchurCorrectionBoundaryTaskList;
+class SchurVectorOps;
+class AthenaSchurLinearSystem;
+class SchurMultigridBackend;
+class SchurLinearSolverDriver;
 
 class linearMG: public Multigrid {
  public:
-  linearMG(linearMGDriver *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr);
+  linearMG(SchurMultigridBackend *pmd, MeshBlock *pmb, ParameterInput *pin, NewtonRaphson *pnr);
   ~linearMG();
 
   void Smooth(AthenaArray<Real> &dst, const AthenaArray<Real> &src,
@@ -56,8 +65,9 @@ class linearMG: public Multigrid {
                 const AthenaArray<Real> &src, const AthenaArray<Real> &coeff,
                 int rlev, int il, int iu, int jl, int ju, int kl, int ku, bool th) final;
 
-  friend class linearMGDriver;
+  friend class SchurMultigridBackend;
   friend class NewtonRaphson;
+  friend class SchurLisBridge;
 
  private:
   NewtonRaphson *pnr_;
@@ -65,75 +75,5 @@ class linearMG: public Multigrid {
   int fsmoother_;
 
 };
-
-class linearMGDriver: public MultigridDriver {
- public:
-  linearMGDriver(Mesh *pm, ParameterInput *pin, NewtonRaphsonDriver *pnrd);
-  ~linearMGDriver();
-  void Solve(int stage, Real dt = 0.0) final;
-  void SolveCoarsestGrid() final;
-  void BeginTimeStep() { coefficient_hierarchy_cached_ = false; }
-  void SetSmoothingOnly(bool value) { smoothing_only_ = value; }
-  bool GetSmoothingOnly() const { return smoothing_only_; }
-  void SetCoarseCorrectionScale(Real value) { coarse_corr_scale_ = value; }
-  Real GetCoarseCorrectionScale() const { return coarse_corr_scale_; }
-  void SynchronizeCorrectionBoundaries(int stage);
-  void ProlongateOctetBoundariesFluxCons(AthenaArray<Real> &dst,
-                 AthenaArray<Real> &cbuf, const AthenaArray<bool> &ncoarse) final;
-
-  friend class linearMG;
-  friend class NewtonRaphsonDriver;
-
- private:
-  using FGMRESBlockVector = std::vector<AthenaArray<Real>>;
-  bool EnforcePeriodicBoundaryConsistency() const final { return false; }
-  void RestrictCoefficientCell(AthenaArray<Real> &dst,
-                               const AthenaArray<Real> &src,
-                               int ck, int cj, int ci,
-                               int fk, int fj, int fi) final;
-  void PrintCoefficientDiagnostics();
-  void PrintHandoffDiagnostic(const char *stage, bool native);
-  void SolveUniformPCG(int stage);
-  void SolveFGMRES(int stage);
-  void BuildGalerkinHierarchy();
-  bool handoff_diagnostics_{false};
-  int handoff_diagnostic_limit_{4}, handoff_diagnostic_count_{0};
-
-  LinearMGBoundaryTaskList *linmgtlist_;
-  NewtonRaphsonDriver *pnrd_;
-  Real omega_;
-  int fsmoother_;
-  bool fsteady_;
-  bool cache_coefficient_hierarchy_;
-  bool coefficient_hierarchy_cached_;
-  int npostsolve_smooth_;
-  int nsmoothing_only_sweeps_;
-  bool direct_coarse_solve_;
-  bool coarse_diagnostics_;
-  int coarse_direct_max_cells_;
-  int coarse_diagnostic_limit_;
-  int coarse_diagnostic_count_;
-  bool coefficient_diagnostics_;
-  int coefficient_diagnostic_limit_;
-  int coefficient_diagnostic_count_;
-  bool uniform_pcg_;
-  Real uniform_pcg_threshold_;
-  int uniform_pcg_max_iterations_;
-  bool fgmres_;
-  Real fgmres_threshold_;
-  int fgmres_restart_, fgmres_max_iterations_, fgmres_mg_vcycles_;
-  bool fgmres_linearity_check_{false};
-  int fgmres_linearity_check_count_{0};
-  bool fgmres_compact_basis_{true};
-  bool fgmres_reuse_basis_{true};
-  bool fgmres_batched_reductions_{true};
-  std::vector<FGMRESBlockVector> fgmres_v_cache_, fgmres_z_cache_;
-  std::vector<int> fgmres_cache_gids_;
-  bool fgmres_cache_compact_{true};
-  int fgmres_workspace_rebuilds_{0};
-  bool galerkin_coarse_operator_;
-  bool experimental_27_point_galerkin_;
-};
-
 
 #endif // LINEAR_SOLVER_LINEARMG_LINEARMG_HPP_

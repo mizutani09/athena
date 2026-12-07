@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD Schur solver 構成整理と回帰検証</title>
+<style>
+:root{--ink:#193246;--blue:#23627b;--pale:#eaf3f7;--line:#cbdbe2;--bg:#f4f7f9;--good:#18705d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:28px 20px 65px}h1{line-height:1.25}h2{margin-top:0}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;margin:17px 0;padding:20px}
+.sub{color:#4e6370}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}th{background:var(--pale)}
+code{background:#edf2f4;padding:2px 4px;border-radius:3px}pre{background:#183047;color:#fff;padding:14px;overflow:auto;border-radius:6px}
+a{color:var(--blue)}.pass{color:var(--good);font-weight:700}.note{background:var(--pale);padding:11px 14px;border-left:4px solid var(--blue)}
+.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin:16px 0}.box{border:2px solid var(--blue);border-radius:8px;padding:12px;min-width:190px;flex:1;background:#f8fcfd}.box strong{display:block}.arrow{font-size:25px;align-self:center;color:var(--blue)}
+.barrow{display:grid;grid-template-columns:150px 1fr 75px;gap:12px;align-items:center;margin:8px 0}.track{height:20px;background:#e6edf0;border-radius:3px}.bar{height:20px;background:#4b91a8;border-radius:3px}.bar.lis{background:#7b9b59}
+small{color:#526674}
+</style></head><body><main>
+<h1>NR-FLD Schur solver 構成整理と回帰検証</h1>
+<p class="sub">2026-12-03 · 独立ブランチ <code>exp/wor199-lis-mpi-20261130</code> · WOR-194 / 199 / 200。WOR-114の論文用worktreeとソースは変更していない。<strong>抽象契約の独立化と最新の回帰は<a href="nrfld_schur_interface_and_lookback_20261203.html">更新レポート</a>を参照。</strong></p>
+
+<section><h2>現在の構成</h2>
+<div class="flow"><div class="box"><strong>NewtonRaphsonDriver</strong>Newton更新、物理的な収束判定</div><div class="arrow">→</div><div class="box"><strong>SchurLinearSystem</strong>RHS、matrix-free A(x)、前処理、補正の受け渡し。MPIと境界交換は既存実装を利用</div><div class="arrow">→</div><div class="box"><strong>SchurLinearSolver</strong>内製FGMRES、内製BiCGSTAB、直接MG、uniform-PCG、任意のLis</div></div>
+<p><code>SchurPreconditioner</code>はnone/Jacobi/MGを表す。固定線形能力を<code>IsFixedLinear()</code>で明示し、内製BiCGSTABへの可変MG指定を入口で拒否する。3Dの既定は内製FGMRES+MG、1D・2Dの既定は内製FGMRES+Jacobi。Lisはビルド時の任意依存で、明示指定した場合だけ使用する。</p>
+<p>FGMRESの数値ループと再利用basis/workspaceは<code>NativeFGMRESSchurLinearSolver</code>へ移動した。BiCGSTABの数値ループも<code>NativeBiCGSTABSchurLinearSolver</code>へ移した。Lis USER/CSR実装と登録callbackは<code>schur_lis_bridge.cpp</code>に置き、coreの<code>linearMG.hpp</code>からLis型を除いた。driverにはSchur係数、境界、MG階層と、歴史的な直接MG/uniform-PCGが残る。</p>
+<p>共通の許容誤差と反復上限には<code>linear_tolerance</code>、<code>linear_max_iterations</code>を追加。従来の<code>fgmres_threshold</code>、<code>fgmres_max_iterations</code>は互換入力として維持し、両名の値が異なると非ゼロ終了で拒否する。FGMRES固有のrestart、basis配置、MG V-cycle回数はそのまま。</p></section>
+
+<section><h2>ローカル検証</h2><div class="scroll"><table><tr><th>ゲート</th><th>対象</th><th>結果</th><th>根拠</th></tr>
+<tr><td>既定値</td><td>3D MG、1D/2D Jacobi、直接MG、uniform-PCG、BiCGSTAB+MG拒否</td><td class="pass">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_default_gate_20261203.csv">CSV</a></td></tr>
+<tr><td>既知解</td><td>1D・2D・異方3D、内製FGMRES/BiCGSTAB、Lis USER/CSR</td><td class="pass">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_dimension_gate_20261203.csv">CSV</a></td></tr>
+<tr><td>結合＋drift</td><td>1D・2D・異方3D、非対称Schur作用</td><td class="pass">9/9</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_coupled_gate_20261203.csv">CSV</a></td></tr>
+<tr><td>設定名</td><td>内製FGMRES、BiCGSTAB、Lisの旧名・新名一致・競合拒否</td><td class="pass">15/15</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_alias_gate_20261203.csv">CSV</a></td></tr>
+<tr><td>Lisなしビルド</td><td>既定値、1D/2D/異方3D、設定名</td><td class="pass">9/9・9/9・10/10</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_nolis_default_gate_20261203.csv">既定CSV</a> · <a href="../tst/nrfld_solver_poc/wor201_arch_nolis_dimension_gate_20261203.csv">既知解CSV</a> · <a href="../tst/nrfld_solver_poc/wor201_arch_nolis_alias_gate_20261203.csv">設定CSV</a></td></tr>
+<tr><td>実物理</td><td>couple、diffusion、Marshak、shock tube、静的／適応3D AMR</td><td class="pass">内製/Lis 12/12</td><td><a href="../tst/nrfld_solver_poc/wor201_arch_physics_regression_20261203.csv">CSV</a></td></tr>
+</table></div><p>実物理の非ゼロSchur系は内製/Lisで同じ総反復数。最大真相対残差は9.25×10<sup>−9</sup>以下、最終場の差は最大3.21×10<sup>−15</sup>。coupleはSchur RHSがゼロなので反復数による性能比較には使わない。Marshakには専用の<code>general/marshak</code> EOSを使用した。実物理の12 runはFGMRES/Lis分離後の<code>efe1ad47f</code>で測定。BiCGSTABのクラス移動はその後に行い、上記小規模ゲートで再確認した。最終のLisなしMPIバイナリSHA256は<code>fb81eeac5423689cfe0d7e1d6bb0f113cdfa1e8498fb1d7d8c09a79080079c2f</code>、LisありMPIバイナリは<code>4abcc003da923461d75c69ec452819f6fadecd20ae53fef9dd5ee0f8bee01f5b</code>。時間は単回のローカル実行で、速度順位の根拠にはしない。</p></section>
+
+<section><h2>XD2000の短時間比較</h2><p>source snapshot <code>765de0a9ef846205e820fa37e44059cdf280993b</code>。比較前は<code>c7783033079bf519f76c845d6af973cf3a0a34ce</code>。LisありバイナリSHA256は変更前<code>9dc4fd443fb05756d7f446d8622c423c97b33fbd2ef8e8578811557bb0de0532</code>、変更後<code>8c732fd5eedaf94aa11d1b5e7fbc9af88c9ce23d0f176587e07c3258a53ee7c6</code>。Lisなし変更後は<code>0682610960bce8a34afd2cb0d0848816cb82cfdf058eed563bf474474c0c7324</code>。1ノード112 rank、周期3D HD、総29,360,128セル、10 cycle中9 stepを測定した。両バイナリの内製FGMRESは各runで11 solve / 148反復、最大真相対残差7.0435×10<sup>−9</sup>で一致した。</p>
+<div class="barrow"><span>変更前 native</span><div class="track"><div class="bar" style="width:88%"></div></div><strong>3.924 s</strong></div>
+<div class="barrow"><span>変更後 native</span><div class="track"><div class="bar" style="width:87%"></div></div><strong>3.869 s</strong></div>
+<div class="barrow"><span>変更後 Lis</span><div class="track"><div class="bar lis" style="width:69%"></div></div><strong>3.051 s</strong></div>
+<p><small>nativeは同じ割当内で順序を交互にした4対比較の中央値（ジョブ354842）。Lisは3手法・各2回の同一割当比較の中央値（354836）。最初の2対比較では変更後nativeに遅い外れ値が1回あり、追加4対では再現しなかった。上図は各測定群の中央値であり、異なるジョブ間の厳密な速度比ではない。</small></p>
+<div class="scroll"><table><tr><th>XD条件</th><th>内製FGMRES+MG</th><th>Lis FGMRES+MG</th><th>内製BiCGSTAB+Jacobi</th></tr><tr><td>8 rank、32³、2 cycle（354834）</td><td>3 solve / 27反復、真残差4.704e-9</td><td>3 / 27、4.704e-9、最終場差1.06e-19</td><td>3 / 217、8.507e-9、最終場差4.90e-13</td></tr><tr><td>Lisなしビルド（354831）</td><td>既定経路が3 / 27で完走。Lisあり内製との最終場はbitwise一致</td><td>—</td><td>—</td></tr></table></div>
+<p>8 rankのwallは各1回で起動・I/O込みなので速度比較には用いない。XD snapshotは最後のBiCGSTABクラス移動より前。移動後のBiCGSTABはローカル小規模ゲートで再確認した。</p><p><a href="../tst/nrfld_solver_poc/wor201_arch_xd_112rank_native_repeat_20261203.csv">native 4対CSV</a> · <a href="../tst/nrfld_solver_poc/wor201_arch_xd_112rank_3method_20261203.csv">3手法CSV</a> · <a href="../tst/nrfld_solver_poc/wor201_arch_xd_8rank_mg_20261203.csv">8 rank CSV</a> · <a href="../tst/nrfld_solver_poc/wor201_arch_xd_nolis_20261203.csv">LisなしCSV</a></p></section>
+
+<section><h2>適用範囲と次の検証</h2><p>今回の抽象化はNR-FLD Schur系に限定した。外部ライブラリは<code>SchurLinearSystem</code>の演算契約から接続できるが、他のAthena++物理モジュール用の汎用solverライブラリにはしていない。直接MGとuniform-PCGは既存のdriver実装を使う。非一様meshgenと低次元AMRは係数・境界の別課題であり、interface移動だけでは対応できない。</p><p>本番3D collapseや長時間の性能順位は今回の構造移動では再測定していない。既定の内製FGMRES+MGは維持し、Lis FGMRES+MGは性能上有望な任意の選択肢とする。独立ブランチの関連タスクが一通り完了するまでPRは作成しない。</p></section>
+</main></body></html>

@@ -1,0 +1,693 @@
+{
+  "355740": {
+    "base_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 27.91785919,
+        "operator": 15.592525,
+        "reduction": 0.89066184475,
+        "total": 44.984225241
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.377594768,
+          "operator": 1.322204279,
+          "reduction": 0.08494787617,
+          "total": 3.845570598
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.323491179,
+          "operator": 1.312851424,
+          "reduction": 0.06812075619,
+          "total": 3.752523915
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.097841833,
+          "operator": 1.192377043,
+          "reduction": 0.07188502233,
+          "total": 3.40393417
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.341210096,
+          "operator": 1.298529315,
+          "reduction": 0.07905567251,
+          "total": 3.765196388
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.317321682,
+          "operator": 1.315770573,
+          "reduction": 0.06167390337,
+          "total": 3.742194803
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.488801053,
+          "operator": 1.313932714,
+          "reduction": 0.09705685033,
+          "total": 3.950038957
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.370338401,
+          "operator": 1.307137596,
+          "reduction": 0.08011695417,
+          "total": 3.807533321
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.32568021,
+          "operator": 1.304888358,
+          "reduction": 0.07000153698,
+          "total": 3.747680309
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.321832762,
+          "operator": 1.304136826,
+          "reduction": 0.07301053521,
+          "total": 3.746323579
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.313823388,
+          "operator": 1.301579605,
+          "reduction": 0.07066929224,
+          "total": 3.732963701
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.322312901,
+          "operator": 1.308513772,
+          "reduction": 0.06680052122,
+          "total": 3.745377324
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.317610917,
+          "operator": 1.310603495,
+          "reduction": 0.06732292403,
+          "total": 3.744888176
+        }
+      ]
+    },
+    "adaptive_off_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 28.35511813,
+        "operator": 17.849354742,
+        "reduction": 0.46328912813,
+        "total": 47.217995558
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.615474202,
+          "operator": 1.521013771,
+          "reduction": 0.05074320058,
+          "total": 4.245951991
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.547741594,
+          "operator": 1.507480427,
+          "reduction": 0.05276681716,
+          "total": 4.154476523
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.106684164,
+          "operator": 1.371448562,
+          "reduction": 0.03210687567,
+          "total": 3.551335443
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.31827963,
+          "operator": 1.501437914,
+          "reduction": 0.0333225436,
+          "total": 3.897608641
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.344747739,
+          "operator": 1.497469882,
+          "reduction": 0.03043848486,
+          "total": 3.917094416
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.333571987,
+          "operator": 1.492027391,
+          "reduction": 0.03586031892,
+          "total": 3.906367726
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.433383495,
+          "operator": 1.490052185,
+          "reduction": 0.05571798654,
+          "total": 4.024546187
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.334473146,
+          "operator": 1.493930538,
+          "reduction": 0.03591156052,
+          "total": 3.908687354
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.329238371,
+          "operator": 1.499494501,
+          "reduction": 0.02700230712,
+          "total": 3.900688961
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.321046598,
+          "operator": 1.482412876,
+          "reduction": 0.04331701854,
+          "total": 3.892181188
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.331204716,
+          "operator": 1.495297989,
+          "reduction": 0.03418309591,
+          "total": 3.905877449
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.339272488,
+          "operator": 1.497288706,
+          "reduction": 0.03191891871,
+          "total": 3.913179679
+        }
+      ]
+    },
+    "adaptive_on_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 27.878294128,
+        "operator": 18.011749821,
+        "reduction": 0.7673123253,
+        "total": 47.193082245
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.410395815,
+          "operator": 1.5242043,
+          "reduction": 0.07295017596,
+          "total": 4.066130682
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.360770245,
+          "operator": 1.516282243,
+          "reduction": 0.07393567287,
+          "total": 3.994917138
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.165486857,
+          "operator": 1.389275944,
+          "reduction": 0.07046924392,
+          "total": 3.664585565
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.362731682,
+          "operator": 1.516536226,
+          "reduction": 0.05699991831,
+          "total": 3.979149622
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.324310884,
+          "operator": 1.508244727,
+          "reduction": 0.05526877241,
+          "total": 3.931856526
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.326944999,
+          "operator": 1.50117894,
+          "reduction": 0.06880437094,
+          "total": 3.942934448
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.317030193,
+          "operator": 1.514519076,
+          "reduction": 0.05533920857,
+          "total": 3.930636585
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.324208027,
+          "operator": 1.50986827,
+          "reduction": 0.06003186596,
+          "total": 3.937462887
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.334078222,
+          "operator": 1.504307726,
+          "reduction": 0.0689660497,
+          "total": 3.950305191
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.307357781,
+          "operator": 1.507789597,
+          "reduction": 0.06466694898,
+          "total": 3.923581403
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.315846373,
+          "operator": 1.509083008,
+          "reduction": 0.06296993815,
+          "total": 3.931282513
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.32913305,
+          "operator": 1.510459764,
+          "reduction": 0.05691015953,
+          "total": 3.940239685
+        }
+      ]
+    }
+  },
+  "355745": {
+    "base_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 27.726591149,
+        "operator": 15.037641939,
+        "reduction": 1.3406481281,
+        "total": 44.697131645,
+        "load": 0.742119089,
+        "sync": 2.3286698526,
+        "local_operator_remainder": 11.9668529974
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.421832579,
+          "operator": 1.270857707,
+          "reduction": 0.1232396169,
+          "total": 3.881083892,
+          "load": 0.06598684634,
+          "sync": 0.2068484246,
+          "local_operator_remainder": 0.9980224360600001
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.36058457,
+          "operator": 1.259551658,
+          "reduction": 0.1202253022,
+          "total": 3.788916922,
+          "load": 0.06184302201,
+          "sync": 0.1972661347,
+          "local_operator_remainder": 1.00044250129
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.092512881,
+          "operator": 1.157273382,
+          "reduction": 0.1050001865,
+          "total": 3.397008589,
+          "load": 0.05616866658,
+          "sync": 0.1800877033,
+          "local_operator_remainder": 0.92101701212
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.3222353,
+          "operator": 1.265810807,
+          "reduction": 0.1123495132,
+          "total": 3.748084679,
+          "load": 0.06303044199,
+          "sync": 0.196607576,
+          "local_operator_remainder": 1.0061727890099998
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.310251976,
+          "operator": 1.255904291,
+          "reduction": 0.1241377825,
+          "total": 3.738890268,
+          "load": 0.06088721752,
+          "sync": 0.1937514741,
+          "local_operator_remainder": 1.0012655993800001
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.316059526,
+          "operator": 1.25446485,
+          "reduction": 0.1165305462,
+          "total": 3.734442277,
+          "load": 0.06021735724,
+          "sync": 0.193262737,
+          "local_operator_remainder": 1.00098475576
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.338271525,
+          "operator": 1.266223263,
+          "reduction": 0.1035057828,
+          "total": 3.756432276,
+          "load": 0.06409067707,
+          "sync": 0.1922103828,
+          "local_operator_remainder": 1.0099222031300001
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.312635267,
+          "operator": 1.255906189,
+          "reduction": 0.1113614233,
+          "total": 3.729913827,
+          "load": 0.06254612235,
+          "sync": 0.1922386454,
+          "local_operator_remainder": 1.0011214212500001
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.315919532,
+          "operator": 1.266889157,
+          "reduction": 0.1034206781,
+          "total": 3.734109689,
+          "load": 0.06222552643,
+          "sync": 0.1934845997,
+          "local_operator_remainder": 1.01117903087
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.312243676,
+          "operator": 1.267187727,
+          "reduction": 0.1015270925,
+          "total": 3.728661422,
+          "load": 0.06176471733,
+          "sync": 0.1954454365,
+          "local_operator_remainder": 1.00997757317
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.310659848,
+          "operator": 1.25765935,
+          "reduction": 0.1091330678,
+          "total": 3.727180989,
+          "load": 0.06234287797,
+          "sync": 0.1938814877,
+          "local_operator_remainder": 1.00143498433
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.313384469,
+          "operator": 1.259913558,
+          "reduction": 0.1102171361,
+          "total": 3.732406815,
+          "load": 0.06101561617,
+          "sync": 0.1935852508,
+          "local_operator_remainder": 1.00531269103
+        }
+      ]
+    },
+    "adaptive_off_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 28.144665994,
+        "operator": 19.553922782,
+        "reduction": 0.24253515152,
+        "total": 48.486846536,
+        "load": 0.952201674,
+        "sync": 2.3614853984,
+        "local_operator_remainder": 16.2402357096
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.557266166,
+          "operator": 1.660353054,
+          "reduction": 0.02872914728,
+          "total": 4.306835562,
+          "load": 0.07502197917,
+          "sync": 0.2194982423,
+          "local_operator_remainder": 1.36583283253
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.352518251,
+          "operator": 1.647727792,
+          "reduction": 0.0121103269,
+          "total": 4.057541281,
+          "load": 0.08171308483,
+          "sync": 0.1982284389,
+          "local_operator_remainder": 1.36778626827
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.097584222,
+          "operator": 1.498145479,
+          "reduction": 0.01787011162,
+          "total": 3.653291904,
+          "load": 0.07251815521,
+          "sync": 0.1782689423,
+          "local_operator_remainder": 1.2473583814899998
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.319320219,
+          "operator": 1.634844034,
+          "reduction": 0.0237336338,
+          "total": 4.023228139,
+          "load": 0.08074171352,
+          "sync": 0.1960946713,
+          "local_operator_remainder": 1.35800764918
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.326949046,
+          "operator": 1.63627349,
+          "reduction": 0.02087372472,
+          "total": 4.027905737,
+          "load": 0.077079779,
+          "sync": 0.1977525733,
+          "local_operator_remainder": 1.3614411377
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.317212711,
+          "operator": 1.632434314,
+          "reduction": 0.01687584654,
+          "total": 4.011715157,
+          "load": 0.0782811672,
+          "sync": 0.1962570846,
+          "local_operator_remainder": 1.3578960622
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.321688279,
+          "operator": 1.641810226,
+          "reduction": 0.01382267824,
+          "total": 4.021208022,
+          "load": 0.08050828218,
+          "sync": 0.196628195,
+          "local_operator_remainder": 1.36467374882
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.393155894,
+          "operator": 1.640299631,
+          "reduction": 0.0220584562,
+          "total": 4.098583986,
+          "load": 0.08116229274,
+          "sync": 0.199269735,
+          "local_operator_remainder": 1.3598676032600001
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.325709832,
+          "operator": 1.641683279,
+          "reduction": 0.01117059845,
+          "total": 4.023011865,
+          "load": 0.07931029936,
+          "sync": 0.1958820582,
+          "local_operator_remainder": 1.36649092144
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.470274141,
+          "operator": 1.64137751,
+          "reduction": 0.0478488896,
+          "total": 4.203674916,
+          "load": 0.08246637695,
+          "sync": 0.1977475793,
+          "local_operator_remainder": 1.36116355375
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.339085384,
+          "operator": 1.638404358,
+          "reduction": 0.01635071379,
+          "total": 4.038829079,
+          "load": 0.08117447095,
+          "sync": 0.1922750624,
+          "local_operator_remainder": 1.36495482465
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.323901849,
+          "operator": 1.640569615,
+          "reduction": 0.01109102438,
+          "total": 4.021020888,
+          "load": 0.08222407289,
+          "sync": 0.1935828158,
+          "local_operator_remainder": 1.3647627263100002
+        }
+      ]
+    },
+    "adaptive_on_a": {
+      "calls": 12,
+      "totals_seconds": {
+        "preconditioner": 27.717598257,
+        "operator": 19.629024016,
+        "reduction": 0.128287821543,
+        "total": 47.961189037,
+        "load": 0.77807281073,
+        "sync": 2.3687169235,
+        "local_operator_remainder": 16.48223428177
+      },
+      "per_call": [
+        {
+          "cycle": 2400,
+          "preconditioner": 2.446440789,
+          "operator": 1.647316454,
+          "reduction": 0.03118892387,
+          "total": 4.182648468,
+          "load": 0.06525648385,
+          "sync": 0.2072533087,
+          "local_operator_remainder": 1.37480666145
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.375532003,
+          "operator": 1.651687281,
+          "reduction": 0.01202673861,
+          "total": 4.078235342,
+          "load": 0.06583482516,
+          "sync": 0.2042067407,
+          "local_operator_remainder": 1.38164571514
+        },
+        {
+          "cycle": 2400,
+          "preconditioner": 2.092288171,
+          "operator": 1.497380977,
+          "reduction": 0.01455225213,
+          "total": 3.638792291,
+          "load": 0.05855750106,
+          "sync": 0.1799891174,
+          "local_operator_remainder": 1.2588343585400001
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.318208958,
+          "operator": 1.64672001,
+          "reduction": 0.01069640042,
+          "total": 4.014730818,
+          "load": 0.06570831896,
+          "sync": 0.1977872713,
+          "local_operator_remainder": 1.3832244197399999
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.313012102,
+          "operator": 1.654589028,
+          "reduction": 0.005800054641,
+          "total": 4.012848436,
+          "load": 0.06736241793,
+          "sync": 0.2000812709,
+          "local_operator_remainder": 1.38714533917
+        },
+        {
+          "cycle": 2401,
+          "preconditioner": 2.319769483,
+          "operator": 1.647993887,
+          "reduction": 0.00631551072,
+          "total": 4.015831655,
+          "load": 0.06465432374,
+          "sync": 0.1954566105,
+          "local_operator_remainder": 1.38788295276
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.292096668,
+          "operator": 1.651945894,
+          "reduction": 0.006593556842,
+          "total": 3.99019334,
+          "load": 0.06594364485,
+          "sync": 0.1983231397,
+          "local_operator_remainder": 1.38767910945
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.313464116,
+          "operator": 1.648317371,
+          "reduction": 0.0106294658,
+          "total": 4.011578143,
+          "load": 0.06623719074,
+          "sync": 0.1960827454,
+          "local_operator_remainder": 1.3859974348600002
+        },
+        {
+          "cycle": 2402,
+          "preconditioner": 2.316017984,
+          "operator": 1.64985716,
+          "reduction": 0.003601232078,
+          "total": 4.00837651,
+          "load": 0.0653457616,
+          "sync": 0.1970031757,
+          "local_operator_remainder": 1.3875082227000002
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.310610777,
+          "operator": 1.645623438,
+          "reduction": 0.009630262852,
+          "total": 4.004449363,
+          "load": 0.06453816732,
+          "sync": 0.1980287523,
+          "local_operator_remainder": 1.38305651838
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.317418934,
+          "operator": 1.649820854,
+          "reduction": 0.00282204221,
+          "total": 4.00958214,
+          "load": 0.06411088002,
+          "sync": 0.1980452091,
+          "local_operator_remainder": 1.3876647648799998
+        },
+        {
+          "cycle": 2403,
+          "preconditioner": 2.302738272,
+          "operator": 1.637771662,
+          "reduction": 0.01443138137,
+          "total": 3.993922531,
+          "load": 0.0645232955,
+          "sync": 0.1964595818,
+          "local_operator_remainder": 1.3767887847
+        }
+      ]
+    }
+  }
+}

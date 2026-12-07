@@ -1,0 +1,5 @@
+repeat,backend,ranks,cycles,final_time,rank_max_wall_seconds,rank_max_cpu_seconds,rank_max_rss_mib,field_scaled_diff_vs_reference,result
+1,native,2,1331,0.10000000000000001,41.210,40.960,43.012,0.000000000e+00,PASS
+1,lis,2,1331,0.10000000000000001,40.940,40.540,43.520,3.201167226e-15,PASS
+2,native,2,1331,0.10000000000000001,47.980,44.790,43.098,0.000000000e+00,PASS
+2,lis,2,1331,0.10000000000000001,51.460,45.070,43.480,3.201167226e-15,PASS

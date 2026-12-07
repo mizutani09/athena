@@ -1,0 +1,14 @@
+case,solver,api_status,lis_status,iterations,true_residual,relative_error,expected,pass
+zero_rhs,gmres,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+nonzero_initial,gmres,0,0,12,8.108004140e-13,6.046670515e-14,CONVERGED,PASS
+exact_initial,gmres,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+maxiter_one,gmres,0,4,2,7.070548438e-01,6.422314610e-01,MAXITER,PASS
+zero_rhs,fgmres,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+nonzero_initial,fgmres,0,0,12,8.107701806e-13,6.046790495e-14,CONVERGED,PASS
+exact_initial,fgmres,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+maxiter_one,fgmres,0,4,2,7.070548438e-01,6.422314610e-01,MAXITER,PASS
+zero_rhs,bicgstab,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+nonzero_initial,bicgstab,0,0,13,6.838997767e-12,5.170798376e-13,CONVERGED,PASS
+exact_initial,bicgstab,0,0,1,0.000000000e+00,0.000000000e+00,CONVERGED,PASS
+maxiter_one,bicgstab,0,4,2,6.640223329e-01,4.131869431e-01,MAXITER,PASS
+singular_inconsistent,bicgstab,0,2,1,1.000000000e+00,1.000000000e+00,BREAKDOWN,PASS

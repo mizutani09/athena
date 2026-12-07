@@ -1,0 +1,4 @@
+method,status,completed,linear_solves,total_iterations,max_true_relative_residual,wall_rank_max_s,rss_rank_max_kib,scaled_field_difference_from_native,failure_reason
+lis_fgmres,FAIL,False,1,301,1.549153478763702e-06,0.82,161340,,Lis USER solve failed: API=0 status=4 true_relative_residual=1.54915e-06
+native_bicgstab,PASS,True,3,217,8.507202941502273e-09,1.25,156724,,
+native_fgmres,FAIL,False,1,300,1.5491402752812135e-06,1.54,160800,,"FGMRES did not reach its requested relative residual: iterations=300, relative_residual=1.54914e-06, target=1e-08, breakdown=0."

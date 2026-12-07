@@ -43,8 +43,9 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput*) {
   SetUserOutputVariableName(0, "Er");
 }
 
-void MeshBlock::ProblemGenerator(ParameterInput*) {
-  const Real b0 = MAGNETIC_FIELDS_ENABLED ? 0.1 : 0.0;
+void MeshBlock::ProblemGenerator(ParameterInput *pin) {
+  const Real b0 = MAGNETIC_FIELDS_ENABLED
+      ? pin->GetOrAddReal("problem", "b0", 0.1) : 0.0;
   // Uniform face-centred B is exactly divergence-free, also across block boundaries.
   if (MAGNETIC_FIELDS_ENABLED) {
     for (int k = ks; k <= ke+1; ++k)
@@ -62,7 +63,9 @@ void MeshBlock::ProblemGenerator(ParameterInput*) {
         const Real y = TWO_PI*pcoord->x2v(j);
         const Real z = TWO_PI*pcoord->x3v(k);
         const Real rho = 1.0 + 0.1*std::sin(x)*std::sin(y)*std::sin(z);
-        const Real egas = 1.0/(peos->GetGamma()-1.0);
+        // GetGamma() is unavailable for the general/ideal EOS variant used by
+        // the MHD energy regression; the input gamma is identical here.
+        const Real egas = 1.0/(pin->GetReal("hydro", "gamma")-1.0);
         phydro->u(IDN,k,j,i) = rho;
         phydro->u(IM1,k,j,i) = 0.1*rho;
         phydro->u(IM2,k,j,i) = 0.05*rho;

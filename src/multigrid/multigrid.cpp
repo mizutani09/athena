@@ -31,13 +31,16 @@
 //! \fn Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost)
 //  \brief Multigrid constructor
 
-Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
+Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost,
+                     bool fine_grid_only) :
   pmy_driver_(pmd), pmy_block_(pmb), ngh_(nghost), nvar_(pmd->nvar_),
-  ncoeff_(pmd->ncoeff_), nmatrix_(pmd->nmatrix_), defscale_(1.0) {
+  ncoeff_(pmd->ncoeff_), nmatrix_(pmd->nmatrix_), defscale_(1.0),
+  u_(nullptr), def_(nullptr), src_(nullptr), uold_(nullptr), coeff_(nullptr),
+  matrix_(nullptr), coord_(nullptr), ccoord_(nullptr) {
   if (pmy_block_ != nullptr) {
     loc_ = pmy_block_->loc;
     size_ = pmy_block_->block_size;
-    if (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3) {
+    if (!fine_grid_only && (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3)) {
       std::stringstream msg;
       msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
           << "The Multigrid solver requires logically cubic MeshBlock." << std::endl;
@@ -63,6 +66,25 @@ Multigrid::Multigrid(MultigridDriver *pmd, MeshBlock *pmb, int nghost) :
   rdx_ = (size_.x1max-size_.x1min)/static_cast<Real>(size_.nx1);
   rdy_ = (size_.x2max-size_.x2min)/static_cast<Real>(size_.nx2);
   rdz_ = (size_.x3max-size_.x3min)/static_cast<Real>(size_.nx3);
+
+  if (fine_grid_only) {
+    // NR-FLD's non-MG Schur solvers use the MeshBlock arrays directly.  Keep
+    // only their fine-grid post-solve workspace; no MG levels or boundaries.
+    if (pmy_block_ == nullptr || !std::isfinite(rdx_) || !(rdx_ > 0.0)
+        || !std::isfinite(rdy_) || !(rdy_ > 0.0)
+        || !std::isfinite(rdz_) || !(rdz_ > 0.0)) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR in Multigrid::Multigrid" << std::endl
+          << "NR-FLD fine-grid Schur storage requires finite positive cell widths."
+          << std::endl;
+      ATHENA_ERROR(msg);
+    }
+    nlevel_ = 0;
+    current_level_ = 0;
+    iteration_backup_.NewAthenaArray(nvar_, size_.nx3 + 2*ngh_,
+                                     size_.nx2 + 2*ngh_, size_.nx1 + 2*ngh_);
+    return;
+  }
 
   nlevel_ = 0;
   if (pmy_block_ == nullptr) { // root

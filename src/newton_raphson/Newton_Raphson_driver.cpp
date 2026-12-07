@@ -28,9 +28,10 @@
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
 #include "Newton_Raphson.hpp"
-#include "../linear_solver/linearMG/linearMG.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 #include "../linear_solver/linear_solver.hpp"
 #include "../task_list/nr_task_list.hpp"
+#include "../utils/nrfld_prototype_flags.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -43,6 +44,8 @@
 const char *NewtonSolveReasonName(NewtonSolveReason reason) {
   switch (reason) {
     case NewtonSolveReason::converged: return "converged";
+    case NewtonSolveReason::accepted_backward_retry: return "accepted_backward_retry";
+    case NewtonSolveReason::backward_retry_gate_failed: return "backward_retry_gate_failed";
     case NewtonSolveReason::accepted_relaxed: return "accepted_relaxed";
     case NewtonSolveReason::fixed_iterations_complete:
       return "fixed_iterations_complete";
@@ -50,6 +53,8 @@ const char *NewtonSolveReasonName(NewtonSolveReason reason) {
       return "dt_zero_initialization";
     case NewtonSolveReason::initial_nonfinite: return "initial_nonfinite";
     case NewtonSolveReason::final_nonfinite: return "final_nonfinite";
+    case NewtonSolveReason::operator_retry_requested:
+      return "operator_retry_requested";
     case NewtonSolveReason::stagnation: return "stagnation";
     case NewtonSolveReason::backtracking_exhausted:
       return "backtracking_exhausted";
@@ -158,7 +163,8 @@ void PrintMaxDefectStencil(NewtonRaphson *pnr, int k, int j, int i, Real signed_
 // constructor, initializes data structures and parameters
 
 NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
-                 int invar, int ncoeff, int nmatrix) :
+                 int invar, int ncoeff, int nmatrix,
+                 bool allow_low_dimension) :
     nranks_(Globals::nranks),
     nthreads_(pm->num_mesh_threads_),
     nbtotal_(pm->nbtotal),
@@ -166,8 +172,8 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     // matrixmode_(0), // 0: fixed, 1: update after every V-cycle
     // nrbx1_(pm->nrbx1), nrbx2_(pm->nrbx2), nrbx3_(pm->nrbx3),
     pmy_mesh_(pm),
-    needinit_(true), fshowdef_(false), use_mg_smoothing_fallback_(false),
-    abort_on_failure_(true),
+    needinit_(true), fshowdef_(false), use_correction_smoothing_fallback_(false),
+    abort_on_failure_(true), full_solve_retry_requested_(false),
     diagnostic_verbosity_(0),
     eps_(-1.0), relaxed_l2_eps_(-1.0), relaxed_max_eps_(-1.0), dt_(0.0),
     step_scale_(1.0),
@@ -177,7 +183,8 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
     {
   std::cout << std::scientific << std::setprecision(15);
 
-  if (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1) {
+  if (!allow_low_dimension &&
+      (pmy_mesh_->mesh_size.nx2==1 || pmy_mesh_->mesh_size.nx3==1)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
         << "Currently the Newton-Raphson solver works only in 3D." << std::endl;
@@ -248,7 +255,7 @@ NewtonRaphsonDriver::NewtonRaphsonDriver(Mesh *pm,
 //   }
 
   // if (NRMGFLD_ENABLED) {
-  //   plmgd_ = new linearMGDriver(pm, pin);
+  //   pschur_driver_ = new SchurLinearSolverDriver(pm, pin);
   // } else {
   //   std::stringstream msg;
   //   msg << "### FATAL ERROR in NewtonRaphsonDriver::NewtonRaphsonDriver" << std::endl
@@ -425,17 +432,136 @@ void NewtonRaphsonDriver::CheckBoundaryFunctions() {
 
 
 NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
+  const bool retry_enabled = dt > 0.0
+      && NRFLDPrototype::Flag("ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY")
+      && NRFLDPrototype::TangentialReconstruction();
+  auto retry_without_tangential = [&](const char *primary_reason,
+                                      int primary_iterations) {
+    if (Globals::my_rank == 0) {
+      std::cout << "[NR_TANGENTIAL_FULL_RETRY] cycle=" << pmy_mesh_->ncycle
+                << " stage=" << stage << " dt=" << dt
+                << " primary_reason=" << primary_reason
+                << " primary_iterations=" << primary_iterations
+                << " action=restart_without_tangential_reconstruction"
+                << std::endl;
+    }
+    NRFLDPrototype::SetTangentialOverride(0);
+    NewtonSolveResult retry;
+    try {
+      retry = Solve_general_once(stage, dt);
+    } catch (...) {
+      NRFLDPrototype::SetTangentialOverride(-1);
+      throw;
+    }
+    // A successful recovery establishes that the tangential form is unsafe for
+    // this trajectory and expensive even when it converges.  Retain the robust
+    // two-point form until process exit.  If recovery itself fails, restore the
+    // configured mode so the caller receives a failure without hidden state.
+    if (!retry.IsSuccess()) NRFLDPrototype::SetTangentialOverride(-1);
+    if (Globals::my_rank == 0) {
+      std::cout << "[NR_TANGENTIAL_FULL_RETRY] cycle=" << pmy_mesh_->ncycle
+                << " stage=" << stage
+                << " retry_status=" << NewtonSolveReasonName(retry.reason)
+                << " retry_iterations=" << retry.iterations
+                << " committed=" << retry.committed
+                << " two_point_latched=" << retry.IsSuccess() << std::endl;
+    }
+    return retry;
+  };
+
+  const auto solve_with_operator_retry = [&]() {
+    NewtonSolveResult result;
+    try {
+      result = Solve_general_once(stage, dt);
+    } catch (const std::runtime_error &error) {
+      const bool fgmres_failure = std::string(error.what()).find(
+          "linearMGDriver::SolveFGMRES") != std::string::npos;
+      if (!retry_enabled || !fgmres_failure) throw;
+      return retry_without_tangential("fgmres_failure", -1);
+    }
+    if (!retry_enabled || result.IsSuccess()
+        || result.reason == NewtonSolveReason::initial_nonfinite
+        || result.reason == NewtonSolveReason::final_nonfinite)
+      return result;
+    return retry_without_tangential(NewtonSolveReasonName(result.reason),
+                                    result.iterations);
+  };
+  backward_retry_requested_ = false;
+  NewtonSolveResult result = solve_with_operator_retry();
+  if (!backward_retry_enabled_ || result.IsSuccess() || dt <= 0.0
+      || result.reason == NewtonSolveReason::initial_nonfinite
+      || result.reason == NewtonSolveReason::final_nonfinite
+      || result.reason == NewtonSolveReason::operator_retry_requested)
+    return result;
+  const Real retry_target = (eps_ == 0.0)
+      ? 64.0*std::numeric_limits<Real>::epsilon() : eps_;
+  const bool gas_dominated_failure =
+      (result.reason == NewtonSolveReason::backtracking_exhausted
+       || result.reason == NewtonSolveReason::stagnation
+       || result.reason == NewtonSolveReason::max_iterations)
+      && std::isfinite(result.final_gas_max_norm)
+      && std::isfinite(result.final_total_energy_max_norm)
+      && result.final_gas_max_norm > retry_target
+      && result.final_total_energy_max_norm <= retry_target
+      && result.final_gas_max_norm >= 100.0*result.final_total_energy_max_norm;
+  if (!backward_retry_requested_ && !gas_dominated_failure) return result;
+  const bool preempted_ordinary_solve = backward_retry_requested_;
+  if (Globals::my_rank == 0)
+    std::cout << "[NR_BACKWARD_RETRY] cycle=" << pmy_mesh_->ncycle
+              << " stage=" << stage << " trigger="
+              << (gas_dominated_failure ? "gas_dominated_failure" : "stagnation")
+              << " primary_status=" << NewtonSolveReasonName(result.reason)
+              << " action=restart_from_old_state" << std::endl;
+  backward_retry_active_ = true;
+  SetBackwardErrorRetryMode(true);
+  try {
+    result = solve_with_operator_retry();
+  } catch (...) {
+    SetBackwardErrorRetryMode(false);
+    backward_retry_active_ = false;
+    throw;
+  }
+  SetBackwardErrorRetryMode(false);
+  backward_retry_active_ = false;
+  if (!result.IsSuccess() && preempted_ordinary_solve) {
+    if (Globals::my_rank == 0)
+      std::cout << "[NR_BACKWARD_RETRY] retry_status="
+                << NewtonSolveReasonName(result.reason)
+                << " action=resume_ordinary_full_solve" << std::endl;
+    // The early stagnation trigger may have interrupted an ordinary solve
+    // that would eventually pass. Re-run it without early detection before
+    // reporting a failure; no implicit state was committed by either attempt.
+    backward_retry_enabled_ = false;
+    try {
+      result = solve_with_operator_retry();
+    } catch (...) {
+      backward_retry_enabled_ = true;
+      throw;
+    }
+    backward_retry_enabled_ = true;
+  }
+  if (result.reason == NewtonSolveReason::accepted_backward_retry
+      && Globals::my_rank == 0)
+    std::cout << "### WARNING: NR-FLD accepted a backward-error retry after "
+              << "the standard Newton solve stalled; inspect "
+              << "[NR_BACKWARD_RETRY_GATE] and conservation diagnostics."
+              << std::endl;
+  return result;
+}
+
+NewtonSolveResult NewtonRaphsonDriver::Solve_general_once(int stage, Real dt) {
   // std::cout << "In NewtonRaphsonDriver::Solve_general" << std::endl;
   stage_ = stage;
   dt_ = dt;
   NewtonSolveResult result;
+  full_solve_retry_requested_ = false;
   const bool fixed_mode = (eps_ <= 0.0 && niter_ >= 0);
   const bool initialization_step = (pmy_mesh_->ncycle == 0 && dt_ == 0.0);
   // Construct the NewtonRaphson array
   vnr_.clear();
   for (int i = 0; i < pmy_mesh_->nblocal; ++i)
     vnr_.push_back(pmy_mesh_->my_blocks(i)->pnr);
-  plmgd_->BeginTimeStep();
+  pschur_driver_->BeginTimeStep();
 
 
   // data load
@@ -445,24 +571,50 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     MeshBlock *pmb = pnr->pmy_block_;
     pnr->LoadVariables();
   }
+  if (dt_ > 0.0 && NRFLDPrototype::Enabled()) {
+    // LoadVariables copies the radiation state before Newton's own coarse/fine
+    // exchange.  The prototype's interface stencil must be present even for
+    // the initial residual and Jacobian, not just after the first correction.
+    NewtonRaphsonTaskList initial_boundary(this, NewtonRaphsonTaskList::Mode::boundary);
+    initial_boundary.DoTaskListOneStage(stage_);
+  }
 
   // calc coefficients for initial setup
   // std::cout << "Number of NewtonRaphson objects: " << vnr_.size() << std::endl;
+  const bool shared_face_coeff = NRFLDPrototype::SharedCoeff();
+  if (shared_face_coeff) {
 #pragma omp parallel for num_threads(nthreads_)
-  for (int b = 0; b < static_cast<int>(vnr_.size()); ++b) {
-    NewtonRaphson *pnr = vnr_[b];
-    MeshBlock *pmb = pnr->pmy_block_;
-    pnr->CalculateCoefficientsOnce(pnr->u_, pmb->phydro->w,
-                                  pnr->def_coeff_, pnr->derivetive_);
-    pnr->CalculateCoefficients(pnr->uold_, pnr->u_,
-      pnr->def_coeff_, pnr->coeff_, pnr->derivetive_, pnr->src_,
-      dt_);
+    for (int b = 0; b < static_cast<int>(vnr_.size()); ++b) {
+      NewtonRaphson *pnr = vnr_[b];
+      MeshBlock *pmb = pnr->pmy_block_;
+      pnr->CalculateCoefficientsOnce(pnr->u_, pmb->phydro->w,
+                                     pnr->def_coeff_, pnr->derivetive_);
+    }
+    SyncInterfaceFaceMoments();
+#pragma omp parallel for num_threads(nthreads_)
+    for (int b = 0; b < static_cast<int>(vnr_.size()); ++b) {
+      NewtonRaphson *pnr = vnr_[b];
+      pnr->CalculateCoefficients(pnr->uold_, pnr->u_,
+          pnr->def_coeff_, pnr->coeff_, pnr->derivetive_, pnr->src_, dt_);
+    }
+  } else {
+#pragma omp parallel for num_threads(nthreads_)
+    for (int b = 0; b < static_cast<int>(vnr_.size()); ++b) {
+      NewtonRaphson *pnr = vnr_[b];
+      MeshBlock *pmb = pnr->pmy_block_;
+      pnr->CalculateCoefficientsOnce(pnr->u_, pmb->phydro->w,
+                                    pnr->def_coeff_, pnr->derivetive_);
+      pnr->CalculateCoefficients(pnr->uold_, pnr->u_,
+        pnr->def_coeff_, pnr->coeff_, pnr->derivetive_, pnr->src_,
+        dt_);
+    }
   }
   // Optional physics-specific finite-difference checks run after the initial
   // residual and Jacobian have been assembled, and must restore that state.
   RunJacobianDiagnostics();
 
   int n = 0;
+  int slow_iterations = 0;
   NewtonResidualNorms norms;
   CalculateDefectNorms(norms);
   Real def = norms.l2_norm;
@@ -561,8 +713,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     Real olddef = def, oldmax = defmax;
     Real trial_scale = 1.0;
     bool accepted = false;
-    const bool base_smoothing_only = plmgd_->GetSmoothingOnly();
-    const Real base_coarse_corr_scale = plmgd_->GetCoarseCorrectionScale();
+    const bool base_extended_smoothing =
+        pschur_driver_->ExtendedCorrectionSmoothing();
+    const Real base_coarse_corr_scale = pschur_driver_->GetCoarseCorrectionScale();
     bool use_smoothing_retry = false;
     Real coarse_corr_trial_scale = base_coarse_corr_scale;
     int nback = 0;
@@ -577,13 +730,21 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
 
       step_scale_ = trial_scale;
-      plmgd_->SetSmoothingOnly(base_smoothing_only || use_smoothing_retry);
-      plmgd_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
+      pschur_driver_->SetExtendedCorrectionSmoothing(
+          base_extended_smoothing || use_smoothing_retry);
+      pschur_driver_->SetCoarseCorrectionScale(coarse_corr_trial_scale);
       // A line search must scale one fixed Newton direction.  Re-solving the
       // linear system at every trial can return a different approximate MG
       // solution (for example when the red/black starting color changes), so
       // only expert retries that alter the linear solver request a new one.
       SolveOneCycle(solve_direction);
+      if (full_solve_retry_requested_) {
+        norms = old_norms;
+        def = norms.l2_norm;
+        defmax = norms.max_norm;
+        result.reason = NewtonSolveReason::operator_retry_requested;
+        break;
+      }
       solve_direction = false;
 
       // Evaluate every line-search candidate with coefficients assembled at
@@ -596,15 +757,16 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       def = norms.l2_norm;
       defmax = norms.max_norm;
 
-      // Accept a trial only when the nonlinear merit function decreases by
-      // more than roundoff.  Accepting an exactly unchanged defect can make
-      // a large Newton step appear successful even though it has overshot the
-      // root; this is especially visible for fixed-radiation, stiff coupling.
+      // A finite trial that already meets both requested stopping norms is a
+      // solution even if its L2 merit has risen slightly from a near-root
+      // iterate.  Otherwise require a decrease beyond roundoff, so an
+      // unchanged defect cannot make an unconverged step appear successful.
       const Real merit_tol =
           32.0 * std::numeric_limits<Real>::epsilon()
           * std::max(std::abs(olddef), static_cast<Real>(1.0e-30));
+      const bool trial_converged = !fixed_mode && meets_stopping();
       const bool trial_accepted =
-          norms.finite && def < olddef - merit_tol;
+          norms.finite && (trial_converged || def < olddef - merit_tol);
       const int current_trial = trial_attempt++;
       if (diagnostic_verbosity_ >= 1 && Globals::my_rank == 0) {
         const Real conv = (olddef > 0.0 ? def/olddef : 0.0);
@@ -612,11 +774,13 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
         std::cout << "[NR_TRIAL] iteration=" << n
                   << " trial=" << current_trial
                   << " accepted=" << trial_accepted
+                  << " converged_trial=" << trial_converged
                   << " finite=" << norms.finite
                   << " step_scale=" << step_scale_
                   << " coarse_correction_scale=" << coarse_corr_trial_scale
-                  << " smoothing_only="
-                  << (base_smoothing_only || use_smoothing_retry)
+                  << " correction_strategy="
+                  << pschur_driver_->CorrectionStrategyName(
+                         base_extended_smoothing || use_smoothing_retry)
                   << " l2=" << def << " l2_factor=" << conv
                   << " max=" << defmax << " max_factor=" << convmax
                   << " gas_l2=" << norms.gas_l2_norm
@@ -728,7 +892,8 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       // AMR correction.  With zero retries this falls through to ordinary
       // backtracking of the same Newton direction.
       if (pmy_mesh_->multilevel
-          && !base_smoothing_only && !use_smoothing_retry
+          && pschur_driver_->SupportsCoarseCorrectionScale()
+          && !base_extended_smoothing && !use_smoothing_retry
           && ncoarse_retry < mg_coarse_retry_max_
           && coarse_corr_trial_scale*mg_coarse_retry_factor_
                  >= mg_coarse_retry_min_scale_) {
@@ -750,13 +915,13 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       // The fine-grid-only fallback is also opt-in.  It can diagnose an
       // SMR/AMR transfer mismatch, but must not replace the Newton direction
       // before ordinary backtracking unless explicitly requested.
-      if (pmy_mesh_->multilevel && use_mg_smoothing_fallback_
-          && !base_smoothing_only && !use_smoothing_retry) {
+      if (pmy_mesh_->multilevel && use_correction_smoothing_fallback_
+          && !base_extended_smoothing && !use_smoothing_retry) {
         use_smoothing_retry = true;
         solve_direction = true;
         if (diagnostic_verbosity_ >= 1 && Globals::my_rank == 0) {
           std::cout << "### Warning in NewtonRaphsonDriver::SolveIterative" << std::endl
-                    << "Retrying Newton-Raphson iterate with smoothing-only linear MG: "
+                    << "Retrying Newton-Raphson iterate with Schur correction smoothing: "
                     << "previous defect norm = " << olddef
                     << ", rejected defect norm = " << def
                     << ", step scale = " << trial_scale
@@ -796,8 +961,10 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       }
     }
     step_scale_ = 1.0;
-    plmgd_->SetSmoothingOnly(base_smoothing_only);
-    plmgd_->SetCoarseCorrectionScale(base_coarse_corr_scale);
+    pschur_driver_->SetExtendedCorrectionSmoothing(base_extended_smoothing);
+    pschur_driver_->SetCoarseCorrectionScale(base_coarse_corr_scale);
+
+    if (full_solve_retry_requested_) break;
 
     if (!accepted) {
       // Rejected line-search trials have already been rolled back.  The
@@ -828,6 +995,15 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
       break;
     }
     const Real convergence_factor = def/olddef;
+    slow_iterations = (std::isfinite(convergence_factor)
+                       && convergence_factor >= backward_stagnation_ratio_)
+                          ? slow_iterations + 1 : 0;
+    if (backward_retry_enabled_ && !backward_retry_active_
+        && slow_iterations >= backward_stagnation_count_) {
+      backward_retry_requested_ = true;
+      result.reason = NewtonSolveReason::stagnation;
+      break;
+    }
     if (convergence_factor > 0.9) {
       if (n > 1 && (convergence_factor > 1.0
                     || std::abs(def - olddef) < 1e-12
@@ -867,10 +1043,28 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
   }
   result.iterations = n;
   store_result_norms(norms, false);
+  if (backward_retry_active_ && result.committed) {
+    Real raw_total_max = 0.0, min_gas = 0.0, min_rad = 0.0;
+    const bool gate_ok = result.reason == NewtonSolveReason::converged
+        && BackwardErrorRetryGate(stopping_defect, raw_total_max,
+                                  min_gas, min_rad);
+    if (Globals::my_rank == 0)
+      std::cout << "[NR_BACKWARD_RETRY_GATE] accepted=" << gate_ok
+                << " raw_total_max=" << raw_total_max
+                << " min_gas=" << min_gas << " min_rad=" << min_rad
+                << " target=" << stopping_defect << std::endl;
+    if (gate_ok) result.reason = NewtonSolveReason::accepted_backward_retry;
+    else {
+      result.reason = NewtonSolveReason::backward_retry_gate_failed;
+      result.committed = false;
+    }
+  }
   // Keep the detailed per-rank failure dump for fatal failures.  In continuation
   // mode it can otherwise flood a large MPI job's log on every rejected step;
   // users can still request it explicitly with diagnostic_verbosity=2.
-  if (!result.committed && norms.finite && result.final_gas_max_norm > 0.0
+  if (!result.committed
+      && result.reason != NewtonSolveReason::operator_retry_requested
+      && norms.finite && result.final_gas_max_norm > 0.0
       && (abort_on_failure_ || diagnostic_verbosity_ >= 2)) {
     // A rejected trial leaves the defect arrays at the trial state even
     // after restoring the iterate. Reevaluate before reporting its physics.
@@ -880,6 +1074,9 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     }
   }
   if (result.committed) {
+    // Diagnostics need the pre-solve gas state before it is overwritten by
+    // UpdateHydroVariables (the radiation old state remains in uold_).
+    RunCommittedDiagnostic();
     for (auto itr = vnr_.begin(); itr < vnr_.end(); itr++) {
       (*itr)->UpdateHydroVariables();
     }
@@ -963,10 +1160,16 @@ void NewtonRaphsonDriver::SolveOneCycle(bool solve_direction) {
 #pragma omp parallel for num_threads(nthreads_)
     for (auto itr = vnr_.begin(); itr < vnr_.end(); ++itr)
       (*itr)->delta_u_.ZeroClear();
-    plmgd_->Solve(stage_, dt_);
+    pschur_driver_->Solve(stage_, dt_);
     RunDirectionDiagnostic();
+    if (DirectionRequiresFullRetry()) {
+      full_solve_retry_requested_ = true;
+      return;
+    }
   }
   nrtlist_post_->DoTaskListOneStage(stage_);
+  if (NRFLDPrototype::SharedCoeff())
+    SyncInterfaceFaceMoments();
   return;
 }
 

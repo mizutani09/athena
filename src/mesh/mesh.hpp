@@ -55,8 +55,7 @@ class FLD;
 // class LinearSolverDriver;
 class NewtonRaphson;
 class NewtonRaphsonDriver;
-class linearMG;
-class linearMGDriver;
+class SchurLinearSolverDriver;
 class EquationOfState;
 class Field;
 class Gravity;
@@ -138,7 +137,6 @@ class MeshBlock {
   CRDiffusion *pcrdiff;
   FLD *prfld;
   NewtonRaphson *pnr;
-  linearMG *plmg;
   Field *pfield;
   Gravity *pgrav;
   // LinearSolver *plinsolver;
@@ -238,10 +236,9 @@ class Mesh {
   friend class MGGravityDriver;
   friend class MGCRDiffusionDriver;
   friend class NewtonRaphsonDriver;
-  // friend class LinearSolverDriver;
-  friend class linearMGDriver;
+  friend class SchurMultigridBackend;
+  friend class SchurLisBridge;
   friend class Gravity;
-  // friend class LinearSolver;
   friend class HydroDiffusion;
   friend class FieldDiffusion;
   friend class OrbitalAdvection;
@@ -292,7 +289,6 @@ class Mesh {
   MGCRDiffusionDriver *pmcrd;
   // LinearSolverDriver *pmlinsolver;
   NewtonRaphsonDriver *pmnr;
-  linearMGDriver *pmlmd;
   Units *punit;
 
   // implicit radiation iteration

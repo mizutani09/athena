@@ -1,0 +1,234 @@
+{
+  "original_1e-8": [
+    {
+      "nodes": 1,
+      "block_grid": "7x4x4",
+      "job_id": "351232",
+      "seconds_per_step": 0.97467242,
+      "repeat_range": [
+        0.953896352,
+        1.024258305
+      ],
+      "fgmres_iterations_full_run": 287,
+      "max_true_residual": 6.623598704097e-12,
+      "throughput_mzone_s_rank": 0.2689560047261828,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "block_grid": "10x7x8",
+      "job_id": "351237",
+      "seconds_per_step": 1.094235899,
+      "repeat_range": [
+        1.088188384,
+        1.159459949
+      ],
+      "fgmres_iterations_full_run": 280,
+      "max_true_residual": 6.564809899609e-12,
+      "throughput_mzone_s_rank": 0.23956808604028443,
+      "weak_efficiency_percent": 89.07333609605875
+    },
+    {
+      "nodes": 10,
+      "block_grid": "10x14x8",
+      "job_id": "351238",
+      "seconds_per_step": 1.248548284,
+      "repeat_range": [
+        1.189427139,
+        1.283364621
+      ],
+      "fgmres_iterations_full_run": 302,
+      "max_true_residual": 6.680862051578e-12,
+      "throughput_mzone_s_rank": 0.20995904071900517,
+      "weak_efficiency_percent": 78.06445553530551
+    },
+    {
+      "nodes": 20,
+      "block_grid": "20x14x8",
+      "job_id": "351232",
+      "seconds_per_step": 1.234671614,
+      "repeat_range": [
+        1.164124547,
+        1.292906228
+      ],
+      "fgmres_iterations_full_run": 277,
+      "max_true_residual": 6.563589078927e-12,
+      "throughput_mzone_s_rank": 0.21231880366207237,
+      "weak_efficiency_percent": 78.9418343264835
+    }
+  ],
+  "compact_1e-8": [
+    {
+      "nodes": 1,
+      "block_grid": "7x4x4",
+      "job_id": "351232",
+      "seconds_per_step": 0.97467242,
+      "repeat_range": [
+        0.953896352,
+        1.024258305
+      ],
+      "fgmres_iterations_full_run": 287,
+      "max_true_residual": 6.623598704097e-12,
+      "throughput_mzone_s_rank": 0.2689560047261828,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "block_grid": "7x4x20",
+      "job_id": "351237",
+      "seconds_per_step": 1.09967731,
+      "repeat_range": [
+        1.050539424,
+        1.151358517
+      ],
+      "fgmres_iterations_full_run": 278,
+      "max_true_residual": 6.623081636149e-12,
+      "throughput_mzone_s_rank": 0.23838265790898241,
+      "weak_efficiency_percent": 88.63258440787507
+    },
+    {
+      "nodes": 10,
+      "block_grid": "7x4x40",
+      "job_id": "351238",
+      "seconds_per_step": 1.099252945,
+      "repeat_range": [
+        1.006700359,
+        1.104216796
+      ],
+      "fgmres_iterations_full_run": 251,
+      "max_true_residual": 6.304709418627e-12,
+      "throughput_mzone_s_rank": 0.2384746851872205,
+      "weak_efficiency_percent": 88.66680088812498
+    },
+    {
+      "nodes": 20,
+      "block_grid": "7x4x80",
+      "job_id": "351232",
+      "seconds_per_step": 1.142883185,
+      "repeat_range": [
+        1.134245979,
+        1.296548459
+      ],
+      "fgmres_iterations_full_run": 231,
+      "max_true_residual": 6.425755387825e-12,
+      "throughput_mzone_s_rank": 0.22937077335685885,
+      "weak_efficiency_percent": 85.28189344215437
+    }
+  ],
+  "original_1e-5": [
+    {
+      "nodes": 1,
+      "block_grid": "7x4x4",
+      "job_id": "351232",
+      "seconds_per_step": 0.781199756,
+      "repeat_range": [
+        0.770950444,
+        0.785293982
+      ],
+      "fgmres_iterations_full_run": 189,
+      "max_true_residual": 4.339729513654e-11,
+      "throughput_mzone_s_rank": 0.33556590102160755,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "block_grid": "10x7x8",
+      "job_id": "351237",
+      "seconds_per_step": 0.907330676,
+      "repeat_range": [
+        0.892426846,
+        0.914856227
+      ],
+      "fgmres_iterations_full_run": 184,
+      "max_true_residual": 3.320969082105e-11,
+      "throughput_mzone_s_rank": 0.2889178189760665,
+      "weak_efficiency_percent": 86.09868228460515
+    },
+    {
+      "nodes": 10,
+      "block_grid": "10x14x8",
+      "job_id": "351238",
+      "seconds_per_step": 1.000438075,
+      "repeat_range": [
+        0.995729213,
+        1.005436559
+      ],
+      "fgmres_iterations_full_run": 212,
+      "max_true_residual": 1.598794200458e-11,
+      "throughput_mzone_s_rank": 0.26202921155314884,
+      "weak_efficiency_percent": 78.08576817710582
+    },
+    {
+      "nodes": 20,
+      "block_grid": "20x14x8",
+      "job_id": "351232",
+      "seconds_per_step": 1.175593677,
+      "repeat_range": [
+        1.171705575,
+        1.19080101
+      ],
+      "fgmres_iterations_full_run": 208,
+      "max_true_residual": 1.423599353715e-11,
+      "throughput_mzone_s_rank": 0.22298861003485987,
+      "weak_efficiency_percent": 66.45151052475421
+    }
+  ],
+  "compact_1e-5": [
+    {
+      "nodes": 1,
+      "block_grid": "7x4x4",
+      "job_id": "351232",
+      "seconds_per_step": 0.781199756,
+      "repeat_range": [
+        0.770950444,
+        0.785293982
+      ],
+      "fgmres_iterations_full_run": 189,
+      "max_true_residual": 4.339729513654e-11,
+      "throughput_mzone_s_rank": 0.33556590102160755,
+      "weak_efficiency_percent": 100.0
+    },
+    {
+      "nodes": 5,
+      "block_grid": "7x4x20",
+      "job_id": "351237",
+      "seconds_per_step": 0.876145813,
+      "repeat_range": [
+        0.845561709,
+        0.92391998
+      ],
+      "fgmres_iterations_full_run": 200,
+      "max_true_residual": 1.854665748277e-11,
+      "throughput_mzone_s_rank": 0.2992013385333612,
+      "weak_efficiency_percent": 89.1632128361264
+    },
+    {
+      "nodes": 10,
+      "block_grid": "7x4x40",
+      "job_id": "351238",
+      "seconds_per_step": 0.914023379,
+      "repeat_range": [
+        0.88549213,
+        0.930230648
+      ],
+      "fgmres_iterations_full_run": 178,
+      "max_true_residual": 1.238133144737e-11,
+      "throughput_mzone_s_rank": 0.2868022919575671,
+      "weak_efficiency_percent": 85.46824664973914
+    },
+    {
+      "nodes": 20,
+      "block_grid": "7x4x80",
+      "job_id": "351232",
+      "seconds_per_step": 0.967093206,
+      "repeat_range": [
+        0.936728361,
+        1.042773373
+      ],
+      "fgmres_iterations_full_run": 146,
+      "max_true_residual": 4.815125527451e-11,
+      "throughput_mzone_s_rank": 0.2710638420098673,
+      "weak_efficiency_percent": 80.77812470952257
+    }
+  ]
+}

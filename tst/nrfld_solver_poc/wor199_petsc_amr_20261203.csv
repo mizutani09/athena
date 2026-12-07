@@ -1,0 +1,3 @@
+case,method,ranks,solves,iterations,max_true_relative_residual,wall_s,max_rss_kb,leaf_blocks,final_time,field_scaled_diff_vs_native,status
+amr_static_3d,petsc_fgmres_mg,4,4,25,7.729229374162474e-09,2.23,63496,18,0.001557491974297139,0.0,pass
+amr_adaptive_3d,petsc_fgmres_mg,4,6,39,7.729229374162474e-09,1.43,62988,18,0.0023362379614457088,0.0,pass

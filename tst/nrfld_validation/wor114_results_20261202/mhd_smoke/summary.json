@@ -1,0 +1,31 @@
+{
+  "source_tree": "51e9eb815a55ebed192f311d959443283d4080b5",
+  "configured_problem": "protostellar_core_fld",
+  "build": "GNU/Open MPI, general/eos_table, -b --grav=mg -nrmgfld --flux=hlld_fld --nscalars=1 -hdf5 -h5double -mpi -O3",
+  "binary_sha256": "95463017d7e00f96d006f9f440b4459576d88076852af543cd7e253710c5bafc",
+  "input_sha256": "d8b82f36e23be8f6582a0ba32bca31a86e42b0ac7ccb4e2c19170b7e361344b2",
+  "eos_sha256": "742a3456923d4c7056c3705accbcc793af3e0c79408a2f597a0cd9271b13ba43",
+  "opacity_sha256": "6c42445452bca6aeca1253f31ab049b2ff107dea3601f946b4c61c93db022f94",
+  "overrides": {
+    "enable_rotation": true,
+    "enable_magnetic_field": true,
+    "enable_tabular_mhd_pilot": true,
+    "B0": 3.225e-05,
+    "time/nlim": 1
+  },
+  "exit": "Terminating on cycle limit",
+  "fatal": false,
+  "newton_statuses": [
+    "dt_zero_initialization",
+    "dt_zero_initialization",
+    "dt_zero_initialization",
+    "converged"
+  ],
+  "fgmres_calls": 2,
+  "max_true_relative_residual": 1.9489006903301533e-08,
+  "max_inexact_cap": 1e-07,
+  "inexact_accepts": 2,
+  "mass_relative_change": 5.423483680475687e-13,
+  "full_stdout_sha256": "063a19ed59ebcfea5a63a6bbb8fbd8c0717f8b77101d4069599722e2de918caf",
+  "history_sha256": "c98123bd19fbfe2c91712b5c5a1728d3dcb28023f6df192a37c629004b2e1375"
+}

@@ -1,0 +1,7 @@
+case=solar
+start_cycle=13842
+cycles=30
+target_cycle=13872
+ranks=56
+arms=base adaptive_on adaptive_off
+reused_from=/work/mizutaniks/wor202/adaptive_ab_20261204/runs/solar_355444

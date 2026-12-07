@@ -197,6 +197,18 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         sigma_R = rosseland;
       }
     }
+    if (pin->GetOrAddBoolean("problem", "opacity_probe_pair_compare", false)) {
+      Real paired_planck = 0.0, paired_rosseland = 0.0;
+      puser_table->GetOpacities(rho, temp, paired_planck, paired_rosseland);
+      if (paired_planck != sigma_P || paired_rosseland != sigma_R) {
+        std::stringstream msg;
+        msg << "### FATAL ERROR in opacity pair comparison: scalar=("
+            << sigma_P << "," << sigma_R << ") paired=("
+            << paired_planck << "," << paired_rosseland << ").";
+        ATHENA_ERROR(msg);
+      }
+      std::cout << "OPACITY_PAIR_COMPARE exact_match=1" << std::endl;
+    }
     // std::cout << "opacity_unit: " << opacity_unit << " cm^2/g" << std::endl;
 
     std::cout << "Rosseland opacity: " << sigma_R << " cm^2/g" << std::endl;

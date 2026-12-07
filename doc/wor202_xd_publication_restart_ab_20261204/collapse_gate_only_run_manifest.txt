@@ -1,0 +1,7 @@
+case=collapse
+start_cycle=2400
+cycles=30
+target_cycle=2430
+ranks=64
+arms=adaptive_off base adaptive_on
+reused_from=/work/mizutaniks/wor202/adaptive_ab_20261204/stage/gateonly_binaries

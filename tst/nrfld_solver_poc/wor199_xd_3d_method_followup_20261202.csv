@@ -1,0 +1,10 @@
+environment,job_id,problem,scope,solver,preconditioner,linear_solves,iterations_sum,solve_seconds_sum,max_true_relative_residual,peak_rss_mib,status,notes
+XD2000,353467,convection_legacy_3d,first_cycle_112r,fgmres,mg_vcycle,3,17,1.182961059,6.29718218224869e-9,435.875,pass,10cycle baseline job first cycle
+XD2000,353597,convection_legacy_3d,first_cycle_112r,bicgstabl,none,3,143,1.525499506,8.83615880482763e-9,418.42578125,pass,one-cycle pilot
+XD2000,353598,convection_legacy_3d,first_cycle_112r,bicgsafe,none,3,133,1.514003455,9.307814669380098e-9,422.48828125,pass,one-cycle pilot
+XD2000,353599,convection_legacy_3d,first_cycle_112r,gmres,none,3,260,1.701976464,9.393657431969465e-9,430.5078125,pass,one-cycle pilot
+XD2000,353621,collapse_amr_3d,first_cycle_112r,fgmres,mg_vcycle_rb_1_1,3,34,1.334651669,7.358754966360745e-8,352.51171875,pass,one-cycle smoother pilot
+XD2000,353625,periodic_hd_3d,first_cycle_112r,gmres,mg_vcycle,2,60,3.508019948,5.12890106289336e-9,943.83984375,pass,opt-in fixed MG GMRES one-cycle pilot
+XD2000,353611,collapse_amr_3d,first_cycle_112r,fgmres,mg_vcycle_2vc,3,25,2.748358899,7.77735022351264e-8,350.203125,pass,two V-cycle one-cycle pilot
+local,none,diffusion_test_c_uniform,4cycles_2r,gmres,mg_vcycle,4,24,0.02923581,2.28293611151043e-9,32.62890625,pass,opt-in fixed MG GMRES functional test
+local,none,diffusion_test_c_uniform,4cycles_2r,fgmres,mg_vcycle,4,16,0.016727678,7.68624681623117e-9,32.8203125,pass,paired functional reference

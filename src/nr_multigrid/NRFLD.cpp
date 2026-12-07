@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>    // memset, memcpy
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <sstream>    // stringstream
@@ -25,12 +26,27 @@
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
 #include "../linear_solver/linear_solver.hpp"
+#include "../linear_solver/schur_linear_solver_driver.hpp"
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
+#include "../utils/nrfld_face_reconstruction.hpp"
+#include "../utils/nrfld_prototype_flags.hpp"
 #include "NRFLD.hpp"
+#include "nrfld_geometry.hpp"
+
+#ifdef MPI_PARALLEL
+#include <mpi.h>
+#endif
 
 
 namespace {
+
+inline int ActiveJ(const AthenaArray<Real> &a, int j) {
+  return a.GetDim2() == 1 ? 0 : j;
+}
+inline int ActiveK(const AthenaArray<Real> &a, int k) {
+  return a.GetDim3() == 1 ? 0 : k;
+}
 
 // In the optically thick LTE limit, the Newton solve can only place a*T^4 and
 // Er on adjacent floating-point numbers.  Their subtraction then changes sign
@@ -79,7 +95,14 @@ enum DriftFace { XMinus, XPlus, YMinus, YPlus, ZMinus, ZPlus };
 inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
                               const int face, const int k, const int j,
                               const int i) {
+  // cut_diff removes the entire diffusion operator, including its physical
+  // boundary flux.  Keeping a Marshak face here changes the supposedly local
+  // exchange problem and defeats its total-energy cancellation.
+  if (fld->cut_diff) return false;
+  if ((face >= YMinus && face <= YPlus && pmb->block_size.nx2 == 1)
+      || (face >= ZMinus && pmb->block_size.nx3 == 1)) return false;
   const bool enabled = fld->marshak_face_boundary[face]
+      || fld->fixed_face_flux_boundary[face]
       || (face == ZPlus && fld->marshak_top_boundary);
   if (!enabled) return false;
   const RegionSize &block = pmb->block_size;
@@ -95,6 +118,10 @@ inline bool MarshakFaceActive(const MeshBlock *pmb, const FLD *fld,
 inline Real MarshakFlux(const FLD *fld, const int face, const int k,
                         const int j, const int i, const Real erad,
                         const Real dx, Real *derivative) {
+  if (fld->fixed_face_flux_boundary[face]) {
+    if (derivative != nullptr) *derivative = 0.0;
+    return fld->fixed_face_flux_outward[face];
+  }
   const Real dface = std::max(fld->marshak_dface_all(face,k,j,i), TINY_NUMBER);
   const Real acoef = fld->marshak_top_alpha*fld->c_ph*0.5*dx;
   const Real denom = std::max(dface + acoef, TINY_NUMBER);
@@ -232,7 +259,8 @@ inline bool GasFloorConstraintActive(const Real egas, const Real floor,
 //! \brief NRFLDDriver constructor
 
 NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
-    : NewtonRaphsonDriver(pm, 1, linearSolver::NCOEFF, linearSolver::NMATRIX) {
+    : NewtonRaphsonDriver(pm, 1, linearSolver::NCOEFF,
+                          linearSolver::NMATRIX, true) {
   eps_ = pin->GetOrAddReal("nrfld", "nr_threshold", -1.0);
   global_jv_ = pin->GetOrAddBoolean("nrfld", "global_jacobian_check", false);
   global_jv_iteration_ = pin->GetOrAddInteger("nrfld", "global_jacobian_iteration", 0);
@@ -256,6 +284,23 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
       "nrfld", "diagnostic_verbosity", fshowdef_ ? 2 : 0);
   const std::string failure_policy = pin->GetOrAddString(
       "nrfld", "failure_policy", "abort");
+  backward_error_configured_ = pin->GetOrAddBoolean(
+      "nrfld", "backward_error_convergence", false);
+  backward_retry_enabled_ = pin->GetOrAddBoolean(
+      "nrfld", "nr_backward_stagnation_retry", true)
+      && !backward_error_configured_;
+  backward_stagnation_ratio_ = pin->GetOrAddReal(
+      "nrfld", "nr_backward_stagnation_ratio", 0.95);
+  backward_stagnation_count_ = pin->GetOrAddInteger(
+      "nrfld", "nr_backward_stagnation_count", 2);
+  if (!(backward_stagnation_ratio_ > 0.0 && backward_stagnation_ratio_ < 1.0)
+      || !std::isfinite(backward_stagnation_ratio_)
+      || backward_stagnation_count_ < 2) {
+    std::stringstream msg;
+    msg << "nrfld/nr_backward_stagnation_ratio must lie in (0,1), and "
+        << "nr_backward_stagnation_count must be >= 2.";
+    ATHENA_ERROR(msg);
+  }
   if (failure_policy == "abort") {
     abort_on_failure_ = true;
   } else if (failure_policy == "warn_keep_old") {
@@ -270,8 +315,21 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
   // diagnostics.  An explicit verbosity setting takes precedence.
   if (!verbosity_in_input && fshowdef_) diagnostic_verbosity_ = 2;
   fshowdef_ = diagnostic_verbosity_ > 0;
-  use_mg_smoothing_fallback_ =
-      pin->GetOrAddBoolean("nrfld", "nr_use_mg_smoothing_fallback", false);
+  const bool modern_smoothing_fallback = pin->DoesParameterExist(
+      "nrfld", "nr_use_correction_smoothing_fallback") != 0;
+  const bool legacy_smoothing_fallback = pin->DoesParameterExist(
+      "nrfld", "nr_use_mg_smoothing_fallback") != 0;
+  if (modern_smoothing_fallback && legacy_smoothing_fallback
+      && pin->GetBoolean("nrfld", "nr_use_correction_smoothing_fallback")
+          != pin->GetBoolean("nrfld", "nr_use_mg_smoothing_fallback")) {
+    std::stringstream msg;
+    msg << "nrfld/nr_use_correction_smoothing_fallback conflicts with "
+        << "nrfld/nr_use_mg_smoothing_fallback.";
+    ATHENA_ERROR(msg);
+  }
+  use_correction_smoothing_fallback_ = modern_smoothing_fallback
+      ? pin->GetBoolean("nrfld", "nr_use_correction_smoothing_fallback")
+      : pin->GetOrAddBoolean("nrfld", "nr_use_mg_smoothing_fallback", false);
   mg_coarse_retry_max_ = pin->GetOrAddInteger("nrfld", "nr_mg_coarse_retry_max", 0);
   mg_coarse_retry_factor_ =
       pin->GetOrAddReal("nrfld", "nr_mg_coarse_retry_factor", 0.5);
@@ -374,22 +432,23 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
         << "\"nr_mg_coarse_retry_min_scale\" must satisfy 0 < scale <= 1." << std::endl;
     ATHENA_ERROR(msg);
   }
-//   fldtlist_ = new FLDBoundaryTaskList(pin, pm);
-
-//   int nth = 1;
-// #ifdef OPENMP_PARALLEL
-//   nth = omp_get_max_threads();
-// #endif
-//   temp = new AthenaArray<Real>[nth];
-//   int nx = std::max(pmy_mesh_->block_size.nx1, pmy_mesh_->nrbx1) + 2*mgroot_->ngh_;
-//   int ny = std::max(pmy_mesh_->block_size.nx2, pmy_mesh_->nrbx2) + 2*mgroot_->ngh_;
-//   int nz = std::max(pmy_mesh_->block_size.nx3, pmy_mesh_->nrbx3) + 2*mgroot_->ngh_;
-//   for (int n = 0; n < nth; ++n)
-//     temp[n].NewAthenaArray(nz, ny, nx);
-
   if (NRMGFLD_ENABLED) {
-    plmgd_ = new linearMGDriver(pm, pin, this);
-    pmy_mesh_->pmlmd = plmgd_;
+    pschur_driver_ = new SchurLinearSolverDriver(pm, pin);
+    backward_retry_enabled_ = backward_retry_enabled_
+        && (eps_ > 0.0 || (eps_ == 0.0 && niter_ < 0));
+    if (Globals::my_rank == 0) {
+      std::cout << "[NR_BACKWARD_RETRY_CONFIG] enabled="
+                << backward_retry_enabled_
+                << " ratio=" << backward_stagnation_ratio_
+                << " consecutive=" << backward_stagnation_count_
+                << " configured_backward=" << backward_error_configured_
+                << std::endl;
+    }
+    if (mg_coarse_retry_max_ > 0
+        && !pschur_driver_->SupportsCoarseCorrectionScale()
+        && Globals::my_rank == 0)
+      std::cout << "[NR] nr_mg_coarse_retry_max is ignored: the selected "
+                   "Schur solver does not use MG coarse correction." << std::endl;
 
     nr_mesh_bcs_[inner_x1] =
                 GetBoundaryFlag(pin->GetOrAddString("nrfld", "ix1_bc", "none"));
@@ -420,9 +479,436 @@ NRFLDDriver::NRFLDDriver(Mesh *pm, ParameterInput *pin)
 NRFLDDriver::~NRFLDDriver() {
   const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
   if (NRMGFLD_ENABLED) {
-    if (trace_dtor) std::cout << "[DTOR] NRFLDDriver delete plmgd_" << std::endl;
-    delete plmgd_;
+    if (trace_dtor) std::cout << "[DTOR] NRFLDDriver delete pschur_driver_" << std::endl;
+    delete pschur_driver_;
   }
+}
+
+bool NRFLDDriver::DirectionRequiresFullRetry() {
+  if (!pmy_mesh_->multilevel
+      || !NRFLDPrototype::Flag("ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY")
+      || !NRFLDPrototype::TangentialReconstruction()) return false;
+
+  long long local_crossings = 0;
+  Real local_min_scale = std::numeric_limits<Real>::infinity();
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    if (nr->pmy_block_->prfld->fixed_u_rad) continue;
+    MeshBlock *mb = nr->pmy_block_;
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i) {
+          const Real delta = LimitNewtonCorrection(
+              nr->delta_u_(k,j,i),
+              std::max(std::abs(nr->u_(k,j,i)), TINY_NUMBER),
+              nr->max_update_fraction_);
+          if (!(delta < 0.0) || !std::isfinite(delta)) continue;
+          const Real scale = (nr->u_(k,j,i)-TINY_NUMBER)/(-delta);
+          local_min_scale = std::min(local_min_scale, scale);
+          if (!(scale >= 1.0)) ++local_crossings;
+        }
+  }
+
+  long long global_crossings = local_crossings;
+  Real global_min_scale = local_min_scale;
+#ifdef MPI_PARALLEL
+  MPI_Allreduce(MPI_IN_PLACE, &global_crossings, 1, MPI_LONG_LONG_INT, MPI_SUM,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &global_min_scale, 1, MPI_ATHENA_REAL, MPI_MIN,
+                MPI_COMM_WORLD);
+#endif
+  if (global_crossings == 0) return false;
+  if (Globals::my_rank == 0) {
+    std::cout << "[NR_TANGENTIAL_DIRECTION_REJECTED] crossing_cells="
+              << global_crossings << " minimum_admissible_scale="
+              << global_min_scale << " action=restart_full_solve" << std::endl;
+  }
+  return true;
+}
+
+void NRFLDDriver::SyncInterfaceFaceMoments() {
+  if (!NRFLDPrototype::SharedCoeff()) return;
+  // CASTRO accumulates fine radiation face fluxes in a flux register and
+  // refluxes their difference from the coarse flux during an implicit
+  // update.  Athena++ advances all AMR levels at one time here, so the
+  // composite residual can use that fine-face flux immediately: each fine
+  // face sends D and D*(Er-tangential offset), and restriction averages
+  // the four subfaces.
+  // The centered-face trial instead sends D*(Er-offset-coarse reference),
+  // so coarse and fine rows evaluate the same small face difference.
+  // This exchange also works across MPI ranks.
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    MeshBlock *mb = nr->pmy_block_;
+    AthenaArray<Real> &moment = nr->interface_moments_;
+    const int level=mb->loc.level;
+    const bool coarser[6]={
+        mb->pbval->nblevel[1][1][0]<level,mb->pbval->nblevel[1][1][2]<level,
+        mb->pbval->nblevel[1][0][1]<level,mb->pbval->nblevel[1][2][1]<level,
+        mb->pbval->nblevel[0][1][1]<level,mb->pbval->nblevel[2][1][1]<level};
+    const int moment_neighbor_level[6]={
+        mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
+        mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
+        mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i)
+          for (int face=0; face<6; ++face) {
+            const Real d = nr->derivetive_(
+                NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i);
+            const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
+                : face<4 ? (face==2 ? j==mb->js : j==mb->je)
+                : (face==4 ? k==mb->ks : k==mb->ke));
+            const Real correction=(NRFLDPrototype::TangentialReconstruction()
+                                   && coarser[face] && at_face)
+                ? NRFLDFaceReconstruction::TangentialOffset(
+                    nr->u_,0,mb,face,k,j,i) : 0.0;
+            moment(2*face,k,j,i) = d;
+            if (NRFLDPrototype::CenteredFaceTrial() && coarser[face]
+                && moment_neighbor_level[face]>=0
+                && at_face) {
+              const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                  nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+              moment(2*face+1,k,j,i) = static_cast<Real>(
+                  static_cast<long double>(d)
+                  * ((static_cast<long double>(nr->u_(k,j,i))-correction)
+                      -coarse_ref));
+            } else {
+              moment(2*face+1,k,j,i) = d*(nr->u_(k,j,i)-correction);
+            }
+          }
+    nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
+  }
+  for (NewtonRaphson *base : vnr_)
+    static_cast<NRFLD*>(base)->interface_bvar_->SendBoundaryBuffers();
+  bool complete = false;
+  while (!complete) {
+    complete = true;
+    for (NewtonRaphson *base : vnr_)
+      complete &= static_cast<NRFLD*>(base)->interface_bvar_->ReceiveBoundaryBuffers();
+  }
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    nr->interface_bvar_->SetBoundaries();
+    nr->interface_bvar_->ClearBoundary(BoundaryCommSubset::all);
+  }
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    MeshBlock *mb = nr->pmy_block_;
+    const int level = mb->loc.level;
+    const int neighbor_level[6] = {
+        mb->pbval->nblevel[1][1][0], mb->pbval->nblevel[1][1][2],
+        mb->pbval->nblevel[1][0][1], mb->pbval->nblevel[1][2][1],
+        mb->pbval->nblevel[0][1][1], mb->pbval->nblevel[2][1][1]};
+    const bool finer[6] = {
+        neighbor_level[0] > level, neighbor_level[1] > level,
+        neighbor_level[2] > level, neighbor_level[3] > level,
+        neighbor_level[4] > level, neighbor_level[5] > level};
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i) {
+          const bool at_face[6] = {i==mb->is,i==mb->ie,j==mb->js,j==mb->je,
+                                   k==mb->ks,k==mb->ke};
+          const int ghost_i[6] = {i-1,i+1,i,i,i,i};
+          const int ghost_j[6] = {j,j,j-1,j+1,j,j};
+          const int ghost_k[6] = {k,k,k,k,k-1,k+1};
+          for (int face=0; face<6; ++face) {
+            if (!at_face[face]) continue;
+            const int gi=ghost_i[face], gj=ghost_j[face], gk=ghost_k[face];
+            const int opposite = face^1;
+            // Across a same-level block boundary, two independently formed
+            // variable-limiter closures can differ near a coarse/fine edge.
+            // The positive-side cell owns the common D; the negative-side
+            // block copies it from the exchanged first ghost layer. This
+            // reuses the existing moments communication and also works for
+            // periodic block neighbours.
+            if (face % 2 == 0 && neighbor_level[face] == level) {
+              const Real d = nr->interface_moments_(2*opposite,gk,gj,gi);
+              if (!(d > 0.0) || !std::isfinite(d)) {
+                std::stringstream msg;
+                msg << "Missing same-level FLD face coefficient at gid="
+                    << mb->gid << " face=" << face << " cell=(" << k << ","
+                    << j << "," << i << ") D=" << d;
+                ATHENA_ERROR(msg);
+              }
+              nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i) = d;
+            }
+            if (!finer[face]) continue;
+            const Real dbar = nr->interface_moments_(2*opposite,gk,gj,gi);
+            const Real debar = nr->interface_moments_(2*opposite+1,gk,gj,gi);
+            if (!(dbar > 0.0) || !std::isfinite(dbar)
+                || !std::isfinite(debar)) {
+              std::stringstream msg;
+              msg << "Missing coarse/fine FLD face moments at gid=" << mb->gid
+                  << " face=" << face << " cell=(" << k << "," << j << ","
+                  << i << ") D=" << dbar << " DE=" << debar;
+              ATHENA_ERROR(msg);
+            }
+            nr->u_(gk,gj,gi) = NRFLDPrototype::CenteredFaceTrial()
+                ? nr->u_(k,j,i)+debar/dbar : debar/dbar;
+            nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i)
+                = (4.0/3.0)*dbar;
+          }
+        }
+  }
+}
+
+void NRFLDDriver::SyncCorrectionFaceMoments() {
+  if (!NRFLDPrototype::CenteredFaceTrial()) return;
+  // FGMRES uses the same shifted face difference for a correction vector.
+  // The Newton driver restores state moments after applying the correction.
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr=static_cast<NRFLD*>(base);
+    MeshBlock *mb=nr->pmy_block_;
+    AthenaArray<Real> &moment=nr->interface_moments_;
+    const AthenaArray<Real> &delta=nr->delta_u_;
+    const AthenaArray<Real> &coeff=nr->coeff_;
+    const int level=mb->loc.level;
+    const int neighbor_level[6]={
+        mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
+        mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
+        mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i)
+          for (int face=0; face<6; ++face) {
+            const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
+            moment(2*face,k,j,i)=d;
+            const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
+                : face<4 ? (face==2 ? j==mb->js : j==mb->je)
+                : (face==4 ? k==mb->ks : k==mb->ke));
+            if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
+              const Real offset=NRFLDPrototype::TangentialReconstruction()
+                  ? NRFLDFaceReconstruction::TangentialOffset(
+                      delta,0,mb,face,k,j,i) : 0.0;
+              const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                  nr->coarse_delta_u_,mb,face,k,j,i);
+              moment(2*face+1,k,j,i)=static_cast<Real>(
+                  static_cast<long double>(d)
+                  * ((static_cast<long double>(delta(k,j,i))-offset)
+                      -coarse_ref));
+            } else {
+              moment(2*face+1,k,j,i)=0.0;
+            }
+          }
+    nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
+  }
+  for (NewtonRaphson *base : vnr_)
+    static_cast<NRFLD*>(base)->interface_bvar_->SendBoundaryBuffers();
+  bool complete=false;
+  while (!complete) {
+    complete=true;
+    for (NewtonRaphson *base : vnr_)
+      complete &= static_cast<NRFLD*>(base)->interface_bvar_
+          ->ReceiveBoundaryBuffers();
+  }
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr=static_cast<NRFLD*>(base);
+    nr->interface_bvar_->SetBoundaries();
+    nr->interface_bvar_->ClearBoundary(BoundaryCommSubset::all);
+  }
+}
+
+void NRFLDDriver::SetBackwardErrorRetryMode(bool enabled) {
+  for (NewtonRaphson *base : vnr_)
+    static_cast<NRFLD*>(base)->backward_error_convergence_ =
+        enabled || backward_error_configured_;
+}
+
+bool NRFLDDriver::BackwardErrorRetryGate(Real target, Real &raw_total_max,
+                                         Real &min_gas, Real &min_rad) {
+  raw_total_max = 0.0;
+  min_gas = std::numeric_limits<Real>::max();
+  min_rad = std::numeric_limits<Real>::max();
+  int finite_energies = 1;
+  // Re-evaluate the accepted retry iterate with the ordinary normalization.
+  // This extra defect pass runs only after a strict backward-score accept;
+  // the ordinary solver path keeps its original residual kernel unchanged.
+  SetBackwardErrorRetryMode(false);
+  for (NewtonRaphson *base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    MeshBlock *mb = nr->pmy_block_;
+    nr->CalculateDefectBlock();
+    Real block_l2 = 0.0, block_max = 0.0;
+    nr->CalculateDefectNorms(0, block_l2, block_max);
+    // The fixed-radiation row can project the gas defect at its EOS floor.
+    // It is not an independent raw-equation gate, so never accept a backup
+    // through that special mode.
+    raw_total_max = mb->prfld->fixed_u_rad
+        ? std::numeric_limits<Real>::infinity()
+        : std::max(raw_total_max, block_max);
+    for (int k=mb->ks; k<=mb->ke; ++k)
+      for (int j=mb->js; j<=mb->je; ++j)
+        for (int i=mb->is; i<=mb->ie; ++i) {
+          const Real gas = nr->u_gas_(k,j,i);
+          const Real rad = nr->u_(k,j,i);
+          if (!std::isfinite(gas) || !std::isfinite(rad)) finite_energies = 0;
+          else {
+            min_gas = std::min(min_gas, gas);
+            min_rad = std::min(min_rad, rad);
+          }
+        }
+  }
+  SetBackwardErrorRetryMode(true);
+#ifdef MPI_PARALLEL
+  MPI_Allreduce(MPI_IN_PLACE, &raw_total_max, 1, MPI_ATHENA_REAL, MPI_MAX,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &min_gas, 1, MPI_ATHENA_REAL, MPI_MIN,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &min_rad, 1, MPI_ATHENA_REAL, MPI_MIN,
+                MPI_COMM_WORLD);
+  MPI_Allreduce(MPI_IN_PLACE, &finite_energies, 1, MPI_INT, MPI_MIN,
+                MPI_COMM_WORLD);
+#endif
+  return finite_energies && std::isfinite(raw_total_max) && raw_total_max <= target
+      && std::isfinite(min_gas) && min_gas > 0.0
+      && std::isfinite(min_rad) && min_rad > 0.0;
+}
+
+void NRFLDDriver::RunCommittedDiagnostic() {
+  if (vnr_.empty() || dt_ <= 0.0) return;
+  FLD *first = static_cast<NRFLD*>(vnr_.front())->pmy_block_->prfld;
+  if (std::getenv("ATHENA_NRFLD_ENERGY_LEDGER") != nullptr
+      && ((first->is_couple && !first->only_rad && !first->fixed_u_rad)
+          || first->only_rad)) {
+    const bool interface_ledger =
+        (std::getenv("ATHENA_NRFLD_INTERFACE_LEDGER") != nullptr);
+    long double gas_delta = 0.0L, radiation_delta = 0.0L;
+    long double diffusion_delta = 0.0L, boundary_delta = 0.0L;
+    long double absolute_scale = 0.0L, absolute_balance = 0.0L;
+    for (auto base : vnr_) {
+      NRFLD *nr = static_cast<NRFLD*>(base);
+      MeshBlock *mb = nr->pmy_block_;
+      FLD *fld = mb->prfld;
+      const Real dx = mb->pcoord->dx1f(mb->is);
+      const Real idx2 = 1.0/SQR(dx);
+      const NRFLDGeometry geometry(mb);
+      long double block_face_delta[6] = {};
+      for (int k=mb->ks; k<=mb->ke; ++k)
+        for (int j=mb->js; j<=mb->je; ++j)
+          for (int i=mb->is; i<=mb->ie; ++i) {
+            const Real center = nr->u_(k,j,i);
+            const Real face_coeff[6] = {
+              -nr->coeff_(linearSolver::DXMF,k,j,i),
+              -nr->coeff_(linearSolver::DXPF,k,j,i),
+              -nr->coeff_(linearSolver::DYMF,k,j,i),
+              -nr->coeff_(linearSolver::DYPF,k,j,i),
+              -nr->coeff_(linearSolver::DZMF,k,j,i),
+              -nr->coeff_(linearSolver::DZPF,k,j,i)};
+            const Real neighbor[6] = {nr->u_(k,j,i-1),nr->u_(k,j,i+1),
+              nr->u_(k,j-1,i),nr->u_(k,j+1,i),nr->u_(k-1,j,i),nr->u_(k+1,j,i)};
+            const Real volume = mb->pcoord->GetCellVolume(k,j,i);
+            Real face_sum = 0.0, boundary_sum = 0.0;
+            for (int face=0; face<6; ++face) {
+              Real face_term;
+              if (MarshakFaceActive(mb,fld,face,k,j,i)) {
+                face_term = geometry.BoundaryFluxInX1Units(face,
+                    MarshakFlux(fld,face,k,j,i,center,
+                                geometry.width[face/2],nullptr));
+                boundary_sum += face_term;
+              } else {
+                face_term = nr->CenteredInterfaceFaceTerm(
+                    nr->u_,face_coeff[face],neighbor[face],center,
+                    face,k,j,i);
+              }
+              face_sum += face_term;
+              if (interface_ledger &&
+                  ((face == XMinus && i == mb->is)
+                   || (face == XPlus && i == mb->ie)
+                   || (face == YMinus && j == mb->js)
+                   || (face == YPlus && j == mb->je)
+                   || (face == ZMinus && k == mb->ks)
+                   || (face == ZPlus && k == mb->ke)))
+                block_face_delta[face] +=
+                    static_cast<long double>(dt_*face_term*idx2)*volume;
+            }
+            const Real dg = first->only_rad ? 0.0
+                : nr->u_gas_(k,j,i)-fld->u_gas(k,j,i);
+            const Real dr = center-nr->uold_(k,j,i);
+            const Real dd = dt_*face_sum*idx2;
+            const Real residual = (dg+dr)-dd;
+            gas_delta += static_cast<long double>(dg)*volume;
+            radiation_delta += static_cast<long double>(dr)*volume;
+            diffusion_delta += static_cast<long double>(dd)*volume;
+            boundary_delta += static_cast<long double>(dt_*boundary_sum*idx2)*volume;
+            absolute_balance += static_cast<long double>(std::abs(residual))*volume;
+            absolute_scale += (static_cast<long double>(std::abs(dg))
+                + std::abs(dr) + std::abs(dd)
+                + std::abs(nr->u_gas_(k,j,i)) + std::abs(center))*volume;
+          }
+      if (interface_ledger) {
+        const RegionSize &b = mb->block_size;
+        std::ostringstream line;
+        line << std::scientific << std::setprecision(17)
+             << "[NR_INTERFACE_LEDGER] rank=" << Globals::my_rank
+             << " cycle=" << pmy_mesh_->ncycle << " stage=" << stage_
+             << " dt=" << dt_ << " gid=" << mb->gid
+             << " level=" << mb->loc.level
+             << " x1min=" << b.x1min << " x1max=" << b.x1max
+             << " x2min=" << b.x2min << " x2max=" << b.x2max
+             << " x3min=" << b.x3min << " x3max=" << b.x3max
+             << " xminus_delta=" << block_face_delta[XMinus]
+             << " xplus_delta=" << block_face_delta[XPlus]
+             << " yminus_delta=" << block_face_delta[YMinus]
+             << " yplus_delta=" << block_face_delta[YPlus]
+             << " zminus_delta=" << block_face_delta[ZMinus]
+             << " zplus_delta=" << block_face_delta[ZPlus];
+        std::cout << line.str() << std::endl;
+      }
+    }
+    const long double balance = gas_delta+radiation_delta-diffusion_delta;
+    const long double scale = std::max(absolute_scale, 1.0e-30L);
+    const auto flags = std::cout.flags();
+    const auto precision = std::cout.precision();
+    std::cout << std::scientific << std::setprecision(16)
+              << "[NR_ENERGY_LEDGER] rank=" << Globals::my_rank
+              << " cycle=" << pmy_mesh_->ncycle << " stage=" << stage_
+              << " dt=" << dt_ << " gas_delta=" << gas_delta
+              << " radiation_delta=" << radiation_delta
+              << " diffusion_delta=" << diffusion_delta
+              << " marshak_delta=" << boundary_delta
+              << " interior_delta=" << diffusion_delta-boundary_delta
+              << " balance=" << balance
+              << " relative_balance=" << std::abs(balance)/scale
+              << " absolute_relative_balance=" << absolute_balance/scale
+              << std::endl;
+    std::cout.flags(flags);
+    std::cout.precision(precision);
+  }
+  if (!first->MixedFrameCoupled()
+      || mixed_frame_ledger_count_ >= first->mixed_frame_ledger_limit) return;
+  ++mixed_frame_ledger_count_;
+  Real q_gas_volume = 0.0;
+  Real q_abs_volume = 0.0;
+  for (auto base : vnr_) {
+    NRFLD *nr = static_cast<NRFLD*>(base);
+    MeshBlock *mb = nr->pmy_block_;
+    if (!mb->prfld->implicit_mixed_frame_drift) continue;
+    const Real half_idx = 0.5/mb->pcoord->dx1f(mb->is);
+    for (int k = mb->ks; k <= mb->ke; ++k)
+      for (int j = mb->js; j <= mb->je; ++j)
+        for (int i = mb->is; i <= mb->ie; ++i) {
+          const Real contribution = dt_*MixedDriftTerm(
+              nr->mixed_drift_, nr->u_, k,j,i,half_idx)
+              *mb->pcoord->GetCellVolume(k,j,i);
+          q_gas_volume += contribution;
+          q_abs_volume += std::abs(contribution);
+        }
+  }
+  const auto flags = std::cout.flags();
+  const auto precision = std::cout.precision();
+  std::cout << std::scientific << std::setprecision(16)
+            << "[MIXED_IMPLICIT_LEDGER] rank=" << Globals::my_rank
+            << " cycle=" << pmy_mesh_->ncycle << " time=" << pmy_mesh_->time
+            << " stage=" << stage_ << " dt=" << dt_
+            << " implicit_q=" << first->implicit_mixed_frame_drift
+            << " q_gas_volume=" << q_gas_volume
+            << " q_abs_volume=" << q_abs_volume
+            << " q_radiation_volume=" << -q_gas_volume
+            << " pair_balance_volume=" << q_gas_volume-q_gas_volume
+            << std::endl;
+  std::cout.flags(flags);
+  std::cout.precision(precision);
 }
 
 NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
@@ -452,6 +938,8 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
     fixed_linear_coefficients_initialized_(false),
     jacobian_check_(pin->GetOrAddBoolean("nrfld", "jacobian_check", false)),
     jacobian_check_done_(false),
+    jacobian_check_each_cycle_(pin->GetOrAddBoolean(
+        "nrfld", "jacobian_check_each_cycle", false)),
     jacobian_check_epsilon_(pin->GetOrAddReal(
         "nrfld", "jacobian_check_epsilon", 1.0e-4))
     {
@@ -469,10 +957,10 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
           << "NewtonRaphsonDriver pointer is null" << std::endl;
       ATHENA_ERROR(msg);
     }
-    if (pmy_driver_->plmgd_ == nullptr) {
+    if (pmy_driver_->pschur_driver_ == nullptr) {
       std::stringstream msg;
       msg << "### FATAL ERROR in NRFLD::NRFLD" << std::endl
-          << "linearMGDriver pointer is null" << std::endl;
+          << "SchurLinearSolverDriver pointer is null" << std::endl;
       ATHENA_ERROR(msg);
     }
     if (!(jacobian_check_epsilon_ > 0.0) ||
@@ -489,36 +977,24 @@ NRFLD::NRFLD(MeshBlock *pmb, ParameterInput *pin) :
           << std::endl;
       ATHENA_ERROR(msg);
     }
-    // pmy_mesh(pm),
-    // coarse_u_(1, pmb->ncc3, pmb->ncc2, pmb->ncc1,
-    //              (pmb->pmy_mesh->multilevel ? AthenaArray<Real>::DataStatus::allocated :
-    //               AthenaArray<Real>::DataStatus::empty)), // ? caution!
-    // nrbvar(pmb, &u_, &coarse_u_, u_flux_, true),
-    // plmg_ = new linearMG(pmy_driver_->plinsolver_->Solve(), pmb, pin);
-    if (NRMGFLD_ENABLED) {
-      plmg_ = new linearMG(pmy_driver_->plmgd_, pmb, pin, this);
-      pmb->plmg = plmg_;
-    }
- }
+    pmy_driver_->pschur_driver_->AttachBlock(pmb,pin,this);
+}
 
 
 NRFLD::~NRFLD() {
-  const bool trace_dtor = (std::getenv("ATHENA_TRACE_DTOR") != nullptr);
-  if (NRMGFLD_ENABLED) {
-    if (trace_dtor) {
-      std::cout << "[DTOR] NRFLD gid=" << pmy_block_->gid
-                << " delete plmg_ ptr=" << plmg_
-                << " block.plmg=" << pmy_block_->plmg << std::endl;
-    }
-    delete plmg_;
-  }
+  pmy_driver_->pschur_driver_->DetachBlock(pmy_block_);
 }
 
 
 void NRFLD::RunJacobianDiagnostic(Real dt) {
-  if (!jacobian_check_ || jacobian_check_done_ || dt == 0.0 || pmy_block_->gid != 0)
+  if (!jacobian_check_ || dt == 0.0 || pmy_block_->gid != 0)
+    return;
+  const int cycle = pmy_block_->pmy_mesh->ncycle;
+  if (jacobian_check_done_
+      && (!jacobian_check_each_cycle_ || jacobian_check_last_cycle_ == cycle))
     return;
   jacobian_check_done_ = true;
+  jacobian_check_last_cycle_ = cycle;
 
   const int is = pmy_block_->is, ie = pmy_block_->ie;
   const int js = pmy_block_->js, je = pmy_block_->je;
@@ -599,10 +1075,10 @@ void NRFLD::RunJacobianDiagnostic(Real dt) {
                    + mixed_jv;
           jvr += fac*coeff_(linearSolver::DXMF,k,j,i)*vr(k,j,i-1);
           jvr += fac*coeff_(linearSolver::DXPF,k,j,i)*vr(k,j,i+1);
-          jvr += fac*coeff_(linearSolver::DYMF,k,j,i)*vr(k,j-1,i);
-          jvr += fac*coeff_(linearSolver::DYPF,k,j,i)*vr(k,j+1,i);
-          jvr += fac*coeff_(linearSolver::DZMF,k,j,i)*vr(k-1,j,i);
-          jvr += fac*coeff_(linearSolver::DZPF,k,j,i)*vr(k+1,j,i);
+          jvr += fac*coeff_(linearSolver::DYMF,k,j,i)*vr(k,ActiveJ(vr,j-1),i);
+          jvr += fac*coeff_(linearSolver::DYPF,k,j,i)*vr(k,ActiveJ(vr,j+1),i);
+          jvr += fac*coeff_(linearSolver::DZMF,k,j,i)*vr(ActiveK(vr,k-1),j,i);
+          jvr += fac*coeff_(linearSolver::DZPF,k,j,i)*vr(ActiveK(vr,k+1),j,i);
           const Real fdg = (derivetive_(NewtonRaphsonFLD::Fg,k,j,i)
                            - fg0[index(k,j,i)])/h;
           const Real fdr = (derivetive_(NewtonRaphsonFLD::Fr,k,j,i)
@@ -620,7 +1096,8 @@ void NRFLD::RunJacobianDiagnostic(Real dt) {
         }
       }
     }
-    std::cout << "[NRFLD Jacobian] gid=" << pmy_block_->gid
+    std::cout << "[NRFLD Jacobian] cycle=" << cycle
+              << " gid=" << pmy_block_->gid
               << " epsilon=" << h << " cells=" << count
               << " gas_l2_rel="
               << std::sqrt(static_cast<Real>(fg_diff2/std::max(fg_jv2, 1.0e-300L)))
@@ -737,10 +1214,42 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
   Real dx = pmy_block_->pcoord->dx1f(is);
   Real dy = pmy_block_->pcoord->dx2f(js);
   Real dz = pmy_block_->pcoord->dx3f(ks);
+  const NRFLDGeometry geometry(pmy_block_);
   Real idx = 1.0/dx;
-  Real idy = 1.0/dy;
-  Real idz = 1.0/dz;
-  const bool mixed_active = pfld->MixedFrameCoupled();
+  Real idy = pmy_block_->block_size.nx2 > 1 ? 1.0/dy : 0.0;
+  Real idz = pmy_block_->block_size.nx3 > 1 ? 1.0/dz : 0.0;
+  const int level = pmy_block_->loc.level;
+  const bool coarser[6] = {
+      pmy_block_->pbval->nblevel[1][1][0] < level,
+      pmy_block_->pbval->nblevel[1][1][2] < level,
+      pmy_block_->pbval->nblevel[1][0][1] < level,
+      pmy_block_->pbval->nblevel[1][2][1] < level,
+      pmy_block_->pbval->nblevel[0][1][1] < level,
+      pmy_block_->pbval->nblevel[2][1][1] < level};
+  auto face_opacity = [&](int face, int k, int j, int i,
+                          Real own, Real other, Real inverse_width) {
+    const bool at_boundary = face < 2 ? (face == 0 ? i == is : i == ie)
+        : face < 4 ? (face == 2 ? j == js : j == je)
+        : (face == 4 ? k == ks : k == ke);
+    if (NRFLDPrototype::SeriesResistance()) {
+      // Experimental diffusion resistance, derived for a fixed limiter.
+      // With a variable limiter this is an exploratory effective opacity.
+      // At equal-width
+      // faces, each center contributes half a cell: sigma_face is their
+      // arithmetic mean.  At a coarse/fine face the coarse center is h
+      // from the face and the fine center is h/2 away.  The two-point fine
+      // ghost uses (Ef+2Ec)/3, so its effective opacity is
+      // (2 sigma_c + sigma_f)/3 and reproduces
+      // F = -c (Ef-Ec) / [3 h (sigma_c + sigma_f/2)].
+      // The shared-face exchange keeps the same flux on both residual sides.
+      return coarser[face] && at_boundary
+          ? (2.0/3.0)*other + (1.0/3.0)*own
+          : 0.5*own + 0.5*other;
+    }
+    return RadFLD::FaceOpacity(own, other, inverse_width);
+  };
+  const bool mixed_active = pfld->MixedFrameCoupled()
+      && pfld->implicit_mixed_frame_drift;
   const int check_il = std::max(0, is-1);
   const int check_iu = std::min(u_pre.GetDim1()-1, ie+1);
   const int check_jl = std::max(0, js-1);
@@ -791,10 +1300,10 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         // needs a separate stencil evaluation.
         if (i == is) {
           // for i-1/2 face
-          sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j,i-1), idx);
+          sigma_rface = face_opacity(0,k,j,i,sigma_r(k,j,i),sigma_r(k,j,i-1),idx);
           gx = (u_pre(k,j,i-1) - u_pre(k,j,i))*idx;
-          gy = 0.25*idy*((u_pre(k,j+1,i-1) - u_pre(k,j-1,i-1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-          gz = 0.25*idz*((u_pre(k+1,j,i-1) - u_pre(k-1,j,i-1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
+          gy = idy > 0.0 ? 0.25*idy*((u_pre(k,j+1,i-1) - u_pre(k,j-1,i-1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+          gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j,i-1) - u_pre(k-1,j,i-1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
           gradE_face = FaceGradient(gx, gy, gz);
           E_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j,i-1));
           const RadFLD::ClosureValues closure = RequireFaceClosure(
@@ -812,10 +1321,10 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         }
 
          // for i+1/2 face
-        sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j,i+1), idx);
+        sigma_rface = face_opacity(1,k,j,i,sigma_r(k,j,i),sigma_r(k,j,i+1),idx);
         gx = (u_pre(k,j,i+1) - u_pre(k,j,i))*idx;
-        gy = 0.25*idy*((u_pre(k,j+1,i+1) - u_pre(k,j-1,i+1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-        gz = 0.25*idz*((u_pre(k+1,j,i+1) - u_pre(k-1,j,i+1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
+        gy = idy > 0.0 ? 0.25*idy*((u_pre(k,j+1,i+1) - u_pre(k,j-1,i+1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+        gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j,i+1) - u_pre(k-1,j,i+1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
         gradE_face = FaceGradient(gx, gy, gz);
         E_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j,i+1));
         const RadFLD::ClosureValues closure_xp = RequireFaceClosure(
@@ -827,12 +1336,15 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
             closure_xp, pfld->sigma_p(k,j,i), pfld->sigma_p(k,j,i+1),
             w(IVX,k,j,i), w(IVX,k,j,i+1)) : 0.0;
 
-        if (j == js) {
+        if (pmy_block_->block_size.nx2 == 1) {
+          derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i) = 0.0;
+          mixed_drift_(YMinus,k,j,i) = 0.0;
+        } else if (j == js) {
           // for j-1/2 face
-          sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j-1,i), idx);
+          sigma_rface = face_opacity(2,k,j,i,sigma_r(k,j,i),sigma_r(k,j-1,i),idy);
           gx = 0.25*idx*((u_pre(k,j-1,i+1) - u_pre(k,j-1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
           gy = (u_pre(k,j-1,i) - u_pre(k,j,i))*idy;
-          gz = 0.25*idz*((u_pre(k+1,j-1,i) - u_pre(k-1,j-1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
+          gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j-1,i) - u_pre(k-1,j-1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
           gradE_face = FaceGradient(gx, gy, gz);
           E_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j-1,i));
           const RadFLD::ClosureValues closure_ym = RequireFaceClosure(
@@ -841,7 +1353,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
           derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i) =
               pfld->c_ph*closure_ym.lambda_over_opacity;
           mixed_drift_(YMinus,k,j,i) = mixed_active && pmy_block_->block_size.nx2 > 1
-              ? MixedDriftFace(closure_ym, pfld->sigma_p(k,j-1,i),
+              ? geometry.drift_weight[1]*MixedDriftFace(closure_ym, pfld->sigma_p(k,j-1,i),
                                pfld->sigma_p(k,j,i), w(IVY,k,j-1,i),
                                w(IVY,k,j,i)) : 0.0;
         } else {
@@ -851,27 +1363,35 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         }
 
         // for j+1/2 face
-        sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j+1,i), idx);
-        gx = 0.25*idx*((u_pre(k,j+1,i+1) - u_pre(k,j+1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-        gy = (u_pre(k,j+1,i) - u_pre(k,j,i))*idy;
-        gz = 0.25*idz*((u_pre(k+1,j+1,i) - u_pre(k-1,j+1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
-        gradE_face = FaceGradient(gx, gy, gz);
-        E_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j+1,i));
-        const RadFLD::ClosureValues closure_yp = RequireFaceClosure(
-            gradE_face, sigma_rface, E_face, pfld->fixed_flux_limiter,
-            "y+", k, j, i);
-        derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i) =
-            pfld->c_ph*closure_yp.lambda_over_opacity;
-        mixed_drift_(YPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx2 > 1
-            ? MixedDriftFace(closure_yp, pfld->sigma_p(k,j,i),
-                             pfld->sigma_p(k,j+1,i), w(IVY,k,j,i),
-                             w(IVY,k,j+1,i)) : 0.0;
+        if (pmy_block_->block_size.nx2 > 1) {
+          sigma_rface = face_opacity(3,k,j,i,sigma_r(k,j,i),sigma_r(k,j+1,i),idy);
+          gx = 0.25*idx*((u_pre(k,j+1,i+1) - u_pre(k,j+1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+          gy = (u_pre(k,j+1,i) - u_pre(k,j,i))*idy;
+          gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j+1,i) - u_pre(k-1,j+1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
+          gradE_face = FaceGradient(gx, gy, gz);
+          E_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j+1,i));
+          const RadFLD::ClosureValues closure_yp = RequireFaceClosure(
+              gradE_face, sigma_rface, E_face, pfld->fixed_flux_limiter,
+              "y+", k, j, i);
+          derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i) =
+              pfld->c_ph*closure_yp.lambda_over_opacity;
+          mixed_drift_(YPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx2 > 1
+              ? geometry.drift_weight[1]*MixedDriftFace(closure_yp, pfld->sigma_p(k,j,i),
+                               pfld->sigma_p(k,j+1,i), w(IVY,k,j,i),
+                               w(IVY,k,j+1,i)) : 0.0;
+        } else {
+          derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i) = 0.0;
+          mixed_drift_(YPlus,k,j,i) = 0.0;
+        }
 
-        if (k == ks) {
+        if (pmy_block_->block_size.nx3 == 1) {
+          derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i) = 0.0;
+          mixed_drift_(ZMinus,k,j,i) = 0.0;
+        } else if (k == ks) {
           // for k-1/2 face
-          sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k-1,j,i), idx);
+          sigma_rface = face_opacity(4,k,j,i,sigma_r(k,j,i),sigma_r(k-1,j,i),idz);
           gx = 0.25*idx*((u_pre(k-1,j,i+1) - u_pre(k-1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-          gy = 0.25*idy*((u_pre(k-1,j+1,i) - u_pre(k-1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
+          gy = idy > 0.0 ? 0.25*idy*((u_pre(k-1,j+1,i) - u_pre(k-1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
           gz = (u_pre(k-1,j,i) - u_pre(k,j,i))*idz;
           gradE_face = FaceGradient(gx, gy, gz);
           E_face = FaceEnergy(u_pre(k,j,i), u_pre(k-1,j,i));
@@ -881,7 +1401,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
           derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i) =
               pfld->c_ph*closure_zm.lambda_over_opacity;
           mixed_drift_(ZMinus,k,j,i) = mixed_active && pmy_block_->block_size.nx3 > 1
-              ? MixedDriftFace(closure_zm, pfld->sigma_p(k-1,j,i),
+              ? geometry.drift_weight[2]*MixedDriftFace(closure_zm, pfld->sigma_p(k-1,j,i),
                                pfld->sigma_p(k,j,i), w(IVZ,k-1,j,i),
                                w(IVZ,k,j,i)) : 0.0;
         } else {
@@ -891,21 +1411,26 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         }
 
         // for k+1/2 face
-        sigma_rface = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k+1,j,i), idx);
-        gx = 0.25*idx*((u_pre(k+1,j,i+1) - u_pre(k+1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-        gy = 0.25*idy*((u_pre(k+1,j+1,i) - u_pre(k+1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-        gz = (u_pre(k+1,j,i) - u_pre(k,j,i))*idz;
-        gradE_face = FaceGradient(gx, gy, gz);
-        E_face = FaceEnergy(u_pre(k,j,i), u_pre(k+1,j,i));
-        const RadFLD::ClosureValues closure_zp = RequireFaceClosure(
-            gradE_face, sigma_rface, E_face, pfld->fixed_flux_limiter,
-            "z+", k, j, i);
-        derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i) =
-            pfld->c_ph*closure_zp.lambda_over_opacity;
-        mixed_drift_(ZPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx3 > 1
-            ? MixedDriftFace(closure_zp, pfld->sigma_p(k,j,i),
-                             pfld->sigma_p(k+1,j,i), w(IVZ,k,j,i),
-                             w(IVZ,k+1,j,i)) : 0.0;
+        if (pmy_block_->block_size.nx3 > 1) {
+          sigma_rface = face_opacity(5,k,j,i,sigma_r(k,j,i),sigma_r(k+1,j,i),idz);
+          gx = 0.25*idx*((u_pre(k+1,j,i+1) - u_pre(k+1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+          gy = idy > 0.0 ? 0.25*idy*((u_pre(k+1,j+1,i) - u_pre(k+1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+          gz = (u_pre(k+1,j,i) - u_pre(k,j,i))*idz;
+          gradE_face = FaceGradient(gx, gy, gz);
+          E_face = FaceEnergy(u_pre(k,j,i), u_pre(k+1,j,i));
+          const RadFLD::ClosureValues closure_zp = RequireFaceClosure(
+              gradE_face, sigma_rface, E_face, pfld->fixed_flux_limiter,
+              "z+", k, j, i);
+          derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i) =
+              pfld->c_ph*closure_zp.lambda_over_opacity;
+          mixed_drift_(ZPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx3 > 1
+              ? geometry.drift_weight[2]*MixedDriftFace(closure_zp, pfld->sigma_p(k,j,i),
+                               pfld->sigma_p(k+1,j,i), w(IVZ,k,j,i),
+                               w(IVZ,k+1,j,i)) : 0.0;
+        } else {
+          derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i) = 0.0;
+          mixed_drift_(ZPlus,k,j,i) = 0.0;
+        }
         // Preserve every lagged face diffusion coefficient used by this
         // Newton solve.  A face-flux boundary must use the same D in its
         // residual and Jacobian as the interior discretization.
@@ -941,6 +1466,57 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
       }
     }
   }
+  // Experimental constant-D coarse/fine two-point transmissibility.  For
+  // d_c=2*d_f the center distance is 3*d_c/4, so a coarse face represented
+  // by a ghost value at d_c needs a 4/3 coefficient.  The fine ghost is set
+  // to the corresponding center-to-center linear value in bvals_refine.cpp.
+  if (NRFLDPrototype::Enabled() && !pfld->cut_diff) {
+    MeshBlock *mb = pmy_block_;
+    const int level = mb->loc.level;
+    const bool finer[6] = {
+      mb->pbval->nblevel[1][1][0] > level,
+      mb->pbval->nblevel[1][1][2] > level,
+      mb->pbval->nblevel[1][0][1] > level,
+      mb->pbval->nblevel[1][2][1] > level,
+      mb->pbval->nblevel[0][1][1] > level,
+      mb->pbval->nblevel[2][1][1] > level};
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie; ++i) {
+          const bool at_face[6] = {i==is,i==ie,j==js,j==je,k==ks,k==ke};
+          for (int face=0; face<6; ++face)
+            if (finer[face] && at_face[face])
+              derivetive(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i) *= 4.0/3.0;
+        }
+  }
+}
+
+long double NRFLD::CenteredInterfaceFaceTerm(const AthenaArray<Real> &state,
+                                     Real coefficient, Real neighbor, Real center,
+                                     int face, int k, int j, int i) const {
+  if (!NRFLDPrototype::CenteredFaceTrial())
+    return coefficient*(neighbor-center);
+  MeshBlock *mb=pmy_block_;
+  const bool at_face[6]={i==mb->is,i==mb->ie,j==mb->js,j==mb->je,
+                         k==mb->ks,k==mb->ke};
+  if (!at_face[face]) return coefficient*(neighbor-center);
+  const int neighbor_level[6]={
+      mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
+      mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
+      mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
+  if (neighbor_level[face]<0)
+    return coefficient*(neighbor-center);
+  if (neighbor_level[face] < mb->loc.level) {
+    return -2.0L/3.0L * interface_moments_(2*face+1,k,j,i);
+  }
+  if (neighbor_level[face] > mb->loc.level) {
+    const int gi=i+(face==0 ? -1 : face==1 ? 1 : 0);
+    const int gj=j+(face==2 ? -1 : face==3 ? 1 : 0);
+    const int gk=k+(face==4 ? -1 : face==5 ? 1 : 0);
+    return 4.0L/3.0L
+        * interface_moments_(2*(face^1)+1,gk,gj,gi);
+  }
+  return coefficient*(neighbor-center);
 }
 
 void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
@@ -961,6 +1537,7 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
   int ks = pmy_block_->ks, ke = pmy_block_->ke;
   Real dx = pmy_block_->pcoord->dx1f(is);
   Real idx2 = 1.0/(dx*dx);
+  const NRFLDGeometry geometry(pmy_block_);
   for (int k=ks; k<=ke; k++) {
     for (int j=js; j<=je; j++) {
 #pragma omp simd
@@ -993,15 +1570,15 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
             equilibrium_rad, u_rad_new(k,j,i));
         const Real center = u_rad_new(k,j,i);
         const Real face_coeff[6] = {
-          derivetive(NewtonRaphsonFLD::dFr_dEr_xm,k,j,i),
-          derivetive(NewtonRaphsonFLD::dFr_dEr_xp,k,j,i),
-          derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i),
-          derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i),
-          derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i),
-          derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i)};
+          geometry.face_weight[0]*derivetive(NewtonRaphsonFLD::dFr_dEr_xm,k,j,i),
+          geometry.face_weight[1]*derivetive(NewtonRaphsonFLD::dFr_dEr_xp,k,j,i),
+          geometry.face_weight[2]*derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i),
+          geometry.face_weight[3]*derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i),
+          geometry.face_weight[4]*derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i),
+          geometry.face_weight[5]*derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i)};
         const Real neighbor[6] = {u_rad_new(k,j,i-1), u_rad_new(k,j,i+1),
-          u_rad_new(k,j-1,i), u_rad_new(k,j+1,i),
-          u_rad_new(k-1,j,i), u_rad_new(k+1,j,i)};
+          u_rad_new(k,ActiveJ(u_rad_new,j-1),i), u_rad_new(k,ActiveJ(u_rad_new,j+1),i),
+          u_rad_new(ActiveK(u_rad_new,k-1),j,i), u_rad_new(ActiveK(u_rad_new,k+1),j,i)};
         bool marshak[6];
         Real marshak_dflux_sum = 0.0;
         Real diff_term = 0.0;
@@ -1009,10 +1586,14 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
           marshak[face] = MarshakFaceActive(pmy_block_, pfld, face,k,j,i);
           if (marshak[face]) {
             Real derivative = 0.0;
-            diff_term -= MarshakFlux(pfld, face,k,j,i,center,dx,&derivative)*dx;
-            marshak_dflux_sum += derivative;
+            diff_term += geometry.BoundaryFluxInX1Units(face,
+                MarshakFlux(pfld, face,k,j,i,center,
+                            geometry.width[face/2],&derivative));
+            marshak_dflux_sum += derivative*geometry.drift_weight[face/2];
           } else {
-            diff_term += face_coeff[face]*(neighbor[face] - center);
+            diff_term += CenteredInterfaceFaceTerm(
+                u_rad_new,face_coeff[face],neighbor[face],center,
+                face,k,j,i);
           }
         }
         diff_term *= idx2;
@@ -1104,7 +1685,7 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
           // algebraically identical forms
           //
           //   1 - (dFg/dEr)/(dFg/deg)
-          //   -(Fr + Fg) + Fg/(dFg/deg)
+          //   -Ftotal + Fg/(dFg/deg)
           //
           // for the local diagonal and reduced right-hand side.  These also
           // preserve the exact cancellation of equal-and-opposite exchange
@@ -1153,8 +1734,8 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
             src(k,j,i) = -derivetive(NewtonRaphsonFLD::Fr,k,j,i);
           } else {
             src(k,j,i) =
-                -(derivetive(NewtonRaphsonFLD::Fr,k,j,i)
-                  + derivetive(NewtonRaphsonFLD::Fg,k,j,i))
+                -((u_gas_new(k,j,i)-u_gas_old(k,j,i))
+                  +(u_rad_new(k,j,i)-u_rad_old(k,j,i))-dt*diff_term)
                 + derivetive(NewtonRaphsonFLD::Fg,k,j,i)*inv_dFg_deg;
           }
 
@@ -1193,6 +1774,105 @@ void NRFLD::CalculateCoefficients(const AthenaArray<Real> &u_rad_old,
       }
     }
   }
+  // Opt-in audit of cancellation in the coupled Schur right-hand side.  The
+  // direct total omits the equal-and-opposite thermal and mixed-frame terms.
+  // Keep this separate from the vectorized production loop.
+  if (std::getenv("ATHENA_NRFLD_SCHUR_AUDIT") != nullptr &&
+      !pfld->only_rad && !pfld->fixed_u_rad) {
+    Real worst_ratio = -1.0, worst_abs = 0.0, worst_scale = 0.0;
+    Real worst_total_scale = 0.0, max_total_ratio = 0.0;
+    int total_i = is, total_j = js, total_k = ks;
+    Real worst_naive = 0.0, worst_direct = 0.0, worst_exchange = 0.0;
+    Real worst_rhs = 0.0, worst_rhs_direct = 0.0, worst_rhs_legacy = 0.0;
+    int worst_i = is, worst_j = js, worst_k = ks;
+    for (int k=ks; k<=ke; ++k) {
+      for (int j=js; j<=je; ++j) {
+        for (int i=is; i<=ie; ++i) {
+          const Real center = u_rad_new(k,j,i);
+          const Real face_coeff[6] = {
+            derivetive(NewtonRaphsonFLD::dFr_dEr_xm,k,j,i),
+            derivetive(NewtonRaphsonFLD::dFr_dEr_xp,k,j,i),
+            derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i),
+            derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i),
+            derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i),
+            derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i)};
+          const Real neighbor[6] = {u_rad_new(k,j,i-1), u_rad_new(k,j,i+1),
+            u_rad_new(k,ActiveJ(u_rad_new,j-1),i), u_rad_new(k,ActiveJ(u_rad_new,j+1),i),
+            u_rad_new(ActiveK(u_rad_new,k-1),j,i), u_rad_new(ActiveK(u_rad_new,k+1),j,i)};
+          Real diff_term = 0.0;
+          Real diff_abs_term = 0.0;
+          for (int face=0; face<6; ++face) {
+            Real face_term;
+            if (MarshakFaceActive(pmy_block_, pfld, face,k,j,i)) {
+              face_term = geometry.BoundaryFluxInX1Units(face,
+                  MarshakFlux(pfld,face,k,j,i,center,
+                              geometry.width[face/2],nullptr));
+            } else {
+              face_term = geometry.face_weight[face]
+                  *face_coeff[face]*(neighbor[face] - center);
+            }
+            diff_term += face_term;
+            diff_abs_term += std::abs(face_term);
+          }
+          diff_term *= idx2;
+          diff_abs_term *= idx2;
+          const Real gas_delta = u_gas_new(k,j,i) - u_gas_old(k,j,i);
+          const Real rad_delta = center - u_rad_old(k,j,i);
+          const Real direct = (gas_delta + rad_delta) - dt*diff_term;
+          const Real fg = derivetive(NewtonRaphsonFLD::Fg,k,j,i);
+          const Real fr = derivetive(NewtonRaphsonFLD::Fr,k,j,i);
+          const Real naive = fg + fr;
+          const Real abs_delta = std::abs(naive - direct);
+          const Real scale = std::max({std::abs(gas_delta), std::abs(rad_delta),
+              std::abs(dt*diff_term), std::abs(u_gas_old(k,j,i)),
+              std::abs(u_rad_old(k,j,i)), Real(1.e-30)});
+          const Real ratio = abs_delta/scale;
+          const Real diffusion_scale = backward_error_convergence_
+              ? diff_abs_term : std::abs(diff_term);
+          Real total_scale = std::abs(gas_delta) + std::abs(rad_delta)
+              + dt*diffusion_scale;
+          total_scale = std::max(total_scale,
+              std::max(std::abs(u_gas_new(k,j,i) + center),
+                       std::abs(u_gas_old(k,j,i) + u_rad_old(k,j,i))));
+          total_scale = std::max(total_scale, Real(1.e-30));
+          const Real total_ratio = abs_delta/total_scale;
+          if (total_ratio > max_total_ratio) {
+            max_total_ratio = total_ratio;
+            total_i = i; total_j = j; total_k = k;
+          }
+          if (ratio > worst_ratio) {
+            worst_ratio = ratio;
+            worst_abs = abs_delta;
+            worst_scale = scale;
+            worst_total_scale = total_scale;
+            worst_naive = naive;
+            worst_direct = direct;
+            worst_exchange = std::max(std::abs(fg), std::abs(fr));
+            const Real gas_schur = fg/derivetive(NewtonRaphsonFLD::dFg_deg,k,j,i);
+            worst_rhs = src(k,j,i);
+            worst_rhs_direct = -direct + gas_schur;
+            worst_rhs_legacy = -naive + gas_schur;
+            worst_i = i; worst_j = j; worst_k = k;
+          }
+        }
+      }
+    }
+    std::cout << std::setprecision(17)
+              << "[NR_SCHUR_AUDIT] cycle=" << pmy_block_->pmy_mesh->ncycle
+              << " gid=" << pmy_block_->gid << " dt=" << dt
+              << " i=" << worst_i << " j=" << worst_j << " k=" << worst_k
+              << " naive=" << worst_naive << " direct=" << worst_direct
+              << " abs_delta=" << worst_abs << " energy_scale=" << worst_scale
+              << " relative_delta=" << worst_ratio
+              << " total_scale=" << worst_total_scale
+              << " relative_total_delta=" << worst_abs/worst_total_scale
+              << " max_relative_total_delta=" << max_total_ratio
+              << " total_i=" << total_i << " total_j=" << total_j
+              << " total_k=" << total_k
+              << " exchange_residual=" << worst_exchange
+              << " rhs=" << worst_rhs << " rhs_direct=" << worst_rhs_direct
+              << " rhs_legacy=" << worst_rhs_legacy << std::endl;
+  }
   fixed_linear_coefficients_initialized_ = true;
 }
 
@@ -1209,6 +1889,7 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
   int kl = pmb->ks, ku = pmb->ke;
   Real dx = pmb->pcoord->dx1f(il);
   Real idx2 = 1.0/SQR(dx);
+  const NRFLDGeometry geometry(pmb);
   Real dt = pmy_driver_->dt_;
 
 #pragma omp parallel for num_threads(pmy_driver_->nthreads_) if (th && (ku-kl) >= minth_)
@@ -1232,16 +1913,19 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
           -coeff(linearSolver::DYMF,k,j,i), -coeff(linearSolver::DYPF,k,j,i),
           -coeff(linearSolver::DZMF,k,j,i), -coeff(linearSolver::DZPF,k,j,i)};
         const Real neighbor[6] = {u(k,j,i-1), u(k,j,i+1),
-          u(k,j-1,i), u(k,j+1,i), u(k-1,j,i), u(k+1,j,i)};
+          u(k,ActiveJ(u,j-1),i), u(k,ActiveJ(u,j+1),i), u(ActiveK(u,k-1),j,i), u(ActiveK(u,k+1),j,i)};
         Real diff_term = 0.0;
         Real diff_abs_term = 0.0;
         for (int face=0; face<6; ++face) {
           Real face_term;
           if (MarshakFaceActive(pmb,pfld,face,k,j,i)) {
-            face_term = -MarshakFlux(
-                pfld,face,k,j,i,center,dx,nullptr)*dx;
+            face_term = geometry.BoundaryFluxInX1Units(face,
+                MarshakFlux(pfld,face,k,j,i,center,
+                            geometry.width[face/2],nullptr));
           } else {
-            face_term = matrix_face[face]*(neighbor[face]-center);
+            face_term = CenteredInterfaceFaceTerm(
+                u,matrix_face[face],neighbor[face],center,
+                face,k,j,i);
           }
           diff_term += face_term;
           diff_abs_term += std::abs(face_term);
@@ -1401,7 +2085,6 @@ void NRFLD::CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
       }
     }
   }
-
   return;
 }
 
@@ -1467,7 +2150,8 @@ void NRFLD::AddDifference(AthenaArray<Real> &u_rad,
   int ke = pmy_block_->ke;
   FLD *pfld = pmy_block_->prfld;
   const Real step_scale = pmy_driver_->step_scale_;
-  const bool mixed_active = pfld->MixedFrameCoupled();
+  const bool mixed_active = pfld->MixedFrameCoupled()
+      && pfld->implicit_mixed_frame_drift;
 
   if (pmy_driver_->diagnostic_verbosity_ >= 2) {
     for (int k = 0; k < delta_u.GetDim3(); ++k)
@@ -1678,8 +2362,32 @@ void NRFLD::ApplyPhysicalBoundary() {
     if (pmy_block_->pbval->block_bcs[dir] == BoundaryFlag::block) continue;
     BoundaryFace face = static_cast<BoundaryFace>(dir);
     BoundaryFlag bflag = pmy_driver_->nr_mesh_bcs_[dir];
-    // To do: add other boundary conditions like outflow
-    if (bflag == BoundaryFlag::user) {
+    if (bflag == BoundaryFlag::outflow) {
+      const int is = pmy_block_->is, ie = pmy_block_->ie;
+      const int js = pmy_block_->js, je = pmy_block_->je;
+      const int ks = pmy_block_->ks, ke = pmy_block_->ke;
+      switch (face) {
+        case inner_x1: nrbvar.OutflowInnerX1(0, 0, is, js, je, ks, ke, NGHOST); break;
+        case outer_x1: nrbvar.OutflowOuterX1(0, 0, ie, js, je, ks, ke, NGHOST); break;
+        case inner_x2: nrbvar.OutflowInnerX2(0, 0, is, ie, js, ks, ke, NGHOST); break;
+        case outer_x2: nrbvar.OutflowOuterX2(0, 0, is, ie, je, ks, ke, NGHOST); break;
+        case inner_x3: nrbvar.OutflowInnerX3(0, 0, is, ie, js, je, ks, NGHOST); break;
+        case outer_x3: nrbvar.OutflowOuterX3(0, 0, is, ie, js, je, ke, NGHOST); break;
+        default: break;
+      }
+      // The eliminated gas equation reads the same ghost state at a physical face.
+      for (int g=1; g<=NGHOST; ++g)
+        for (int k=ks; k<=ke; ++k)
+          for (int j=js; j<=je; ++j)
+            for (int i=is; i<=ie; ++i) {
+              if (face == inner_x1 && i == is) u_gas_(k,j,is-g) = u_gas_(k,j,is);
+              if (face == outer_x1 && i == ie) u_gas_(k,j,ie+g) = u_gas_(k,j,ie);
+              if (face == inner_x2 && j == js) u_gas_(k,js-g,i) = u_gas_(k,js,i);
+              if (face == outer_x2 && j == je) u_gas_(k,je+g,i) = u_gas_(k,je,i);
+              if (face == inner_x3 && k == ks) u_gas_(ks-g,j,i) = u_gas_(ks,j,i);
+              if (face == outer_x3 && k == ke) u_gas_(ke+g,j,i) = u_gas_(ke,j,i);
+            }
+    } else if (bflag == BoundaryFlag::user) {
       pmy_driver_->NRBoundaryFunction_[dir](pmy_block_, u_, u_gas_,
       pmy_block_->pcoord, pmy_block_->phydro->w,
       pmy_block_->pmy_mesh->time, pmy_driver_->dt_,
@@ -1772,6 +2480,9 @@ void NRFLD::PrintFailurePhysicsDebug(Real gas_max) {
 
 void NRFLD::PrintCellPhysicsDebug(int k, int j, int i) {
   FLD *pfld = pmy_block_->prfld;
+  const int is = pmy_block_->is, ie = pmy_block_->ie;
+  const int js = pmy_block_->js, je = pmy_block_->je;
+  const int ks = pmy_block_->ks, ke = pmy_block_->ke;
   const AthenaArray<Real> &u_pre = u_;
   const AthenaArray<Real> &sigma_r = pfld->sigma_r;
   const AthenaArray<Real> &coeff = coeff_;
@@ -1780,9 +2491,28 @@ void NRFLD::PrintCellPhysicsDebug(int k, int j, int i) {
   const Real dy = pmy_block_->pcoord->dx2f(j);
   const Real dz = pmy_block_->pcoord->dx3f(k);
   const Real idx = 1.0/dx;
-  const Real idy = 1.0/dy;
-  const Real idz = 1.0/dz;
+  const Real idy = pmy_block_->block_size.nx2 > 1 ? 1.0/dy : 0.0;
+  const Real idz = pmy_block_->block_size.nx3 > 1 ? 1.0/dz : 0.0;
   const Real fac = pmy_driver_->dt_/SQR(dx);
+  const int level = pmy_block_->loc.level;
+  const bool coarser[6] = {
+      pmy_block_->pbval->nblevel[1][1][0] < level,
+      pmy_block_->pbval->nblevel[1][1][2] < level,
+      pmy_block_->pbval->nblevel[1][0][1] < level,
+      pmy_block_->pbval->nblevel[1][2][1] < level,
+      pmy_block_->pbval->nblevel[0][1][1] < level,
+      pmy_block_->pbval->nblevel[2][1][1] < level};
+  auto debug_face_opacity = [&](int face, Real own, Real other, Real inverse_width) {
+    if (!NRFLDPrototype::SeriesResistance()) {
+      return RadFLD::FaceOpacity(own, other, inverse_width);
+    }
+    const bool at_boundary = face < 2 ? (face == 0 ? i == is : i == ie)
+        : face < 4 ? (face == 2 ? j == js : j == je)
+        : (face == 4 ? k == ks : k == ke);
+    return coarser[face] && at_boundary
+        ? (2.0/3.0)*other + (1.0/3.0)*own
+        : 0.5*own + 0.5*other;
+  };
 
   auto print_face = [&](const char *label, Real sigma_face, Real gx, Real gy, Real gz,
                         Real e_face, Real coeff_face) {
@@ -1808,53 +2538,58 @@ void NRFLD::PrintCellPhysicsDebug(int k, int j, int i) {
               << std::endl;
   };
 
-  Real sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j,i-1), idx);
+  Real sigma_face = debug_face_opacity(0,sigma_r(k,j,i),sigma_r(k,j,i-1),idx);
   Real gx = (u_pre(k,j,i-1) - u_pre(k,j,i))*idx;
-  Real gy = 0.25*idy*((u_pre(k,j+1,i-1) - u_pre(k,j-1,i-1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-  Real gz = 0.25*idz*((u_pre(k+1,j,i-1) - u_pre(k-1,j,i-1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
+  Real gy = idy > 0.0 ? 0.25*idy*((u_pre(k,j+1,i-1) - u_pre(k,j-1,i-1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+  Real gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j,i-1) - u_pre(k-1,j,i-1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
   Real e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j,i-1));
   print_face("face_xm", sigma_face, gx, gy, gz, e_face,
              derivetive_(NewtonRaphsonFLD::dFr_dEr_xm, k, j, i));
 
-  sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j,i+1), idx);
+  sigma_face = debug_face_opacity(1,sigma_r(k,j,i),sigma_r(k,j,i+1),idx);
   gx = (u_pre(k,j,i+1) - u_pre(k,j,i))*idx;
-  gy = 0.25*idy*((u_pre(k,j+1,i+1) - u_pre(k,j-1,i+1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-  gz = 0.25*idz*((u_pre(k+1,j,i+1) - u_pre(k-1,j,i+1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
+  gy = idy > 0.0 ? 0.25*idy*((u_pre(k,j+1,i+1) - u_pre(k,j-1,i+1)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+  gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j,i+1) - u_pre(k-1,j,i+1)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
   e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j,i+1));
   print_face("face_xp", sigma_face, gx, gy, gz, e_face,
              derivetive_(NewtonRaphsonFLD::dFr_dEr_xp, k, j, i));
 
-  sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j-1,i), idx);
-  gx = 0.25*idx*((u_pre(k,j-1,i+1) - u_pre(k,j-1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-  gy = (u_pre(k,j-1,i) - u_pre(k,j,i))*idy;
-  gz = 0.25*idz*((u_pre(k+1,j-1,i) - u_pre(k-1,j-1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
-  e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j-1,i));
-  print_face("face_ym", sigma_face, gx, gy, gz, e_face,
-             derivetive_(NewtonRaphsonFLD::dFr_dEr_ym, k, j, i));
+  if (idy > 0.0) {
+    sigma_face = debug_face_opacity(2,sigma_r(k,j,i),sigma_r(k,j-1,i),idy);
+    gx = 0.25*idx*((u_pre(k,j-1,i+1) - u_pre(k,j-1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+    gy = (u_pre(k,j-1,i) - u_pre(k,j,i))*idy;
+    gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j-1,i) - u_pre(k-1,j-1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
+    e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j-1,i));
+    print_face("face_ym", sigma_face, gx, gy, gz, e_face,
+               derivetive_(NewtonRaphsonFLD::dFr_dEr_ym, k, j, i));
 
-  sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k,j+1,i), idx);
-  gx = 0.25*idx*((u_pre(k,j+1,i+1) - u_pre(k,j+1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-  gy = (u_pre(k,j+1,i) - u_pre(k,j,i))*idy;
-  gz = 0.25*idz*((u_pre(k+1,j+1,i) - u_pre(k-1,j+1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i)));
-  e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j+1,i));
-  print_face("face_yp", sigma_face, gx, gy, gz, e_face,
-             derivetive_(NewtonRaphsonFLD::dFr_dEr_yp, k, j, i));
+    sigma_face = debug_face_opacity(3,sigma_r(k,j,i),sigma_r(k,j+1,i),idy);
+    gx = 0.25*idx*((u_pre(k,j+1,i+1) - u_pre(k,j+1,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+    gy = (u_pre(k,j+1,i) - u_pre(k,j,i))*idy;
+    gz = idz > 0.0 ? 0.25*idz*((u_pre(k+1,j+1,i) - u_pre(k-1,j+1,i)) + (u_pre(k+1,j,i) - u_pre(k-1,j,i))) : 0.0;
+    e_face = FaceEnergy(u_pre(k,j,i), u_pre(k,j+1,i));
+    print_face("face_yp", sigma_face, gx, gy, gz, e_face,
+               derivetive_(NewtonRaphsonFLD::dFr_dEr_yp, k, j, i));
 
-  sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k-1,j,i), idx);
-  gx = 0.25*idx*((u_pre(k-1,j,i+1) - u_pre(k-1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-  gy = 0.25*idy*((u_pre(k-1,j+1,i) - u_pre(k-1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-  gz = (u_pre(k-1,j,i) - u_pre(k,j,i))*idz;
-  e_face = FaceEnergy(u_pre(k,j,i), u_pre(k-1,j,i));
-  print_face("face_zm", sigma_face, gx, gy, gz, e_face,
-             derivetive_(NewtonRaphsonFLD::dFr_dEr_zm, k, j, i));
+  }
 
-  sigma_face = RadFLD::FaceOpacity(sigma_r(k,j,i), sigma_r(k+1,j,i), idx);
-  gx = 0.25*idx*((u_pre(k+1,j,i+1) - u_pre(k+1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
-  gy = 0.25*idy*((u_pre(k+1,j+1,i) - u_pre(k+1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i)));
-  gz = (u_pre(k+1,j,i) - u_pre(k,j,i))*idz;
-  e_face = FaceEnergy(u_pre(k,j,i), u_pre(k+1,j,i));
-  print_face("face_zp", sigma_face, gx, gy, gz, e_face,
-             derivetive_(NewtonRaphsonFLD::dFr_dEr_zp, k, j, i));
+  if (idz > 0.0) {
+    sigma_face = debug_face_opacity(4,sigma_r(k,j,i),sigma_r(k-1,j,i),idz);
+    gx = 0.25*idx*((u_pre(k-1,j,i+1) - u_pre(k-1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+    gy = idy > 0.0 ? 0.25*idy*((u_pre(k-1,j+1,i) - u_pre(k-1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+    gz = (u_pre(k-1,j,i) - u_pre(k,j,i))*idz;
+    e_face = FaceEnergy(u_pre(k,j,i), u_pre(k-1,j,i));
+    print_face("face_zm", sigma_face, gx, gy, gz, e_face,
+               derivetive_(NewtonRaphsonFLD::dFr_dEr_zm, k, j, i));
+
+    sigma_face = debug_face_opacity(5,sigma_r(k,j,i),sigma_r(k+1,j,i),idz);
+    gx = 0.25*idx*((u_pre(k+1,j,i+1) - u_pre(k+1,j,i-1)) + (u_pre(k,j,i+1) - u_pre(k,j,i-1)));
+    gy = idy > 0.0 ? 0.25*idy*((u_pre(k+1,j+1,i) - u_pre(k+1,j-1,i)) + (u_pre(k,j+1,i) - u_pre(k,j-1,i))) : 0.0;
+    gz = (u_pre(k+1,j,i) - u_pre(k,j,i))*idz;
+    e_face = FaceEnergy(u_pre(k,j,i), u_pre(k+1,j,i));
+    print_face("face_zp", sigma_face, gx, gy, gz, e_face,
+               derivetive_(NewtonRaphsonFLD::dFr_dEr_zp, k, j, i));
+  }
 
   const Real m_cc = fac*coeff(linearSolver::DCCF,k,j,i) + coeff(linearSolver::DCCS,k,j,i);
   const Real m_xm = fac*coeff(linearSolver::DXMF,k,j,i);
@@ -1867,10 +2602,10 @@ void NRFLD::PrintCellPhysicsDebug(int k, int j, int i) {
   const Real delta_raw_c = last_delta_rad_(0,k,j,i);
   const Real delta_raw_xm = last_delta_rad_(0,k,j,i-1);
   const Real delta_raw_xp = last_delta_rad_(0,k,j,i+1);
-  const Real delta_raw_ym = last_delta_rad_(0,k,j-1,i);
-  const Real delta_raw_yp = last_delta_rad_(0,k,j+1,i);
-  const Real delta_raw_zm = last_delta_rad_(0,k-1,j,i);
-  const Real delta_raw_zp = last_delta_rad_(0,k+1,j,i);
+  const Real delta_raw_ym = last_delta_rad_(0,k,ActiveJ(last_delta_rad_,j-1),i);
+  const Real delta_raw_yp = last_delta_rad_(0,k,ActiveJ(last_delta_rad_,j+1),i);
+  const Real delta_raw_zm = last_delta_rad_(0,ActiveK(last_delta_rad_,k-1),j,i);
+  const Real delta_raw_zp = last_delta_rad_(0,ActiveK(last_delta_rad_,k+1),j,i);
   const Real m_delta_raw = m_cc*delta_raw_c
       + m_xm*delta_raw_xm + m_xp*delta_raw_xp
       + m_ym*delta_raw_ym + m_yp*delta_raw_yp

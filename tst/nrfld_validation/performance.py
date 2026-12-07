@@ -88,6 +88,15 @@ def input_text(args, ranks, enabled):
         "output3": {"file_type": "hdf5", "variable": "uov", "id": "rad",
                     "dcycle": nlim + 1},
     }
+    sections["nrfld"]["linear_solver"] = args.linear_solver
+    if args.linear_solver in ("fgmres", "lis_user"):
+        sections["nrfld"].update(fgmres_threshold=1e-10,
+                                  fgmres_max_iterations=300,
+                                  fgmres_restart=30,
+                                  fgmres_mg_vcycles=1)
+    if args.linear_solver == "lis_user":
+        sections["nrfld"].update(lis_method=args.lis_method,
+                                  lis_preconditioner=args.lis_preconditioner)
     for axis, factor in enumerate(shape, 1):
         sections["mesh"].update({f"nx{axis}": args.resolution * factor,
                                  f"x{axis}min": 0, f"x{axis}max": factor,
@@ -282,7 +291,15 @@ def main():
     p.add_argument("--build-root", type=Path, help="Reuse builds from an earlier suite; records their original provenance")
     p.add_argument("--compare-timer", action="store_true", help="Repeat each timed run with timing disabled; compare final arrays to roundoff")
     p.add_argument("--bind-to", choices=["core", "hwthread", "none"], default="core")
+    p.add_argument("--linear-solver", choices=["mg", "fgmres", "lis_user"],
+                   default="mg", help="FLD Schur solver; HD/MHD-only cases ignore it")
+    p.add_argument("--lis-method", default="fgmres")
+    p.add_argument("--lis-preconditioner", default="mg_vcycle")
+    p.add_argument("--lis-prefix", type=Path,
+                   help="Isolated Lis 2.1.26 install, required for a fresh lis_user build")
     args = p.parse_args()
+    if args.linear_solver == "lis_user" and not args.build_root and not args.lis_prefix:
+        p.error("--lis-prefix is required for a fresh lis_user build")
     if (args.block < 4 or args.block & (args.block-1) or args.resolution < args.block or
             args.resolution % args.block or args.steps < 1 or args.warmup < 0 or
             args.repeat < 1 or not 1 <= args.build_jobs <= 8 or args.dt <= 0 or
@@ -326,6 +343,10 @@ def main():
                 binary = source / "build_source" / "bin" / "athena"
                 if sha256_file(binary) != info["binary_sha256"]:
                     raise ValueError(f"Binary changed since original build: {binary}")
+                if args.linear_solver == "lis_user" and "fld" in case:
+                    configured = (source / "build_source" / "Makefile").read_text()
+                    if "-DNRFLD_LIS_MPI" not in configured:
+                        raise ValueError(f"Reused binary lacks Lis MPI support: {binary}")
                 info = {**info, "reused_from": str(source)}
             else:
                 source = build / "build_source"
@@ -334,8 +355,14 @@ def main():
                         "git": manifest["git"]}
                 manifest["builds"][case] = info
                 write_manifest(root / "manifest.json", manifest)
+                cflag = "-O3 -DNRFLD_LIS_MPI -DOMPI_SKIP_MPICXX" if (
+                    args.linear_solver == "lis_user" and "fld" in case) else "-O3"
                 command = [sys.executable, "configure.py", "--prob=nrfld_performance",
-                           "-mpi", "-hdf5", "-h5double", "--cflag=-O3"]
+                           "-mpi", "-hdf5", "-h5double", f"--cflag={cflag}"]
+                if args.linear_solver == "lis_user" and "fld" in case:
+                    prefix = args.lis_prefix.resolve()
+                    command += [f"--include={prefix / 'include'}",
+                                f"--lib_path={prefix / 'lib'}", "--lib=lis"]
                 if args.hdf5_path:
                     command.append(f"--hdf5_path={args.hdf5_path.resolve()}")
                 if "fld" in case:

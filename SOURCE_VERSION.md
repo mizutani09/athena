@@ -1,0 +1,136 @@
+# FLD publication source version
+
+## Guarded NR-FLD backup integration candidate (2026-12-04)
+
+The independently reviewable publication source candidate is branch
+`codex/wor114-backward-backup-integration-20261204`, source commit
+`9c3d04b84e72f0f6444a49edfdfff35d28550b69`, with `src/` tree
+`de3cc4ef39964a567a072b9cee185978a9734cfb`. It adds the guarded
+WOR-202 backward-error retry to the earlier `53bf2ee` candidate. The
+original WOR-114 worktree remains at that commit. The default retry is ON
+after two accepted Newton residual ratios of at least 0.95 or the specified
+gas-dominated failure; acceptance still requires strict backward-score
+convergence, the ordinary total-energy residual gate, and positive finite
+energies. The default failure policy is `abort`.
+
+The matched short-window Verification, AMR restart, collapse and Convection
+evidence is in
+[doc/wor202_adaptive_backward_retry_20261204.md](doc/wor202_adaptive_backward_retry_20261204.md).
+XD `M-debug` profiling in
+[doc/wor202_backup_performance_debug_20261204.md](doc/wor202_backup_performance_debug_20261204.md)
+localized a 3–6% collapse source-associated timing difference to local
+FGMRES Schur matrix-vector work, with unchanged solver work counts and no
+backup triggers. Its precise binary/runtime cause remains unresolved; this
+cost accompanies the candidate. Historical paper figures predate the new
+backup, so their execution provenance must remain distinct. No official
+publication tag or merge is asserted here. WOR-203 interpolation changes
+are excluded.
+
+## Unified application-code review freeze (2026-12-02)
+
+The current combined collapse-v2 and 48 km solar **application-code candidate**
+is branch `codex/wor114-paper-integration-clean-20261130`, with `src/` tree
+`1d21dc6fb552db66c146dada1adba0d8e0972561`. Its scope, exact input
+and table receipts, XD 48 km same-restart and imported-volume gates, and
+historical figure provenance are in
+[doc/fld_unified_publication_source_20261202.md](doc/fld_unified_publication_source_20261202.md).
+Lis experiments are outside this source. The historical WOR-187 sample
+performance binaries retain separate source identities and are not timing
+measurements of this combined candidate. No official tag or merge exists.
+The prior XD short application gates used `src/` tree
+`7d54c743eab85a87f5642d145a41efc95d494a95`. The only later source
+change is the upstream-compatible HDF5 declaration/reader guard; HDF5 and
+no-HDF5 table-MHD builds passed. See
+[doc/fld_upstream_readiness_20261202.md](doc/fld_upstream_readiness_20261202.md)
+for the current Princeton upstream conflict audit.
+
+## Historical first-core v1 review record (2026-11-20)
+
+The immutable source and run identity below describe the earlier selected
+first-core execution. The later paper collapse-v2 run has a staged source
+lineage recorded in the unified document above; neither figure set has been
+regenerated from the combined candidate.
+
+Status: **review candidate, not an official release**  
+Recorded: 2026-11-20 JST
+
+## Immutable solver identity
+
+- Solver `src/` tree: `c4ab200383c7317a2feccc50aa9578d5cf71478d`
+- Full source used by the selected collapse execution:
+  `ff60f8f07842acb00e7753932bcfe30867e3a66e`
+- Collaborator branch: `collab/protostellar-collapse-first-core-v1`
+- Immutable collaborator tag: `protostellar-firstcore-v1`
+- Publication review branch: `codex/wor114-collapse-candidate-20261116`
+- Review PR: GitHub Draft PR #4
+
+Documentation-only commits on the review branch may change its `HEAD` without
+changing the immutable solver tree above.  Cite both a pinned full commit and
+the `src/` tree.  Do not cite fork `master` as the FLD paper source.
+
+No official publication tag has been created and no merge to `master` is
+authorized by this file.
+
+## Selected application
+
+The primary paper application is the non-rotating, non-magnetized,
+three-dimensional Cartesian-AMR protostellar collapse with tabulated H/He EOS
+and variable Semenov opacity through a first-core candidate.  Its input,
+external-table, binary, output, and figure hashes are in
+`tst/nrfld_validation/publication_application_manifest_20261120.json`.
+
+Start with `COLLABORATOR_START_HERE.md` for a portable one-step acceptance
+test and the fixed input.  The exact input SHA-256 is
+`aad81db83087d27351db59ef70b9b14a68e8a2dc3e6fc164a4cb73e8d413e7e6`.
+External tables are not bundled in public Git.
+
+The acceptance test was repeated from review commit `2fe5102c` on
+2026-11-20 with two MPI ranks.  It reproduced the recorded binary hash,
+converged one Newton solve with two bounded-inexact FGMRES accepts, and had a
+gas-mass relative change of `-3.22e-15`.  The compact machine-readable record
+is `examples/protostellar_firstcore_v1/review_head_repeat_20261120.json`.
+
+The selected paper figures, caption drafts, and claim boundary are collected
+in `tst/nrfld_validation/publication_applications_20261120.html` and
+`doc/fld_application_selection_20261120.md`.
+
+## Qualified numerical path
+
+The recorded collapse configuration uses Newton--FGMRES with MG
+preconditioning, the conservative supported AMR interface, shared face
+coefficients, assembled global Jv, table EOS/opacity, regrid/restart, and a
+bounded-inexact linear true-residual cap of `1e-7`.  Outer Newton acceptance is
+separate and remains strict.  The exact source has evidence for diffusion,
+Jeans AMR, local exchange, periodic conservation, streaming, coupled AMR
+restart, and the mixed-frame fast matrix, summarized in
+`doc/fld_collapse_source_delta_20261116.md`.
+
+## Known limits and separate branches
+
+- The application does not demonstrate a matched Mayer et al. reproduction,
+  second-core formation, high-temperature opacity validity, or resolution
+  convergence of its Cartesian angular imprint.
+- The ambient reset is a deliberate energy source/sink; full-domain total
+  energy is not conserved by design.
+- Semenov Planck extinction is used as an absorption proxy.
+- The solar local-convection result is a secondary limited application.  Its
+  historical evidence and the clean default-off WOR-174 option are tracked
+  separately.  The clean option passed its mature same-restart A/B in XD job
+  343705, but neither it nor the historical solar diff is silently part of
+  this collapse source.
+- WOR-123 inexact-stagnation, WOR-124 table-MHD/strong-field work, and
+  WOR-120/122 RSG high-order/SMR work are separate opt-in research lines and
+  are not automatically integrated.
+- A new problem generator, boundary condition, geometry, EOS/opacity table,
+  non-cubic mesh, rotation, or magnetic field requires a new scoped gate.
+- Do not enable `ATHENA_NRFLD_LEGACY_INTERFACE=1` for a supported conservative
+  AMR claim.
+
+## Finalization checklist
+
+Before an official paper release, the author must review Draft PR #4, decide
+whether the now-qualified clean WOR-174 solar option belongs in the release
+source, select the full commit to tag, and approve the tag and any merge.  The
+WOR-174 result recommends the option only for the tested solar application,
+not as a global FLD default.  Future upstream patch preparation is WOR-117 and
+is not a paper release prerequisite.

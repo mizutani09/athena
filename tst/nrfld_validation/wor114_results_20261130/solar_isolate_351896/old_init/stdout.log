@@ -1,0 +1,23 @@
+[LINEAR_MG_CONFIG] threshold=0.000000000000000e+00 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+### Warning in Multigrid::Multigrid
+The root grid can not be reduced to a single cell.
+Multigrid should still work, but this is not the most efficient configuration as the coarsest level is not solved exactly but iteratively.
+### Warning in Multigrid::Multigrid
+The degrees of freedom on the coarsest level is very large: 8 x 8 x 5 = 320
+Multigrid should still work, but this is not efficient configuration as the coarsest level solver costs considerably.
+We recommend to reconsider grid configuration.
+FLD_PRESSURE_COUPLING mode=source active=1 source_force=1 pressure_flux=0 mixed_frame_source=1 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=1 only_rad=0 include_radiation_force=1 riemann_pressure=1
+
+Setup complete, entering main loop...
+
+cycle=370590 time=1.1321500000000000e+05 dt=5.8695545264539115e-02
+FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 negative_results=0 zero_results=0 nonfinite_results=0
+
+Terminating on cycle limit
+time=1.1321500000000000e+05 cycle=370590
+tlim=1.1321600000000000e+05 nlim=370590
+
+zone-cycles = 0
+cpu time used  = 1.0008299999999999e-01
+zone-cycles/cpu_second = 0.0000000000000000e+00

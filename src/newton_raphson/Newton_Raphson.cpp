@@ -11,8 +11,10 @@
 // C++ headers
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>    // memset, memcpy
 #include <iostream>
+#include <limits>
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -23,6 +25,7 @@
 #include "../coordinates/coordinates.hpp"
 #include "../mesh/mesh.hpp"
 #include "../parameter_input.hpp"
+#include "../utils/nrfld_prototype_flags.hpp"
 #include "Newton_Raphson.hpp"
 
 //----------------------------------------------------------------------------------------
@@ -60,7 +63,8 @@ NewtonRaphson::NewtonRaphson(NewtonRaphsonDriver *pmd, MeshBlock *pmb, int nghos
   if (pmy_block_ != nullptr) {
     loc_ = pmy_block_->loc;
     size_ = pmy_block_->block_size;
-    if (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3) {
+    if (pmy_driver_->RequiresCubicMeshBlock()
+        && (size_.nx1 != size_.nx2 || size_.nx1 != size_.nx3)) {
       std::stringstream msg;
       msg << "### FATAL ERROR in NewtonRaphson::NewtonRaphson" << std::endl
           << "The NewtonRaphson solver requires logically cubic MeshBlock." << std::endl;
@@ -122,6 +126,19 @@ NewtonRaphson::NewtonRaphson(NewtonRaphsonDriver *pmd, MeshBlock *pmb, int nghos
   delta_bvar.bvar_index = pmb->pbval->bvars.size();
   pmb->pbval->bvars.push_back(&delta_bvar); // this is needed for BoundaryVariable::CopyVariableBufferSameProcess in bvals_var.cpp
   pmb->pbval->pdeltabvar = &delta_bvar;
+  if (NRFLDPrototype::SharedCoeff()) {
+    interface_moments_.NewAthenaArray(12, pmb->ncells3, pmb->ncells2,
+                                    pmb->ncells1);
+    if (pm->multilevel)
+      coarse_interface_moments_.NewAthenaArray(12, pmb->ncc3, pmb->ncc2,
+                                             pmb->ncc1);
+    interface_moments_.ZeroClear();
+    interface_bvar_.reset(new CellCenteredBoundaryVariable(
+        pmb, &interface_moments_, &coarse_interface_moments_, empty_flux,
+        1, false));
+    interface_bvar_->bvar_index = pmb->pbval->bvars.size();
+    pmb->pbval->bvars.push_back(interface_bvar_.get());
+  }
 }
 
 
@@ -179,10 +196,65 @@ void NewtonRaphson::ProlongateBoundary(Real dt) {
   std::vector<BoundaryVariable *> bvars_subset = {&nrbvar};
   pmy_block_->pbval->ProlongateBoundaries(pmy_block_->pmy_mesh->time, dt,
                                           bvars_subset);
+  const char *positive_ghost_mode = std::getenv("ATHENA_WOR92_POSITIVE_NR_GHOST");
+  if (positive_ghost_mode != nullptr && std::atoi(positive_ghost_mode) == 2
+      && pmy_block_->block_size.nx2 > 1 && pmy_block_->block_size.nx3 > 1) {
+    MeshBlock *mb = pmy_block_;
+    int clipped = 0;
+      // Scale all eight children about their mean.  This preserves the coarse
+      // ghost-cell mean while making the multidimensional reconstruction
+      // positive; independent minmod slopes do not guarantee that their sum
+      // stays below the parent value.
+      for (int ck=mb->cks-1; ck<=mb->cke+1; ++ck)
+        for (int cj=mb->cjs-1; cj<=mb->cje+1; ++cj)
+          for (int ci=mb->cis-1; ci<=mb->cie+1; ++ci) {
+            const int dk=ck<mb->cks ? -1 : (ck>mb->cke ? 1 : 0);
+            const int dj=cj<mb->cjs ? -1 : (cj>mb->cje ? 1 : 0);
+            const int di=ci<mb->cis ? -1 : (ci>mb->cie ? 1 : 0);
+            if (dk==0 && dj==0 && di==0) continue;
+            if (mb->pbval->nblevel[1+dk][1+dj][1+di] != mb->loc.level-1) continue;
+            const int fk=(ck-mb->cks)*2+mb->ks;
+            const int fj=(cj-mb->cjs)*2+mb->js;
+            const int fi=(ci-mb->cis)*2+mb->is;
+            if (fk<0 || fj<0 || fi<0 || fk+1>=u_.GetDim3()
+                || fj+1>=u_.GetDim2() || fi+1>=u_.GetDim1()) continue;
+            Real mean=0.0, minimum=std::numeric_limits<Real>::max();
+            for (int z=0; z<2; ++z)
+              for (int y=0; y<2; ++y)
+                for (int x=0; x<2; ++x) {
+                  const Real value=u_(fk+z,fj+y,fi+x);
+                  mean+=value/8.0;
+                  minimum=std::min(minimum,value);
+                }
+            if (minimum>=TINY_NUMBER) continue;
+            if (!std::isfinite(mean) || mean<=TINY_NUMBER) {
+              std::stringstream msg;
+              msg << "### FATAL ERROR in positive NR ghost reconstruction: "
+                  << "non-positive coarse-group mean=" << mean;
+              ATHENA_ERROR(msg);
+            }
+            const Real theta=std::max(0.0,std::min(1.0,
+                (mean-TINY_NUMBER)/(mean-minimum)));
+            for (int z=0; z<2; ++z)
+              for (int y=0; y<2; ++y)
+                for (int x=0; x<2; ++x)
+                  u_(fk+z,fj+y,fi+x)=mean+theta*(u_(fk+z,fj+y,fi+x)-mean);
+            clipped+=8;
+          }
+    if (clipped > 0)
+      std::cout << "[WOR92_NR_GHOST_CLIP] gid=" << mb->gid
+                << " cycle=" << mb->pmy_mesh->ncycle
+                << " mode=" << positive_ghost_mode
+                << " count=" << clipped << std::endl;
+  }
 }
 
 void NewtonRaphson::ClearBoundary() {
   nrbvar.ClearBoundary(BoundaryCommSubset::all);
+}
+
+void NewtonRaphson::SetupInterfaceBoundaryMPI() {
+  if (interface_bvar_ != nullptr) interface_bvar_->SetupPersistentMPI();
 }
 
 void NewtonRaphson::CalculateCoefficientsTask(Real dt) {

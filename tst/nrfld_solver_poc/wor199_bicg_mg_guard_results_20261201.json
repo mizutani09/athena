@@ -1,0 +1,18 @@
+[
+  {
+    "case": "uniform_missing_optin",
+    "expected_rejection": true,
+    "exit_code": 1,
+    "log_sha256": "0693d99d311bcca198b9a36b0dd5b74fa34495af0145da26e7622cb7fa8140d9",
+    "input_sha256": "53a225152d29e9d056b045d9d7c74a94d9bc33a7756f7f42314b465f589b2a70",
+    "binary_sha256": "891f2a35f7d66edd75a42cf907c85d47e034a21270d9817caa09d4ba3b9d3235"
+  },
+  {
+    "case": "amr_tangent_rejected",
+    "expected_rejection": true,
+    "exit_code": 1,
+    "log_sha256": "d3b65cca8fd3d78062fc8adae0673f4f4dcf2f6b0e775ff9d317630592336854",
+    "input_sha256": "5d1d05c238a2811376bf35aa91e0f29f7218332c937cf2332f290d0a8506a4e2",
+    "binary_sha256": "373b174162c1158b693b43d4396640b39238e94f9d9e4c86f1c25a236eef7aa4"
+  }
+]

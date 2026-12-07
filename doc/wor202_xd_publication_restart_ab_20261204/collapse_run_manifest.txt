@@ -1,0 +1,5 @@
+case=collapse
+start_cycle=2400
+cycles=30
+target_cycle=2430
+ranks=64

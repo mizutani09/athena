@@ -1,0 +1,5 @@
+dimension,solver,preconditioner,ranks,cycles,linear_solves,total_iterations,max_iterations,max_true_relative_residual,max_nr_final_l2,wall_s,max_rss_kb,field_difference_from_native,status
+1,fgmres,jacobi,2,4,262,23353,101,9.537965719403635e-09,1.2275458857900516e-10,0.88,31324,,pass
+1,lis_user,jacobi,2,4,262,23353,101,9.537965711782226e-09,1.2275458857900516e-10,0.75,31856,0.0,pass
+2,fgmres,jacobi,2,4,262,23353,101,9.537965673237592e-09,1.2275458857900513e-10,2.47,32008,,pass
+2,lis_user,jacobi,2,4,262,23353,101,9.53796571303182e-09,1.2275458857900513e-10,1.03,32636,0.0,pass

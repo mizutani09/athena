@@ -17,7 +17,8 @@ class PerformanceAnalysisTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.args = argparse.Namespace(warmup=1, steps=2, dt=1e-4, mode="strong",
-                                       resolution=32, block=16)
+                                       resolution=32, block=16, linear_solver="mg",
+                                       lis_method="fgmres", lis_preconditioner="mg_vcycle")
         (self.root / "run.log").write_text("Terminating on cycle limit\n")
         (self.root / "benchmark.hst").write_text("0 0.0001 1\n0.0003 0.0001 1\n")
         for kind, names in (("prim", ["rho", "press"]), ("rad", ["Er"])):

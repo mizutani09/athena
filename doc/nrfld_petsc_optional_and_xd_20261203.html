@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NR-FLD PETSc接続とXD 20ノードMHD結果</title>
+<style>
+body{max-width:1080px;margin:auto;padding:26px 18px 60px;color:#183147;background:#f4f8fa;font:15px/1.65 system-ui,sans-serif}
+section{background:white;border:1px solid #cedde3;border-radius:9px;padding:20px;margin:16px 0}
+h1,h2{line-height:1.3}h2{margin-top:0}.muted{color:#536a77}a{color:#236980}
+code{background:#edf2f4;padding:2px 4px}pre{overflow:auto;background:#183447;color:white;padding:14px;border-radius:5px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #d5e1e6;text-align:left}th{background:#e8f1f5}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.box{flex:1;min-width:160px;background:#e8f2f5;border:2px solid #377d98;border-radius:7px;padding:12px}.arrow{font-size:22px}.pass{color:#15725d;font-weight:700}
+.track{height:22px;background:#e5edf1;width:65%;display:inline-block;vertical-align:middle;margin:5px 12px}.bar{height:100%;background:#397e9a}.lis{background:#769e61}.note{background:#ecf4f6;padding:10px 13px;border-left:4px solid #397e9a}
+</style></head><body>
+<h1>NR-FLD PETSc接続とXD 20ノードMHD結果</h1>
+<p class="muted">2026-12-03 · 隔離branch <code>exp/wor199-lis-mpi-20261130</code> · WOR-194 / 199</p>
+<section><h2>接続の位置づけ</h2>
+<div class="flow"><div class="box">NR-FLD<br><strong>SchurLinearSystem</strong></div><span class="arrow">→</span><div class="box">PETSc <strong>MATSHELL</strong><br>既存のmatrix-free Apply</div><span class="arrow">+</span><div class="box">PETSc <strong>PCSHELL</strong><br>none / Jacobi / MG</div><span class="arrow">→</span><div class="box">PETSc <strong>KSP</strong><br>FGMRES / GMRES / BCGS</div></div>
+<p>PETScの型は任意の <code>schur_petsc_solver.cpp</code> に閉じ込めた。Schurの共通interfaceと内製solverにはPETSc依存を追加していない。所有セルをPETScのMPI Vecへ詰め、境界交換と作用素、MGは既存のAthena++経路を使う。各solveの後に真の相対残差を計算し、既存の閾値を超えた場合は失敗とする。MGは可変になり得るためFGMRESと組み合わせ、通常のGMRES/BCGSには固定線形のnone/Jacobiのみを許す。</p>
+<p>明示的に <code>--petsc</code> を指定したビルドでだけ有効になる。<code>pkg-config PETSc</code> からヘッダとリンク情報を読む。入力は <code>nrfld/linear_solver=petsc</code>、<code>nrfld/petsc_method=fgmres|gmres|bcgs</code>、<code>nrfld/linear_preconditioner=none|jacobi|mg_vcycle</code>。通常の既定は3D内製FGMRES+MG、1D/2D内製FGMRES+Jacobiのまま。ローカル試験はPETSc 3.26.2、double、OpenMPI、2または4 rank。</p>
+<pre>pkg-config --modversion PETSc
+python3 configure.py --prob=nrfld_diff_amr_interface -nrmgfld -mpi -hdf5 -h5double --petsc
+make -j8
+# 入力例: &lt;nrfld&gt; linear_solver = petsc, petsc_method = fgmres,
+# linear_preconditioner = mg_vcycle</pre>
+<p>ローカルPETScは静的ライブラリだったためリンク時にBLAS/LAPACKを追加した。共有ライブラリの配布版では通常 <code>pkg-config</code> が返すリンク情報で足りる。PETScとAthena++には同じMPI実装を使う。PETScなしで指定すると非ゼロ終了で設定エラーになる。試験バイナリSHA256は <code>8dd86bcf850afaf6dfc7fc39fd32edf191b0704f3bf1a363a3d5de8c978a53dc</code>。通常ビルドへ戻した後のSHA256は <code>d03272f6c77ec19f1698a3ba159d9f2d0de54b7857bc81ec6a56a7b59ee7749e</code>。</p>
+<p>仕様根拠: <a href="https://petsc.org/release/manualpages/Mat/MatCreateShell/">MatCreateShell</a>、<a href="https://petsc.org/release/manualpages/PC/PCSHELL/">PCSHELL</a>、<a href="https://petsc.org/release/manualpages/KSP/KSPFGMRES/">KSPFGMRES</a>。</p></section>
+<section><h2>ローカル実行</h2><div class="scroll"><table><tr><th>試験</th><th>内容</th><th>結果</th><th>真相対残差・反復</th><th>記録</th></tr>
+<tr><td>既知解</td><td>1D/2D/異方3D × PETSc FGMRES+Jacobi/none、GMRES+Jacobi、BCGS+Jacobi、3D FGMRES+MG</td><td class="pass">13/13</td><td>最大1.72e-11、3D MGは4/4/4/4反復</td><td><a href="../tst/nrfld_solver_poc/wor199_petsc_known_20261203.csv">CSV</a></td></tr>
+<tr><td>結合・drift</td><td>1D/2D/異方3D × 内製FGMRES、PETSc FGMRES、PETSc BCGS、Jacobi</td><td class="pass">9/9</td><td>最大8.41e-9、最終Erad peak一致</td><td><a href="../tst/nrfld_solver_poc/wor199_petsc_coupled_20261203.csv">CSV</a></td></tr>
+<tr><td>4 rank AMR</td><td>静的4 solve/25反復、適応設定6 solve/39反復、PETSc FGMRES+MG</td><td class="pass">2/2</td><td>最大7.73e-9、内製と最終場差0</td><td><a href="../tst/nrfld_solver_poc/wor199_petsc_amr_20261203.csv">CSV</a></td></tr>
+<tr><td>既定と互換</td><td>PETSc付きビルドの内製既定、PETScなしビルド、PETScとLisの同時ビルドでLis実行</td><td class="pass">9/9、9/9、Lis 1D pass</td><td>既定FGMRES+MGとuniform-PCGの反復履歴維持</td><td><a href="../tst/nrfld_solver_poc/wor201_cleanup_default_20261203.csv">既定値基準</a></td></tr>
+</table></div>
+<p>既知解の誤差・実行時間・rank最大RSSはCSVの各行に記録した。BCGS+MG指定は固定線形前処理の条件により入口で拒否されることも確認した。これらは短い単回ローカル試験なので、速度順位には使わない。適応AMRの短時間runはleaf block数18のままで、実際のregridを通る確認ではない。PETSc FGMRES+MGの長時間collapseと大規模性能は未測定。</p></section>
+<section><h2>XD2000の終了ジョブ 353582</h2>
+<p>2026-12-03 21:35–21:50 JST、<code>COMPLETED 0:0</code>。20ノード、2240 rank、MHD、5億8720万2560セル。30 cycle中29 stepを測り、内製とLisを交互に各3回実行した。ソースsnapshot <code>53c09b8d78203dbcc82be6afb0eb04c2d35f329f</code>。PETSc追加前のコードであり、PETScの性能測定ではない。</p>
+<p>内製FGMRES+MG <span class="track"><span class="bar" style="display:block;width:100%"></span></span><strong>4.323 s/step</strong>（中央値）<br>
+Lis FGMRES+MG <span class="track"><span class="bar lis" style="display:block;width:84.5%"></span></span><strong>3.652 s/step</strong>（中央値）</p>
+<p>両者とも31 solve、326反復。最大真相対残差は内製7.97923e-9、Lis 7.97912e-9。Lisのstep時間は内製より中央値で15.5%短い。rank最大RSSは内製1,286,288–1,297,140 KiB、Lis1,294,588–1,305,484 KiB。<a href="../tst/nrfld_solver_poc/wor199_xd_mhd_20n_353582.csv">6実行のCSV</a>。</p>
+<p class="note">XDで現在見える別ジョブ <code>354115</code> はM-large-aで実行中であり、このNR-FLD比較とは別のジョブ。既存の20ノード比較が完了したため、今回新たな大規模ジョブは投入していない。</p></section>
+<section><h2>次の評価</h2>
+<p>PETScの接続は動作確認済みの任意選択肢とする。3D collapseの長時間継続、実際のAMR regrid、複数ノードの性能、PETScの初期化とデータ変換の内訳は次段階で測る。内製FGMRES+MGの既定は維持する。WOR-114の論文用worktreeと実行中のXDジョブには変更していない。関連タスクの完了前にPRは作らない。</p></section>
+</body></html>

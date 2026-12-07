@@ -1,0 +1,101 @@
+{
+  "source_commit": "f498b73ab85721314d9984c789283f1fb2615a3b",
+  "binary_sha256": "fb5d631312d5d9396da8be071c0bf5ffab6b45b74db6a8369523898f5ed1b53d",
+  "ideal_eos": true,
+  "magnetized": true,
+  "rotating": true,
+  "root_cells": "32^3",
+  "ranks": 2,
+  "steps": 10,
+  "build_root": "/tmp/wor199-ideal-mhd-collapse-20261201",
+  "runs": {
+    "native_fgmres": {
+      "passed": true,
+      "exit_code": 0,
+      "elapsed_seconds": 6.805174016975798,
+      "newton_iterations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "linear_solves": 20,
+      "linear_iterations": 786,
+      "max_true_linear_residual": 9.855671611953733e-09,
+      "input_sha256": "4d64e055a4d82e4d49638ece204033ec660e919f92f94f8ed443f1139d5632af",
+      "log_sha256": "17a6333f6ef8cbd2be116aadd611bcfc342128e22c8c8562fa9acf3dbc6e55a5",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/native_fgmres/resources.txt",
+        "mpirun",
+        "--bind-to",
+        "core",
+        "-np",
+        "2",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/source/bin/athena",
+        "-i",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/native_fgmres/input.used",
+        "-d",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/native_fgmres/output",
+        "time/nlim=10",
+        "time/ncycle_out=10"
+      ]
+    },
+    "lis_fgmres_mg": {
+      "passed": true,
+      "exit_code": 0,
+      "elapsed_seconds": 4.436018700012937,
+      "newton_iterations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "linear_solves": 20,
+      "linear_iterations": 788,
+      "max_true_linear_residual": 9.730957472515833e-09,
+      "input_sha256": "1ffd07a1941aab0322f62832acfb6b54138bea68d64fce0d777d78745de04b1b",
+      "log_sha256": "4ff1c55bd2ad4a50503e90564b581fc431a01578f87a44d3b6ebf4ab7e249985",
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/lis_fgmres_mg/resources.txt",
+        "mpirun",
+        "--bind-to",
+        "core",
+        "-np",
+        "2",
+        "/tmp/wor199-ideal-mhd-collapse-20261201/source/bin/athena",
+        "-i",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/lis_fgmres_mg/input.used",
+        "-d",
+        "/tmp/wor199-ideal-mhd-collapse-10step-20261201/lis_fgmres_mg/output",
+        "time/nlim=10",
+        "time/ncycle_out=10"
+      ]
+    }
+  },
+  "field_differences": {
+    "prim_time": 2.533863324833965e-16,
+    "prim/prim": 1.691057785863695e-15,
+    "prim/B": 5.735246967660544e-16,
+    "fld_time": 2.533863324833965e-16,
+    "fld/user_out_var": 1.0147605554971952e-15
+  },
+  "max_field_scaled_difference": 1.691057785863695e-15
+}

@@ -16,6 +16,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
+#include <memory>
 
 // Athena++ headers
 #include "../athena.hpp"
@@ -54,11 +55,14 @@ struct NewtonResidualNorms {
 //! \brief Reason why a Newton solve stopped.
 enum class NewtonSolveReason {
   converged,
+  accepted_backward_retry,
+  backward_retry_gate_failed,
   accepted_relaxed,
   fixed_iterations_complete,
   dt_zero_initialization,
   initial_nonfinite,
   final_nonfinite,
+  operator_retry_requested,
   stagnation,
   backtracking_exhausted,
   max_iterations
@@ -176,6 +180,7 @@ class NewtonRaphson {
   void SetBoundary();
   void ProlongateBoundary(Real dt);
   void ClearBoundary();
+  void SetupInterfaceBoundaryMPI();
   friend class NewtonRaphsonTaskList;
 
   friend class NewtonRaphsonDriver;
@@ -206,8 +211,10 @@ class NewtonRaphson {
   
   NRBoundaryVariable nrbvar;
   CellCenteredBoundaryVariable delta_bvar;
+  // Opt-in coarse/fine face coefficient moments (D and D*Er for six faces).
+  AthenaArray<Real> interface_moments_, coarse_interface_moments_;
+  std::unique_ptr<CellCenteredBoundaryVariable> interface_bvar_;
   BoundaryFlag nr_block_bcs_[6];
-  linearMG *plmg_; // to be set in derived class constructors
 protected:
   Real rdx_, rdy_, rdz_;
   Real defscale_;
@@ -225,8 +232,10 @@ protected:
 class NewtonRaphsonDriver {
  public:
   NewtonRaphsonDriver(Mesh *pm,
-                  int invar, int ncoeff, int nmatrix);
+                  int invar, int ncoeff, int nmatrix,
+                  bool allow_low_dimension = false);
   virtual ~NewtonRaphsonDriver();
+  virtual bool RequiresCubicMeshBlock() const { return true; }
   void CheckBoundaryFunctions();
   // pure virtual function
   // virtual void Solve(int step, Real dt = 0.0) = 0;
@@ -245,12 +254,18 @@ class NewtonRaphsonDriver {
   // void SetupNewtonRaphson();
   // void SetupCoefficients();
   void SolveOneCycle(bool solve_direction);
+  NewtonSolveResult Solve_general_once(int step, Real dt);
   // void SolveIterative();
   // void SolveIterativeFixedTimes();
 
   void CalculateDefectNorms(NewtonResidualNorms &norms);
   virtual void RunJacobianDiagnostics();
   virtual void RunDirectionDiagnostic() {}
+  virtual bool DirectionRequiresFullRetry() { return false; }
+  virtual void RunCommittedDiagnostic() {}
+  virtual void SyncInterfaceFaceMoments() {}
+  virtual void SetBackwardErrorRetryMode(bool) {}
+  virtual bool BackwardErrorRetryGate(Real, Real &, Real &, Real &) { return false; }
   // void CalculateMatrix();
 
   // // small functions
@@ -264,10 +279,15 @@ class NewtonRaphsonDriver {
   NRBoundaryFunc NRBoundaryFunction_[6]; // caution!!
   // NRBoundaryFunc NRCoeffBoundaryFunction_[6];
   Mesh *pmy_mesh_;
-  linearMGDriver *plmgd_; // to be set in derived class constructors
+  SchurLinearSolverDriver *pschur_driver_; // to be set in derived class constructors
 
   std::vector<NewtonRaphson*> vnr_;
-  bool needinit_, fshowdef_, use_mg_smoothing_fallback_, abort_on_failure_;
+  bool needinit_, fshowdef_, use_correction_smoothing_fallback_, abort_on_failure_;
+  bool full_solve_retry_requested_;
+  bool backward_retry_enabled_{false}, backward_retry_active_{false};
+  bool backward_retry_requested_{false};
+  Real backward_stagnation_ratio_{0.95};
+  int backward_stagnation_count_{2};
   int diagnostic_verbosity_;
   Real eps_, relaxed_l2_eps_, relaxed_max_eps_, dt_;
   Real mg_coarse_retry_factor_, mg_coarse_retry_min_scale_;
