@@ -1,5 +1,64 @@
 # Reduced stability screens
 
+## Later progress review, 2026-12-07
+
+Final and interrupted-run summaries are in `results/20261207/latest`.
+All previously submitted reduced-model jobs have now terminated; numerical
+completion is not a stationary-star acceptance. Old production 355864
+continues independently on P-large-a.
+
+| job | outcome | endpoint t_dyn | interval mean-radius change | radial Mach RMS |
+|---|---|---:|---:|---:|
+| 357125 nonrotating L2 | completed, 3h17m40s | 20 | +3.86% (10--20) | 0.109 |
+| 357131 thinner atmosphere | completed, 1h04m22s | 10 | +7.25% (0--10) | 0.165 |
+| 357310 extended coupling | completed, 2h26m29s | 20 | -7.64% (10--20) | 0.329 |
+| 357311 reconstructed surface | completed, 2h29m57s | 20 | -5.87% (10--20) | 0.357 |
+| 357315 gradient addition 0.2 | NR failure, 3h16m49s | 6.548 | +4.80% | 0.427 |
+| 357316 gradient addition 0.5 | wall-time limit, 4h00m09s | 6.332 | +4.97% | 0.416 |
+| 357317 gradient addition zero | completed, 2h13m55s | 10 | -5.99% | 0.495 |
+
+Thinning the artificial atmosphere alone did not fix the old model's
+expansion. The extended-coupling models radiate 3.315/3.313 times the injected
+energy during 10--20 t_dyn and still contract at about 0.65% per t_dyn over
+the last five dynamical times. Their radiative-boundary/source-adjusted
+energy residuals are +0.0221/+0.0215 |W|, much larger than the previous low-
+amplitude cases. Boundary gas/radiation advection and gravitational fluxes
+are not included in this residual. EOS energy/temperature floors and explicit
+radiation positivity clamps are also possible contributors. Do not label
+these runs thermally stationary or assume the residual is all numerical error.
+
+The 0.2 failure occurred at cycle 14887, t=3077.90635, dt=0.0308761 (no dt
+doubling). NR backtracking was exhausted after three iterations; the gas
+maximum residual was 0.932 although the total-energy maximum was 0.0146.
+The failing cell had coordinates (-1068.75,-206.25,93.75) R_sun, density
+1.43e-12 g/cm3 and temperature 1743 K. Reported dt*thermal-source was about
+-9.1e-22 code units while dt*mixed-source was 2.04e-4, compared with old gas
+energy 3.38e-6. This identifies a mixed-frame-dominated cold, dilute cell;
+it does not yet establish whether the discretization, opacity feedback,
+line search, or artificial thermal decoupling is responsible. FGMRES itself
+was converging. The 0.5 run was still solving NR successfully when the
+four-hour wall limit was reached; its dt had fallen to about 0.0099.
+
+Short M-debug tests, all in independent directories with unchanged restarts:
+
+- 357636 reloads extended-coupling t=20 t_dyn and advances to t=9404; passed.
+  A 40-t_dyn extension was prepared but NOT submitted because the energy
+  residual warrants investigation first.
+- 357637 reproduces the 0.2 failure from checkpoint .00074 (cycle 14800),
+  targeting t=3080 with the original CFL 0.3 and mixed-frame physics.
+- 357638 changes only line-search settings to 12 backtracks / minimum scale
+  1e-6, retaining CFL 0.3 and mixed-frame terms.
+- 357639 disables the mixed-frame source as a diagnostic control only.
+  It is not a candidate physical production model.
+- 357641/357642 evolve the same extended-coupling 20-t_dyn checkpoint for
+  another 0.1 t_dyn at CFL 0.3/0.15. Their purpose is to test timestep
+  sensitivity of the energy residual, not to accept stellar stability or
+  replace CFL 0.3 with a fixed timestep.
+
+No further blind extension of the strongly superadiabatic cases is submitted.
+All new probes have 15-minute limits; follow-up decisions require their
+actual residuals, failed-cell diagnostics, and integrated energy budgets.
+
 ## Review on 2026-12-07: thermal balance and surface initialization
 
 Five runs completed; L2 continuation 357125 was still running at 19.066
