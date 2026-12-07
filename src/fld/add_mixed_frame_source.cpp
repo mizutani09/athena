@@ -194,7 +194,8 @@ void FLD::AddExplicitSourceTerms(const Real dt, const AthenaArray<Real> &prim,
   const bool do_force = PressureCoupled();
   const bool do_mixed = MixedFrameCoupled();
   const bool explicit_drift = do_mixed && !implicit_mixed_frame_drift;
-  const bool ledger = do_mixed && mixed_frame_ledger_count < mixed_frame_ledger_limit;
+  const bool ledger = do_mixed && physical_state
+      && mixed_frame_ledger_count < mixed_frame_ledger_limit;
   Real lambda_gas_volume = 0.0, drift_gas_volume = 0.0;
   Real lambda_abs_volume = 0.0, drift_abs_volume = 0.0;
   Real gas_delta_volume = 0.0, radiation_delta_volume = 0.0;

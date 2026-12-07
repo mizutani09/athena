@@ -172,6 +172,7 @@ set +e
   srun -n"$SLURM_NTASKS" --ntasks-per-node="$tasks_per_node" \
   bin/athena -i "$input" -d "$run" \
   time/integrator="$integrator" time/nlim="$nlim" time/tlim="$tlim" \
+  fld/mixed_frame_ledger_limit="${WOR182_MIXED_LEDGER_LIMIT:-0}" \
   time/cfl_number="$cfl" time/ncycle_out=1 \
   "${mesh_arguments[@]}" \
   problem/scf_profile_file="$profile_file" \

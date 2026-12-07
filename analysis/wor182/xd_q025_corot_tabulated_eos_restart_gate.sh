@@ -185,6 +185,7 @@ export ATHENA_RESTART_INDEPENDENT_IO="$restart_independent_io"
   --ntasks-per-node="$tasks_per_node" \
   "$athena_binary" "${restart_arguments[@]}" -d "$run" \
   time/integrator="$integrator" time/xorder="$xorder" \
+  fld/mixed_frame_ledger_limit="${WOR182_MIXED_LEDGER_LIMIT:-0}" \
   time/cfl_number="$cfl" time/nlim="$nlim" time/tlim="$target_time" \
   time/ncycle_out=1 \
   fld/include_mixed_frame_terms="$mixed_frame_terms" \
