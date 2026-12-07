@@ -1,8 +1,10 @@
 # WOR-211: 512³ radiation-pulse and static-equilibrium verification
 
-Status: three production cases running or queued on XD2000. This directory
-contains the fixed-code inputs, resource pilots and restart driver. Pilot
-numbers are capacity estimates, **not** scientific verification results.
+Status: all three 512³ production cases reached the original physical end
+time and passed solver and final-field verification. See `RESULTS.md` for
+the measured scientific results and paper handoff. This directory also
+preserves the fixed-code inputs, resource pilots and restart driver. Pilot
+numbers remain capacity estimates, **not** scientific verification results.
 
 ## Fixed source and problem
 
@@ -65,9 +67,8 @@ placement was chosen for full verification, not as a published strong-scaling
 measurement. The pilot archives are in `raw/`; the exact production inputs
 and scripts are alongside this report.
 
-Production stage-0 jobs are 357780 (static equilibrium), 357781 (static
-pulse), and 357782 (moving pulse). The first two began on 2026-12-07;
-the moving pulse was queued at this record time. Each uses 20 XD2000 nodes,
+Production stage-0 jobs were 357780 (static equilibrium), 357781 (static
+pulse), and 357782 (moving pulse). Each used 20 XD2000 nodes,
 2048 MPI ranks bound to cores, and 32³ blocks, and has an 8-hour Slurm
 limit. Athena's 6.5-hour wall-time alarm writes a restart and the driver
 submits the next stage automatically. Only reaching the original physical
@@ -75,11 +76,11 @@ submits the next stage automatically. Only reaching the original physical
 the chain. The raw XD path is
 `/work/mizutaniks/wor211_512cube_20261207/production/`.
 
-## Scientific acceptance before Figure 10 use
+## Scientific acceptance and Figure 10 data
 
-After all three jobs reach the original end time, run
+All three jobs reached the original end time. We ran
 `audit_stage_logs.py` on each case to check every stage's termination,
-Newton/FGMRES convergence and true residuals. Then run
+Newton/FGMRES convergence and true residuals. We then ran
 `analyze_512cube.py` on the three final full-volume HDF5 files. It streams
 the full double-precision HDF5 fields block by block to check finite,
 positive thermodynamic fields and transverse uniformity. For the pulse,
@@ -89,5 +90,5 @@ profiles and relative differences, including the old 512×4×4 metrics as
 separate comparison data. For static equilibrium, evaluate maximal speed,
 Mach number, pressure balance, z uniformity, mass/energy conservation and
 drift against the analytic initial state. Report any failed or incomplete
-case explicitly; the old figure remains authoritative until the full
-512³ analysis passes. No paper TeX is edited here.
+case explicitly. The full 512³ analysis passed and the new Figure 10
+candidate is available in `analysis_512cube/`. No paper TeX was edited here.
