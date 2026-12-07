@@ -296,11 +296,11 @@ def main():
             writer.writerow(row)
     if not args.skip_plots:
         plot_pulse(static["x"], static["profile"], aligned, args.out)
-    # Apply the previously accepted thin-domain pulse criteria to the 3-D
-    # extension: 10% pulse-contrast L1 and 5% of imposed speed for velocity.
-    pulse_pass = bool(all(metrics[key]["pulse_contrast_L1"] <= .10
+    # Apply the accepted 512x4x4 pulse criteria to the 512-cube extension:
+    # 1% pulse-contrast L1 and 1% of imposed speed for velocity.
+    pulse_pass = bool(all(metrics[key]["pulse_contrast_L1"] <= .01
                       for key in ("rho", "Tgas", "Erad"))
-                  and metrics["vel1"]["max_abs"] / 1.0e6 <= .05)
+                  and metrics["vel1"]["max_abs"] / 1.0e6 <= .01)
     equilibrium_pass = bool(all(equilibrium["final"][key][
         "max_pointwise_relative_drift"] <= 1e-4
         for key in ("rho", "Tgas", "Trad", "Erad", "Ptot"))
