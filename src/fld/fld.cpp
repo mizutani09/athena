@@ -237,6 +237,16 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   const bool protostar_trial =
       std::string(PROBLEM_GENERATOR) == "protostellar_core_fld"
       && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE");
+  // Explicit WOR-182 experiment: common-face conservation on isolated RSG
+  // boundaries must be measured against a matched legacy replay before use.
+  bool stellar_boundaries = true;
+  for (int face=0; face<6; ++face)
+    stellar_boundaries &= pmb->pmy_mesh->mesh_bcs[face] == BoundaryFlag::user;
+  const bool stellar_trial = std::string(PROBLEM_GENERATOR) == "scf_rsg"
+      && NRFLDPrototype::Flag("ATHENA_WOR182_STELLAR_CONSERVATIVE_TRIAL")
+      && NRFLDPrototype::Flag("ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE")
+      && stellar_boundaries && pmb->block_size.nx2 > 1
+      && pmb->block_size.nx3 > 1;
   // Enable the common-face operator by default only in the two AMR problem
   // families with analytic or same-checkpoint accuracy and conservation
   // checks. Other multilevel problem generators stop until separately
@@ -285,7 +295,7 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
         && pmb->pmy_mesh->mesh_bcs[3] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[4] == BoundaryFlag::periodic
         && pmb->pmy_mesh->mesh_bcs[5] == BoundaryFlag::periodic;
-    if ((!test_c && !mach5 && !protostar_trial)
+    if ((!test_c && !mach5 && !protostar_trial && !stellar_trial)
           || std::string(COORDINATE_SYSTEM) != "cartesian"
           || ((is_couple || !only_rad) && !NRFLDPrototype::CoupledTrial())
           || ((is_couple || !only_rad) && NRFLDPrototype::DifferenceJv())

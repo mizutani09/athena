@@ -139,6 +139,8 @@ if [[ -n "$preflight_job" ]]; then
 fi
 git rev-parse HEAD > "$run/git_commit.txt"
 git status --short > "$run/git_status.txt"
+env | LC_ALL=C sort | grep -E '^ATHENA_(NRFLD|FLD|WOR182)_' \
+  > "$run/operator_environment.txt" || true
 sha256sum "$athena_binary" "$restart" "$input" \
   data/eos/rsg_tomida2013_material_eos.tab \
   data/opacity/rsg_gray_opacity_t7.h5 > "$run/provenance.sha256"

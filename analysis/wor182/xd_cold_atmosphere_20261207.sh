@@ -45,7 +45,7 @@ case "$phase" in
  screen)
   export WOR182_PREFLIGHT_JOB=${3:?completed debug preflight}
   export WOR182_NLIM=-1 WOR182_TLIM=1410.18093
-  options=(--partition=M-test-a --nodes=1 --ntasks=56 --time=00:30:00) ;;
+  options=(--partition="${WOR182_SCREEN_PARTITION:-M-test-a}" --nodes=1 --ntasks=56 --time=00:30:00) ;;
  long)
   export WOR182_PREFLIGHT_JOB=${3:?completed debug preflight}
   export WOR182_NLIM=-1 WOR182_TLIM=4700.6031
