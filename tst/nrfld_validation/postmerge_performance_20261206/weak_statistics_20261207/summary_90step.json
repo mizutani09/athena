@@ -1,0 +1,683 @@
+{
+  "source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "protocol": "one warmup plus 90 timed steps; no output during window",
+  "bootstrap_draws": 50000,
+  "bootstrap_seed": 20261297,
+  "bootstrap_note": "Percentile bootstrap resamples runs independently at each node count; the 1-node denominator is resampled for all nonbaseline efficiencies. Runs in one Slurm allocation may have shared node effects.",
+  "conditions": {
+    "hd:1": {
+      "variant": "hd",
+      "active_nodes": 1,
+      "mpi_ranks": 112,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.06849718646068748,
+      "seconds_per_step_observed_range": [
+        0.06753544377990894,
+        0.06887947200642278
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.06772319264451249,
+        0.06871446048737401
+      ],
+      "zone_updates_s_rank": 3827076.899727145,
+      "zone_updates_s_rank_observed_range": [
+        3805836.3742328915,
+        3881576.625961033
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        3814975.743688883,
+        3870815.739240568
+      ],
+      "weak_scaling_efficiency": 1.0,
+      "weak_scaling_efficiency_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 493.46875,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357976"
+      ]
+    },
+    "hd:5": {
+      "variant": "hd",
+      "active_nodes": 5,
+      "mpi_ranks": 560,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.06905461434507743,
+      "seconds_per_step_observed_range": [
+        0.06883881164249032,
+        0.07354069988812423
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.06895583620708849,
+        0.06933599159043903
+      ],
+      "zone_updates_s_rank": 3796183.6799206887,
+      "zone_updates_s_rank_observed_range": [
+        3564611.1663173405,
+        3808084.3312843195
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        3780778.120957138,
+        3801621.6526289075
+      ],
+      "weak_scaling_efficiency": 0.9919277243139121,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9798666199809618,
+        0.9950723958636607
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.9183410530855575,
+        1.0005906604568309
+      ],
+      "peak_rss_mib_rank_max": 537.1875,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357977"
+      ]
+    },
+    "hd:10": {
+      "variant": "hd",
+      "active_nodes": 10,
+      "mpi_ranks": 1120,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.06946479400956176,
+      "seconds_per_step_observed_range": [
+        0.06929236641929795,
+        0.06994514781981706
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.06939518785543947,
+        0.06967819841423382
+      ],
+      "zone_updates_s_rank": 3773767.758728488,
+      "zone_updates_s_rank_observed_range": [
+        3747851.1114923772,
+        3783158.427780189
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        3762209.786791063,
+        3777552.9990074397
+      ],
+      "weak_scaling_efficiency": 0.98607053309996,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9745332171070629,
+        0.9889079937789947
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.9655486604143627,
+        0.9940412712942044
+      ],
+      "peak_rss_mib_rank_max": 533.55859375,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357978"
+      ]
+    },
+    "hd:20": {
+      "variant": "hd",
+      "active_nodes": 20,
+      "mpi_ranks": 2240,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.07059751337833908,
+      "seconds_per_step_observed_range": [
+        0.07029523615363158,
+        0.07417842824943363
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.07042992132095,
+        0.07120872962469649
+      ],
+      "zone_updates_s_rank": 3713218.6029718113,
+      "zone_updates_s_rank_observed_range": [
+        3533965.4153699535,
+        3729185.850191602
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        3681346.3936461476,
+        3722054.4206688325
+      ],
+      "weak_scaling_efficiency": 0.9702492790872711,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9579569810651003,
+        0.9739504016550594
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.9104458718485261,
+        0.9798597426415266
+      ],
+      "peak_rss_mib_rank_max": 531.76171875,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357983"
+      ]
+    },
+    "mhd:1": {
+      "variant": "mhd",
+      "active_nodes": 1,
+      "mpi_ranks": 112,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.17379017892397114,
+      "seconds_per_step_observed_range": [
+        0.1680697970609698,
+        0.1766822737486412
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.16908118927256308,
+        0.174643649533391
+      ],
+      "zone_updates_s_rank": 1508393.636643193,
+      "zone_updates_s_rank_observed_range": [
+        1483702.889022935,
+        1559732.947763978
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        1501022.228408479,
+        1550403.1000007775
+      ],
+      "weak_scaling_efficiency": 1.0,
+      "weak_scaling_efficiency_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 634.2109375,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357976"
+      ]
+    },
+    "mhd:5": {
+      "variant": "mhd",
+      "active_nodes": 5,
+      "mpi_ranks": 560,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.17595598527566633,
+      "seconds_per_step_observed_range": [
+        0.17345535081759508,
+        0.1777218772771044
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.17447432513193536,
+        0.17629929618237333
+      ],
+      "zone_updates_s_rank": 1489827.126876672,
+      "zone_updates_s_rank_observed_range": [
+        1475023.8069523901,
+        1511305.351863544
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        1486925.958733405,
+        1502478.9452646966
+      ],
+      "weak_scaling_efficiency": 0.9876912038638409,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9623688746438562,
+        0.9975899223964646
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.9456899715217106,
+        1.0186037669973038
+      ],
+      "peak_rss_mib_rank_max": 680.15625,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357977"
+      ]
+    },
+    "mhd:10": {
+      "variant": "mhd",
+      "active_nodes": 10,
+      "mpi_ranks": 1120,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.1764819249109779,
+      "seconds_per_step_observed_range": [
+        0.17518668432926965,
+        0.18594096188123027
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.17553093895160904,
+        0.1778867726912722
+      ],
+      "zone_updates_s_rank": 1485387.2436638046,
+      "zone_updates_s_rank_observed_range": [
+        1409823.8351990692,
+        1496369.4358601533
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        1473656.5065181025,
+        1493434.7276081555
+      ],
+      "weak_scaling_efficiency": 0.9847477525623968,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9568644134752019,
+        0.9917343805522865
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.9038879618592289,
+        1.0085371181325662
+      ],
+      "peak_rss_mib_rank_max": 673.671875,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357978"
+      ]
+    },
+    "mhd:20": {
+      "variant": "mhd",
+      "active_nodes": 20,
+      "mpi_ranks": 2240,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 0.1772066837357771,
+      "seconds_per_step_observed_range": [
+        0.17662276226716736,
+        0.17904021771262504
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        0.17691849867632198,
+        0.17817338642457292
+      ],
+      "zone_updates_s_rank": 1479312.148241926,
+      "zone_updates_s_rank_observed_range": [
+        1464162.652107381,
+        1484202.8096212733
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        1471285.9493804076,
+        1481721.8208458845
+      ],
+      "weak_scaling_efficiency": 0.9807202260107744,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9536601443567415,
+        0.984864726687401
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.93872650071693,
+        1.0003369411773995
+      ],
+      "peak_rss_mib_rank_max": 675.25390625,
+      "newton_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "max_true_linear_residual": 0,
+      "max_nonlinear_l2": 0,
+      "max_nonlinear_max": 0,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.0,
+      "job_ids": [
+        "357983"
+      ]
+    },
+    "mhd_fld:1": {
+      "variant": "mhd_fld",
+      "active_nodes": 1,
+      "mpi_ranks": 112,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 1.1981741664633674,
+      "seconds_per_step_observed_range": [
+        1.1711851666681468,
+        1.2530797839578656
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        1.1777917937349736,
+        1.2142682833597065
+      ],
+      "zone_updates_s_rank": 218786.22268561047,
+      "zone_updates_s_rank_observed_range": [
+        209199.76792859545,
+        223827.97140930494
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        215886.39314096642,
+        222572.4456516188
+      ],
+      "weak_scaling_efficiency": 1.0,
+      "weak_scaling_efficiency_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 1118.921875,
+      "newton_iterations_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "max_true_linear_residual": 8.227828595341292e-09,
+      "max_nonlinear_l2": 2.3095288417140582e-11,
+      "max_nonlinear_max": 1.1716685352674787e-10,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.5820904565038172,
+      "job_ids": [
+        "357976"
+      ]
+    },
+    "mhd_fld:5": {
+      "variant": "mhd_fld",
+      "active_nodes": 5,
+      "mpi_ranks": 560,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 1.280281040244477,
+      "seconds_per_step_observed_range": [
+        1.252405629788215,
+        1.3056580134072444
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        1.2583317268820893,
+        1.2886939502631625
+      ],
+      "zone_updates_s_rank": 204755.04343166878,
+      "zone_updates_s_rank_observed_range": [
+        200775.39241375247,
+        209312.3775276619
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        203418.35231434734,
+        208326.62357607705
+      ],
+      "weak_scaling_efficiency": 0.9358680858341611,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9177273578823586,
+        0.9565931707358477
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.8970076043203861,
+        1.000538287399558
+      ],
+      "peak_rss_mib_rank_max": 1173.8984375,
+      "newton_iterations_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "max_true_linear_residual": 2.192520147805382e-09,
+      "max_nonlinear_l2": 2.2669577637437645e-11,
+      "max_nonlinear_max": 1.1716676285570004e-10,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.5995622612751246,
+      "job_ids": [
+        "357977"
+      ]
+    },
+    "mhd_fld:10": {
+      "variant": "mhd_fld",
+      "active_nodes": 10,
+      "mpi_ranks": 1120,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 1.2951248467628222,
+      "seconds_per_step_observed_range": [
+        1.2711052644169993,
+        1.3082636860483843
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        1.2860833133751939,
+        1.2996008784587807
+      ],
+      "zone_updates_s_rank": 202408.28569943013,
+      "zone_updates_s_rank_observed_range": [
+        200375.50747266173,
+        206233.11643684682
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        201711.15943756604,
+        203831.2738169582
+      ],
+      "weak_scaling_efficiency": 0.9251418266418222,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.9087185508683016,
+        0.9398740501182149
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.8952210316298821,
+        0.98581904979569
+      ],
+      "peak_rss_mib_rank_max": 1175.51171875,
+      "newton_iterations_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        9.833333333333334,
+        9.833333333333334
+      ],
+      "mg_vcycles_per_step_range": [
+        9.833333333333334,
+        9.833333333333334
+      ],
+      "max_true_linear_residual": 9.955030653762363e-09,
+      "max_nonlinear_l2": 2.261475701849687e-11,
+      "max_nonlinear_max": 1.1716676391271255e-10,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.6003973665727101,
+      "job_ids": [
+        "357978"
+      ]
+    },
+    "mhd_fld:20": {
+      "variant": "mhd_fld",
+      "active_nodes": 20,
+      "mpi_ranks": 2240,
+      "valid_repeats": 10,
+      "timed_steps": 90,
+      "seconds_per_step_median": 1.3038751330550036,
+      "seconds_per_step_observed_range": [
+        1.270026926546254,
+        1.3177834089121057
+      ],
+      "seconds_per_step_median_bootstrap95": [
+        1.290333727046123,
+        1.314522842780894
+      ],
+      "zone_updates_s_rank": 201049.92675624677,
+      "zone_updates_s_rank_observed_range": [
+        198927.98636493128,
+        206408.22215705423
+      ],
+      "zone_updates_s_rank_median_bootstrap95": [
+        199421.41092461368,
+        203159.84501165384
+      ],
+      "weak_scaling_efficiency": 0.9189332138392908,
+      "weak_scaling_efficiency_bootstrap95": [
+        0.8996758616468795,
+        0.9349391011159224
+      ],
+      "weak_scaling_efficiency_observed_cross_range": [
+        0.8887539171820482,
+        0.9866560761554285
+      ],
+      "peak_rss_mib_rank_max": 1177.51171875,
+      "newton_iterations_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_iterations_per_step_range": [
+        9.011111111111111,
+        9.011111111111111
+      ],
+      "mg_vcycles_per_step_range": [
+        9.011111111111111,
+        9.011111111111111
+      ],
+      "max_true_linear_residual": 5.766253111030683e-09,
+      "max_nonlinear_l2": 2.2600235647258866e-11,
+      "max_nonlinear_max": 1.1716674468024123e-10,
+      "backup_events": 0,
+      "special_linear_accepts": 0,
+      "implicit_fraction_rank_mean_median": 0.596205191033158,
+      "job_ids": [
+        "357983"
+      ]
+    }
+  },
+  "invalid_runs": []
+}
