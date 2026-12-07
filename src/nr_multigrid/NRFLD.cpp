@@ -776,6 +776,9 @@ void NRFLDDriver::RunCommittedDiagnostic() {
     long double gas_delta = 0.0L, radiation_delta = 0.0L;
     long double diffusion_delta = 0.0L, boundary_delta = 0.0L;
     long double absolute_scale = 0.0L, absolute_balance = 0.0L;
+    long double gas_constraint_balance = 0.0L, rad_constraint_balance = 0.0L;
+    long double unconstrained_balance = 0.0L;
+    long long gas_constraint_cells = 0, rad_constraint_cells = 0;
     for (auto base : vnr_) {
       NRFLD *nr = static_cast<NRFLD*>(base);
       MeshBlock *mb = nr->pmy_block_;
@@ -827,6 +830,29 @@ void NRFLDDriver::RunCommittedDiagnostic() {
             const Real dr = center-nr->uold_(k,j,i);
             const Real dd = dt_*face_sum*idx2;
             const Real residual = (dg+dr)-dd;
+            const Real rho = nr->def_coeff_(NewtonRaphsonFLD::DRHO,k,j,i);
+#if GENERAL_EOS
+            const Real temperature = mb->peos->TempFromRhoEg(rho, nr->u_gas_(k,j,i));
+#else
+            const Real temperature = nr->def_coeff_(NewtonRaphsonFLD::DCOUPLE,k,j,i)
+                *nr->u_gas_(k,j,i);
+#endif
+            const Real t2 = temperature*temperature;
+            const Real thermal = fld->c_ph*fld->sigma_p(k,j,i)
+                *ResolvableThermalDifference(fld->a_r*t2*t2, center);
+            const Real drift = MixedDriftTerm(
+                nr->mixed_drift_, nr->u_, k,j,i, 0.5/dx);
+            const Real fg = dg+dt_*(thermal-drift);
+            const bool gas_active = !first->only_rad && GasFloorConstraintActive(
+                nr->u_gas_(k,j,i), GasEnergyFloor(mb,rho), fg,
+                nr->derivetive_(NewtonRaphsonFLD::dFg_deg,k,j,i));
+            const bool rad_active = nr->radiation_floor_active_(k,j,i) > 0.5;
+            gas_constraint_cells += gas_active ? 1 : 0;
+            rad_constraint_cells += rad_active ? 1 : 0;
+            // Disjoint partition of the measured residual, not a correction.
+            if (rad_active) rad_constraint_balance += residual*volume;
+            else if (gas_active) gas_constraint_balance += residual*volume;
+            else unconstrained_balance += residual*volume;
             gas_delta += static_cast<long double>(dg)*volume;
             radiation_delta += static_cast<long double>(dr)*volume;
             diffusion_delta += static_cast<long double>(dd)*volume;
@@ -868,6 +894,11 @@ void NRFLDDriver::RunCommittedDiagnostic() {
               << " diffusion_delta=" << diffusion_delta
               << " marshak_delta=" << boundary_delta
               << " interior_delta=" << diffusion_delta-boundary_delta
+              << " gas_constraint_cells=" << gas_constraint_cells
+              << " rad_constraint_cells=" << rad_constraint_cells
+              << " gas_constraint_balance=" << gas_constraint_balance
+              << " rad_constraint_balance=" << rad_constraint_balance
+              << " unconstrained_balance=" << unconstrained_balance
               << " balance=" << balance
               << " relative_balance=" << std::abs(balance)/scale
               << " absolute_relative_balance=" << absolute_balance/scale
