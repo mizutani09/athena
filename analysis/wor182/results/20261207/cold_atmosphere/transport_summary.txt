@@ -1,0 +1,7 @@
+0.000000e+00-2.000000e+01 Rsun samples=182 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=6.616575e+00 max_nabla_rad_over_ad=6.829944e+00 mean_Ldiff_over_L=1.511631e-01 mean_convective_mach_scale=2.523394e-02
+2.000000e+01-5.000000e+01 Rsun samples=275 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=5.888102e+00 max_nabla_rad_over_ad=6.417387e+00 mean_Ldiff_over_L=1.703675e-01 mean_convective_mach_scale=4.390607e-02
+5.000000e+01-6.500000e+01 Rsun samples=137 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=5.015674e+00 max_nabla_rad_over_ad=5.288043e+00 mean_Ldiff_over_L=1.995196e-01 mean_convective_mach_scale=5.872951e-02
+6.500000e+01-1.000000e+02 Rsun samples=320 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=4.448670e+00 max_nabla_rad_over_ad=4.813680e+00 mean_Ldiff_over_L=2.251187e-01 mean_convective_mach_scale=7.552010e-02
+1.000000e+02-2.000000e+02 Rsun samples=915 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=4.819340e+00 max_nabla_rad_over_ad=6.202131e+00 mean_Ldiff_over_L=2.121664e-01 mean_convective_mach_scale=9.894189e-02
+2.000000e+02-4.000000e+02 Rsun samples=1830 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=6.571540e+00 max_nabla_rad_over_ad=6.902669e+00 mean_Ldiff_over_L=1.523045e-01 mean_convective_mach_scale=1.315956e-01
+4.000000e+02-8.000000e+02 Rsun samples=3659 supercritical_fraction=1.000000e+00 mean_nabla_rad_over_ad=3.830209e+01 max_nabla_rad_over_ad=9.383330e+01 mean_Ldiff_over_L=6.119181e-02 mean_convective_mach_scale=3.108989e-01
