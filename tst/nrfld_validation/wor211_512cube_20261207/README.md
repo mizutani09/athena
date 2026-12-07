@@ -77,8 +77,10 @@ the chain. The raw XD path is
 
 ## Scientific acceptance before Figure 10 use
 
-After all three jobs reach the original end time, audit every stage for
-termination reason, Newton/FGMRES convergence and true residuals. Stream
+After all three jobs reach the original end time, run
+`audit_stage_logs.py` on each case to check every stage's termination,
+Newton/FGMRES convergence and true residuals. Then run
+`analyze_512cube.py` on the three final full-volume HDF5 files. It streams
 the full double-precision HDF5 fields block by block to check finite,
 positive thermodynamic fields and transverse uniformity. For the pulse,
 compare volume-averaged x profiles after shifting the moving result by
