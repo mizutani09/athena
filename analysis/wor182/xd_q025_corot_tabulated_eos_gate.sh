@@ -160,6 +160,13 @@ printf 'restart_dcycle=%s\nradiation_startup_dt_cap=%s\nradiation_startup_dt_end
   "$restart_dcycle" "$radiation_startup_dt_cap" \
   "$radiation_startup_dt_end" >> "$run/run_config.txt"
 
+printf 'atmosphere_temperature_k=%s\natmosphere_pressure_from_eos=%s\natmosphere_planck_taper_enabled=%s\nluminosity_ramp_start=%s\nluminosity_ramp_duration=%s\n' \
+  "${WOR182_ATMOSPHERE_TEMPERATURE:-1.0e4}" \
+  "${WOR182_ATMOSPHERE_PRESSURE_FROM_EOS:-false}" \
+  "${WOR182_PLANCK_TAPER_ENABLED:-true}" \
+  "${WOR182_LUMINOSITY_RAMP_START:-0}" \
+  "${WOR182_LUMINOSITY_RAMP_DURATION:-0}" >> "$run/run_config.txt"
+
 set +e
 /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o "$run/time.log" \
   srun -n"$SLURM_NTASKS" --ntasks-per-node="$tasks_per_node" \
@@ -169,6 +176,11 @@ set +e
   "${mesh_arguments[@]}" \
   problem/scf_profile_file="$profile_file" \
   problem/angular_velocity_rad_s="$angular_velocity" \
+  problem/atmosphere_temperature_k="${WOR182_ATMOSPHERE_TEMPERATURE:-1.0e4}" \
+  problem/atmosphere_pressure_from_eos="${WOR182_ATMOSPHERE_PRESSURE_FROM_EOS:-false}" \
+  problem/atmosphere_planck_taper_enabled="${WOR182_PLANCK_TAPER_ENABLED:-true}" \
+  problem/luminosity_ramp_start="${WOR182_LUMINOSITY_RAMP_START:-0}" \
+  problem/luminosity_ramp_duration="${WOR182_LUMINOSITY_RAMP_DURATION:-0}" \
   problem/atmosphere_density_g_cm3="$atmosphere_density" \
   problem/atmosphere_pressure_dyn_cm2="$atmosphere_pressure" \
   problem/atmosphere_reference_radius_cm="$atmosphere_reference_radius" \

@@ -82,6 +82,8 @@ Real eos_dens_pow;
 Real mean_molecular_weight, core_mass, core_support_radius;
 Real core_mass_code, core_support_radius_code, core_gm_code;
 Real core_luminosity_lsun, core_luminosity_code;
+Real luminosity_ramp_start, luminosity_ramp_duration;
+bool planck_taper_enabled;
 Real luminosity_heating_radius, luminosity_heating_radius_code;
 Real luminosity_kernel_normalization_code;
 int quadrature_order;
@@ -857,7 +859,7 @@ void AtmosphereGravityMask(AthenaArray<Real>& source,
   }
 }
 
-void CoreGravitySource(MeshBlock* block, const Real, const Real dt,
+void CoreGravitySource(MeshBlock* block, const Real time, const Real dt,
                        const AthenaArray<Real>& primitive,
                        const AthenaArray<Real>&, const AthenaArray<Real>&,
                        AthenaArray<Real>& conserved, AthenaArray<Real>&) {
@@ -914,7 +916,9 @@ void CoreGravitySource(MeshBlock* block, const Real, const Real dt,
           const Real radius = std::sqrt(x*x+y*y+z*z);
           const Real weight = scf_luminosity::Weight(
               radius, luminosity_heating_radius_code);
-          conserved(IEN,k,j,i) += dt*core_luminosity_code*weight
+          conserved(IEN,k,j,i) += dt*core_luminosity_code
+              *scf_luminosity::Ramp(time, luminosity_ramp_start,
+                                    luminosity_ramp_duration)*weight
               /luminosity_kernel_normalization_code;
         }
       }
@@ -1090,7 +1094,7 @@ void Opacity(MeshBlock* block, AthenaArray<Real>& radiation,
         const Real taper_distance =
             (ellipsoidal_radius-1.0)*surface_radius_along_ray;
         Real planck_weight = 1.0;
-        if (taper_distance > 0.0) {
+        if (planck_taper_enabled && taper_distance > 0.0) {
           planck_weight = 0.0;
           if (planck_taper_width > 0.0
               && taper_distance < planck_taper_width) {
@@ -1222,6 +1226,8 @@ Real HistoryCoreLuminosity(MeshBlock* block, int) {
         const Real z = block->pcoord->x3v(k);
         const Real radius = std::sqrt(x*x+y*y+z*z);
         total_code += core_luminosity_code
+            *scf_luminosity::Ramp(block->pmy_mesh->time,
+                                  luminosity_ramp_start, luminosity_ramp_duration)
             *scf_luminosity::Weight(radius, luminosity_heating_radius_code)
             /luminosity_kernel_normalization_code
             *block->pcoord->GetCellVolume(k,j,i);
@@ -2186,6 +2192,14 @@ void Mesh::InitUserMeshData(ParameterInput* pin) {
           "atmosphere_mode must be isothermal_monopole or uniform");
   core_mass = pin->GetReal("problem", "core_mass_g");
   core_support_radius = pin->GetReal("problem", "core_support_radius_cm");
+  luminosity_ramp_start = pin->GetOrAddReal(
+      "problem", "luminosity_ramp_start", 0.0);
+  luminosity_ramp_duration = pin->GetOrAddReal(
+      "problem", "luminosity_ramp_duration", 0.0);
+  Require(std::isfinite(luminosity_ramp_start)
+              && std::isfinite(luminosity_ramp_duration)
+              && luminosity_ramp_start >= 0.0 && luminosity_ramp_duration >= 0.0,
+          "luminosity ramp times must be finite and nonnegative (code units)");
   core_luminosity_lsun = pin->GetOrAddReal(
       "problem", "core_luminosity_lsun", 0.0);
   luminosity_heating_radius = pin->GetOrAddReal(
@@ -2252,6 +2266,19 @@ void Mesh::InitUserMeshData(ParameterInput* pin) {
       /mean_molecular_weight;
   atmosphere_pressure = pin->GetOrAddReal(
       "problem", "atmosphere_pressure_dyn_cm2", ideal_atmosphere_pressure);
+  if (pin->GetOrAddBoolean("problem", "atmosphere_pressure_from_eos", false)) {
+#if NRMGFLD_ENABLED && EOS_TABLE_ENABLED
+    EosTable atmosphere_eos(pin);
+    atmosphere_pressure = MaterialPressureFromRhoT(
+        atmosphere_eos, atmosphere_density, atmosphere_temperature);
+    Require(std::isfinite(atmosphere_pressure) && atmosphere_pressure > 0.0,
+            "requested atmosphere density/temperature is outside material EOS");
+    // Record the actual pressure, including when an old input supplied P.
+    pin->SetReal("problem", "atmosphere_pressure_dyn_cm2", atmosphere_pressure);
+#else
+    Require(false, "atmosphere_pressure_from_eos requires tabulated NR-FLD");
+#endif
+  }
   atmosphere_sound_speed_squared = atmosphere_pressure/atmosphere_density;
   velocity_unit = std::sqrt(pressure_unit/rho_unit);
   time_unit = length_unit/velocity_unit;
@@ -2316,6 +2343,8 @@ void Mesh::InitUserMeshData(ParameterInput* pin) {
       *std::pow(external_temperature, 4)/pressure_unit;
   pointwise_fld_surface_cells = pin->GetOrAddBoolean(
       "problem", "pointwise_fld_surface_cells", false);
+  planck_taper_enabled = pin->GetOrAddBoolean(
+      "problem", "atmosphere_planck_taper_enabled", true);
   planck_taper_radius = pin->GetOrAddReal(
       "problem", "atmosphere_planck_taper_radius_cm",
       surface_match_equatorial_radius);
