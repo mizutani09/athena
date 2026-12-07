@@ -15,6 +15,7 @@
 // C++ headers
 #include <algorithm>  // max(), min()
 #include <cmath>      // sqrt()
+#include <cstdlib>
 #include <sstream>
 
 // Athena++ headers
@@ -55,6 +56,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
   EquationOfState *peos = pmy_block->peos;
   if (!GENERAL_EOS) igm1 = 1.0 / (peos->GetGamma() - 1.0);
   Real dt = pmy_block->pmy_mesh->dt;
+  const bool selective_hlle = std::getenv("ATHENA_COLLAPSE_SELECTIVE_HLLE") != nullptr;
 #if NRMGFLD_ENABLED
   const int dir=ivx-IVX;
   FLD *pfld=pmy_block->prfld;
@@ -409,6 +411,16 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     // (KGF): group transverse by, bz terms for floating-point associativity symmetry
     urst.e = (sdr*ur.e - ptr*wri[IVX] + ptst*spd[2] +
               bxi*(wri[IVX]*bxi + (wri[IVY]*ur.by + wri[IVZ]*ur.bz) - vbstr))*sdmr_inv;
+    // The transverse HLLD star construction is ill-conditioned when either
+    // denominator approaches zero. In that case use the positivity-friendlier
+    // two-wave flux on this face only. The energy bound also catches a large
+    // but finite star-state excursion before it enters the RK energy update.
+    const Real denl = ul.d*sdl*sdml - bxsq;
+    const Real denr = ur.d*sdr*sdmr - bxsq;
+    const Real energy_scale = std::max(std::abs(ul.e),std::abs(ur.e));
+    const bool use_hlle = selective_hlle &&
+        (std::min(std::abs(denl),std::abs(denr)) < 0.1*std::abs(ptst)
+         || std::max(std::abs(ulst.e),std::abs(urst.e)) > 4.0*energy_scale);
     // ul** and ur** - if Bx is near zero, same as *-states
     if (0.5*bxsq < (SMALL_NUMBER)*ptst) {
       uldst = ulst;
@@ -543,6 +555,21 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       flxi[IEN] = fr.e  + urst.e;
       flxi[IBY] = fr.by + urst.by;
       flxi[IBZ] = fr.bz + urst.bz;
+      vf = spd[2];
+    }
+
+    // Retain the same outer wave-speed bounds as HLLD, and fall back only
+    // for ill-conditioned intermediate fans.
+    if (use_hlle && spd[0] < 0.0 && spd[4] > 0.0) {
+      const Real sl = spd[0], sr = spd[4];
+      const Real inv = 1.0/(sr-sl);
+      flxi[IDN] = (sr*fl.d-sl*fr.d+sl*sr*(ur.d-ul.d))*inv;
+      flxi[IVX] = (sr*fl.mx-sl*fr.mx+sl*sr*(ur.mx-ul.mx))*inv;
+      flxi[IVY] = (sr*fl.my-sl*fr.my+sl*sr*(ur.my-ul.my))*inv;
+      flxi[IVZ] = (sr*fl.mz-sl*fr.mz+sl*sr*(ur.mz-ul.mz))*inv;
+      flxi[IEN] = (sr*fl.e-sl*fr.e+sl*sr*(ur.e-ul.e))*inv;
+      flxi[IBY] = (sr*fl.by-sl*fr.by+sl*sr*(ur.by-ul.by))*inv;
+      flxi[IBZ] = (sr*fl.bz-sl*fr.bz+sl*sr*(ur.bz-ul.bz))*inv;
       vf = spd[2];
     }
 
