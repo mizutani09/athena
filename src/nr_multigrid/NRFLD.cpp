@@ -832,10 +832,12 @@ void NRFLDDriver::RunCommittedDiagnostic() {
             const Real residual = (dg+dr)-dd;
             const Real rho = nr->def_coeff_(NewtonRaphsonFLD::DRHO,k,j,i);
 #if GENERAL_EOS
-            const Real temperature = mb->peos->TempFromRhoEg(rho, nr->u_gas_(k,j,i));
+            const Real temperature = first->only_rad ? 0.0
+                : mb->peos->TempFromRhoEg(rho, nr->u_gas_(k,j,i));
 #else
-            const Real temperature = nr->def_coeff_(NewtonRaphsonFLD::DCOUPLE,k,j,i)
-                *nr->u_gas_(k,j,i);
+            const Real temperature = first->only_rad ? 0.0
+                : nr->def_coeff_(NewtonRaphsonFLD::DCOUPLE,k,j,i)
+                    *nr->u_gas_(k,j,i);
 #endif
             const Real t2 = temperature*temperature;
             const Real thermal = fld->c_ph*fld->sigma_p(k,j,i)
