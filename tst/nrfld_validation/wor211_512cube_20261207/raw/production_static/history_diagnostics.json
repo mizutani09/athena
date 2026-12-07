@@ -1,0 +1,14 @@
+{
+  "history_file": "raw/production_static/wor211_static_equilibrium.hst.gz",
+  "history_samples": 15491,
+  "sample_every_cycles": 10,
+  "max_recorded_speed_cm_s": 5.49897e-07,
+  "upper_bound_on_recorded_max_mach": 2.254851041441578e-14,
+  "initial_time_code": 0.0,
+  "final_time_code": 1888.85,
+  "initial_mass": 1069970000.0,
+  "final_mass": 1069970000.0,
+  "initial_energy": 1608120000.0,
+  "final_energy": 1608120000.0,
+  "history_precision_note": "History has about six significant digits; use final HDF5 for precise conservation."
+}

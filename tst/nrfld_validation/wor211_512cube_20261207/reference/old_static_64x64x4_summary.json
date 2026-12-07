@@ -1,0 +1,238 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-02T16:23:38.565378+00:00",
+  "run": "validation_static_equilibrium_20261103",
+  "effective_settings": {
+    "comment/problem": "Two-dimensional static gas+radiation pressure equilibrium",
+    "comment/reference": "Zhang et al. 2011 section 6.8",
+    "comment/configure": "--prob=nrfld_advect_radiation_pulse --eos=adiabatic -nrmgfld -hdf5 -mpi",
+    "job/problem_id": "static_equilibrium",
+    "output1/file_type": "hst",
+    "output1/dcycle": "10",
+    "output2/file_type": "hdf5",
+    "output2/id": "prim_final",
+    "output2/variable": "prim",
+    "output2/dt": "1888.84724652487",
+    "output2/ghost_zones": "false",
+    "output3/file_type": "hdf5",
+    "output3/id": "uov_final",
+    "output3/variable": "uov",
+    "output3/dt": "18.8884724652487",
+    "output3/ghost_zones": "false",
+    "time/cfl_number": "0.029999999999999999",
+    "time/nlim": "200000",
+    "time/tlim": "1888.84724652487",
+    "time/integrator": "rk2",
+    "time/xorder": "2",
+    "time/ncycle_out": "1000",
+    "mesh/nx1": "64",
+    "mesh/x1min": "-512.0",
+    "mesh/x1max": "512.0",
+    "mesh/ix1_bc": "periodic",
+    "mesh/ox1_bc": "periodic",
+    "mesh/nx2": "64",
+    "mesh/x2min": "-512.0",
+    "mesh/x2max": "512.0",
+    "mesh/ix2_bc": "periodic",
+    "mesh/ox2_bc": "periodic",
+    "mesh/nx3": "4",
+    "mesh/x3min": "-32",
+    "mesh/x3max": "32",
+    "mesh/ix3_bc": "periodic",
+    "mesh/ox3_bc": "periodic",
+    "meshblock/nx1": "4",
+    "meshblock/nx2": "4",
+    "meshblock/nx3": "4",
+    "hydro/gamma": "1.66666666666667",
+    "hydro/rho_unit": "1.2",
+    "hydro/egas_unit": "4.28129270484549e14",
+    "hydro/leng_unit": "1.0",
+    "hydro/mu": "2.33",
+    "nrfld/mgmode": "MGI",
+    "nrfld/fas": "false",
+    "nrfld/smoother": "jacobi-double",
+    "nrfld/prolongation": "trilinear",
+    "nrfld/npresmooth": "2",
+    "nrfld/npostsmooth": "0",
+    "nrfld/omega": "1.0",
+    "nrfld/niteration": "10",
+    "nrfld/nr_niteration": "100",
+    "nrfld/threshold": "1e-10",
+    "nrfld/nr_threshold": "1e-8",
+    "nrfld/show_defect": "false",
+    "nrfld/smoothing_only": "true",
+    "nrfld/coarse_correction_scale": "1.0",
+    "nrfld/nr_mg_coarse_retry_max": "4",
+    "nrfld/nr_mg_coarse_retry_factor": "0.5",
+    "nrfld/nr_mg_coarse_retry_min_scale": "0.0625",
+    "nrfld/nr_backtrack_max": "12",
+    "nrfld/nr_backtrack_factor": "0.5",
+    "nrfld/nr_min_step_scale": "0.0001",
+    "nrfld/nr_use_mg_smoothing_fallback": "true",
+    "nrfld/max_update_fraction": "0.2",
+    "nrfld/ix1_bc": "periodic",
+    "nrfld/ox1_bc": "periodic",
+    "nrfld/ix2_bc": "periodic",
+    "nrfld/ox2_bc": "periodic",
+    "nrfld/ix3_bc": "periodic",
+    "nrfld/ox3_bc": "periodic",
+    "nrfld/linear_solver": "fgmres",
+    "nrfld/failure_policy": "abort",
+    "fld/is_couple": "true",
+    "fld/only_rad": "false",
+    "fld/cut_diff": "false",
+    "fld/include_radiation_force": "true",
+    "fld/fixed_flux_limiter": "true",
+    "fld/include_mixed_frame_terms": "true",
+    "problem/problem_type": "static_equilibrium_2d",
+    "problem/T0": "1.0e7",
+    "problem/T1": "2.0e7",
+    "problem/rho0": "1.2",
+    "problem/w": "24.0",
+    "problem/mu": "2.33",
+    "problem/v0": "0.0",
+    "problem/opacity_mass_coeff": "1.0e20",
+    "problem/force_lambda_one_third": "true"
+  },
+  "analysis": {
+    "final": {
+      "rho": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Tgas": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Trad": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Erad": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Pgas": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Prad": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "Ptot": {
+        "relative_L1_drift": 0.0,
+        "max_pointwise_relative_drift": 0.0,
+        "max_abs_drift": 0.0
+      },
+      "velocity_max_cm_s": 7.520608136246665e-08,
+      "velocity_rms_cm_s": 1.1772666941050539e-08,
+      "total_pressure_spatial_range_over_mean": 0.0,
+      "mass_relative_drift": 0.0,
+      "total_energy_relative_drift": 0.0
+    },
+    "snapshots": 101,
+    "cycles": 12168,
+    "final_time_s": 0.00010000000230374345,
+    "solver": {
+      "good": true,
+      "cycles": 12168,
+      "nr_status_count": 12168,
+      "strict_converged": 12168,
+      "relaxed_accepted": 0,
+      "fgmres_calls": 0,
+      "max_final_l2": 2.6876569571633975e-19,
+      "max_final_point": 7.836452858739759e-18,
+      "zero_iteration_steps": 12168,
+      "fgmres_not_needed": true
+    },
+    "max_rss_kib_launcher": 107964,
+    "initial_output_sha256": "11cec69d427f0c57ffa7428666b8e92438f3927a8f6b67a7cd1f4fb15379ade6",
+    "final_output_sha256": "393e978c7bbddb3096838d87cf2adcc824c914889ce244d27ac47086ec08f9f8"
+  },
+  "finished_at": "2026-11-02T16:28:20.721404+00:00",
+  "acceptance": {
+    "passed": true,
+    "checks": [
+      {
+        "case": "equilibrium",
+        "quantity": "max rho pointwise relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "max Tgas pointwise relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "max Trad pointwise relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "max Erad pointwise relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "max Ptot pointwise relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "max speed [cm/s]",
+        "value": 7.520608136246665e-08,
+        "relation": "<=",
+        "limit": 1e-05,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "total-pressure spatial range / mean",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 0.0001,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "mass relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 1e-05,
+        "passed": true
+      },
+      {
+        "case": "equilibrium",
+        "quantity": "total-energy relative drift",
+        "value": 0.0,
+        "relation": "<=",
+        "limit": 1e-05,
+        "passed": true
+      }
+    ],
+    "rationale": "Over the full target time, every pointwise state drift and the total-pressure spatial variation must stay below 0.01%, mass and total energy below 0.001%, and spurious speed below 1e-5 cm/s. HDF5 scalar rounding limits sensitivity below about 1e-7 relative."
+  }
+}
