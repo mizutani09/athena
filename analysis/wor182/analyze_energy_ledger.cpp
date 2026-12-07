@@ -25,7 +25,7 @@ int main(int argc,char** argv) {
     const std::vector<std::string> fields={"gas_delta","radiation_delta","diffusion_delta",
         "marshak_delta","interior_delta","balance","gas_constraint_cells",
         "rad_constraint_cells","gas_constraint_balance","rad_constraint_balance",
-        "unconstrained_balance"};
+        "unconstrained_balance","pressure_floor_balance","temperature_floor_balance"};
     std::string line;
     while(std::getline(in,line)) {
       if(line.find("[NR_ENERGY_LEDGER]")!=0) continue;

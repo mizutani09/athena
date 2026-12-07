@@ -3,6 +3,11 @@
 set -euo pipefail
 variant=${1:?cold3000, cold1000, or cold3000_ramp}
 phase=${2:-smoke}
+rotation=nor
+if [[ "$variant" == rot_* ]]; then
+  rotation=rot
+  variant=${variant#rot_}
+fi
 export WOR182_REPOSITORY=/home/mizutaniks/simulation/athena-wor182-restart-independent-io
 export WOR182_ATHENA_SHA256=6615c99853f5fb45c22dc87f795ecd47a54150d50daf435f97c4dec2a9a983b0
 export WOR182_INPUT=inputs/rsg/athinput.mesa_scf_rsg_corecut7p00_q025_corot_fld4wz_l3_tabulated
@@ -55,7 +60,16 @@ case "$variant" in
  cold3000_ramp) export WOR182_LUMINOSITY_RAMP_DURATION=1410.18093 ;;
  *) exit 2 ;;
 esac
-export WOR182_MODEL_TAG=m8_nor_${variant}_${phase}_common_20261207
+if [[ "$rotation" == rot ]]; then
+ export WOR182_PROFILE_FILE=/work/mizutaniks/wor182/source_profiles/coarse_core_m8p0066_r129_521b658/rot_nr16384_tapered.csv
+ export WOR182_PROFILE_SHA256=aa48857e36dec17be64c6e088d43ae1075f9620158518653c27124a615490c2c
+ export WOR182_ANGULAR_VELOCITY=4.0100850320255668e-8 WOR182_ROTATE_ATMOSPHERE=true
+ export WOR182_ATMOSPHERE_REFERENCE_RADIUS=9.8595687374974406e13 WOR182_SURFACE_POLAR_RADIUS=7.7171431640995484e13
+ export WOR182_SURFACE_MATCH_RADIUS=5.9397741314297297e13 WOR182_SURFACE_MATCH_POLAR_RADIUS=5.5549436947455500e13
+ export WOR182_PLANCK_TAPER_RADIUS=5.9397741314297297e13 WOR182_PLANCK_TAPER_POLAR_RADIUS=5.5549436947455500e13
+ export WOR182_GAS_MASS=2.8713245534147433e34 WOR182_MESH_HALF_WIDTH_RSUN=1800
+fi
+export WOR182_MODEL_TAG=m8_${rotation}_${variant}_${phase}_common_20261207
 case "$phase" in
  smoke)
   export WOR182_NLIM=10
@@ -70,5 +84,5 @@ case "$phase" in
   options=(--partition=M-bulk-a --nodes=2 --ntasks=112 --time=12:00:00) ;;
  *) exit 2 ;;
 esac
-sbatch --parsable "${options[@]}" --job-name="w182_${variant}" \
+sbatch --parsable "${options[@]}" --job-name="w182_${rotation}_${variant}" \
  "$WOR182_REPOSITORY/analysis/wor182/xd_q025_corot_tabulated_eos_gate.sh"
