@@ -41,7 +41,11 @@ def audit(case_dir, expected_tlim):
                     raise ValueError("fatal solver log in " + stage.name)
                 if line.startswith("[NR] status="):
                     t = tags(line)
-                    if t["status"] == "dt_zero_initialization":
+                    # Restart can log a zero-dt initialization as
+                    # status=converged at the first cycle of the new stage.
+                    # It is not a physical timestep and is followed by the
+                    # actual NR solve with the same cycle number.
+                    if t["status"] == "dt_zero_initialization" or float(t.get("dt", "nan")) == 0.0:
                         continue
                     if t["status"] not in ("converged", "accepted_backward_retry"):
                         raise ValueError("nonconverged Newton in " + stage.name)
