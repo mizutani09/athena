@@ -1,5 +1,7 @@
 # WOR-187 weak-scaling statistics (2026-12-07)
 
+The completed measurements and paper-ready summary are in `RESULTS.md`.
+
 This campaign uses the final fixed source commit
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` and `src` tree
 `62db17d416cd7f2e733b134d95f939a7c33746cf`. No source, solver, default,
@@ -14,7 +16,7 @@ those of `../run_weak.sbatch` and `../athinput.weak64`.
   No history or field output occurs in the timed interval. The physical state,
   fixed step `1e-4`, solver tolerances, and 3-D periodic replicated unit-cell
   geometry are unchanged from the archived 30-step campaign.
-* Ten fresh launches per condition are targeted. The original 3-repeat results
+* Ten fresh launches per condition completed and passed validation. The original 3-repeat results
   in `../analysis/` and five extra MHD+FLD 1/20-node launches in
   `../efficiency_replication/` remain separate and are not pooled with 90-step
   results.

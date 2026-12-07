@@ -72,5 +72,79 @@
     "erad_relative_change": -0.0011014691716281174,
     "backup_events": 0,
     "peak_rss_mib_rank": 1114.56640625
+  },
+  "20": {
+    "job_id": "357970",
+    "thirds": [
+      {
+        "cycles": [
+          1,
+          30
+        ],
+        "newton_per_step": 1.0,
+        "fgmres_per_step": 9.033333333333333,
+        "fgmres_step_range": [
+          9,
+          10
+        ],
+        "max_true_linear_residual": 5.766253111030683e-09
+      },
+      {
+        "cycles": [
+          31,
+          60
+        ],
+        "newton_per_step": 1.0,
+        "fgmres_per_step": 9.0,
+        "fgmres_step_range": [
+          9,
+          9
+        ],
+        "max_true_linear_residual": 4.056344872892391e-09
+      },
+      {
+        "cycles": [
+          61,
+          90
+        ],
+        "newton_per_step": 1.0,
+        "fgmres_per_step": 9.0,
+        "fgmres_step_range": [
+          9,
+          9
+        ],
+        "max_true_linear_residual": 3.359632490103541e-09
+      }
+    ],
+    "history": [
+      {
+        "time": 0.0,
+        "mass": 2240000.0,
+        "egas": 2015999.9999999993,
+        "erad": 1479.1873294627742
+      },
+      {
+        "time": 0.0029999999999999988,
+        "mass": 2240000.0000000214,
+        "egas": 2016001.298077815,
+        "erad": 1477.8638296595066
+      },
+      {
+        "time": 0.006000000000000003,
+        "mass": 2239999.999999908,
+        "egas": 2016001.3777784312,
+        "erad": 1477.691892571374
+      },
+      {
+        "time": 0.009000000000000001,
+        "mass": 2239999.9999999553,
+        "egas": 2016001.329331564,
+        "erad": 1477.5580502203825
+      }
+    ],
+    "mass_relative_change": -1.9956912313188825e-14,
+    "erad_relative_change": -0.0011014691715777753,
+    "backup_events": 0,
+    "peak_rss_mib_rank": 1175.3828125
   }
 }

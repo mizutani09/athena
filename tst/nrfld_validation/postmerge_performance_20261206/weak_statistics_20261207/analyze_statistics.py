@@ -143,6 +143,12 @@ for nodes in NODES:
                         (job / "protocol.txt").read_text().splitlines())
         if int(protocol["active_nodes"]) != nodes or int(protocol["timed_steps"]) != STEPS:
             raise ValueError(f"wrong protocol {job}")
+        if not (job / "complete.txt").exists():
+            raise ValueError(f"incomplete Slurm job {job}")
+        placement = [(int(line.split()[0]), line.split()[1])
+                     for line in (job / "placement.txt").read_text().splitlines()]
+        if len(placement) != nodes or any(count != 112 for count, _ in placement):
+            raise ValueError(f"wrong MPI placement {job}")
         hashes = {Path(line.split(maxsplit=1)[1]).name: line.split()[0]
                   for line in (job / "input_binary_source.sha256").read_text().splitlines()}
         if hashes != EXPECTED:
@@ -199,8 +205,12 @@ for variant in VARIANTS:
             efficiency = base_med/median
             efficiencies = sorted(b/t for b, t in zip(boot[variant, 1], meddraws))
             efficiency_ci = [percentile(efficiencies, p) for p in (.025, .975)]
+            base_times = [x["seconds_per_step"] for x in base]
+            efficiency_observed_cross_range = [min(base_times)/max(times),
+                                               max(base_times)/min(times)]
         else:
             efficiency, efficiency_ci = 1., [1., 1.]
+            efficiency_observed_cross_range = [1., 1.]
         summary[f"{variant}:{nodes}"] = dict(
             variant=variant, active_nodes=nodes, mpi_ranks=112*nodes,
             valid_repeats=len(group), timed_steps=STEPS,
@@ -212,6 +222,7 @@ for variant in VARIANTS:
             zone_updates_s_rank_median_bootstrap95=[percentile(rates, p) for p in (.025, .975)],
             weak_scaling_efficiency=efficiency,
             weak_scaling_efficiency_bootstrap95=efficiency_ci,
+            weak_scaling_efficiency_observed_cross_range=efficiency_observed_cross_range,
             peak_rss_mib_rank_max=max(x["peak_rss_mib_rank"] for x in group),
             newton_iterations_per_step_range=[min(x["newton_iterations"]/STEPS for x in group),
                                                max(x["newton_iterations"]/STEPS for x in group)],
@@ -224,6 +235,8 @@ for variant in VARIANTS:
             max_nonlinear_max=max(x["max_nonlinear_max"] for x in group),
             backup_events=sum(x["backup_events"] for x in group),
             special_linear_accepts=sum(x["special_linear_accepts"] for x in group),
+            implicit_fraction_rank_mean_median=statistics.median(
+                x["implicit_fraction_rank_mean"] for x in group),
             job_ids=sorted(set(x["job_id"] for x in group)))
 
 (HERE / f"summary_{STEPS}step.json").write_text(json.dumps(dict(
@@ -232,5 +245,37 @@ for variant in VARIANTS:
     bootstrap_draws=draws, bootstrap_seed=20261207+STEPS,
     bootstrap_note="Percentile bootstrap resamples runs independently at each node count; the 1-node denominator is resampled for all nonbaseline efficiencies. Runs in one Slurm allocation may have shared node effects.",
     conditions=summary, invalid_runs=[x for x in rows if x["status"] != "valid"]), indent=2)+"\n")
+with (HERE / f"figure11_{STEPS}step_data.csv").open("w", newline="") as f:
+    fields = ("variant", "active_nodes", "mpi_ranks", "valid_repeats", "timed_steps",
+              "seconds_per_step_median", "seconds_per_step_range_min",
+              "seconds_per_step_range_max", "seconds_per_step_median_ci95_low",
+              "seconds_per_step_median_ci95_high", "zone_updates_s_rank",
+              "zone_updates_s_rank_range_min", "zone_updates_s_rank_range_max",
+              "zone_updates_s_rank_median_ci95_low", "zone_updates_s_rank_median_ci95_high",
+              "weak_scaling_efficiency", "weak_scaling_efficiency_ci95_low",
+              "weak_scaling_efficiency_ci95_high")
+    writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    for variant in VARIANTS:
+        for nodes in NODES:
+            key = f"{variant}:{nodes}"
+            if key not in summary:
+                continue
+            s = summary[key]
+            writer.writerow(dict(variant=variant, active_nodes=nodes,
+                mpi_ranks=s["mpi_ranks"], valid_repeats=s["valid_repeats"], timed_steps=STEPS,
+                seconds_per_step_median=s["seconds_per_step_median"],
+                seconds_per_step_range_min=s["seconds_per_step_observed_range"][0],
+                seconds_per_step_range_max=s["seconds_per_step_observed_range"][1],
+                seconds_per_step_median_ci95_low=s["seconds_per_step_median_bootstrap95"][0],
+                seconds_per_step_median_ci95_high=s["seconds_per_step_median_bootstrap95"][1],
+                zone_updates_s_rank=s["zone_updates_s_rank"],
+                zone_updates_s_rank_range_min=s["zone_updates_s_rank_observed_range"][0],
+                zone_updates_s_rank_range_max=s["zone_updates_s_rank_observed_range"][1],
+                zone_updates_s_rank_median_ci95_low=s["zone_updates_s_rank_median_bootstrap95"][0],
+                zone_updates_s_rank_median_ci95_high=s["zone_updates_s_rank_median_bootstrap95"][1],
+                weak_scaling_efficiency=s["weak_scaling_efficiency"],
+                weak_scaling_efficiency_ci95_low=s["weak_scaling_efficiency_bootstrap95"][0],
+                weak_scaling_efficiency_ci95_high=s["weak_scaling_efficiency_bootstrap95"][1]))
 print(json.dumps({"counts": {f"{v}:{n}": len(groups[v, n]) for v in VARIANTS for n in NODES},
                   "invalid": [x for x in rows if x["status"] != "valid"]}, indent=2))
