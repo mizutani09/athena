@@ -1,0 +1,29 @@
+{
+  "357787": {
+    "gas_constraint_balance": 2.029364734010068,
+    "pressure_floor_balance": 2.0291282441674863,
+    "temperature_floor_balance": 0.0002364898425819529,
+    "interior_delta": -9.788907362586091e-17,
+    "unconstrained_balance": -4.127837327022294e-10,
+    "cycles": 10,
+    "time_over_tdyn": 0.010358396341553177
+  },
+  "357793": {
+    "gas_constraint_balance": 2.8903951550405003e-05,
+    "pressure_floor_balance": 0.0,
+    "temperature_floor_balance": 2.8903951550405003e-05,
+    "interior_delta": -1.060984479581794e-16,
+    "unconstrained_balance": -2.0167813465487813e-12,
+    "cycles": 10,
+    "time_over_tdyn": 0.014448267295608518
+  },
+  "357794": {
+    "gas_constraint_balance": 2.8903362528851764e-05,
+    "pressure_floor_balance": 0.0,
+    "temperature_floor_balance": 2.8903362528851764e-05,
+    "interior_delta": -9.195861229161243e-17,
+    "unconstrained_balance": -2.0177686016617556e-12,
+    "cycles": 10,
+    "time_over_tdyn": 0.014448561736812653
+  }
+}
