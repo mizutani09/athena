@@ -175,7 +175,14 @@ set +e
 restart_arguments=(-r "$restart")
 if [[ "$restart_input_overlay" == true ]]; then
   restart_arguments+=(-i "$input")
-elif [[ "$restart_input_overlay" != false ]]; then
+elif [[ "$restart_input_overlay" == false ]]; then
+  # Add only the newly introduced diagnostic key. A full fresh-start input
+  # would overwrite mesh/model settings saved in the checkpoint.
+  printf '<fld>\nmixed_frame_ledger_limit = %s\n' \
+    "${WOR182_MIXED_LEDGER_LIMIT:-0}" > "$run/diagnostic_overlay.in"
+  restart_arguments+=(-i "$run/diagnostic_overlay.in")
+  sha256sum "$run/diagnostic_overlay.in" >> "$run/provenance.sha256"
+else
   echo 'WOR182_RESTART_INPUT_OVERLAY must be true or false' >&2
   exit 2
 fi
