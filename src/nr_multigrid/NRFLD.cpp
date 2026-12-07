@@ -778,6 +778,7 @@ void NRFLDDriver::RunCommittedDiagnostic() {
     long double absolute_scale = 0.0L, absolute_balance = 0.0L;
     long double gas_constraint_balance = 0.0L, rad_constraint_balance = 0.0L;
     long double unconstrained_balance = 0.0L;
+    long double pressure_floor_balance = 0.0L, temperature_floor_balance = 0.0L;
     long long gas_constraint_cells = 0, rad_constraint_cells = 0;
     for (auto base : vnr_) {
       NRFLD *nr = static_cast<NRFLD*>(base);
@@ -853,7 +854,21 @@ void NRFLDDriver::RunCommittedDiagnostic() {
             rad_constraint_cells += rad_active ? 1 : 0;
             // Disjoint partition of the measured residual, not a correction.
             if (rad_active) rad_constraint_balance += residual*volume;
-            else if (gas_active) gas_constraint_balance += residual*volume;
+            else if (gas_active) {
+              gas_constraint_balance += residual*volume;
+#if GENERAL_EOS && EOS_TABLE_ENABLED
+              const Real rho_safe = std::max(rho, mb->peos->GetDensityFloor());
+              const Real ep = mb->peos->EgasFromRhoP(rho_safe,
+                  mb->peos->GetPressureFloor());
+              const Real et = mb->peos->GetTemperatureFloor() > 0.0
+                  ? mb->peos->EgasFromRhoT(rho_safe, mb->peos->GetTemperatureFloor())
+                  : 0.0;
+              if (ep >= et) pressure_floor_balance += residual*volume;
+              else temperature_floor_balance += residual*volume;
+#else
+              pressure_floor_balance += residual*volume;
+#endif
+            }
             else unconstrained_balance += residual*volume;
             gas_delta += static_cast<long double>(dg)*volume;
             radiation_delta += static_cast<long double>(dr)*volume;
@@ -900,6 +915,8 @@ void NRFLDDriver::RunCommittedDiagnostic() {
               << " rad_constraint_cells=" << rad_constraint_cells
               << " gas_constraint_balance=" << gas_constraint_balance
               << " rad_constraint_balance=" << rad_constraint_balance
+              << " pressure_floor_balance=" << pressure_floor_balance
+              << " temperature_floor_balance=" << temperature_floor_balance
               << " unconstrained_balance=" << unconstrained_balance
               << " balance=" << balance
               << " relative_balance=" << std::abs(balance)/scale
