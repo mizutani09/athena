@@ -70,21 +70,94 @@ exceedance. The full distribution and figure are
 `streaming_face_flux.csv`, `streaming_flux_summary.csv`, and
 `streaming_flux_factor.pdf`.
 
-## Remaining validity work and paper handoff
+## Every-step flux and open-boundary energy audit
 
-The reported flux maxima are from the **final implicit step**. A
-time-global maximum, especially at the initial discontinuity, needs
-additional saved early-stage diagnostics. The domain has fixed radiation
-boundary values, and existing logs do not contain a cumulative boundary
-flux ledger; a global energy-conservation percentage would be invalid.
-We have therefore not marked WOR-215 Done. A small diagnostic run can
-close the boundary energy budget without changing the solver.
+The final-step values above are **not** maxima over the calculation. We
+reran the same four inputs with the read-only diagnostic binary and saved
+the `after_implicit` lagged coefficient and updated field at **every**
+step. The only input change from the previous diagnostic runs was setting
+`fld/stage_diagnostic_start=0`; the environment enabled the existing
+`ATHENA_NRFLD_ENERGY_LEDGER=1` and
+`ATHENA_NRFLD_INTERFACE_LEDGER=1` diagnostics. The final HDF field arrays
+are bitwise equal to the original fixed-source runs in all four cases.
+Their HDF `uov` precision is float32, so the double-precision stage CSV,
+not HDF rounding, is used for the flux and energy calculations. The stage
+diagnostic samples one transverse line; its recorded min–max variation
+across each x plane is at most 5.3e-13, so the one-line flux is
+representative for this intended 1-D problem. This all-step logging has
+large I/O overhead and is **not** a performance measurement.
+
+| `C_rad` | Steps | All-face max `|F_used|/(cE_face)` | Max with `E_face>0.01` | Max with `E_face>0.1` | Steps with >1 and `E_face>0.1` |
+|--:|--:|--:|--:|--:|--:|
+| 0.05 | 1535 | 2.8428e6 | 2.866 | 0.99997 | 0 |
+| 0.1 | 768 | 2.8428e6 | 33.029 | 1.01299 | 1 |
+| 1 | 77 | 2.8428e6 | 10.429 | 2.51572 | 12 |
+| 10 | 8 | 2.8428e6 | 3.122 | 3.12209 | 2 |
+
+The all-face maxima occur on the **first step** at x=99.21875 cm with
+`E_face≈1.7e-7`, far below the left plateau of 1. This enormous ratio is
+a low-signal far-tail diagnostic, not a measured superluminal front speed.
+The `E_face>0.01` maxima occur near the initial discontinuity at
+x=10.9375 cm in cycles 1–2. For `C_rad=0.1`, the 33.0 maximum has
+`E_face=0.0111`; the stricter `E_face>0.1` maximum is 1.013 for one step.
+For `C_rad=1` and 10, the substantial-signal maxima are 2.52 and 3.12.
+Thus the lagged-coefficient implicit flux can violate `|F|≤cE_face`
+even where the radiation signal is not negligible. The table reports the
+actual coefficient used in the implicit update with the updated gradient;
+recomputing a limiter from that gradient gives a different, bounded
+diagnostic. This is a limitation of the current implicit FLD
+discretization, not a property of causal transport.
+
+The same diagnostic reconstructs the **discrete** left and right boundary
+face contributions per implicit step and the total radiation-energy
+change. The x boundaries are fixed Dirichlet values, so boundary input
+must be included. Per unit transverse area, the integrated left input,
+right output (negative sign), and net radiation-energy increase are:
+
+| `C_rad` | left [erg cm⁻²] | right [erg cm⁻²] | Δradiation [erg cm⁻²] | relative ledger residual |
+|--:|--:|--:|--:|--:|
+| 0.05 | +57.05539 | −0.01914 | +57.03625 | −3.70e-12 |
+| 0.1 | +56.05345 | −0.03868 | +56.01477 | +1.12e-12 |
+| 1 | +48.45396 | −0.39806 | +48.05590 | −2.71e-11 |
+| 10 | +32.01837 | −4.37204 | +27.64633 | +1.10e-10 |
+
+The relative residual is the sum of recorded per-step conservation
+residuals divided by net boundary input; rounding and accumulation explain
+its finite value. No closed-box conservation percentage is claimed.
+`streaming_every_step_flux.csv`, `streaming_early_face_flux.csv`,
+`streaming_global_summary.json`, and `streaming_global_flux_factor.pdf`
+contain the numerical and plotting data. The full ~2 GB raw stage CSV,
+inputs, logs, command manifest and final HDF remain under
+`/home/kosuke/simulation/wor213_runs_20261209/streaming_global_diag_v1`.
+Regeneration uses `streaming_global_diagnostic_run.py` and
+`streaming_global_flux_analysis.py`; the original four input files are
+archived in the diagnostic run tree. No solver algorithm or default was
+changed.
+
+## Paper handoff
 
 Suggested wording: “At fixed Nx=128 and t=2 ns, increasing the radiation
 Courant number from 0.05 to 10 increased the 50% front lag from 2.87 to
 38.30 cm and broadened the 10–90% transition from 9.26 to 65.80 cm.
-The actual lagged-coefficient diffusion flux can marginally exceed
-`cE_face` in low-signal cells, whereas a limiter recomputed from the
-updated state remains bounded. The calculation demonstrates the
-timestep sensitivity of this implicit FLD discretization, without
-claiming causal radiation transport.”
+The maximum flux factor using the lagged coefficient and updated gradient
+depends strongly on signal threshold: the first-step far tail reaches
+~2.8×10⁶ at `E_face≈1.7×10⁻⁷`, while values with `E_face>0.1` reach
+2.52 and 3.12 at `C_rad=1` and 10. A limiter recomputed from the updated
+state remains bounded but was not the coefficient used by the solve.
+The discrete boundary-flux ledger closes to better than 1.2×10⁻¹⁰
+relative to net injected energy. These calculations expose the timestep
+sensitivity and noncausal tails of implicit FLD without attributing them
+to a causal radiation transport solver.”
+
+Suggested extra figure caption: *Every-step maximum actual lagged-face
+diffusion flux factor `|F|/(cE_face)`, where `E_face` is the arithmetic mean
+of the two updated cell radiation energies. The upper panel includes all
+interior faces on a log scale; the lower panel requires `E_face>0.01`.
+The far-tail first-step spike is distinguished from substantial-signal
+violations. The flux uses the coefficient held during the implicit solve,
+not a limiter recomputed after convergence.*
+
+Adoption: the front positions, widths, before/after coefficient distinction,
+signal-qualified flux factor, and open-boundary energy budget are ready for
+the paper with the stated definition and caveats. A causal transport claim
+is not supported. The solver and paper TeX remain unchanged.
