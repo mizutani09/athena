@@ -74,7 +74,12 @@ def main():
             t_at_rho, t_max = peak["T_at_rho_max_K"], peak["Tmax_K"]
         if cycle in archive:
             spatial = archive[cycle]
-            if abs(float(spatial["rho_max_g_cm3"])-float(row["rho_max_g_cm3"])) > 2e-5*float(row["rho_max_g_cm3"]):
+            # Historical sparse EOS-gate endpoints were rounded in the
+            # trajectory; the dedicated selector checks their job lineage
+            # and independent Tmax as well.
+            limit = (5e-4 if row["source"] ==
+                     "accepted EOS extension gates" else 2e-5)
+            if abs(float(spatial["rho_max_g_cm3"])-float(row["rho_max_g_cm3"])) > limit*float(row["rho_max_g_cm3"]):
                 raise ValueError(f"HDF/history rho_max mismatch at cycle {cycle}")
             t_at_rho = float(spatial["T_at_rho_max_K"])
             t_max = float(spatial["Tmax_K"])

@@ -3221,11 +3221,11 @@ cycle,rho_max_g_cm3,T_at_rho_max_K,independent_Tmax_K,source,original_temperatur
 21378,7.785974201356867e-05,nan,5373.94628753405,edge to c21380,domain maximum,,nan
 21379,7.997789560476866e-05,nan,5399.430976449514,edge to c21380,domain maximum,,nan
 21380,8.217321235872415e-05,nan,5425.351240544557,edge to c21380,domain maximum,,nan
-21390,9.895e-05,nan,5609.0,accepted EOS extension gates,domain maximum,,nan
-21410,0.0001412,nan,6006.0,accepted EOS extension gates,domain maximum,,nan
-21450,0.0003203,nan,7233.0,accepted EOS extension gates,domain maximum,,nan
-21480,0.0004831,nan,8113.0,accepted EOS extension gates,domain maximum,,nan
-21510,0.000718,nan,9238.0,accepted EOS extension gates,domain maximum,,nan
+21390,9.895e-05,5609.25830078125,5609.25830078125,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357730/output/refine_10cycle.prim.00767.athdf,0.0
+21410,0.0001412,6005.76611328125,6005.76611328125,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357740/output/refine_10cycle.prim.00770.athdf,0.0
+21450,0.0003203,7232.7138671875,7232.7138671875,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357744/output/refine_10cycle.prim.00775.athdf,0.0
+21480,0.0004831,8113.14990234375,8113.14990234375,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357758/output/refine_10cycle.prim.00779.athdf,0.0
+21510,0.000718,9238.0712890625,9238.0712890625,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357761/output/refine_10cycle.prim.00783.athdf,0.0
 21535,0.001001,nan,10475.0,accepted EOS extension gates,domain maximum,,nan
 21563,0.00146,nan,12238.0,accepted EOS extension gates,domain maximum,,nan
 21593,0.002184,nan,14475.0,accepted EOS extension gates,domain maximum,,nan
@@ -3234,9 +3234,9 @@ cycle,rho_max_g_cm3,T_at_rho_max_K,independent_Tmax_K,source,original_temperatur
 21668,0.005529,nan,20567.0,accepted EOS extension gates,domain maximum,,nan
 21688,0.006292,nan,21522.0,accepted EOS extension gates,domain maximum,,nan
 21748,0.00908,nan,24459.0,accepted EOS extension gates,domain maximum,,nan
-21790,0.01082,nan,25998.0,accepted EOS extension gates,domain maximum,,nan
-21830,0.01434,nan,28698.0,accepted EOS extension gates,domain maximum,,nan
-21873,0.01807938554030375,nan,31179.15494737393,selective HLLE continuation,domain maximum,,nan
+21790,0.01082,25988.4375,25997.99609375,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357938/output/refine_10cycle.prim.00818.athdf,0.00017881393432617188
+21830,0.01434,28684.68359375,28697.732421875,accepted EOS extension gates,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_357963/output/refine_10cycle.prim.00818.athdf,0.00017881393432617188
+21873,0.01807938554030375,31160.650390625,31179.154296875,selective HLLE continuation,domain maximum,/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcore_table_gate_20261207/refine_job_358403/output/refine_10cycle.prim.00822.athdf,0.00017881393432617188
 21874,0.01817469494584785,nan,31238.39279314787,selective HLLE continuation,domain maximum,,nan
 21875,0.01827025502860988,nan,31297.64154286887,selective HLLE continuation,domain maximum,,nan
 21876,0.01836607122410779,nan,31356.90364594149,selective HLLE continuation,domain maximum,,nan
