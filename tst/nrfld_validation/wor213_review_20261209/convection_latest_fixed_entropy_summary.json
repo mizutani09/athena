@@ -1,0 +1,81 @@
+{
+  "extended96_t94500": {
+    "history_window": [
+      93500.0,
+      94500.0
+    ],
+    "history_samples": 2001,
+    "max_hst_gap": 0.6000000000058208,
+    "mean_top_radiative_Fsun": 0.8754569100000001,
+    "mean_top_total_Fsun": 0.8754610031734547,
+    "mean_bottom_total_Fsun": 0.8715143549925687,
+    "column_storage_rate_Fsun": -0.0038926233172413118,
+    "energy_residual_rate_Fsun": -5.40248636446643e-05,
+    "tau1_to_top_km": 778.7511963255608,
+    "rho_tau1_cv": 0.09409800208070182,
+    "rho_tau1_p99_over_p01": 1.4334356722836346,
+    "tau1_valid_fraction": 1.0,
+    "eos_outside_fraction": 0.0,
+    "opacity_outside_fraction": 0.0,
+    "source_snapshot_shas": {
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/snapshots/wor212_extended96_continue_358349.prim_full.00019.athdf": "d2a5e48ec94b73c7d5fba197a090144c10a74aac1cca5a43f228277903ef8bb6",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/snapshots/wor212_extended96_continue_358349.uov_full.00019.athdf": "91243765a82f3e6e1a1893c11683705b423ce0cff70a6c2b2e24fdcb5616bd9c"
+    },
+    "source_profile_json_sha": "7f270c9f04750eb6ae990a65d7a919284c54857fcb10e017a4f4ea7895b0eff8",
+    "source_history_shas": {
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358227.hst": "73e6bfd8d8e9c61add9b46798036e8f03eb165ef3bac7ac0be7ad8bf47d48a71",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358228.hst": "72222838da217325427ed7197cc3f471425c049a8887f0ddcd408b77e1fa2e66",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358229.hst": "d2efe2d09fa8cdb6c792284770ac8b45ea7db2c4c7a660b2789a8f20da0bc309",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358238.hst": "27ddcea89c888d97186d5afe1622c0abdec553d74de585dbe102709f664c54b0",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358239.hst": "52ecd8a4188cde7774c620deb5acfdbcdc837bbde0b1707b1e3c2740fe928124",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358240.hst": "3fe283e3956016caceb3c9255e4b6ff28d305362d42c7e647318f4307bfaad89",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358245.hst": "3d58b7af1e7f1551ea0466f24cc02fc80c967e387943266d69f642194e03c38f",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358260.hst": "24d88c29dc381f5ded03b5c6dd52365aaf0a956b39a82176b879eda9f4118b17",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358261.hst": "cf9f8d0b599e9b099261aec9d578c420e7c58f30c1ca67b5fefa5962c195abd2",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358262.hst": "324b9bbf185f4efc1807f6c30094c29289bbfc598347c09280fa75a0085a77ab",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358263.hst": "e24062aa4394ab3b28d173f7ccd7eed2565bfcea097f44bda6fec4759319002e",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358344.hst": "a182428a582c750c614fb04d7167b9ada83a669f3fa0b4c5e2972e4e362f4421",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358345.hst": "83df81603fdf627479a30ba51a975faecdf432ac16b849071b1d77d354d61464",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358346.hst": "894801e12abbe727f823e04e21595ea1f7920091b33208b867c60de4d364bff0",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358347.hst": "a1b19a8bf85b0e9506659bef2a95ad703aadde7c3915df6b74fecb4e0b14691a",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended96_continue_358348.hst": "2dcf1b51e4b3348ccd4c7d0663bf33bd785b285033fb9766e3fefac1ec6ac0e0",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended96_continue_358349.hst": "b95f0f0288c288c47f968b3131f1d0443767490e70470d6c7bec818d1ff439b4"
+    }
+  },
+  "extended48_t98000": {
+    "history_window": [
+      97500.0,
+      98000.0
+    ],
+    "history_samples": 1001,
+    "max_hst_gap": 0.5,
+    "mean_top_radiative_Fsun": 0.837649346031746,
+    "mean_top_total_Fsun": 0.8383388420710287,
+    "mean_bottom_total_Fsun": 0.8235781421126148,
+    "column_storage_rate_Fsun": -0.014931125187872598,
+    "energy_residual_rate_Fsun": 0.000170425229458818,
+    "tau1_to_top_km": 804.2566381062356,
+    "rho_tau1_cv": 0.08726436575096676,
+    "rho_tau1_p99_over_p01": 1.487415209164155,
+    "tau1_valid_fraction": 1.0,
+    "eos_outside_fraction": 0.0,
+    "opacity_outside_fraction": 0.0,
+    "source_snapshot_shas": {
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/snapshots/wor212_extended48_continue_358304.prim_full.00004.athdf": "6d4aa642bcea65e14683f5e4b253a2d37d4203eca173e3a0314bc61f18d49f26",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/snapshots/wor212_extended48_continue_358304.uov_full.00004.athdf": "729496beb9078ba21311a5f86ee684f31c9d04b62e2cb9d5573ae0e4a1f90737"
+    },
+    "source_profile_json_sha": "339154e126340b242fd3dafbb2ad212ee40d10125ec07ea525ace1872306d6c8",
+    "source_history_shas": {
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358295.hst": "6d565c1a6d2761e0550fa6193dc6b9299c72fb9a399382503882b371e7c27b96",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358296.hst": "7203339fbb5ab6e93c3d9de625ca17c2b97f9eef7047c61a5da60bd8b9f3d510",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358297.hst": "f69b1db3a25734eefbadb5997029ce53a92b76b3f4aa3bc2ec1083bc6a1549ce",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358298.hst": "8eb3e6795ba20ca9d7bb0e15c9ec4999435d0485c8ace7cffd83685501e85fca",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358299.hst": "9e89249c9e3dc959b0cae309528647176664468532db2490f425c51ee03e8f84",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358300.hst": "febb45186de1db23501d1fc672c37a91bcdca0b6f2dfd1abec543d1d3c63e5a2",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended48_continue_358301.hst": "4eace1b4daae47df5281ca3d340e73fc43b5b8f8841ee5f791e6bf7ea0f43a8b",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended48_continue_358302.hst": "5753d7b603b2d1e10036e43046e94ba7b8de90fa4a6ff108e9299a1359cb240f",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended48_continue_358303.hst": "90dd745323e8638cfc616565e112943bda3550c8436635c321c9e84ffd1498e0",
+      "/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209/histories/wor212_extended48_continue_358304.hst": "149451eb8635f62051aacfe990d8f13c0a8ae5bec074f8b22337b281b1cca2fd"
+    }
+  }
+}

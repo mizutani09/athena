@@ -1,0 +1,26 @@
+{
+  "kind": "early sizing pilot, not a steady shock solution",
+  "log": "/home/kosuke/simulation/wor213_runs_20261209/wor218_pilot_359428/stdout.log",
+  "log_sha256": "d91cc748a2d10bd9840caa6414208b6eaeff52939be4257915af2922d9b9d5fa",
+  "resources": "/home/kosuke/simulation/wor213_runs_20261209/wor218_pilot_359428/resources.txt",
+  "resources_sha256": "056c0f2640b396ec77963c8c565a0bfebd9ae368b00cd57a029d55dda9ee68ea",
+  "final_cycle": 400,
+  "final_time": 0.00010035534704375255,
+  "final_dt": 2.462444365747074e-07,
+  "launcher_wall_seconds": 71.55,
+  "launcher_wall_seconds_per_cycle": 0.178875,
+  "physical_newton_solves": 400,
+  "physical_newton_statuses": [
+    "converged"
+  ],
+  "dt_zero_initialization_statuses": 19,
+  "worst_final_newton_l2": 4.7568606710921205e-12,
+  "worst_final_newton_max": 4.304520639039854e-10,
+  "fgmres_calls": 800,
+  "fgmres_iterations_total": 7598,
+  "worst_true_linear_relative_residual": 9.939316659557812e-09,
+  "inexact_accepts": 0,
+  "precision_floor_accepts": 0,
+  "roundoff_accepts": 0,
+  "fatal_log_lines": 0
+}

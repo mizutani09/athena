@@ -234,6 +234,83 @@ adopted and extended 96/48 km boxes. Reconstructed cell-centered radiation
 and material fluxes describe the spatial structure; energy-budget closure
 uses the recorded numerical boundary-face fluxes instead.*
 
+### Post-freeze XD archive: fixed-entropy extensions
+
+WOR-212 continued the **same fixed-inflow-entropy** extended boxes after
+the interim freeze above. This is a later archive analysis, not a change to
+the paper's adopted old-box values. XD jobs 358349 (96 km) and 358304
+(48 km) completed normally to `t=94500` and `t=98000`, respectively, using
+the same binary SHA-256
+`525405607b444f4bee1e6cda20557278b4d768c2a3d4778483b70713c95de00d`
+and `s_in=1.6625e9`. The paired full HDFs are under
+`/work/mizutaniks/wor212_top_extension_20261207/{extended96_continue_358349,extended48_continue_358304}/out/`.
+The new analysis uses the complete later HSTs to replace truncated interim
+copies with the same filenames; it never splices two different entropy
+settings. The 96 km history window has 2001 samples with maximum printed
+gap 0.6 code time; the 48 km window has 1001 samples and gap 0.5.
+
+| Extended box | Full HDF time | HST average window | top radiative / Fsun | top total / Fsun | bottom total / Fsun | column storage rate / Fsun | ledger residual rate / Fsun | mean tau=1-to-top |
+|:--|--:|:--|--:|--:|--:|--:|--:|--:|
+| 96 km | 94500 | 93500–94500 | 0.875457 | 0.875461 | 0.871514 | −0.003893 | −0.0000540 | 778.75 km |
+| 48 km | 98000 | 97500–98000 | 0.837649 | 0.838339 | 0.823578 | −0.014931 | +0.0001704 | 804.26 km |
+
+These latest windows reproduce the values reported on WOR-212. The 96 km
+window's small storage rate and boundary-ledger residual indicate a nearly
+stationary energy budget **over that window**, but the emergent flux is
+still about 0.875 `F_sun`; this is not evidence of a solar-flux match.
+The 48 km box has measurable cooling storage in its latest 500-code-time
+window. Since the physical times and storage rates differ, their flux
+difference is not a resolution-convergence estimate. The later HDFs place
+the columnwise tau=1 surface below the top in every column. The curved
+tau=1 density coefficient of variation is 0.09410/0.08726 for 96/48 km;
+their p99/p01 ratios are 1.433/1.487. Both snapshots have positive
+material/radiation fields and zero EOS/opacity table-domain violations;
+the density floor is present in 0.00610%/0.01953% of cells, respectively.
+
+`convection_latest_archive_reduce.py` regenerates the latest HST ledger,
+vertical temperature/density/optical-depth and reconstructed flux profiles,
+and the summary CSV/JSON from the original HDF and HST. The repo holds
+`convection_latest_fixed_entropy_summary.csv`, the two
+`extended{96_t94500,48_t98000}_vertical_profiles.csv` files, their full
+ledger CSVs, paired WOR-212 `analyze_snapshot.py` JSON/NPZ reductions, and
+`convection_latest_fixed_entropy_profiles.pdf`. The latter's radiation
+curve is reconstructed from **updated cell-centered** states; the ledger
+uses the actual recorded numerical boundary flux. The HDF SHA-256 pairs
+are `d2a5e48ec94b73c7d5fba197a090144c10a74aac1cca5a43f228277903ef8bb6`
+/`91243765a82f3e6e1a1893c11683705b423ce0cff70a6c2b2e24fdcb5616bd9c`
+for 96 km and
+`6d4aa642bcea65e14683f5e4b253a2d37d4203eca173e3a0314bc61f18d49f26`
+/`729496beb9078ba21311a5f86ee684f31c9d04b62e2cb9d5573ae0e4a1f90737`
+for 48 km (primitive/user-output order). Exact source-HST SHA values are
+in the summary JSON. Raw copied files and reductions are in
+`/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209`;
+originals remain on XD. The interim old-box snapshots and adopted values
+above remain unchanged.
+
+The compact raw supplement on Dropbox is
+`AstroResearch/FLD_Paper_WOR213_Review_20261209/raw_packages/wor220_latest_fixed_entropy_xd_20261209.tar.gz`,
+SHA-256 `b342a56605d9fa874d9afa8ffb07f9049896bcc8f6b2b4574b1ad2053c136362`.
+It contains the four HDFs, complete newer HST segments, separate
+entropy-response decisions, the snapshot analyzer, and a file-hash
+manifest; the older interim histories and EOS/opacity assets remain in
+the established WOR-212 package. After restoring those inputs at the
+local paths above, regenerate the latest summary and profiles with:
+
+```bash
+p=tst/nrfld_validation/wor213_review_20261209
+r=/home/kosuke/simulation/wor213_runs_20261209/convection_latest_xd_20261209
+v=/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208
+python3 "$p/convection_latest_archive_reduce.py" --old-histories "$v/data/histories" --new-histories "$r/histories" --snapshots "$r/snapshots" --profiles "$r" --opacity "$v/repro/inputs/opacity_table_rhoT_3p0_6p3.h5" --out /tmp/wor220_latest_rebuilt
+```
+
+WOR-212 also launched distinct 96 km entropy-response experiments:
+job 359270 completed at `t=95550` with `s_in=1.6630e9`; sequential
+feedback job 359398 completed `t=94500→95250` with `s_in=1.66275e9`,
+while job 359399 was still running at the 2026-12-09 08:38 JST audit.
+Those runs alter the lower-boundary condition and are **not** included in
+the fixed-entropy table, profiles, or proposed paper comparison. The
+further fixed-entropy 48 km chain 359231→359232 was pending at that audit.
+
 ## Reproduction and adoption
 
 New artifacts in this directory: `collapse_peak_temperature_audit.py`,

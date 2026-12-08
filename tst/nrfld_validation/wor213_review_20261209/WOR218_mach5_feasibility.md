@@ -85,6 +85,33 @@ root grid reduces the MG coarse level, but more cells occupy the
 finest level. Job 359428 measures a sparse 400-cycle interval on four
 nodes/256 ranks to assess its full-run feasibility.
 
+Job 359428 has now completed normally (Slurm exit 0:0). The same
+three-level geometry advanced 400 cycles to `t=1.0035534704e-4 s`
+with launcher wall 71.55 s, or 0.178875 s/cycle, on four nodes/256
+ranks. All 400 positive-dt Newton solves strictly converged; the 19
+dt-zero initialization statuses are excluded. The worst final nonlinear
+L2/max defects were `4.76e-12/4.30e-10`. All 800 FGMRES calls achieved a
+true relative linear residual at most `9.94e-9` against the `1e-8` target;
+there were no inexact, precision-floor or roundoff acceptances and no fatal
+log lines. The final restart retains 585 MeshBlocks at levels
+0/1/2/3 = 253/12/64/256 and the same finest spacing. The Slurm job-step
+MaxRSS is 12,443,128 KiB, an aggregate step record rather than peak RSS
+per rank. The measured interval covers only 0.25% of the requested
+physical time; it does not test stationarity or spike accuracy. A rough
+constant-early-`dt` and constant-wall-rate projection is about eight hours
+on four nodes for N8192 alone. Late AMR load and timestep can change this,
+and a source-matched N4096 control requires additional time. These are
+feasibility estimates, not completed-run costs.
+
+The raw 359428 input, build/binary SHA, full stdout, Slurm record and
+resource usage are in `wor218_pilot_359428_receipts_20261209.tar.gz` under
+the WOR-213 Dropbox `raw_packages` directory (SHA-256
+`8fa4bf31c0aae2e6178b2e234be8244c9c03494df6948e74bfe36925d947db08`).
+`wor218_pilot_log_reduce.py` regenerates
+`wor218_pilot_359428_summary.json` from those logs. The full restart
+remains on XD at
+`/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_threelevel_4node400/`.
+
 No result from either pilot enters a Mach-5 convergence plot. A formal
 N4096→N8192 trend with fixed source would additionally require a
 fixed-source N4096 reference at the same physical endpoint and a
