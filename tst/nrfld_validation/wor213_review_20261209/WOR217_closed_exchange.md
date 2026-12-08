@@ -24,7 +24,9 @@ This includes the radiation heat capacity and is distinct from the fixed
 radiation bath relaxation time. `closed_exchange_study.py` integrates the
 one-variable conservative ODE independently with SciPy DOP853 at relative
 tolerance \(2\times10^{-13}\) and solves the equilibrium root with Brent's
-method. Constants follow `src/fld/fld.cpp:526-558`.
+method. A second Radau integration at relative tolerance
+\(2\times10^{-12}\) agrees to within \(10^{-9}\) throughout every sampled
+trajectory. Constants follow `src/fld/fld.cpp:526-558`.
 
 ## Reproduction
 
@@ -38,7 +40,7 @@ Verification build uses `g++/mpicxx -O3`, adiabatic EOS, `-nrmgfld -hdf5
 `276b72649c7cbc698ac0d6a60ea7897f6324eff2cd8e77edaad218accf9f33c8`.
 All exact commands, input SHA and constants are in
 `closed_exchange_manifest.json`; raw logs, histories, initial/final HDF are in
-`/home/kosuke/simulation/wor213_runs_20261209/closed_exchange_final`.
+`/home/kosuke/simulation/wor213_runs_20261209/closed_exchange_final_crosschecked`.
 The two initial states are `(rho,p,Er)=(1,1,0.1)` and `(1,0.1,1)` in code
 units. The 8³ periodic box has side length 8, cubic cells and a single cubic
 MeshBlock. Enlarging this *uniform* box keeps the no-transport problem

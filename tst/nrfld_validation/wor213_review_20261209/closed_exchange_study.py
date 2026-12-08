@@ -44,6 +44,10 @@ def reference(p0, er0, times):
                        t_eval=times, rtol=2.0e-13, atol=2.0e-14)
     if not result.success:
         raise RuntimeError(result.message)
+    stiff_result = solve_ivp(source, (0.0, max(times)), [eg0], method="Radau",
+                             t_eval=times, rtol=2.0e-12, atol=2.0e-13)
+    if not stiff_result.success or np.max(np.abs(result.y - stiff_result.y)) > 1.0e-9:
+        raise RuntimeError("independent explicit/stiff ODE references disagree")
     eq = brentq(lambda eg: A_RAD * ((GAMMA - 1.0) * eg)**4 + eg - total,
                 0.0, total, xtol=2.0e-14)
     coupled_relax = 1.0 / (C_SIGMA *
