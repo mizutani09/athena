@@ -1,0 +1,91 @@
+<job>
+problem_id = closed_exchange
+
+<time>
+cfl_number = 0.3
+nlim = 100000
+tlim = 0.2
+integrator = vl2
+xorder = 2
+ncycle_out = 1000
+
+<mesh>
+nx1 = 8
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 8
+x2min = 0.0
+x2max = 1.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 8
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 8
+nx2 = 8
+nx3 = 8
+
+<hydro>
+gamma = 1.6666666666666667
+rho_unit = 1.0e-7
+egas_unit = 8.31451e5
+leng_unit = 1.0e8
+mu = 1.0
+dfloor = 1.0e-12
+pfloor = 1.0e-12
+
+<fld>
+is_couple = true
+only_rad = false
+fixed_u_rad = false
+cut_diff = true
+include_radiation_force = false
+include_mixed_frame_terms = false
+mixed_frame_transport = false
+const_opacity = 0.4
+
+<nrfld>
+mgmode = MGI
+fas = false
+linear_solver = fgmres
+threshold = 1.0e-8
+fgmres_threshold = 1.0e-8
+nr_threshold = 1.0e-8
+failure_policy = abort
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+
+<problem>
+dt = 0.002
+rho0 = 1.0
+p0 = 1.0
+er0 = 0.1
+kappa_p = 1.0e-4
+kappa_r = 1.0
+
+<output1>
+file_type = hst
+dcycle = 1
+data_format = %.17e
+
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dcycle = 100000
+
+<output3>
+file_type = hdf5
+id = rad
+variable = uov
+dcycle = 100000
