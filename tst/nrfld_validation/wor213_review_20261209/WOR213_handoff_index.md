@@ -37,6 +37,7 @@ diagnostic records:
 |:--|:--|
 | `wor213_verified_runs_v2_20261209.tar.gz` (includes 56-state WOR-220 audit) | `0960d4d96edfc32cef7d02009d7dea58d0e922949f7e3c27aeeff0585a9f81dc` |
 | `wor215_streaming_allface_raw_20261209.tar.gz` | `a8d32ea4f4643518103e2d2a3509b0193e32083b204dd9d7911369c473211e9f` |
+| `wor218_pilot_receipts_20261209.tar.gz` (logs/input/Slurm, raw HDF/restarts remain on XD) | `c79584a951958cc3f18bac7c3f301917994c8a1696b89d969ea622eec874235e` |
 
 The WOR-220 raw accepted collapse HDFs stay in the established XD/WOR-124
 archive. `all_snapshot_paths.txt` and `accepted_snapshot_peaks_extended.csv`

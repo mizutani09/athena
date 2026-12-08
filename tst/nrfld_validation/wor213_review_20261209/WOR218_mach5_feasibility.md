@@ -20,6 +20,11 @@ matches the old WOR-100 PGen byte for byte. Build: double precision,
 g++/mpicxx `-O3`, MPI, HDF5 single-precision output, native Newton /
 FGMRES+MG. The binary SHA-256 is
 `23b050eb8f895717751d95086998b8c7dfcfb622ac2dd4196b41059f9e111ad3`.
+Pilot inputs, Slurm records and full logs are also in the compact
+`wor218_pilot_receipts_20261209.tar.gz` bundle, SHA-256
+`c79584a951958cc3f18bac7c3f301917994c8a1696b89d969ea622eec874235e`,
+under the WOR-213 Dropbox `raw_packages` directory. The full pilot HDF
+and restarts remain on XD.
 
 ## One-level AMR pilot, root N4096
 
