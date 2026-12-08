@@ -1,5 +1,6 @@
 // Native FGMRES for the NR-FLD matrix-free Schur system.
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -123,8 +124,18 @@ void NativeFGMRESSchurLinearSolver::Solve(
     ++fgmres_linearity_check_count_;
   }
   int preconditioner_calls = 0;
+  const bool diagnostic_mg_timer =
+      std::getenv("ATHENA_NRFLD_DIAGNOSTIC_MG_TIME") != nullptr;
+  double diagnostic_mg_seconds = 0.0;
   auto apply_preconditioner = [&](const BlockVector &rhs, BlockVector &z) {
+    const auto begin = diagnostic_mg_timer
+        ? std::chrono::steady_clock::now()
+        : std::chrono::steady_clock::time_point();
     system.ApplyPreconditioner(*Preconditioner(),rhs,z,preconditioner_calls);
+    if (diagnostic_mg_timer) {
+      diagnostic_mg_seconds += std::chrono::duration<double>(
+          std::chrono::steady_clock::now() - begin).count();
+    }
   };
 
   std::vector<int> current_gids;
@@ -422,6 +433,15 @@ void NativeFGMRESSchurLinearSolver::Solve(
       && std::isfinite(inexact_cap) && inexact_cap > fgmres_threshold_
       && inexact_cap <= 1.0e-6 && relative_residual <= inexact_cap;
   system.StoreCorrection(x);
+  if (diagnostic_mg_timer) {
+    std::cout << "[LINEAR_FGMRES_MG_TIME] rank=" << Globals::my_rank
+              << " cycle=" << system.Cycle()
+              << " preconditioner=" << Preconditioner()->Name()
+              << " applications=" << total_iterations
+              << " backend_vcycles=" << preconditioner_calls
+              << " mg_vcycles_per_application=" << fgmres_mg_vcycles_
+              << " seconds=" << diagnostic_mg_seconds << std::endl;
+  }
   if (Globals::my_rank == 0) {
     std::cout << "[LINEAR_FGMRES] iterations=" << total_iterations
               << " relative_residual=" << relative_residual
