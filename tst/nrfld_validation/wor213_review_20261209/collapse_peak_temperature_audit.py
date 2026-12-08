@@ -40,12 +40,28 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--trajectory", type=Path, required=True)
     p.add_argument("--snapshot", type=Path, required=True)
+    p.add_argument("--archive-peaks", type=Path,
+                   help="accepted XD snapshot peaks extracted from saved HDF")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     with a.trajectory.open() as f:
         rows = list(csv.DictReader(f))
     peak = snapshot_peaks(a.snapshot)
+    archive = {}
+    if a.archive_peaks:
+        with a.archive_peaks.open() as f:
+            for row in csv.DictReader(f):
+                cycle = int(row["cycle"])
+                if cycle in archive:
+                    raise ValueError(f"duplicate accepted snapshot cycle {cycle}")
+                archive[cycle] = row
+        if peak["cycle"] not in archive:
+            raise ValueError("local c22540 snapshot absent from XD archive")
+        matched = archive[peak["cycle"]]
+        for key in ("rho_max_g_cm3", "T_at_rho_max_K", "Tmax_K"):
+            if not np.isclose(float(matched[key]), peak[key], rtol=0, atol=1e-8):
+                raise ValueError(f"local/XD c22540 mismatch: {key}")
     output = []
     for row in rows:
         cycle = int(row["cycle"])
@@ -56,12 +72,22 @@ def main():
             "domain maximum", "initial uniform core") else float("nan")
         if cycle == peak["cycle"]:
             t_at_rho, t_max = peak["T_at_rho_max_K"], peak["Tmax_K"]
+        if cycle in archive:
+            spatial = archive[cycle]
+            if abs(float(spatial["rho_max_g_cm3"])-float(row["rho_max_g_cm3"])) > 2e-5*float(row["rho_max_g_cm3"]):
+                raise ValueError(f"HDF/history rho_max mismatch at cycle {cycle}")
+            t_at_rho = float(spatial["T_at_rho_max_K"])
+            t_max = float(spatial["Tmax_K"])
         output.append((cycle, float(row["rho_max_g_cm3"]), t_at_rho, t_max,
-                       row["source"], kind))
+                       row["source"], kind,
+                       archive[cycle]["source_file"] if cycle in archive else "",
+                       float(archive[cycle]["peak_separation_AU"])
+                       if cycle in archive else float("nan")))
     with (a.out / "collapse_peak_temperature.csv").open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(("cycle", "rho_max_g_cm3", "T_at_rho_max_K",
-                         "independent_Tmax_K", "source", "original_temperature_definition"))
+                         "independent_Tmax_K", "source", "original_temperature_definition",
+                         "spatial_snapshot_source", "peak_separation_AU"))
         writer.writerows(output)
     (a.out / "snapshot_peak_geometry.json").write_text(
         json.dumps(peak, indent=2) + "\n")
@@ -76,7 +102,7 @@ def main():
     axes[1].plot(cycle[np.isfinite(tm)], tm[np.isfinite(tm)], lw=1,
                  color="#d55e00", label="independent domain $T_{max}$")
     axes[1].scatter(cycle[np.isfinite(tr)], tr[np.isfinite(tr)], s=8,
-                    color="#0072b2", label="$T$ at density maximum")
+                    color="#0072b2", label="$T$ at density maximum (saved state)")
     axes[1].set_yscale("log")
     axes[1].set_ylabel("gas temperature (K)")
     axes[1].set_xlabel("cycle")

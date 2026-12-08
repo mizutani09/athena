@@ -13,8 +13,10 @@ Its 3918 rows mix **different temperature definitions**: initial uniform
 core (one row), temperature at the density-maximum cell (75 rows, through
 cycle 2400), and independent domain maximum temperature (3842 rows from
 cycle 2415 onward). `collapse_peak_temperature_audit.py` separates these
-into two columns and leaves unavailable values as NaN. Figure 12 must not
-label the late domain maximum as temperature at the density maximum.
+into two columns and leaves unavailable values as NaN. It adds direct
+same-cell temperatures from 48 accepted saved HDF snapshots (cycles
+21880–22540). Figure 12 must not label the remaining late domain maximum
+history as temperature at the density maximum.
 
 The archived cycle-22540 HDF (time 1985.734253 code units, SHA-256
 `230d9ddea2373c40c0faa14efd0163f250e129f9aa9836730a3d54738d6b85ff`)
@@ -23,12 +25,17 @@ allows one direct same-snapshot comparison. The density maximum is
 temperature maximum is 38337.602 K, 47.066 K (0.123%) hotter, at a cell
 one finest-grid spacing (0.000178814 AU) above the density maximum. The
 temperature-maximum cell has density 0.031144725 g cm⁻³. The positions are
-in `snapshot_peak_geometry.json`. This one snapshot cannot establish that
-the two trajectories agree throughout collapse. The Figure 12 candidate
-`collapse_peak_temperature.pdf` plots the two separately and visibly leaves
-the missing part of the same-cell series blank. To extend the same-cell
-history, one must analyze additional accepted saved HDF or instrument a
-future run; no temperatures were inferred from density.
+in `snapshot_peak_geometry.json`. The 48 accepted late saved HDFs give
+direct differences of 21.469–64.809 K (median 45.980 K); in each, the
+independent temperature maximum is one finest-grid cell above the density
+maximum in z. These snapshots span only cycles 21880–22540 and do not
+establish same-cell temperature for cycles 2415–21879 or unsaved late
+cycles. The Figure 12 candidate `collapse_peak_temperature.pdf` plots
+both definitions and leaves unavailable same-cell values blank. No
+temperature is inferred from density. The reader and all accepted source
+paths are saved in `collapse_snapshot_peaks_hdf5.cpp`,
+`collapse_archive_peaks.sbatch`, `accepted_snapshot_paths.txt`, and
+`accepted_snapshot_peaks.csv`; the source HDFs remain on XD.
 
 Figure 13's existing `profile_c22540.csv` uses 149 spherical bins with edges
 `[0, logspace(-4, 3.7, 150)]` AU, centered on the density-maximum cell of
@@ -84,14 +91,15 @@ high-density physical fidelity remains open.
 
 Suggested Figure 12 caption: *Maximum density and gas temperature along the
 accepted collapse. Blue points give temperature at the density-maximum
-cell where saved; orange gives the independent domain maximum. The two
-definitions are not conflated. At the cycle-22540 spatial snapshot the two
-maxima differ by one finest cell and 47 K.*
+cell where available from the early history or 48 accepted saved late
+states; orange gives the independent domain maximum. Missing same-cell
+temperatures remain blank. Across the saved late states the two maxima
+are separated by one finest cell and 21–65 K.*
 
 Suggested text: *The isolated selective-HLLE continuation reaches an inner
 rebound consistent with the onset of second-core formation. Its late
-temperature history is the domain maximum; the sole directly compared
-late snapshot places that maximum one finest cell from the density maximum.
+temperature history is the domain maximum; 48 directly compared late
+snapshots place that maximum one finest cell from the density maximum.
 The extended material tables and opt-in face-local fallback are disclosed
 as part of the numerical setup.*
 
@@ -193,7 +201,10 @@ uses the recorded numerical boundary-face fluxes instead.*
 
 New artifacts in this directory: `collapse_peak_temperature_audit.py`,
 `collapse_peak_temperature.csv`, `collapse_peak_temperature.pdf`,
-`snapshot_peak_geometry.json`, `convection_vertical_profiles.py`, four
+`snapshot_peak_geometry.json`, `collapse_snapshot_peaks_hdf5.cpp`,
+`collapse_archive_peaks.sbatch`, `accepted_snapshot_paths.txt`,
+`accepted_snapshot_peaks.csv`, `reader_sha256.txt`,
+`convection_vertical_profiles.py`, four
 `*_vertical_profiles.csv`, `convection_vertical_flux_profiles.pdf`,
 `convection_energy_ledger.py`, two `*_energy_ledger.csv`,
 `energy_ledger_summary.json`, `convection_energy_ledger.pdf`.
@@ -208,14 +219,14 @@ From the repository root, the exact reconstruction commands are:
 p=tst/nrfld_validation/wor213_review_20261209
 c=/home/kosuke/simulation/test/collapse_secondcore_tables_20261207
 v=/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208
-python3 "$p/collapse_peak_temperature_audit.py" --trajectory "$c/initial_to_second_core_trajectory.csv" --snapshot "$c/raw_snapshot/selective_hlle_c22540.athdf" --out /tmp/wor220_collapse_rebuilt
+python3 "$p/collapse_peak_temperature_audit.py" --trajectory "$c/initial_to_second_core_trajectory.csv" --snapshot "$c/raw_snapshot/selective_hlle_c22540.athdf" --archive-peaks "$p/accepted_snapshot_peaks.csv" --out /tmp/wor220_collapse_rebuilt
 python3 "$p/convection_energy_ledger.py" --histories "$v/data/histories" --out /tmp/wor220_energy_rebuilt
 python3 "$p/convection_vertical_profiles.py" --snapshot-dir "$v/data/full_snapshots" --profile-dir "$v/data/profiles" --opacity "$v/repro/inputs/opacity_table_rhoT_3p0_6p3.h5" --out /tmp/wor220_vertical_rebuilt
 ```
 
-Paper adoption: the corrected temperature-definition labeling, c22540
-peak offset, source/HLLE disclosure, vertical profiles, boundary equation,
+Paper adoption: the corrected temperature-definition labeling, 48 archived
+late-state peak offsets, source/HLLE disclosure, vertical profiles, boundary equation,
 and numerical energy-budget residuals are ready as qualified statements.
-The missing full same-cell temperature trajectory, uncounted HLLE fallback
+The missing portions of the full same-cell temperature trajectory, uncounted HLLE fallback
 frequency, and unrelaxed extended convection mean stronger dynamical,
 energy-closure, or convergence claims are **not** ready.

@@ -31,12 +31,11 @@ so FGMRES iterations per step equal FGMRES iterations per solve here.
 | Material table / matched | 20 | 2240 | 3 | 2.5770 | 1 | 10.067 | 10.067 | 1.2651 | 48.89% |
 
 These are directly measured phase times. **Native MG preconditioner time
-alone was not instrumented** in the archived performance records; its
-fraction of the implicit time is unknown. The V-cycle count is one per
-FGMRES iteration according to the saved configuration and logs. Neither
-the V-cycle count nor the total implicit time determines MG-only time.
-No value is imputed. A new diagnostic build would measure that component
-with instrumentation overhead and would remain separate from Figure 11.
+alone was not instrumented in the archived 90-step performance records.**
+The V-cycle count is one per FGMRES iteration according to the saved
+configuration and logs. Neither the V-cycle count nor the total implicit
+time determines MG-only time. No MG-only time is imputed for those records.
+The separate short diagnostic measurement below estimates that component.
 
 All accepted runs had true linear residual below the configured `1e-8`
 target, no backup, and no special linear acceptance. The full per-run
@@ -44,6 +43,50 @@ ranges, peak RSS and nonlinear residuals remain in the original CSVs.
 The 20-node ideal-gas weak efficiency adopted for Figure 11 remains
 91.89% (95% bootstrap interval 89.97–93.49%); this extraction does not
 replace it.
+
+## Separate XD MG preconditioner timing diagnostic
+
+The native FGMRES source gained an opt-in, read-only wall timer around
+each MG preconditioner application, gated by
+`ATHENA_NRFLD_DIAGNOSTIC_MG_TIME`. Solver arithmetic and defaults remain
+the fixed source. The diagnostic source SHA-256 is
+`a55db0cd6f4c366492caa5b4834e5c7caf2953da15ee229133c525cc43c9f28e`;
+the XD diagnostic binary SHA-256 is
+`306ccf8fa8923807d5a05c0f0046d8304e5e60839bca019a54c857a42e5b00f1`.
+The uninstrumented binary is the archived WOR-187 fixed build. Intel
+oneAPI 2025.1, Intel MPI 2021.15 and HDF5 1.14.5 were loaded; the
+`wor219_mg_diagnostic_build.sbatch` and
+`wor219_mg_diagnostic_fullnode.sbatch` scripts preserve exact commands,
+options, binding and input SHA. Slurm jobs 359413 and 359415 each
+allocated two M-test-a nodes but used 112 bound MPI ranks on **one
+active node**. This is a short component diagnostic, not a new
+weak-scaling measurement.
+
+Each variant has one warm-up and 15 measured timesteps. The timer printed
+10 MG calls and 10 backend V-cycles per rank per measured step; cycle 0
+messages were excluded. All 112 ranks had 15 converged one-Newton-solve
+records. The run order was reversed in the second Slurm allocation:
+
+| XD job | Order | Variant | Max-rank wall s/step | Rank-mean implicit s/step | Rank-mean MG s/step | MG / implicit | MG / total |
+|:--|--:|:--|--:|--:|--:|--:|--:|
+| 359413 | 1 | Baseline | 1.21330 | 0.71834 | — | — | — |
+| 359413 | 2 | Timed MG | 1.17357 | 0.67723 | 0.32926 | 48.62% | 28.06% |
+| 359415 | 1 | Timed MG | 1.20943 | 0.70845 | 0.33156 | 46.80% | 27.41% |
+| 359415 | 2 | Baseline | 1.15934 | 0.66623 | — | — | — |
+
+MG time is the sum of timed preconditioner calls, averaged across ranks
+and divided by 15. The implicit and total fractions use corresponding
+rank-mean timers, rather than maximum-rank wall. In both allocations the
+second run was faster regardless of timer status; differences of 3.3%
+and 4.1% in maximum-rank wall exceed any inferable timer effect. The
+instrumentation adds clock reads and per-solve MPI-rank printing. Its
+overhead cannot be isolated from these A/B runs, and the MG-only times
+are **diagnostic estimates with unknown positive overhead**, not exact
+production component costs or values for 5–20 nodes. Raw JSON, stdout,
+Slurm records and SHA manifests are in local
+`/home/kosuke/simulation/wor213_runs_20261209/mg_timing_fullnode_359413`
+and `.../fullnode_359415`. The reproducible reduction is
+`wor219_mg_timing_reduce.py` and `mg_fullnode_ab_reduction.csv`.
 
 ## Benchmark definition
 
@@ -82,8 +125,11 @@ each timestep required one Newton solve and a median of 10.0 to 9.01
 FGMRES iterations as the active allocation grew from one to 20 nodes.
 The measured implicit radiation phase accounted for 58–60% of the
 rank-mean wall time. The MG preconditioner was called once per FGMRES
-iteration; its standalone wall time was not recorded.”
+iteration. In a separate one-node, 15-step instrumented diagnostic, MG
+calls occupied 0.329–0.332 s/step (47–49% of the implicit phase);
+instrumentation overhead and run-order variability limit this estimate.”
 
-Publication status: the iteration counts and measured phase times are
-ready for a methods/table supplement. A standalone MG time claim is not
-supported by the current logs.
+Publication status: the archived iteration counts and measured phase
+times are ready for a methods/table supplement. The short MG timing
+may be used with its instrumentation caveat; it must not replace the
+adopted 90-step weak-scaling results.
