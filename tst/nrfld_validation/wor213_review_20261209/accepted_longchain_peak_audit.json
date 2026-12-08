@@ -1,0 +1,18 @@
+{
+  "source": "/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcollapse_2000K_20261204/long_chain/output/",
+  "raw_hdf_rows": 278,
+  "unique_accepted_hdf_cycles": 216,
+  "duplicate_hdf_rows_with_identical_fields": 62,
+  "cycle_range": [
+    2600,
+    20800
+  ],
+  "trajectory_crosschecked_cycles": 62,
+  "worst_HDF_HST_relative_peak_error": 5.4267488724946134e-08,
+  "worst_HDF_HST_time_error_code": 6.088118243496865e-05,
+  "worst_HDF_trajectory_relative_peak_error": 5.4267491611526e-08,
+  "separated_density_temperature_peaks": 1,
+  "raw_peaks_sha256": "aacc94227a6784a08c8f2a7ce34e0fcd1952a21bd8b48afc3965fc6f59363ed6",
+  "history_sha256": "26c1e9c9df702a2182e6f2d2982be8919ae2541169d3101523d5af8107001e16",
+  "trajectory_sha256": "cb2c3473be21baa980ec9fea922f6ddf96d7f9090c74727ee77b6cd3e839ff3f"
+}

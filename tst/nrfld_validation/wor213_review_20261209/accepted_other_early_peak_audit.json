@@ -1,0 +1,22 @@
+{
+  "raw_hdf_rows": 20,
+  "selected_cycles": [
+    2405,
+    20900,
+    21000,
+    21100,
+    21200,
+    21300
+  ],
+  "excluded_diagnostic_or_duplicate_rows": 14,
+  "worst_HDF_HST_relative_peak_error": 4.225153360515321e-08,
+  "worst_HDF_HST_time_error_code": 5.854145842931757e-05,
+  "source_receipt_shas": {
+    "gate_job_355064/output/c2400_hybrid_gate.hst": "c9f23ff1af85e1824d18b20438e1dcf9cf4fcac4ee6d725da1ff1f8075577030",
+    "eos_edge_chain/output/collapse_to_eos_edge.hst": "f27ed942967cfc94ee5e4532698c013899f6e90c958c3a12a5376e453f72f296",
+    "eos_edge_chain/progress.csv": "be339523ea827c039ebbacb00482d659c6b59b368bbc852efb05cd4d53b8ff45",
+    "eos_edge_nrghost_chain/output/collapse_to_eos_edge.hst": "914ed6756f2e155dc1a229ae7811bd52ef043d6256084da952481c0d05c7075c",
+    "eos_edge_nrghost_chain/progress.csv": "58782d8d04667a43fcf82bde8bb1cbb23e57878affeb5d2f813e3fc2f271559a"
+  },
+  "raw_peaks_sha256": "452a87ac05fc338e4987fa2b17d2e3dc016c7ebe94484db101d1676d08630525"
+}

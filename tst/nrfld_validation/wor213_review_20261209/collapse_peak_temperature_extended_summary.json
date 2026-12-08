@@ -1,0 +1,24 @@
+{
+  "base_rows": 3918,
+  "new_archive_only_rows": 160,
+  "extended_rows": 4078,
+  "saved_HDF_counts": {
+    "longchain": 216,
+    "other early": 6,
+    "late": 56
+  },
+  "total_saved_HDF_cycles": 278,
+  "rows_with_direct_same_cell_temperature": 354,
+  "longchain_separated_peak_cycles": [
+    17200
+  ],
+  "longchain_max_delta_T_K": 0.1328125,
+  "max_matched_trajectory_rho_rel_error": 0.0003705093578577623,
+  "max_matched_trajectory_Tmax_rel_error": 5.4267491611526e-08,
+  "source_csv_shas": {
+    "base": "0b51263f772814f913d545b4db1d949f72e99f46ef14ef28f2d1bff0672377e5",
+    "longchain": "785c5933ad29377a08fefb0e474d835f3750617bffd2d0d38cecdc01a43c154a",
+    "other": "2c914a4b0cbc20a42f7b4e50b535c96d391c20ef2f01366358aba53494c78e7b",
+    "late": "ef0c5cab9ea8029a33321cc698b828956192de38bd1907863f9730ef0ddcab06"
+  }
+}

@@ -13,11 +13,16 @@ Its 3918 rows mix **different temperature definitions**: initial uniform
 core (one row), temperature at the density-maximum cell (75 rows, through
 cycle 2400), and independent domain maximum temperature (3842 rows from
 cycle 2415 onward). `collapse_peak_temperature_audit.py` separates these
-into two columns and leaves unavailable values as NaN. It adds direct
-same-cell temperatures from 56 accepted saved HDF snapshots (cycles
-21390–22540), including eight accepted gate/restart states before the
-48 late continuation snapshots. Figure 12 must not label the remaining
-late domain maximum history as temperature at the density maximum.
+into two columns and leaves unavailable values as NaN. The original
+audit added 56 accepted late saved HDF states (cycles 21390–22540). A
+subsequent search of the other XD folders found 216 qualified long-chain
+saved states and six accepted early/EOS-edge states. The expanded Figure
+12 candidate `collapse_peak_temperature_extended.csv/.pdf` contains
+354 direct same-cell temperatures: 76 early history rows plus 278 unique
+saved HDF cycles. It has 4078 plotted rows because 160 qualified HDF
+cycles were absent from the sparsely sampled trajectory CSV. Figure 12
+must never label all 3842 later domain maxima as temperature at the
+density maximum.
 
 As one example, the archived cycle-22540 HDF (time 1985.734253 code units, SHA-256
 `230d9ddea2373c40c0faa14efd0163f250e129f9aa9836730a3d54738d6b85ff`)
@@ -32,23 +37,49 @@ independent temperature maximum is one finest-grid cell above the density
 maximum in z. The eight additional accepted gate/restart states
 (c21390, 21410, 21450, 21480, 21510, 21790, 21830, 21873)
 show coincident maxima in the first five, then a one-cell z offset
-with temperature differences 9.559, 13.049, and 18.504 K. These
-56 snapshots do not establish same-cell temperature for the
-unsaved cycles 2415–21389, gaps among the saved states, or unsaved
-late cycles. The Figure 12 candidate `collapse_peak_temperature.pdf` plots
-both definitions and leaves unavailable same-cell values blank. No
-temperature is inferred from density. The reader and all accepted source
-paths are saved in `collapse_snapshot_peaks_hdf5.cpp`,
-`collapse_archive_peaks.sbatch`, `accepted_snapshot_paths.txt`, and
-`accepted_snapshot_peaks.csv`, `all_snapshot_peaks.csv`,
-`collapse_select_accepted_peaks.py`, and
-`accepted_snapshot_peaks_extended.csv`; the source HDFs remain on XD.
-The all-snapshot archive contains failed and alternate runs; only the
-eight gate/restart jobs declared by the selector plus the original
-48 accepted late HDFs enter the Figure 12 data. Sparse historical
-gate endpoint values were rounded, so selector validation uses both
-run lineage and rho/Tmax agreement within 5e-4; selective-HLLE
-c21873 requires agreement within 1e-6.
+with temperature differences 9.559, 13.049, and 18.504 K.
+
+The earlier accepted continuation is in a **different XD folder** from
+those late gates:
+`/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/secondcollapse_2000K_20261204/long_chain/output/`.
+M-debug job 359480 read its 278 HDF records with the same read-only
+two-field hyperslab reader (binary SHA-256
+`79f36bd6f6f40497066610a4675cf0b0fdec90f38c73ab928db43665161fbcd8`).
+There are 62 duplicates with identical measured fields and time at repeated cycles,
+leaving 216 unique saved states from c2600 to c20800. For **every** state,
+the single-precision HDF time, density maximum and temperature maximum
+agree with the full double-precision accepted long-chain HST: worst
+relative peak difference `5.43e-8`, worst time difference `6.09e-5`
+code units. The 62 HDF cycles that also occur in the published sparse
+trajectory match independently to `5.43e-8` relative; the HDF times
+strictly increase with cycle. In 215 of 216 states, the density and
+temperature maxima are the same cell. At c17200, `T(rho_max)=1435.309448 K`
+and `Tmax=1435.442261 K`, a `0.1328125 K` difference at a cell
+`0.045776367 AU` away. `collapse_select_longchain_peaks.py` records all
+acceptance checks and SHA values in `accepted_longchain_peak_audit.json`.
+The folder's `TARGET_REACHED` record is c20800; this is a saved-state
+temperature-definition audit, not a claim of spatial convergence.
+
+M-debug job 359488 inspected 20 more early/edge HDFs outside that folder.
+`collapse_select_other_early_peaks.py` retained six unique accepted states:
+c2405 from a PASS gate and c20900, 21000, 21100, 21200, 21300 from
+successful EOS-edge chain segments. Every selected HDF matches its own
+history within `4.23e-8` relative and `5.86e-5` code-time units; their
+maxima coincide. The other 14 rows are duplicated gates or alternate
+diagnostics and are excluded. The late table-gate folder itself also
+contains failed and alternate runs; only the eight gate/restart jobs
+declared by `collapse_select_accepted_peaks.py` plus 48 accepted late
+HDFs are used. Sparse historical gate endpoints were rounded, so that
+selector requires declared job lineage and rho/Tmax agreement within
+`5e-4`; the clean c21873 restart uses `1e-6`.
+
+The expanded Figure 12 still leaves the unmeasured same-cell values
+blank: examples are c2406–2599, c20801–20899, c21301–21389,
+unsaved intermediate long-chain steps and c22541–22553. No temperature
+is inferred from density or interpolated across these gaps. The reader,
+all source paths, accepted selectors, raw peak CSVs, and HST cross-check
+manifests are in this directory or the compact WOR-220 raw archive;
+the original HDFs remain on XD.
 
 Figure 13's existing `profile_c22540.csv` uses 149 spherical bins with edges
 `[0, logspace(-4, 3.7, 150)]` AU, centered on the density-maximum cell of
@@ -111,20 +142,21 @@ high-density physical fidelity remains open.
 
 Suggested Figure 12 caption: *Maximum density and gas temperature along the
 accepted collapse. Blue points give temperature at the density-maximum
-cell where available from the early history or 56 accepted saved
-states; orange gives the independent domain maximum. Missing same-cell
-temperatures remain blank. Across the saved late states the two maxima
-are separated by one finest cell and 21–65 K; the five earliest
-saved gate states have coincident maxima.*
+cell for 76 early history rows and 278 independently selected HDF states;
+the orange line gives the independent domain maximum where measured.
+Missing same-cell temperatures remain blank, and the orange curve is
+broken wherever that maximum was not recorded. In 215 of 216 long-chain
+saved states the maxima coincide; the late saved states develop a
+one-finest-cell offset with temperature differences up to 65 K.*
 
 Suggested text: *The isolated selective-HLLE continuation reaches an inner
-rebound consistent with the onset of second-core formation. Its late
-temperature history is the domain maximum; 48 directly compared late
-snapshots place that maximum one finest cell from the density maximum
-after c21790; in the five earlier accepted saved gate states they
-coincide.
-The extended material tables and opt-in face-local fallback are disclosed
-as part of the numerical setup.*
+rebound consistent with the onset of second-core formation. The historical
+temperature diagnostic changes definition after c2400, so we report the
+domain maximum and the temperature at the density maximum separately.
+Direct saved-state comparisons show nearly coincident maxima through the
+earlier long-chain phase, while 51 of 56 later saved states have a spatial
+offset. The extended material tables and opt-in face-local fallback are
+disclosed as part of the numerical setup.*
 
 ## Stellar surface convection
 
@@ -321,16 +353,31 @@ New artifacts in this directory: `collapse_peak_temperature_audit.py`,
 `collapse_archive_all_peaks.sbatch`, `collapse_select_accepted_peaks.py`,
 `all_snapshot_paths.txt`, `all_snapshot_peaks.csv`,
 `accepted_snapshot_peaks_extended.csv`, `reader_sha256.txt`,
+`collapse_archive_longchain_peaks.sbatch`,
+`collapse_archive_other_early_peaks.sbatch`,
+`collapse_select_longchain_peaks.py`,
+`collapse_select_other_early_peaks.py`,
+`collapse_merge_saved_peaks.py`,
+`accepted_longchain_peaks.csv`, `accepted_other_early_peaks.csv`,
+their audit JSONs, the expanded Figure 12 CSV/PDF,
 `convection_vertical_profiles.py`,
 `convection_tau1_density_contrast.py`,
-`convection_tau1_density_contrast.csv`, four
+`convection_tau1_density_contrast.csv`, six
 `*_vertical_profiles.csv`, `convection_vertical_flux_profiles.pdf`,
 `convection_energy_ledger.py`, two `*_energy_ledger.csv`,
-`energy_ledger_summary.json`, `convection_energy_ledger.pdf`.
+`energy_ledger_summary.json`, `convection_energy_ledger.pdf`, and the
+latest fixed-entropy convection summary CSV/JSON/PDF.
 The scripts take source paths as arguments and fail if an output directory
 already exists. The raw HDF, histories, original input, Slurm logs, and
 table SHA manifests remain in the archived WOR-124/WOR-212 local packages
-and on XD. No new application simulation was run.
+and on XD. Reader jobs 359480/359488 completed with Slurm exit 0:0 in
+81/7 s. Their paths, outputs, full long-chain HST and SHA/Slurm receipts
+are in local
+`/home/kosuke/simulation/wor213_runs_20261209/{collapse_longchain_peak_audit,collapse_other_peak_audit}`
+and Dropbox
+`AstroResearch/FLD_Paper_WOR213_Review_20261209/raw_packages/wor220_collapse_extended_peaks_20261209.tar.gz`
+(SHA-256 `3a8e35a31ac7fa3cbaf6a8a67ac07c31da5a935c2872b21344cfa62b098b4245`).
+The original large HDFs remain on XD. No new application simulation was run.
 
 From the repository root, the exact reconstruction commands are:
 
@@ -338,14 +385,20 @@ From the repository root, the exact reconstruction commands are:
 p=tst/nrfld_validation/wor213_review_20261209
 c=/home/kosuke/simulation/test/collapse_secondcore_tables_20261207
 v=/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208
+r=/home/kosuke/simulation/wor213_runs_20261209
+python3 "$p/collapse_select_longchain_peaks.py" --peaks "$r/collapse_longchain_peak_audit/longchain_snapshot_peaks.csv" --history "$r/collapse_longchain_peak_audit/collapse_to_2000K.hst" --trajectory "$c/initial_to_second_core_trajectory.csv" --out /tmp/wor220_longchain_accepted.csv --audit /tmp/wor220_longchain_audit.json
+python3 "$p/collapse_select_other_early_peaks.py" --peaks "$r/collapse_other_peak_audit/other_snapshot_peaks.csv" --receipts "$r/collapse_other_peak_audit" --out /tmp/wor220_other_accepted.csv --audit /tmp/wor220_other_audit.json
 python3 "$p/collapse_peak_temperature_audit.py" --trajectory "$c/initial_to_second_core_trajectory.csv" --snapshot "$c/raw_snapshot/selective_hlle_c22540.athdf" --archive-peaks "$p/accepted_snapshot_peaks_extended.csv" --out /tmp/wor220_collapse_rebuilt
 python3 "$p/convection_energy_ledger.py" --histories "$v/data/histories" --out /tmp/wor220_energy_rebuilt
 python3 "$p/convection_vertical_profiles.py" --snapshot-dir "$v/data/full_snapshots" --profile-dir "$v/data/profiles" --opacity "$v/repro/inputs/opacity_table_rhoT_3p0_6p3.h5" --out /tmp/wor220_vertical_rebuilt
+python3 "$p/collapse_merge_saved_peaks.py" --base "$p/collapse_peak_temperature.csv" --longchain "$p/accepted_longchain_peaks.csv" --other "$p/accepted_other_early_peaks.csv" --late "$p/accepted_snapshot_peaks_extended.csv" --out /tmp/wor220_figure12_extended_rebuilt
 ```
 
-Paper adoption: the corrected temperature-definition labeling, 56 archived
-late-state peak offsets, source/HLLE disclosure, vertical profiles, boundary equation,
-and numerical energy-budget residuals are ready as qualified statements.
-The missing portions of the full same-cell temperature trajectory, uncounted HLLE fallback
-frequency, and unrelaxed extended convection mean stronger dynamical,
-energy-closure, or convergence claims are **not** ready.
+Paper adoption: the corrected temperature-definition labeling, 278
+qualified saved HDF comparisons and 354 available same-cell temperature
+points, source/HLLE disclosure, fixed-entropy convection profiles,
+boundary equation, and numerical energy-budget residuals are ready as
+qualified statements. The unsaved portions of the full same-cell
+trajectory, uncounted HLLE fallback frequency, and unconverged thermal
+state of the extended 48 km convection box mean stronger dynamical,
+energy-closure, or resolution-convergence claims are **not** ready.
