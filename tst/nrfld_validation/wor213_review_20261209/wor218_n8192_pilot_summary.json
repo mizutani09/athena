@@ -1,0 +1,46 @@
+{
+  "run": "fixed_n8192_pilot100",
+  "status": "exploratory_cycle_limit",
+  "started_at": "2026-12-08T16:58:58.826213+00:00",
+  "preset": "hpc",
+  "selected_cases": [
+    "mach5"
+  ],
+  "resolution": {
+    "mach2": 512,
+    "mach5": 4096
+  },
+  "slab": 4,
+  "layout": "amr",
+  "cases": {
+    "mach5": {
+      "execution": {
+        "time": 2.646014945639763e-05,
+        "cycles": 100,
+        "snapshots": 102,
+        "mesh_levels_final": [
+          0,
+          1
+        ],
+        "meshblocks_final": 1026,
+        "solver": {
+          "good": true,
+          "cycles": 104,
+          "nr_status_count": 104,
+          "strict_converged": 104,
+          "direct_converged": 104,
+          "backward_retry_accepted": 0,
+          "relaxed_accepted": 0,
+          "fgmres_calls": 200,
+          "max_final_l2": 4.6616232241944924e-12,
+          "max_final_point": 4.2186864935950764e-10,
+          "global_cycles": 100
+        },
+        "max_rss_kib_launcher": 10256,
+        "wall_seconds": 94.75999999999999,
+        "final_output_sha256": "e293fff9d24b3ee85ef39b7c1233ff912c4f41f000082dce37971716d5b594ba"
+      }
+    }
+  },
+  "finished_at": "2026-12-08T17:00:59.527071+00:00"
+}

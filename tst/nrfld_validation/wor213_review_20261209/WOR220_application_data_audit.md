@@ -60,6 +60,13 @@ approximately `(1.235, -0.112, -0.759)` code velocity units (speed about
 0.46 km s⁻¹); a comoving-frame claim would require reprojection. The
 archived profile generator is `make_radial_profile.py` in the WOR-124 bundle.
 Published profiles must state their cycle/time and weighting.
+Across the 56 accepted saved states the density-maximum cell occupies
+three distinct positions. Its c21390-to-c22540 displacement is
+0.000389716 AU, while the last 48 saved states have an identical
+center-cell coordinate. The HDF `Time` attribute is quantized at
+roughly 1.22e-4 code-time units in this interval, so a center-motion
+speed cannot be robustly differentiated from adjacent saved HDF times.
+The center-cell gas velocity quoted above is not that trajectory speed.
 
 The accepted late continuation used isolated candidate commit
 `b669a8b3de8b77a8a6f9dc9b6bd4900d6a410eec`, binary SHA-256
@@ -184,6 +191,20 @@ different physical times, and the extended boxes are still adjusting. The
 table documents measured states, not isolated domain or resolution effects.
 No thermal equilibrium or resolution convergence is claimed.
 
+The density contrast at the **curved** tau_R=1 surface is evaluated
+column by column: integrate rho*kappa_R*dz downward from the top,
+linearly interpolate density between cell centers bracketing tau_R=1,
+then take the horizontal standard deviation divided by the horizontal
+mean. All columns cross unity in these four archived snapshots. The
+coefficient of variation is 0.0663, 0.0907, 0.1079, and 0.0813 for
+adopted96, extended96, adopted48, and extended48 respectively. The
+corresponding 99th/1st percentile density ratios are 1.312, 1.437,
+1.629, and 1.447. These are different snapshots at different times,
+and the contrast is **not** the density variation on a flat z plane.
+The reduction and source JSON hashes are in
+'convection_tau1_density_contrast.py' and
+'convection_tau1_density_contrast.csv'.
+
 `convection_vertical_profiles.py` reads paired full HDF, horizontally
 averages T and rho, and imports the archived columnwise Rosseland optical
 depth integrated from the top. It reconstructs cell-centered FLD flux
@@ -223,7 +244,9 @@ New artifacts in this directory: `collapse_peak_temperature_audit.py`,
 `collapse_archive_all_peaks.sbatch`, `collapse_select_accepted_peaks.py`,
 `all_snapshot_paths.txt`, `all_snapshot_peaks.csv`,
 `accepted_snapshot_peaks_extended.csv`, `reader_sha256.txt`,
-`convection_vertical_profiles.py`, four
+`convection_vertical_profiles.py`,
+`convection_tau1_density_contrast.py`,
+`convection_tau1_density_contrast.csv`, four
 `*_vertical_profiles.csv`, `convection_vertical_flux_profiles.pdf`,
 `convection_energy_ledger.py`, two `*_energy_ledger.csv`,
 `energy_ledger_summary.json`, `convection_energy_ledger.pdf`.

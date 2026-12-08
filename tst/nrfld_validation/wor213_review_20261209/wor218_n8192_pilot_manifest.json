@@ -1,0 +1,284 @@
+{
+  "analysis_dependency_hashes": {
+    "diagnose_mach5_convergence.py": "b6bc9dad35825c299537802fd7a1a42bda1898f142ca859373ea73c1e0c124e3",
+    "nrfld_validation/acceptance.py": "01f994a0eed7bbe03258376b60744272408b7145c0f6ed67b8a0048c11757a20",
+    "nrfld_validation/report_style.py": "b203e3ca374cd4abcda636716858d3498ae2a8f6849b539dca1bac9ffaa0ecfd",
+    "plots/plot_radiative_shock.py": "f8b8836590e0be8378412bd2a3fc7ac9614ed77320c47c529bfc9f9c66f53434",
+    "radiative_shock_validation.py": "bf085a4659689d1768d5a02aa20cfbd57b3cca4bc7de4f79d3cc708e6f34c2ce"
+  },
+  "analysis_script_sha256": "bf085a4659689d1768d5a02aa20cfbd57b3cca4bc7de4f79d3cc708e6f34c2ce",
+  "analytic_references": {
+    "mach5": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46"
+  },
+  "artifacts": {},
+  "build": {
+    "binary_sha256": "23b050eb8f895717751d95086998b8c7dfcfb622ac2dd4196b41059f9e111ad3",
+    "configuration": {
+      "compilation_command": "mpicxx -O3 -std=c++11 -O3   -lhdf5",
+      "compiler": "g++",
+      "coordinate_system": "cartesian",
+      "cosmic_ray_diffusion": "OFF",
+      "cosmic_ray_transport": "OFF",
+      "equation_of_state": "adiabatic",
+      "fft": "OFF",
+      "fld_with_newton-raphson": "ON",
+      "floating-point_precision": "double",
+      "general_relativity": "OFF",
+      "hdf5_output": "ON",
+      "hdf5_precision": "single",
+      "implicit_radiation": "OFF",
+      "magnetic_fields": "OFF",
+      "mpi_parallelism": "ON",
+      "number_of_ghost_cells": "2",
+      "openmp_parallelism": "OFF",
+      "problem_generator": "nrfld_radiative_shock",
+      "radiative_transfer": "OFF",
+      "relativistic_dynamics": "OFF",
+      "riemann_solver": "hllc_fld",
+      "self-gravity": "OFF",
+      "super-time-stepping": "OFF",
+      "this_athena++_executable_is_configured_with": ""
+    },
+    "source_sha256": "ddbeb42760bd2ae4bb618b61d7c69e76007f3a542bf82383f8996e6e258cebaf"
+  },
+  "case": "radiative_shock_validation",
+  "case_inputs": {
+    "mach5": {
+      "dx_cm": 1.46484375,
+      "effective_settings": {
+        "comment/configure": "--prob=nrfld_radiative_shock --eos=adiabatic -nrmgfld -hdf5 -mpi",
+        "comment/note": "Quasi-1D 3D mesh; transverse extent keeps cells cubic for NR-FLD multigrid.",
+        "comment/problem": "Non-equilibrium radiative shock for NR-FLD",
+        "comment/reference": "Zhang et al. 2011 section 6.6, Mach 2 and Mach 5 shocks",
+        "fld/cut_diff": "false",
+        "fld/fixed_flux_limiter": "true",
+        "fld/include_radiation_force": "true",
+        "fld/is_couple": "true",
+        "fld/only_rad": "false",
+        "fld/output_defect": "true",
+        "hydro/egas_unit": "1.0",
+        "hydro/gamma": "1.666666666667",
+        "hydro/leng_unit": "1.0",
+        "hydro/mu": "1.0",
+        "hydro/rho_unit": "1.0",
+        "job/problem_id": "radshock_mach5_amr",
+        "mesh/derefine_count": "5",
+        "mesh/ix1_bc": "user",
+        "mesh/ix2_bc": "periodic",
+        "mesh/ix3_bc": "periodic",
+        "mesh/numlevel": "2",
+        "mesh/nx1": "4096",
+        "mesh/nx2": "4",
+        "mesh/nx3": "4",
+        "mesh/ox1_bc": "user",
+        "mesh/ox2_bc": "periodic",
+        "mesh/ox3_bc": "periodic",
+        "mesh/refinement": "adaptive",
+        "mesh/x1max": "2000.0",
+        "mesh/x1min": "-4000.0",
+        "mesh/x2max": "2.9296875",
+        "mesh/x2min": "-2.9296875",
+        "mesh/x3max": "2.9296875",
+        "mesh/x3min": "-2.9296875",
+        "meshblock/nx1": "4",
+        "meshblock/nx2": "4",
+        "meshblock/nx3": "4",
+        "nrfld/failure_policy": "abort",
+        "nrfld/fas": "false",
+        "nrfld/ix1_bc": "user",
+        "nrfld/ix2_bc": "periodic",
+        "nrfld/ix3_bc": "periodic",
+        "nrfld/linear_solver": "fgmres",
+        "nrfld/mgmode": "FMG",
+        "nrfld/npostsmooth": "2",
+        "nrfld/npresmooth": "2",
+        "nrfld/nr_threshold": "1e-8",
+        "nrfld/omega": "1.0",
+        "nrfld/ox1_bc": "user",
+        "nrfld/ox2_bc": "periodic",
+        "nrfld/ox3_bc": "periodic",
+        "nrfld/smoother": "jacobi-rb",
+        "nrfld/threshold": "1e-10",
+        "output1/dcycle": "1",
+        "output1/file_type": "hst",
+        "output2/dt": "-1",
+        "output2/file_type": "hdf5",
+        "output2/ghost_zones": "false",
+        "output2/id": "prim_x",
+        "output2/variable": "prim",
+        "output2/x2_slice": "0.0",
+        "output2/x3_slice": "0.0",
+        "output3/dt": "1e-12",
+        "output3/file_type": "hdf5",
+        "output3/ghost_zones": "false",
+        "output3/id": "uov_x",
+        "output3/variable": "uov",
+        "output3/x2_slice": "0.0",
+        "output3/x3_slice": "0.0",
+        "output4/dt": "1e60",
+        "output4/file_type": "rst",
+        "problem/amr_curvature_eps": "0.02",
+        "problem/amr_curvature_threshold": "0.8",
+        "problem/amr_derefine_threshold": "0.2",
+        "problem/chi_R": "0.848902",
+        "problem/force_lambda_one_third": "true",
+        "problem/kappa_P": "3.92664e-5",
+        "problem/problem_type": "mach5",
+        "problem/use_amr_refinement": "true",
+        "problem/x_discont": "0.0",
+        "time/cfl_number": "0.3",
+        "time/integrator": "rk2",
+        "time/ncycle_out": "100",
+        "time/nlim": "100",
+        "time/tlim": "0.04",
+        "time/xorder": "2"
+      },
+      "input_sha256": "8b8ac99fcb1ecde174d15d50bf91395a982fce86a16a87c752ec79b3baf80c43",
+      "layout": "amr",
+      "ranks": 128,
+      "resolution": [
+        4096,
+        4,
+        4
+      ]
+    }
+  },
+  "commands": {
+    "records": [
+      {
+        "command": "/home/mizutaniks/.conda/envs/py311env/bin/python /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build_source/configure.py --prob=nrfld_radiative_shock --eos=adiabatic -nrmgfld -hdf5 -mpi --cflag=-O3",
+        "cwd": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build_source",
+        "elapsed_seconds": 0.11561356900347164,
+        "finished_at": "2026-12-08T16:59:02.026493+00:00",
+        "log": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/configure.log",
+        "phase": "configure",
+        "returncode": 0,
+        "started_at": "2026-12-08T16:59:01.910886+00:00",
+        "status": "passed",
+        "timeout_seconds": 900.0
+      },
+      {
+        "command": "make -j8",
+        "cwd": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build_source",
+        "elapsed_seconds": 19.580431226000655,
+        "finished_at": "2026-12-08T16:59:21.607000+00:00",
+        "log": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build.log",
+        "phase": "build",
+        "returncode": 0,
+        "started_at": "2026-12-08T16:59:02.026626+00:00",
+        "status": "passed",
+        "timeout_seconds": 900.0
+      },
+      {
+        "command": "mpirun -np 1 /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build_source/bin/athena -c",
+        "cwd": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build",
+        "elapsed_seconds": 2.526647894999769,
+        "finished_at": "2026-12-08T16:59:24.133868+00:00",
+        "log": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/config.log",
+        "phase": "binary_config",
+        "returncode": 0,
+        "started_at": "2026-12-08T16:59:21.607270+00:00",
+        "status": "passed",
+        "timeout_seconds": 30.0
+      },
+      {
+        "command": "/usr/bin/time -v -o /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/cases/mach5/resources.txt mpirun -np 128 /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/build/build_source/bin/athena -i /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/cases/mach5/input.used -d /work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/cases/mach5/output",
+        "cwd": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/cases/mach5",
+        "elapsed_seconds": 94.7722726169959,
+        "finished_at": "2026-12-08T17:00:59.096362+00:00",
+        "log": "/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100/cases/mach5/run.log",
+        "phase": "run_mach5",
+        "returncode": 0,
+        "started_at": "2026-12-08T16:59:24.324096+00:00",
+        "status": "passed",
+        "timeout_seconds": 1200.0
+      }
+    ]
+  },
+  "environment": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "finished_at": null,
+  "git": {
+    "branch": null,
+    "commit": null,
+    "dirty": null,
+    "status": []
+  },
+  "host": {
+    "cpu_count": 224,
+    "hostname": "cna135",
+    "platform": "Linux-4.18.0-553.193.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "python": "3.11.11"
+  },
+  "input": {},
+  "metrics": {
+    "mach5": {
+      "execution": {
+        "cycles": 100,
+        "final_output_sha256": "e293fff9d24b3ee85ef39b7c1233ff912c4f41f000082dce37971716d5b594ba",
+        "max_rss_kib_launcher": 10256,
+        "mesh_levels_final": [
+          0,
+          1
+        ],
+        "meshblocks_final": 1026,
+        "snapshots": 102,
+        "solver": {
+          "backward_retry_accepted": 0,
+          "cycles": 104,
+          "direct_converged": 104,
+          "fgmres_calls": 200,
+          "global_cycles": 100,
+          "good": true,
+          "max_final_l2": 4.6616232241944924e-12,
+          "max_final_point": 4.2186864935950764e-10,
+          "nr_status_count": 104,
+          "relaxed_accepted": 0,
+          "strict_converged": 104
+        },
+        "time": 2.646014945639763e-05,
+        "wall_seconds": 94.75999999999999
+      }
+    }
+  },
+  "provenance": {
+    "analysis": {
+      "git": {
+        "branch": null,
+        "commit": null,
+        "dirty": null,
+        "status": []
+      },
+      "repository": "/work/mizutaniks/wor218_n8192_20261209/source"
+    },
+    "calculation": null
+  },
+  "repository": "/work/mizutaniks/wor218_n8192_20261209/source",
+  "resources": {
+    "max_cores": 128
+  },
+  "schema_version": 2,
+  "started_at": "2026-12-08T16:58:58.332388+00:00",
+  "status": "exploratory_cycle_limit",
+  "termination": {
+    "reached_cycle": null,
+    "reached_time": null,
+    "reason": "created"
+  },
+  "toolchain": {
+    "binary_configuration": null,
+    "compiler": {
+      "command": "g++",
+      "path": "/usr/bin/g++",
+      "returncode": 0,
+      "version": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-18)"
+    },
+    "mpi_launcher": {
+      "command": "mpirun",
+      "path": "/work/opt/intel/oneapi/mpi/2021.15/bin/mpirun",
+      "returncode": 0,
+      "version": "Intel(R) MPI Library for Linux* OS, Version 2021.15 Build 20250213 (id: d233448)"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+# WOR-218: Mach-5 N8192-equivalent refinement feasibility
+
+This is an optional precision extension. No N8192 physical accuracy
+claim is made from a pilot. The existing WOR-100 N4096 one-level AMR
+result used an older source tree `65239ffcc43a631862051e0ce9155689ea838132`;
+its t=0.04 s profile remains a historical comparison, not a
+source-matched spatial-convergence pair with the present fixed code.
+WOR-208 found the existing spike to occupy only about two finest cells
+and documented cell averaging and subcell phase effects; the current
+paper's bulk shock claim does not require N8192.
+
+The new source is exactly the immutable execution commit
+`54494e9ee31c8abf87e2a7b9429748516383dd5d`,
+`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf`, transferred
+to XD as a Git archive with SHA-256
+`f15df0813865f94907324160c92d28d7575e4bb6d64354b4fbe08400ed4cdb15`.
+The radiative-shock PGen SHA-256
+`cd2d9fd0c110b6264a17e5785d9b832a04602de27819aebaebabec7e80b90f9c`
+matches the old WOR-100 PGen byte for byte. Build: double precision,
+g++/mpicxx `-O3`, MPI, HDF5 single-precision output, native Newton /
+FGMRES+MG. The binary SHA-256 is
+`23b050eb8f895717751d95086998b8c7dfcfb622ac2dd4196b41059f9e111ad3`.
+
+## One-level AMR pilot, root N4096
+
+The base mesh doubles WOR-100's x resolution from 2048 to 4096 over
+the unchanged x-domain [-4000,2000] cm. The transverse 4×4 domain
+width halves to keep cubic root cells; one adaptive level gives
+`dx_min=0.732421875` cm, N8192-equivalent. The input diff from the
+old N4096-AMR case contains only this geometry plus pilot cycle/output
+controls. Mach 5 physics, boundary conditions, material parameters,
+CFL=0.3, `tlim=0.04 s`, fixed limiter, and input solver settings
+`nr_threshold=1e-8` and `threshold=1e-10` are unchanged. The
+actual FGMRES target printed in the pilot is `1e-8`.
+The effective pilot input SHA-256 is
+`8b8ac99fcb1ecde174d15d50bf91395a982fce86a16a87c752ec79b3baf80c43`.
+
+XD M-test-a job 359420 used two exclusive nodes and 128 ranks. The
+100-cycle pilot reached t=2.64601494564e-5 s in 94.76 s wall with
+diagnostic HDF every step; this wall rate includes heavy I/O. It had
+1026 final MeshBlocks and levels 0/1, all 104 recorded Newton solves
+strictly converged, 200 FGMRES calls, no relaxed acceptance, and positive
+gas/radiation fields. This is sizing only. The largest recorded
+Slurm job-step MaxRSS was 12,506,236 KiB; it is an aggregate step
+record, not peak RSS per MPI rank. Exact pilot input, manifest, summary,
+Slurm record, module list and logs are in
+`/home/kosuke/simulation/wor213_runs_20261209/wor218_pilot_359420`;
+full HDF remains on XD at
+`/work/mizutaniks/wor218_n8192_20261209/output/fixed_n8192_pilot100`.
+
+The base-N4096 multigrid setup logs a coarse level of 1024×1×1 and
+warns that this coarsest solve is inefficient. Job 359422 repeated a
+400-cycle interval with suppressed HDF output. It reached
+`t=1.00355016649e-4 s` in 251.70 s solver-launch wall,
+or 0.6293 s/global cycle, with strict convergence and no fatal text.
+Its job-step MaxRSS was 11,957,912 KiB. Taking the observed early
+`dt≈2.5e-7 s` as a rough bound gives about 160,000 cycles and 28 h
+on two nodes to reach `t=0.04 s`; this is a **sizing estimate**, not
+an observed full-run runtime. Late dt and AMR load may change.
+XD job 359423 tested a two-level AMR alternative based on root N2048
+with unchanged root geometry and `numlevel=3`. It ran 100 cycles
+to `t=2.64601617942e-5 s` in 36.92 s on two nodes/128 ranks,
+with 104/104 physical Newton solves strictly converged; five
+`dt_zero_initialization` statuses are excluded from that denominator.
+There was no fatal text. The initial HDF
+contains levels 0/1/2 and measured `dx_min=0.7324219` cm.
+The final restart has 589 blocks: 509 at root, 16 at level 1,
+and 64 at level 2. Thus the finest level persists through the pilot.
+`wor218_restart_levels.py` reads that restart's MeshBlock ID list
+without loading its cell data. Job 359425 measured a sparse 400-cycle
+interval on four nodes/256 ranks in 105.95 s, or 0.2649 s/step.
+The early-dt extrapolation is then about 11.8 h to `t=0.04 s`;
+MPI scaling from two to four nodes is weak for this small cross-section.
+Job 359427 tested a root-N1024, three-level AMR option with the same
+finest cell width. It completed 100 cycles in 30.28 s on two nodes;
+the final restart has 585 blocks, including 256 on level 3, and the
+last dt is 2.48469477e-7 s. All 104 physical Newton solves converged;
+the seven other status lines are dt-zero initialization. Its smaller
+root grid reduces the MG coarse level, but more cells occupy the
+finest level. Job 359428 measures a sparse 400-cycle interval on four
+nodes/256 ranks to assess its full-run feasibility.
+
+No result from either pilot enters a Mach-5 convergence plot. A formal
+N4096→N8192 trend with fixed source would additionally require a
+fixed-source N4096 reference at the same physical endpoint and a
+steady-state/phase/cell-average analysis. Previous older-source
+N4096 data alone cannot establish that trend.
