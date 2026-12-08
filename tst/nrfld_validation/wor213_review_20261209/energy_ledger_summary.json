@@ -1,0 +1,55 @@
+{
+  "extended96": {
+    "start": 91000.0,
+    "end": 94098.1,
+    "samples": 6197,
+    "span": 3098.100000000006,
+    "transport_integral": 5.477429954558282,
+    "storage_endpoint": 5.641483068467366,
+    "cumulative_residual_end": -0.16405311390908395,
+    "mean_residual_Fsun": -5.295281427619626e-05,
+    "max_absolute_cumulative_residual": 0.18039072072897966,
+    "source_histories": [
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_357985.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358227.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358228.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358229.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358238.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358239.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358240.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358245.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358260.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358261.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358262.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358263.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358344.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358345.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358346.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358347.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_continue_358348.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended96_relax_358004.hst"
+    ]
+  },
+  "extended48": {
+    "start": 97053.5,
+    "end": 97630.0,
+    "samples": 1154,
+    "span": 576.5,
+    "transport_integral": -1.555544564434889,
+    "storage_endpoint": -1.67363997697884,
+    "cumulative_residual_end": 0.11809541254395084,
+    "mean_residual_Fsun": 0.0002048489376304438,
+    "max_absolute_cumulative_residual": 0.1305993110382509,
+    "source_histories": [
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_357993.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358295.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358296.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358297.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358298.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358299.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358300.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_continue_358301.hst",
+      "/home/kosuke/simulation/test/wor212_upper_extension_interim_20261208/data/histories/wor212_extended48_relax_358006.hst"
+    ]
+  }
+}
