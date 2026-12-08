@@ -50,6 +50,9 @@ class Case:
 
 CASES = (
     Case("n128_d2", divisor=2),
+    Case("n128_d0p1", divisor=0.1),  # C_rad = 10 diagnostic
+    Case("n128_d1", divisor=1),      # C_rad = 1
+    Case("n128_d10", divisor=10),    # C_rad = 0.1
     Case("n128_d20"),
     Case("n128_d100", divisor=100),
     Case("n256_fixed_dt", nx=256, fixed_dt=REFERENCE_DT),

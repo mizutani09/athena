@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "5ce6bb17b8ed5660649620a2af35a3e0cbd788f0d197e6df65c90196da984089",
+  "source_inventory_sha256": "bf936e8fe59bd292ded444c5bc99976a2bc36228048f59f0fbfb901c0d5fc0d0",
+  "roots": [
+    "/home/kosuke/simulation/wor213_runs_20261209/streaming_c10_pilot",
+    "/home/kosuke/simulation/wor213_runs_20261209/streaming_courant_sweep"
+  ]
+}

@@ -205,7 +205,8 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
         || MAGNETIC_FIELDS_ENABLED || GENERAL_EOS || !NON_BAROTROPIC_EOS
         || std::string(COORDINATE_SYSTEM) != "cartesian"
         || pmb->pmy_mesh->multilevel
-        || (!fixed_flux_limiter && std::string(PROBLEM_GENERATOR) != "nrfld_shock_tube")) {
+        || (!fixed_flux_limiter && std::string(PROBLEM_GENERATOR) != "nrfld_shock_tube"
+            && std::string(PROBLEM_GENERATOR) != "nrfld_streaming_front")) {
       std::stringstream msg;
       msg << "stage_diagnostics requires a uniform Cartesian ideal-gas "
           << "hydro mesh, fixed limiter (or nrfld_shock_tube), and valid sampling settings.";

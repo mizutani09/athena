@@ -1,0 +1,168 @@
+{
+  "fixed_solver_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_solver_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "verification_pgen_sha256": "390e36269e733ad4e665ef49eba1124bf947ba397f27b22fb72f56581c3ec16f",
+  "input_sha256": "a8e87690499918d581acfe2aa953408251dd55ea3049238561aa59f8ad53fb7e",
+  "binary_sha256": "f05f0cc53d3d9f5e992545584f8d365bbbc4257cfd7b03d90d3974401ab499b5",
+  "binary_configuration": "This Athena++ executable is configured with:\n  Problem generator:          nrfld_magnetosonic_verify\n  Coordinate system:          cartesian\n  Equation of state:          adiabatic\n  Riemann solver:             hlld_fld\n  Magnetic fields:            ON\n  Relativistic dynamics:      OFF \n  General relativity:         OFF \n  Radiative Transfer:         OFF\n  Implicit Radiation:         OFF\n  Cosmic Ray Transport:       OFF\n  Cosmic Ray Diffusion:       OFF\n  FLD with Newton-Raphson:    ON\n  Self-Gravity:               OFF\n  Super-Time-Stepping:        OFF\n  Floating-point precision:   double\n  Number of ghost cells:      2\n  MPI parallelism:            ON\n  OpenMP parallelism:         OFF\n  FFT:                        OFF\n  HDF5 output:                ON\n  HDF5 precision:             double\n  Compiler:                   g++\n  Compilation command:        mpicxx -O3 -std=c++11 -O3   -lhdf5\n",
+  "runs": [
+    {
+      "case": "wave_n16_quarter",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n16_quarter",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=16",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.5",
+        "mesh/x3max=0.5",
+        "problem/dt=0.0068048925268130228",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_n16_baseline",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n16_baseline",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=16",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.5",
+        "mesh/x3max=0.5",
+        "problem/dt=0.0068048925268130228",
+        "time/tlim=0.54439140214504178",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_n32_quarter",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n32_quarter",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=32",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.25",
+        "mesh/x3max=0.25",
+        "problem/dt=0.0034024462634065114",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_n32_baseline",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n32_baseline",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=32",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.25",
+        "mesh/x3max=0.25",
+        "problem/dt=0.0034024462634065114",
+        "time/tlim=0.54439140214504178",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_n64_quarter",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n64_quarter",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.0017012231317032557",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_n64_baseline",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_n64_baseline",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.0017012231317032557",
+        "time/tlim=0.54439140214504178",
+        "time/nlim=10000"
+      ]
+    },
+    {
+      "case": "wave_control_b0",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_control_b0",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.0017012231317032557",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000",
+        "problem/b1=0",
+        "problem/b2=0"
+      ]
+    },
+    {
+      "case": "wave_control_tiny_rad",
+      "directory": "/home/kosuke/simulation/wor213_runs_20261209/wave_final_v2/wave_control_tiny_rad",
+      "valid": true,
+      "exit_code": 0,
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor213_verification_20261209/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.0017012231317032557",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000",
+        "hydro/rho_unit=0.001",
+        "hydro/egas_unit=8314510000",
+        "problem/kappa_p=0.01",
+        "problem/kappa_r=10"
+      ]
+    }
+  ]
+}

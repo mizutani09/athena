@@ -1,0 +1,93 @@
+<job>
+problem_id = rmhd_wave
+
+<time>
+cfl_number = 0.2
+nlim = 10000
+tlim = 0.54
+integrator = vl2
+xorder = 2
+ncycle_out = 1000
+
+<mesh>
+nx1 = 16
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 8
+x2min = 0.0
+x2max = 0.5
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 8
+x3min = 0.0
+x3max = 0.5
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 8
+nx2 = 8
+nx3 = 8
+
+<hydro>
+gamma = 1.6666666666666667
+rho_unit = 1.0e-7
+egas_unit = 8.31451e5
+leng_unit = 1.0e8
+mu = 1.0
+dfloor = 1.0e-12
+pfloor = 1.0e-12
+
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+radiation_pressure_in_riemann = true
+const_opacity = 0.4
+include_mixed_frame_terms = true
+mixed_frame_transport = true
+
+<nrfld>
+mgmode = MGI
+fas = false
+linear_solver = fgmres
+threshold = 1.0e-8
+fgmres_threshold = 1.0e-8
+nr_threshold = 1.0e-8
+failure_policy = abort
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+
+<problem>
+dt = 0.006
+rho0 = 1.0
+p0 = 1.0
+b1 = 1.0
+b2 = 1.0
+amplitude = 1.0e-5
+kappa_p = 1.0e2
+kappa_r = 1.0e5
+
+<output1>
+file_type = hst
+dcycle = 10000
+data_format = %.17e
+
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dcycle = 10000
+
+<output3>
+file_type = hdf5
+id = rad
+variable = uov
+dcycle = 10000
