@@ -1,0 +1,208 @@
+{
+  "binary_sha256": "1f4e018ac29c08ff9521bedcda4285ca1b53830961d5ad5d7e6e31d3875351bb",
+  "source_input_sha256": "f66b47090c2c21a3ea99a383f0cedb9af18cb6b20bcf9e8da38c1a7c3f3f740a",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "build_flags": "--prob=nrfld_diff_amr_interface -nrmgfld -hdf5 -h5double -mpi --ccmd=mpicxx; O3 double",
+  "formula": "Er=1+0.05*cos(2*pi*x); D=c/(3*kappa*rho), kappa=4, rho=1; BE temporal factors from HDF times",
+  "results": [
+    {
+      "name": "n32_amr",
+      "n": 32,
+      "kind": "amr",
+      "input_sha256": "bfb2b18dce3d62d6795b975db0271392cf51d114cb109111773949b52937837e",
+      "steps": 3,
+      "newton_solves": 3,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 18,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.062499999999999986,
+        "min_er": 0.9500802803482191
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 3,
+        "blocks": 18,
+        "l1": 7.086657622390469e-07,
+        "linf": 3.6958108875495554e-06,
+        "interface_l1": 1.1084082093826275e-06,
+        "integral": 0.0625,
+        "min_er": 0.9504473938048006
+      },
+      "max_interface_flux_mismatch": 1.5269602478114168e-14,
+      "interface_ledger_groups": 6,
+      "sum_global_diffusion_ledger": 4.695170214669897e-20,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n32_amr"
+    },
+    {
+      "name": "n32_uniform",
+      "n": 32,
+      "kind": "uniform",
+      "input_sha256": "9446d4d5b30a4bb42a95f40f20ce2f25d5da395f0ce1b2d915a782fb25095ddd",
+      "steps": 3,
+      "newton_solves": 3,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 32,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.062499999999999965,
+        "min_er": 0.9500802803482191
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 3,
+        "blocks": 32,
+        "l1": 1.8716270201030172e-07,
+        "linf": 2.935224450162366e-07,
+        "interface_l1": 5.698764951600488e-08,
+        "integral": 0.062499999999999986,
+        "min_er": 0.9504473938048021
+      },
+      "max_interface_flux_mismatch": null,
+      "interface_ledger_groups": 0,
+      "sum_global_diffusion_ledger": -2.1674716988303553e-23,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n32_uniform"
+    },
+    {
+      "name": "n64_amr",
+      "n": 64,
+      "kind": "amr",
+      "input_sha256": "7955ee98c2d3d87a8e659cb7af3f4ccefa4924eff2be6abd81d92cc4b695ba23",
+      "steps": 5,
+      "newton_solves": 5,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 36,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.015625000000000003,
+        "min_er": 0.950020077342516
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 5,
+        "blocks": 36,
+        "l1": 1.7959745793718132e-07,
+        "linf": 1.1300106462774906e-06,
+        "interface_l1": 5.178423777285612e-07,
+        "integral": 0.015625000000000003,
+        "min_er": 0.9503880740964077
+      },
+      "max_interface_flux_mismatch": 3.048997974615791e-14,
+      "interface_ledger_groups": 10,
+      "sum_global_diffusion_ledger": 1.041603921902672e-20,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n64_amr"
+    },
+    {
+      "name": "n64_uniform",
+      "n": 64,
+      "kind": "uniform",
+      "input_sha256": "95d94c154d84a405464447dfd18df1e6ddae09436f126a4689ea29454908876b",
+      "steps": 5,
+      "newton_solves": 5,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 64,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.015624999999999998,
+        "min_er": 0.950020077342516
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 5,
+        "blocks": 64,
+        "l1": 4.685784224349454e-08,
+        "linf": 7.357457099121945e-08,
+        "interface_l1": 7.202882401635691e-09,
+        "integral": 0.015624999999999998,
+        "min_er": 0.9503880740964077
+      },
+      "max_interface_flux_mismatch": null,
+      "interface_ledger_groups": 0,
+      "sum_global_diffusion_ledger": -5.2458114237493767e-23,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n64_uniform"
+    },
+    {
+      "name": "n128_amr",
+      "n": 128,
+      "kind": "amr",
+      "input_sha256": "69c040b280a8b1ec36d01f1305a6ab995e3b197baab05469731248d03bb6ec46",
+      "steps": 10,
+      "newton_solves": 10,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 72,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.003906250000000001,
+        "min_er": 0.9500050197891929
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 10,
+        "blocks": 72,
+        "l1": 4.5195724925149033e-08,
+        "linf": 3.165898981860593e-07,
+        "interface_l1": 2.1142170450461073e-07,
+        "integral": 0.003906250000000001,
+        "min_er": 0.950373318153268
+      },
+      "max_interface_flux_mismatch": 4.550683614333125e-14,
+      "interface_ledger_groups": 20,
+      "sum_global_diffusion_ledger": 1.636019787492399e-20,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n128_amr"
+    },
+    {
+      "name": "n128_uniform",
+      "n": 128,
+      "kind": "uniform",
+      "input_sha256": "64a865532f09fc1d742c5c5609864b32d8b9bafbf20c4ffd8792547325088939",
+      "steps": 10,
+      "newton_solves": 10,
+      "mu": 2.4656941357418303,
+      "initial": {
+        "time": 0.0,
+        "cycle": 0,
+        "blocks": 128,
+        "l1": 0.0,
+        "linf": 0.0,
+        "interface_l1": 0.0,
+        "integral": 0.0039062499999999996,
+        "min_er": 0.9500050197891929
+      },
+      "final": {
+        "time": 0.003,
+        "cycle": 10,
+        "blocks": 128,
+        "l1": 1.1723784936780446e-08,
+        "linf": 1.8413829572239138e-08,
+        "interface_l1": 9.032516956608561e-10,
+        "integral": 0.00390625,
+        "min_er": 0.9503733181532683
+      },
+      "max_interface_flux_mismatch": null,
+      "interface_ledger_groups": 0,
+      "sum_global_diffusion_ledger": -7.810152102020457e-24,
+      "run_path": "/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2/n128_uniform"
+    }
+  ]
+}

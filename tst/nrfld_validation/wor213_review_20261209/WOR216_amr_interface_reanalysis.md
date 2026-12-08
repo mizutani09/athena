@@ -1,7 +1,10 @@
 # WOR-216: coarse–fine interface error reanalysis
 
-Status: existing WOR-206 data reanalyzed; spatial convergence order and a
-direct numeric face-flux ledger remain unmeasured. Do not claim either.
+Status: existing WOR-206 data reanalyzed, then a new smooth fixed-interface
+diffusion convergence study completed with the fixed production solver.
+The new study measures spatial order and discrete common-face cancellation
+for its own smooth fixed-limiter case; the earlier nonlinear thermal-wave
+front comparison remains a separate single-resolution result.
 
 ## Source data and comparison
 
@@ -76,7 +79,91 @@ error near the fixed x=50 cm coarse–fine interface. Uniform fine cells were
 conservatively averaged onto each AMR leaf cell before subtraction; points
 show individual cells in the central transverse patch.*
 
-Adoption: the conservation and matched-grid comparison may support the
-Discussion with explicit source provenance. A quantitative spatial-order
-claim requires a new multiresolution smooth-interface study using the fixed
-final code; a direct face-flux claim requires a flux diagnostic.
+Adoption: the earlier conservation and matched-grid comparison may support
+the Discussion with explicit source provenance. The following new study
+supplies smooth-interface spatial-order and direct discrete-flux tests.
+
+## Fixed-code smooth-interface convergence study (2026-12-09)
+
+The existing `nrfld_diff_amr_interface` PGen was built from review branch
+commit `650eef8d85298945e9696b0c34dd5b67884a8c37`, whose base is the
+fixed paper commit `54494e9ee31c8abf87e2a7b9429748516383dd5d` with
+`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf`. Differences
+under `src/` before this build consist only of two unrelated verification
+PGens and a read-only streaming diagnostic permission in `fld.cpp`; the
+diffusion PGen and solver arithmetic are unchanged. The MPI O3 double /
+double-HDF binary SHA-256 is
+`1f4e018ac29c08ff9521bedcda4285ca1b53830961d5ad5d7e6e31d3875351bb`.
+Full build command and every input/command/binary hash are in
+`wor216_smooth_manifest.json` and the local run tree
+`/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v2`.
+
+The 3-D Cartesian periodic domain has x in [0,1], transverse lengths
+`8/N`, cubic cells, cubic 8³ MeshBlocks, and a static refined slab
+0.25≤x≤0.75 spanning the transverse domain. The radiation field is the
+exact initial **cell average** of `E_r=1+0.05 cos(2πx)`. Density is uniform,
+opacity is constant 4, limiter fixed at 1/3, radiation-only diffusion is
+used, and c, units and all solver settings follow the saved input. The
+gradient is nonzero at both fixed coarse–fine interfaces. The paired
+uniform control uses `2N×16×16` cells with the same finest spacing as the
+AMR run (`N×8×8` root, one refinement level). The common final time is
+0.003 code units. The reference is the analytic cosine **cell average** on
+every leaf, with continuum eigenvalue `μ=[c/(3κρ)](2π)²` and a product of
+`(1+μ Δt_j)⁻¹` over the actual output timesteps. This matches the code's
+backward-Euler time discretization and isolates spatial error. The final
+fractional timestep is included from the measured output times. No
+continuum point value was compared against a numerical cell average.
+
+| Root N | Finest Nx | Steps | AMR L1 | uniform L1 | AMR interface-band L1 | AMR max face mismatch |
+|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 64 | 3 | 7.08666e-7 | 1.87163e-7 | 1.10841e-6 | 1.53e-14 |
+| 64 | 128 | 5 | 1.79597e-7 | 4.68578e-8 | 5.17842e-7 | 3.05e-14 |
+| 128 | 256 | 10 | 4.51957e-8 | 1.17238e-8 | 2.11422e-7 | 4.55e-14 |
+
+The volume-weighted global AMR L1 observed orders are 1.980 and 1.991;
+the uniform controls give 1.998 and 1.999. The AMR error is roughly 3.8
+times the uniform error at matched finest spacing. The interface-band
+values average cells within ±`2/N` of the two planes; because that band
+shrinks with N, they are local diagnostics, not a global order estimator.
+Initial field error is zero to HDF precision. All recorded Newton solves
+strictly converge, min radiation energy is 0.95037 or higher, the maximum
+absolute volume-integral change is 2.08e-17, and the summed diffusion
+ledger is at most 4.70e-20. The **actual post-commit face diagnostic** sums
+opposite integrated discrete face terms at x=.25 and .75 separately for
+each step; its worst relative mismatch is 4.55e-14. The diagnostic computes
+the flux from the solver's committed coefficients and state; it is not a
+gradient reconstruction from an HDF snapshot.
+
+The first local N=16 pilot was excluded because its 8-cell root blocks
+intersected the nominal refinement slab on both sides, making the entire
+domain fine and eliminating coarse–fine interfaces. This geometry finding,
+not an outlier filter, determined the N=32/64/128 matrix. The pilot remains
+in `/home/kosuke/simulation/wor213_runs_20261209/amr_smooth_study_v1`.
+
+Rebuild from the independent build worktree with:
+
+```bash
+python3 configure.py --prob=nrfld_diff_amr_interface -nrmgfld -hdf5 -h5double -mpi --ccmd=mpicxx
+make -j12
+python3 /home/kosuke/simulation/athena_wor213_verification_20261209/tst/nrfld_validation/wor213_review_20261209/wor216_smooth_interface_study.py \
+  --binary bin/athena --source-input inputs/radiation/athinput.nrfld_diff_amr_interface \
+  --out /tmp/wor216_smooth_rebuilt
+```
+
+The study script saves every input, command, log and HDF in the run tree.
+Small paper artifacts are `wor216_smooth_summary.csv`,
+`wor216_interface_cells_n{32,64,128}.csv`,
+`wor216_smooth_interface_convergence.pdf`, and
+`wor216_smooth_manifest.json`. Suggested supplemental caption:
+*Volume-weighted radiation-energy L1 error for a smooth periodic cosine
+diffusion mode crossing fixed coarse–fine interfaces at x=0.25 and 0.75.
+AMR and uniform runs share the same finest cell width; exact cell-averaged
+backward-Euler continuum values are the reference. The AMR sequence is
+nearly second order while the discrete common-face fluxes cancel to
+roundoff.*
+
+Paper adoption: the smooth fixed-limiter diffusion interface supports an
+approximately second-order spatial claim **for this controlled mode** and
+an explicit common-face conservation claim. The earlier nonlinear thermal
+wave supports its measured conservation and matched-uniform error only;
+its own spatial order and face-by-face flux values remain unmeasured.
