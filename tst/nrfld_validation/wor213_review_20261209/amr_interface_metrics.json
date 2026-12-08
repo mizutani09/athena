@@ -1,0 +1,12 @@
+{
+  "time_s": 1.0000000116860974e-07,
+  "cell_average_projection": true,
+  "Tgas": {
+    "volume_weighted_L1": 0.11728900378875551,
+    "Linf": 12.7342529296875
+  },
+  "Erad": {
+    "volume_weighted_L1": 9.41283268975809e-07,
+    "Linf": 0.00023102913223738142
+  }
+}
