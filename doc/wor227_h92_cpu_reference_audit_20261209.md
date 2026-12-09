@@ -13,8 +13,11 @@ and `athinput.nrfld_radiative_shock_mach5`. Both use quasi-1D 3D meshes and
 the native default FGMRES+MG path. The first XD shock build job `360221`
 stopped before running physics because HDF5 headers were absent after a
 module purge; dependent job `360222` was canceled. Both fixed and trial
-build runners now load the same `hdf5/1.14.5` module. Replacement builds
-are `360228` (fixed) and `360230` (trial), in independent directories under
+build runners first loaded `hdf5/1.14.5`; job `360228` then showed that the
+MPI build needs parallel-HDF5 API `H5Pset_fapl_mpio`. Its dependent job
+`360230` was canceled. The runner now loads `hdf5-parallel/1.14.5` for both
+variants; `h5pcc -showconfig` reports `Parallel HDF5: yes`. Replacement
+builds are `360231` (fixed) and `360232` (trial), in independent directories under
 `/work/mizutaniks/wor227/shock_ab_20261209/`.
 
 This branch starts at the published computation source

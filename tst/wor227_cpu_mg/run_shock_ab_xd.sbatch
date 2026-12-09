@@ -64,6 +64,8 @@ for label in A1 B1 B2 A2; do
   grep -q 'Terminating on cycle limit' stdout.log
   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 8
   sha256sum ./*.hst ./performance_rank*.json > output.sha256
+  find . -maxdepth 1 -type f -name '*.athdf' -print0 \
+    | xargs -0 -r sha256sum >> output.sha256
 done
 
 cmp -s "$job/runs/A1/"*.hst "$job/runs/B1/"*.hst \
