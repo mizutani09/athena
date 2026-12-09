@@ -147,9 +147,12 @@ def pulse_figure(normalize_velocity: bool = False) -> list[Path]:
     ax[3].set_xlabel(r"$x$ [cm]", fontsize=22)
     for axis in ax[2:]:
         axis.axhline(0, color="0.45", lw=1.2, zorder=0)
+    x_limits = (-512, 512) if normalize_velocity else (-120, 120)
     for axis in ax:
-        axis.set_xlim(-120, 120)
+        axis.set_xlim(*x_limits)
         style(axis)
+    if normalize_velocity:
+        ax[-1].set_xticks((-500, -250, 0, 250, 500))
     for axis in ax[:2]:
         axis.ticklabel_format(axis="y", style="sci", scilimits=(0, 0),
                               useMathText=True)

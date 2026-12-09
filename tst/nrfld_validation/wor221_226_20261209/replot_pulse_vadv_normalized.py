@@ -33,6 +33,8 @@ def main() -> None:
         "baseline_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
         "velocity_definition": "([v_moving(x+v_adv*t)-v_adv]-v_static(x))/v_adv",
         "v_adv_cm_per_s": PULSE_VADV,
+        "display_x_range_cm": [-512.0, 512.0],
+        "x_cell_centers_cm": [-508.0, 508.0],
         "script_sha256": sha(Path(__file__)),
         "source_csv_sha256": {order: sha(path) for order, path in PULSE.items()},
         "products_sha256": {p.name: sha(p) for p in [*figures, csv_path]},

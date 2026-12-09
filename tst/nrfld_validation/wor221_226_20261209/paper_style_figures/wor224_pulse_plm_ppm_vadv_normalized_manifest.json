@@ -4,14 +4,22 @@
   "baseline_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
   "velocity_definition": "([v_moving(x+v_adv*t)-v_adv]-v_static(x))/v_adv",
   "v_adv_cm_per_s": 1000000.0,
-  "script_sha256": "6d5722184ed8361a1a9ff9e954aeecd43be2c0f74fe2614e8a80491fc7393045",
+  "display_x_range_cm": [
+    -512.0,
+    512.0
+  ],
+  "x_cell_centers_cm": [
+    -508.0,
+    508.0
+  ],
+  "script_sha256": "30ba29ad0a9caa31b740d1b7aee2daa46cefec88fd0c99fd08215116aa2c7068",
   "source_csv_sha256": {
     "plm": "ceefa499164a3757a44938944f170b06d8f95f179c898575c104f05d474b1c32",
     "ppm": "115ecc21503ffe2b71e687c25b3548f5e289ad0ebd3365ad1ca5c1aa2e361362"
   },
   "products_sha256": {
-    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.pdf": "e58ddc167aade75b7305ee7e92b2fdfbaced228138242d1f87ae8049f11ac3dd",
-    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.png": "eb31da69a1d136ce4ff4a28beb2dae0b6b40095837fe49e9bae6bbb07dbfcc4a",
+    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.pdf": "056b029c536f52f079a8945766a1cfae7a40ee417e705f78ec3e6196bc0a4581",
+    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.png": "cb3664b25d2ec9a0acbfc21667d060e47a6822ab11a9c29c35d2e74492e5effd",
     "wor224_pulse_plm_ppm_delta_v_over_vadv.csv": "ad28327a0ba5e0fc47b1fe8b30377d872d51e8dbddce72ccce2fecf8374a56a2"
   },
   "max_abs_delta_v_over_vadv": {
