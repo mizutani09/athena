@@ -1,0 +1,111 @@
+<comment>
+problem = Non-equilibrium radiative shock for NR-FLD
+reference = Zhang et al. 2011 section 6.6, Mach 2 and Mach 5 shocks
+configure = --prob=nrfld_radiative_shock --eos=adiabatic -nrmgfld -hdf5 -mpi
+note = Quasi-1D 3D mesh; transverse extent keeps cells cubic for NR-FLD multigrid.
+
+<job>
+problem_id = radshock_mach5_amr
+
+<output1>
+file_type = hst
+dcycle = 100
+
+<output2>
+file_type = hdf5
+id = prim_x
+variable = prim
+dt = 0.002
+x2_slice = 0.0
+x3_slice = 0.0
+ghost_zones = false
+
+<output3>
+file_type = hdf5
+id = uov_x
+variable = uov
+dt = 0.002
+x2_slice = 0.0
+x3_slice = 0.0
+ghost_zones = false
+
+<output4>
+file_type = rst
+dt = 0.002
+
+<time>
+cfl_number = 0.3
+nlim = -1
+tlim = 0.04
+integrator = rk2
+xorder = 2
+ncycle_out = 1000
+
+<mesh>
+ix1_bc = user
+ox1_bc = user
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+nx1 = 1024
+x1min = -4000.0
+x1max = 2000.0
+nx2 = 4
+x2min = -11.71875
+x2max = 11.71875
+nx3 = 4
+x3min = -11.71875
+x3max = 11.71875
+refinement = adaptive
+numlevel = 4
+derefine_count = 5
+
+<meshblock>
+nx1 = 4
+nx2 = 4
+nx3 = 4
+
+<hydro>
+gamma = 1.666666666667
+rho_unit = 1.0
+egas_unit = 1.0
+leng_unit = 1.0
+mu = 1.0
+
+<nrfld>
+mgmode = FMG
+fas = false
+smoother = jacobi-rb
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-10
+nr_threshold = 1e-8
+ix1_bc = user
+ox1_bc = user
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+linear_solver = fgmres
+failure_policy = abort
+
+<fld>
+output_defect = true
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+fixed_flux_limiter = true
+
+<problem>
+problem_type = mach5
+x_discont = 0.0
+kappa_P = 3.92664e-5
+chi_R = 0.848902
+force_lambda_one_third = true
+use_amr_refinement = true
+amr_curvature_threshold = 0.8
+amr_curvature_eps = 0.02
+amr_derefine_threshold = 0.2

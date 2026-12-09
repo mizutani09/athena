@@ -117,3 +117,54 @@ N4096→N8192 trend with fixed source would additionally require a
 fixed-source N4096 reference at the same physical endpoint and a
 steady-state/phase/cell-average analysis. Previous older-source
 N4096 data alone cannot establish that trend.
+
+## Full-run submission after author request (2026-12-09)
+
+The author requested the continuation after reviewing the pilot. An
+initial 20-cycle restart smoke job `359724` numerically reached cycle
+420, wrote a final restart and terminated on the requested cycle limit,
+but its shell postcheck looked for a trailing space after `cycle=420`
+and returned exit 1. This was a **script check failure**, not a solver
+failure. Its dependent full job `359725` was cancelled before starting.
+The corrected smoke job is `359727` on M-test-a, using the same cycle-400
+pilot checkpoint. Full N8192-equivalent job `359729` was submitted to
+M-large-a with `afterok:359727`, four exclusive nodes and 256 ranks, a
+23-hour limit, and the unchanged physical endpoint `tlim=0.04 s`.
+A new, source-matched N4096 AMR control job `359726` was submitted
+independently to M-large-a with two exclusive nodes and 128 ranks, a
+12-hour limit, and the same endpoint. Jobs `359727/359729/359726` were
+pending or running at this report update. Their final-state results and
+any steady-state/convergence claims remain **unmeasured** at this point.
+
+The runs use the same fixed binary SHA-256
+`23b050eb8f895717751d95086998b8c7dfcfb622ac2dd4196b41059f9e111ad3`.
+`wor218_prepare_full_inputs.py` generates both immutable inputs from
+the archived WOR-100 template (SHA-256 `a980390e4d1c7541dfa53b8b91567daa765ea930cb7374dd8c14bfde94eb1b78`)
+and checks that source hash. The resulting input SHA-256 values are
+`f086c51d75ef8826c3eaef872e5ff04926a3980ee8d180989c5187ca2cb693c0`
+for N4096 and
+`34c670b7f38805e6e4f1740a111979db0da013fab9dfb3b4bebaaba3320b1362`
+for N8192. The N4096 input changes only history/progress output
+frequency and periodic restart interval from the archived template.
+The N8192 input additionally uses root N1024, three AMR levels and a
+transverse periodic box sized for cubic root cells, giving finest
+`dx=0.732421875 cm`. Physics, boundaries, CFL, fixed limiter, native
+Newton/FGMRES+MG settings and tolerances remain matched. Both save
+slice HDF at `dt=0.002 s`, history every 100 cycles, and restart at
+`dt=0.002 s`, plus final outputs. The N8192 full job restarts exactly
+from cycle 400; the control begins from the initial condition. The
+short restart smoke is a correctness check on one shared node; it is
+not a performance measurement.
+
+Submitted scripts and effective inputs are in this directory:
+`wor218_n8192_restart_smoke.sbatch`, `wor218_n8192_full.sbatch`,
+`wor218_n4096_control_full.sbatch`, and `wor218_full_inputs/`.
+The copied XD scripts and inputs are in
+`/work/mizutaniks/wor218_n8192_20261209/full_inputs/` and job
+records/results will be in the same root's `jobs/` and `output/`.
+Each job checks the binary SHA and writes its effective input,
+job script, Slurm record, module list, SHA manifest, stdout/stderr,
+resource report and periodic/final restart files into a new job-ID
+directory. Numerical acceptance and comparison require later audit
+of all solver statuses, final time, positivity, refinement coverage,
+stationarity, aligned cell-averaged reference and phase sensitivity.
