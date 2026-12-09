@@ -1,0 +1,7 @@
+{
+  "metrics_sha256": "0a3c8c00361d18b2b2e497775e79a664d9f4c7a1b6fbf02fa1457aab55047c88",
+  "plot_sha256": "908fae653c3f7b0f88f6fe47ae231c9a41645e1c3984e2e1c2d605030f07bc1a",
+  "pdf_sha256": "5abe0132334cc3ece5907387c6b6613a8529c02781fd331e4edea67a4f058b8d",
+  "png_sha256": "33e29ec48b9f8e5efb1cdcc0b82ce2795ee2cd202c3809c2bd843daad6229571",
+  "note": "q=2,Nx=32 absent because common T requires 2.5 equal steps"
+}

@@ -1,0 +1,124 @@
+<comment>
+problem = FLD test with Multigrid
+reference = 
+configure = --prob=nrfld_diff -nrmgfld -hdf5 -mpi -debug
+
+<job>
+problem_id = wor222_gaussian
+
+<output1>
+file_type = hst
+dcycle = 20
+data_format = %.16e
+
+<output3>
+file_type = hdf5
+id = uov_x_slice
+variable = uov
+dcycle = 20
+x2_slice = 0.125
+x3_slice = 0.125
+ghost_zones = false
+dt = -1
+
+<output4>
+file_type = hdf5
+id = uov_y_slice
+variable = uov
+dcycle = 0
+x1_slice = 0.5
+x3_slice = 0.5
+ghost_zones = true
+dt = -1
+
+<output5>
+file_type = hdf5
+id = uov_z_slice
+variable = uov
+dcycle = 0
+x1_slice = 0.5
+x2_slice = 0.5
+ghost_zones = true
+dt = -1
+
+<time>
+cfl_number = 0.16148602319939856
+nlim = 20
+tlim = 0.0078179084812066892
+integrator = rk2
+xorder = 2
+ncycle_out = 20
+
+<mesh>
+nx1 = 32
+x1min = 0.0
+x1max = 1.0
+ix1_bc = user
+ox1_bc = user
+nx2 = 8
+x2min = 0.0
+x2max = 0.25
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 8
+x3min = 0.0
+x3max = 0.25
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 8
+nx2 = 8
+nx3 = 8
+
+<hydro>
+gamma = 1.666666666667
+rho_unit = 1e-7
+egas_unit = 1e+7
+leng_unit = 4e+10
+mu = 1.0
+active = fixed
+
+<nrfld>
+mgmode = MGI
+fas = false
+smoother = jacobi-rb
+prolongation = trilinear
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-12
+nr_threshold = 1e-11
+nr_max_iterations = 64
+coarse_solver = direct
+coarse_direct_max_cells = 64
+coarse_diagnostics = false
+coarse_diagnostic_limit = 4
+cache_coefficient_hierarchy = false
+diagnostic_verbosity = 0
+jacobian_check = false
+jacobian_check_epsilon = 1.0e-4
+failure_policy = abort
+ix1_bc = user
+ox1_bc = user
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+linear_solver = fgmres
+linear_preconditioner = mg_vcycle
+fgmres_threshold = 1e-10
+
+<fld>
+output_defect = true
+is_couple = false
+only_rad = true
+cut_diff = false
+include_radiation_force = false
+const_opacity = 0.4
+fixed_flux_limiter = true
+
+<problem>
+dim = 1
+dir = 1
+init_ratio = 1e-1

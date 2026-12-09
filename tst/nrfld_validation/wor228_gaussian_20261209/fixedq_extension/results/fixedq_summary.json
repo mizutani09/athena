@@ -1,0 +1,54 @@
+{
+  "source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "source_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "binary_sha256": "3d35f222a4074024211e5eb57990688aee700745edd5c9c057f0ded4fa7602f4",
+  "final_time_code": 0.00781790848120669,
+  "fits": {
+    "0.25": {
+      "resolutions": [
+        32,
+        64,
+        128,
+        256,
+        512
+      ],
+      "point_fit_order": 1.9980322262819628,
+      "cell_fit_order": 1.9973409791187575
+    },
+    "0.5": {
+      "resolutions": [
+        32,
+        64,
+        128,
+        256,
+        512
+      ],
+      "point_fit_order": 1.992235755557805,
+      "cell_fit_order": 1.994316427996411
+    },
+    "1.0": {
+      "resolutions": [
+        32,
+        64,
+        128,
+        256,
+        512
+      ],
+      "point_fit_order": 1.981303764486642,
+      "cell_fit_order": 1.9845870473732559
+    },
+    "2.0": {
+      "resolutions": [
+        64,
+        128,
+        256,
+        512
+      ],
+      "point_fit_order": 1.9859708339779771,
+      "cell_fit_order": 1.9875262734971424
+    }
+  },
+  "missing_q2_nx32": "2.5 equal steps; excluded from strict fixed-q series",
+  "metrics_sha256": "0a3c8c00361d18b2b2e497775e79a664d9f4c7a1b6fbf02fa1457aab55047c88",
+  "profiles_sha256": "889797c6a8d5e486dab8f1affd46350f79a6e8b0b276408a25db0a0741bd270b"
+}
