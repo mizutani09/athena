@@ -5,6 +5,7 @@
 #SBATCH --partition=P-large-a
 #SBATCH --nodes=1
 #SBATCH --ntasks=8
+#SBATCH --ntasks-per-node=8
 #SBATCH --cpus-per-task=1
 #SBATCH --hint=nomultithread
 #SBATCH --mem=24G
@@ -32,6 +33,11 @@ cp "$pilot/modules.log" "$run/build_modules.log"
 sha256sum -c "$run/binary.sha256"
 module list 2> "$run/modules.log"
 scontrol show job "$SLURM_JOB_ID" > "$run/slurm_job.txt"
+alloc_cpus=$(grep -o 'NumCPUs=[0-9]*' "$run/slurm_job.txt" | head -1 | cut -d= -f2)
+if [[ -z "$alloc_cpus" ]] || (( alloc_cpus < 8 )); then
+  echo "Invalid Slurm allocation: requested 8 MPI ranks, allocated ${alloc_cpus:-unknown} CPUs" >&2
+  exit 74
+fi
 for combo in 3_rk2 3_rk3 3f_rk2 3f_rk3 3c_rk2 3c_rk3 wenoz_rk2 wenoz_rk3; do
   for frame in static moving; do
     label=${frame}_${combo}

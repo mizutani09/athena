@@ -43,8 +43,13 @@ backward retry at the first step; all moving cases used none. Rank-local
 diagnostic text can interrupt a failed Newton line in MPI stdout, so the
 matrix analyzer pairs retry events with the separate clean accepted records.
 
-The same-source 16-case full comparison is XD job 360325, queued on P-large-a
-after the successful overlay pilot. The separate fixed-source full job 360313
+The first same-source full comparison job 360325 was allocated only **one** CPU
+despite requesting eight MPI ranks (Slurm `ReqCPUS=8`, `AllocCPUS=1`). It
+advanced only about 202 of the roughly 7,158 steps of the first case in 90
+minutes; it was canceled, and its partial record remains at the original XD
+path. It is not an accuracy or solver result. Replacement XD job 360355 uses
+an explicit `--ntasks-per-node=8` request and checks the allocated CPU count
+before running the 16-case matrix. The separate fixed-source full job 360313
 was canceled while pending because it would duplicate the `3`/`3c` cases
 within the same-source matrix. The overlay binary SHA-256 is
 `32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949`;
