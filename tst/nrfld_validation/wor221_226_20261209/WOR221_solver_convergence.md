@@ -32,7 +32,19 @@ MG preconditioning reduced FGMRES iterations by 11.25× in this test, but the me
 | FGMRES + MG | 7 | 3.69e-11 | 1 | 4.31e-16 | 3.68057e-8 | 1.39e-17 |
 | Standalone MG | n/a | n/a | 2 | 2.74e-14 | 3.68057e-8 | 1.74e-15 |
 
-All three methods had the same leaf topology, physical time, positive `E_r≥0.95009`, and converged nonlinear residual. Figure `wor221_amr_spatial_error.pdf` plots the analytic error and the two coarse–fine planes. The AMR run is too short for meaningful solver wall comparison: `/usr/bin/time` includes MPI startup and file output. An AMR solve-only timer and per-iteration correction histories would be needed for a quantitative AMR performance claim. The existing WOR-216 multi-resolution test supplies spatial order and common-face conservation; this pilot compares solvers on one fixed AMR grid.
+All three methods had the same leaf topology, physical time, positive `E_r≥0.95009`, and converged nonlinear residual. Figure `wor221_amr_spatial_error.pdf` plots the analytic error and the two coarse–fine planes. The original one-step AMR run is too short for meaningful solver wall comparison: `/usr/bin/time` includes MPI startup and file output. A later ten-step, output-free rank-timer comparison on the same fixed AMR grid is reported below. The existing WOR-216 multi-resolution test supplies spatial order and common-face conservation; this pilot compares solvers on one fixed AMR grid.
+
+### Supplemental fixed-AMR wall comparison, job 359883
+
+The already verified, uninstrumented AMR binary (`df6b11cee5f2c355efe62a0aab56409d17d32c991fe95607afc8851480543324`) was reused with the same source/PGen/initial input. `wor221_xd_amr_timed_repeats.sbatch` ran five paired independent processes of each solver on one shared XD M-debug node with eight MPI ranks, 36 leaf blocks and 18,432 active cells. Each process took one warm-up plus ten measured steps; output cadence was suppressed during timing. The three methods reached the identical final physical time `0.006656690126293996`. The in-code rank timer excludes startup and output. All 15 runs converged at Newton maximum residual ≤`2.98e-14`; the FGMRES runs met every logged true linear target of `10⁻¹⁰`, with no recorded backup events.
+
+| Solver | Median measured wall s/step [five-run range] | Median implicit s/step | FGMRES iterations in all 11 physical steps | Ratio to no-PC wall |
+|:--|--:|--:|--:|--:|
+| FGMRES, no PC | 0.092676 [0.092519, 0.092731] | 0.085421 | 137 | 1.000 |
+| FGMRES + MG | 0.114328 [0.114133, 0.114533] | 0.107088 | 77 | 1.234 |
+| Standalone MG | 0.176696 [0.176519, 0.177231] | 0.169545 | n/a | 1.907 |
+
+Here the MG preconditioner cuts Krylov iterations but is **23.4% slower** in complete-step wall time on this tiny fixed-AMR mesh. This is the measured result, not a recommendation to change the production solver: larger meshes can amortize the V-cycle differently. Repeats are independent processes but share a single allocated node, so they do not measure node-to-node variability. The total FGMRES counts include the warm-up while wall times exclude it. Full-field equality after eleven steps was not checked because output was suppressed; the one-step fixed-AMR field comparison above remains the numerical consistency check. Per-run CSV and summary are in `wor221_amr_timing_results/`, reducer in `wor221_analyze_amr_timing.py`, complete Slurm/input/log/rank-JSON receipts in `/home/kosuke/simulation/wor221_226_runs_20261209/wor221_amr_timing_job359883` and XD counterpart. Earlier job 359882 failed before any physical step because its timing script passed a missing input key as a command-line override; this was corrected by adding the key to each copied input. It contributes no performance data.
 
 ## Is the MG preconditioner fixed?
 
@@ -46,4 +58,4 @@ Candidate supplemental caption: *True residual and correction error for a frozen
 
 Suggested Performance text: *For a controlled 8-rank diffusion solve, MG preconditioning reduced the first Schur solve from 90 to 8 FGMRES iterations at true relative residual below `10⁻¹⁰`; the measured complete-step wall time improved from 0.0232 to 0.0213 s. The modest wall gain despite the large iteration reduction reflects the cost of each V-cycle on this small mesh. The production red-black MG V-cycle changes sweep order between calls, motivating a flexible Krylov method.*
 
-Adoption: the uniform convergence figure and qualified table are usable as a **small-system** supplement; do not replace the existing ~92% weak-scaling value. The fixed-AMR pilot supports numerical consistency at one resolution. Direct-MG relative cost and common-operator convergence remain deferred. No solver/default change was made.
+Adoption: the uniform convergence figure and qualified tables are usable as **small-system** supplements; do not replace the existing ~92% weak-scaling value. The fixed-AMR pilot supports numerical consistency at one resolution, while its ten-step wall comparison documents a cost reversal between no-PC and MG-PC on that small mesh. Direct-MG cost is measured only as a complete-step method, and common-operator convergence history remains deferred. No solver/default change was made.
