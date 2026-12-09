@@ -23,3 +23,8 @@ The `mpi_counts` file covers all MPI calls in the process, not MG alone.
 first radiative-shock screening runs. All matched history and solver counts.
 The first two did not save end-cycle HDF5 fields. Mach 5 timing was affected
 by a co-scheduled job; see the audit document and each XD `node_jobs.txt`.
+`mach2_200_360259_fields` and `mach5_30_360260_fields` compare end-cycle
+HDF5 datasets at their stored float32 precision. The four `mach*_mpi` JSON
+files count all MPI calls in the process for fixed and probe-removal binaries.
+The probe-removal trial raised `MPI_Test` polling sharply in Mach 5 and was
+not adopted. The probe-once trial is evaluated separately.

@@ -1,0 +1,53 @@
+{
+  "job": "mach2_3_360253",
+  "comparisons": {
+    "prim_x_A1": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "prim_x_B1": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "prim_x_B2": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "prim_x_A2": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "uov_x_A1": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "uov_x_B1": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "uov_x_B2": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    },
+    "uov_x_A2": {
+      "dataset_count": 9,
+      "different_datasets": [],
+      "max_absolute_difference": 0.0,
+      "max_difference_over_reference_max": 0.0
+    }
+  }
+}

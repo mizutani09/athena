@@ -4,6 +4,20 @@
     "A1": {
       "wall_critical_s": 11.9748442707496,
       "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.09513583398074843,
         "explicit_integrator": 0.9710899765923386,
@@ -19,6 +33,20 @@
     "B1": {
       "wall_critical_s": 11.310066935242503,
       "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.1044980625883909,
         "explicit_integrator": 0.9232174114295049,
@@ -34,6 +62,20 @@
     "B2": {
       "wall_critical_s": 11.002007961767958,
       "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.10672869850532152,
         "explicit_integrator": 0.9241228254977614,
@@ -49,6 +91,20 @@
     "A2": {
       "wall_critical_s": 11.690002906034351,
       "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.09861694785649888,
         "explicit_integrator": 0.9227243361674482,

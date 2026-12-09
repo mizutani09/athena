@@ -1,0 +1,149 @@
+{
+  "ranks": 8,
+  "all_mpi_calls_in_process": true,
+  "per_rank": [
+    {
+      "rank": 0,
+      "isend": 12681,
+      "irecv": 12681,
+      "isend_bytes": 307328,
+      "irecv_bytes": 307328,
+      "test": 344669,
+      "wait": 13986,
+      "waitall": 0,
+      "iprobe": 9100,
+      "allreduce": 376
+    },
+    {
+      "rank": 1,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 5134410,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 77293,
+      "allreduce": 376
+    },
+    {
+      "rank": 2,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 831223,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 76773,
+      "allreduce": 376
+    },
+    {
+      "rank": 3,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 3411285,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 6530,
+      "allreduce": 376
+    },
+    {
+      "rank": 4,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 706445,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 10817,
+      "allreduce": 376
+    },
+    {
+      "rank": 5,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 2669159,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 95691,
+      "allreduce": 376
+    },
+    {
+      "rank": 6,
+      "isend": 25362,
+      "irecv": 25362,
+      "isend_bytes": 614656,
+      "irecv_bytes": 614656,
+      "test": 5440582,
+      "wait": 27972,
+      "waitall": 0,
+      "iprobe": 49574,
+      "allreduce": 376
+    },
+    {
+      "rank": 7,
+      "isend": 12681,
+      "irecv": 12681,
+      "isend_bytes": 307328,
+      "irecv_bytes": 307328,
+      "test": 17766,
+      "wait": 13986,
+      "waitall": 0,
+      "iprobe": 1242,
+      "allreduce": 376
+    }
+  ],
+  "summary": {
+    "isend": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "irecv": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "isend_bytes": {
+      "min": 307328,
+      "median": 614656.0,
+      "max": 614656
+    },
+    "irecv_bytes": {
+      "min": 307328,
+      "median": 614656.0,
+      "max": 614656
+    },
+    "test": {
+      "min": 17766,
+      "median": 1750191.0,
+      "max": 5440582
+    },
+    "wait": {
+      "min": 13986,
+      "median": 27972.0,
+      "max": 27972
+    },
+    "waitall": {
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+    },
+    "iprobe": {
+      "min": 1242,
+      "median": 30195.5,
+      "max": 95691
+    },
+    "allreduce": {
+      "min": 376,
+      "median": 376.0,
+      "max": 376
+    }
+  }
+}

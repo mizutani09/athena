@@ -1,0 +1,127 @@
+{
+  "job": "mach5_30_360252",
+  "runs": {
+    "A1": {
+      "wall_critical_s": 56.67771659434948,
+      "measured_cycles": 28,
+      "newton_iterations_rank0": 83,
+      "newton_max_l2_all_ranks": 3.7123536650049114e-14,
+      "newton_max_norm_all_ranks": 7.675127333977453e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 87,
+      "fgmres_iterations": 691,
+      "fgmres_max_residual_over_target": 0.9813369456845336,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
+      "sections_critical_s": {
+        "other": 0.0465703612571815,
+        "explicit_integrator": 1.5176393628498772,
+        "gravity_solve": 0,
+        "fld_prepare": 0.021734666879638098,
+        "fld_solve": 54.85384311058442,
+        "fld_sync": 0.18660002454998903,
+        "fld_finish": 0.02165535830135923,
+        "amr": 3.0366485589183867e-05,
+        "output": 0.06596705994161312
+      }
+    },
+    "B1": {
+      "wall_critical_s": 56.04469706339296,
+      "measured_cycles": 28,
+      "newton_iterations_rank0": 83,
+      "newton_max_l2_all_ranks": 3.7123536650049114e-14,
+      "newton_max_norm_all_ranks": 7.675127333977453e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 87,
+      "fgmres_iterations": 691,
+      "fgmres_max_residual_over_target": 0.9813369456845336,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
+      "sections_critical_s": {
+        "other": 0.04844918070011772,
+        "explicit_integrator": 1.6163089744368335,
+        "gravity_solve": 0,
+        "fld_prepare": 0.030326265026815236,
+        "fld_solve": 54.373748058700585,
+        "fld_sync": 0.16790952418523375,
+        "fld_finish": 0.020861045384663157,
+        "amr": 2.9220158467069268e-05,
+        "output": 0.06493248557671905
+      }
+    },
+    "B2": {
+      "wall_critical_s": 57.29348255423247,
+      "measured_cycles": 28,
+      "newton_iterations_rank0": 83,
+      "newton_max_l2_all_ranks": 3.7123536650049114e-14,
+      "newton_max_norm_all_ranks": 7.675127333977453e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 87,
+      "fgmres_iterations": 691,
+      "fgmres_max_residual_over_target": 0.9813369456845336,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
+      "sections_critical_s": {
+        "other": 0.05083647251012735,
+        "explicit_integrator": 1.5994412056461442,
+        "gravity_solve": 0,
+        "fld_prepare": 0.02682986181753222,
+        "fld_solve": 55.628653500200016,
+        "fld_sync": 0.17347514507127926,
+        "fld_finish": 0.021365940207033418,
+        "amr": 2.7120215236209333e-05,
+        "output": 0.0615920549898874
+      }
+    },
+    "A2": {
+      "wall_critical_s": 63.81081263511442,
+      "measured_cycles": 28,
+      "newton_iterations_rank0": 83,
+      "newton_max_l2_all_ranks": 3.7123536650049114e-14,
+      "newton_max_norm_all_ranks": 7.675127333977453e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 87,
+      "fgmres_iterations": 691,
+      "fgmres_max_residual_over_target": 0.9813369456845336,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
+      "sections_critical_s": {
+        "other": 0.04769294436846394,
+        "explicit_integrator": 1.7339384685619734,
+        "gravity_solve": 0,
+        "fld_prepare": 0.028096674155676737,
+        "fld_solve": 61.92045524745481,
+        "fld_sync": 0.1926851076859748,
+        "fld_finish": 0.02252632792806253,
+        "amr": 4.160639946348965e-05,
+        "output": 0.06936774731730111
+      }
+    }
+  },
+  "history_identical_bytes": true,
+  "history_max_absolute_difference": 0.0,
+  "section": "fld_solve",
+  "A_section_median_s": 58.387149179019616,
+  "B_section_median_s": 55.0012007794503,
+  "B_over_A": 0.9420086706205208
+}

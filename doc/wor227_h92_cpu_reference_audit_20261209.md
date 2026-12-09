@@ -41,6 +41,51 @@ These jobs do not yet establish end-state field equality: the final restart
 binary hashes vary even between repeated fixed-binary runs, and their HDF5
 snapshots were written at cycle 0. The next runner writes end-cycle HDF5
 profiles and compares their numerical datasets.
+Longer Mach 5 job `360252` also completed 30 cycles: each arm had 87 FGMRES
+calls, 691 Krylov iterations, converged Newton solves and byte-identical
+history. The A1/B1/B2/A2 critical-rank FLD solve times were 54.854, 54.374,
+55.629 and 61.920 s. A second 32-CPU job joined during A2, so the resulting
+median ratio 0.942 is not a reliable performance estimate. End-cycle HDF5
+output was then tested in Mach 2 job `360253` (3 cycles); all nine datasets in
+each `prim_x` and `uov_x` file matched exactly across A1/B1/B2/A2. Jobs
+`360259` (Mach 2, 200 cycles) and `360260` (Mach 5, 30 cycles) repeat the
+longer comparisons while saving end-cycle HDF5 fields for direct checks.
+Mach 2 job `360259` completed: every arm had 400 FGMRES calls and 5210
+iterations, all Newton solves converged, histories were byte-identical, and
+all nine datasets in each end-cycle `prim_x` and `uov_x` HDF5 file matched
+exactly at the files' stored precision (physical fields are float32). Its
+A1/B1/B2/A2 critical-rank FLD solve times were 27.826, 29.422,
+30.347 and 33.187 s (median B/A 0.980). The same 32-CPU job shared the node
+throughout, and time increased with execution order; this ratio does not
+establish an improvement or regression.
+
+The Mach 5 end-cycle field job `360260` likewise matched all `prim_x` and
+`uov_x` datasets at stored precision, with identical Newton/FGMRES counts
+and history. Its A1/B1/B2/A2 FLD solve times were 57.910, 63.115, 57.699 and
+15.452 s. The co-scheduled 32-CPU job changed between B2 and A2, making the
+median ratio meaningless. An attempted one-node exclusive M-test-a job
+`360265` was canceled before execution because XD explicitly ignored
+`--exclusive` and would have shared the node.
+
+Diagnostic PMPI jobs `360262` (Mach 2) and `360263` (Mach 5) used four cycles
+per source, separately from timing A/B. The per-rank median call counts were:
+
+| Case | Variant | Isend/Irecv | MPI_Iprobe | MPI_Test |
+| --- | --- | ---: | ---: | ---: |
+| Mach 2 | fixed | 41,184 each | 52,294.5 | 52,294.5 |
+| Mach 2 | remove probe | 41,184 each | 4,569 | 108,208.5 |
+| Mach 5 | fixed | 25,362 each | 184,749.5 | 184,749.5 |
+| Mach 5 | remove probe | 25,362 each | 30,195.5 | 1,750,191 |
+
+These counters include all MPI calls in the process. Removing the wildcard
+probe did not reduce message count and caused many more `MPI_Test` polls,
+especially in Mach 5. Together with unstable A/B timing, this rejects the
+one-line removal for adoption. It remains on its separate trial branch for
+reproducibility. A second independent trial, branch
+`codex/wor227-mg-probe-once-trial-20261209` at `9b5cc01d8` (`src/` tree
+`87953c9637b5fc9b416bf9dbc42e605f0179d21f`), retains one `MPI_Iprobe`
+per MG receive pass and tests the remaining calls directly. Its first XD
+build/diagnostic jobs are `360284`, `360285` (Mach 2), `360286` (Mach 5).
 
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree

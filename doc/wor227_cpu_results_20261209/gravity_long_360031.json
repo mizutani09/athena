@@ -4,6 +4,17 @@
     "A1": {
       "wall_critical_s": 28.098916274728253,
       "measured_cycles": 48,
+      "newton_iterations_rank0": -48,
+      "newton_max_l2_all_ranks": 0,
+      "newton_max_norm_all_ranks": 0,
+      "newton_reasons": [
+        "not_run"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 0,
+      "fgmres_iterations": 0,
+      "fgmres_max_residual_over_target": 0,
+      "newton_log_statuses": [],
       "sections_critical_s": {
         "other": 0.004983270162483677,
         "explicit_integrator": 0.9328139630233636,
@@ -19,6 +30,17 @@
     "B1": {
       "wall_critical_s": 29.195375122886617,
       "measured_cycles": 48,
+      "newton_iterations_rank0": -48,
+      "newton_max_l2_all_ranks": 0,
+      "newton_max_norm_all_ranks": 0,
+      "newton_reasons": [
+        "not_run"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 0,
+      "fgmres_iterations": 0,
+      "fgmres_max_residual_over_target": 0,
+      "newton_log_statuses": [],
       "sections_critical_s": {
         "other": 0.004917260026559234,
         "explicit_integrator": 1.1184358036261983,
@@ -34,6 +56,17 @@
     "B2": {
       "wall_critical_s": 28.154162604609155,
       "measured_cycles": 48,
+      "newton_iterations_rank0": -48,
+      "newton_max_l2_all_ranks": 0,
+      "newton_max_norm_all_ranks": 0,
+      "newton_reasons": [
+        "not_run"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 0,
+      "fgmres_iterations": 0,
+      "fgmres_max_residual_over_target": 0,
+      "newton_log_statuses": [],
       "sections_critical_s": {
         "other": 0.00534469484409783,
         "explicit_integrator": 0.9379624930297723,
@@ -49,6 +82,17 @@
     "A2": {
       "wall_critical_s": 16.03835070542118,
       "measured_cycles": 48,
+      "newton_iterations_rank0": -48,
+      "newton_max_l2_all_ranks": 0,
+      "newton_max_norm_all_ranks": 0,
+      "newton_reasons": [
+        "not_run"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 0,
+      "fgmres_iterations": 0,
+      "fgmres_max_residual_over_target": 0,
+      "newton_log_statuses": [],
       "sections_critical_s": {
         "other": 0.004767707796418108,
         "explicit_integrator": 0.8317624660994625,

@@ -11,6 +11,13 @@
         "converged"
       ],
       "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.040384471270954236,
         "explicit_integrator": 0.32523735010181554,
@@ -33,6 +40,13 @@
         "converged"
       ],
       "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.04005319486896042,
         "explicit_integrator": 0.31907152831263375,
@@ -55,6 +69,13 @@
         "converged"
       ],
       "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.04205502705008257,
         "explicit_integrator": 0.3166497588681523,
@@ -77,6 +98,13 @@
         "converged"
       ],
       "newton_iterations_equal_across_ranks": true,
+      "fgmres_calls": 200,
+      "fgmres_iterations": 1397,
+      "fgmres_max_residual_over_target": 0.7729229289477588,
+      "newton_log_statuses": [
+        "converged",
+        "dt_zero_initialization"
+      ],
       "sections_critical_s": {
         "other": 0.03774363036791328,
         "explicit_integrator": 0.3198472098738421,
