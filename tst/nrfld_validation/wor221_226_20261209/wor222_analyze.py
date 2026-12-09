@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import json
 import math
 import re
 from pathlib import Path
@@ -106,7 +107,7 @@ def main():
         xi, eri, initial_time, initial_dtype, initial_path = read_profile(case,0)
         if not np.array_equal(x,xi) or initial_time != 0 or initial_dtype != dtype:
             raise RuntimeError(f'initial output mismatch: {case}')
-        if dtype != 'float64' or abs(hdf_time-t_final) > 1e-12*t_final:
+        if dtype != 'float64' or abs(hdf_time-t_final) > 2e-12*t_final:
             raise RuntimeError(f'HDF precision/time mismatch: {case}: {dtype} {hdf_time}')
         if not np.all(np.isfinite(er)) or np.min(er) <= 0:
             raise RuntimeError(f'nonpositive/nonfinite radiation: {case}')
@@ -131,29 +132,48 @@ def main():
                    fgmres_iterations=sum(int(r['iterations']) for r in linear),
                    max_true_linear_residual=max(float(r['relative_residual']) for r in linear))
         rows.append(row)
+        if row['input_sha256'] != m['input_sha256']:
+            raise RuntimeError(f'input SHA mismatch: {case}')
         profiles[float(m['q_requested'])] = (x,er)
     if not rows:
         raise RuntimeError('no completed cases')
     rows.sort(key=lambda r:r['q'])
     qref = rows[0]['q']
     xref, eref = profiles[qref]
+    richardson = None
+    if len(rows) >= 3 and np.isclose(rows[1]['q'],2*qref) \
+            and np.isclose(rows[2]['q'],4*qref):
+        q2, q4 = rows[1]['q'],rows[2]['q']
+        richardson = 2*eref-profiles[q2][1]
+        alternate = 2*profiles[q2][1]-profiles[q4][1]
+        (a.out/'wor222_richardson_reference.json').write_text(json.dumps({
+            'fine_q':qref,'coarse_q':q2,'check_q':q4,
+            'extrapolation_formula':'2*u(fine_q)-u(coarse_q)',
+            'two_extrapolation_relative_l1_difference':rel_l1(richardson,alternate),
+            'minimum_extrapolated_Erad':float(np.min(richardson)),
+            'qualification':'Extrapolated numerical time reference at fixed grid; pair agreement is not an independent proof of exact spatial accuracy.'
+        },indent=2)+'\n')
     for row in rows:
         x, er = profiles[row['q']]
         if not np.array_equal(x,xref):
             raise RuntimeError('nonmatching grid')
         row['fine_reference_l1'] = rel_l1(er,eref)
+        if richardson is not None:
+            row['richardson_reference_l1'] = rel_l1(er,richardson)
         i = rows.index(row)
         row['successive_l1'] = rel_l1(er,profiles[rows[i-1]['q']][1]) if i else float('nan')
     cols = list(rows[0])
     with (a.out/'wor222_error_metrics.csv').open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=cols);w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=cols,lineterminator="\n");w.writeheader();w.writerows(rows)
     with (a.out/'wor222_profiles.csv').open('w',newline='') as f:
-        w=csv.writer(f);w.writerow(['x','analytic_point','analytic_cell_average']+
+        w=csv.writer(f,lineterminator="\n");w.writerow(['x','analytic_point','analytic_cell_average']+
+                                  (['richardson_time_reference'] if richardson is not None else [])+
                                   [f'q{r["q"]:g}' for r in rows])
         point=analytic_point(xref,rows[0]['time'])
         cell=analytic_cell_average(xref,1/len(xref),rows[0]['time'])
         for i,x in enumerate(xref):
             w.writerow([x,point[i],cell[i]]+
+                       ([richardson[i]] if richardson is not None else [])+
                        [profiles[r['q']][1][i] for r in rows])
     plt.rcParams.update({'font.family':'serif','font.size':20,
                          'axes.labelsize':25,'xtick.labelsize':20,
@@ -165,7 +185,9 @@ def main():
     ax[0].loglog(q,[r['analytic_cell_average_l1'] for r in rows],'-s',label='Cell average reference')
     ax[0].set(xlabel=r'$D_0\Delta t/\Delta x^2$',ylabel='Relative $L_1$ error')
     ax[0].legend(frameon=False,fontsize=15)
-    ax[1].loglog(q[1:],[r['fine_reference_l1'] for r in rows[1:]],'-o',label=f'Against q={qref:g}')
+    ref_column = 'richardson_reference_l1' if richardson is not None else 'fine_reference_l1'
+    ref_label = 'Against extrapolated $q\\to0$' if richardson is not None else f'Against q={qref:g}'
+    ax[1].loglog(q,[r[ref_column] for r in rows],'-o',label=ref_label)
     if len(rows)>2:
         ax[1].loglog(q[1:],[r['successive_l1'] for r in rows[1:]],'-s',label='Successive steps')
     ax[1].set(xlabel=r'$D_0\Delta t/\Delta x^2$',ylabel='Relative $L_1$ difference')

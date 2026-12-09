@@ -1,0 +1,9 @@
+{
+  "fine_q": 0.015625,
+  "coarse_q": 0.03125,
+  "check_q": 0.0625,
+  "extrapolation_formula": "2*u(fine_q)-u(coarse_q)",
+  "two_extrapolation_relative_l1_difference": 1.5098768998006955e-11,
+  "minimum_extrapolated_Erad": 2208.2710064001294,
+  "qualification": "Extrapolated numerical time reference at fixed grid; pair agreement is not an independent proof of exact spatial accuracy."
+}
