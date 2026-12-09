@@ -52,6 +52,34 @@ physical time; their accepted step counts differ by at most five within each
 frame, so unequal end times cannot explain the ranking. This single-CFL
 comparison does not measure a temporal convergence order.
 
+Advection is physically important here: the imposed speed translates the
+pulse by `48.0056 cm`, about six `8 cm` cells. It takes about 7358 steps in
+the moving frame, however, giving a mean step of `6.52e-9 s` and an imposed
+advection Courant number `v_adv dt/dx=8.16e-4` per step (`cfl_number=0.03`
+for the full hyperbolic update). RK2 and RK3 therefore differ only slightly
+in their treatment of each explicit advection step, despite the cumulative
+translation. For the moving-frame temperature, the `3/rk2` versus `3/rk3`
+profile L1 difference is `2.06e-5` of the `3/rk2` pulse contrast; changing
+`3` to `3f` at RK2 changes it by `2.85e-3`, about 138 times more. The
+static/moving **difference** can still change noticeably through subtraction
+of two close profiles: for `3`, the temperature frame metric rises from
+`5.48e-4` with RK2 to `6.67e-4` with RK3. The one full-step backward-Euler
+implicit solve is another reason the RK3 switch alone need not improve the
+full scheme. A timestep-refinement study would be required to attribute the
+remaining error quantitatively to temporal integration versus reconstruction.
+
+`3` and `3f` share the nominal PPM interface polynomial but use different
+limiters. The publication `3` path applies the Colella–Sekora smooth-extremum
+preserving limiter on the uniform Cartesian mesh (`src/reconstruct/ppm.cpp`).
+The simplified `3f` path applies a Mignone-type monotonicity limiter which
+sets both parabolic face values to the cell average when its left and right
+slopes have opposite signs (`src/reconstruct/ppm_fast.cpp` and
+`ppm_simple_fast.cpp`). The latter rule flattens a smooth local peak. Both
+choices use primitive hydro reconstruction here; `3f` is not simply an
+identical, faster implementation of `3`. The same choice also applies to the
+explicit radiation face-state reconstruction, while the implicit diffusion
+stencil is unchanged.
+
 The reconstruction choices alter different operations. `3` is the publication
 primitive-variable PPM. `3c` enables characteristic projection in the hydro
 PPM path, while its scalar radiation closure remains on the PPM path. `3f`
