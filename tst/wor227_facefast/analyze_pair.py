@@ -17,7 +17,8 @@ def read_history(path):
 
 def run_record(path):
     log = (path / "stdout.log").read_text()
-    nr = re.findall(r"^\[NR\] status=(\S+)", log, re.M)
+    nr = [status for status in re.findall(r"^\[NR\] status=(\S+)", log, re.M)
+          if status != "dt_zero_initialization"]
     linear = [(int(n), float(r)) for n, r in re.findall(
         r"^\[LINEAR_FGMRES\] iterations=(\d+) relative_residual=(\S+)",
         log, re.M)]

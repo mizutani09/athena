@@ -31,7 +31,9 @@ module list > "$job/modules.txt" 2>&1
 scontrol show job "$SLURM_JOB_ID" > "$job/slurm_job.txt"
 env | sort | grep '^ATHENA_' > "$job/runtime_env.txt"
 sha256sum "$root/scripts/run_pair_xd.sbatch" "$root/input.static_amr" > "$job/inputs.sha256"
-for case in original cubic3d; do
+cases=(original cubic3d)
+if [[ ${WOR227_FACE_LONG:-0} == 1 ]]; then cases=(cubic3d); fi
+for case in "${cases[@]}"; do
   if [[ $case == original ]]; then
     ranks=2
     nlim=4
@@ -39,11 +41,13 @@ for case in original cubic3d; do
   else
     ranks=8
     nlim=10
+    if [[ ${WOR227_FACE_LONG:-0} == 1 ]]; then nlim=100; fi
     args=(mesh/nx2=32 mesh/x2max=1 mesh/nx3=32 mesh/x3max=1
       refinement1/x2max=1 refinement1/x3max=1
       meshblock/nx1=16 meshblock/nx2=16 meshblock/nx3=16
       problem/transverse_amplitude=0.02
-      output2/dcycle=10 time/nlim=10 time/ncycle_out=1000000)
+      nrfld/diagnostic_verbosity=0
+      "output2/dcycle=$nlim" "time/nlim=$nlim" time/ncycle_out=1000000)
   fi
   for arm in A1 B1 B2 A2; do
     if [[ $arm == A* ]]; then variant=baseline; else variant=trial; fi
