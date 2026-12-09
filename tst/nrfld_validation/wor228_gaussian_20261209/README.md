@@ -40,3 +40,27 @@ the thirteen-point time-reference metrics. `analyze_spatial.py` audits the
 five-resolution fixed-q series. `plot_figure2_candidate.py` produces a
 paper-style two-panel PDF from the **new** CSVs. These analyses do not alter
 the old raw data or Figure.
+
+Both jobs completed successfully; measured results and interpretation are in
+`RESULTS.md`. To reproduce the analysis from the preserved local raw data,
+run the following from this directory. Use a fresh directory for the
+13-case symlink view because its generator refuses to overwrite prior work.
+
+```bash
+python3 prepare_temporal_manifest.py \
+  /home/kosuke/simulation/wor221_226_runs_20261209/wor222_all12_manifest_job359833 \
+  /home/kosuke/simulation/wor228_gaussian_runs_20261209/q0125_job360760/case_nx512_q0p125 \
+  /home/kosuke/simulation/wor228_gaussian_runs_20261209/temporal13_view_new
+python3 wor222_analyze.py \
+  /home/kosuke/simulation/wor228_gaussian_runs_20261209/temporal13_view_new \
+  results_temporal13_new
+python3 analyze_spatial.py \
+  /home/kosuke/simulation/wor228_gaussian_runs_20261209/spatial_q05_job360761 \
+  /home/kosuke/simulation/wor221_226_runs_20261209/wor222_sweep_job359771/case_q0p5 \
+  /home/kosuke/simulation/wor221_226_runs_20261209/wor222_sweep_job359771/case_q0p5/input.used \
+  results_spatial_new
+python3 plot_figure2_candidate.py \
+  results_spatial_new/spatial_metrics.csv \
+  results_temporal13_new/wor222_error_metrics.csv \
+  figures_new
+```

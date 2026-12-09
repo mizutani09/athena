@@ -53,7 +53,8 @@ def main() -> None:
     guide = s["analytic_point_l1"][-1]*(s["dx"]/s["dx"][-1])**2
     ax[0].loglog(s["dx"], guide, "--", color="0.45", lw=1.7,
                  label="Second order guide")
-    ax[0].set_xlabel(r"Cell width $\Delta x$", fontsize=19)
+    ax[0].set_xticks(s["dx"], [f"1/{int(n)}" for n in s["nx"]])
+    ax[0].set_xlabel(r"Cell width $\Delta x$ ($q=0.5$)", fontsize=19)
     ax[0].set_ylabel(r"Relative $L_1$ error", fontsize=19)
     ax[0].legend(fontsize=11, frameon=False)
 
@@ -69,6 +70,8 @@ def main() -> None:
     ax[1].set_xlabel(r"$D_0\Delta t/\Delta x^2$", fontsize=19)
     ax[1].set_ylabel(r"Relative $L_1$ error/difference", fontsize=19)
     ax[1].legend(fontsize=10, frameon=False)
+    ax[1].text(.5, .92, r"$N_x=512$", transform=ax[1].transAxes,
+               fontsize=14)
     for axis in ax:
         style(axis)
     pdf = a.output/"wor228_gaussian_figure2_candidate.pdf"

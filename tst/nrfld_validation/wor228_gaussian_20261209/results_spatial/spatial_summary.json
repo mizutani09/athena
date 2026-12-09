@@ -1,0 +1,10 @@
+{
+  "source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "source_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "final_time_code": 0.00781790848120669,
+  "q_target": 0.5,
+  "point_global_fit_order": 1.992235755557805,
+  "cell_average_global_fit_order": 1.994316427996411,
+  "spatial_metrics_sha256": "c10b829e56d1bd53d58637fff87eeff2215bcf6369b164062773d26e0ff064f9",
+  "spatial_profiles_sha256": "ac483c014842f6a1c9a16ed03d956d4ae9ae5496dbe0d73b67af9ecc01ab3c96"
+}

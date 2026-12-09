@@ -1,0 +1,8 @@
+{
+  "spatial_csv_sha256": "c10b829e56d1bd53d58637fff87eeff2215bcf6369b164062773d26e0ff064f9",
+  "temporal_csv_sha256": "4ceb275c22baf8723efc6fafacd73ff5d0945f1efbacad12eb9f14d936214d45",
+  "plot_script_sha256": "985e291d56f9b1b58c4ce66bb9800540f4bdab26dc1c014df0f63130b1cd7028",
+  "pdf_sha256": "10e10eef3b3dee2dbfc9915c7a8ae98e92502fdb08000356335608f5793afd6b",
+  "png_sha256": "956d4d551651f678814f6689ee1e037f04f4d8fd046608999c962589dd19e578",
+  "status": "candidate only; paper source and adopted figure unchanged"
+}
