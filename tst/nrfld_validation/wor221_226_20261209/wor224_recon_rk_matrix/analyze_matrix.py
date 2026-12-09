@@ -67,7 +67,15 @@ def solver_health(log: str) -> dict:
     retries = records(log, "[NR_BACKWARD_RETRY]")
     accepted_retry_cycles = [int(r["cycle"]) for r in accepted
                              if r["status"] == "accepted_backward_retry"]
-    retry_cycles = [int(r["cycle"]) for r in retries]
+    retry_cycles = []
+    for r in retries:
+        # MPI rank diagnostics can be inserted immediately after the integer
+        # in the root-rank retry line (for example, ``cycle=0-2.8e+01``).
+        match = re.match(r"\d+", r.get("cycle", ""))
+        if match is None or r.get("stage") != "0" or \
+                r.get("trigger") != "stagnation":
+            raise ValueError("unreadable backward retry record")
+        retry_cycles.append(int(match.group()))
     status_hits = list(re.finditer(r"\[NR\] status=([a-z_]+)", log))
     expected_status_count = len(accepted) + len(retries) + 1  # dt=0 setup
     if len(status_hits) != expected_status_count:
@@ -205,11 +213,12 @@ def plot_residuals(profiles: dict, out: Path) -> None:
                               lw=2, label=label)
         for row in range(3):
             axes[row, col].axhline(0, color=".45", lw=1.2)
-            axes[row, col].set_xlim(-120, 120)
+            axes[row, col].set_xlim(-512, 512)
             style(axes[row, col])
         axes[0, col].set_title(rk.upper(), fontsize=19)
         axes[0, col].legend(fontsize=12, frameon=True, ncol=2)
         axes[2, col].set_xlabel(r"$x$ [cm]", fontsize=19)
+        axes[2, col].set_xticks((-500, -250, 0, 250, 500))
     axes[0, 0].set_ylabel(r"$\Delta T_{\rm gas}/A_T$", fontsize=19)
     axes[1, 0].set_ylabel(r"$\Delta E_{\rm rad}/A_E$", fontsize=19)
     axes[2, 0].set_ylabel(r"$\Delta v_x/v_{\rm adv}$", fontsize=19)
@@ -324,6 +333,7 @@ def main() -> None:
         "metrics_sha256": sha(args.out/"wor224_recon_rk_matrix_metrics.csv"),
         "figures": {p.name: sha(p) for p in args.out.glob("*.pdf")},
         "definition": "moving frame interpolated periodically to x+vadv*t; bulk velocity removed; delta_v normalized by vadv=1e6 cm/s",
+        "display_x_range_cm": [-512.0, 512.0],
         "warning": "RK3 changes explicit stages; implicit FLD remains one full-step solve",
     }
     (args.out/"manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
