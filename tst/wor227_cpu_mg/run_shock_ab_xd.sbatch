@@ -29,7 +29,7 @@ source /etc/profile.d/modules.sh
 export MODULEPATH=/opt/modulefiles:/work/opt/intel/modulefiles:/work/opt/local_oneapi/modulefiles:/work/opt/local/modulefiles
 module purge >/dev/null 2>&1
 module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles /work/opt/local/modulefiles >/dev/null 2>&1
-module load intel/2024.0 mpi/2021.13 hdf5/1.14.5
+module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
 export OMP_NUM_THREADS=1 I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
 module list > "$job/modules.txt" 2>&1
 env | grep -E '^(ATHENA_|I_MPI_|OMP_)' | sort > "$job/environment.txt"

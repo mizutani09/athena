@@ -13,5 +13,8 @@ copy without build binaries is at
 
 All A/B history files matched byte for byte in their cases. Timing took
 place on the shared M-debug node and varied substantially across executions;
-the reported ratios are descriptive and do not establish a stable speedup.
+the reported ratios are descriptive and do not establish a general speedup.
+In the 200-cycle diffusion repeat `fld_long_360213`, no other job appeared
+in the node snapshots and the trial's FLD solve median was 4.6% shorter.
+Mach 2/5 radiative-shock A/B tests are the next FLD-focused gate.
 The `mpi_counts` file covers all MPI calls in the process, not MG alone.

@@ -1,0 +1,99 @@
+{
+  "job": "fld_long_360199",
+  "runs": {
+    "A1": {
+      "wall_critical_s": 5.268269526393851,
+      "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "sections_critical_s": {
+        "other": 0.040384471270954236,
+        "explicit_integrator": 0.32523735010181554,
+        "gravity_solve": 0,
+        "fld_prepare": 0.0018202482460765168,
+        "fld_solve": 4.7209020825102925,
+        "fld_sync": 0.0941744568553986,
+        "fld_finish": 0.0021680669306078926,
+        "amr": 0.00010058890620712191,
+        "output": 0.15982132125645876
+      }
+    },
+    "B1": {
+      "wall_critical_s": 4.9619671527907485,
+      "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "sections_critical_s": {
+        "other": 0.04005319486896042,
+        "explicit_integrator": 0.31907152831263375,
+        "gravity_solve": 0,
+        "fld_prepare": 0.0018084529438056052,
+        "fld_solve": 4.396893234516028,
+        "fld_sync": 0.09376263822196051,
+        "fld_finish": 0.002144507161574438,
+        "amr": 0.00010957928316202015,
+        "output": 0.18370794848306105
+      }
+    },
+    "B2": {
+      "wall_critical_s": 4.965407107229112,
+      "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "sections_critical_s": {
+        "other": 0.04205502705008257,
+        "explicit_integrator": 0.3166497588681523,
+        "gravity_solve": 0,
+        "fld_prepare": 0.0017404971877112985,
+        "fld_solve": 4.407572826356045,
+        "fld_sync": 0.0942118578532245,
+        "fld_finish": 0.0019233354832977057,
+        "amr": 7.427757373079658e-05,
+        "output": 0.17752347121131606
+      }
+    },
+    "A2": {
+      "wall_critical_s": 5.18478330540529,
+      "measured_cycles": 198,
+      "newton_iterations_rank0": 198,
+      "newton_max_l2_all_ranks": 1.053958905739771e-13,
+      "newton_max_norm_all_ranks": 3.2956652356079756e-13,
+      "newton_reasons": [
+        "converged"
+      ],
+      "newton_iterations_equal_across_ranks": true,
+      "sections_critical_s": {
+        "other": 0.03774363036791328,
+        "explicit_integrator": 0.3198472098738421,
+        "gravity_solve": 0,
+        "fld_prepare": 0.0018323326657991856,
+        "fld_solve": 4.618573883140925,
+        "fld_sync": 0.09232770903327037,
+        "fld_finish": 0.002030779083725065,
+        "amr": 0.00013469385157804936,
+        "output": 0.1837123984732898
+      }
+    }
+  },
+  "history_identical_bytes": true,
+  "history_max_absolute_difference": 0.0,
+  "section": "fld_solve",
+  "A_section_median_s": 4.669737982825609,
+  "B_section_median_s": 4.402233030436037,
+  "B_over_A": 0.9427152115657444
+}

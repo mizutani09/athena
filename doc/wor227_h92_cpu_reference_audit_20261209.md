@@ -8,6 +8,15 @@ communication path; they are not an optimization target or adoption gate.
 The next representative A/B cases are Mach 2 and Mach 5 NR-FLD radiative
 shocks. The saved collapse calculation is outside this experiment.
 
+The shock inputs are `inputs/radiation/athinput.nrfld_radiative_shock_mach2`
+and `athinput.nrfld_radiative_shock_mach5`. Both use quasi-1D 3D meshes and
+the native default FGMRES+MG path. The first XD shock build job `360221`
+stopped before running physics because HDF5 headers were absent after a
+module purge; dependent job `360222` was canceled. Both fixed and trial
+build runners now load the same `hdf5/1.14.5` module. Replacement builds
+are `360228` (fixed) and `360230` (trial), in independent directories under
+`/work/mizutaniks/wor227/shock_ab_20261209/`.
+
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree
 `62db17d416cd7f2e733b134d95f939a7c33746cf`). It is an independent
