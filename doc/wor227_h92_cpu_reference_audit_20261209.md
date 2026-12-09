@@ -101,3 +101,23 @@ removing that MG `MPI_Iprobe`; no donor code is used. The staged source is
 (gravity) and `360019` (dependent NR-FLD) build the trial separately and run
 the baseline and trial binaries in A1/B1/B2/A2 order with identical effective
 input and runtime settings. Their results must be checked before any adoption.
+
+The 12 donor files directly associated with H16/H18/H19b/H73 and follow-on
+MG caches have SHA-256 values in `doc/wor227_donor_file_manifest_20261209.sha256`.
+This manifest contains hashes and relative paths only. The donor tree includes
+Athena++'s BSD 3-Clause `LICENSE`, but the provenance and redistribution terms
+of the colleague's modifications are not established by that file alone. The
+trial source was written independently from the behavior observed in the CPU
+code; no donor source is in either working branch.
+
+The short paired jobs both passed. For gravity job `360018`, all four history
+files were byte-identical and the A1/B1/B2/A2 critical-rank gravity solve
+times were 2.581, 2.280, 1.985, and 2.551 s. The two-run median ratio B/A was
+0.831. For NR-FLD job `360019`, all four history files were byte-identical,
+but FLD solve times drifted with run order: 0.300, 0.314, 0.350, and 0.388 s.
+The median B/A ratio of 0.965 is not evidence of a stable FLD speedup.
+Gravity and NR-FLD trial binary SHA-256 values are respectively
+`0802c75ee67e8c7d3ffd943e933e9c37bba96802ba7a9f04248f9b216a009162`
+and `3b5a72073f5ba43ab6814e5550cf20499f86a74c2448e1a5d389c492109b4f1f`.
+Longer runs using the same binaries
+are jobs `360031` (50-cycle gravity) and `360032` (200-cycle NR-FLD, dependent).
