@@ -1,0 +1,119 @@
+<comment>
+problem = Advecting radiation pulse for NR-FLD
+reference = Zhang et al. 2011 section 6.7; Krumholz et al. 2007
+configure = --prob=nrfld_advect_radiation_pulse --eos=adiabatic -nrmgfld -hdf5 -mpi
+
+<job>
+problem_id = wor224_speed_v8_3c_rk3
+
+<output1>
+file_type = hst
+dcycle = 10
+
+<output2>
+file_type = hdf5
+id = prim_x_final
+variable = prim
+dt = -1
+x2_slice = 0.0
+x3_slice = 0.0
+dcycle = 30
+
+<output3>
+file_type = hdf5
+id = uov_x_final
+variable = uov
+dt = -1
+dcycle = 30
+ghost_zones = false
+
+<time>
+cfl_number = 0.03
+nlim = 30
+tlim = 906.75278
+integrator = rk3
+xorder = 3c
+ncycle_out = 1000
+
+<mesh>
+nx1 = 128
+x1min = -512.0
+x1max = 512.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 8
+x2min = -32.0
+x2max = 32.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 8
+x3min = -32.0
+x3max = 32.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 8
+nx2 = 8
+nx3 = 8
+
+<hydro>
+gamma = 1.66666666666667
+rho_unit = 1.2
+egas_unit = 4.28129270484549e14
+leng_unit = 1.0
+mu = 2.33
+
+<nrfld>
+mgmode = MGI
+fas = false
+smoother = jacobi-double
+prolongation = trilinear
+npresmooth = 2
+npostsmooth = 0
+omega = 1.0
+niteration = 10
+nr_niteration = 100
+threshold = 1e-10
+nr_threshold = 1e-8
+show_defect = false
+smoothing_only = true
+coarse_correction_scale = 1.0
+nr_mg_coarse_retry_max = 4
+nr_mg_coarse_retry_factor = 0.5
+nr_mg_coarse_retry_min_scale = 0.0625
+nr_backtrack_max = 12
+nr_backtrack_factor = 0.5
+nr_min_step_scale = 0.0001
+nr_use_mg_smoothing_fallback = true
+max_update_fraction = 0.2
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+linear_solver = fgmres
+failure_policy = abort
+
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+fixed_flux_limiter = true
+include_mixed_frame_terms = true
+
+<problem>
+T0 = 1.0e7
+T1 = 2.0e7
+rho0 = 1.2
+w = 24.0
+mu = 2.33
+v0 = 8.0e6
+opacity_mass_coeff = 100.0
+force_lambda_one_third = true
+
+<performance>
+enabled = true
+warmup = 1
