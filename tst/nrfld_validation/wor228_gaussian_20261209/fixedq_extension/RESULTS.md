@@ -93,6 +93,9 @@ allocated-node peak RSS.
   Archive SHA-256 is
   `26bf375dcf233220d517379aab9ce17b62ff7e81d965cf06e886a796c902a89a`;
   Dropbox readback matched this digest.
+- Dropbox analysis mirror:
+  `dropbox:raw_packages/wor228_gaussian_20261209/fixedq_extension_analysis/`.
+  The checksum check found 24 matching files and zero differences.
 
 Suggested caption: *Combined space-time refinement of Gaussian radiation
 diffusion at a common physical time. Relative L1 error against the analytic
