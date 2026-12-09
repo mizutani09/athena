@@ -1,0 +1,17 @@
+# WOR-227 XD pilot summaries
+
+These JSON files were generated from the independent XD job receipts with
+`tst/wor227_cpu_mg/summarize_baseline.py`, `summarize_mpi_counts.py`, and
+`summarize_ab.py`. The job numbers and source/binary/input hashes are recorded
+in `doc/wor227_h92_cpu_reference_audit_20261209.md` and each XD job directory.
+
+Raw receipts remain under
+`/work/mizutaniks/wor227/cpu_mg_54494_20261209/runs/` and
+`/work/mizutaniks/wor227/mg_iprobe_e057db2_20261209/runs/` on XD. A local
+copy without build binaries is at
+`/home/kosuke/simulation/athena-wor227-results-20261209/runs/`.
+
+All A/B history files matched byte for byte in their cases. Timing took
+place on the shared M-debug node and varied substantially across executions;
+the reported ratios are descriptive and do not establish a stable speedup.
+The `mpi_counts` file covers all MPI calls in the process, not MG alone.

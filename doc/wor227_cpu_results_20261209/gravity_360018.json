@@ -1,0 +1,71 @@
+{
+  "job": "gravity_360018",
+  "runs": {
+    "A1": {
+      "wall_critical_s": 2.6438172186462907,
+      "measured_cycles": 10,
+      "sections_critical_s": {
+        "other": 0.0004453448345884681,
+        "explicit_integrator": 0.06751537011587061,
+        "gravity_solve": 2.580541738134343,
+        "fld_prepare": 0,
+        "fld_solve": 0,
+        "fld_sync": 0,
+        "fld_finish": 0,
+        "amr": 3.6863057175651193e-06,
+        "output": 0.00925134270801209
+      }
+    },
+    "B1": {
+      "wall_critical_s": 2.3416819058184046,
+      "measured_cycles": 10,
+      "sections_critical_s": {
+        "other": 0.00041408340621273965,
+        "explicit_integrator": 0.0677582116186386,
+        "gravity_solve": 2.279990335126058,
+        "fld_prepare": 0,
+        "fld_solve": 0,
+        "fld_sync": 0,
+        "fld_finish": 0,
+        "amr": 6.053713150322437e-06,
+        "output": 0.00933654498658143
+      }
+    },
+    "B2": {
+      "wall_critical_s": 2.046594802464824,
+      "measured_cycles": 10,
+      "sections_critical_s": {
+        "other": 0.00038836865860503167,
+        "explicit_integrator": 0.06786092610855121,
+        "gravity_solve": 1.9845869161799783,
+        "fld_prepare": 0,
+        "fld_solve": 0,
+        "fld_sync": 0,
+        "fld_finish": 0,
+        "amr": 7.967406418174505e-06,
+        "output": 0.009538267462630756
+      }
+    },
+    "A2": {
+      "wall_critical_s": 2.613876526374952,
+      "measured_cycles": 10,
+      "sections_critical_s": {
+        "other": 0.0003418142005102709,
+        "explicit_integrator": 0.06569589801074471,
+        "gravity_solve": 2.55076161553734,
+        "fld_prepare": 0,
+        "fld_solve": 0,
+        "fld_sync": 0,
+        "fld_finish": 0,
+        "amr": 5.222114850766957e-06,
+        "output": 0.009696512235677801
+      }
+    }
+  },
+  "history_identical_bytes": true,
+  "history_max_absolute_difference": 0.0,
+  "section": "gravity_solve",
+  "A_section_median_s": 2.5656516768358415,
+  "B_section_median_s": 2.1322886256530182,
+  "B_over_A": 0.831090457408747
+}
