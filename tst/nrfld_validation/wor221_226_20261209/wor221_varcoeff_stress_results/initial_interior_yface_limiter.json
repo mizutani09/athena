@@ -1,0 +1,32 @@
+{
+  "face_count": 9072,
+  "quantiles": [
+    0,
+    0.1,
+    0.5,
+    0.9,
+    1
+  ],
+  "R": [
+    0.0,
+    1.752464855379318,
+    3.841102073711875,
+    6.090539497032563,
+    48.983479278933444
+  ],
+  "lambda_": [
+    0.019975256224068042,
+    0.13184012779680904,
+    0.18096585401074788,
+    0.26188767965859727,
+    0.33333333333333337
+  ],
+  "q_y": [
+    0.7221128655665554,
+    2.2441313428010954,
+    2.686596330760149,
+    3.8602446197413154,
+    12.279499063686675
+  ],
+  "note": "Initial PGen cell states at block-interior y faces only; not actual lagged coefficients after explicit update. Face E is arithmetic mean; full 3D face-gradient and source face-opacity rule are used."
+}
