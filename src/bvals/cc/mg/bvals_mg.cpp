@@ -975,6 +975,9 @@ void MGBoundaryValues::SetMultigridBoundaryFromFiner(const Real *buf,
 bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
                                                        bool folddata) {
   bool bflag = true;
+#ifdef MPI_PARALLEL
+  bool progress_polled = false;
+#endif
 
   for (int n = 0; n < nneighbor; ++n) {
     NeighborBlock& nb = neighbor[n];
@@ -989,7 +992,10 @@ bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
 #ifdef MPI_PARALLEL
       else { // NOLINT
         int test;
-        MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, mgcomm_, &test, MPI_STATUS_IGNORE);
+        if (!progress_polled) {
+          MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, mgcomm_, &test, MPI_STATUS_IGNORE);
+          progress_polled = true;
+        }
         MPI_Test(&(bdata_[bcolor_].req_recv[nb.bufid]), &test, MPI_STATUS_IGNORE);
         if (!static_cast<bool>(test)) {
           bflag = false;
