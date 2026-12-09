@@ -50,8 +50,9 @@ minutes; it was canceled, and its partial record remains at the original XD
 path. It is not an accuracy or solver result. Replacement XD job 360355 uses
 an explicit `--ntasks-per-node=8` request and checks the allocated CPU count
 before running the 16-case matrix. Slurm confirmed `ReqCPUS=AllocCPUS=8`.
-Dependency job 360392 runs `analyze_matrix.py` automatically after all 16
-physical cases succeed, writing CSV and paper-style PDFs under
+The first dependent analysis job 360392 exposed MPI-interleaved stdout that
+the parser missed. Corrected analysis job 360655 completed successfully and
+wrote CSV and paper-style PDFs under
 `/work/mizutaniks/wor224_recon_rk_matrix_20261209/analysis/full_overlay_job360355/`.
 The separate fixed-source full job 360313
 was canceled while pending because it would duplicate the `3`/`3c` cases
@@ -60,10 +61,12 @@ within the same-source matrix. The overlay binary SHA-256 is
 it was built with `mpicxx -O3 -std=c++11 -O3`, MPI, double HDF5, three ghost
 cells, and the native FLD solver. The source archive SHA-256 is
 `be82a67e4376e1e9edd87c62be13a2705e6f64d5d935b9719dcffb07ea1505be`.
-Full results are pending. All experimental data remain separate from the
-adopted 512³ pulse calculation and manuscript Figure 10.
+All 16 full runs completed as job 360355; the numerical audit, figures,
+tables, raw paths and manuscript adoption guidance are in `RESULTS.md` and
+`results_full/`. All experimental data remain separate from the adopted 512³
+pulse calculation and manuscript Figure 10.
 
-The final comparison should report aligned static/moving density, gas
+The final comparison reports aligned static/moving density, gas
 temperature, radiation energy and velocity; pulse-contrast-normalized scalar
 errors; and
 
@@ -71,5 +74,5 @@ errors; and
 
 with `vadv=10^6 cm/s`. Conservation, positivity, transverse uniformity,
 Newton convergence, true FGMRES residual, retry/fallback events, and actual
-timesteps are checked before including a case. The final figure will display
+timesteps are checked before including a case. The final figure displays
 `Delta_v/vadv` with a zero reference line.

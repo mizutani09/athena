@@ -100,8 +100,12 @@ Raw inputs, logs, Slurm record, resource reports and HDF5 are preserved at
 on XD and at
 `/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/`
 locally. Initial analysis job 360392 failed **only in parsing the interleaved
-stdout**; the corrected local analysis passed and the rerun XD analysis is
-job 360655. Neither analysis job reran the simulations.
+stdout**. Corrected XD analysis job **360655 completed** (exit 0), and its
+eight profile CSVs and metrics CSV are byte-identical to the independently
+run local analysis. The PDF/PNG bytes differ between local and XD Matplotlib
+environments, while the plotted CSV values agree. Neither analysis job reran
+the simulations. The successful XD analysis record is retained locally at
+`/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/analysis_full_job360655/`.
 
 SHA-verified copies of the full raw run, both pilots and the source archive
 are also at `dropbox:raw_packages/wor224_recon_rk_matrix_20261209/`.
@@ -113,6 +117,7 @@ are:
 | `wor224_full_job360355.tar.gz` | `ed7fd54a769b5de9595c61d0da3e7ca096fd4b2f5825b2c73a816c907eefa2ba` |
 | `wor224_pilots_jobs360310_360323.tar.gz` | `b72aec772990769eebda510ccc2caef9e96ed0a5ed22be24e436fe1f1ba30fac` |
 | `wor224_overlay_source.tar.gz` | `be82a67e4376e1e9edd87c62be13a2705e6f64d5d935b9719dcffb07ea1505be` |
+| `wor224_analysis_job360655.tar.gz` | `a09020485307ad98d7d6eeee704ddf54a78856546555485d72769a0e940e176d` |
 
 Suggested supplemental caption: *Frame consistency of a radiation pulse at
 fixed physical time on a 128 × 8 × 8 grid. Columns compare RK2 and RK3, and
