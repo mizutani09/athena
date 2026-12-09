@@ -65,3 +65,39 @@ The actual performance must be interpreted with shared-node contention;
 paired repeated timing on a suitable allocation is needed before a speed
 claim. The scripts and individual job directories record build, binary,
 input, runtime arguments, module and output hashes.
+
+## Completed pilot and first trial
+
+All three corrected M-debug jobs completed: gravity `360003`, NR-FLD `360004`,
+and diagnostic PMPI counts `360005`. The first two used the unchanged `src/`
+tree `62db17d416cd7f2e733b134d95f939a7c33746cf` at commit
+`54494e9ee31c8abf87e2a7b9429748516383dd5d`. The gravity and NR-FLD binary
+SHA-256 values are `055a1aa9ed813398bfab3e7caf8f4624ffe27914e01cb288efa0ac47b5c25f06`
+and `0010018297f37946ac83002b9897f0b272046b2f70b8653e63d0092745c85c21`.
+Their effective input SHA-256 values are respectively
+`55fd0314264443bdc8ac42f2bfb5e65c7cb82e22b8aef32a289171074f0f2da6`
+and `9bbea59908076db914dd94498e955fd1327e2401761e729f7c5fb601976983f3`.
+Intel 2024.0 and Intel MPI 2021.13, 8 ranks, one thread per rank, `-O3` were
+used on a shared M-debug node.
+
+| Case | Measured cycles after two warmup cycles | Median rank wall time | Dominant section |
+| --- | ---: | ---: | ---: |
+| Jeans 3D, gravity MG | 10 | 5.145 s | gravity solve 4.977 s |
+| NR-FLD diffusion AMR interface | 6 | 0.417 s | FLD solve 0.368 s |
+
+PMPI counted all calls in the diagnostic gravity process, not MG calls in
+isolation. Over six cycles each rank posted 798,048 Isends and Irecvs,
+about 40.8 MB each way. `MPI_Iprobe` and `MPI_Test` counts matched on every
+rank; their median count was 2,301,493.5 per rank. This supports testing the
+one-line removal of the wildcard probe immediately before `MPI_Test` in MG
+receive handling. It does not establish that the probe consumes a material
+fraction of solve time.
+
+The isolated trial is branch `codex/wor227-mg-iprobe-trial-20261209` at
+`e057db2ce4b74e25da0368a100fa955171b7682d`, `src/` tree
+`055bbc08c03de4e2d721de0dd836cc70ef81916c`. Its sole source change is
+removing that MG `MPI_Iprobe`; no donor code is used. The staged source is
+`/work/mizutaniks/wor227/mg_iprobe_e057db2_20261209/source`. Jobs `360018`
+(gravity) and `360019` (dependent NR-FLD) build the trial separately and run
+the baseline and trial binaries in A1/B1/B2/A2 order with identical effective
+input and runtime settings. Their results must be checked before any adoption.
