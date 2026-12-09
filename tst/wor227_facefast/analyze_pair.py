@@ -65,6 +65,8 @@ def main():
     args = parser.parse_args()
     result = {}
     for case in ("original", "cubic3d"):
+        if not (args.job_dir / case).exists():
+            continue
         runs = {arm: run_record(args.job_dir / case / arm)
                 for arm in ("A1", "B1", "B2", "A2")}
         ref = runs["A1"]
