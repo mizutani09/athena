@@ -170,13 +170,26 @@ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector 
               const long double neighbor[6] = {
                   delta(k,j,i-1),delta(k,j,i+1),delta(k,ActiveJ(delta,j-1),i),
                   delta(k,ActiveJ(delta,j+1),i),delta(ActiveK(delta,k-1),j,i),delta(ActiveK(delta,k+1),j,i)};
+              const bool at_face[6] = {i==pmb->is,i==pmb->ie,j==pmb->js,
+                  j==pmb->je,k==pmb->ks,k==pmb->ke};
+              const int face_level[6] = {
+                  pmb->pbval->nblevel[1][1][0],pmb->pbval->nblevel[1][1][2],
+                  pmb->pbval->nblevel[1][0][1],pmb->pbval->nblevel[1][2][1],
+                  pmb->pbval->nblevel[0][1][1],pmb->pbval->nblevel[2][1][1]};
               for (int face = 0; face < 6; ++face) {
                 const long double flux = coeff(linearSolver::DXMF+face,k,j,i);
                 face_sum += flux;
-                centered_value -= static_cast<long double>(fac)
-                    *static_cast<NRFLD*>(pmb->pnr)->CenteredInterfaceFaceTerm(
+                const bool coarse_fine = at_face[face] && face_level[face] >= 0
+                    && face_level[face] != pmb->loc.level;
+                const long double face_term = coarse_fine
+                    ? static_cast<NRFLD*>(pmb->pnr)->CenteredInterfaceFaceTerm(
                         delta,-flux,neighbor[face],center,face,k,j,i,
-                        centered_face_trial);
+                        centered_face_trial)
+                    : static_cast<long double>(static_cast<Real>(-flux)
+                        *(static_cast<Real>(neighbor[face])
+                          -static_cast<Real>(center)));
+                centered_value -= static_cast<long double>(fac)
+                    *face_term;
                 centered_value += static_cast<long double>(
                     coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
               }
