@@ -63,8 +63,11 @@ for label in A1 B1 B2 A2; do
   squeue -h -w "$SLURMD_NODENAME" -o '%i %u %T %C' >> "$job/node_jobs.txt"
   grep -q 'Terminating on cycle limit' stdout.log
   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 8
+  test "$(find . -maxdepth 1 -name '*.final.rst' | wc -l)" -eq 1
   sha256sum ./*.hst ./performance_rank*.json > output.sha256
   find . -maxdepth 1 -type f -name '*.athdf' -print0 \
+    | xargs -0 -r sha256sum >> output.sha256
+  find . -maxdepth 1 -type f -name '*.final.rst' -print0 \
     | xargs -0 -r sha256sum >> output.sha256
 done
 

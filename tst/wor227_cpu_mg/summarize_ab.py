@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+import re
 import statistics
 
 
@@ -18,6 +19,11 @@ def performance(run):
         raise ValueError(f"Different cycle lists among ranks in {run}")
     names = records[0]["seconds"]
     steps = records[0]["steps"]
+    log = (run / "stdout.log").read_text(errors="replace")
+    fgmres = [dict(re.findall(r"(\w+)=([^ ]+)", line))
+              for line in log.splitlines() if line.startswith("[LINEAR_FGMRES] ")]
+    newton_statuses = [match.group(1) for match in
+                       re.finditer(r"(?m)^\[NR\] status=([^ ]+)", log)]
     result = {"wall_critical_s": max(r["wall_seconds"] for r in records),
               "measured_cycles": len(steps),
               "newton_iterations_rank0": sum(s["newton_iterations"] for s in steps),
@@ -29,11 +35,18 @@ def performance(run):
                   s["newton_reason"] for r in records for s in r["steps"]}),
               "newton_iterations_equal_across_ranks": len({
                   tuple(s["newton_iterations"] for s in r["steps"]) for r in records}) == 1,
+              "fgmres_calls": len(fgmres),
+              "fgmres_iterations": sum(int(row["iterations"]) for row in fgmres),
+              "fgmres_max_residual_over_target": max(
+                  (float(row["relative_residual"]) / float(row["target"])
+                   for row in fgmres), default=0),
+              "newton_log_statuses": sorted(set(newton_statuses)),
               "sections_critical_s": {
                   name: max(r["seconds"][name] for r in records) for name in names}}
     if any(not math.isfinite(v) for v in [result["wall_critical_s"],
                                           result["newton_max_l2_all_ranks"],
                                           result["newton_max_norm_all_ranks"],
+                                          result["fgmres_max_residual_over_target"],
                                           *result["sections_critical_s"].values()]):
         raise ValueError(f"Nonfinite timing in {run}")
     return result
