@@ -16,6 +16,7 @@
 #include <iomanip>
 #include <iostream>   // endl
 #include <map>
+#include <set>
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -52,8 +53,21 @@ struct MGBoundaryCallCounts {
 struct MGBoundaryDiagnostics {
   int rank;
   std::map<std::tuple<int, int, int>, MGBoundaryCallCounts> by_level_type;
+  std::set<const MGBoundaryValues *> seen_blocks;
+  std::map<int, long long> remote_edges_by_peer;
   explicit MGBoundaryDiagnostics(int r) : rank(r) {}
   ~MGBoundaryDiagnostics() {
+    long long remote_edges = 0;
+    long long max_edges_per_peer = 0;
+    for (const auto &peer : remote_edges_by_peer) {
+      remote_edges += peer.second;
+      max_edges_per_peer = std::max(max_edges_per_peer, peer.second);
+    }
+    std::fprintf(stderr,
+        "WOR227_MG_TOPOLOGY rank=%d blocks_seen=%zu remote_edges=%lld "
+        "peers=%zu max_edges_per_peer=%lld\n",
+        rank, seen_blocks.size(), remote_edges, remote_edges_by_peer.size(),
+        max_edges_per_peer);
     for (const auto &entry : by_level_type) {
       const auto &key = entry.first;
       const auto &c = entry.second;
@@ -68,11 +82,15 @@ struct MGBoundaryDiagnostics {
   }
 };
 
+MGBoundaryDiagnostics &GetDiagnostics(int rank) {
+  static MGBoundaryDiagnostics diagnostics(rank);
+  return diagnostics;
+}
+
 MGBoundaryCallCounts &DiagnosticCounts(int rank, int mesh_level, int mg_level,
                                        BoundaryQuantity type) {
-  static MGBoundaryDiagnostics diagnostics(rank);
-  return diagnostics.by_level_type[std::make_tuple(mesh_level, mg_level,
-                                                   static_cast<int>(type))];
+  return GetDiagnostics(rank).by_level_type[
+      std::make_tuple(mesh_level, mg_level, static_cast<int>(type))];
 }
 #endif
 
@@ -767,6 +785,15 @@ int MGBoundaryValues::LoadMultigridBoundaryBufferToFiner(Real *buf,
 bool MGBoundaryValues::SendMultigridBoundaryBuffers(BoundaryQuantity type,
                                                     bool folddata) {
   bool bflag = true;
+#ifdef MPI_PARALLEL
+  auto &diagnostics = GetDiagnostics(Globals::my_rank);
+  if (diagnostics.seen_blocks.insert(this).second) {
+    for (int n = 0; n < nneighbor; ++n) {
+      if (neighbor[n].snb.rank != Globals::my_rank)
+        ++diagnostics.remote_edges_by_peer[neighbor[n].snb.rank];
+    }
+  }
+#endif
   bool fcoeff = false;
   if (type == BoundaryQuantity::mg_coeff)
     fcoeff = true;
