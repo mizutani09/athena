@@ -155,19 +155,21 @@ def main():
         for i,x in enumerate(xref):
             w.writerow([x,point[i],cell[i]]+
                        [profiles[r['q']][1][i] for r in rows])
-    plt.rcParams.update({'font.family':'serif','font.size':11,'axes.linewidth':1,
-                         'lines.linewidth':1.5,'lines.markersize':5})
-    fig,ax=plt.subplots(1,2,figsize=(9.0,3.6),constrained_layout=True)
+    plt.rcParams.update({'font.family':'serif','font.size':20,
+                         'axes.labelsize':25,'xtick.labelsize':20,
+                         'ytick.labelsize':20,'axes.linewidth':1.2,
+                         'lines.linewidth':2,'lines.markersize':5})
+    fig,ax=plt.subplots(1,2,figsize=(16,6),constrained_layout=True)
     q=np.array([r['q'] for r in rows])
     ax[0].loglog(q,[r['analytic_point_l1'] for r in rows],'-o',label='Point reference')
     ax[0].loglog(q,[r['analytic_cell_average_l1'] for r in rows],'-s',label='Cell average reference')
     ax[0].set(xlabel=r'$D_0\Delta t/\Delta x^2$',ylabel='Relative $L_1$ error')
-    ax[0].legend(frameon=False)
+    ax[0].legend(frameon=False,fontsize=15)
     ax[1].loglog(q[1:],[r['fine_reference_l1'] for r in rows[1:]],'-o',label=f'Against q={qref:g}')
     if len(rows)>2:
         ax[1].loglog(q[1:],[r['successive_l1'] for r in rows[1:]],'-s',label='Successive steps')
     ax[1].set(xlabel=r'$D_0\Delta t/\Delta x^2$',ylabel='Relative $L_1$ difference')
-    ax[1].legend(frameon=False)
+    ax[1].legend(frameon=False,fontsize=15)
     fig.savefig(a.out/'wor222_temporal_error.pdf')
     fig.savefig(a.out/'wor222_temporal_error.png',dpi=180)
     print(f'cases={len(rows)} reference_q={qref:g} out={a.out}')
