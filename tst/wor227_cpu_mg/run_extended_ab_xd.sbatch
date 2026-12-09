@@ -62,8 +62,12 @@ for label in A1 B1 B2 A2; do
   cp "$input" "$run_dir/input.template"
   if [[ $label == A* ]]; then binary=$base_bin; else binary=$trial_bin; fi
   cd "$run_dir"
+  printf '%s before %s\n' "$(date -u +%FT%TZ)" "$label" >> "$job/node_jobs.txt"
+  squeue -h -w "$SLURMD_NODENAME" -o '%i %u %T %C' >> "$job/node_jobs.txt"
   srun --mpi=pmi2 --cpu-bind=cores -N1 -n8 --ntasks-per-node=8 \
     "$binary" -i input.template "${args[@]}" > stdout.log 2> stderr.log
+  printf '%s after %s\n' "$(date -u +%FT%TZ)" "$label" >> "$job/node_jobs.txt"
+  squeue -h -w "$SLURMD_NODENAME" -o '%i %u %T %C' >> "$job/node_jobs.txt"
   grep -q 'Terminating on cycle limit' stdout.log
   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 8
   sha256sum ./*.hst ./performance_rank*.json > output.sha256
