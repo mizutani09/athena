@@ -52,11 +52,24 @@ were present in every before/after node snapshot. The short Athena++
 case and 3.664/3.684/3.861/3.680 seconds in the 3-D case. These windows
 are too short for a performance adoption claim; no gain is apparent.
 
-Job `360654` is a longer 100-cycle 3-D A/B with diagnostic verbosity off.
-Its result will determine whether this current-source fast path is retained
-as a CPU candidate. This trial does not replace the prior collapse-specific
-result or establish performance on the full collapse application.
+The first long-job request `360654` was canceled while dependent on a
+resource-delayed diagnostic job. Replacement `360666` ran the same 3-D
+varying AMR case for 100 cycles with diagnostic verbosity zero and final
+HDF output. It completed all 100 strict Newton solves in each A1/B1/B2/A2
+arm. Athena++ `cpu time used` values were 35.409/35.639/35.740/35.504
+seconds; the trial/baseline median ratio is `1.0066`. The same-node
+before/after snapshots are retained. There is no measured speed gain in
+this current-source Test C workload. Every arm had 100 FGMRES calls and
+the identical 445-iteration sequence; its maximum true relative linear
+residual was `9.77e-9`. All four histories agree at printed precision,
+and every final double-precision HDF dataset is elementwise identical.
+Thus the fast path passes this numerical gate but is **not selected for
+integration** on the available speed evidence. This result does not
+replace the prior collapse-specific result or establish performance on the
+full collapse application.
 
 Raw receipts: XD `/work/mizutaniks/wor227/facefast_current_20261209/` and
 local `/home/kosuke/simulation/athena-wor227-results-20261209/facefast_current_20261209/`.
+Machine-readable comparisons are `wor227_facefast_360652_summary.json` and
+`wor227_facefast_360666_summary.json` in this directory.
 The paper-fixed source, saved restarts, and production jobs were untouched.

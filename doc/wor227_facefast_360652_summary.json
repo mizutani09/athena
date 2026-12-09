@@ -1,0 +1,494 @@
+{
+  "original": {
+    "A1": {
+      "newton_converged": 4,
+      "fgmres_iterations": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "fgmres_max_true_relative_residual": 7.72922924874226e-09,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "B1": {
+      "newton_converged": 4,
+      "fgmres_iterations": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "fgmres_max_true_relative_residual": 7.72922924874226e-09,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "B2": {
+      "newton_converged": 4,
+      "fgmres_iterations": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "fgmres_max_true_relative_residual": 7.72922924874226e-09,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "A2": {
+      "newton_converged": 4,
+      "fgmres_iterations": [
+        6,
+        6,
+        6,
+        7
+      ],
+      "fgmres_max_true_relative_residual": 7.72922924874226e-09,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    }
+  },
+  "cubic3d": {
+    "A1": {
+      "newton_converged": 10,
+      "fgmres_iterations": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_max_true_relative_residual": 6.191902257371766e-10,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "B1": {
+      "newton_converged": 10,
+      "fgmres_iterations": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_max_true_relative_residual": 6.191902257371766e-10,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "B2": {
+      "newton_converged": 10,
+      "fgmres_iterations": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_max_true_relative_residual": 6.191902257371766e-10,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    },
+    "A2": {
+      "newton_converged": 10,
+      "fgmres_iterations": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_max_true_relative_residual": 6.191902257371766e-10,
+      "history_max_abs_vs_A1": 0.0,
+      "fields_vs_A1": {
+        "Levels": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "LogicalLocations": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "user_out_var": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x1v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x2v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3f": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        },
+        "x3v": {
+          "same": true,
+          "max_abs": 0.0,
+          "max_abs_over_scale": 0.0
+        }
+      }
+    }
+  }
+}
