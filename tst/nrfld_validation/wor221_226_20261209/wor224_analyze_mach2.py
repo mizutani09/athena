@@ -78,6 +78,26 @@ def rel_l1(num,ref,weight):
     return float(np.sum(abs(num-ref)*weight)/np.sum(abs(ref)*weight))
 
 
+def history_stationarity(path):
+    """Scalar late-time diagnostics; these do not prove full-profile stationarity."""
+    hist=np.loadtxt(path)
+    if hist.ndim!=2 or hist.shape[1]<25 or hist[0,0]!=0:
+        raise RuntimeError(f'invalid Mach 2 history: {path}')
+    at_04=hist[np.argmin(abs(hist[:,0]-.04))]
+    last=hist[-1]
+    if abs(at_04[0]-.04)>1e-5 or abs(last[0]-.05)>1e-10:
+        raise RuntimeError(f'incomplete Mach 2 history: {path}')
+    window=hist[(hist[:,0]>=.045)&(hist[:,0]<.05)]
+    if len(window)<10:raise RuntimeError(f'late history too short: {path}')
+    return dict(Tgas_max_at_0p04_K=float(at_04[10]),
+                Tgas_max_at_0p05_K=float(last[10]),
+                Tgas_max_relative_change_0p04_to_0p05=float(last[10]/at_04[10]-1),
+                xshock_span_0p045_to_0p05_cm=float(np.ptp(window[:,21])),
+                rel_Tgas_p99_0p045_to_0p05_excluding_final=float(
+                    np.percentile(window[:,19],99)),
+                rel_Tgas_final_history_row=float(last[19]))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('run',type=Path)
@@ -116,6 +136,10 @@ def main():
         if not linear or any(float(r['relative_residual'])>float(r['target']) for r in linear):
             raise RuntimeError(f'linear failed {label}')
         mtemp=(x>=-30)&(x<=80)
+        local=(left>=-30)&(right<=80)
+        local_tpoint=point(ref,'p_dyn_cm2',x[local])/(point(ref,'rho_g_cm3',x[local])*RGAS)
+        local_tcell=(average(ref,'p_dyn_cm2',left[local],right[local])
+                     /(average(ref,'rho_g_cm3',left[local],right[local])*RGAS))
         peak=np.argmax(data['T_gas'][mtemp])
         peak_x=x[mtemp][peak];peak_T=data['T_gas'][mtemp][peak]
         downstream=207.757
@@ -127,6 +151,9 @@ def main():
                  density_point_l1=rel_l1(data['rho'][mask],rpoint,width[mask]),
                  Tgas_cell_average_l1=rel_l1(data['T_gas'][mask],tcell,width[mask]),
                  Tgas_point_l1=rel_l1(data['T_gas'][mask],tpoint,width[mask]),
+                 Tgas_local_cell_average_l1=rel_l1(data['T_gas'][local],
+                                                   local_tcell,width[local]),
+                 Tgas_local_point_l1=rel_l1(data['T_gas'][local],local_tpoint,width[local]),
                  Erad_cell_average_l1=rel_l1(data['E_rad'][mask],ecell,width[mask]),
                  Erad_point_l1=rel_l1(data['E_rad'][mask],epoint,width[mask]),
                  min_rho=float(np.min(data['rho'])),min_Tgas=float(np.min(data['T_gas'])),
@@ -136,6 +163,7 @@ def main():
                  fgmres_iterations=sum(int(r['iterations']) for r in linear),
                  max_true_linear_residual=max(float(r['relative_residual']) for r in linear),
                  hdf_sha256=sha(path),input_sha256=sha(case/'input.used'))
+        row.update(history_stationarity(next((case/'output').glob('*.hst'))))
         rows.append(row)
         profiles[label]=(x,data)
         with (a.out/f'wor224_{label}_profile.csv').open('w',newline='') as f:

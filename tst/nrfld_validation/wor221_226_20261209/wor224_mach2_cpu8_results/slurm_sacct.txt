@@ -1,0 +1,17 @@
+JobID|JobName|Partition|QOS|State|Elapsed|ExitCode|AllocTRES|MaxRSS
+360854|wor224_mach2_cpu8|P-debug|normal|COMPLETED|00:04:54|0:0|billing=8,cpu=8,energy=103891,mem=24G,node=1|
+360854.batch|batch|||COMPLETED|00:04:54|0:0|cpu=8,mem=24G,node=1|45968K
+360854.extern|extern|||COMPLETED|00:04:54|0:0|billing=8,cpu=8,mem=24G,node=1|
+360854.0|hydra_bstrap_proxy|||COMPLETED|00:04:54|0:0|billing=8,cpu=8,mem=24G,node=1|1323072K
+360855|wor224_mach2_cpu8|P-debug|normal|COMPLETED|00:06:04|0:0|billing=8,cpu=8,energy=128016,mem=24G,node=1|
+360855.batch|batch|||COMPLETED|00:06:04|0:0|cpu=8,mem=24G,node=1|42416K
+360855.extern|extern|||COMPLETED|00:06:04|0:0|billing=8,cpu=8,mem=24G,node=1|
+360855.0|hydra_bstrap_proxy|||COMPLETED|00:06:04|0:0|billing=8,cpu=8,mem=24G,node=1|1340100K
+360856|wor224_mach2_cpu8|P-test-a|normal|COMPLETED|00:18:39|0:0|billing=8,cpu=8,energy=396340,mem=24G,node=1|
+360856.batch|batch|||COMPLETED|00:18:39|0:0|cpu=8,mem=24G,node=1|52068K
+360856.extern|extern|||COMPLETED|00:18:39|0:0|billing=8,cpu=8,mem=24G,node=1|
+360856.0|hydra_bstrap_proxy|||COMPLETED|00:18:39|0:0|billing=8,cpu=8,mem=24G,node=1|1489084K
+360857|wor224_mach2_cpu8|P-test-a|normal|COMPLETED|00:23:19|0:0|billing=8,cpu=8,energy=493670,mem=24G,node=1|
+360857.batch|batch|||COMPLETED|00:23:19|0:0|cpu=8,mem=24G,node=1|51608K
+360857.extern|extern|||COMPLETED|00:23:19|0:0|billing=8,cpu=8,mem=24G,node=1|
+360857.0|hydra_bstrap_proxy|||COMPLETED|00:23:18|0:0|billing=8,cpu=8,mem=24G,node=1|1509668K

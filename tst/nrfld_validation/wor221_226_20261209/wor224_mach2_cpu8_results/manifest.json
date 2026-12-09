@@ -1,0 +1,18 @@
+{
+  "publication_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "publication_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "binary_sha256": "a0e26075cd356b3e04f9776c4459f2b688f4faa76ee4e935749c5689909f0c46",
+  "physical_end_s": 0.05,
+  "jobs": {
+    "n256_plm": 360854,
+    "n256_ppm": 360855,
+    "n512_plm": 360856,
+    "n512_ppm": 360857
+  },
+  "reference_sha256": "ae0b0ae9aeb47beeb986739e00235e9a519c791be7c2678aeb5d49f0eaa2b835",
+  "analysis_script_sha256": "5aa75eb42f0e6a7f1a49d5f1899d78db966c442f5128e2cf5e12a850b131fa73",
+  "metrics_sha256": "75900de4b49c79411a9d27f1fbed2e3ee5d5595fce154ed84c57759cd7755223",
+  "figure_pdf_sha256": "26f19c273abeed4996ca00a02769ec41c03aa1e00953b3c9c24bf10a9dd7d401",
+  "raw_archive_sha256": "6107a22005bc22772631b6eeca7312d478bf6f214f28e638e3e985a231bf9e77",
+  "raw_archive_dropbox": "dropbox:raw_packages/wor224_speed_sweep_20261209/wor224_mach2_cpu8_four_cases.tar.gz"
+}

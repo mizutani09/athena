@@ -51,3 +51,12 @@ and 0.04 s. The exact one-line input diff and SHA manifest are in
 `wor224_mach2_short_inputs/`. The production source, physics, time
 integrator, reconstruction and solver thresholds are unchanged. A timed
 out N512 job must be restarted and audited before it is scientific data.
+
+## Final short-queue outcome
+
+All four corrected jobs completed without restart and passed the numerical
+audit at physical `t=0.05`: 360854 N256/PLM (P-debug, 4:54), 360855
+N256/PPM (P-debug, 6:04), 360856 N512/PLM (P-test-a, 18:39), and 360857
+N512/PPM (P-test-a, 23:19). Slurm recorded `AllocTRES=cpu=8` for each;
+all exit codes were zero. The results and their limits are in
+`WOR224_PLM_PPM_comparison.md` and `wor224_mach2_cpu8_results/`.

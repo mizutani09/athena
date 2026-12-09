@@ -1,6 +1,6 @@
 # WOR-224: PLM/PPM comparisons for pulse and Mach 2 shock
 
-Status (2026-12-10 02:00 JST): the matched physical-end pulse job 359835 completed and passed the numerical checks below. Mach 2 physical-end job 359838 timed out after receiving one CPU rather than the eight requested. The corrected short-queue runs are pending; see `wor224_mach2_scheduler_adjustment.md`. The accepted WOR-211 512³ pulse result remains unchanged.
+Status (2026-12-10 02:56 JST): the matched physical-end pulse job 359835 and all four corrected Mach 2 shock runs have completed and passed the numerical checks below. The old Mach 2 job 359838 timed out after receiving one CPU rather than the eight requested; its partial output is retained but excluded. The additional 24-case pulse speed/RK sweep is reported in `wor224_recon_rk_matrix/speed_sweep/RESULTS.md`. The accepted WOR-211 512³ pulse result remains unchanged.
 
 ## Source and solver audit
 
@@ -31,6 +31,23 @@ Reproducible script `wor224_analyze_pulse.py`, CSV and PDF are in this branch. A
 
 The 10-step pilot job 359836 completed all four health cases at `N_x=128,256`, with final stage-0 Newton max residual `≤3.16e-15`; the maximum true FGMRES residual was `2.47e-9`, below its **actual logged target `1e-8`**. The stock input's `nrfld/threshold=1e-12` is an MG threshold, while the native FGMRES threshold defaults to `1e-8` unless separately set; its actual target must not be mislabeled `1e-12`. The pilot end times were `~5e-5–1e-4`, far short of the accepted shock time, so no profile-accuracy conclusion is drawn. Full job 359838 started but timed out with only one allocated CPU. A new 200-step eight-CPU rate pilot completed successfully; N256 was moved to P-debug and N512 to P-test with periodic restart output only. Job IDs, measured rates, unchanged physics and the one-line restart-output input diff are recorded in `wor224_mach2_scheduler_adjustment.md`.
 
+The corrected short-queue full runs all completed at exactly `t=0.05 s` with eight allocated CPUs: N256/PLM job 360854 (P-debug, 4:54), N256/PPM 360855 (P-debug, 6:04), N512/PLM 360856 (P-test-a, 18:39), and N512/PPM 360857 (P-test-a, 23:19). All four use the same publication source and Mach 2 binary above. The N512 inputs differ from the initial full input only in restart-output cadence (`output4/dt=0.01`); no restart was needed. Across the four runs, the maximum accepted Newton residual was `3.44e-15` (at most two iterations), and the maximum true FGMRES relative residual was `3.37e-9` against its logged `1e-8` target. The saved physical fields are positive.
+
+The independent BVP reference has a pointwise Tgas peak of `220.415 K` at the aligned shock. The local Tgas L1 below is measured on `-30 ≤ x ≤ 80 cm`, versus the reference formed by conservatively averaging rho and pressure over each finite-volume cell and then evaluating `Pbar/(rhobar R)`; it is **not** a direct cell average of Tgas. The larger-window rho and Erad L1 use `-800 ≤ x ≤ 400 cm`. All shocks are aligned by the maximum density jump before comparison.
+
+| Case | Tgas peak (K) | Local Tgas L1 | Wide rho L1 | Wide Erad L1 | Tgas peak change, 0.04→0.05 |
+|:--|--:|--:|--:|--:|--:|
+| N256 PLM | 222.978 | 0.008155 | 0.001626 | 0.003178 | -0.021% |
+| N256 PPM | 227.294 | 0.007815 | 0.001802 | 0.003520 | -0.381% |
+| N512 PLM | 221.706 | 0.004476 | 0.000887 | 0.005361 | -0.027% |
+| N512 PPM | 220.087 | 0.004144 | 0.000882 | 0.005534 | -0.003% |
+
+At N256, PPM produces a larger one-cell Tgas overshoot than PLM; that peak is still changing by 0.38% over the final 0.01 s. At N512, PPM's peak is within 0.33 K of the BVP peak, versus 1.29 K for PLM, and its local Tgas L1 is 7.4% lower than PLM. Both reconstructions show a smaller **local** Tgas L1 at N512 than N256. The wide-window Erad L1 increases with resolution for both, so these four snapshots do **not** establish overall convergence to the steady BVP. The history shock-cell location is unchanged over 0.045–0.05 s, but that quantized scalar diagnostic does not establish full-profile stationarity. A final-row per-cycle relative-change diagnostic jumps above preceding values in all four runs; the cause is unresolved, and the late-window 99th percentile excluding the last row is retained separately in the CSV. The result supports treating the isolated N256 PPM spike as resolution/time sensitive, not a robust physical feature.
+
+Reproducible data are in `wor224_mach2_cpu8_results/`: the PDF figure, four aligned profile CSVs and the metrics CSV. The full raw logs/input/HDF/Slurm receipts are under local `/home/kosuke/simulation/wor221_226_runs_20261209/wor224_mach2_n*_cpu8_job*/` and Dropbox `dropbox:raw_packages/wor224_speed_sweep_20261209/wor224_mach2_cpu8_four_cases.tar.gz` (SHA-256 `6107a22005bc22772631b6eeca7312d478bf6f214f28e638e3e985a231bf9e77`). The script `wor224_analyze_mach2.py` regenerates the table and figure. This is a supplementary verification result; the original paper shock figure and publication solver are unchanged.
+
+Suggested supplemental caption: *Mach 2 radiative-shock gas temperature and density at t = 0.05 s for PLM and PPM at 256 and 512 x cells. Each profile is shifted so its maximum density jump lies at x = 0. The gray curve is the independent steady BVP point solution; finite-volume error metrics use separately averaged reference rho and pressure. The coarse-grid PPM temperature overshoot is reduced at the finer resolution, but the radiation-energy error does not decrease monotonically.*
+
 ## Pending paper use
 
-The original pulse physical-end analysis is complete; the additional speed sweep and shock physical-end comparison are still pending. A PPM improvement, deterioration or negligible difference in the shock will be reported as measured. The accepted 512³ Figure 10 remains the publication result unless a new high-resolution physical-end comparison supplies a justified replacement.
+The original pulse and additional speed/RK sweep are complete. The Mach 2 comparison is complete at the specified physical end, with the temporal and Erad convergence limits stated above. The accepted 512³ Figure 10 remains the publication result unless the paper team explicitly decides to replace it.
