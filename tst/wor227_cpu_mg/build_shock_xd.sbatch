@@ -27,7 +27,7 @@ source /etc/profile.d/modules.sh
 export MODULEPATH=/opt/modulefiles:/work/opt/intel/modulefiles:/work/opt/local_oneapi/modulefiles:/work/opt/local/modulefiles
 module purge >/dev/null 2>&1
 module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles /work/opt/local/modulefiles >/dev/null 2>&1
-module load intel/2024.0 mpi/2021.13
+module load intel/2024.0 mpi/2021.13 hdf5/1.14.5
 module list > "$job/modules.txt" 2>&1
 printf 'variant=%s\nsource_commit=%s\nsrc_tree=%s\njob_id=%s\n' \
   "$variant" "$source_commit" "$src_tree" "$SLURM_JOB_ID" > "$job/manifest.txt"

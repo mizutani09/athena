@@ -17,11 +17,23 @@ def performance(run):
     if len({tuple(step["cycle"] for step in r["steps"]) for r in records}) != 1:
         raise ValueError(f"Different cycle lists among ranks in {run}")
     names = records[0]["seconds"]
+    steps = records[0]["steps"]
     result = {"wall_critical_s": max(r["wall_seconds"] for r in records),
-              "measured_cycles": len(records[0]["steps"]),
+              "measured_cycles": len(steps),
+              "newton_iterations_rank0": sum(s["newton_iterations"] for s in steps),
+              "newton_max_l2_all_ranks": max(
+                  (s["newton_l2"] for r in records for s in r["steps"]), default=0),
+              "newton_max_norm_all_ranks": max(
+                  (s["newton_max"] for r in records for s in r["steps"]), default=0),
+              "newton_reasons": sorted({
+                  s["newton_reason"] for r in records for s in r["steps"]}),
+              "newton_iterations_equal_across_ranks": len({
+                  tuple(s["newton_iterations"] for s in r["steps"]) for r in records}) == 1,
               "sections_critical_s": {
                   name: max(r["seconds"][name] for r in records) for name in names}}
     if any(not math.isfinite(v) for v in [result["wall_critical_s"],
+                                          result["newton_max_l2_all_ranks"],
+                                          result["newton_max_norm_all_ranks"],
                                           *result["sections_critical_s"].values()]):
         raise ValueError(f"Nonfinite timing in {run}")
     return result
