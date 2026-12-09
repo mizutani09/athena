@@ -18,3 +18,8 @@ In the 200-cycle diffusion repeat `fld_long_360213`, no other job appeared
 in the node snapshots and the trial's FLD solve median was 4.6% shorter.
 Mach 2/5 radiative-shock A/B tests are the next FLD-focused gate.
 The `mpi_counts` file covers all MPI calls in the process, not MG alone.
+
+`mach2_12_360233`, `mach5_6_360234`, and `mach2_200_360250` summarize the
+first radiative-shock screening runs. All matched history and solver counts.
+The first two did not save end-cycle HDF5 fields. Mach 5 timing was affected
+by a co-scheduled job; see the audit document and each XD `node_jobs.txt`.

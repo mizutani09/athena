@@ -19,6 +19,28 @@ MPI build needs parallel-HDF5 API `H5Pset_fapl_mpio`. Its dependent job
 variants; `h5pcc -showconfig` reports `Parallel HDF5: yes`. Replacement
 builds are `360231` (fixed) and `360232` (trial), in independent directories under
 `/work/mizutaniks/wor227/shock_ab_20261209/`.
+Both parallel-HDF5 builds completed with Intel 2024.0, Intel MPI 2021.13,
+and `-O3`. Their binary SHA-256 values are
+`c63017bd82a9851858fc66c80acde6b0070737719d84c424e66147cd0c004a3c`
+(fixed) and
+`956d006620184f7a4825745a959285c0bb46df42d6d537fe1b647e18fb889a2b`
+(trial). The source input SHA-256 values for Mach 2 and Mach 5 are
+`cd84fb04f798e98cc8ca79f9846ebeba668d6159d3dfe369205110b0b7a39feb`
+and `0f2b39c1e9ced60c4bcd332c045faf693bc1deb32502370a1a8d4bfffc1f8199`.
+
+Short 8-rank A/B jobs `360233` (Mach 2, 12 cycles) and `360234` (Mach 5,
+6 cycles) passed. Each case's A1/B1/B2/A2 histories were byte-identical,
+all Newton solves converged, and FGMRES calls/iterations matched exactly
+(Mach 2: 24 calls, 322 iterations; Mach 5: 15 calls, 118 iterations).
+The short Mach 2 FLD solve median B/A was 0.946, but only 10 cycles were
+timed. Another job joined the Mach 5 node midway, making its timing
+inconclusive. A longer Mach 2 job `360250` ran 200 cycles with the same
+co-scheduled 32-CPU job throughout: 400 FGMRES calls and 5210 iterations in
+every arm, byte-identical histories, and median FLD solve B/A 0.935.
+These jobs do not yet establish end-state field equality: the final restart
+binary hashes vary even between repeated fixed-binary runs, and their HDF5
+snapshots were written at cycle 0. The next runner writes end-cycle HDF5
+profiles and compares their numerical datasets.
 
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree
