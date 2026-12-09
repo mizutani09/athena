@@ -48,6 +48,8 @@ namespace {
 struct MGBoundaryCallCounts {
   long long sends = 0, receives = 0, send_bytes = 0, receive_capacity_bytes = 0;
   long long probes = 0, tests = 0, completed_tests = 0;
+  long long receive_calls = 0;
+  double probe_seconds = 0.0, test_seconds = 0.0, receive_seconds = 0.0;
 };
 
 struct MGBoundaryDiagnostics {
@@ -74,10 +76,12 @@ struct MGBoundaryDiagnostics {
       std::fprintf(stderr,
           "WOR227_MG_BOUNDARY rank=%d mesh_level=%d mg_level=%d type=%d "
           "isend=%lld irecv=%lld send_bytes=%lld receive_capacity_bytes=%lld "
-          "iprobe=%lld test=%lld completed_test=%lld\n",
+          "iprobe=%lld test=%lld completed_test=%lld receive_calls=%lld "
+          "probe_seconds=%.9g test_seconds=%.9g receive_seconds=%.9g\n",
           rank, std::get<0>(key), std::get<1>(key), std::get<2>(key),
           c.sends, c.receives, c.send_bytes, c.receive_capacity_bytes,
-          c.probes, c.tests, c.completed_tests);
+          c.probes, c.tests, c.completed_tests, c.receive_calls,
+          c.probe_seconds, c.test_seconds, c.receive_seconds);
     }
   }
 };
@@ -1047,6 +1051,9 @@ void MGBoundaryValues::SetMultigridBoundaryFromFiner(const Real *buf,
 
 bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
                                                        bool folddata) {
+#ifdef MPI_PARALLEL
+  const double receive_start = MPI_Wtime();
+#endif
   bool bflag = true;
 
   for (int n = 0; n < nneighbor; ++n) {
@@ -1062,12 +1069,17 @@ bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
 #ifdef MPI_PARALLEL
       else { // NOLINT
         int test;
+        const double probe_start = MPI_Wtime();
         MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, mgcomm_, &test, MPI_STATUS_IGNORE);
+        const double probe_end = MPI_Wtime();
         MPI_Test(&(bdata_[bcolor_].req_recv[nb.bufid]), &test, MPI_STATUS_IGNORE);
+        const double test_end = MPI_Wtime();
         auto &counts = DiagnosticCounts(Globals::my_rank, loc.level,
                                         pmy_mg_->GetCurrentLevel(), type);
         ++counts.probes;
         ++counts.tests;
+        counts.probe_seconds += probe_end - probe_start;
+        counts.test_seconds += test_end - probe_end;
         if (test) ++counts.completed_tests;
         if (!static_cast<bool>(test)) {
           bflag = false;
@@ -1095,6 +1107,12 @@ bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
     bdata_[bcolor_].flag[nb.bufid] = BoundaryStatus::completed; // completed
   }
 
+#ifdef MPI_PARALLEL
+  auto &counts = DiagnosticCounts(Globals::my_rank, loc.level,
+                                  pmy_mg_->GetCurrentLevel(), type);
+  ++counts.receive_calls;
+  counts.receive_seconds += MPI_Wtime() - receive_start;
+#endif
   return bflag;
 }
 
