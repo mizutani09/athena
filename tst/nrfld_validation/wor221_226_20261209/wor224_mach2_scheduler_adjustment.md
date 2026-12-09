@@ -21,3 +21,33 @@ physical-end inputs per job without changing the source or binary. P-large-a
 jobs 360827–360830 were submitted for `N256/PLM`, `N256/PPM`, `N512/PLM`,
 and `N512/PPM`, respectively. Each has a two-hour limit. Final physical-end
 and steady-state conclusions remain pending.
+
+The 10-step 8-CPU pilot took about 2.3 seconds for N256, including startup.
+At the original physical end this implies roughly 10,000 steps for N256;
+doubling the grid may roughly quadruple total N512 work. To avoid another
+preventable timeout, the **still-pending** N512 jobs 360829/360830 were
+canceled and replaced by 360838/360839 with four-hour Slurm limits. The
+N256 jobs 360827/360828 retain two-hour limits. No run or physical input
+was lost in this pending-job replacement.
+
+The subsequent 200-step rate pilot job 360853 started in M-test-a with eight
+allocated CPUs and completed in 28 seconds (exit 0). Measured launcher
+wall times were 10.50 s for N256/PLM and 14.85 s for N512/PLM. The
+corresponding physical times were 0.000969238 and 0.000486777 s, so a
+simple fixed-rate extrapolation to `t=0.05` gives about **9.0 minutes**
+for N256 and **25.4 minutes** for N512. These are estimates, not measured
+full-run times; evolution of CFL timestep, solver iterations and queue
+sharing may change them.
+
+At the author's request to use shorter queues where credible, the still
+pending N256 P-large jobs 360827/360828 were canceled and replaced by
+P-debug jobs **360854/360855** with 15-minute limits and the same original
+physical inputs. The still-pending N512 P-large jobs 360838/360839 were
+canceled and replaced by P-test-a jobs **360856/360857** with 30-minute
+limits. Because the N512 projection leaves only about five minutes of
+margin, the N512 inputs change **only** `output4/dt` from `1e60` to
+`0.01`, adding restart checkpoints at physical times 0.01, 0.02, 0.03,
+and 0.04 s. The exact one-line input diff and SHA manifest are in
+`wor224_mach2_short_inputs/`. The production source, physics, time
+integrator, reconstruction and solver thresholds are unchanged. A timed
+out N512 job must be restarted and audited before it is scientific data.
