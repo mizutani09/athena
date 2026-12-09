@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 import matplotlib
@@ -19,6 +20,7 @@ from analyze_matrix import (  # noqa: E402
     BACKGROUNDS, FIELDS, FINAL_TIME, ORDERS, RKS, TIME_UNIT,
     align_moving, load_case, style,
 )
+from wor224_analyze_pulse import read  # noqa: E402
 
 SPEEDS = {"v1": 1.0e6, "v4": 4.0e6, "v8": 8.0e6}
 DX_CM = 8.0
@@ -36,6 +38,34 @@ def source_dir(args: argparse.Namespace, tag: str, order: str) -> Path:
 
 def difference_norm(x: np.ndarray, y: np.ndarray, background: float) -> float:
     return float(np.sum(abs(x-y)) / np.sum(abs(x-background)))
+
+
+def canonical_input(path: Path, expected_speed: float) -> str:
+    contents = path.read_text()
+    speed = re.findall(r"(?m)^v0\s*=\s*([^\n]+)$", contents)
+    if len(speed) != 1 or float(speed[0]) != expected_speed:
+        raise ValueError(f"wrong imposed speed: {path}")
+    contents = re.sub(r"(?m)^(problem_id|v0)\s*=\s*[^\n]+$",
+                      lambda m: m.group(1)+" = <variable>", contents)
+    return contents
+
+
+def initial_mismatch(static_dir: Path, moving_dir: Path,
+                     static_label: str, moving_label: str, speed: float) -> float:
+    sf = sorted((static_dir/static_label/"output").glob("*.uov_x_final.*.athdf"))[0]
+    mf = sorted((moving_dir/moving_label/"output").glob("*.uov_x_final.*.athdf"))[0]
+    xs, us, ts, cs = read(sf)
+    xm, um, tm, cm = read(mf)
+    if ts != 0 or tm != 0 or cs != 0 or cm != 0 or not np.array_equal(xs, xm):
+        raise ValueError(f"initial states/grid differ: {static_label}, {moving_label}")
+    differences = [float(np.max(abs(us[field]-um[field])) /
+                         np.max(abs(us[field])))
+                   for field in ("rho", "Tgas", "Erad")]
+    differences.append(float(np.max(abs((um["vel1"]-speed)-us["vel1"])) / speed))
+    mismatch = max(differences)
+    if mismatch > 1e-10:
+        raise ValueError(f"initial pulse differs after boost: {mismatch}")
+    return mismatch
 
 
 def plot(rows: list[dict], out: Path) -> None:
@@ -101,6 +131,15 @@ def main() -> None:
                 moving_label = (f"moving_{combo}" if tag == "v1" else
                                 f"{tag}_moving_{combo}")
                 moving = get(moving_dir, moving_label)
+                canonical = canonical_input(
+                    moving_dir/moving_label/"input.used", speed)
+                baseline_canonical = canonical_input(
+                    args.baseline/f"moving_{combo}"/"input.used", 1.0e6)
+                if canonical != baseline_canonical:
+                    raise ValueError(f"{tag}/{combo}: input changed beyond boost and ID")
+                init_delta = initial_mismatch(
+                    args.baseline, moving_dir, f"static_{combo}",
+                    moving_label, speed)
                 x = static["x"]
                 if not np.array_equal(x, moving["x"]):
                     raise ValueError(f"{tag}/{combo}: x grids differ")
@@ -125,6 +164,7 @@ def main() -> None:
                     "moving_input_sha256": moving["input_sha256"],
                     "moving_initial_hdf_sha256": moving["initial_hdf_sha256"],
                     "moving_final_hdf_sha256": moving["final_hdf_sha256"],
+                    "initial_max_relative_difference_after_boost": init_delta,
                 }
                 for field, background in BACKGROUNDS.items():
                     row[f"{field}_frame_contrast_l1"] = difference_norm(

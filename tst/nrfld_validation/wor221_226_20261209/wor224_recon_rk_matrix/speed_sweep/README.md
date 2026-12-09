@@ -32,11 +32,15 @@ python3 make_inputs.py inputs_pilot --pilot-steps 30
 
 The remote root is
 `/work/mizutaniks/wor224_speed_sweep_20261209/`. XD pilot job **360741**
-uses P-debug. Four full jobs depend on its successful completion and use
+completed on P-debug in 29 seconds (exit 0). All eight 30-step cases have
+positive saved fields, at most three Newton iterations per step, true FGMRES
+relative residual below `1e-8`, and no retry. The largest Slurm step MaxRSS
+was approximately 1.20 GiB, below the 24 GiB allocation. Four full jobs
+depend on its successful completion and use
 P-test-a, with four cases per job: **360743** (`v4`, `3/3f`), **360744**
 (`v4`, `3c/wenoz`), **360745** (`v8`, `3/3f`), and **360746** (`v8`,
 `3c/wenoz`). Their status and numerical results must be checked before any
-conclusion. The 30-step local one-rank pilot at `v8` completed for all eight
+conclusion. The 30-step local one-rank pilot at `v8` also completed for all eight
 choices with no retry; Newton required at most three iterations and true
 FGMRES residuals stayed below `1e-8`. The local pilot files are at
 `/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/local_pilot_v8/`.
