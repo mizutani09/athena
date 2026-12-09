@@ -122,18 +122,24 @@ N4096 data alone cannot establish that trend.
 
 The author requested the continuation after reviewing the pilot. An
 initial 20-cycle restart smoke job `359724` numerically reached cycle
-420, wrote a final restart and terminated on the requested cycle limit,
-but its shell postcheck looked for a trailing space after `cycle=420`
-and returned exit 1. This was a **script check failure**, not a solver
-failure. Its dependent full job `359725` was cancelled before starting.
-The corrected smoke job is `359727` on M-test-a, using the same cycle-400
-pilot checkpoint. Full N8192-equivalent job `359729` was submitted to
-M-large-a with `afterok:359727`, four exclusive nodes and 256 ranks, a
-23-hour limit, and the unchanged physical endpoint `tlim=0.04 s`.
+420, wrote a final restart and terminated on the requested cycle limit.
+All 27 recorded NR statuses were `converged`; 40 FGMRES solves had a
+maximum true relative residual `7.03e-9` below the `1e-8` target, with
+no fatal text. Its shell postcheck looked for a trailing space after
+`cycle=420` and returned exit 1. This was a **script check failure**,
+not a solver failure. Its dependent full job `359725` was cancelled
+before starting. A corrected smoke job `359727` ran unexpectedly
+slowly on shared node cna124; it was cancelled after the independently
+validated job `359724` established restart correctness. Its dependent
+job `359729` was also cancelled before starting. The cause of the
+single-node slowdown was not determined, and no performance inference
+is made from that job. Full N8192-equivalent job **`359738`** was
+submitted directly to M-large-a, excluding cna124, with four exclusive
+nodes and 256 ranks, a 23-hour limit, and unchanged `tlim=0.04 s`.
 A new, source-matched N4096 AMR control job `359726` was submitted
 independently to M-large-a with two exclusive nodes and 128 ranks, a
-12-hour limit, and the same endpoint. Jobs `359727/359729/359726` were
-pending or running at this report update. Their final-state results and
+12-hour limit, and the same endpoint. Jobs `359738/359726` were
+pending at this report update. Their final-state results and
 any steady-state/convergence claims remain **unmeasured** at this point.
 
 The runs use the same fixed binary SHA-256
