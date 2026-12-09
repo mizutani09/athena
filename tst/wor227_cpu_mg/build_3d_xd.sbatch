@@ -18,6 +18,12 @@ root=${WOR227_3D_ROOT:?}
 job=$root/builds/$SLURM_JOB_ID
 mkdir -p "$job/source"
 cp -a "$base_root/source/." "$job/source/"
+overlay=${WOR227_DIAG_OVERLAY:-}
+if [[ -n $overlay ]]; then
+  test -f "$overlay"
+  cp "$overlay" "$job/source/src/bvals/cc/mg/bvals_mg.cpp"
+  sha256sum "$overlay" > "$job/overlay.sha256"
+fi
 
 source /etc/profile.d/modules.sh
 export MODULEPATH=/opt/modulefiles:/work/opt/intel/modulefiles:/work/opt/local_oneapi/modulefiles:/work/opt/local/modulefiles
