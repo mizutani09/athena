@@ -86,6 +86,30 @@ reproducibility. A second independent trial, branch
 `87953c9637b5fc9b416bf9dbc42e605f0179d21f`), retains one `MPI_Iprobe`
 per MG receive pass and tests the remaining calls directly. Its first XD
 build/diagnostic jobs are `360284`, `360285` (Mach 2), `360286` (Mach 5).
+The compiled probe-once binary SHA-256 is
+`e5ba95d98c6f58f67751754b1990a17174a840dba3e9bf2c0dfa06dee612e033`.
+The M-debug diagnostic jobs `360285`/`360286` waited for resources and were
+canceled before execution. Replacement M-test-a jobs `360290`/`360291`
+completed. In the same four-cycle Mach 2/5 diagnostic setup, their per-rank
+median counts were:
+
+| Case | Variant | Isend/Irecv | MPI_Iprobe | MPI_Test |
+| --- | --- | ---: | ---: | ---: |
+| Mach 2 | fixed | 41,184 each | 54,266 | 54,266 |
+| Mach 2 | probe once per receive pass | 41,184 each | 13,658.5 | 73,196.5 |
+| Mach 5 | fixed | 25,362 each | 74,856 | 74,856 |
+| Mach 5 | probe once per receive pass | 25,362 each | 57,554 | 406,456 |
+
+The probe-once trial also shifts work into repeated `MPI_Test` polling,
+particularly in Mach 5. Its intended reduction in probes is not a robust
+FLD efficiency result. It is not adopted and needs no further timing A/B.
+The source branch is retained as a documented trial. The next CPU-specific
+candidate is rank-pair aggregation of the MG messages, after isolating the
+MG share of the all-process PMPI counts. Current all-process MPI Isend data
+averages about 24 bytes per message in these short shock runs, but includes
+non-MG traffic. The donor's GPU aggregation implementation is a design
+reference only; its fused GPU exchange path cannot be copied into the CPU
+task-list unchanged.
 
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree

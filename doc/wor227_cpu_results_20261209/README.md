@@ -27,4 +27,6 @@ by a co-scheduled job; see the audit document and each XD `node_jobs.txt`.
 HDF5 datasets at their stored float32 precision. The four `mach*_mpi` JSON
 files count all MPI calls in the process for fixed and probe-removal binaries.
 The probe-removal trial raised `MPI_Test` polling sharply in Mach 5 and was
-not adopted. The probe-once trial is evaluated separately.
+not adopted. `mach*_36029*_mpi.json` records the separate probe-once trial;
+it also raised `MPI_Test` polling and was not adopted. The next design is
+`doc/wor227_fld_mg_aggregation_design_20261209.md`.
