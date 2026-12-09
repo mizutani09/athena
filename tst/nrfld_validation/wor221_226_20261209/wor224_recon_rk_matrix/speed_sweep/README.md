@@ -50,3 +50,24 @@ existing 360355 run, the four new job directories and an output directory.
 The script audits solver convergence, conservation and positivity; it aligns
 the periodic moving profiles, subtracts the imposed bulk velocity, and
 reports frame consistency and RK2/RK3 profile differences at all speeds.
+
+## 2026-12-10 execution follow-up
+
+Jobs 360743 and 360744 completed all eight `v4` cases (exit 0); their
+allocations had eight CPUs, all cases reached the physical end, and the
+existing `load_case` numerical audit passed. Jobs 360745 and 360746 had
+only **one allocated CPU** despite requesting eight MPI ranks. Each timed
+out after 30 minutes while its first `v8` case had reached only cycle 64
+or 66. These partial data are not used for physical comparisons. Their
+unmodified directories remain on XD as failure records.
+
+The corrected `full_moving_cpu8.sbatch` requests eight tasks per node and
+checks the actual `AllocTRES` before launching MPI. The four two-case
+P-test jobs 360818–360821 were submitted; 360818 was canceled before
+starting because P-test node reservation delayed it, leaving 360819–360821
+pending. `full_moving_single_debug.sbatch` runs one case with the same
+allocation guard. P-debug job 360822 (`v8/3/RK2`) was launched to establish
+actual full-run duration and will be reused if it completes. Jobs 360816
+and 360817, which would have run four cases per P-test job, were also
+canceled before starting to avoid a second time-limit failure. No source,
+binary, physical input, solver tolerance or adopted paper result changed.
