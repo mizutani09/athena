@@ -20,6 +20,8 @@
 class MeshBlock;
 class ParameterInput;
 
+enum class REC3METHOD {PPM, PPMF, WENOZ, WENOMZ};
+
 //! \class Reconstruction
 //! \brief member functions implement various spatial reconstruction algorithms
 
@@ -30,10 +32,13 @@ class Reconstruction {
   // data
   // switches for reconstruction method variants:
   int xorder;   // roughly the formal order of accuracy of overall reconstruction method
+  REC3METHOD rec3m;  // isolated reconstruction comparison only
   bool characteristic_projection; // reconstruct on characteristic or primitive hydro vars
   bool uniform[3], curvilinear[2];
   // (Cartesian reconstruction formulas are used for x3 azimuthal coordinate in both
   // cylindrical and spherical-polar coordinates)
+
+  const bool floor_ppm_fast;
 
   // related fourth-order solver switches
   const bool correct_ic, correct_err; // used in Mesh::Initialize() and ProblemGenerator()
@@ -92,6 +97,48 @@ class Reconstruction {
                             const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
                             AthenaArray<Real> &wl, AthenaArray<Real> &wr);
 
+  void PiecewiseParabolicFastX1(const int k, const int j, const int il, const int iu,
+                            const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                            AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void PiecewiseParabolicFastX2(const int k, const int j, const int il, const int iu,
+                            const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                            AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void PiecewiseParabolicFastX3(const int k, const int j, const int il, const int iu,
+                            const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                            AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  inline void WENOZ(const Real &q_im2, const Real &q_im1, const Real &q_i,
+              const Real &q_ip1, const Real &q_ip2, Real &ql_ip1, Real &qr_i) noexcept;
+
+  inline void WENOMZ(const Real &q_im2, const Real &q_im1, const Real &q_i,
+              const Real &q_ip1, const Real &q_ip2, Real &ql_ip1, Real &qr_i) noexcept;
+
+  void WENOZX1(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+               AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void WENOZX2(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+               AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void WENOZX3(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+               AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void WENOMZX1(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void WENOMZX2(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
+  void WENOMZX3(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
+                AthenaArray<Real> &wl, AthenaArray<Real> &wr);
+
   // overloads for non-fluid (cell-centered Hydro prim. and magnetic field) reconstruction
   void DonorCellX1(const int k, const int j, const int il, const int iu,
                    const AthenaArray<Real> &q,
@@ -128,6 +175,36 @@ class Reconstruction {
   void PiecewiseParabolicX3(const int k, const int j, const int il, const int iu,
                             const AthenaArray<Real> &q,
                             AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void PiecewiseParabolicFastX1(const int k, const int j, const int il, const int iu,
+                             const AthenaArray<Real> &q,
+                             AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void PiecewiseParabolicFastX2(const int k, const int j, const int il, const int iu,
+                             const AthenaArray<Real> &q,
+                             AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void PiecewiseParabolicFastX3(const int k, const int j, const int il, const int iu,
+                             const AthenaArray<Real> &q,
+                             AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOZX1(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOZX2(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOZX3(const int k, const int j, const int il, const int iu,
+               const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOMZX1(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOMZX2(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
+
+  void WENOMZX3(const int k, const int j, const int il, const int iu,
+                const AthenaArray<Real> &q, AthenaArray<Real> &ql, AthenaArray<Real> &qr);
 
   // overloads for cell centered variables with memory order as [k,j,i,n]
   // Notice that the default order in Athena++ is [n,k,j,i]

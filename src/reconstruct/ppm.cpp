@@ -45,6 +45,15 @@ void Reconstruction::PiecewiseParabolicX1(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
     AthenaArray<Real> &wl, AthenaArray<Real> &wr) {
+  // Isolated comparison: preserve the publication PPM path for xorder=3/3c.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX1(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX1(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
   // CS08 constant used in second derivative limiter, >1 , independent of h
   const Real C2 = 1.25;
 
@@ -345,6 +354,15 @@ void Reconstruction::PiecewiseParabolicX2(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
     AthenaArray<Real> &wl, AthenaArray<Real> &wr) {
+  // Isolated comparison: preserve the publication PPM path for xorder=3/3c.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX2(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX2(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
   // CS08 constant used in second derivative limiter, >1 , independent of h
   const Real C2 = 1.25;
 
@@ -643,6 +661,15 @@ void Reconstruction::PiecewiseParabolicX3(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &w, const AthenaArray<Real> &bcc,
     AthenaArray<Real> &wl, AthenaArray<Real> &wr) {
+  // Isolated comparison: preserve the publication PPM path for xorder=3/3c.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX3(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX3(k, j, il, iu, w, bcc, wl, wr);
+    return;
+  }
   // CS08 constant used in second derivative limiter, >1 , independent of h
   const Real C2 = 1.25;
 

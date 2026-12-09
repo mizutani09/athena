@@ -47,6 +47,15 @@ void Reconstruction::PiecewiseParabolicX1(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &q,
     AthenaArray<Real> &ql, AthenaArray<Real> &qr) {
+  // Apply the same reconstruction choice to the explicit FLD face states.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX1(k, j, il, iu, q, ql, qr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX1(k, j, il, iu, q, ql, qr);
+    return;
+  }
   const int nu = q.GetDim4() - 1;
 
   // CS08 constant used in second derivative limiter, >1 , independent of h
@@ -563,6 +572,15 @@ void Reconstruction::PiecewiseParabolicX2(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &q,
     AthenaArray<Real> &ql, AthenaArray<Real> &qr) {
+  // Apply the same reconstruction choice to the explicit FLD face states.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX2(k, j, il, iu, q, ql, qr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX2(k, j, il, iu, q, ql, qr);
+    return;
+  }
   const int nu = q.GetDim4() - 1;
   // CS08 constant used in second derivative limiter, >1 , independent of h
   const Real C2 = 1.25;
@@ -1073,6 +1091,15 @@ void Reconstruction::PiecewiseParabolicX3(
     const int k, const int j, const int il, const int iu,
     const AthenaArray<Real> &q,
     AthenaArray<Real> &ql, AthenaArray<Real> &qr) {
+  // Apply the same reconstruction choice to the explicit FLD face states.
+  if (rec3m == REC3METHOD::PPMF) {
+    PiecewiseParabolicFastX3(k, j, il, iu, q, ql, qr);
+    return;
+  }
+  if (rec3m == REC3METHOD::WENOZ) {
+    WENOZX3(k, j, il, iu, q, ql, qr);
+    return;
+  }
   const int nu = q.GetDim4() - 1;
   // CS08 constant used in second derivative limiter, >1 , independent of h
   const Real C2 = 1.25;

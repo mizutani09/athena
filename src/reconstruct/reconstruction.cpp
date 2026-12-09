@@ -37,8 +37,9 @@ void DoolittleLUPSolve(Real **lu, int *pivot, Real *b, int n, Real *x);
 //!constructor
 
 Reconstruction::Reconstruction(MeshBlock *pmb, ParameterInput *pin) :
-    characteristic_projection{false}, uniform{true, true, true},
+    rec3m{REC3METHOD::PPM}, characteristic_projection{false}, uniform{true, true, true},
     curvilinear{false, false},
+    floor_ppm_fast{pin->GetOrAddBoolean("time", "floor_ppm_fast", false)},
     // read fourth-order solver switches
     correct_ic{pin->GetOrAddBoolean("time", "correct_ic", false)},
     correct_err{pin->GetOrAddBoolean("time", "correct_err", false)}, pmy_block_{pmb}
@@ -62,6 +63,12 @@ Reconstruction::Reconstruction(MeshBlock *pmb, ParameterInput *pin) :
   } else if (input_recon == "3c") {
     xorder = 3;
     characteristic_projection = true;
+  } else if (input_recon == "3f") {
+    xorder = 3;
+    rec3m = REC3METHOD::PPMF;
+  } else if (input_recon == "wenoz") {
+    xorder = 3;
+    rec3m = REC3METHOD::WENOZ;
   } else if ((input_recon == "4") || (input_recon == "4c")) {
     // Full 4th-order scheme for hydro or MHD on uniform Cartesian grids
     xorder = 4;
@@ -92,6 +99,14 @@ Reconstruction::Reconstruction(MeshBlock *pmb, ParameterInput *pin) :
     std::cout << "### Warning in Reconstruction constructor" << std::endl
               << "The combination of general EOS and xorder > 2 has documented bugs"
               << " in some cases." << std::endl;
+  }
+  if (rec3m == REC3METHOD::WENOZ &&
+      (std::strcmp(COORDINATE_SYSTEM, "cartesian") != 0 ||
+       pmb->block_size.x1rat != 1.0 || pmb->block_size.x2rat != 1.0 ||
+       pmb->block_size.x3rat != 1.0)) {
+    std::stringstream msg;
+    msg << "### FATAL ERROR: wenoz comparison supports uniform Cartesian grids only";
+    ATHENA_ERROR(msg);
   }
 
   // check for necessary number of ghost zones for PPM w/o fourth-order flux corrections
