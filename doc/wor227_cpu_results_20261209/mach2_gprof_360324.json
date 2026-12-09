@@ -1,0 +1,135 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "sampled_self_seconds": 3.74,
+      "mg_smooth": 20.86,
+      "mg_send": 18.18,
+      "mg_unpack_same_level": 13.37,
+      "mg_receive": 3.21,
+      "mg_periodic_x2": 1.34,
+      "mg_periodic_x3": 2.94,
+      "schur_apply": 2.14
+    },
+    {
+      "rank": 1,
+      "sampled_self_seconds": 3.73,
+      "mg_smooth": 19.41,
+      "mg_send": 13.75,
+      "mg_unpack_same_level": 11.86,
+      "mg_receive": 2.7,
+      "mg_periodic_x2": 0.27,
+      "mg_periodic_x3": 1.89,
+      "schur_apply": 3.77
+    },
+    {
+      "rank": 2,
+      "sampled_self_seconds": 3.56,
+      "mg_smooth": 20.96,
+      "mg_send": 17.14,
+      "mg_unpack_same_level": 14.87,
+      "mg_receive": 1.13,
+      "mg_periodic_x2": 0.57,
+      "mg_periodic_x3": 1.13,
+      "schur_apply": 2.83
+    },
+    {
+      "rank": 3,
+      "sampled_self_seconds": 3.7199999999999998,
+      "mg_smooth": 20.81,
+      "mg_send": 18.51,
+      "mg_unpack_same_level": 9.59,
+      "mg_receive": 1.35,
+      "mg_periodic_x2": 0.27,
+      "mg_periodic_x3": 1.62,
+      "schur_apply": 2.7
+    },
+    {
+      "rank": 4,
+      "sampled_self_seconds": 3.61,
+      "mg_smooth": 26.67,
+      "mg_send": 12.92,
+      "mg_unpack_same_level": 11.81,
+      "mg_receive": 2.22,
+      "mg_periodic_x2": 0.0,
+      "mg_periodic_x3": 1.39,
+      "schur_apply": 2.5
+    },
+    {
+      "rank": 5,
+      "sampled_self_seconds": 3.7800000000000002,
+      "mg_smooth": 20.69,
+      "mg_send": 15.92,
+      "mg_unpack_same_level": 13.26,
+      "mg_receive": 1.59,
+      "mg_periodic_x2": 0.53,
+      "mg_periodic_x3": 1.33,
+      "schur_apply": 1.86
+    },
+    {
+      "rank": 6,
+      "sampled_self_seconds": 3.5300000000000002,
+      "mg_smooth": 18.18,
+      "mg_send": 15.91,
+      "mg_unpack_same_level": 14.2,
+      "mg_receive": 2.27,
+      "mg_periodic_x2": 0.0,
+      "mg_periodic_x3": 3.13,
+      "schur_apply": 3.98
+    },
+    {
+      "rank": 7,
+      "sampled_self_seconds": 3.7800000000000002,
+      "mg_smooth": 21.49,
+      "mg_send": 15.92,
+      "mg_unpack_same_level": 13.53,
+      "mg_receive": 2.65,
+      "mg_periodic_x2": 0.8,
+      "mg_periodic_x3": 1.06,
+      "schur_apply": 3.71
+    }
+  ],
+  "summary": {
+    "sampled_self_seconds": {
+      "min": 3.5300000000000002,
+      "median": 3.7249999999999996,
+      "max": 3.7800000000000002
+    },
+    "mg_smooth": {
+      "min": 18.18,
+      "median": 20.835,
+      "max": 26.67
+    },
+    "mg_send": {
+      "min": 12.92,
+      "median": 15.92,
+      "max": 18.51
+    },
+    "mg_unpack_same_level": {
+      "min": 9.59,
+      "median": 13.315,
+      "max": 14.87
+    },
+    "mg_receive": {
+      "min": 1.13,
+      "median": 2.245,
+      "max": 3.21
+    },
+    "mg_periodic_x2": {
+      "min": 0.0,
+      "median": 0.4,
+      "max": 1.34
+    },
+    "mg_periodic_x3": {
+      "min": 1.06,
+      "median": 1.505,
+      "max": 3.13
+    },
+    "schur_apply": {
+      "min": 1.86,
+      "median": 2.765,
+      "max": 3.98
+    }
+  },
+  "percentage_denominator": "gprof flat-profile sampled self time in instrumented executable; not wall time"
+}

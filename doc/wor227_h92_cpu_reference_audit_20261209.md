@@ -123,6 +123,21 @@ counts do not justify implementing H16/H73 rank aggregation for the Mach 2/5
 target, and they do not establish a wall-time bottleneck or speedup. The
 donor's fused GPU exchange path cannot be copied into the CPU task-list.
 
+A fixed-source `-O3 -pg` CPU profile was built in XD job `360317` (binary
+SHA-256 `fb523dab0d13cdf5c807b4bbd4fa61a2bebf2ff1e089f167ff01c183a2806741`).
+Job `360317` completed the short Mach 2 profile but failed when the Mach 5
+run could not open the shared input path. A separate run job `360324` used
+the same binary with per-rank input copies and completed Mach 2 for 200
+cycles and Mach 5 for 30 cycles. Newton/FGMRES convergence and counts
+matched fixed-source jobs `360259`/`360260`; history differed only in
+near-zero transverse momentum/kinetic-energy columns. The median eight-rank
+`gprof` flat self-time percentages were `linearMG::Smooth` 20.8%/38.0%
+(Mach 2/5), MG send 15.9%/9.7%, and same-level unpack 13.3%/6.7%.
+Instrumentation inflates frequent-call cost and does not include MPI wait
+in its denominator, so these are candidate-locating observations, not a
+wall-time breakdown or measured speedup. See the design note and derived
+`mach2_gprof_360324.json` / `mach5_gprof_360324.json` for details.
+
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree
 `62db17d416cd7f2e733b134d95f939a7c33746cf`). It is an independent

@@ -63,6 +63,44 @@ The raw receipt is outside the repository at
 `/home/kosuke/simulation/athena-wor227-results-20261209/fld_mg_diagnostic_360303/`;
 derived per-rank and per-level JSON is in `doc/wor227_cpu_results_20261209/`.
 
+## Fixed-source CPU profile (XD jobs 360317 and 360324)
+
+The fixed source `54494e9ee` was separately compiled with `-O3 -pg` on
+`M-debug` (build job `360317`; binary SHA-256
+`fb523dab0d13cdf5c807b4bbd4fa61a2bebf2ff1e089f167ff01c183a2806741`).
+Its first short Mach 2 profile completed, but the following Mach 5 run
+failed opening its shared input path; job `360317` is marked failed. The
+same binary was then reused in job `360324` with an input copy in each
+rank's independent working directory. Both runs completed: Mach 2 for 200
+cycles, Mach 5 for 30 cycles, 8 ranks, standard native FGMRES+MG.
+Compared with fixed-source non-profiled jobs `360259`/`360260`, Mach 2
+retained 400 FGMRES calls/5,210 iterations and Mach 5 retained 87 calls/691
+iterations; all Newton solves converged. The history columns for time,
+density, x1 momentum, total energy and radiation diagnostics match at their
+printed precision. Only near-zero transverse momentum and kinetic-energy
+columns differ slightly with the instrumented build.
+
+| `gprof` flat self time, median of 8 ranks | Mach 2 | Mach 5 |
+| --- | ---: | ---: |
+| `linearMG::Smooth` | 20.8% | 38.0% |
+| MG boundary send | 15.9% | 9.7% |
+| MG same-level unpack | 13.3% | 6.7% |
+| MG receive function | 2.2% | 1.3% |
+| MG periodic x3 inner boundary | 1.5% | 6.2% |
+| Schur local matrix application | 2.8% | 2.4% |
+
+The profile is a **candidate locator**, not a production time breakdown.
+`-pg` instruments calls and can inflate frequently called functions; it
+samples CPU time in the executable, not MPI wait or FLD wall time. It shows
+that rank aggregation is a poor first implementation target for these thin
+shocks, while MG smoothing and per-block boundary work merit inspection.
+The next safe experiment is a small CPU-only, opt-in change to repeated
+per-block MG boundary bookkeeping, with mesh-rebuild invalidation and
+Mach 2/5 fixed-binary A/B gates. No profile result itself is an adopted
+optimization. Raw gprof text and manifests are outside the repository at
+`/home/kosuke/simulation/athena-wor227-results-20261209/fld_gprof_360324/`;
+the eight-rank summaries are in `doc/wor227_cpu_results_20261209/`.
+
 ## Baseline communication path
 
 - `src/bvals/cc/mg/bvals_mg.cpp`: `StartReceivingMultigrid` posts one Irecv
