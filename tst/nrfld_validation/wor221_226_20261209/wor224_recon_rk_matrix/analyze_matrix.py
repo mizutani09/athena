@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from wor224_analyze_pulse import (  # noqa: E402
-    A_RAD, RHO0, T0, TIME_UNIT, health, integrals, read,
+    A_RAD, RHO0, T0, TIME_UNIT, integrals, read, records,
 )
 
 ORDERS = ("3", "3f", "3c", "wenoz")
@@ -49,6 +49,63 @@ def accepted_timesteps(log: str) -> np.ndarray:
     return np.asarray(values)
 
 
+def solver_health(log: str) -> dict:
+    """Check accepted solves even when MPI diagnostics interrupt a failed NR line.
+
+    The failed NR line can contain rank-local ``NR_GAS_FAILURE`` text in its
+    middle.  Its trailing stage/cycle fields then cannot be parsed reliably.
+    Count its status and iteration prefix, and pair each retry event with the
+    clean accepted record instead.  An unknown failure status still fails.
+    """
+    accepted = [r for r in records(log, "[NR] status=")
+                if r.get("stage") == "0" and
+                r.get("status") in ("converged", "accepted_backward_retry")]
+    if not accepted or [int(r["cycle"]) for r in accepted] != list(range(len(accepted))):
+        raise ValueError("missing or duplicate accepted Newton timestep")
+    if any(float(r["final_max"]) > 1e-8 for r in accepted):
+        raise ValueError("Newton residual exceeds 1e-8")
+    retries = records(log, "[NR_BACKWARD_RETRY]")
+    accepted_retry_cycles = [int(r["cycle"]) for r in accepted
+                             if r["status"] == "accepted_backward_retry"]
+    retry_cycles = [int(r["cycle"]) for r in retries]
+    status_hits = list(re.finditer(r"\[NR\] status=([a-z_]+)", log))
+    expected_status_count = len(accepted) + len(retries) + 1  # dt=0 setup
+    if len(status_hits) != expected_status_count:
+        raise ValueError("Newton status record count mismatch")
+    failed = []
+    for hit in status_hits:
+        name = hit.group(1)
+        if name in ("converged", "accepted_backward_retry",
+                    "dt_zero_initialization"):
+            continue
+        # A rank-local diagnostic may appear between status and iterations.
+        fragment = log[hit.end():hit.end()+512]
+        match = re.search(r"\biterations=(\d+)", fragment)
+        if match is None or "[NR] status=" in fragment[:match.start()]:
+            raise ValueError("unreadable failed Newton iteration count")
+        failed.append((name, int(match.group(1))))
+    if (retry_cycles != accepted_retry_cycles or len(failed) != len(retries)
+            or any(name != "stagnation" for name, _ in failed)):
+        raise ValueError("unpaired or unexpected Newton failure")
+    linear = records(log, "[LINEAR_FGMRES]")
+    if not linear or any(float(r["relative_residual"]) > float(r["target"])
+                         for r in linear):
+        raise ValueError("nonconverged or absent FGMRES record")
+    return {
+        "steps": len(accepted),
+        "max_newton_iterations": max(int(r["iterations"]) for r in accepted),
+        "attempted_newton_iterations": (
+            sum(int(r["iterations"]) for r in accepted)
+            + sum(count for _, count in failed)),
+        "primary_stagnation_count": len(failed),
+        "backward_retry_count": len(retries),
+        "fgmres_iterations": sum(int(r["iterations"]) for r in linear),
+        "max_newton_final_max": max(float(r["final_max"]) for r in accepted),
+        "max_true_linear_residual": max(float(r["relative_residual"])
+                                        for r in linear),
+    }
+
+
 def load_case(run: Path, label: str) -> dict:
     case = run / label
     if not (case / "complete.txt").is_file():
@@ -68,7 +125,7 @@ def load_case(run: Path, label: str) -> dict:
         if not np.all(np.isfinite(u[key])) or np.min(u[key]) <= 0:
             raise ValueError(f"{label}: invalid {key}")
     log = (case / "stdout.log").read_text()
-    status = health(log)
+    status = solver_health(log)
     if status["steps"] != cycles:
         raise ValueError(f"{label}: cycle/NR mismatch")
     dt = accepted_timesteps(log)

@@ -31,12 +31,28 @@ The comparison tests the coupled end result and must not be advertised as a
 global third-order convergence demonstration.
 
 The prior fixed-source `3/rk2` static/moving pair in job 359835 is retained as
-an external control. New fixed-source `3/rk3`, `3c/rk2`, and `3c/rk3` short
-pilots completed as XD job 360310 on the debug queue. Their full runs are
-queued as job 360313 on P-large-a. The `3f` and `wenoz` paths passed a local
-single-rank 20-step compile/run and will be rebuilt with the same XD toolchain
-for full comparison. All experimental data are kept separate from the adopted
-512³ pulse calculation and manuscript Figure 10.
+an external control. Fixed-source `3/rk3`, `3c/rk2`, and `3c/rk3` short
+pilots completed as XD job 360310. The isolated overlay pilot completed as XD
+job 360323, covering `3f` and `wenoz` with both RK choices and both frames,
+plus a `3/rk2` static control. All 15 XD pilot cases reached 20 accepted
+steps, retained positive thermodynamic fields and exact transverse symmetry,
+and conserved integrated mass and total energy to roundoff. The largest
+accepted Newton max residual was `2.39e-11`; the largest true FGMRES relative
+residual was `9.30e-9` against the `1e-8` target. Static cases used one
+backward retry at the first step; all moving cases used none. Rank-local
+diagnostic text can interrupt a failed Newton line in MPI stdout, so the
+matrix analyzer pairs retry events with the separate clean accepted records.
+
+The same-source 16-case full comparison is XD job 360325, queued on P-large-a
+after the successful overlay pilot. The separate fixed-source full job 360313
+was canceled while pending because it would duplicate the `3`/`3c` cases
+within the same-source matrix. The overlay binary SHA-256 is
+`32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949`;
+it was built with `mpicxx -O3 -std=c++11 -O3`, MPI, double HDF5, three ghost
+cells, and the native FLD solver. The source archive SHA-256 is
+`be82a67e4376e1e9edd87c62be13a2705e6f64d5d935b9719dcffb07ea1505be`.
+Full results are pending. All experimental data remain separate from the
+adopted 512³ pulse calculation and manuscript Figure 10.
 
 The final comparison should report aligned static/moving density, gas
 temperature, radiation energy and velocity; pulse-contrast-normalized scalar
