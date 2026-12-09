@@ -1,0 +1,23 @@
+{
+  "description": "Matched physical-end 128x8x8 fixed-source pulse, XD job 359835",
+  "baseline_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "baseline_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "velocity_definition": "([v_moving(x+v_adv*t)-v_adv]-v_static(x))/v_adv",
+  "v_adv_cm_per_s": 1000000.0,
+  "script_sha256": "6d5722184ed8361a1a9ff9e954aeecd43be2c0f74fe2614e8a80491fc7393045",
+  "source_csv_sha256": {
+    "plm": "ceefa499164a3757a44938944f170b06d8f95f179c898575c104f05d474b1c32",
+    "ppm": "115ecc21503ffe2b71e687c25b3548f5e289ad0ebd3365ad1ca5c1aa2e361362"
+  },
+  "products_sha256": {
+    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.pdf": "e58ddc167aade75b7305ee7e92b2fdfbaced228138242d1f87ae8049f11ac3dd",
+    "wor224_pulse_plm_ppm_vadv_normalized_paper_style.png": "eb31da69a1d136ce4ff4a28beb2dae0b6b40095837fe49e9bae6bbb07dbfcc4a",
+    "wor224_pulse_plm_ppm_delta_v_over_vadv.csv": "ad28327a0ba5e0fc47b1fe8b30377d872d51e8dbddce72ccce2fecf8374a56a2"
+  },
+  "max_abs_delta_v_over_vadv": {
+    "plm": 0.0031419439644175874,
+    "ppm": 0.007916273328847251
+  },
+  "style": "paper Figure 10, same layout and typography as prior paper-style PLM/PPM replot",
+  "scientific_status": "Supplemental Nx128 comparison; does not replace adopted 512^3 Figure 10"
+}

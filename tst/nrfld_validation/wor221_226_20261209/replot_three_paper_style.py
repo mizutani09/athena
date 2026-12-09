@@ -25,6 +25,7 @@ PULSE = {
     for order in ("plm", "ppm")
 }
 PULSE_BACKGROUND = {"Tgas": 1.0e7, "Erad": 7.5657e-15 * (1.0e7)**4}
+PULSE_VADV = 1.0e6  # cm/s, imposed moving-frame speed in the run input
 
 
 def sha(path: Path) -> str:
@@ -107,7 +108,7 @@ def diffusion_figure() -> list[Path]:
     return save(fig, "wor222_gaussian_diffusion_q_paper_style")
 
 
-def pulse_figure() -> list[Path]:
+def pulse_figure(normalize_velocity: bool = False) -> list[Path]:
     """Figure 10 layout; signed Galilean-frame velocity discrepancy is explicit."""
     data = {order: read(path) for order, path in PULSE.items()}
     x = data["plm"]["x_cm"]
@@ -133,12 +134,16 @@ def pulse_figure() -> list[Path]:
             ax[2].plot(x, a[f"{field}_difference"] / amplitude,
                        color=color, ls=linestyle, lw=2,
                        label=rf"{label} $\Delta {symbol}/A$")
-        ax[3].plot(x, a["vel1_difference"], color=color, lw=2,
+        velocity_difference = a["vel1_difference"]
+        if normalize_velocity:
+            velocity_difference = velocity_difference / PULSE_VADV
+        ax[3].plot(x, velocity_difference, color=color, lw=2,
                    label=label)
     ax[0].set_ylabel(r"$T_{\rm gas}$ [K]", fontsize=19)
     ax[1].set_ylabel(r"$E_{\rm rad}$ [erg cm$^{-3}$]", fontsize=19)
     ax[2].set_ylabel(r"$\Delta Q/A_Q$", fontsize=19)
-    ax[3].set_ylabel(r"$\Delta v_x$ [cm s$^{-1}$]", fontsize=19)
+    ax[3].set_ylabel(r"$\Delta v_x/v_{\rm adv}$" if normalize_velocity
+                     else r"$\Delta v_x$ [cm s$^{-1}$]", fontsize=19)
     ax[3].set_xlabel(r"$x$ [cm]", fontsize=22)
     for axis in ax[2:]:
         axis.axhline(0, color="0.45", lw=1.2, zorder=0)
@@ -152,7 +157,9 @@ def pulse_figure() -> list[Path]:
     ax[0].legend(fontsize=12, frameon=True, loc="lower left", ncol=2)
     ax[2].legend(fontsize=12, frameon=True, loc="upper right", ncol=2)
     ax[3].legend(fontsize=12, frameon=True, loc="upper right")
-    return save(fig, "wor224_pulse_plm_ppm_paper_style")
+    stem = ("wor224_pulse_plm_ppm_vadv_normalized_paper_style"
+            if normalize_velocity else "wor224_pulse_plm_ppm_paper_style")
+    return save(fig, stem)
 
 
 def main() -> None:
