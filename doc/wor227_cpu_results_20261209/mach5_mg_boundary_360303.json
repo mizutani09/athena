@@ -1,0 +1,253 @@
+{
+  "ranks": 8,
+  "mg_rows": 24,
+  "mg_per_rank": [
+    {
+      "rank": 0,
+      "isend": 12681,
+      "irecv": 12681,
+      "send_bytes": 307328,
+      "receive_capacity_bytes": 307328,
+      "iprobe": 89731,
+      "test": 89731,
+      "completed_test": 12600,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.8789918106657263,
+      "test_share": 0.8789918106657263,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 1,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 433128,
+      "test": 433128,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.9890844652301397,
+      "test_share": 0.9890844652301397,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 2,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 171718,
+      "test": 171718,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.9437025312977435,
+      "test_share": 0.9437025312977435,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 3,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 302183,
+      "test": 302183,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.9739889702919875,
+      "test_share": 0.9739889702919875,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 4,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 337549,
+      "test": 337549,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.945563081611958,
+      "test_share": 0.945563081611958,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 5,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 176220,
+      "test": 176220,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.6126280219436391,
+      "test_share": 0.6126280219436391,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 6,
+      "isend": 25362,
+      "irecv": 25362,
+      "send_bytes": 614656,
+      "receive_capacity_bytes": 614656,
+      "iprobe": 48186,
+      "test": 48186,
+      "completed_test": 25200,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.6822216873610738,
+      "test_share": 0.6822216873610738,
+      "send_byte_share": 1.0
+    },
+    {
+      "rank": 7,
+      "isend": 12681,
+      "irecv": 12681,
+      "send_bytes": 307328,
+      "receive_capacity_bytes": 307328,
+      "iprobe": 23353,
+      "test": 23353,
+      "completed_test": 12600,
+      "isend_share": 1.0,
+      "irecv_share": 1.0,
+      "iprobe_share": 0.8722919468101001,
+      "test_share": 0.8722919468101001,
+      "send_byte_share": 1.0
+    }
+  ],
+  "mg_summary": {
+    "isend": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "irecv": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "send_bytes": {
+      "min": 307328,
+      "median": 614656.0,
+      "max": 614656
+    },
+    "receive_capacity_bytes": {
+      "min": 307328,
+      "median": 614656.0,
+      "max": 614656
+    },
+    "iprobe": {
+      "min": 23353,
+      "median": 173969.0,
+      "max": 433128
+    },
+    "test": {
+      "min": 23353,
+      "median": 173969.0,
+      "max": 433128
+    },
+    "completed_test": {
+      "min": 12600,
+      "median": 25200.0,
+      "max": 25200
+    },
+    "isend_share": {
+      "min": 1.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "irecv_share": {
+      "min": 1.0,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "iprobe_share": {
+      "min": 0.6126280219436391,
+      "median": 0.9113471709817349,
+      "max": 0.9890844652301397
+    },
+    "test_share": {
+      "min": 0.6126280219436391,
+      "median": 0.9113471709817349,
+      "max": 0.9890844652301397
+    },
+    "send_byte_share": {
+      "min": 1.0,
+      "median": 1.0,
+      "max": 1.0
+    }
+  },
+  "all_mpi_summary": {
+    "isend": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "irecv": {
+      "min": 12681,
+      "median": 25362.0,
+      "max": 25362
+    },
+    "isend_bytes": {
+      "min": 307328,
+      "median": 614656.0,
+      "max": 614656
+    },
+    "iprobe": {
+      "min": 26772,
+      "median": 234804.0,
+      "max": 437908
+    },
+    "test": {
+      "min": 26772,
+      "median": 234804.0,
+      "max": 437908
+    }
+  },
+  "mg_by_level_type": [
+    {
+      "mesh_level": 10,
+      "mg_level": 1,
+      "type": 4,
+      "isend": 88200,
+      "irecv": 88200,
+      "send_bytes": 1254400,
+      "receive_capacity_bytes": 1254400,
+      "iprobe": 1051939,
+      "test": 1051939,
+      "completed_test": 88200
+    },
+    {
+      "mesh_level": 10,
+      "mg_level": 1,
+      "type": 6,
+      "isend": 1134,
+      "irecv": 1134,
+      "send_bytes": 225792,
+      "receive_capacity_bytes": 225792,
+      "iprobe": 0,
+      "test": 0,
+      "completed_test": 0
+    },
+    {
+      "mesh_level": 10,
+      "mg_level": 2,
+      "type": 4,
+      "isend": 88200,
+      "irecv": 88200,
+      "send_bytes": 2822400,
+      "receive_capacity_bytes": 2822400,
+      "iprobe": 530129,
+      "test": 530129,
+      "completed_test": 88200
+    }
+  ]
+}

@@ -103,13 +103,25 @@ median counts were:
 The probe-once trial also shifts work into repeated `MPI_Test` polling,
 particularly in Mach 5. Its intended reduction in probes is not a robust
 FLD efficiency result. It is not adopted and needs no further timing A/B.
-The source branch is retained as a documented trial. The next CPU-specific
-candidate is rank-pair aggregation of the MG messages, after isolating the
-MG share of the all-process PMPI counts. Current all-process MPI Isend data
-averages about 24 bytes per message in these short shock runs, but includes
-non-MG traffic. The donor's GPU aggregation implementation is a design
-reference only; its fused GPU exchange path cannot be copied into the CPU
-task-list unchanged.
+The source branch is retained as a documented trial. MG-only diagnostic job
+`360303` then isolated the MG share of the all-process counts. Its source is
+independent branch `codex/wor227-fld-mg-diagnostic-20261209` at `74b31017f`
+(`src/` tree `cb658bea14f16156309f7e16e0741e564d29d366`); binary SHA-256
+is `3bb7965a79a254aaa0bcf569fd6801ab57d2afb3422c0104a909af91cf96d1ca`.
+It ran on `M-test-a` using Intel 2024.0, Intel MPI 2021.13, parallel HDF5
+1.14.5, native FGMRES+MG, and the unchanged inputs above. Every asynchronous
+Isend/Irecv and sent byte in the process came from MG boundary or coefficient
+exchange in these four-cycle shock runs. Median rank MG sends were 41,184
+(Mach 2) and 25,362 (Mach 5); median sent bytes were 977,152 and 614,656.
+Median MG shares of all `MPI_Iprobe` calls were 90.2% and 91.1%. Histories
+and FGMRES records matched the corresponding fixed-source jobs `360262` and
+`360263`. Per-rank/per-level data and the topology limitation are in
+`wor227_fld_mg_aggregation_design_20261209.md` and derived JSON under
+`wor227_cpu_results_20261209/`. These one-block-wide x2/x3 shock meshes
+have few remote block neighbors per peer within one exchange epoch. Thus the
+counts do not justify implementing H16/H73 rank aggregation for the Mach 2/5
+target, and they do not establish a wall-time bottleneck or speedup. The
+donor's fused GPU exchange path cannot be copied into the CPU task-list.
 
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree

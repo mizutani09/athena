@@ -17,6 +17,52 @@ counts, so the MG fraction must be measured before implementing aggregation.
 The H92 OpenACC H16/H73 design is a reference; its fused GPU path does not
 exist in the CPU task-list.
 
+## Mach 2/5 MG-only diagnostic (XD job 360303)
+
+The isolated diagnostic source is `codex/wor227-fld-mg-diagnostic-20261209`
+at `74b31017fb3fb7e2d39a3758657500ecc586c83b` (`src/` tree
+`cb658bea14f16156309f7e16e0741e564d29d366`). Only
+`src/bvals/cc/mg/bvals_mg.cpp` has counters; the pinned source and timing
+binaries remain unchanged. Job `360303` built it on `M-test-a` with Intel
+2024.0, Intel MPI 2021.13, parallel HDF5 1.14.5 and `-O3`. Binary SHA-256:
+`3bb7965a79a254aaa0bcf569fd6801ab57d2afb3422c0104a909af91cf96d1ca`.
+Both cases ran 4 cycles on 8 ranks with the standard native FGMRES+MG path.
+Their input SHA-256 values are in the audit. The diagnostic histories were
+byte-identical to the corresponding fixed-source 4-cycle runs in jobs
+`360262`/`360263`, as were all `[LINEAR_FGMRES]` records. This validates the
+short diagnostic's behavior; it is not a performance measurement.
+
+| Four-cycle case | Median MG Isends per rank | Median MG sent bytes | Mean bytes per MG send from medians | Median MG fraction of all Isends | Median MG fraction of all Iprobes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mach 2 | 41,184 | 977,152 | 23.7 | 100% | 90.2% |
+| Mach 5 | 25,362 | 614,656 | 24.2 | 100% | 91.1% |
+
+The Isend/Irecv and sent-byte fractions are 100% on every rank in these
+short runs. The coefficient exchange contributes 1,008 of 288,288 total MG
+Isends in Mach 2, and 1,134 of 177,534 in Mach 5; the remaining messages
+are MG solution boundaries at local MG levels 1 and 2. The per-rank probe
+share ranges from 89.2 to 91.2% (Mach 2) and 61.3 to 98.9% (Mach 5).
+These call counts do not show that MPI dominates wall time.
+
+The published Mach 2/5 inputs have one MeshBlock across x2 and x3 and 4
+cells per MeshBlock in x1: 128 blocks total for Mach 2, 1024 for Mach 5.
+With eight ranks, remote neighbors are confined to rank partition seams.
+The diagnostic counts support this pattern: ranks 0 and 7 post exactly half
+as many MG Isends as each interior rank (20,592 versus 41,184 for Mach 2;
+12,681 versus 25,362 for Mach 5).
+Thus a peer-rank aggregate has little opportunity to combine messages from
+many different blocks within one MG exchange epoch in these shock tests.
+This is a topology-based inference, not a measured aggregation factor.
+**Do not build or adopt the H16/H73 rank-aggregation prototype on the basis
+of Mach 2/5 counts alone.** A CPU profile and an exchange-epoch peer-fanout
+measurement would be needed before investing in that transport change for a
+multidimensional FLD workload. The current scientific target remains FLD
+efficiency, and gravity MG is not an adoption benchmark.
+
+The raw receipt is outside the repository at
+`/home/kosuke/simulation/athena-wor227-results-20261209/fld_mg_diagnostic_360303/`;
+derived per-rank and per-level JSON is in `doc/wor227_cpu_results_20261209/`.
+
 ## Baseline communication path
 
 - `src/bvals/cc/mg/bvals_mg.cpp`: `StartReceivingMultigrid` posts one Irecv
