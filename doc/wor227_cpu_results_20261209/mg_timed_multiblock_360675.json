@@ -1,0 +1,151 @@
+{
+  "ranks": 8,
+  "rows": 72,
+  "rank_summary": {
+    "receive_calls": {
+      "min": 295990.0,
+      "median": 353529.0,
+      "max": 412239.0
+    },
+    "iprobe": {
+      "min": 1356494.0,
+      "median": 1437112.5,
+      "max": 1669740.0
+    },
+    "test": {
+      "min": 1356494.0,
+      "median": 1437112.5,
+      "max": 1669740.0
+    },
+    "completed_test": {
+      "min": 615600.0,
+      "median": 615600.0,
+      "max": 615600.0
+    },
+    "receive_seconds": {
+      "min": 0.8476836731999999,
+      "median": 0.9062898358,
+      "max": 0.9820338333
+    },
+    "probe_seconds": {
+      "min": 0.424317046,
+      "median": 0.48067639510000004,
+      "max": 0.5310860248
+    },
+    "test_seconds": {
+      "min": 0.2037311294,
+      "median": 0.21179515710000002,
+      "max": 0.2354704151
+    }
+  },
+  "by_level_type": [
+    {
+      "mesh_level": 2,
+      "mg_level": 1,
+      "type": 4,
+      "receive_calls": 74142.0,
+      "iprobe": 1151048.0,
+      "test": 1151048.0,
+      "completed_test": 984960.0,
+      "receive_seconds": 0.6778288028999999,
+      "probe_seconds": 0.39489951110000004,
+      "test_seconds": 0.20002406590000005
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 1,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 2,
+      "type": 4,
+      "receive_calls": 77136.0,
+      "iprobe": 1144973.0,
+      "test": 1144973.0,
+      "completed_test": 984960.0,
+      "receive_seconds": 0.6710076279,
+      "probe_seconds": 0.369127172,
+      "test_seconds": 0.209778964
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 2,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 3,
+      "type": 4,
+      "receive_calls": 107211.0,
+      "iprobe": 1175278.0,
+      "test": 1175278.0,
+      "completed_test": 984960.0,
+      "receive_seconds": 0.7219741248,
+      "probe_seconds": 0.3976067729,
+      "test_seconds": 0.2056617735
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 3,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 4,
+      "type": 4,
+      "receive_calls": 616010.0,
+      "iprobe": 2564637.0,
+      "test": 2564637.0,
+      "completed_test": 984960.0,
+      "receive_seconds": 1.445131404,
+      "probe_seconds": 0.8202697222,
+      "test_seconds": 0.31476968219999996
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 4,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 2,
+      "mg_level": 5,
+      "type": 4,
+      "receive_calls": 1956651.0,
+      "iprobe": 5757409.0,
+      "test": 5757409.0,
+      "completed_test": 984960.0,
+      "receive_seconds": 3.8213899070000004,
+      "probe_seconds": 1.9175787500000003,
+      "test_seconds": 0.7886489458
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "ranks": 8,
+  "rows": 88,
+  "rank_summary": {
+    "receive_calls": {
+      "min": 474049.0,
+      "median": 1003952.0,
+      "max": 1449850.0
+    },
+    "iprobe": {
+      "min": 2623983.0,
+      "median": 2915808.5,
+      "max": 3441545.0
+    },
+    "test": {
+      "min": 2623983.0,
+      "median": 2915808.5,
+      "max": 3441545.0
+    },
+    "completed_test": {
+      "min": 126360.0,
+      "median": 126360.0,
+      "max": 126360.0
+    },
+    "receive_seconds": {
+      "min": 0.9363482356,
+      "median": 1.02067533955,
+      "max": 1.1696317386
+    },
+    "probe_seconds": {
+      "min": 0.5715251083,
+      "median": 0.663693356735,
+      "max": 0.79030228401
+    },
+    "test_seconds": {
+      "min": 0.17989929132,
+      "median": 0.19010780595500001,
+      "max": 0.22628363826999998
+    }
+  },
+  "by_level_type": [
+    {
+      "mesh_level": 1,
+      "mg_level": 1,
+      "type": 4,
+      "receive_calls": 12162.0,
+      "iprobe": 186301.0,
+      "test": 186301.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 0.0888128279,
+      "probe_seconds": 0.05661714178,
+      "test_seconds": 0.02150305727
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 1,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 2,
+      "type": 4,
+      "receive_calls": 13075.0,
+      "iprobe": 189453.0,
+      "test": 189453.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 0.0928767861,
+      "probe_seconds": 0.05790323822,
+      "test_seconds": 0.02256846256
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 2,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 3,
+      "type": 4,
+      "receive_calls": 12135.0,
+      "iprobe": 184054.0,
+      "test": 184054.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 0.0957195123,
+      "probe_seconds": 0.059623004019999995,
+      "test_seconds": 0.020820884180000002
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 3,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 4,
+      "type": 4,
+      "receive_calls": 26452.0,
+      "iprobe": 229986.0,
+      "test": 229986.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 0.128459024,
+      "probe_seconds": 0.07562402915,
+      "test_seconds": 0.02533883721
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 4,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 5,
+      "type": 4,
+      "receive_calls": 1009999.0,
+      "iprobe": 3212439.0,
+      "test": 3212439.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 1.202443999,
+      "probe_seconds": 0.7766465859,
+      "test_seconds": 0.22410369849000003
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 5,
+      "type": 6,
+      "receive_calls": 0.0,
+      "iprobe": 0.0,
+      "test": 0.0,
+      "completed_test": 0.0,
+      "receive_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "test_seconds": 0.0
+    },
+    {
+      "mesh_level": 1,
+      "mg_level": 6,
+      "type": 4,
+      "receive_calls": 6852006.0,
+      "iprobe": 19667590.0,
+      "test": 19667590.0,
+      "completed_test": 168480.0,
+      "receive_seconds": 6.820078334,
+      "probe_seconds": 4.426470749,
+      "test_seconds": 1.2715923509999998
+    }
+  ]
+}

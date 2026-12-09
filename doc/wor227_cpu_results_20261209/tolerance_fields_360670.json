@@ -1,0 +1,274 @@
+{
+  "A1": {
+    "newton_converged": 20,
+    "fgmres_iterations": [
+      10,
+      7,
+      7,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "max_true_relative_linear_residual": 8.919796425019763e-09,
+    "fields_vs_A1": {
+      "Levels": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "LogicalLocations": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "prim": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0,
+        "components": {
+          "rho": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "press": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "vel1": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "vel2": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "vel3": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "Er": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          }
+        }
+      },
+      "x1f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x1v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      }
+    }
+  },
+  "B1": {
+    "newton_converged": 20,
+    "fgmres_iterations": [
+      8,
+      8,
+      6,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "max_true_relative_linear_residual": 2.6468830620277383e-07,
+    "fields_vs_A1": {
+      "Levels": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "LogicalLocations": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "prim": {
+        "max_abs": 9.094947017729282e-13,
+        "max_abs_over_scale": 8.66223093884968e-16,
+        "components": {
+          "rho": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "press": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "vel1": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "vel2": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "vel3": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "Er": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          }
+        }
+      },
+      "x1f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x1v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      }
+    }
+  },
+  "C1": {
+    "newton_converged": 20,
+    "fgmres_iterations": [
+      6,
+      6,
+      5,
+      4,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "max_true_relative_linear_residual": 9.854542420331627e-06,
+    "fields_vs_A1": {
+      "Levels": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "LogicalLocations": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "prim": {
+        "max_abs": 9.094947017729282e-13,
+        "max_abs_over_scale": 8.66223093884968e-16,
+        "components": {
+          "rho": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "press": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          },
+          "vel1": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "vel2": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "vel3": {
+            "max_abs": 9.094947017729282e-13,
+            "max_abs_over_component_scale": 5.992357108050109e-08
+          },
+          "Er": {
+            "max_abs": 0.0,
+            "max_abs_over_component_scale": 0.0
+          }
+        }
+      },
+      "x1f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x1v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x2v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3f": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      },
+      "x3v": {
+        "max_abs": 0.0,
+        "max_abs_over_scale": 0.0
+      }
+    }
+  }
+}
