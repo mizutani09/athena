@@ -24,6 +24,9 @@ case "$block_size" in
   64) cells=256; dt=2.5e-5 ;;
   *) echo "Unsupported block size $block_size" >&2; exit 2 ;;
 esac
+dt=${WOR227_DT:-$dt}
+fgmres_restart=${WOR227_FGMRES_RESTART:-10}
+fgmres_max_iterations=${WOR227_FGMRES_MAX_ITERATIONS:-300}
 binary=$root/builds/$build_job/source/bin/athena
 test -x "$binary"
 job=$root/runs/block${block_size}_${SLURM_JOB_ID}
@@ -36,8 +39,9 @@ module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/m
 module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
 export OMP_NUM_THREADS=1 I_MPI_PMI_LIBRARY=/lib64/libpmi2.so
 module list > "$job/modules.txt" 2>&1
-printf 'build_job=%s\nblock_size=%s\ncells_per_axis=%s\nrunner_commit=%s\njob_id=%s\n' \
-  "$build_job" "$block_size" "$cells" "${WOR227_RUNNER_COMMIT:?}" \
+printf 'build_job=%s\nblock_size=%s\ncells_per_axis=%s\ndt=%s\nfgmres_restart=%s\nfgmres_max_iterations=%s\nrunner_commit=%s\njob_id=%s\n' \
+  "$build_job" "$block_size" "$cells" "$dt" "$fgmres_restart" \
+  "$fgmres_max_iterations" "${WOR227_RUNNER_COMMIT:?}" \
   "$SLURM_JOB_ID" > "$job/manifest.txt"
 sha256sum "$root/scripts/run_3d_layout_xd.sbatch" > "$job/runner.sha256"
 sha256sum "$binary" > "$job/binary.sha256"
@@ -49,6 +53,8 @@ sha256sum "$job/input.template" > "$job/effective_input.sha256"
 args=("mesh/nx1=$cells" "mesh/nx2=$cells" "mesh/nx3=$cells"
   "meshblock/nx1=$block_size" "meshblock/nx2=$block_size"
   "meshblock/nx3=$block_size" "problem/dt=$dt"
+  "nrfld/fgmres_restart=$fgmres_restart"
+  "nrfld/fgmres_max_iterations=$fgmres_max_iterations"
   time/nlim=3 time/tlim=1e60)
 printf '%q ' "${args[@]}" > "$job/runtime.args"
 cd "$job"
