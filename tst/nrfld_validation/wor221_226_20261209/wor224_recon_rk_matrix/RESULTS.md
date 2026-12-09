@@ -42,6 +42,67 @@ the adopted 512³ Figure 10. The adopted 512³ PPM result has a smaller max
 velocity frame mismatch, `6.55668e-4 v_adv`, than any of these 128 × 8 × 8
 cases; its x cell width is `2 cm` rather than `8 cm`.
 
+## Interpretation and comparison with the adopted 512³ result
+
+The lack of a systematic RK3 improvement is consistent with the implementation:
+the explicit hydro/radiation advection uses RK stages, but the implicit FLD
+update is applied once after those stages (`src/main.cpp`). Thus RK3 does not
+make the full split method third-order in time. All cases reached the same
+physical time; their accepted step counts differ by at most five within each
+frame, so unequal end times cannot explain the ranking. This single-CFL
+comparison does not measure a temporal convergence order.
+
+The reconstruction choices alter different operations. `3` is the publication
+primitive-variable PPM. `3c` enables characteristic projection in the hydro
+PPM path, while its scalar radiation closure remains on the PPM path. `3f`
+uses simplified PPM and `wenoz` uses WENO-Z for the face reconstruction in
+this isolated overlay. These choices affect explicit hydro and radiation
+face states; they do not replace the implicit diffusion stencil. The
+particularly large `3c` frame difference is therefore associated with a
+changed coupled explicit update, not with a different nonlinear tolerance or
+failed implicit solve. The exact truncation-error mechanism has not been
+isolated. Nominal reconstruction order alone cannot rank errors for this
+finite-resolution, split radiation-hydrodynamics calculation.
+
+The signed frame-difference profiles provide a more specific check. For RK2,
+the even (center-symmetric) part accounts for 94% of the L2 norm of the
+temperature frame difference for `3c`, versus 69% for `3f` and 30% for
+WENO-Z. The aligned moving minus static temperature peak is about `-2217 K`
+for `3c` and `+168 K` for `3f`. The pulse-centroid offsets are much smaller
+than the `8 cm` cell width. This is primarily a profile-shape/amplitude
+difference, not a large shift caused by the alignment operation.
+
+As a separate numerical comparator, the adopted 512³ PPM **static** x profile
+was coarsened from `dx=2 cm` to `8 cm` by averaging four fine cells. Density,
+momentum, gas total energy, and radiation energy were averaged; coarse
+velocity and ideal-gas temperature were recovered from those averages. The
+same physical end time and x-domain were used. The table gives each 128-cell
+static profile's L1 difference from this coarsened profile, normalized by the
+reference pulse contrast. The 512³ PPM run is **not an exact solution**, so
+these numbers do not establish formal convergence or absolute correctness.
+The transverse domain and MeshBlock layouts also differ between the 512³ and
+128 × 8 × 8 calculations, even though their initial state is uniform in the
+transverse directions.
+
+| xorder | RK | rho relative L1 | Tgas relative L1 | Erad relative L1 | vel1 relative L1 |
+|:--|:--|--:|--:|--:|--:|
+| 3 | RK2 | 0.005483 | 0.003693 | 0.003522 | 0.09861 |
+| 3 | RK3 | 0.005579 | 0.003834 | 0.003615 | 0.10531 |
+| 3f | RK2 | 0.005795 | 0.004090 | 0.003667 | 0.10969 |
+| 3f | RK3 | 0.005781 | 0.004082 | 0.003661 | 0.10948 |
+| 3c | RK2 | 0.005106 | 0.003252 | 0.003090 | 0.08892 |
+| 3c | RK3 | 0.005154 | 0.003272 | 0.003103 | 0.08989 |
+| wenoz | RK2 | 0.007228 | 0.004569 | 0.004011 | 0.13501 |
+| wenoz | RK3 | 0.007245 | 0.004576 | 0.004016 | 0.13536 |
+
+`3c` is closest to this numerical comparator in all four fields despite its
+largest static/moving frame difference. `3f` gives the best temperature,
+radiation and velocity frame consistency, but is not the most accurate by
+this independent comparator. Accordingly, the matrix does not justify a
+production reconstruction switch or a claim that the smallest frame
+difference proves the most accurate solution. The reversal is a real feature
+of the two diagnostics and needs no solver-failure explanation.
+
 ## Numerical audit
 
 - All 16 runs reached the requested final time and stored double-precision
@@ -78,6 +139,12 @@ cases; its x cell width is `2 cm` rather than `8 cm`.
   `results_full/profile_<order>_<rk>.csv` files hold the plotted values.
   `results_full/source_control.json` and `results_full/manifest.json` retain
   SHA-256 and the fixed-source crosscheck.
+- `results_full/comparison_to_512ppm.csv`,
+  `results_full/coarsened_512ppm_static_reference.csv`, and
+  `results_full/reference_comparison_manifest.json` hold the independent
+  512³ numerical-comparator check. Regenerate them with
+  `python3 compare_512_reference.py <WOR-211 final_profiles_512cube.csv>
+  results_full results_full`. The manifest records the source CSV SHA-256.
 - Regenerate with `python3
   tst/nrfld_validation/wor221_226_20261209/wor224_recon_rk_matrix/analyze_matrix.py
   <raw-full-job-directory> <output-directory> --fixed-control

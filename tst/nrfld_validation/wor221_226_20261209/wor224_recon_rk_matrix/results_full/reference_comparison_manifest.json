@@ -1,0 +1,9 @@
+{
+  "reference_sha256": "06a469f6fcfe72d7eeb8de033c4a66499a21e92521b8514889ef1a73ee44920a",
+  "matrix_metrics_sha256": "aa82d2ab989050f7ab92103e8b039b79b437b11dda52a8714dddbebbc8715428",
+  "script_sha256": "4e9993fa362c3b52aa6ea2c341462300c9eee0cd4aeb653a23b0352c89386055",
+  "coarsened_reference_sha256": "4255e11bd1f993823cd83bdf5f7f09dc041b0772d7eaf6cea5ca1ffa070a33b9",
+  "comparison_sha256": "aa7c67fece0cdb8bba16b680005da192d17a1ae665a28ee8f53e395ece13931d",
+  "method": "group four fine x cells; average density, momentum, gas total energy and radiation energy; recover velocity and ideal-gas temperature",
+  "limitation": "512^3 PPM run is a numerical comparator, not an exact solution; this test does not establish formal convergence order"
+}
