@@ -48,10 +48,19 @@ is a third, distinct path.
 The unmodified source was staged under an independent
 `/work/mizutaniks/wor227/cpu_mg_54494_20261209/` directory. Source tar
 SHA-256: `68c55290b01aae4a2f25fb06d65e9dd2f66991b318fd3653610c5c349227c0f4`.
-The tar includes the benchmark script but no donor files. M-debug was chosen
-for a short 8-rank shared-node pilot: gravity job `359986`, then dependent
-FLD job `359990`; a diagnostic-only PMPI call-count job `359994` follows
-the FLD build. The ordinary timing jobs do not load the PMPI interposer.
+The tar includes the initial benchmark script but no donor files. M-debug was
+chosen for a short 8-rank shared-node pilot. The first gravity attempt
+`359986` exposed a runner error: its input lacked a `<performance>` block,
+so a command-line override of that block was rejected before physical work.
+Its dependent jobs `359990` and `359994` were canceled. The corrected runner
+appends the block to the independent input copy and records its hash. The
+second gravity attempt `359996` found another runner issue: Athena++ permits
+command-line changes only to parameters already present in the input, and
+the original Jeans input had no `output1/dcycle`. Jobs `359997` and `359998`
+were canceled. The runner now inserts each missing output parameter into its
+independent input copy before applying runtime overrides. The next sequence
+is gravity `360003`, FLD `360004`, diagnostic-only PMPI call counts `360005`.
+The ordinary timing jobs do not load the PMPI interposer.
 The actual performance must be interpreted with shared-node contention;
 paired repeated timing on a suitable allocation is needed before a speed
 claim. The scripts and individual job directories record build, binary,

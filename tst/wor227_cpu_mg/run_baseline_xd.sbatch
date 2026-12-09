@@ -32,6 +32,7 @@ module list > "$job/modules.txt" 2>&1
 env | grep -E '^(ATHENA_|I_MPI_|OMP_)' | sort > "$job/environment.txt"
 printf 'source_commit=%s\nsrc_tree=%s\ncase=%s\njob_id=%s\n' \
   "$source_commit" "$src_tree" "$case_name" "$SLURM_JOB_ID" > "$job/manifest.txt"
+sha256sum "$root/source/tst/wor227_cpu_mg/run_baseline_xd.sbatch" > "$job/runner.sha256"
 
 if [[ $case_name == gravity ]]; then
   configure=(--prob=jeans --coord=cartesian --grav=mg -mpi
@@ -39,13 +40,13 @@ if [[ $case_name == gravity ]]; then
   input=$root/source/inputs/hydro/athinput.jeans_3d
   args=(mesh/nx1=64 mesh/nx2=32 mesh/nx3=32
     meshblock/nx1=8 meshblock/nx2=8 meshblock/nx3=8
-    time/nlim=12 time/tlim=1e60 performance/enabled=true performance/warmup=2
+    time/nlim=12 time/tlim=1e60
     output1/dt=-1 output1/dcycle=1 output2/dt=-1 output2/dcycle=0)
 elif [[ $case_name == fld ]]; then
   configure=(--prob=nrfld_diff_amr_interface -nrmgfld -mpi
     --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3)
   input=$root/source/inputs/radiation/athinput.nrfld_diff_amr_interface
-  args=(time/nlim=8 time/tlim=1e60 performance/enabled=true performance/warmup=2
+  args=(time/nlim=8 time/tlim=1e60
     output1/dt=-1 output1/dcycle=1)
 else
   echo "Unknown WOR227_CASE: $case_name" >&2
@@ -56,6 +57,14 @@ printf '%q ' "${configure[@]}" > "$job/configure.args"
 printf '%q ' "${args[@]}" > "$job/runtime.args"
 cp "$input" "$job/run/input.template"
 sha256sum "$input" > "$job/input.sha256"
+if [[ $case_name == gravity ]]; then
+  sed -i '/^<output1>/a dcycle = 1' "$job/run/input.template"
+  sed -i '/^<output2>/a dcycle = 0' "$job/run/input.template"
+else
+  sed -i '/^<output1>/a dt = -1' "$job/run/input.template"
+fi
+printf '\n<performance>\nenabled = true\nwarmup = 2\n' >> "$job/run/input.template"
+sha256sum "$job/run/input.template" > "$job/effective_input.sha256"
 cd "$job/build"
 python3 configure.py "${configure[@]}" > "$job/configure.log" 2>&1
 make -j8 > "$job/build.log" 2>&1

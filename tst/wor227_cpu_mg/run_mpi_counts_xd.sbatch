@@ -32,6 +32,8 @@ sha256sum "$out/libwor227_mpi_counts.so" > "$out/profiler.sha256"
 
 cd "$out/run"
 cp "$root/source/inputs/hydro/athinput.jeans_3d" input.template
+sed -i '/^<output1>/a dcycle = 1' input.template
+sed -i '/^<output2>/a dcycle = 0' input.template
 sha256sum input.template > "$out/input.sha256"
 export LD_PRELOAD=$out/libwor227_mpi_counts.so
 srun --mpi=pmi2 --cpu-bind=cores -N1 -n8 --ntasks-per-node=8 \
