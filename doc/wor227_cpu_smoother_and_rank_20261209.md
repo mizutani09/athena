@@ -87,6 +87,17 @@ ranks. For time-to-solution of this coupled one-node workload, 32³
 blocks/112 ranks is the measured faster placement. Treat both as local
 settings for this XD CPU and workload, not a general tuning rule.
 
+The earlier MG topology diagnostic found no peer with more than one
+block-neighbor edge in the 64³/64-rank layout, so H92-style rank-pair
+aggregation cannot combine different block messages in this FLD timing
+baseline. The 32³ layouts have several remote edges per peer but were
+slower at 64 ranks; at 112 ranks they match the best FLD solve time only
+through extra core use. There is no measured CPU MG gain that warrants an
+aggregation implementation now. Revisit that path only with a workload
+where multiple blocks per rank are required and boundary MPI wait is
+shown to dominate. This decision does not preclude separate work on the
+explicit transport path.
+
 ## Receipts
 
 Local raw receipts: `/home/kosuke/simulation/athena-wor227-results-20261209/smoother7_20261209/`.
