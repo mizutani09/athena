@@ -2,7 +2,7 @@
 """Validate independent weak runs and bootstrap medians and efficiencies.
 
 Usage: wor223_analyze_weak_extension.py EXTRACTED_REMOTE_ROOT
-The 50-node extension is supplemental to, not a replacement for, adopted 1–20 nodes.
+The 50/104-node extension is supplemental to, not a replacement for, adopted 1–20 nodes.
 """
 import csv
 import hashlib
@@ -20,7 +20,7 @@ RAW = Path(sys.argv[1])
 OUT = HERE / "wor223_weak_results"
 OUT.mkdir(exist_ok=True)
 STEPS = 90
-NODES = (1, 50)
+NODES = (1, 50, 104)
 VARIANTS = ("hd", "mhd", "mhd_fld")
 SOURCE_COMMIT = "54494e9ee31c8abf87e2a7b9429748516383dd5d"
 SOURCE_TREE = "62db17d416cd7f2e733b134d95f939a7c33746cf"

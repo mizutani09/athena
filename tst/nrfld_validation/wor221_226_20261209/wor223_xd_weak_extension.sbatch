@@ -1,5 +1,5 @@
 #!/bin/bash
-# Extended 50-node protocol after a successful 50-node sizing pilot.
+# Extended 50/104-node protocol after successful sizing pilots.
 # Submit with --nodes=max(2, active_nodes) --ntasks=112*allocation_nodes,
 # followed by active_nodes, timed_steps, repeats. Each srun is independent.
 # The 1-node case uses one active node in an exclusive two-node allocation.
@@ -14,7 +14,7 @@ set -euo pipefail
 nodes=${1:?active nodes required}
 steps=${2:?timed steps required}
 repeats=${3:?number of repeats required}
-case "$nodes" in 1|50) ;; *) exit 2;; esac
+case "$nodes" in 1|50|104) ;; *) exit 2;; esac
 case "$steps" in 90) ;; *) exit 2;; esac
 test "$repeats" -ge 1
 ranks=$((112*nodes))
