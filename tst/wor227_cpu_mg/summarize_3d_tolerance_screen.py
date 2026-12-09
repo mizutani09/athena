@@ -23,6 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job_dir", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--ranks", type=int, default=64)
     args = parser.parse_args()
     result = {"arms": {}}
     histories = {}
@@ -31,7 +32,7 @@ def main():
         ranks = sorted((json.loads(path.read_text()) for path in
                         run.glob("performance_rank*.json")),
                        key=lambda row: row["rank"])
-        if [row["rank"] for row in ranks] != list(range(64)):
+        if [row["rank"] for row in ranks] != list(range(args.ranks)):
             raise SystemExit(f"Missing rank timing in {arm}")
         output = (run / "stdout.log").read_text()
         fgmres = [int(value) for value in re.findall(
