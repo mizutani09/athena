@@ -1,0 +1,13 @@
+{
+  "analysis_script_sha256": "3b8aa966104257068c88df57fb3236caab09c7d5a948feed8144075d5c0e0ec6",
+  "baseline_static_and_v1": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355",
+  "new_run_directories": {
+    "v4_ppm": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v4_ppm_job360743",
+    "v4_other": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v4_other_job360744",
+    "v8_ppm": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/v8_view/ppm",
+    "v8_other": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/v8_view/other"
+  },
+  "metrics_sha256": "0d09f574157eb0e14c28cae097ecd58a3aafeec764c0b9586d1a15aecab6c444",
+  "figure_sha256": "88453acc1fd9d969a88c8ac5494b220bf45ff32b82933523a51b92067b2d0602",
+  "method": "same final physical time and static baseline; periodic interpolation to x+v_adv*t; subtract bulk velocity; compare RK2 and RK3 at each speed"
+}

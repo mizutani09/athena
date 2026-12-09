@@ -18,7 +18,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analyze_matrix import (  # noqa: E402
     BACKGROUNDS, FIELDS, FINAL_TIME, ORDERS, RKS, TIME_UNIT,
-    align_moving, load_case, style,
+    align_moving, load_case,
 )
 from wor224_analyze_pulse import read  # noqa: E402
 
@@ -69,12 +69,16 @@ def initial_mismatch(static_dir: Path, moving_dir: Path,
 
 
 def plot(rows: list[dict], out: Path) -> None:
-    plt.rcParams.update({"font.family": "DejaVu Sans", "pdf.fonttype": 42})
+    plt.rcParams.update({"font.family": "serif", "font.size": 20,
+                         "axes.labelsize": 25, "xtick.labelsize": 20,
+                         "ytick.labelsize": 20, "axes.linewidth": 1.2,
+                         "lines.linewidth": 2, "lines.markersize": 4,
+                         "pdf.fonttype": 42})
     by_key = {(r["speed_tag"], r["xorder"], r["integrator"]): r for r in rows}
     colors = {"3": "tab:blue", "3f": "tab:orange",
               "3c": "tab:green", "wenoz": "tab:red"}
     xx = [by_key[(tag, "3", "rk2")]["travel_cells"] for tag in SPEEDS]
-    fig, axes = plt.subplots(2, 2, figsize=(11, 8.5), layout="constrained")
+    fig, axes = plt.subplots(2, 2, figsize=(16, 10), layout="constrained")
     panels = (
         ("Tgas_frame_contrast_l1", r"$T_{\rm gas}$ frame $L_1$"),
         ("Erad_frame_contrast_l1", r"$E_{\rm rad}$ frame $L_1$"),
@@ -87,14 +91,15 @@ def plot(rows: list[dict], out: Path) -> None:
                 if key.endswith("RK2_RK3_moving_relative_l1") and rk == "rk3":
                     continue
                 vals = [by_key[(tag, order, rk)][key] for tag in SPEEDS]
-                ax.plot(xx, vals, color=colors[order], lw=2,
+                ax.plot(xx, vals, color=colors[order],
                         ls="-" if rk == "rk2" else "--", marker="o",
                         label=f"{order.upper()} {rk.upper()}")
-        ax.set_xlabel("Imposed travel [cells]", fontsize=17)
-        ax.set_ylabel(ylabel, fontsize=17)
+        ax.set_xlabel("Imposed travel [cells]")
+        ax.set_ylabel(ylabel)
         ax.set_xticks((6, 24, 48))
-        style(ax)
-    axes[0, 0].legend(fontsize=10, ncol=2, frameon=False)
+        ax.tick_params(axis="both", labelsize=20, width=1.2, length=5)
+        ax.grid(alpha=.2, linewidth=.8)
+    axes[0, 0].legend(fontsize=15, ncol=2, frameon=False)
     fig.savefig(out / "wor224_speed_sweep_metrics.pdf",
                 metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(out / "wor224_speed_sweep_metrics.png", dpi=180)

@@ -36,17 +36,16 @@ completed on P-debug in 29 seconds (exit 0). All eight 30-step cases have
 positive saved fields, at most three Newton iterations per step, true FGMRES
 relative residual below `1e-8`, and no retry. The largest Slurm step MaxRSS
 was approximately 1.20 GiB, below the 24 GiB allocation. Four full jobs
-depend on its successful completion and use
-P-test-a, with four cases per job: **360743** (`v4`, `3/3f`), **360744**
+were first submitted to P-test-a: **360743** (`v4`, `3/3f`), **360744**
 (`v4`, `3c/wenoz`), **360745** (`v8`, `3/3f`), and **360746** (`v8`,
-`3c/wenoz`). Their status and numerical results must be checked before any
-conclusion. The 30-step local one-rank pilot at `v8` also completed for all eight
+`3c/wenoz`). The 30-step local one-rank pilot at `v8` also completed for all eight
 choices with no retry; Newton required at most three iterations and true
 FGMRES residuals stayed below `1e-8`. The local pilot files are at
 `/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/local_pilot_v8/`.
 
-After the full results are available, use `analyze_speeds.py` with the
-existing 360355 run, the four new job directories and an output directory.
+For reproduction, use `analyze_speeds.py` with the existing 360355 run,
+the two completed `v4` job directories, the `v8` symlink views made by
+`assemble_v8_view.py`, and an output directory.
 The script audits solver convergence, conservation and positivity; it aligns
 the periodic moving profiles, subtracts the imposed bulk velocity, and
 reports frame consistency and RK2/RK3 profile differences at all speeds.
@@ -66,8 +65,9 @@ The corrected scripts request eight tasks per node and check the actual
 and two-case jobs 360818–360821 were canceled **before starting** when
 node reservations delayed them and the single-case P-debug run proved much
 faster. `full_moving_single_debug.sbatch` runs one case with the same CPU
-guard. Jobs 360822 and 360831–360837 cover the eight `v8` combinations;
-`v8_debug_jobs.csv` records the exact mapping. Once all cases finish,
-`assemble_v8_view.py` makes a read-only symlink view in the layout expected
-by `analyze_speeds.py`. No source, binary, physical input, solver tolerance
-or adopted paper result changed.
+guard. Jobs 360822 and 360831–360837 completed all eight `v8` combinations
+on P-debug (exit 0, eight allocated CPUs each); `v8_debug_jobs.csv` records
+the exact mapping. `assemble_v8_view.py` makes a read-only symlink view in
+the layout expected by `analyze_speeds.py`. Complete results and their
+interpretation are in `RESULTS.md` and `results/`. No source, binary,
+physical input, solver tolerance or adopted paper result changed.
