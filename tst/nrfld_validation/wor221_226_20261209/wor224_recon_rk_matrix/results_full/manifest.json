@@ -1,0 +1,17 @@
+{
+  "analysis_script_sha256": "05e42f65ab3eb6922155530340ee6d6daa741332521bbe83181057081b8caabc",
+  "run_directory": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355",
+  "source_provenance": "publication baseline commit 54494e9ee31c8abf87e2a7b9429748516383dd5d\npublication baseline src tree 62db17d416cd7f2e733b134d95f939a7c33746cf\nexperimental overlay commit 1f8c06bfaf1d5b025b789aa2b9e95c33bde2fac7\nexperimental overlay src tree e422a2b834c3f7b4c62900a2f9540a0d41bf6350\n3f and wenoz source reference origin/master 053bc738d5c85dac717326b4338b34c7db4e715d\n",
+  "binary_sha256_record": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949  /work/mizutaniks/wor224_recon_rk_matrix_20261209/output/pilot_overlay_job360323/build_source/bin/athena",
+  "metrics_sha256": "aa82d2ab989050f7ab92103e8b039b79b437b11dda52a8714dddbebbc8715428",
+  "figures": {
+    "wor224_recon_rk_matrix_metrics.pdf": "c4bcc6fceadb25c43eb7ec7a7dbd816cf5623b55fde7fece8dadb6849f795e38",
+    "wor224_recon_rk_matrix_residuals.pdf": "69320730ba11e1042ebe3dcf589b68d2575657498b021a688b14a66ff6194d17"
+  },
+  "definition": "moving frame interpolated periodically to x+vadv*t; bulk velocity removed; delta_v normalized by vadv=1e6 cm/s",
+  "display_x_range_cm": [
+    -512.0,
+    512.0
+  ],
+  "warning": "RK3 changes explicit stages; implicit FLD remains one full-step solve"
+}

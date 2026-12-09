@@ -78,8 +78,9 @@ def solver_health(log: str) -> dict:
         retry_cycles.append(int(match.group()))
     status_hits = list(re.finditer(r"\[NR\] status=([a-z_]+)", log))
     expected_status_count = len(accepted) + len(retries) + 1  # dt=0 setup
-    if len(status_hits) != expected_status_count:
-        raise ValueError("Newton status record count mismatch")
+    raw_status_count = log.count("[NR] status=")
+    if raw_status_count != expected_status_count:
+        raise ValueError("Newton status marker count mismatch")
     failed = []
     for hit in status_hits:
         name = hit.group(1)
@@ -92,6 +93,21 @@ def solver_health(log: str) -> dict:
         if match is None or "[NR] status=" in fragment[:match.start()]:
             raise ValueError("unreadable failed Newton iteration count")
         failed.append((name, int(match.group(1))))
+    # In one eight-rank log, a local gas diagnostic was inserted immediately
+    # after ``[NR] status=``.  The failed status itself then appears as
+    # ``rho=stagnation iterations=3``.  Require the retry gate and the raw
+    # marker count before recovering that single interrupted status.
+    missing = expected_status_count - len(status_hits)
+    if missing:
+        interrupted = re.findall(r"\bstagnation iterations=(\d+)", log)
+        gates = records(log, "[NR_BACKWARD_RETRY_GATE]")
+        if (missing != len(interrupted) or missing > len(retries)
+                or len(gates) != len(retries)
+                or any(g.get("accepted") != "1" or
+                       float(g["raw_total_max"]) > float(g["target"])
+                       for g in gates)):
+            raise ValueError("Newton status record count mismatch")
+        failed.extend(("stagnation", int(n)) for n in interrupted)
     if (retry_cycles != accepted_retry_cycles or len(failed) != len(retries)
             or any(name != "stagnation" for name, _ in failed)):
         raise ValueError("unpaired or unexpected Newton failure")

@@ -1,0 +1,26 @@
+{
+  "static": {
+    "fixed_source_hdf_sha256": "38f562177ea4f98ff7326d1694eddea828b7896807fa84ba126a3fe4576014a6",
+    "overlay_hdf_sha256": "f7949b08eabf6b5b1a7087306adea3898fa8b5ca0c1bd4982aff4d316cb95d81",
+    "fixed_cycles": 7157,
+    "overlay_cycles": 7157,
+    "max_relative_field_difference": {
+      "rho": 0.0,
+      "Tgas": 0.0,
+      "Erad": 0.0,
+      "vel1": 0.0
+    }
+  },
+  "moving": {
+    "fixed_source_hdf_sha256": "852a18f88045cd8316a53dadeb98d57bc0c53b120c7e8c78a39ca608dc08f36a",
+    "overlay_hdf_sha256": "e6da651f6ccdd2b62ea210474147842dc322e8cab43ac26e4d15cfbd743a9dbc",
+    "fixed_cycles": 7358,
+    "overlay_cycles": 7358,
+    "max_relative_field_difference": {
+      "rho": 0.0,
+      "Tgas": 0.0,
+      "Erad": 0.0,
+      "vel1": 0.0
+    }
+  }
+}
