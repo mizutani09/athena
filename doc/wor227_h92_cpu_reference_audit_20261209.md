@@ -121,3 +121,31 @@ Gravity and NR-FLD trial binary SHA-256 values are respectively
 and `3b5a72073f5ba43ab6814e5550cf20499f86a74c2448e1a5d389c492109b4f1f`.
 Longer runs using the same binaries
 are jobs `360031` (50-cycle gravity) and `360032` (200-cycle NR-FLD, dependent).
+Both completed and all four histories were byte-identical within each case.
+The 50-cycle gravity critical-rank MG solve times in A1/B1/B2/A2 order were
+27.328, 28.255, 27.175, and 15.357 s. This large drift reverses the short
+run's apparent speedup, so the shared-node gravity timing cannot support a
+speed claim. The 200-cycle NR-FLD solve times were 10.567, 9.946, 9.671, and
+10.350 s (median B/A 0.938), but the same shared-node limitation applies.
+The cluster ignores `--exclusive` on M-debug, and the user's M-test jobs are
+currently subject to a per-user QOS job limit. A dedicated-node A/B remains
+needed for a performance decision. Attempted exclusive job `360043` was
+canceled before execution after Slurm reported that it would run shared.
+
+An independent local two-rank check used Open MPI 4.1.6 and GCC 15.2.0,
+`--prob=jeans --coord=cartesian --grav=mg -mpi --cxx=g++ --mpiccmd=mpicxx
+--cflag=-O2`. Both variants completed 12 cycles with the same effective
+input SHA-256 `55fd0314264443bdc8ac42f2bfb5e65c7cb82e22b8aef32a289171074f0f2da6`.
+Baseline/trial binary SHA-256 values were
+`ebfcbb8ae9bff7b687d31536b4c3d49b08e6d66f7791eeffe6dbc1c7deb80d14`
+and `0ea6b5d728b80523262769dff8b47aa49b9d219d6c5ec02c05999485688a54eb`.
+Their Jeans history files and `jeans-errors.dat` were byte-identical. This
+checks progress and numerical agreement with a second MPI implementation;
+one local execution is not a performance comparison.
+
+**Current disposition:** keep the one-line change on the trial branch. The
+8-rank Intel MPI and 2-rank Open MPI checks support correctness on these
+short cases, but no reproducible speedup has been established. Before an
+adoption decision, run paired timing on a dedicated node and a longer
+NR-FLD/collapse regression including MG iteration/residual checks. The
+published/working paper source stays unchanged.
