@@ -121,6 +121,16 @@ inline Real ApplyMatrixRow(const AthenaArray<Real> &matrix,
 inline Real ApplyMatrixOffDiagonal(const AthenaArray<Real> &matrix,
                                    const AthenaArray<Real> &u,
                                    int k, int j, int i, int nmatrix) {
+  if (nmatrix == linearSolver::NMATRIX) {
+    Real value = 0.0;
+    value += matrix(linearSolver::CCM,k,j,i)*u(k,j,i-1);
+    value += matrix(linearSolver::CCP,k,j,i)*u(k,j,i+1);
+    value += matrix(linearSolver::CMC,k,j,i)*u(k,j-1,i);
+    value += matrix(linearSolver::CPC,k,j,i)*u(k,j+1,i);
+    value += matrix(linearSolver::MCC,k,j,i)*u(k-1,j,i);
+    value += matrix(linearSolver::PCC,k,j,i)*u(k+1,j,i);
+    return value;
+  }
   Real value = 0.0;
   for (int n = 1; n < nmatrix; ++n) {
     value += matrix(n,k,j,i)*u(k + linearSolver::matrix_offset_k[n],
