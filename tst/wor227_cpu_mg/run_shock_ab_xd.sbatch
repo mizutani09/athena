@@ -43,10 +43,13 @@ source_input=$base_root/source/inputs/radiation/athinput.nrfld_radiative_shock_m
 test -x "$base_bin" && test -x "$trial_bin" && test -f "$source_input"
 sha256sum "$base_bin" "$trial_bin" "$source_input" > "$job/sources.sha256"
 cp "$source_input" "$job/input.template"
+sed -i "/^<output2>/a dcycle = $nlim" "$job/input.template"
+sed -i "/^<output3>/a dcycle = $nlim" "$job/input.template"
 printf '\n<performance>\nenabled = true\nwarmup = 2\n' >> "$job/input.template"
 sha256sum "$job/input.template" > "$job/effective_input.sha256"
 args=(time/nlim="$nlim" time/tlim=1e60
-  output2/dt=1e60 output3/dt=1e60 output4/dt=1e60)
+  output2/dt=-1 output2/dcycle="$nlim"
+  output3/dt=-1 output3/dcycle="$nlim" output4/dt=1e60)
 printf '%q ' "${args[@]}" > "$job/runtime.args"
 
 for label in A1 B1 B2 A2; do
@@ -64,6 +67,8 @@ for label in A1 B1 B2 A2; do
   grep -q 'Terminating on cycle limit' stdout.log
   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 8
   test "$(find . -maxdepth 1 -name '*.final.rst' | wc -l)" -eq 1
+  test "$(find . -maxdepth 1 -name '*.prim_x.00001.athdf' | wc -l)" -eq 1
+  test "$(find . -maxdepth 1 -name '*.uov_x.00001.athdf' | wc -l)" -eq 1
   sha256sum ./*.hst ./performance_rank*.json > output.sha256
   find . -maxdepth 1 -type f -name '*.athdf' -print0 \
     | xargs -0 -r sha256sum >> output.sha256
