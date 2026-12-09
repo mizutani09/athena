@@ -1,0 +1,23 @@
+{
+  "source_script_sha256": "2c4a45f4b4ff47d45ee6f23ae89201b5e977a994dcdb84fd48cd34c5cc4eecbf",
+  "input_sha256": {
+    "wor223_smr5_results/wor223_smr5_diffusion_strong_summary.csv": "d400331b5e3e4563e5c7ec516bf303a2dffcaf82eaff385631561881515a3bfb",
+    "wor222_all12_results/wor222_error_metrics.csv": "3ed7d3d78b0f4d8bfed76279296394d558ebe43dc65d14db5dd7e81b6d56a4aa",
+    "wor224_pulse_full128_results/wor224_pulse_plm_profiles.csv": "ceefa499164a3757a44938944f170b06d8f95f179c898575c104f05d474b1c32",
+    "wor224_pulse_full128_results/wor224_pulse_ppm_profiles.csv": "115ecc21503ffe2b71e687c25b3548f5e289ad0ebd3365ad1ca5c1aa2e361362"
+  },
+  "output_sha256": {
+    "wor223_smr5_cosine_strong_paper_style.pdf": "694b23462ca037b495c87812e84fb8efee635978e816cdf2ab7b2488f68b52a3",
+    "wor223_smr5_cosine_strong_paper_style.png": "032cafc216292b0ed20ea7be9b06ee1507842f0fb867df9e7842697fafd1b6af",
+    "wor222_gaussian_diffusion_q_paper_style.pdf": "a1ab39084d15567774ffae917d04f3a6833c70c789f10161f160b7e8cc42227a",
+    "wor222_gaussian_diffusion_q_paper_style.png": "429de89c2183edc419dcd57f9e1b34dcec24ee78d027b4baeb144710f65af90f",
+    "wor224_pulse_plm_ppm_paper_style.pdf": "3a15e1b545a7dcfd20df56921a7786f14fc74cfaf60056633295c2c331f86dce",
+    "wor224_pulse_plm_ppm_paper_style.png": "0885b061cbcc8be87e31b1e481a3f0ebd5a89db568ca15f4edd12565026caf2f"
+  },
+  "style_sources": {
+    "smr": "paper Figure 11 / figs/performance/final_20261207/replot_90step.py",
+    "diffusion": "paper Figure 3 / figs/wor107/replot.py",
+    "pulse": "paper Figure 10 / figs/wor107/data/verification_512cube_20261207/replot_combined.py"
+  },
+  "note": "SMR is cosine FLD diffusion with HD update enabled; pulse is 128x8x8 and is not the adopted 512-cubed result."
+}
