@@ -16,7 +16,7 @@ place on the shared M-debug node and varied substantially across executions;
 the reported ratios are descriptive and do not establish a general speedup.
 In the 200-cycle diffusion repeat `fld_long_360213`, no other job appeared
 in the node snapshots and the trial's FLD solve median was 4.6% shorter.
-Mach 2/5 radiative-shock A/B tests are the next FLD-focused gate.
+Mach 2/5 radiative-shock A/B tests were the first FLD-focused gate.
 The `mpi_counts` file covers all MPI calls in the process, not MG alone.
 
 `mach2_12_360233`, `mach5_6_360234`, and `mach2_200_360250` summarize the
@@ -30,3 +30,14 @@ The probe-removal trial raised `MPI_Test` polling sharply in Mach 5 and was
 not adopted. `mach*_36029*_mpi.json` records the separate probe-once trial;
 it also raised `MPI_Test` polling and was not adopted. The next design is
 `doc/wor227_fld_mg_aggregation_design_20261209.md`.
+
+The `3d_*` JSON files summarize the later coupled 3-D HD+FLD cubic-layout
+jobs. `3d_block*_mg_*.json` contains MG-only communication and all-process
+PMPI counters; `3d_block*_topology_*.json` contains one-time block/peer
+neighbor counts. `3d_layout_ab_360378.json` compares the matched 256³-cell
+64³-block and 32³-block layouts on one node. The exact jobs, hashes and
+interpretation are in `doc/wor227_3d_cubic_layout_20261209.md`. Raw receipts
+are in independent directories under
+`/work/mizutaniks/wor227/fld_3d_layout_20261209/` on XD and
+`/home/kosuke/simulation/athena-wor227-results-20261209/fld_3d_layout_20261209/`
+locally. None of the diagnostic binaries was used for the layout A/B timing.

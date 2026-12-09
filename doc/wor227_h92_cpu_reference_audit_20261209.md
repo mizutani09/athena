@@ -5,8 +5,10 @@
 The scientific target is **NR-FLD CPU efficiency**, with multigrid as one
 potential contributor. Gravity MG tests below diagnosed the shared boundary
 communication path; they are not an optimization target or adoption gate.
-The next representative A/B cases are Mach 2 and Mach 5 NR-FLD radiative
-shocks. The saved collapse calculation is outside this experiment.
+Mach 2 and Mach 5 NR-FLD radiative shocks were the first short A/B cases.
+The subsequent primary performance geometry is coupled 3-D HD+FLD on a
+cubic 4³-block layout; see `wor227_3d_cubic_layout_20261209.md`. The saved
+collapse calculation is outside this experiment.
 
 The shock inputs are `inputs/radiation/athinput.nrfld_radiative_shock_mach2`
 and `athinput.nrfld_radiative_shock_mach5`. Both use quasi-1D 3D meshes and

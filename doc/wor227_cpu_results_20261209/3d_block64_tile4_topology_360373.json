@@ -1,0 +1,477 @@
+{
+  "ranks": 64,
+  "per_rank": [
+    {
+      "rank": 0,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 1,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 2,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 3,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 4,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 5,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 6,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 7,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 8,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 9,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 10,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 11,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 12,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 13,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 14,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 15,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 16,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 17,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 18,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 19,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 20,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 21,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 22,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 23,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 24,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 25,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 26,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 27,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 28,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 29,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 30,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 31,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 32,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 33,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 34,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 35,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 36,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 37,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 38,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 39,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 40,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 41,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 42,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 43,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 44,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 45,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 46,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 47,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 48,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 49,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 50,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 51,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 52,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 53,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 54,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 55,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 56,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 57,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 58,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 59,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 60,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 61,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 62,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    },
+    {
+      "rank": 63,
+      "blocks_seen": 1,
+      "remote_edges": 26,
+      "peers": 26,
+      "max_edges_per_peer": 1
+    }
+  ],
+  "summary": {
+    "blocks_seen": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    },
+    "remote_edges": {
+      "min": 26,
+      "median": 26.0,
+      "max": 26
+    },
+    "peers": {
+      "min": 26,
+      "median": 26.0,
+      "max": 26
+    },
+    "max_edges_per_peer": {
+      "min": 1,
+      "median": 1.0,
+      "max": 1
+    }
+  },
+  "median_edges_per_peer_upper_bound": 1.0,
+  "interpretation": "Static neighbor topology only; not simultaneous messages in one MG exchange epoch"
+}

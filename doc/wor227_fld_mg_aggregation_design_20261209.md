@@ -1,5 +1,20 @@
 # WOR-227: CPU rank aggregation design for NR-FLD MG
 
+## 3-D cubic follow-up
+
+The primary geometry is now the coupled 3-D HD+FLD case documented in
+`wor227_3d_cubic_layout_20261209.md`. The user-requested 64³ cells/block ×
+4³ blocks on 64 ranks passed 12 cycles with a strict 1e-8 linear target
+after choosing a convergent `dt=1e-5`. It has one block per rank and one
+static remote boundary edge per peer: rank-pair aggregation has no block
+messages to combine in this baseline. A matched 32³ × 8³ layout (8 blocks
+per rank) was 27.7% slower in FLD solve time in one same-node
+A1/B1/B2/A2 comparison with no other jobs in the before/after snapshots,
+despite identical FGMRES iteration counts. It
+offers up to 5.85 static edges per peer on average, but this is only a
+topological upper bound. Mach 2/5 shock results below remain numerical
+cross-checks, not the sole performance geometry.
+
 ## Decision from the first FLD trials
 
 NR-FLD Mach 2/5 A/B tests used the pinned source `54494e9ee` and two separate
