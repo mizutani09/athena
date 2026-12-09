@@ -41,6 +41,7 @@ Real erad_background;
 Real erad_amplitude;
 Real pulse_center;
 Real pulse_width;
+Real wor221_fixed_dt;
 int profile_axis;
 Real transverse_amplitude;
 Real drift_velocity;
@@ -51,10 +52,13 @@ Real refine_x2max;
 Real refine_x3min;
 Real refine_x3max;
 bool exact_cosine_mode;
+bool periodic_gaussian_mode;
 int cosine_wavenumber;
 bool layered_eigen_mode;
 Real eigen_outer_wave;
 Real eigen_inner_amplitude;
+
+Real Wor221FixedStep(MeshBlock*) { return wor221_fixed_dt; }
 
 int ControlledRefinement(MeshBlock *pmb) {
   // Deterministic topology change for restart/rank-invariance regression.
@@ -128,10 +132,14 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   erad_amplitude = pin->GetOrAddReal("problem", "erad_amplitude", 0.1);
   pulse_center = pin->GetOrAddReal("problem", "pulse_center", slab_left);
   pulse_width = pin->GetOrAddReal("problem", "pulse_width", 0.08);
+  wor221_fixed_dt = pin->GetOrAddReal("problem", "fixed_dt", 0.0);
+  if (wor221_fixed_dt > 0.0) EnrollUserTimeStepFunction(Wor221FixedStep);
   profile_axis = pin->GetOrAddInteger("problem", "profile_axis", 1);
   transverse_amplitude = pin->GetOrAddReal("problem", "transverse_amplitude", 0.0);
   drift_velocity = pin->GetOrAddReal("problem", "drift_velocity", 0.0);
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
+  periodic_gaussian_mode = pin->GetOrAddBoolean(
+      "problem", "periodic_gaussian_mode", false);
   cosine_wavenumber = pin->GetOrAddInteger("problem", "cosine_wavenumber", 1);
   layered_eigen_mode = pin->GetOrAddBoolean("problem", "layered_eigen_mode", false);
   eigen_outer_wave = pin->GetOrAddReal("problem", "eigen_outer_wave", 1.0);
@@ -159,6 +167,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || !std::isfinite(drift_velocity)
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
+      || (periodic_gaussian_mode && (exact_cosine_mode || layered_eigen_mode
+          || density_low != density_high || transverse_amplitude != 0.0
+          || profile_axis != 1 || mesh_size.x1min != 0.0
+          || mesh_size.x1max != 1.0))
       || (exact_cosine_mode && (density_low != density_high
           || transverse_amplitude != 0.0
           || (profile_axis == 2 && mesh_size.nx2 == 1)
@@ -261,6 +273,19 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           prfld->u_rad(k,j,i) = erad_background
               + erad_amplitude*amplitude*(std::sin(argument)/argument)
                   *std::cos(wave*distance);
+        } else if (periodic_gaussian_mode) {
+          // Cell average of a smooth, positive periodic Gaussian on [0,1].
+          // Images outside [-2,2] are negligible for the intended narrow pulse.
+          const Real x = pcoord->x1v(i);
+          const Real half = 0.5*pcoord->dx1f(i);
+          const Real inverse = 1.0/(std::sqrt(2.0)*pulse_width);
+          Real mean = 0.0;
+          for (int image = -2; image <= 2; ++image) {
+            mean += std::sqrt(PI/2.0)*pulse_width/(2.0*half)
+                *(std::erf((x+half-pulse_center+image)*inverse)
+                 -std::erf((x-half-pulse_center+image)*inverse));
+          }
+          prfld->u_rad(k,j,i) = erad_background+erad_amplitude*mean;
         } else if (exact_cosine_mode) {
           // Cell average of a periodic diffusion eigenmode.  With uniform
           // opacity and lambda=1/3, the backward-Euler continuum solution
