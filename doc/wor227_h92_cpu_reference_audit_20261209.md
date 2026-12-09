@@ -1,5 +1,13 @@
 # WOR-227: H92 OpenACC Multigrid ideas for CPU Athena++
 
+## Scope correction (2026-12-09)
+
+The scientific target is **NR-FLD CPU efficiency**, with multigrid as one
+potential contributor. Gravity MG tests below diagnosed the shared boundary
+communication path; they are not an optimization target or adoption gate.
+The next representative A/B cases are Mach 2 and Mach 5 NR-FLD radiative
+shocks. The saved collapse calculation is outside this experiment.
+
 This branch starts at the published computation source
 `54494e9ee31c8abf87e2a7b9429748516383dd5d` (`src/` tree
 `62db17d416cd7f2e733b134d95f939a7c33746cf`). It is an independent
@@ -145,7 +153,10 @@ one local execution is not a performance comparison.
 
 **Current disposition:** keep the one-line change on the trial branch. The
 8-rank Intel MPI and 2-rank Open MPI checks support correctness on these
-short cases, but no reproducible speedup has been established. Before an
-adoption decision, run paired timing on a dedicated node and a longer
-NR-FLD/collapse regression including MG iteration/residual checks. The
-published/working paper source stays unchanged.
+short cases. A quiet M-debug 200-cycle NR-FLD diffusion A/B job `360213` had
+only its own 8-rank allocation in every before/after snapshot: critical-rank
+FLD solve times in A1/B1/B2/A2 order were 4.581, 4.356, 4.354, and 4.547 s
+(median B/A 0.954). Histories were byte-identical. This is evidence for the
+small diffusion case, not yet for Mach 2/5 shocks. Before adoption, compare
+Mach 2/5 FLD time, Newton/FGMRES/MG iterations, residuals, histories and
+fields using paired runs. The published/working paper source stays unchanged.
