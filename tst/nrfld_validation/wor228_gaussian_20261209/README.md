@@ -33,8 +33,8 @@ only four MeshBlocks, so it uses four ranks within the eight-task allocation.
 The different rank count is recorded; these are accuracy, not timing, data.
 
 XD raw root: `/work/mizutaniks/wor228_gaussian_20261209/`.
-Inputs and the two P-debug job scripts are under this directory. Once both
-jobs finish, `prepare_temporal_manifest.py` will create a new read-only view
+Inputs and the two P-debug job scripts are under this directory.
+`prepare_temporal_manifest.py` creates a new read-only view
 of the old twelve cases plus q=0.125. `wor222_analyze.py` then regenerates
 the thirteen-point time-reference metrics. `analyze_spatial.py` audits the
 five-resolution fixed-q series. `plot_figure2_candidate.py` produces a

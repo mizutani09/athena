@@ -115,6 +115,9 @@ independent proof of the exact spatial solution.
   `34d7bc9c5d53cbfbe6582535178f85b7d26eabf5f0f516163e35ae91b85d4eb1`,
   spatial job
   `b486cad1a5c224f447b79ee051bb5a57b146d5456b5da5bbaeeca18c3ea10268`.
+  The small analysis package, including the candidate PDF and CSV files,
+  is mirrored at `dropbox:raw_packages/wor228_gaussian_20261209/analysis/`;
+  a checksum check found 28 matching files and zero differences.
   The original twelve WOR-222 cases remain under jobs 359771, 359820 and
   359833; the new thirteen-case analysis uses symlinks to those immutable
   directories rather than duplicating or overwriting them.
