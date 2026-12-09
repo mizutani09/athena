@@ -11,12 +11,15 @@
 // C++ headers
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>    // memcpy()
 #include <iomanip>
 #include <iostream>   // endl
+#include <map>
 #include <sstream>    // stringstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
+#include <tuple>
 
 // Athena++ headers
 #include "../../../athena.hpp"
@@ -38,6 +41,41 @@ class Multigrid;
 class MultigridDriver;
 
 namespace {
+#ifdef MPI_PARALLEL
+// WOR-227 diagnostic branch only. These counters are intentionally absent from
+// timing binaries and from the pinned paper source.
+struct MGBoundaryCallCounts {
+  long long sends = 0, receives = 0, send_bytes = 0, receive_capacity_bytes = 0;
+  long long probes = 0, tests = 0, completed_tests = 0;
+};
+
+struct MGBoundaryDiagnostics {
+  int rank;
+  std::map<std::tuple<int, int, int>, MGBoundaryCallCounts> by_level_type;
+  explicit MGBoundaryDiagnostics(int r) : rank(r) {}
+  ~MGBoundaryDiagnostics() {
+    for (const auto &entry : by_level_type) {
+      const auto &key = entry.first;
+      const auto &c = entry.second;
+      std::fprintf(stderr,
+          "WOR227_MG_BOUNDARY rank=%d mesh_level=%d mg_level=%d type=%d "
+          "isend=%lld irecv=%lld send_bytes=%lld receive_capacity_bytes=%lld "
+          "iprobe=%lld test=%lld completed_test=%lld\n",
+          rank, std::get<0>(key), std::get<1>(key), std::get<2>(key),
+          c.sends, c.receives, c.send_bytes, c.receive_capacity_bytes,
+          c.probes, c.tests, c.completed_tests);
+    }
+  }
+};
+
+MGBoundaryCallCounts &DiagnosticCounts(int rank, int mesh_level, int mg_level,
+                                       BoundaryQuantity type) {
+  static MGBoundaryDiagnostics diagnostics(rank);
+  return diagnostics.by_level_type[std::make_tuple(mesh_level, mg_level,
+                                                   static_cast<int>(type))];
+}
+#endif
+
 int BaseBoundaryElementCount(int nc, int ngh, NeighborConnect type) {
   if (type == NeighborConnect::face) return SQR(nc)*ngh;
   if (type == NeighborConnect::edge) return nc*ngh*ngh;
@@ -481,6 +519,10 @@ void MGBoundaryValues::StartReceivingMultigrid(BoundaryQuantity type, bool foldd
                                   pmy_mg_->pmy_driver_->mg_phys_id_);
       MPI_Irecv(bdata_[bcolor_].recv[nb.bufid], size, MPI_ATHENA_REAL, nb.snb.rank, tag,
                 mgcomm_, &(bdata_[bcolor_].req_recv[nb.bufid]));
+      auto &counts = DiagnosticCounts(Globals::my_rank, loc.level,
+                                      pmy_mg_->GetCurrentLevel(), type);
+      ++counts.receives;
+      counts.receive_capacity_bytes += static_cast<long long>(size)*sizeof(Real);
     }
   }
 #endif
@@ -772,6 +814,10 @@ bool MGBoundaryValues::SendMultigridBoundaryBuffers(BoundaryQuantity type,
                                   pmy_mg_->pmy_driver_->mg_phys_id_);
       MPI_Isend(bdata_[bcolor_].send[nb.bufid], ssize, MPI_ATHENA_REAL, nb.snb.rank, tag,
                 mgcomm_, &(bdata_[bcolor_].req_send[nb.bufid]));
+      auto &counts = DiagnosticCounts(Globals::my_rank, loc.level,
+                                      pmy_mg_->GetCurrentLevel(), type);
+      ++counts.sends;
+      counts.send_bytes += static_cast<long long>(ssize)*sizeof(Real);
     }
 #endif
     bdata_[bcolor_].sflag[nb.bufid] = BoundaryStatus::completed;
@@ -991,6 +1037,11 @@ bool MGBoundaryValues::ReceiveMultigridBoundaryBuffers(BoundaryQuantity type,
         int test;
         MPI_Iprobe(MPI_ANY_SOURCE, MPI_ANY_TAG, mgcomm_, &test, MPI_STATUS_IGNORE);
         MPI_Test(&(bdata_[bcolor_].req_recv[nb.bufid]), &test, MPI_STATUS_IGNORE);
+        auto &counts = DiagnosticCounts(Globals::my_rank, loc.level,
+                                        pmy_mg_->GetCurrentLevel(), type);
+        ++counts.probes;
+        ++counts.tests;
+        if (test) ++counts.completed_tests;
         if (!static_cast<bool>(test)) {
           bflag = false;
           continue;
