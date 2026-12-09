@@ -1,0 +1,217 @@
+{
+  "arms": {
+    "A1": {
+      "ranks": 64,
+      "measured_steps": 19,
+      "fld_solve_max_seconds": 8.938073612414883,
+      "fld_solve_median_seconds": 8.881570899633516,
+      "wall_max_seconds": 13.346537864388665,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "newton_converged": 20,
+      "coscheduled_before": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "coscheduled_after": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "history_max_absolute_difference_vs_A1": {
+        "time": 0.0,
+        "dt": 0.0,
+        "mass": 0.0,
+        "mom1": 0.0,
+        "mom2": 0.0,
+        "mom3": 0.0,
+        "ke1": 0.0,
+        "ke2": 0.0,
+        "ke3": 0.0,
+        "total_energy": 0.0,
+        "user_mass": 0.0,
+        "gas_energy": 0.0,
+        "radiation_energy": 0.0
+      }
+    },
+    "B1": {
+      "ranks": 112,
+      "measured_steps": 19,
+      "fld_solve_max_seconds": 9.005986106290948,
+      "fld_solve_median_seconds": 8.610854746104451,
+      "wall_max_seconds": 12.227109007915715,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "newton_converged": 20,
+      "coscheduled_before": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "coscheduled_after": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "history_max_absolute_difference_vs_A1": {
+        "time": 0.0,
+        "dt": 0.0,
+        "mass": 1.5916157281026244e-11,
+        "mom1": 1.7875783318854754e-17,
+        "mom2": 1.8600843521704435e-17,
+        "mom3": 7.268897940157504e-17,
+        "ke1": 1.832966062968505e-19,
+        "ke2": 1.8328006268459945e-19,
+        "ke3": 1.8336774382953007e-19,
+        "total_energy": 4.172306944383308e-11,
+        "user_mass": 2.432898327242583e-11,
+        "gas_energy": 4.75210981676355e-11,
+        "radiation_energy": 1.587618925213974e-14
+      }
+    },
+    "B2": {
+      "ranks": 112,
+      "measured_steps": 19,
+      "fld_solve_max_seconds": 8.95706802944187,
+      "fld_solve_median_seconds": 8.560318446579913,
+      "wall_max_seconds": 12.167595771054039,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "newton_converged": 20,
+      "coscheduled_before": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "coscheduled_after": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "history_max_absolute_difference_vs_A1": {
+        "time": 0.0,
+        "dt": 0.0,
+        "mass": 1.5916157281026244e-11,
+        "mom1": 1.7875783318854754e-17,
+        "mom2": 1.8600843521704435e-17,
+        "mom3": 7.268897940157504e-17,
+        "ke1": 1.832966062968505e-19,
+        "ke2": 1.8328006268459945e-19,
+        "ke3": 1.8336774382953007e-19,
+        "total_energy": 4.172306944383308e-11,
+        "user_mass": 2.432898327242583e-11,
+        "gas_energy": 4.75210981676355e-11,
+        "radiation_energy": 1.587618925213974e-14
+      }
+    },
+    "A2": {
+      "ranks": 64,
+      "measured_steps": 19,
+      "fld_solve_max_seconds": 8.847538819274632,
+      "fld_solve_median_seconds": 8.785939579087426,
+      "wall_max_seconds": 13.27256184988073,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "newton_converged": 20,
+      "coscheduled_before": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "coscheduled_after": [
+        "360394 M-debug RUNNING 224"
+      ],
+      "history_max_absolute_difference_vs_A1": {
+        "time": 0.0,
+        "dt": 0.0,
+        "mass": 0.0,
+        "mom1": 0.0,
+        "mom2": 0.0,
+        "mom3": 0.0,
+        "ke1": 0.0,
+        "ke2": 0.0,
+        "ke3": 0.0,
+        "total_energy": 0.0,
+        "user_mass": 0.0,
+        "gas_energy": 0.0,
+        "radiation_energy": 0.0
+      }
+    }
+  },
+  "block32_rank112_over_block64_rank64_fld_solve_ratio": 1.009976699128288
+}
