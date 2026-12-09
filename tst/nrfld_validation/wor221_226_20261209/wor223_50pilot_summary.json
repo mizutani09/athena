@@ -1,0 +1,43 @@
+{
+  "valid": true,
+  "purpose": "sizing/convergence pilot, not a weak scaling measurement",
+  "nodes": 50,
+  "ranks": 5600,
+  "global_cells": 1468006400,
+  "placement_nodes": 50,
+  "timed_steps": 2,
+  "wall_s_per_step_maxrank": 1.547457694694458,
+  "wall_s_per_step_meanrank": 1.5473931650612835,
+  "implicit_s_per_step_meanrank": 1.0045466133365635,
+  "implicit_fraction_rank_mean": 0.6491864097750354,
+  "peak_rss_mib_rank": {
+    "min": 829.25390625,
+    "median": 866.78125,
+    "p95": 885.4490234375,
+    "p99": 890.6720703125001,
+    "max": 896.70703125
+  },
+  "max_nonlinear_final_max": 1.1716682246089272e-10,
+  "newton_iterations": [
+    2,
+    1,
+    1
+  ],
+  "fgmres_iterations": [
+    11,
+    15,
+    9,
+    9
+  ],
+  "max_true_linear_residual": 4.912166226155745e-09,
+  "backup_events": 0,
+  "special_linear_accepts": 0,
+  "source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "source_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "input_binary_source_sha256": {
+    "athinput.weak64": "36971952472603f3f5e650e4a2879d365019d120a715e827433dbea7e7e1e012",
+    "src.sha256": "f03df40db657fed5c1c31576dff7ca8cd599b38a562a1dce712726d62ac50424",
+    "mhd_fld": "f04f935016d68b3f579819dbb0da4b51caffb3600a39f37d4f9db95eb8e2b820"
+  },
+  "job_script_sha256": "60b4fc5f9df1d0d8c89734b494897e5f76393cd5907d5401f2513bcaf2d1f497"
+}

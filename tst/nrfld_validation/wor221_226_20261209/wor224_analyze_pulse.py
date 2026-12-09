@@ -49,13 +49,23 @@ def read(path):
 
 
 def health(log):
-    n=[r for r in records(log,'[NR] status=') if r.get('stage')=='0']
+    attempts=[r for r in records(log,'[NR] status=') if r.get('stage')=='0']
+    n=[r for r in attempts if r.get('status') in ('converged','accepted_backward_retry')]
+    failed=[r for r in attempts if r.get('status') not in ('converged','accepted_backward_retry')]
+    retry_events=records(log,'[NR_BACKWARD_RETRY]')
     l=records(log,'[LINEAR_FGMRES]')
-    if not n or any(r.get('status')!='converged' or float(r['final_max'])>1e-8 for r in n):
+    if not n or [int(r['cycle']) for r in n]!=list(range(len(n))) \
+            or any(float(r['final_max'])>1e-8 for r in n):
         raise RuntimeError('nonconverged Newton')
+    if len(failed)!=len(retry_events) or any(r.get('status')!='stagnation' for r in failed) \
+            or any(r.get('status')!='accepted_backward_retry' for r in n
+                   if any(int(f['cycle'])==int(r['cycle']) for f in failed)):
+        raise RuntimeError('unpaired Newton failure/retry')
     if not l or any(float(r['relative_residual'])>float(r['target']) for r in l):
         raise RuntimeError('nonconverged FGMRES')
     return dict(steps=len(n),max_newton_iterations=max(int(r['iterations']) for r in n),
+                attempted_newton_iterations=sum(int(r['iterations']) for r in attempts),
+                primary_stagnation_count=len(failed),backward_retry_count=len(retry_events),
                 fgmres_iterations=sum(int(r['iterations']) for r in l),
                 max_newton_final_max=max(float(r['final_max']) for r in n),
                 max_true_linear_residual=max(float(r['relative_residual']) for r in l))
@@ -90,6 +100,7 @@ def main():
                 raise RuntimeError(f'nonpositive thermodynamics {label}')
             log=(case/'stdout.log').read_text()
             h=health(log)
+            if h['steps']!=c:raise RuntimeError(f'cycle/accepted-step mismatch {label}')
             dx=1024/len(x)
             mass0,energy0=integrals(u0,dx)
             mass,energy=integrals(u,dx)
@@ -109,7 +120,7 @@ def main():
         if not np.array_equal(x,xm):raise RuntimeError('frame grids differ')
         shift=1e6*906.75278*TIME_UNIT
         with (a.out/f'wor224_pulse_{order}_profiles.csv').open('w',newline='') as f:
-            w=csv.writer(f)
+            w=csv.writer(f,lineterminator="\n")
             w.writerow(['x_cm','shift_cm']+[f'{key}_{tag}' for key in ('rho','Tgas','Erad','vel1')
                                                  for tag in ('static','moving_aligned','difference')])
             aligned={}
@@ -146,22 +157,30 @@ def main():
         for key in row:
             if key not in cols:cols.append(key)
     with (a.out/'wor224_pulse_metrics.csv').open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=cols);w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=cols,lineterminator="\n");w.writeheader();w.writerows(rows)
     plt.rcParams.update({'font.family':'serif','font.size':20,
                          'axes.labelsize':25,'xtick.labelsize':20,
                          'ytick.labelsize':20,'axes.linewidth':1.2,
                          'lines.linewidth':2,'lines.markersize':4})
-    fig,ax=plt.subplots(1,2,figsize=(16,6),constrained_layout=True)
+    fig,ax=plt.subplots(2,2,figsize=(16,10),constrained_layout=True,
+                       sharex='col',height_ratios=(2,1))
     for order,color in [('plm','tab:blue'),('ppm','tab:orange')]:
         x,s,_=states[f'static_{order}'];xm,m,_=states[f'moving_{order}']
         shift=1e6*906.75278*TIME_UNIT
-        for j,key in enumerate(('Tgas','Erad')):
+        for j,(key,background) in enumerate((('Tgas',T0),('Erad',A_RAD*T0**4))):
             aligned=np.interp(x+shift,np.r_[x-1024,x,x+1024],np.tile(m[key],3))
-            ax[j].plot(x,s[key],'-',color=color,label=f'{order.upper()} static')
-            ax[j].plot(x,aligned,'--',color=color,label=f'{order.upper()} moving aligned')
-    ax[0].set(xlabel='$x$ [cm]',ylabel='$T_{\\rm gas}$ [K]',xlim=(-120,120))
-    ax[1].set(xlabel='$x$ [cm]',ylabel='$E_{\\rm rad}$ [erg cm$^{-3}$]',xlim=(-120,120))
-    ax[0].legend(frameon=False,fontsize=16)
+            amplitude=np.max(abs(s[key]-background))
+            ax[0,j].plot(x,s[key],'-',color=color,label=f'{order.upper()} static')
+            ax[0,j].plot(x,aligned,'--',color=color,label=f'{order.upper()} moving aligned')
+            ax[1,j].plot(x,(aligned-s[key])/amplitude,'-',color=color,
+                         label=f'{order.upper()}')
+    ax[0,0].set(ylabel='$T_{\\rm gas}$ [K]',xlim=(-120,120))
+    ax[0,1].set(ylabel='$E_{\\rm rad}$ [erg cm$^{-3}$]',xlim=(-120,120))
+    ax[1,0].set(xlabel='$x$ [cm]',ylabel=r'$(T_m-T_s)/A_T$',xlim=(-120,120))
+    ax[1,1].set(xlabel='$x$ [cm]',ylabel=r'$(E_{r,m}-E_{r,s})/A_E$',xlim=(-120,120))
+    for axis in ax[1]:axis.axhline(0,color='0.6',linewidth=1)
+    ax[0,0].legend(frameon=False,fontsize=15)
+    ax[1,0].legend(frameon=False,fontsize=15)
     fig.savefig(a.out/'wor224_pulse_plm_ppm.pdf')
     fig.savefig(a.out/'wor224_pulse_plm_ppm.png',dpi=180)
     for row in rows:print(row)
