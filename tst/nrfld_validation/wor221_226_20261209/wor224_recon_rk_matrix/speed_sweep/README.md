@@ -61,13 +61,13 @@ out after 30 minutes while its first `v8` case had reached only cycle 64
 or 66. These partial data are not used for physical comparisons. Their
 unmodified directories remain on XD as failure records.
 
-The corrected `full_moving_cpu8.sbatch` requests eight tasks per node and
-checks the actual `AllocTRES` before launching MPI. The four two-case
-P-test jobs 360818–360821 were submitted; 360818 was canceled before
-starting because P-test node reservation delayed it, leaving 360819–360821
-pending. `full_moving_single_debug.sbatch` runs one case with the same
-allocation guard. P-debug job 360822 (`v8/3/RK2`) was launched to establish
-actual full-run duration and will be reused if it completes. Jobs 360816
-and 360817, which would have run four cases per P-test job, were also
-canceled before starting to avoid a second time-limit failure. No source,
-binary, physical input, solver tolerance or adopted paper result changed.
+The corrected scripts request eight tasks per node and check the actual
+`AllocTRES` before launching MPI. Four-case P-test jobs 360816/360817
+and two-case jobs 360818–360821 were canceled **before starting** when
+node reservations delayed them and the single-case P-debug run proved much
+faster. `full_moving_single_debug.sbatch` runs one case with the same CPU
+guard. Jobs 360822 and 360831–360837 cover the eight `v8` combinations;
+`v8_debug_jobs.csv` records the exact mapping. Once all cases finish,
+`assemble_v8_view.py` makes a read-only symlink view in the layout expected
+by `analyze_speeds.py`. No source, binary, physical input, solver tolerance
+or adopted paper result changed.
