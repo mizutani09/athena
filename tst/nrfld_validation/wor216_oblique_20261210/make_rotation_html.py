@@ -26,8 +26,21 @@ def main():
     a=p.parse_args();a.out.parent.mkdir(parents=True,exist_ok=True)
     summary=rows(a.summary)
     orbits=rows(a.orbits) if a.orbits.exists() else []
+    quality=rows(a.out.parent/'quality_gate.csv') if (a.out.parent/'quality_gate.csv').exists() else []
+    orders=rows(a.out.parent/'convergence_orders.csv') if (a.out.parent/'convergence_orders.csv').exists() else []
+    passed=sum(r['all_pass']=='True' for r in quality)
     nset=sorted(set(int(r['root_n']) for r in summary))
     counts={n:sum(int(r['root_n'])==n for r in summary) for n in nset}
+    orientations=sorted({(tuple(int(r[f'mode_n{i}']) for i in (1,2,3)),
+                          tuple(float(r[f'length{i}']) for i in (1,2,3)))
+                         for r in summary if int(r['root_n'])==min(nset)})
+    orientation_rows=[]
+    for mode,box in orientations:
+        angle='0°' if sum(v!=0 for v in mode)==1 else '29.745°'
+        normalized=tuple(v/l for v,l in zip(mode,box))
+        orientation_rows.append('<tr><td>'+escape(str(mode))+'</td><td>'+
+            escape(str(box))+'</td><td>'+escape(str(tuple(round(v,6) for v in normalized)))+
+            '</td><td>'+angle+'</td></tr>')
     max_energy=max(float(r['max_energy_relative_drift']) for r in summary)
     max_patch=max(float(r['max_patch_mismatch_over_DAk']) for r in summary if r['max_patch_mismatch_over_DAk'])
     max_overlap=max((float(r['max_rotated_field_difference']) for r in orbits),default=float('nan'))
@@ -53,7 +66,7 @@ def main():
     font_license=escape((HERE/'results/NotoSansJP_OFL.txt').read_text())
     figdir=a.out.parent
     figures=''.join(img(figdir/name,caption) for name,caption in (
-        ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。'),
+        ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。uniformの小さい誤差は共通色範囲では薄く見える。'),
         ('orientation_matrix.png','15方向×3種類のSMR界面法線：接線再構成ありの誤差と、なし／ありの誤差比。数値は対数。'),
         ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。pを2個示す場合はN=32→64、N=64→128の順。'),
         ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
@@ -62,6 +75,9 @@ def main():
                            else f'N=128: {counts[n]}代表条件') for n in nset)
     pending=('N=64の全方向とN=128の代表条件はXDで計算中。このページはN=32完了分の暫定版。'
              if max(nset)<128 else '')
+    order_rows=''.join(f'<tr><td>{escape(r["angle_family"])}</td><td>{escape(r["slab_role"])}</td>'
+                       f'<td>{escape(r["kind"])}</td><td>{r["root_n_1"]}→{r["root_n_2"]}</td>'
+                       f'<td>{float(r["observed_order"]):.3f}</td></tr>' for r in orders)
     html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOR-216 · 15方向の回転対称性と固定SMR拡散</title><style>
 @font-face{{font-family:WORJP;src:url(data:font/woff2;base64,{font}) format("woff2")}}
@@ -91,17 +107,20 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <section><h2>計算設定</h2><p>初期値は <code>Er=1+0.05 cos(2π Σ nᵢ xᵢ/Lᵢ)</code> の厳密なセル平均。軸対照は <code>n=(1,0,0), L=(1,1,1)</code> とその座標置換。傾斜波は <code>n=(1,±1,0), L=(1,1.75,1)</code> とその座標置換・反射を用いる。波数の物理角は <code>atan(4/7)=29.744881°</code>。周期境界と立方セルを厳密に守れる有理近似である。</p>
 <p>各SMR領域は法線方向の中央半分 <code>0.25L≤x_normal≤0.75L</code> を1段階refineし、横断面を全て覆う。uniform controlは同じ最細セル幅。root Nは単位長あたりのセル数で、長さ1.75方向には1.75Nセルを置く。立方MeshBlockはN≤64で8³、N=128で16³。</p>
 <p>λ=1/3、opacity=4、一定密度、radiation-only、gas motion・thermal exchange・radiation force・mixed-frame termsは無効。全条件で固定Δt=0.00025を12 step、t=0.003。Newton–FGMRES+MG、非線形・線形許容値は1e−10。SMR on/offは接線再構成のruntime flagだけを変更し、自動retryは無効。</p>
-<p>主参照解は <code>A_(j+1)=A_j/(1+D|k|²Δt_j)</code> と各方向の <code>sinc(π nᵢ Δxᵢ/Lᵢ)</code> の積を使う解析的backward-Eulerセル平均。誤差はleaf cell体積で重み付けする。D=0.06245676208333333。</p></section>
+<p>主参照解は <code>A_(j+1)=A_j/(1+D|k|²Δt_j)</code> と各方向の <code>sinc(π nᵢ Δxᵢ/Lᵢ)</code> の積を使う解析的backward-Eulerセル平均。誤差はleaf cell体積で重み付けする。D=0.06245676208333333。</p>
+<details><summary>15方向の整数mode・領域長・物理波数（k/2π）</summary><div class="scroll"><table><thead><tr><th>整数mode n</th><th>領域長 L</th><th>k/2π</th><th>角度</th></tr></thead><tbody>{''.join(orientation_rows)}</tbody></table></div></details></section>
 <section><h2>主要な図</h2>{figures}</section>
 <section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。波が粗細面に垂直で接線勾配がゼロの場合、on/offが一致するのは期待される。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
-<section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件の最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。いずれもlogで収束を確認した条件のみ表へ採用した。</p>
+<section><h2>収束次数</h2><p>各orbit内の方向を平均したglobal L1誤差から、隣接するroot解像度間の次数を算出した。N=128は代表方向のみのため、N=64→128の行は同じ物理設定の代表方向を選んで比較している。</p><div class="scroll"><table><thead><tr><th>波</th><th>slabの役割</th><th>格子</th><th>root N</th><th>観測次数 p</th></tr></thead><tbody>{order_rows}</tbody></table></div></section>
+<section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件中、数値品質判定は{passed}/{len(quality)}条件で合格。最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。</p>
 <p>判定値は、初期セル平均誤差 &lt;10⁻¹²、Er&gt;0、相対総Er変動 &lt;10⁻¹²、共有face flux不一致 &lt;10⁻¹¹、12/12 stepのNewton/FGMRES収束、対応する回転後の最大場差 &lt;10⁻¹²。空間収束次数は連続解ではなくBE参照解に対して測る。界面の位置が波に対して異なる役割の場合、誤差値自体の一致は要求しない。</p>
 <p>接線方向勾配だけの対照では解析的法線fluxがゼロなので、signed net fluxではなく細分faceの面積平均|F_n|をDA|k|で規格化して比較する。解析fluxゼロで割る相対誤差は使わない。</p>
 <p>N=64の代表的29.745°条件について8³と16³の立方MeshBlockを比較したところ、最終Er場の最大差は0.0だった。N=128で16³を用いることによる解の変更は、この同解像度対照では検出されなかった。</p>
 <p>別枠の高波数整数mode (7,4,0)でもN=32の105条件を完走し、回転後の最大場差は1.89×10⁻¹⁵だった。ただしN=32ではこの波を十分に解像できないため、主たる空間精度評価には含めない。</p>
 <p>この測定は固定SMRと一定係数の拡散を対象とする。論文Figureの採否は著者判断に委ね、production solverと論文TeXは変更していない。</p></section>
 <section><h2>再現資料</h2><p>固定publication source <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、src tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。今回のverification専用source commit <code>d9331f38614f123f88246ac4919e6206c7170ecb</code>、src tree <code>5845c84a1ec42680a3df930ef2ad202994a5846b</code>。変更はverification pgenと読み出し専用のface診断であり、production演算は不変。</p>
-<p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、集計は <code>summarize_rotation.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>。細分faceの生データは <a href="subface_flux.csv.gz">subface_flux.csv.gz</a>。</p><details><summary>埋め込みフォントのライセンス</summary><pre style="white-space:pre-wrap">{font_license}</pre></details></section></main></body></html>'''
+<p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。local binary SHA <code>a494f6beec3ae212ee971984eda0c5ed45a69d4851d14ffb684b6152bc2f9647</code>、XD binary SHA <code>1a62404e8932666a50f38e4ba31354ef4e9f72682184999748c98626e860f698</code>。XD raw: <code>/work/mizutaniks/wor216_rotation_20261210/low_runs/</code>、local回収: <code>/home/kosuke/simulation/wor216_rotation_low_runs_20261210/xd_archived_runs/</code>。</p>
+<p>解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、集計は <code>summarize_rotation.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>。細分faceの生データはN=32の <a href="subface_flux.csv.gz">subface_flux.csv.gz</a>。</p><details><summary>埋め込みフォントのライセンス</summary><pre style="white-space:pre-wrap">{font_license}</pre></details></section></main></body></html>'''
     a.out.write_text(html)
     print(a.out,len(html))
 

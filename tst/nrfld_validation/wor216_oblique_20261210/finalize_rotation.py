@@ -31,15 +31,15 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     a=parser.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     run(HERE/'analyze_rotation.py','--runs',a.xd_runs,'--out',a.xd_analysis)
+    checked=records(a.local_n32/'summary.csv')+records(a.xd_analysis/'summary.csv')
+    counts={n:sum(int(r['root_n'])==n for r in checked) for n in (32,64,128)}
+    print('coverage',counts)
+    if counts!={32:105,64:105,128:15}:
+        raise ValueError(f'incomplete or duplicated final matrix: {counts}')
+    if len({r['source_tree'] for r in checked})!=1:
+        raise ValueError('verification source trees differ')
     for name in ('summary.csv','regional_errors.csv'):
-        rows=combine((a.local_n32/name,a.xd_analysis/name),a.out/name)
-        if name=='summary.csv':
-            counts={n:sum(int(r['root_n'])==n for r in rows) for n in (32,64,128)}
-            print('coverage',counts)
-            if counts!={32:105,64:105,128:15}:
-                raise ValueError(f'incomplete or duplicated final matrix: {counts}')
-            if len({r['source_tree'] for r in rows})!=1:
-                raise ValueError('verification source trees differ')
+        combine((a.local_n32/name,a.xd_analysis/name),a.out/name)
     run(HERE/'compare_rotations.py','--summary',a.out/'summary.csv','--out',a.out)
     run(HERE/'summarize_rotation.py','--summary',a.out/'summary.csv',
         '--orbits',a.out/'orbit_summary.csv','--out',a.out)
