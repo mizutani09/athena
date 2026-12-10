@@ -35,8 +35,17 @@ while IFS='|' read -r mode normal n kind block ranks ledger lengths; do
     continue
   fi
   if [[ -e "$out" ]]; then
-    echo "ERROR existing incomplete run $out" >&2
-    exit 1
+    echo "PRESERVE incomplete run $out; retry with a distinct output name" >&2
+    name="${name}_retry1"
+    out="$root/low_runs/$name"
+    if [[ -e "$out" ]]; then
+      if [[ -f "$out/command.json" ]] && grep -q '"returncode": 0' "$out/command.json"; then
+        echo "REUSE $name"
+        continue
+      fi
+      echo "ERROR retry output already exists $out" >&2
+      exit 1
+    fi
   fi
   extra=()
   if [[ "$ledger" == 1 ]]; then extra+=(--subface-ledger); fi

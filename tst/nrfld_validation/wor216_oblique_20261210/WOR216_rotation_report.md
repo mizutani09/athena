@@ -12,7 +12,7 @@ The verification-only source branch derives from publication commit `54494e9ee31
 
 On a periodic box with lengths `L=(1,1.75,1)`, a fundamental Fourier mode `n=(1,±1,0)` has physical wavevector `k_i=2πn_i/L_i` and angle `atan(4/7)=29.744881°` from its primary axis. The box and wavevector are permuted over all coordinate axes. This gives the three axis controls and twelve signed tilted orientations agreed with the author. Exact 30 degrees would require an irrational box aspect ratio and cannot be represented with periodic, cubic cells and integer cell counts. The normal-axis SMR slab occupies `[0.25 L_normal,0.75 L_normal]` and spans the other two directions. Each orientation has one uniform-fine control and six SMR configurations (normal x/y/z × reconstruction on/off), thus 105 configurations per full resolution.
 
-The root grid has N=32/64/128 cubic cells per unit length, i.e. `(N,1.75N,N)` for the reference tilted orientation. The uniform control has half the cell width everywhere; the SMR slab has one additional level. MeshBlocks are 8³ for N≤64 and 16³ for N=128, with a same-resolution block-size cross-check submitted on XD. The initial radiation-energy cell average is exactly
+The root grid has N=32/64/128 cubic cells per unit length, i.e. `(N,1.75N,N)` for the reference tilted orientation. The uniform control has half the cell width everywhere; the SMR slab has one additional level. MeshBlocks are 8³ for N≤64 and 16³ for N=128. A same-resolution N=64 x+y/normal-x test with 8³ versus 16³ blocks produced **exactly the same final Er field** (`max |ΔEr|=0.0` on all finest-grid leaves). The initial radiation-energy cell average is exactly
 
 `Er_bar = 1 + A [Π_i sinc(π n_i Δx_i/L_i)] cos(2π Σ_i n_i x_i/L_i)`, with `A=0.05` and background `E0=1`.
 
@@ -46,7 +46,7 @@ The separate high-wavenumber `(7,4,0)` stress matrix also completed 105/105 N=32
 
 Local raw N=32 data: `/home/kosuke/simulation/wor216_rotation_low_runs_20261210/canonical/`. A subset was hardlinked from completed original runs after the first launcher was found to use ambiguous names that omitted box aspect ratio; the originals remain under `full/`, and the canonical copies carry `linked_from.txt`. This was a naming and archival problem, not a numerical-solver failure. The corrected launcher includes all three box lengths in the run name.
 
-XD raw data: `/work/mizutaniks/wor216_rotation_20261210/low_runs/`, source and build logs under the same parent. N=64 full-matrix arrays `361804` (M-test-a) and `361805` (P-test-a); N=128 first full run `361814` and representative array `361815` (P-debug); N=64 MeshBlock cross-check `361825` (M-debug). The N=128 one-step pilot `361809` completed in 49 seconds with Slurm MaxRSS about 76 GB, and the first 12-step run `361814` completed in 417 seconds with MaxRSS about 77 GB. Its numerical error analysis remains pending transfer.
+XD raw data: `/work/mizutaniks/wor216_rotation_20261210/low_runs/`, source and build logs under the same parent. N=64 full-matrix arrays `361804` (M-test-a) and `361805` (P-test-a); N=128 first full run `361814` and representative array `361815` (P-debug); N=64 MeshBlock cross-check `361825` (M-debug). The N=128 one-step pilot `361809` completed in 49 seconds with Slurm MaxRSS about 76 GB, and the first 12-step run `361814` completed in 417 seconds with MaxRSS about 77 GB. The first N=128 tilted x+y/normal-x L1 is `3.15264e-7`; the N=64 value is `1.20621e-6`, giving order `1.9358` between these resolutions. This is a partial convergence result pending the other slab roles.
 
 The exact source commit/tree, input and binary SHA, compile flags, MPI rank count, and environment flags are stored in each run's `command.json` and `input.used`. Local O3/MPI/double binary SHA: `a494f6beec3ae212ee971984eda0c5ed45a69d4851d14ffb684b6152bc2f9647`; XD O3/MPI/double binary SHA: `1a62404e8932666a50f38e4ba31354ef4e9f72682184999748c98626e860f698` (GCC 8.5, Intel MPI 2021.13, HDF5-parallel 1.14.5). There are different binary SHAs because local and XD compiler/MPI environments differ; numerical rotation comparisons are made within a resolution and binary.
 
@@ -56,4 +56,4 @@ The reproducible scripts are `run_rotation.py`, `run_rotation_matrix.py`, `make_
 
 1. Complete and verify the N=64 all-direction matrix and N=128 representative convergence cases.
 2. Transfer XD raw outputs, run the same BE cell-average analysis, and check all permutation/reflection orbit maps.
-3. Check N=64 8³ versus 16³ MeshBlock equivalence, compute observed convergence orders, and update the PDF/PNG/HTML and WOR-216 final comment.
+3. Compute the complete observed convergence orders and update the PDF/PNG/HTML and WOR-216 final comment.
