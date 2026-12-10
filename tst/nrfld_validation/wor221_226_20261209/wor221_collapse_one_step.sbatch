@@ -4,7 +4,7 @@
 #SBATCH --ntasks=128
 #SBATCH --ntasks-per-node=64
 #SBATCH --mem=110G
-#SBATCH --time=00:45:00
+#SBATCH --time=00:30:00
 #SBATCH --job-name=wor221_collapse
 #SBATCH --output=/work/mizutaniks/wor221_124_collab_20261210/slurm-%j.out
 
@@ -72,7 +72,7 @@ cd "$source_dir"
 set +e
 /usr/bin/time -v -o "$job/resources.txt" \
   mpirun -np "$SLURM_NTASKS" bin/athena \
-    -r "$checkpoint" -d "$job/output" -t 00:40:00 \
+    -r "$checkpoint" -d "$job/output" -t 00:25:00 \
     job/problem_id=refine_10cycle mesh/numlevel=22 \
     hydro/eos_file_name="$eos" hydro/eos_table_clamp=false \
     fld/opacity_table_file="$opacity" fld/opacity_table_file_type=hdf5 \
