@@ -222,7 +222,10 @@ def main():
         key = (tuple(info["mode"]),tuple(info.get("lengths",(1.,1.,1.))),
                info["slab_normal"],info["root_n"],
                info["kind"],info["meshblock_size"])
-        if key not in chosen or directory.name > chosen[key].name:
+        # Prefer the corrected box-length-encoded run name over a retained
+        # early pilot with an ambiguous name when both solve the same case.
+        priority=lambda d: ("_l" in d.name,d.name)
+        if key not in chosen or priority(directory) > priority(chosen[key]):
             chosen[key] = directory
     rows, regions, subfaces = [], [], []
     for directory in sorted(chosen.values()):

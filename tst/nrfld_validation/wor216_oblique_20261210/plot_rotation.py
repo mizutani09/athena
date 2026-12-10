@@ -49,10 +49,11 @@ def label(mode,length):
 
 def matrix(rows,out):
     available=sorted(set(int(r['root_n']) for r in rows))
-    n=max(available)
-    subset=[r for r in rows if int(r['root_n'])==n]
-    modes=sorted({(vector(r),lengths(r)) for r in subset})
-    if len(modes)<15:return
+    for n in reversed(available):
+        subset=[r for r in rows if int(r['root_n'])==n]
+        modes=sorted({(vector(r),lengths(r)) for r in subset})
+        if len(modes)==15 and len(subset)==105:break
+    else:return
     by={(vector(r),lengths(r),int(r['slab_normal']),r['kind']):r for r in subset}
     on=np.full((len(modes),3),np.nan); ratio=on.copy()
     for i,key in enumerate(modes):

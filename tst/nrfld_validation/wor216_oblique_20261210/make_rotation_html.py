@@ -50,6 +50,7 @@ def main():
                 tables.append(f'<tr><td>{n}</td><td>{"軸" if mode==(1,0,0) else "29.745°"}</td><td>{"xyz"[normal-1]}</td>'
                               f'<td>{u:.3e}</td><td>{on:.3e}</td><td>{off:.3e}</td><td>{off/on:.2f}</td></tr>')
     font=base64.b64encode((HERE/'results/NotoSansJP-subset.woff2').read_bytes()).decode('ascii')
+    font_license=escape((HERE/'results/NotoSansJP_OFL.txt').read_text())
     figdir=a.out.parent
     figures=''.join(img(figdir/name,caption) for name,caption in (
         ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。'),
@@ -57,7 +58,8 @@ def main():
         ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。'),
         ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
         ('spurious_normal_flux.png','解析的法線fluxがゼロのときの、実際に使用された細分face fluxの面積平均絶対値。')))
-    counts_text=', '.join(f'N={n}: {counts[n]}/105' for n in nset)
+    counts_text=', '.join((f'N={n}: {counts[n]}/105' if n<128
+                           else f'N=128: {counts[n]}代表条件') for n in nset)
     pending=('N=64の全方向とN=128の代表条件はXDで計算中。このページはN=32完了分の暫定版。'
              if max(nset)<128 else '')
     html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,10 +95,11 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <section><h2>主要な図</h2>{figures}</section>
 <section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
 <section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件の最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。いずれもlogで収束を確認した条件のみ表へ採用した。</p>
+<p>判定値は、初期セル平均誤差 &lt;10⁻¹²、Er&gt;0、相対総Er変動 &lt;10⁻¹²、共有face flux不一致 &lt;10⁻¹¹、12/12 stepのNewton/FGMRES収束、対応する回転後の最大場差 &lt;10⁻¹²。空間収束次数は連続解ではなくBE参照解に対して測る。界面の位置が波に対して異なる役割の場合、誤差値自体の一致は要求しない。</p>
 <p>接線方向勾配だけの対照では解析的法線fluxがゼロなので、signed net fluxではなく細分faceの面積平均|F_n|をDA|k|で規格化して比較する。解析fluxゼロで割る相対誤差は使わない。</p>
 <p>この測定は固定SMRと一定係数の拡散を対象とする。論文Figureの採否は著者判断に委ね、production solverと論文TeXは変更していない。</p></section>
 <section><h2>再現資料</h2><p>固定publication source <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、src tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。今回のverification専用source commit <code>d9331f38614f123f88246ac4919e6206c7170ecb</code>、src tree <code>5845c84a1ec42680a3df930ef2ad202994a5846b</code>。変更はverification pgenと読み出し専用のface診断であり、production演算は不変。</p>
-<p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>。</p></section></main></body></html>'''
+<p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、集計は <code>summarize_rotation.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>。細分faceの生データは <a href="subface_flux.csv.gz">subface_flux.csv.gz</a>。</p><details><summary>埋め込みフォントのライセンス</summary><pre style="white-space:pre-wrap">{font_license}</pre></details></section></main></body></html>'''
     a.out.write_text(html)
     print(a.out,len(html))
 
