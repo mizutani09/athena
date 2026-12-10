@@ -29,11 +29,13 @@ length_tag="${length_tag//./p}"
 name="m${n1}_${n2}_${n3}_l${length_tag}_s${ROTATION_NORMAL}_n${ROTATION_N}_${ROTATION_KIND}${ROTATION_SUFFIX:-}"
 out="$root/${ROTATION_RUN_FAMILY:-runs}/$name"
 echo "RUN $name $(date -u +%FT%TZ)"
+extra=()
+if [[ -n "${ROTATION_TLIM:-}" ]]; then extra+=(--tlim "$ROTATION_TLIM"); fi
+if [[ -n "${ROTATION_SUBFACE_LEDGER:-}" ]]; then extra+=(--subface-ledger); fi
 python3 tst/nrfld_validation/wor216_oblique_20261210/run_rotation.py \
   --mode "$n1" "$n2" "$n3" --normal "$ROTATION_NORMAL" \
   --lengths "$l1" "$l2" "$l3" \
   --n "$ROTATION_N" --kind "$ROTATION_KIND" \
   --block-size "${ROTATION_BLOCK_SIZE:-8}" \
-  --ranks "${ROTATION_RANKS:-16}" --binary bin/athena --out "$out" \
-  ${ROTATION_SUBFACE_LEDGER:+--subface-ledger}
+  --ranks "${ROTATION_RANKS:-16}" --binary bin/athena --out "$out" "${extra[@]}"
 echo "COMPLETED $name $(date -u +%FT%TZ)"

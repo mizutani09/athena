@@ -52,11 +52,14 @@ def main():
     font=base64.b64encode((HERE/'results/NotoSansJP-subset.woff2').read_bytes()).decode('ascii')
     figdir=a.out.parent
     figures=''.join(img(figdir/name,caption) for name,caption in (
+        ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。'),
         ('orientation_matrix.png','15方向×3種類のSMR界面法線：接線再構成ありの誤差と、なし／ありの誤差比。数値は対数。'),
         ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。'),
         ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
         ('spurious_normal_flux.png','解析的法線fluxがゼロのときの、実際に使用された細分face fluxの面積平均絶対値。')))
     counts_text=', '.join(f'N={n}: {counts[n]}/105' for n in nset)
+    pending=('N=64の全方向とN=128の代表条件はXDで計算中。このページはN=32完了分の暫定版。'
+             if max(nset)<128 else '')
     html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOR-216 · 15方向の回転対称性と固定SMR拡散</title><style>
 @font-face{{font-family:WORJP;src:url(data:font/woff2;base64,{font}) format("woff2")}}
@@ -81,6 +84,7 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <section><h2>測定の範囲</h2><div class="grid"><div class="card"><b>15方向</b><span>軸方向3＋主軸から他の2軸へ±29.745°の12方向</span></div>
 <div class="card"><b>{escape(counts_text)}</b><span>各Nの完了条件。1方向あたりuniform 1＋SMR 6＝7。</span></div>
 <div class="card"><b>{max_overlap:.2e}</b><span>座標置換・反射後の最大Er場差（解析済みorbit）</span></div></div>
+<p>{escape(pending)}</p>
 <p class="note">「ぴったり重なる」は、座標の入れ替え・反射で同一の波数、領域、SMR slab、最細セルを写せる組に対して判定する。軸方向と29.745°方向、また法線が主方向・副方向・非変化方向の場合は別の離散問題であり、誤差値が同一になる必要はない。</p></section>
 <section><h2>計算設定</h2><p>初期値は <code>Er=1+0.05 cos(2π Σ nᵢ xᵢ/Lᵢ)</code> の厳密なセル平均。軸対照は <code>n=(1,0,0), L=(1,1,1)</code> とその座標置換。傾斜波は <code>n=(1,±1,0), L=(1,1.75,1)</code> とその座標置換・反射を用いる。波数の物理角は <code>atan(4/7)=29.744881°</code>。周期境界と立方セルを厳密に守れる有理近似である。</p>
 <p>各SMR領域は法線方向の中央半分 <code>0.25L≤x_normal≤0.75L</code> を1段階refineし、横断面を全て覆う。uniform controlは同じ最細セル幅。root Nは単位長あたりのセル数で、長さ1.75方向には1.75Nセルを置く。立方MeshBlockはN≤64で8³、N=128で16³。</p>

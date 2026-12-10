@@ -45,6 +45,6 @@ while IFS='|' read -r mode normal n kind block ranks ledger lengths; do
     --mode "$n1" "$n2" "$n3" --normal "$normal" \
     --lengths "$l1" "$l2" "$l3" \
     --n "$n" --kind "$kind" --block-size "$block" \
-    --ranks "$ranks" --binary bin/athena --out "$out" "${extra[@]}"
+    --ranks "$ranks" --binary bin/athena --out "$out" "${extra[@]}" </dev/null
   echo "DONE $name $(date -u +%FT%TZ)"
 done < "$ROTATION_LIST"

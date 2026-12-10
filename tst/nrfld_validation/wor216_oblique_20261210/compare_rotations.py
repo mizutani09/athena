@@ -67,7 +67,7 @@ def orbit_key(row):
     mode=tuple(int(row[f"mode_n{a}"]) for a in (1,2,3))
     lengths=tuple(float(row[f"length{a}"]) for a in (1,2,3))
     normal=int(row["slab_normal"])-1
-    normal_component=abs(mode[normal]) if row["kind"]!="uniform" else -1
+    normal_component=(abs(mode[normal]),lengths[normal]) if row["kind"]!="uniform" else (-1,0.)
     return (tuple(sorted((abs(v),l) for v,l in zip(mode,lengths))),normal_component,
             row["kind"],int(row["root_n"]),int(row["meshblock_size"]))
 
