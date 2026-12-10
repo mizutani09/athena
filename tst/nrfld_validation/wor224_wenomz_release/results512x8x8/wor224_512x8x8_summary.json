@@ -1,0 +1,374 @@
+{
+  "plm": {
+    "static": {
+      "time_code": 906.75278,
+      "cycles": 28620,
+      "mass_drift": -1.0403587431508384e-14,
+      "energy_drift": 1.1783910109509415e-15,
+      "max_linear_residual": 9.996918385555606e-09,
+      "max_newton_residual": 9.975425924473364e-09,
+      "fgmres_iterations": 128561,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_plm/stage_0/wor224_512x8x8_static_plm.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_plm/stage_1/wor224_512x8x8_static_plm.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "a37cc1255551b80871eb6b25907fb46cb027a04085a35e812142ba2390026781",
+      "final_hdf_sha256": "687f34a82d7f311364173cff0c1ccb7e1e434fb005492b613f618bb9a882c49a",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362013",
+          "accepted_steps": 26542,
+          "rank0_resource": "elapsed_s=723.06 maxrss_kb=110620"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362075",
+          "accepted_steps": 2078,
+          "rank0_resource": "elapsed_s=51.56 maxrss_kb=107880"
+        }
+      ]
+    },
+    "moving": {
+      "time_code": 906.75278,
+      "cycles": 29421,
+      "mass_drift": -2.8266350757305797e-14,
+      "energy_drift": 1.446635624394056e-14,
+      "max_linear_residual": 9.999377917563152e-09,
+      "max_newton_residual": 9.954999360062501e-09,
+      "fgmres_iterations": 131602,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_plm/stage_0/wor224_512x8x8_v1_moving_plm.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_plm/stage_1/wor224_512x8x8_v1_moving_plm.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "57449aeb5c02641c1ff428a50445b5d2e3714a86e4161ca4efc48ce782bf8ee5",
+      "final_hdf_sha256": "26006123295054400de685b6503dd63f6591d485e08f39bea963736220e91f87",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362076",
+          "accepted_steps": 26393,
+          "rank0_resource": "elapsed_s=722.55 maxrss_kb=111332"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362079",
+          "accepted_steps": 3028,
+          "rank0_resource": "elapsed_s=76.73 maxrss_kb=111356"
+        }
+      ]
+    },
+    "shift_cm": 48.00561727097089,
+    "metrics": {
+      "rho": {
+        "pulse_contrast_l1": 0.00015840173898753874,
+        "pointwise_mean_abs_percent": 0.0011583361216858763,
+        "pointwise_max_abs_percent": 0.004034019693551215
+      },
+      "Tgas": {
+        "pulse_contrast_l1": 0.00010437039512697329,
+        "pointwise_mean_abs_percent": 0.0006142939142354767,
+        "pointwise_max_abs_percent": 0.002303676250052749
+      },
+      "Erad": {
+        "pulse_contrast_l1": 0.00010589360243211382,
+        "pointwise_mean_abs_percent": 0.0024578475296683335,
+        "pointwise_max_abs_percent": 0.009141551265616419
+      },
+      "vel1_max_abs_cm_s": 655.6679991550627
+    }
+  },
+  "ppm3f": {
+    "static": {
+      "time_code": 906.75278,
+      "cycles": 28621,
+      "mass_drift": -2.6695997937455473e-14,
+      "energy_drift": 5.05024718978975e-15,
+      "max_linear_residual": 9.995718789916311e-09,
+      "max_newton_residual": 9.960796070764064e-09,
+      "fgmres_iterations": 128363,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_ppm3f/stage_0/wor224_512x8x8_static_ppm3f.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_ppm3f/stage_1/wor224_512x8x8_static_ppm3f.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "822c042b11885d51e71c5725bb28dcb3a82a612a3871d8246bfc33819a1b8c1e",
+      "final_hdf_sha256": "1588e7f594cd96d45fb1211b8d2e5a818b351a48e5d2721016a36117861c6ce2",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362080",
+          "accepted_steps": 26155,
+          "rank0_resource": "elapsed_s=722.41 maxrss_kb=111148"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362085",
+          "accepted_steps": 2466,
+          "rank0_resource": "elapsed_s=63.12 maxrss_kb=107908"
+        }
+      ]
+    },
+    "moving": {
+      "time_code": 906.75278,
+      "cycles": 29421,
+      "mass_drift": -2.355529229775483e-14,
+      "energy_drift": 7.401391566667264e-15,
+      "max_linear_residual": 9.99588271158304e-09,
+      "max_newton_residual": 9.9764084802181e-09,
+      "fgmres_iterations": 131345,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_ppm3f/stage_0/wor224_512x8x8_v1_moving_ppm3f.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_ppm3f/stage_1/wor224_512x8x8_v1_moving_ppm3f.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "85404949255b43a7b1e84cadce8eb6963fd0a6fc7df00f17b08d0cf3ed218b33",
+      "final_hdf_sha256": "25240d0071de5a609b316e9cfcc609bf72a3dbb936546eb8fd8e21dc16ee8807",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362114",
+          "accepted_steps": 26325,
+          "rank0_resource": "elapsed_s=722.46 maxrss_kb=105596"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362127",
+          "accepted_steps": 3096,
+          "rank0_resource": "elapsed_s=77.45 maxrss_kb=109444"
+        }
+      ]
+    },
+    "shift_cm": 48.00561727097089,
+    "metrics": {
+      "rho": {
+        "pulse_contrast_l1": 2.469071666186852e-05,
+        "pointwise_mean_abs_percent": 0.00017245985994420327,
+        "pointwise_max_abs_percent": 0.0011997852198725985
+      },
+      "Tgas": {
+        "pulse_contrast_l1": 9.75041344556859e-06,
+        "pointwise_mean_abs_percent": 6.269988909782252e-05,
+        "pointwise_max_abs_percent": 0.000672015496753497
+      },
+      "Erad": {
+        "pulse_contrast_l1": 7.475633414128544e-06,
+        "pointwise_mean_abs_percent": 0.00025331305789940155,
+        "pointwise_max_abs_percent": 0.0026888774345406796
+      },
+      "vel1_max_abs_cm_s": 300.01927563836216
+    }
+  },
+  "wenoz": {
+    "static": {
+      "time_code": 906.75278,
+      "cycles": 28620,
+      "mass_drift": -3.454776203670708e-14,
+      "energy_drift": 1.127888539053044e-14,
+      "max_linear_residual": 9.999041629788474e-09,
+      "max_newton_residual": 9.978737363364098e-09,
+      "fgmres_iterations": 128358,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_wenoz/stage_0/wor224_512x8x8_static_wenoz.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_wenoz/stage_1/wor224_512x8x8_static_wenoz.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "323af476b575282ff37bfe19e3395b1ed5cdf64f96aa092b2421caa92366915f",
+      "final_hdf_sha256": "9dd974c37e4c4f3d94b4b7978ba0a9ddbd1ce36456a7830cf0af86c14a663404",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362130",
+          "accepted_steps": 27124,
+          "rank0_resource": "elapsed_s=722.40 maxrss_kb=110244"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362138",
+          "accepted_steps": 1496,
+          "rank0_resource": "elapsed_s=39.89 maxrss_kb=106236"
+        }
+      ]
+    },
+    "moving": {
+      "time_code": 906.75278,
+      "cycles": 29421,
+      "mass_drift": -3.7884761778889015e-14,
+      "energy_drift": 1.8671692361365142e-14,
+      "max_linear_residual": 9.999364640135579e-09,
+      "max_newton_residual": 9.974557757095316e-09,
+      "fgmres_iterations": 131329,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_wenoz/stage_0/wor224_512x8x8_v1_moving_wenoz.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_wenoz/stage_1/wor224_512x8x8_v1_moving_wenoz.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "7780c05208e6a3793215e038181880fd9ec8cb2a2af7664d00f8278d16c385a3",
+      "final_hdf_sha256": "7eb121a96f2fc72c758e2cbf7aff34bf3cb66d09c5d8ca3f3b691fd9ba2d2f48",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362139",
+          "accepted_steps": 26297,
+          "rank0_resource": "elapsed_s=722.22 maxrss_kb=113996"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362141",
+          "accepted_steps": 3124,
+          "rank0_resource": "elapsed_s=79.70 maxrss_kb=108460"
+        }
+      ]
+    },
+    "shift_cm": 48.00561727097089,
+    "metrics": {
+      "rho": {
+        "pulse_contrast_l1": 5.276863756810553e-06,
+        "pointwise_mean_abs_percent": 3.7544608340352585e-05,
+        "pointwise_max_abs_percent": 0.0001752688688732227
+      },
+      "Tgas": {
+        "pulse_contrast_l1": 3.450204179424826e-06,
+        "pointwise_mean_abs_percent": 2.1226671589409305e-05,
+        "pointwise_max_abs_percent": 0.0001004061673501285
+      },
+      "Erad": {
+        "pulse_contrast_l1": 3.1919412386419783e-06,
+        "pointwise_mean_abs_percent": 8.904932024300714e-05,
+        "pointwise_max_abs_percent": 0.0004022986072265245
+      },
+      "vel1_max_abs_cm_s": 43.788635542208795
+    }
+  },
+  "wenomz": {
+    "static": {
+      "time_code": 906.75278,
+      "cycles": 28620,
+      "mass_drift": -2.1592351272941928e-14,
+      "energy_drift": 1.515074156936925e-15,
+      "max_linear_residual": 9.999729615978663e-09,
+      "max_newton_residual": 9.959600145728906e-09,
+      "fgmres_iterations": 128392,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_wenomz/stage_0/wor224_512x8x8_static_wenomz.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/static_wenomz/stage_1/wor224_512x8x8_static_wenomz.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "61cd936738471b06211bfacff8d6bbdbdf0c3e028e6b48e0a21e8c779d41674d",
+      "final_hdf_sha256": "9a011cac9899051dc458a600ebe7c6550cc4684ce632989eb818feb9d18a8707",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362142",
+          "accepted_steps": 26699,
+          "rank0_resource": "elapsed_s=722.75 maxrss_kb=110864"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362143",
+          "accepted_steps": 1921,
+          "rank0_resource": "elapsed_s=50.42 maxrss_kb=110232"
+        }
+      ]
+    },
+    "moving": {
+      "time_code": 906.75278,
+      "cycles": 29421,
+      "mass_drift": -2.7088586142418054e-14,
+      "energy_drift": 1.0765660460606927e-14,
+      "max_linear_residual": 9.994307015859898e-09,
+      "max_newton_residual": 9.957812955255718e-09,
+      "fgmres_iterations": 131347,
+      "max_newton_iterations": 3,
+      "backward_retry_count": 0,
+      "transverse_relative_spread": {
+        "rho": 0.0,
+        "Tgas": 0.0,
+        "Erad": 0.0
+      },
+      "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+      "initial_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_wenomz/stage_0/wor224_512x8x8_v1_moving_wenomz.uov_x_final.00000.athdf",
+      "final_hdf": "/home/kosuke/simulation/wor224_integration_runs_20261210/run512x8x8_xd/v1_moving_wenomz/stage_1/wor224_512x8x8_v1_moving_wenomz.uov_x_final.00001.athdf",
+      "initial_hdf_sha256": "6e8ed0632d5df965e20610c9172a23569ced6dedabf504081adc383395993fed",
+      "final_hdf_sha256": "96d804f65f0c0e4d193809c186183b95a48b8aa6eff6a22e31d23a8a24526e05",
+      "stages": [
+        {
+          "stage": 0,
+          "slurm_job_id": "362144",
+          "accepted_steps": 25748,
+          "rank0_resource": "elapsed_s=722.19 maxrss_kb=110236"
+        },
+        {
+          "stage": 1,
+          "slurm_job_id": "362147",
+          "accepted_steps": 3673,
+          "rank0_resource": "elapsed_s=96.57 maxrss_kb=110120"
+        }
+      ]
+    },
+    "shift_cm": 48.00561727097089,
+    "metrics": {
+      "rho": {
+        "pulse_contrast_l1": 5.675030069963263e-06,
+        "pointwise_mean_abs_percent": 4.017861972489962e-05,
+        "pointwise_max_abs_percent": 0.00019465319111952012
+      },
+      "Tgas": {
+        "pulse_contrast_l1": 3.604994538525417e-06,
+        "pointwise_mean_abs_percent": 2.2276636864536996e-05,
+        "pointwise_max_abs_percent": 0.0001110266910403575
+      },
+      "Erad": {
+        "pulse_contrast_l1": 3.299867107899474e-06,
+        "pointwise_mean_abs_percent": 9.358024957804192e-05,
+        "pointwise_max_abs_percent": 0.0004448605522070649
+      },
+      "vel1_max_abs_cm_s": 48.548615531413816
+    }
+  },
+  "_provenance": {
+    "source_commit": "ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e",
+    "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+    "binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+    "paper_style": "/home/kosuke/simulation/fld-paper-integrated-20261204/figs/wor107/replot.py",
+    "normalization": "common initial static PLM pulse amplitude per field",
+    "time_s": 4.800561727097089e-05
+  }
+}

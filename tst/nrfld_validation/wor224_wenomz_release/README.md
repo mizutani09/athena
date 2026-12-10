@@ -9,10 +9,11 @@ The fixed publication baseline for comparison is `54494e9ee31c8abf87e2a7b9429748
 
 Scope update (2026-12-11): the author stopped the optional v4/v8 speed
 sweep and canceled the pending 512³ pilot before it started. The completed
-four static and four v1 moving 128-grid runs form the first comparison. A
-matched 512×8×8 four-method comparison is now running on one XD M-debug node
-with restart stages; see `RUN_512X8X8_20261211.md`. The older 16-case runner
-and 512³ scripts remain only as records of the superseded plan.
+four static and four v1 moving 128-grid runs form the first comparison. The
+matched 512×8×8 four-method comparison also completed on one XD M-debug node.
+See `WOR224_512X8X8_RESULTS_20261211.md`, `RUN_512X8X8_20261211.md`, and
+`results512x8x8/`. The older 16-case runner and 512³ scripts remain only as
+records of the superseded plan.
 
 ## Small pulse matrix
 
@@ -49,10 +50,13 @@ The transverse domain is narrowed to keep cubic 2 cm cells, as required by
 the current FLD Multigrid. The one-node XD resource pilot is
 `xd_512x8x8_pilot.sbatch`; `xd_512x8x8_stage.sbatch` runs all eight cases
 with restart stages within the M-debug wall-time limit. See
-`RUN_512X8X8_20261211.md` for job IDs and the current results. After the
+`RUN_512X8X8_20261211.md` for job IDs and results. After the
 physical end time, `sync_512x8x8.sh` copies only HDF and receipts, then
 `analyze_512x8x8.py` checks the staged records and creates
 CSV plus the four-method spatial PDF/PNG, reusing the paper figure helpers.
+`compare_128_512.py` creates a joint grid/time-step comparison from the
+128-grid profile CSV and 512-grid metrics CSV. Reproduction commands and
+the numerical interpretation are in `WOR224_512X8X8_RESULTS_20261211.md`.
 
 ## Historical 512³ comparison plan
 
