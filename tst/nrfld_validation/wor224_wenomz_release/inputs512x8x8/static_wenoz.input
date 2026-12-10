@@ -117,3 +117,8 @@ force_lambda_one_third = true
 <performance>
 enabled = true
 warmup = 1
+
+<output4>
+file_type = rst
+dcycle = 1000000
+next_time = 906.75278

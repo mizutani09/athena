@@ -33,6 +33,9 @@ module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5
 export OMP_NUM_THREADS=1 ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
 root=/work/mizutaniks/wor224_wenomz_release_20261210
+grep -q '^file_type = rst$' "$root/inputs512x8x8/$case_name.input" || {
+  echo "restart output is not configured for $case_name" >&2; exit 3;
+}
 case_dir=$root/run512x8x8/$case_name
 [[ ! -e $case_dir/complete.txt ]] || exit 0
 run=$case_dir/stage_$stage

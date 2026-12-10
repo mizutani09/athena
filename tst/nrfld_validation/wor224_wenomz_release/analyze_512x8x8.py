@@ -120,7 +120,7 @@ def load_case(root: Path, label: str):
     for field in ("rho", "Pgas", "Erad", "Tgas"):
         if not np.isfinite(u[field]).all() or u[field].min() <= 0:
             raise ValueError(f"{label}: non-positive/non-finite {field}")
-    if len(accepted) != cycles:
+    if len(accepted) != cycles or [int(r["cycle"]) for r in accepted] != list(range(cycles)):
         raise ValueError(f"{label}: accepted steps {len(accepted)} != HDF cycles {cycles}")
     dx = 1024/len(x)
     mass0, energy0 = integrals(u0, dx)
@@ -137,6 +137,10 @@ def load_case(root: Path, label: str):
         "max_newton_iterations": max(int(r["iterations"]) for r in accepted),
         "backward_retry_count": sum(r["status"] == "accepted_backward_retry"
                                     for r in accepted),
+        "transverse_relative_spread": {
+            f: float(np.max(u[f].max(axis=(0,1))-u[f].min(axis=(0,1))) /
+                     np.max(np.abs(u[f]))) for f in FIELDS
+        },
         "binary_sha256": next(iter(binary_hashes)),
         "initial_hdf": str(first_path), "final_hdf": str(last_path),
         "initial_hdf_sha256": sha(first_path), "final_hdf_sha256": sha(last_path),

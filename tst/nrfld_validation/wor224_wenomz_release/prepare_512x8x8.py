@@ -27,6 +27,8 @@ for method in ("plm", "ppm3f", "wenoz", "wenomz"):
         text = text[:mesh.start(1)] + changed + text[mesh.end(1):]
         text = re.sub(r"(?m)^problem_id = .*?$",
                       f"problem_id = wor224_512x8x8_{name}", text)
+        assert "<output4>" not in text
+        text += "\n<output4>\nfile_type = rst\ndcycle = 1000000\nnext_time = 906.75278\n"
         assert text != original
         (TARGET / f"{name}.input").write_text(text)
 print(f"wrote {len(list(TARGET.glob('*.input')))} inputs in {TARGET}")
