@@ -29,6 +29,7 @@ opacity="$base/tables/semenov_optab_extended_rho_m1p2.h5"
 reader="$root/scripts/read_restart.py"
 job="$work/collapse_${method}_${SLURM_JOB_ID}"
 mkdir -p "$job/output" "$job/history"
+printf '<nrfld>\nlinear_preconditioner = %s\n<par_end>\n' "$preconditioner" > "$job/overlay.input"
 
 module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles
 module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
@@ -65,7 +66,7 @@ fi
   printf 'method=%s solver=%s preconditioner=%s vcycles=%s threshold=%s\n' "$method" "$solver" "$preconditioner" "$vcycles" "$tolerance"
   echo 'actual_run_source=b669a8b3de8b77a8a6f9dc9b6bd4900d6a410eec'
   echo 'publication_source=54494e9ee31c8abf87e2a7b9429748516383dd5d'
-  sha256sum "$checkpoint" "$source_dir/bin/athena" "$eos" "$opacity" "$0"
+  sha256sum "$checkpoint" "$source_dir/bin/athena" "$eos" "$opacity" "$job/overlay.input" "$0"
   sha256sum "$source_dir/src/linear_solver/schur_native_fgmres.cpp"
   module list 2>&1
   env | grep '^ATHENA_' | sort
@@ -75,7 +76,7 @@ cd "$source_dir"
 set +e
 /usr/bin/time -v -o "$job/resources.txt" \
   mpirun -np "$SLURM_NTASKS" bin/athena \
-    -r "$checkpoint" -d "$job/output" -t 00:25:00 \
+    -r "$checkpoint" -i "$job/overlay.input" -d "$job/output" -t 00:25:00 \
     job/problem_id=refine_10cycle mesh/numlevel=22 \
     hydro/eos_file_name="$eos" hydro/eos_table_clamp=false \
     fld/opacity_table_file="$opacity" fld/opacity_table_file_type=hdf5 \
