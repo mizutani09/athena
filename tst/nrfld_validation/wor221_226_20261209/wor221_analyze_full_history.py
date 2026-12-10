@@ -195,15 +195,13 @@ def main() -> None:
                 if not group:
                     continue
                 style = '-' if method == 'none' else '--'
-                marker = 'o' if method == 'none' else 's'
                 label = rf'$N_{{x,\mathrm{{fine}}}}={n}$, ' + ('no PC' if method == 'none' else 'MG')
                 for col, field in enumerate(('error_analytic_be', 'error_discrete',
                                              'true_residual_volume')):
                     axes[row_idx, col].semilogy(
                         [r['iteration'] for r in group],
                         [max(r[field], 1e-16) for r in group],
-                        linestyle=style, color=colors[n], marker=marker,
-                        markevery=max(1, len(group) // 9), markersize=2.4,
+                        linestyle=style, color=colors[n],
                         label=label)
     for col, title in enumerate(('Error to analytic BE profile',
                                  'Error to converged discrete field',

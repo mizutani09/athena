@@ -39,8 +39,6 @@ def convergence(out):
                         [int(r['iteration']) for r in group],
                         [max(float(r[field]), 1e-16) for r in group],
                         linestyle=style, color=colors[n],
-                        marker='o' if method == 'none' else 's',
-                        markevery=max(1, len(group)//9), markersize=2.4,
                         label=label)
     for col, title in enumerate(('Error to analytic BE profile',
                                  'Error to converged discrete field',
