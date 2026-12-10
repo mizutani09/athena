@@ -1,5 +1,43 @@
 # Linear-axis central view of the first-Schur correction error
 
+## Complete central slice (recommended figure)
+
+The first linear-axis plot below used the archived **sparse** field records.
+To fill its white sampling gaps, XD jobs 361660 (no PC), 361661 (FGMRES+MG),
+and 361662 (independent strict reference) replayed only the same c22553→22554
+physical step with a disposable diagnostic build. The modified first-Schur
+source SHA-256 is
+`d442f32da2aafd09792b824cb871f6ab4eba92a1281c225455378c0519dcd5b4`;
+binary SHA-256 is
+`5159bad273c22848959abdf840a9ec5532c10cb3b4d5785d320a85d3bcaba018`.
+The input/checkpoint/table hashes and job statuses are in
+`wor221_restart_analysis/collapse_run_manifest.csv`. No publication source,
+default, or original checkpoint was changed.
+
+`wor221_restart_analysis/collapse_midplane_relative_error_full_linear.pdf`
+is the complete-slice replacement. Its x/z display limits are ±0.095 code
+length, linear on both axes. The diagnostic records every active leaf cell
+whose center lies in ±0.10 and whose y coordinate is the negative-side
+central layer `-Δx≤y≤0`; the slightly smaller display box includes the
+footprints of cells centered just beyond its edges. It includes every leaf
+level intersecting the display, 15–21, rather than excluding the sparse
+coarse cells. Most of the structure is at levels 17–21. The 1063²-pixel
+rendering had **100% finite-cell coverage in all four panels**, with 11,716
+distinct leaf cells per panel. The base radiation field was identical across
+the three reruns (`maximum frozen base difference = 0`). The strict first
+Schur solve reached native true relative residual `1.547e-15`.
+
+The color and its common normalization are the same as the sparse version
+below: `log10(|δE_k−δE_*|/23.8122393)`. The four panels remain no-PC k=1,
+20, 88 and FGMRES+MG k=1. The compressed full-slice cell CSV and a
+coverage/count receipt are next to the PDF/PNG. Regenerate with
+`wor221_instrument_collapse_full_slice.py` (diagnostic source overlay) and
+`wor221_plot_collapse_full_slice.py` (analysis). No-PC again solved its first
+Schur system at k=88 but failed its second Schur solve; the displayed no-PC
+fields are diagnostic iterates, not an accepted physical timestep.
+
+## Initial sparse-data view
+
 The figure `wor221_restart_analysis/collapse_midplane_relative_error_linear_center.pdf`
 replots the previously archived signed correction error for the first frozen
 Schur system at collapse checkpoint c22553. It uses the same four snapshots
@@ -28,4 +66,5 @@ no-PC physical timestep was accepted.
 
 Reproduce with `wor221_plot_collapse_center_linear.py`. The PDF, PNG,
 filtered CSV, and parameter/count receipt are in `wor221_restart_analysis/`.
-No new simulation or production-source change was needed.
+This initial view needed no new simulation. It is retained to show which
+parts of the central slice were missing before the complete-slice rerun.
