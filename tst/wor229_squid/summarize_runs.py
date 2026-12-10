@@ -38,6 +38,9 @@ def summarize(run):
     metrics = [json.loads(path.read_text()) for path in files]
     steps = min(len(item["steps"]) for item in metrics)
     row = {"run": str(run), "ranks": len(metrics), "timed_steps": steps}
+    for label in ("start", "end"):
+        stamp = run / (label + ".txt")
+        row[label + "_time_local"] = stamp.read_text().strip() if stamp.exists() else ""
     for key in ("wall_seconds",):
         row[key] = max(item[key] for item in metrics)
     for key in metrics[0]["seconds"]:

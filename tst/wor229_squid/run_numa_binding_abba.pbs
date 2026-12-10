@@ -1,0 +1,55 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=76,elapstim_req=00:20:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/numa_abba_${PBS_JOBID:?}"
+mkdir -p "$job"
+date -Ins > "$job/start.txt"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+sha256sum "$root/athinput.weak64" "$root/bin/mhd_fld" > "$job/input_binary.sha256"
+cat > "$job/rank_wrapper.sh" <<'SH'
+#!/bin/bash
+set -euo pipefail
+grep '^Cpus_allowed_list:' /proc/self/status > "placement_${PMI_RANK:-unknown}_$$.txt"
+exec /usr/bin/time -f 'elapsed_s=%e maxrss_kb=%M' \
+  -o "resources_${PMI_RANK:-unknown}_$$.txt" "$@"
+SH
+chmod +x "$job/rank_wrapper.sh"
+for arm in A1 B1 B2 A2; do
+  run="$job/$arm"
+  mkdir -p "$run"
+  cd "$run"
+  if [[ $arm == A* ]]; then
+    export I_MPI_PIN_DOMAIN=core
+    unset I_MPI_PIN_PROCESSOR_LIST
+    printf 'default core pinning\n' > binding.txt
+  else
+    unset I_MPI_PIN_DOMAIN
+    export I_MPI_PIN_PROCESSOR_LIST=0-31,38-69
+    printf 'balanced 32+32 core list: %s\n' "$I_MPI_PIN_PROCESSOR_LIST" > binding.txt
+  fi
+  date -Ins > start.txt
+  mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 "$job/rank_wrapper.sh" \
+    "$root/bin/mhd_fld" -i "$root/athinput.weak64" \
+    mesh/nx1=256 mesh/nx2=256 mesh/nx3=256 \
+    mesh/x1max=4 mesh/x2max=4 mesh/x3max=4 \
+    time/nlim=13 time/tlim=1.0e99 problem/dt=1.0e-4 \
+    performance/enabled=true performance/warmup=1 \
+    output1/dcycle=1000000 output2/dcycle=-1 \
+    > stdout.log 2> stderr.log
+  date -Ins > end.txt
+  grep -q 'Terminating on cycle limit' stdout.log
+  test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 64
+  test "$(find . -maxdepth 1 -name 'placement_*.txt' | wc -l)" -eq 64
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

@@ -1,0 +1,7 @@
+machine,variant,ranks_per_node,cells_per_rank,cells_per_node,median_seconds_per_step,zone_updates_per_second_per_rank,zone_updates_per_second_per_node,comparison_note
+SQUID,hd,64,262144,16777216,0.11936349800994826,2196182.286632986,140555666.3445111,different ranks and total cells per node
+XD2000,hd,112,262144,29360128,0.06849718646068748,3827076.899727145,428632612.76944023,different ranks and total cells per node
+SQUID,mhd,64,262144,16777216,0.2626884380279484,997927.4381771974,63867356.04334063,different ranks and total cells per node
+XD2000,mhd,112,262144,29360128,0.17379017892397114,1508393.636643193,168940087.3040376,different ranks and total cells per node
+SQUID,mhd_fld,64,262144,16777216,1.4473137206330042,181124.51796929515,11591969.15003489,different ranks and total cells per node
+XD2000,mhd_fld,112,262144,29360128,1.1981741664633674,218786.22268561047,24504056.940788373,different ranks and total cells per node

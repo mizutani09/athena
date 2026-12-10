@@ -1,0 +1,60 @@
+{
+  "baseline": "tol_small_validate_0:1880861.sqd/A/final_weak64.prim.00002.athdf",
+  "relaxed": "tol_small_validate_0:1880861.sqd/B/final_weak64.prim.00002.athdf",
+  "fields": {
+    "rho": {
+      "max_abs_delta": 1.4779288903810084e-11,
+      "max_relative_to_first_peak": 1.4077957517423972e-14,
+      "baseline_min": 950.1817390613762,
+      "relaxed_min": 950.1817390613909
+    },
+    "press": {
+      "max_abs_delta": 6.146956366137601e-08,
+      "max_relative_to_first_peak": 1.004010997782525e-10,
+      "baseline_min": 587.737473360853,
+      "relaxed_min": 587.7374732993835
+    },
+    "vel1": {
+      "max_abs_delta": 1.3832739546360863e-13,
+      "max_relative_to_first_peak": 4.546353972526131e-09,
+      "baseline_min": -3.0426006487732528e-05,
+      "relaxed_min": -3.0426006497161827e-05
+    },
+    "vel2": {
+      "max_abs_delta": 1.3832757503459345e-13,
+      "max_relative_to_first_peak": 4.546362757478452e-09,
+      "baseline_min": -3.0425987193180782e-05,
+      "relaxed_min": -3.042598720260885e-05
+    },
+    "vel3": {
+      "max_abs_delta": 1.3832602327023408e-13,
+      "max_relative_to_first_peak": 4.546315126711487e-09,
+      "baseline_min": -3.0425964636174708e-05,
+      "relaxed_min": -3.0425964645605674e-05
+    },
+    "Er": {
+      "max_abs_delta": 3.1779301412626637e-10,
+      "max_relative_to_first_peak": 4.81607132997356e-10,
+      "baseline_min": 0.6598585611680607,
+      "relaxed_min": 0.6598585614858531
+    },
+    "Bcc1": {
+      "max_abs_delta": 1.7319479184152442e-14,
+      "max_relative_to_first_peak": 9.999395769456842e-15,
+      "baseline_min": 1.7320488498681033,
+      "relaxed_min": 1.7320488498681124
+    },
+    "Bcc2": {
+      "max_abs_delta": 9.992007221626409e-15,
+      "max_relative_to_first_peak": 9.991997111029694e-15,
+      "baseline_min": 0.9999988634260394,
+      "relaxed_min": 0.9999988634260447
+    },
+    "Bcc3": {
+      "max_abs_delta": 7.521262473241307e-16,
+      "max_relative_to_first_peak": 6.266977438459737e-09,
+      "baseline_min": -1.2001419419645846e-07,
+      "relaxed_min": -1.200141941847859e-07
+    }
+  }
+}

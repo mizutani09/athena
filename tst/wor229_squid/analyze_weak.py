@@ -28,6 +28,8 @@ def main():
                 rows.append({
                     "job": job,
                     "run": str(run),
+                    "start_time_local": source.get("start_time_local", ""),
+                    "end_time_local": source.get("end_time_local", ""),
                     "nodes": nodes,
                     "ranks": int(source["ranks"]),
                     "variant": variant,
@@ -99,6 +101,7 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.5), constrained_layout=True)
     for ax, variant in zip(axes, ("hd", "mhd", "mhd_fld")):
@@ -121,6 +124,11 @@ def main():
         ax.set_xlabel("SQUID CPU nodes")
         ax.set_ylabel("Complete timestep wall time (s)")
         ax.grid(alpha=0.2)
+    axes[0].legend(handles=[
+        Line2D([0], [0], marker="o", linestyle="none", color="#3075a4", label="allocation 1"),
+        Line2D([0], [0], marker="o", linestyle="none", color="#e28b35", label="allocation 2"),
+        Line2D([0], [0], marker="o", color="black", label="median"),
+    ], fontsize=7, loc="upper center")
     fig.savefig(args.output_dir / "weak_scaling.png", dpi=200)
     fig.savefig(args.output_dir / "weak_scaling.pdf")
 
