@@ -100,9 +100,15 @@ def figure_a_d(out):
                      vmin=.95,vmax=1.05,cmap="viridis",interpolation="nearest")
         ax.axvspan(.25,.75,color="white",alpha=.1)
         for face in (.25,.75):ax.axvline(face,color="white",ls="--",lw=1)
+        for p in np.arange(0,1+1e-12,16/n):
+            ax.axvline(p,color="white",alpha=.22,lw=.5)
+            ax.axhline(p,color="white",alpha=.22,lw=.5,xmin=0,xmax=.25)
+            ax.axhline(p,color="white",alpha=.22,lw=.5,xmin=.75,xmax=1)
         # At root N=64 the production-sized D control uses 16^3 MeshBlocks:
         # their refined-level physical width is 8/N.
         for p in np.arange(.25,.75+1e-12,8/n):ax.axvline(p,color="white",alpha=.3,lw=.55)
+        for p in np.arange(0,1+1e-12,8/n):
+            ax.axhline(p,color="white",alpha=.3,lw=.55,xmin=.25,xmax=.75)
         ax.arrow(.07,.08,.13,.13,color="white",width=.006,head_width=.027,
                  length_includes_head=True)
         ax.set_xlabel("$x$")
