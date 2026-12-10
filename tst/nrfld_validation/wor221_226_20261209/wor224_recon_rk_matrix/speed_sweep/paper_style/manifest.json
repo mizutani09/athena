@@ -1,0 +1,11 @@
+{
+  "source_csv": "results/wor224_speed_sweep_metrics.csv",
+  "source_csv_sha256": "0d09f574157eb0e14c28cae097ecd58a3aafeec764c0b9586d1a15aecab6c444",
+  "script_sha256": "890c03787c4c27167e14e8da9540c368893dd7ebd66b2dcb10fb80e9034512bc",
+  "output_sha256": {
+    "wor224_speed_sweep_paper_style.pdf": "15e731a1f69a636b17f080219fed9c14177b4affc4682a2de56184fbbc3c10ad",
+    "wor224_speed_sweep_paper_style.png": "037315d956de3cb247832a819ef5e5289cc6f9d52502f20d4ad4cd845f802aa4"
+  },
+  "paper_style_reference": "Original speed-sweep 2\u00d72 layout and data; paper Figure 10 typography: DejaVu Sans, type-42 PDF fonts, 19-pt labels, 16-pt ticks, 2-pt lines, 7-pt markers, 1.2-pt spines",
+  "scientific_data_changed": false
+}

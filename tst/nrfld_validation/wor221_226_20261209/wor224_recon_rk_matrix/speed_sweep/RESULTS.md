@@ -56,6 +56,12 @@ therefore does not support claiming one reconstruction universally better.
 The larger travel changes the advective Courant number and number of steps,
 so the changes cannot be assigned solely to reconstruction error.
 
+The original 2×2 plot was also regenerated with the manuscript's
+DejaVu Sans typography and line/marker sizes, without changing any
+plotted value: `paper_style/wor224_speed_sweep_paper_style.pdf`. Its
+replot script, provenance and the RK2/RK3 interpretation are in
+`paper_style/README.md` and `paper_style/manifest.json`.
+
 ## Numerical audit and limitations
 
 `analyze_speeds.py` independently reads all final HDF output and logs. It
