@@ -21,17 +21,19 @@ have been inspected.
    Raw root:
    `/home/kosuke/simulation/wor224_integration_runs_20261210/pulse_matrix_full`.
    At pause, 9/16 cases had a valid completion manifest: four static cases,
-   all four v1 moving cases, and v4 moving PLM. Three further v4 cases were
-   running. The launcher automatically starts the remaining v8 cases.
-   Its own final exit status must be checked before analyzing. The launcher
-   was started before its current completion-marker line was added, so add
-   `complete.txt` only for each verified manifest with return code zero,
-   physical-time termination and no fatal error.
-2. XD 512³ four-case pilot: Slurm job **361868**, currently pending.
+   all four v1 moving cases, and v4 moving PLM. The original launcher stopped
+   after the turn ended. The seven unfinished cases were restarted with a
+   detached launcher, PID **62316**, log
+   `/home/kosuke/simulation/wor224_integration_runs_20261210/pulse_matrix_resume_launcher.log`.
+   Interrupted partial directories were archived in `pulse_matrix_interrupted_20261210`.
+   Verify all 16 `complete.txt` files before analyzing.
+2. XD 512³ four-case pilot: Slurm job **361983**, currently pending.
    Remote root:
    `/work/mizutaniks/wor224_wenomz_release_20261210/`.
    It runs four steps each for static/moving × PLM/WENO-MZ, serially within
-   one 20-node/2048-rank allocation. Optimized binary SHA-256:
+   one 10-node/1024-rank allocation. The original 20-node job **361868**
+   was canceled before starting after comparing the queue estimates.
+   The 10-node script is `xd_512_pilot_10n.sbatch`. Optimized binary SHA-256:
    `fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9`.
    The 512³ full cases have **not** been submitted.
 
@@ -41,15 +43,16 @@ mizutaniks@xd02.cfca.nao.ac.jp ...`.
 
 ## Resume order
 
-1. Check job `361868` with `sacct -j 361868 --format=JobID,State,ExitCode`
+1. Check job `361983` with `sacct -j 361983 --format=JobID,State,ExitCode`
    and inspect its four case logs, rank receipts, memory, and completion marker.
-   If it passed, submit four 512³ cases using the staged
+   Use the measured memory and wall time to choose the smallest practical
+   allocation. If it passed, submit four 512³ cases using the staged
    `xd_512_production_stage.sbatch CASE 0` for
    `pulse_static_plm`, `pulse_moving_plm`, `pulse_static_wenomz`, and
-   `pulse_moving_wenomz`. The expected prior cost is about 640 node-hours
-   over 20 nodes; the pilot refines this estimate. The stage script resumes
+   `pulse_moving_wenomz`. The old 20-node estimate was about 640 node-hours;
+   the pilot refines both node count and cost. The stage script resumes
    each case from its own restart and marks completion only at physical tlim.
-2. When local matrix PID `46594` exits, verify all 16 manifests and HDFs.
+2. When local matrix PID `62316` exits, verify all 16 manifests and HDFs.
    Run `analyze_pulse_matrix.py` to obtain CSV, PDF/PNG, profiles, and output
    hashes. Confirm common physical time, positivity, solver convergence,
    source/binary identity, and mass/energy drifts.
