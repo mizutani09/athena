@@ -102,7 +102,8 @@ def main():
                 << total_iterations << " true=" << relative_residual
                 << " target=" << fgmres_threshold_
                 << " operator_applications=" << wor221_algorithm_matvec
-                << " mg_vcycles=" << preconditioner_calls
+                << " mg_applications=" << preconditioner_calls
+                << " mg_vcycles=" << preconditioner_calls*fgmres_mg_vcycles_
                 << " wall_sec=" << mg_wall << std::endl;
     if (!(relative_residual <= fgmres_threshold_)
         || !std::isfinite(relative_residual)) {
