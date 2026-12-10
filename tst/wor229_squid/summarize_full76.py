@@ -10,6 +10,7 @@ import tempfile
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from statistics import mean, median, stdev
 
 
 def write_csv(path, rows):
@@ -29,7 +30,7 @@ def elapsed_seconds(job):
 
 
 def summarize(archive, script, scratch):
-    match = re.fullmatch(r"full76_n(\d+)_raw\.tar\.gz", archive.name)
+    match = re.fullmatch(r"full76_n(\d+)(?:_(\d+))?_raw\.tar\.gz", archive.name)
     if not match:
         raise ValueError("unexpected archive: " + str(archive))
     nodes = int(match.group(1))
@@ -42,7 +43,8 @@ def summarize(archive, script, scratch):
         if len(roots) != 1:
             raise ValueError("ambiguous archive root: " + str(archive))
         root = next(iter(roots))
-        if not re.fullmatch(r"full76_n{}_0:\d+\.sqd".format(nodes), root):
+        root_match = re.fullmatch(r"full76_n{}_0:(\d+)\.sqd".format(nodes), root)
+        if not root_match or (match.group(2) and root_match.group(1) != match.group(2)):
             raise ValueError("unexpected job root: " + root)
         tar.extractall(scratch)
     job = scratch / root
@@ -82,8 +84,9 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results/aggregate")
     args = parser.parse_args()
     archives = sorted((path for path in args.raw_dir.glob("full76_n*_raw.tar.gz")
-                       if re.fullmatch(r"full76_n\d+_raw\.tar\.gz", path.name)),
-                      key=lambda path: int(re.search(r"full76_n(\d+)", path.name).group(1)))
+                       if re.fullmatch(r"full76_n\d+(?:_\d+)?_raw\.tar\.gz", path.name)),
+                      key=lambda path: (int(re.search(r"full76_n(\d+)", path.name).group(1)),
+                                        path.name))
     if not archives:
         raise SystemExit("no full76 raw archives")
     script = Path(__file__).resolve().parent / "summarize_runs.py"
@@ -98,6 +101,23 @@ def main():
     write_csv(args.output_dir / "full76_runs.csv",
               [{key: row.get(key, "") for key in columns} for row in runs])
     write_csv(args.output_dir / "full76_jobs.csv", jobs)
+    grouped = {}
+    for row in runs:
+        grouped.setdefault((int(row["nodes"]), row["variant"]), []).append(row)
+    summary = []
+    for (nodes, variant), members in sorted(grouped.items()):
+        times = [float(row["wall_seconds_per_step"]) for row in members]
+        fld = [float(row["fld_solve_seconds"]) / int(row["timed_steps"]) for row in members]
+        base = mean(float(row["wall_seconds_per_step"])
+                    for row in grouped[(1, variant)])
+        summary.append({"nodes": nodes, "ranks": 76 * nodes, "variant": variant,
+                        "runs": len(members), "mean_seconds_per_step": mean(times),
+                        "median_seconds_per_step": median(times),
+                        "stdev_seconds_per_step": stdev(times) if len(times) > 1 else "",
+                        "min_seconds_per_step": min(times), "max_seconds_per_step": max(times),
+                        "mean_fld_solve_seconds_per_step": mean(fld),
+                        "weak_efficiency_vs_n1_mean": base / mean(times)})
+    write_csv(args.output_dir / "full76_summary.csv", summary)
     print("Summarized {} full76 jobs, {:.4f} node-hours".format(
         len(jobs), sum(row["node_hours"] for row in jobs)))
 
