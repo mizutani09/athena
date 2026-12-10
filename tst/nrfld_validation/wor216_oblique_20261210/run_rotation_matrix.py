@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import subprocess
 import sys
+from run_rotation import run_name
 
 
 def modes(scope, family):
@@ -42,7 +43,7 @@ def configs(scope,family):
 
 def run(task):
     mode,lengths,normal,kind,n,block,binary,root=task
-    name=f"m{'_'.join(str(v) for v in mode)}_s{normal}_n{n}_{kind}"
+    name=run_name(mode,lengths,normal,n,kind)
     out=root/name
     if out.exists():
         if (out/"command.json").exists():

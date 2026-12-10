@@ -14,8 +14,8 @@ module load hdf5-parallel/1.14.5
 export PATH="${I_MPI_ROOT}/bin:${PATH}"
 export I_MPI_HYDRA_BOOTSTRAP=slurm
 export OMP_NUM_THREADS=1
-export WOR216_SOURCE_COMMIT=d16e552d2467ab15e9829de71db15ea39003ce8d
-export WOR216_SRC_TREE=fccd19c4d742fbb5b4fdd59193ebac90771bf448
+export WOR216_SOURCE_COMMIT=d9331f38614f123f88246ac4919e6206c7170ecb
+export WOR216_SRC_TREE=5845c84a1ec42680a3df930ef2ad202994a5846b
 root=/work/mizutaniks/wor216_rotation_20261210
 cd "$root/source"
 : "${ROTATION_MODE:?set ROTATION_MODE, e.g. 7_4_0}"
@@ -23,11 +23,15 @@ cd "$root/source"
 : "${ROTATION_N:?set ROTATION_N to 32/64/128}"
 : "${ROTATION_KIND:?set ROTATION_KIND to uniform/smr_on/smr_off}"
 IFS=_ read -r n1 n2 n3 <<< "$ROTATION_MODE"
-name="m${n1}_${n2}_${n3}_s${ROTATION_NORMAL}_n${ROTATION_N}_${ROTATION_KIND}${ROTATION_SUFFIX:-}"
-out="$root/runs/$name"
+IFS=_ read -r l1 l2 l3 <<< "${ROTATION_LENGTHS:-1_1_1}"
+length_tag="${ROTATION_LENGTHS:-1_1_1}"
+length_tag="${length_tag//./p}"
+name="m${n1}_${n2}_${n3}_l${length_tag}_s${ROTATION_NORMAL}_n${ROTATION_N}_${ROTATION_KIND}${ROTATION_SUFFIX:-}"
+out="$root/${ROTATION_RUN_FAMILY:-runs}/$name"
 echo "RUN $name $(date -u +%FT%TZ)"
 python3 tst/nrfld_validation/wor216_oblique_20261210/run_rotation.py \
   --mode "$n1" "$n2" "$n3" --normal "$ROTATION_NORMAL" \
+  --lengths "$l1" "$l2" "$l3" \
   --n "$ROTATION_N" --kind "$ROTATION_KIND" \
   --block-size "${ROTATION_BLOCK_SIZE:-8}" \
   --ranks "${ROTATION_RANKS:-16}" --binary bin/athena --out "$out" \

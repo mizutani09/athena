@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Build an offline, self-contained Japanese HTML report for WOR-216 rotations."""
+from __future__ import annotations
+import argparse
+import base64
+import csv
+from html import escape
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+
+def rows(path):
+    with path.open(newline='') as f:return list(csv.DictReader(f))
+
+def img(path,caption):
+    if not path.exists():return ''
+    data=base64.b64encode(path.read_bytes()).decode('ascii')
+    pdf=path.with_suffix('.pdf').name
+    return f'<figure><img src="data:image/png;base64,{data}" alt="{escape(caption)}"><figcaption>{escape(caption)} · <a href="{escape(pdf)}">PDF</a></figcaption></figure>'
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--summary',type=Path,required=True)
+    p.add_argument('--orbits',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True)
+    a=p.parse_args();a.out.parent.mkdir(parents=True,exist_ok=True)
+    summary=rows(a.summary)
+    orbits=rows(a.orbits) if a.orbits.exists() else []
+    nset=sorted(set(int(r['root_n']) for r in summary))
+    counts={n:sum(int(r['root_n'])==n for r in summary) for n in nset}
+    max_energy=max(float(r['max_energy_relative_drift']) for r in summary)
+    max_patch=max(float(r['max_patch_mismatch_over_DAk']) for r in summary if r['max_patch_mismatch_over_DAk'])
+    max_overlap=max((float(r['max_rotated_field_difference']) for r in orbits),default=float('nan'))
+    max_newton=max(int(r['max_newton_iterations']) for r in summary)
+    max_linear=max(float(r['max_fgmres_relative_residual']) for r in summary)
+    tables=[]
+    for n in nset:
+        for mode,box in (((1,0,0),(1.,1.,1.)),((1,1,0),(1.,1.75,1.))):
+            for normal in (1,2,3):
+                values={r['kind']:r for r in summary if int(r['root_n'])==n and int(r['slab_normal'])==normal
+                        and tuple(int(r[f'mode_n{i}']) for i in (1,2,3))==mode
+                        and tuple(float(r[f'length{i}']) for i in (1,2,3))==box}
+                if normal!=1:
+                    values['uniform']=next((r for r in summary if int(r['root_n'])==n
+                        and r['kind']=='uniform'
+                        and tuple(int(r[f'mode_n{i}']) for i in (1,2,3))==mode
+                        and tuple(float(r[f'length{i}']) for i in (1,2,3))==box),None)
+                if not all(values.get(k) for k in ('uniform','smr_on','smr_off')):continue
+                u,on,off=(float(values[k]['L1']) for k in ('uniform','smr_on','smr_off'))
+                tables.append(f'<tr><td>{n}</td><td>{"軸" if mode==(1,0,0) else "29.745°"}</td><td>{"xyz"[normal-1]}</td>'
+                              f'<td>{u:.3e}</td><td>{on:.3e}</td><td>{off:.3e}</td><td>{off/on:.2f}</td></tr>')
+    font=base64.b64encode((HERE/'results/NotoSansJP-subset.woff2').read_bytes()).decode('ascii')
+    figdir=a.out.parent
+    figures=''.join(img(figdir/name,caption) for name,caption in (
+        ('orientation_matrix.png','15方向×3種類のSMR界面法線：接線再構成ありの誤差と、なし／ありの誤差比。数値は対数。'),
+        ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。'),
+        ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
+        ('spurious_normal_flux.png','解析的法線fluxがゼロのときの、実際に使用された細分face fluxの面積平均絶対値。')))
+    counts_text=', '.join(f'N={n}: {counts[n]}/105' for n in nset)
+    html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOR-216 · 15方向の回転対称性と固定SMR拡散</title><style>
+@font-face{{font-family:WORJP;src:url(data:font/woff2;base64,{font}) format("woff2")}}
+:root{{--ink:#172338;--sub:#516079;--line:#d7e0ea;--paper:#f5f8fc;--blue:#285a8e}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 WORJP,system-ui,sans-serif}}
+header{{background:#142943;color:white;padding:2.4rem max(1rem,calc((100vw - 1120px)/2))}}header h1{{line-height:1.25}}
+header p{{color:#dce8f4}}main{{max-width:1120px;margin:auto;padding:1.5rem 1rem 4rem}}
+section{{background:white;border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.5rem;margin:0 0 1.2rem}}
+h2{{margin:.1rem 0 .7rem;font-size:1.4rem}}h3{{font-size:1.08rem}}p{{margin:.6rem 0}}
+.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}}.card{{padding:.8rem;border:1px solid var(--line);border-radius:9px;background:#f9fbfe}}
+.card b{{display:block;font-size:1.35rem;color:var(--blue)}}.card span{{font-size:.86rem;color:var(--sub)}}
+figure{{margin:1.1rem 0;padding:.6rem;border:1px solid var(--line);border-radius:9px}}img{{display:block;width:100%;height:auto}}
+figcaption{{font-size:.9rem;color:var(--sub);padding:.4rem}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}
+th,td{{padding:.5rem;border-bottom:1px solid var(--line);text-align:left}}thead th{{background:#edf3f9}}
+td:nth-child(n+4){{font-family:monospace;text-align:right}}.scroll{{overflow:auto}}
+code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:anywhere}}a{{color:#1c5f98}}
+.note{{background:#fff7e9;border-left:4px solid #e0a43a;padding:.6rem .9rem}}
+@media(max-width:680px){{.grid{{grid-template-columns:1fr}}section{{padding:1rem}}}}
+</style></head><body><header><small>WOR-216 · 追加Verification · 2026-12-10</small>
+<h1>15方向の拡散と固定SMR界面の回転対称性</h1>
+<p>約30°の波をx・y・zの各軸周りに配置し、粗細境界の法線もx・y・zへ回した。接線方向再構成の精度と、座標を回したときの数値的一致を調べる。</p></header><main>
+<section><h2>測定の範囲</h2><div class="grid"><div class="card"><b>15方向</b><span>軸方向3＋主軸から他の2軸へ±29.745°の12方向</span></div>
+<div class="card"><b>{escape(counts_text)}</b><span>各Nの完了条件。1方向あたりuniform 1＋SMR 6＝7。</span></div>
+<div class="card"><b>{max_overlap:.2e}</b><span>座標置換・反射後の最大Er場差（解析済みorbit）</span></div></div>
+<p class="note">「ぴったり重なる」は、座標の入れ替え・反射で同一の波数、領域、SMR slab、最細セルを写せる組に対して判定する。軸方向と29.745°方向、また法線が主方向・副方向・非変化方向の場合は別の離散問題であり、誤差値が同一になる必要はない。</p></section>
+<section><h2>計算設定</h2><p>初期値は <code>Er=1+0.05 cos(2π Σ nᵢ xᵢ/Lᵢ)</code> の厳密なセル平均。軸対照は <code>n=(1,0,0), L=(1,1,1)</code> とその座標置換。傾斜波は <code>n=(1,±1,0), L=(1,1.75,1)</code> とその座標置換・反射を用いる。波数の物理角は <code>atan(4/7)=29.744881°</code>。周期境界と立方セルを厳密に守れる有理近似である。</p>
+<p>各SMR領域は法線方向の中央半分 <code>0.25L≤x_normal≤0.75L</code> を1段階refineし、横断面を全て覆う。uniform controlは同じ最細セル幅。root Nは単位長あたりのセル数で、長さ1.75方向には1.75Nセルを置く。立方MeshBlockはN≤64で8³、N=128で16³。</p>
+<p>λ=1/3、opacity=4、一定密度、radiation-only、gas motion・thermal exchange・radiation force・mixed-frame termsは無効。全条件で固定Δt=0.00025を12 step、t=0.003。Newton–FGMRES+MG、非線形・線形許容値は1e−10。SMR on/offは接線再構成のruntime flagだけを変更し、自動retryは無効。</p>
+<p>主参照解は <code>A_(j+1)=A_j/(1+D|k|²Δt_j)</code> と各方向の <code>sinc(π nᵢ Δxᵢ/Lᵢ)</code> の積を使う解析的backward-Eulerセル平均。誤差はleaf cell体積で重み付けする。D=0.06245676208333333。</p></section>
+<section><h2>主要な図</h2>{figures}</section>
+<section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
+<section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件の最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。いずれもlogで収束を確認した条件のみ表へ採用した。</p>
+<p>接線方向勾配だけの対照では解析的法線fluxがゼロなので、signed net fluxではなく細分faceの面積平均|F_n|をDA|k|で規格化して比較する。解析fluxゼロで割る相対誤差は使わない。</p>
+<p>この測定は固定SMRと一定係数の拡散を対象とする。論文Figureの採否は著者判断に委ね、production solverと論文TeXは変更していない。</p></section>
+<section><h2>再現資料</h2><p>固定publication source <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、src tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。今回のverification専用source commit <code>d9331f38614f123f88246ac4919e6206c7170ecb</code>、src tree <code>5845c84a1ec42680a3df930ef2ad202994a5846b</code>。変更はverification pgenと読み出し専用のface診断であり、production演算は不変。</p>
+<p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>。</p></section></main></body></html>'''
+    a.out.write_text(html)
+    print(a.out,len(html))
+
+if __name__=='__main__':main()

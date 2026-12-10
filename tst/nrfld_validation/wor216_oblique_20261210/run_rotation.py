@@ -13,6 +13,11 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def run_name(mode, lengths, normal, n, kind):
+    box = "_".join(format(length, "g").replace(".", "p") for length in lengths)
+    return f"m{'_'.join(str(v) for v in mode)}_l{box}_s{normal}_n{n}_{kind}"
+
+
 def source_id(root):
     if os.environ.get("WOR216_SOURCE_COMMIT") and os.environ.get("WOR216_SRC_TREE"):
         return {"source_commit": os.environ["WOR216_SOURCE_COMMIT"],
@@ -174,7 +179,7 @@ def main():
     if a.out.exists():
         raise FileExistsError(a.out)
     a.out.mkdir(parents=True)
-    name = f"m{'_'.join(str(v) for v in a.mode)}_s{a.normal}_n{a.n}_{a.kind}"
+    name = run_name(a.mode, a.lengths, a.normal, a.n, a.kind)
     inp = a.out / "input.used"
     inp.write_text(input_text(a.mode, a.normal-1, a.n, a.kind,
                               a.block_size, a.dt, a.tlim, name, a.lengths))

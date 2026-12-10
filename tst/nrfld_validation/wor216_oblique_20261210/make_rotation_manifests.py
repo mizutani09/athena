@@ -23,7 +23,7 @@ def main():
     for mode,lengths,normal,kind in configs(args.scope,args.family):
         ledger=int(kind!="uniform" and mode[normal-1]==0)
         entries.append(f"{'_'.join(str(v) for v in mode)}|{normal}|{args.n}|{kind}|"
-                       f"{block}|{ranks}|{ledger}|{'_'.join(str(v) for v in lengths)}")
+                       f"{block}|{ranks}|{ledger}|{'_'.join(format(v,'g') for v in lengths)}")
     for index,start in enumerate(range(0,len(entries),args.batch_size)):
         path=args.out/f"n{args.n}_{args.family}_{args.scope}_{index:02d}.txt"
         path.write_text("\n".join(entries[start:start+args.batch_size])+"\n")
