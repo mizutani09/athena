@@ -29,7 +29,15 @@ opacity="$base/tables/semenov_optab_extended_rho_m1p2.h5"
 reader="$root/scripts/read_restart.py"
 job="$work/collapse_${method}_${SLURM_JOB_ID}"
 mkdir -p "$job/output" "$job/history"
-printf '<nrfld>\nlinear_preconditioner = %s\n<par_end>\n' "$preconditioner" > "$job/overlay.input"
+input_args=()
+pc_args=()
+if [[ $solver == mg ]]; then
+  printf '<nrfld>\n<par_end>\n' > "$job/overlay.input"
+else
+  printf '<nrfld>\nlinear_preconditioner = %s\n<par_end>\n' "$preconditioner" > "$job/overlay.input"
+  input_args=(-i "$job/overlay.input")
+  pc_args=("nrfld/linear_preconditioner=$preconditioner")
+fi
 
 module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles
 module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
@@ -76,7 +84,7 @@ cd "$source_dir"
 set +e
 /usr/bin/time -v -o "$job/resources.txt" \
   mpirun -np "$SLURM_NTASKS" bin/athena \
-    -r "$checkpoint" -i "$job/overlay.input" -d "$job/output" -t 00:25:00 \
+    -r "$checkpoint" "${input_args[@]}" -d "$job/output" -t 00:25:00 \
     job/problem_id=refine_10cycle mesh/numlevel=22 \
     hydro/eos_file_name="$eos" hydro/eos_table_clamp=false \
     fld/opacity_table_file="$opacity" fld/opacity_table_file_type=hdf5 \
@@ -93,7 +101,7 @@ set +e
     nrfld/exact_local_gas_solve=false \
     nrfld/jacobian_check=false nrfld/jacobian_check_each_cycle=false \
     nrfld/linear_solver="$solver" \
-    nrfld/linear_preconditioner="$preconditioner" \
+    "${pc_args[@]}" \
     nrfld/fgmres_threshold="$tolerance" nrfld/fgmres_restart=40 \
     nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles="$vcycles" \
     > "$job/run.log" 2>&1
