@@ -11,11 +11,11 @@
 set -euo pipefail
 method=${WOR221_METHOD:?set WOR221_METHOD}
 case "$method" in
-  no_pc) solver=fgmres; vcycles=0; tolerance=2e-8 ;;
-  fgmres_mg) solver=fgmres; vcycles=2; tolerance=2e-8 ;;
-  fixed_mg) solver=fgmres; vcycles=2; tolerance=2e-8 ;;
-  production_mg) solver=mg; vcycles=2; tolerance=2e-8 ;;
-  strict_ref) solver=fgmres; vcycles=2; tolerance=1e-12 ;;
+  no_pc) solver=fgmres; preconditioner=none; vcycles=1; tolerance=2e-8 ;;
+  fgmres_mg) solver=fgmres; preconditioner=mg_vcycle; vcycles=2; tolerance=2e-8 ;;
+  fixed_mg) solver=fgmres; preconditioner=mg_vcycle; vcycles=2; tolerance=2e-8 ;;
+  production_mg) solver=mg; preconditioner=mg_vcycle; vcycles=2; tolerance=2e-8 ;;
+  strict_ref) solver=fgmres; preconditioner=mg_vcycle; vcycles=2; tolerance=1e-12 ;;
   *) echo "unknown WOR221_METHOD=$method" >&2; exit 2 ;;
 esac
 
@@ -56,10 +56,13 @@ elif [[ $method == production_mg ]]; then
 else
   export ATHENA_WOR221_FULL_HISTORY_DIR="$job/history"
 fi
+if [[ $method == strict_ref ]]; then
+  unset ATHENA_WOR92_INEXACT_TRUE_CAP ATHENA_WOR92_INEXACT_STAGNATION_RATIO
+fi
 
 {
   date -Is
-  printf 'method=%s solver=%s vcycles=%s threshold=%s\n' "$method" "$solver" "$vcycles" "$tolerance"
+  printf 'method=%s solver=%s preconditioner=%s vcycles=%s threshold=%s\n' "$method" "$solver" "$preconditioner" "$vcycles" "$tolerance"
   echo 'actual_run_source=b669a8b3de8b77a8a6f9dc9b6bd4900d6a410eec'
   echo 'publication_source=54494e9ee31c8abf87e2a7b9429748516383dd5d'
   sha256sum "$checkpoint" "$source_dir/bin/athena" "$eos" "$opacity" "$0"
@@ -89,6 +92,7 @@ set +e
     nrfld/exact_local_gas_solve=false \
     nrfld/jacobian_check=false nrfld/jacobian_check_each_cycle=false \
     nrfld/linear_solver="$solver" \
+    nrfld/linear_preconditioner="$preconditioner" \
     nrfld/fgmres_threshold="$tolerance" nrfld/fgmres_restart=40 \
     nrfld/fgmres_max_iterations=300 nrfld/fgmres_mg_vcycles="$vcycles" \
     > "$job/run.log" 2>&1
