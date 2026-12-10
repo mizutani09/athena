@@ -70,7 +70,7 @@ def main():
         "{}  {}\n".format(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
         for path in archives
     ))
-    print("Regenerated {} weak and {} A/B summaries, inventory, CSVs and figures in {}".format(
+    print("Regenerated {} weak and {} A/B summaries, full76 series, inventory, CSVs and figures in {}".format(
         len(summaries), len(screens), aggregate))
 
 
