@@ -156,6 +156,7 @@ def main():
     p.add_argument("--ranks", type=int, default=1)
     p.add_argument("--dt", type=float, default=.00025)
     p.add_argument("--tlim", type=float, default=.003)
+    p.add_argument("--subface-ledger", action="store_true")
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
@@ -179,6 +180,8 @@ def main():
     if a.kind != "uniform":
         env["ATHENA_NRFLD_INTERFACE_LEDGER"] = "1"
         env["ATHENA_NRFLD_FACE_LOG_PREFIX"] = str(a.out.resolve()/"face_rank_")
+        if a.subface_ledger:
+            env["ATHENA_NRFLD_SUBFACE_LEDGER"] = "1"
     command = (["mpirun", "-outfile-pattern", str(a.out.resolve()/"mpi-%r.log"),
                 "-np", str(a.ranks)] if a.ranks > 1 else []) + [
                     str(a.binary.resolve()), "-i", str(inp.resolve()),
@@ -193,6 +196,7 @@ def main():
                 "binary_sha256": sha(a.binary), "mode": a.mode,
                 "slab_normal": a.normal, "root_n": a.n, "kind": a.kind,
                 "meshblock_size": a.block_size, "dt": a.dt, "tlim": a.tlim,
+                "subface_ledger": a.subface_ledger,
                 **source_id(root)}
     (a.out / "command.json").write_text(json.dumps(metadata, indent=2)+"\n")
     print(json.dumps(metadata, indent=2))

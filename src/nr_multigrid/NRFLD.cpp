@@ -763,19 +763,31 @@ void NRFLDDriver::RunCommittedDiagnostic() {
                     face,k,j,i,centered_face_trial);
               }
               face_sum += face_term;
-              if (subface_ledger && face < 2
-                  && ((face == XMinus && i == mb->is)
-                      || (face == XPlus && i == mb->ie))
-                  && mb->pbval->nblevel[1][1][face == XMinus ? 0 : 2]
-                     < mb->loc.level) {
+              const bool at_block_face = face < 2
+                  ? (face == XMinus ? i == mb->is : i == mb->ie)
+                  : face < 4
+                  ? (face == YMinus ? j == mb->js : j == mb->je)
+                  : (face == ZMinus ? k == mb->ks : k == mb->ke);
+              const int neighbor_level = face < 2
+                  ? mb->pbval->nblevel[1][1][face == XMinus ? 0 : 2]
+                  : face < 4
+                  ? mb->pbval->nblevel[1][face == YMinus ? 0 : 2][1]
+                  : mb->pbval->nblevel[face == ZMinus ? 0 : 2][1][1];
+              if (subface_ledger && at_block_face
+                  && neighbor_level >= 0 && neighbor_level < mb->loc.level) {
+                const RegionSize &b=mb->block_size;
+                const Real x=face == XMinus ? b.x1min
+                    : face == XPlus ? b.x1max : mb->pcoord->x1v(i);
+                const Real y=face == YMinus ? b.x2min
+                    : face == YPlus ? b.x2max : mb->pcoord->x2v(j);
+                const Real z=face == ZMinus ? b.x3min
+                    : face == ZPlus ? b.x3max : mb->pcoord->x3v(k);
                 std::ostringstream line;
                 line << std::scientific << std::setprecision(17)
                      << "[NR_SUBFACE_FLUX] cycle=" << pmy_mesh_->ncycle
                      << " stage=" << stage_ << " gid=" << mb->gid
-                     << " x=" << (face == XMinus ? mb->block_size.x1min
-                                               : mb->block_size.x1max)
-                     << " y=" << mb->pcoord->x2v(j)
-                     << " z=" << mb->pcoord->x3v(k)
+                     << " axis=" << face/2+1
+                     << " x=" << x << " y=" << y << " z=" << z
                      << " area=" << volume/dx
                      << " inward_flux=" << face_term/dx
                      << " integrated_delta="
