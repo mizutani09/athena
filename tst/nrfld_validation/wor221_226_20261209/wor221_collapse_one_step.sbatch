@@ -22,7 +22,7 @@ esac
 root=/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116
 base="$root/secondcore_table_gate_20261207"
 work=/work/mizutaniks/wor221_124_collab_20261210
-source_dir="$work/build_diag"
+source_dir=${WOR221_SOURCE_DIR:-$work/build_diag_v2}
 checkpoint="$base/refine_job_358498_stage_3/output/refine_10cycle.final.rst"
 eos="$base/tables/tomida_extended_nested.tab"
 opacity="$base/tables/semenov_optab_extended_rho_m1p2.h5"

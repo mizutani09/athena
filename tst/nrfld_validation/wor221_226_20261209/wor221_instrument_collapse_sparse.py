@@ -50,9 +50,7 @@ def main():
         }
       }
       if (relative_residual''',
-                '''                      << cat(candidate,bidx,k,j,i) << ','
-                      << pmb->phydro->w(IDN,k,j,i) << ','
-                      << static_cast<NRFLD*>(pmb->pnr)->pfld->sigma_r(k,j,i) << '\\n'; }
+                '''                      << cat(candidate,bidx,k,j,i) << '\\n'; }
           }
           }
         }
@@ -71,8 +69,7 @@ def main():
                     << pmb->gid''')
     code = once(code, '''                    << pmb->pnr->u_(k,j,i) << ',' << cat(x,bidx,k,j,i) << '\\n';''',
                 '''                    << pmb->pnr->u_(k,j,i) << ',' << cat(x,bidx,k,j,i)
-                    << ',' << pmb->phydro->w(IDN,k,j,i) << ','
-                    << static_cast<NRFLD*>(pmb->pnr)->pfld->sigma_r(k,j,i) << '\\n'; }''')
+                    << '\\n'; }''')
     args.source.write_text(code)
     print(hashlib.sha256(code.encode()).hexdigest(), args.source)
 
