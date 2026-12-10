@@ -63,6 +63,12 @@ def canonical_input(path):
                   lambda m: m.group(1) + ' = <variable>', s)
 
 
+def all_methods_input(path):
+    s=canonical_input(path)
+    return re.sub(r'(?m)^xorder\s*=\s*[^\n]+$',
+                  'xorder = <variable>',s)
+
+
 def wall(path):
     m = re.search(r'Elapsed \(wall clock\) time \(h:mm:ss or m:ss\):\s*(\S+)',
                   path.read_text())
@@ -130,11 +136,15 @@ def main():
                          'xtick.labelsize':16, 'ytick.labelsize':16,
                          'axes.linewidth':1.2, 'lines.linewidth':2,
                          'lines.markersize':7, 'pdf.fonttype':42})
-    rows=[]; profiles={}; manifest={}
+    rows=[]; profiles={}; manifest={}; common_input=None
     for tag, speed in SPEEDS.items():
         for order in ORDERS:
             sr, sl = case(order, tag, 'static')
             mr, ml = case(order, tag, 'moving')
+            current=all_methods_input(mr/ml/'input.used')
+            if common_input is None:common_input=current
+            if current!=common_input:
+                raise ValueError(f'cross-method physical input mismatch: {tag}/{order}')
             static=load_case(sr, sl); moving=load_case(mr, ml)
             if canonical_input(sr/sl/'input.used') != canonical_input(mr/ml/'input.used'):
                 raise ValueError(f'nonmatched inputs: {tag}/{order}')
