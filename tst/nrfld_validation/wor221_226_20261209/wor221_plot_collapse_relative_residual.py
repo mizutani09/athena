@@ -2,6 +2,7 @@
 """Plot sampled first-Schur true residual, normalized by one global RHS RMS."""
 import argparse
 import csv
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -84,6 +85,7 @@ def main():
     total_acc = defaultdict(lambda: [0.0, 0.0, 0])
     maps = defaultdict(list)
     max_rhs_difference = 0.0
+    rhs_difference_square = defaultdict(float)
     for rank in range(128):
         baseline = read_new(histories["no_pc"] / f"full_rank{rank}.csv", 1)
         baseline_key = code_key(baseline)
@@ -108,6 +110,8 @@ def main():
             a = a[ao]
             max_rhs_difference = max(max_rhs_difference,
                                      float(np.max(np.abs(a[:, 13] - baseline[:, 13]))))
+            rhs_difference_square[(method, iteration)] += float(np.sum(
+                a[:, 9] * (a[:, 13] - baseline[:, 13])**2))
             defect, weight = a[:, 12], a[:, 9]
             add(total_acc, (method, iteration), weight, defect)
             for value in np.unique(lev):
@@ -150,6 +154,9 @@ def main():
         stream.write(f"sampled_global_rhs_rms_code_energy={rhs_rms:.17e}\n")
         stream.write(f"sampled_volume={sampled_volume:.17e}\n")
         stream.write(f"max_rhs_difference_between_methods={max_rhs_difference:.17e}\n")
+        for key, square in sorted(rhs_difference_square.items()):
+            stream.write(f"rhs_difference_relative_l2_{key[0]}_k{key[1]}="
+                         f"{np.sqrt(square / rhs_square):.17e}\n")
         stream.write("normalization=all-sampled-cell volume RMS of fixed first-Schur RHS\n")
         stream.write("plot norm=bin volume RMS of b-Su divided by common RHS RMS\n")
         stream.write("native stopping norm=unweighted all-cell L2 of b-Su divided by L2 of b\n")
@@ -232,6 +239,37 @@ def main():
     axes[0].legend(fontsize=7)
     for ext in ("pdf", "png"):
         fig.savefig(args.output / f"collapse_relative_residual_properties.{ext}", dpi=180)
+    plt.close(fig)
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.4), layout="constrained")
+    for method, _, color, _ in [SERIES[0], SERIES[3], SERIES[4]]:
+        log = (args.work / f"collapse_{method}_{jobs[method]}" / "run.log").read_text()
+        tag = "WOR221_MG_RICHARDSON" if method == "fixed_mg" else "WOR221_FULL_HISTORY"
+        records = []
+        for line in log.splitlines():
+            if not line.startswith(f"[{tag}] ") or "solve=1 " not in line:
+                continue
+            fields = dict(re.findall(r"([A-Za-z_]+)=([^\s]+)", line))
+            records.append((int(fields["iter"]), float(fields["true"]),
+                            float(fields["true_volume"])))
+        if not records:
+            raise RuntimeError(f"no first-Schur residual history for {method}")
+        records = sorted(records)
+        for ax, column in zip(axes, (1, 2)):
+            ax.plot([v[0] for v in records], [v[column] for v in records],
+                    color=color, marker="o" if len(records) <= 2 else None,
+                    markersize=4, label=method)
+    axes[0].axhline(2e-8, color=".4", ls="--", label="native target")
+    axes[0].set(xlabel="First-Schur iterations / MG applications",
+                ylabel=r"Native $\|b-Su\|_2/\|b\|_2$")
+    axes[1].set(xlabel="First-Schur iterations / MG applications",
+                ylabel=r"Volume $\|b-Su\|_V/\|b\|_V$")
+    for ax in axes:
+        ax.set_yscale("log")
+        ax.legend(fontsize=7)
+        ax.grid(alpha=.2)
+    for ext in ("pdf", "png"):
+        fig.savefig(args.output / f"collapse_true_residual_history.{ext}", dpi=180)
     plt.close(fig)
     print("RHS RMS", rhs_rms, "max RHS difference", max_rhs_difference)
     print("output", args.output)
