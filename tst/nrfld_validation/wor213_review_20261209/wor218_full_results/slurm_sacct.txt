@@ -1,0 +1,9 @@
+JobID|JobName|Partition|QOS|State|Elapsed|ExitCode|AllocTRES|MaxRSS
+359726|wor218_n4096_control|M-large-a|normal|COMPLETED|03:46:52|0:0|billing=448,cpu=448,energy=12749120,mem=128G,node=2|
+359726.batch|batch|||COMPLETED|03:46:52|0:0|cpu=112,mem=64G,node=1|148M
+359726.extern|extern|||COMPLETED|03:46:52|0:0|billing=448,cpu=448,mem=128G,node=2|
+359726.0|hydra_bstrap_proxy|||COMPLETED|03:46:52|0:0|billing=448,cpu=448,mem=128G,node=2|11692332K
+359738|wor218_n8192_full|M-large-a|normal|COMPLETED|04:01:11|0:0|billing=896,cpu=896,energy=26589384,mem=256G,node=4|
+359738.batch|batch|||COMPLETED|04:01:11|0:0|cpu=112,mem=64G,node=1|283900K
+359738.extern|extern|||COMPLETED|04:01:11|0:0|billing=896,cpu=896,mem=256G,node=4|
+359738.0|hydra_bstrap_proxy|||COMPLETED|04:01:11|0:0|billing=896,cpu=896,mem=256G,node=4|12805124K

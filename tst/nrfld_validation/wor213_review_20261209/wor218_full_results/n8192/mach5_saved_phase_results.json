@@ -1,0 +1,182 @@
+{
+  "reference_file": "tst/nrfld_validation/reference/radiative_shock/mach5_semianalytic.csv",
+  "reference_sha256": "9483f0ca01a334c404ad7fafb2bf5729175ae3f2530ec5ce3d5b037812025b46",
+  "history_peak_windows": {
+    "0.03": {
+      "n": 358,
+      "min_K": 1036.37,
+      "max_K": 1087.4,
+      "std_K": 13.70870059094818
+    },
+    "0.038": {
+      "n": 73,
+      "min_K": 1050.82,
+      "max_K": 1085.79,
+      "std_K": 12.747065090368435
+    }
+  },
+  "last_six_snapshots": [
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00015.athdf",
+      "sha256": "cc1296a8c0943643d849d2756b7dd46be0004cc77e83a5e7d12a6faea6d6a246",
+      "time_s": 0.03000003844499588,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1064.05712890625,
+      "numerical_peak_x_from_registered_shock_cm": 0.3662109375000074,
+      "reference_FV_at_same_peak_cell_K": 1074.7578068324412,
+      "reference_FV_at_density_fitted_phase_K": 1066.0953976483045,
+      "reference_FV_phase_range_peak_K": [
+        1057.0739585973984,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": 0.3662109375,
+      "density_fit_score_ratio_to_zero_phase": 0.0718712397691552,
+      "residual_after_density_phase_fit_K": 2.03826874205447,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.05172174395112969,
+      "local_numerical_spike_excess_K_cm": 964.6426465562502,
+      "local_FV_reference_spike_excess_K_cm": 975.5279353997764,
+      "numerical_FWHM_at_reference_half_height_cm": 3.3494990628604095,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.4953795054446015
+    },
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00016.athdf",
+      "sha256": "b1ec990b463e56a2370740ce7a53d1fff37b60245839beb770b8fa19cad1cfab",
+      "time_s": 0.0320001058280468,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1057.0657958984375,
+      "numerical_peak_x_from_registered_shock_cm": 1.0986328125000073,
+      "reference_FV_at_same_peak_cell_K": 1051.700194259093,
+      "reference_FV_at_density_fitted_phase_K": 1058.9236168543162,
+      "reference_FV_phase_range_peak_K": [
+        1057.0739585973984,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": -0.1739501953125,
+      "density_fit_score_ratio_to_zero_phase": 0.10036061788015266,
+      "residual_after_density_phase_fit_K": 1.8578209558786511,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.05546928145780687,
+      "local_numerical_spike_excess_K_cm": 956.10197727658,
+      "local_FV_reference_spike_excess_K_cm": 967.3377365073125,
+      "numerical_FWHM_at_reference_half_height_cm": 3.336523707589443,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.4010956911706582
+    },
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00017.athdf",
+      "sha256": "2181f4c03b9f0cd18ef70b975b31091864d8ec252e8a16f6fdad0c8adee0cac1",
+      "time_s": 0.034000150859355927,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1036.761474609375,
+      "numerical_peak_x_from_registered_shock_cm": 1.4648437500000073,
+      "reference_FV_at_same_peak_cell_K": 1035.2941046714066,
+      "reference_FV_at_density_fitted_phase_K": 1042.0128461781746,
+      "reference_FV_phase_range_peak_K": [
+        1043.963548670556,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": -0.1556396484375,
+      "density_fit_score_ratio_to_zero_phase": 0.1294001746632194,
+      "residual_after_density_phase_fit_K": 5.251371568799641,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.041819402685644706,
+      "local_numerical_spike_excess_K_cm": 950.590952486198,
+      "local_FV_reference_spike_excess_K_cm": 965.8740803595848,
+      "numerical_FWHM_at_reference_half_height_cm": 3.364328469093774,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.420412994963158
+    },
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00018.athdf",
+      "sha256": "6bc389e0bfd77339cef66f2527b9440701b5397692edb35e3fb4fdd910c49f24",
+      "time_s": 0.03600000590085983,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1071.3167724609375,
+      "numerical_peak_x_from_registered_shock_cm": 0.3662109375000074,
+      "reference_FV_at_same_peak_cell_K": 1074.7578068324412,
+      "reference_FV_at_density_fitted_phase_K": 1073.6702962658658,
+      "reference_FV_phase_range_peak_K": [
+        1057.0739585973984,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": -0.0091552734375,
+      "density_fit_score_ratio_to_zero_phase": 0.8742450264994439,
+      "residual_after_density_phase_fit_K": 2.3535238049282725,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.03089640373294388,
+      "local_numerical_spike_excess_K_cm": 940.2246861476656,
+      "local_FV_reference_spike_excess_K_cm": 951.5500663454187,
+      "numerical_FWHM_at_reference_half_height_cm": 3.1543893810390236,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.2423229132682385
+    },
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00019.athdf",
+      "sha256": "24ca167697451c7b467f08a49a25cad2935b9a6f7f6f1c43a8970d451cfcfecd",
+      "time_s": 0.03800022229552269,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1075.9716796875,
+      "numerical_peak_x_from_registered_shock_cm": 0.3662109375000074,
+      "reference_FV_at_same_peak_cell_K": 1074.7578068324412,
+      "reference_FV_at_density_fitted_phase_K": 1070.1047167515947,
+      "reference_FV_phase_range_peak_K": [
+        1057.0739585973984,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": 0.238037109375,
+      "density_fit_score_ratio_to_zero_phase": 0.018895410348356356,
+      "residual_after_density_phase_fit_K": -5.866962935905349,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.051523980390074546,
+      "local_numerical_spike_excess_K_cm": 940.4685128679059,
+      "local_FV_reference_spike_excess_K_cm": 973.3693486022864,
+      "numerical_FWHM_at_reference_half_height_cm": 3.098282058956946,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.331593505343374
+    },
+    {
+      "file": "/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738/output/radshock_mach5_amr.uov_x.00020.athdf",
+      "sha256": "067e0a095df0cfec131525f61a0daf423fc2102aa6e434e5cd5ab6661ba5d282",
+      "time_s": 0.03999999910593033,
+      "shock_cell_width_cm": 0.732421875,
+      "numerical_peak_K": 1054.9896240234375,
+      "numerical_peak_x_from_registered_shock_cm": 1.0986328125000073,
+      "reference_FV_at_same_peak_cell_K": 1051.700194259093,
+      "reference_FV_at_density_fitted_phase_K": 1057.4472896187585,
+      "reference_FV_phase_range_peak_K": [
+        1057.0739585973984,
+        1074.7578068324412
+      ],
+      "density_fitted_phase_cm": -0.1373291015625,
+      "density_fit_score_ratio_to_zero_phase": 0.07376650821587559,
+      "residual_after_density_phase_fit_K": 2.457665595321032,
+      "reference_point_peak_K": 1077.1014476648656,
+      "local_window_cm": [
+        -40.0,
+        40.0
+      ],
+      "local_Tgas_L1_over_FV_spike_excess": 0.04243488661505412,
+      "local_numerical_spike_excess_K_cm": 945.9426092084675,
+      "local_FV_reference_spike_excess_K_cm": 965.0681104167106,
+      "numerical_FWHM_at_reference_half_height_cm": 3.243072614827119,
+      "FV_reference_FWHM_at_reference_half_height_cm": 3.3379050996238804
+    }
+  ]
+}

@@ -174,3 +174,12 @@ resource report and periodic/final restart files into a new job-ID
 directory. Numerical acceptance and comparison require later audit
 of all solver statuses, final time, positivity, refinement coverage,
 stationarity, aligned cell-averaged reference and phase sensitivity.
+
+## Completed full-run assessment (2026-12-10)
+
+The historical pending state above is superseded: both jobs 359726 and
+359738 completed with exit 0:0 and reached `t=0.04 s`. Their full
+numerical, solver-log, phase and stationarity audit is in
+`wor218_full_results/WOR218_full_run_assessment.md`. The full-run
+comparison is valid as an interim diagnostic, but its late-time spike
+variability prevents a paper claim of N4096→N8192 spatial convergence.

@@ -1,0 +1,32 @@
+{
+  "log": "/work/mizutaniks/wor218_n8192_20261209/output/full_n4096_control_job359726/stdout.log",
+  "lines": 221379,
+  "physical_newton_solves": 73050,
+  "zero_dt_newton_statuses": 2104,
+  "newton_statuses": {
+    "converged": 73050
+  },
+  "max_newton_iterations": 2,
+  "max_newton_final_l2": 1.4431361428286188e-10,
+  "max_newton_final_max": 9.23549709576367e-09,
+  "fgmres_calls": 146100,
+  "fgmres_iterations": 1370753,
+  "mg_vcycles": 1370753,
+  "max_true_linear_residual": 9.99948850243667e-09,
+  "linear_target_violations": 0,
+  "special_linear_accepts": {
+    "inexact_accept": 0,
+    "precision_floor_accept": 0,
+    "roundoff_accepted": 0,
+    "stagnation_stop": 0,
+    "breakdown": 0
+  },
+  "backup_events": 0,
+  "fatal_lines": 0,
+  "last_physical_newton_cycle": 73049,
+  "last_physical_newton_time": 0.039999962981398796,
+  "last_progress_cycle": 73000,
+  "last_progress_time": 0.03997245717786858,
+  "termination_marker": true,
+  "log_sha256": "60c2f00721916859b5d48ed4a1e2ccfb69cb6bda24c7b30b00394db9957d41cd"
+}
