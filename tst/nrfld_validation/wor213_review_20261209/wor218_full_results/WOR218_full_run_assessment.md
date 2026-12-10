@@ -30,4 +30,6 @@ Raw XD directories:
 
 The compact local copies of HDF/HST, inputs, Slurm records, and resources are `/home/kosuke/simulation/wor213_runs_20261209/full_n4096_control_job359726` and `/home/kosuke/simulation/wor213_runs_20261209/full_n8192_from_c400_job359738`. The complete stdout and restarts remain on XD. `slurm_sacct.txt`, the reduced log JSON files, the per-case phase JSON files, comparison CSV, and interim PDF are beside this report. The raw stdout SHA-256 values are in the log summary JSON.
 
+The compact results and scripts are mirrored at `dropbox:AstroResearch/FLD_Paper_WOR213_Review_20261209/paper_artifacts/WOR218_full_20261210/`. A compact HDF/HST/input/Slurm/resource bundle is `dropbox:raw_packages/wor218_full_20261210/wor218_full_compact_receipts_20261210.tar.gz`, SHA-256 `d20e0330cbce6d864f7a4e136a91294a2e87859545036b3d6e2103debfbb3deb`.
+
 Further continuation can be considered only if a steady-state criterion and adequate output cadence are set first; the present finished runs do not justify an unqualified convergence figure.
