@@ -1,4 +1,4 @@
-# WOR-224 pause checkpoint — 2026-12-10 23:24 JST
+# WOR-224 pause checkpoint — updated 2026-12-11 00:19 JST
 
 The user requested a pause while computations run. Do not treat the pending
 pilot as a production result or submit 512³ production until its receipts
@@ -15,18 +15,22 @@ have been inspected.
 
 ## In-flight calculations
 
-1. Local 128×8×8 RK2 pulse matrix: PID `46594`, unified command session
-   `23879`, 16 cases through one candidate binary, SHA-256
+1. Local 128×8×8 RK2 pulse matrix: 16 cases were prepared through one
+   candidate binary, SHA-256
    `57d98208862be901df423def04924e0a8477d391d236d3c5e42e3ffe88b541d5`.
    Raw root:
    `/home/kosuke/simulation/wor224_integration_runs_20261210/pulse_matrix_full`.
-   At pause, 9/16 cases had a valid completion manifest: four static cases,
-   all four v1 moving cases, and v4 moving PLM. The original launcher stopped
-   after the turn ended. The seven unfinished cases were restarted with a
-   detached launcher, PID **62316**, log
+   The original launcher stopped after the turn ended. Seven unfinished cases
+   were restarted with a detached launcher, PID **62316**, log
    `/home/kosuke/simulation/wor224_integration_runs_20261210/pulse_matrix_resume_launcher.log`.
    Interrupted partial directories were archived in `pulse_matrix_interrupted_20261210`.
-   Verify all 16 `complete.txt` files before analyzing.
+   On 2026-12-11 the author deprioritized the additional v4/v8 speed sweep.
+   PID 62316 and all its MPI descendants were terminated cleanly. The four
+   static and four v1 moving cases are complete. Four v4 cases also completed
+   before cancellation; three v8 cases have partial output and one was not
+   started. Preserve those outputs but do not treat them as a complete sweep.
+   The primary eight-case comparison is sufficient for the requested
+   spatial-profile figure. No v4/v8 case is scheduled on XD.
 2. XD 512³ four-case pilot: Slurm job **361983**, currently pending.
    Remote root:
    `/work/mizutaniks/wor224_wenomz_release_20261210/`.
@@ -52,10 +56,15 @@ mizutaniks@xd02.cfca.nao.ac.jp ...`.
    `pulse_moving_wenomz`. The old 20-node estimate was about 640 node-hours;
    the pilot refines both node count and cost. The stage script resumes
    each case from its own restart and marks completion only at physical tlim.
-2. When local matrix PID `62316` exits, verify all 16 manifests and HDFs.
-   Run `analyze_pulse_matrix.py` to obtain CSV, PDF/PNG, profiles, and output
-   hashes. Confirm common physical time, positivity, solver convergence,
-   source/binary identity, and mass/energy drifts.
+2. Verify the eight completed static/v1 manifests and HDFs. The all-speed
+   `analyze_pulse_matrix.py` intentionally requires 16 runs and should not be
+   used for the reduced scope. The spatial figure, CSV, and regeneration
+   script are in `/home/kosuke/simulation/wor224_integration_runs_20261210/`:
+   `wor224_spatial_v1_methods.{pdf,png,csv}` and
+   `plot_wor224_spatial_methods.py`. The plot uses the paper's
+   `figs/wor107/replot.py` typography helpers and displays the full
+   -512 to 512 cm domain. Confirm common physical time, positivity, solver
+   convergence, source/binary identity, and mass/energy drifts.
 3. Run the prepared short controls: fixed-source versus candidate PLM/PPM;
    WENO-Z prior overlay versus candidate with variable limiter; WENO-MZ
    RK3 pulse; SMR boundary PLM/WENO-MZ; AMR regrid final-field; MHD+FLD RK2;

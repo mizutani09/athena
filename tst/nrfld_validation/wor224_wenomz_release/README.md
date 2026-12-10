@@ -7,6 +7,14 @@ source used for the runs is commit `ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e`,
 this branch add only this validation material; their `src/` tree is unchanged.
 The fixed publication baseline for comparison is `54494e9ee31c8abf87e2a7b9429748516383dd5d`.
 
+Scope update (2026-12-11): the author stopped the optional v4/v8 speed sweep.
+The four static and four v1 moving 128-grid runs are complete and form the
+primary comparison. The 16-case runner remains for provenance, but its
+remaining high-speed cases are not a release gate. The XD 512³ pilot job
+361983 includes only static and v1 moving cases at 10 nodes/1024 ranks.
+The older 20-node job 361868 was canceled before starting. See
+`PAUSE_STATUS_20261210.md` for the current status.
+
 ## Small pulse matrix
 
 The 16 files in `inputs128/` are four static controls and four reconstructions
@@ -30,12 +38,17 @@ accepted Newton/FGMRES states, timestep sum, mass/energy conservation, and
 cross-method physical input identity. It writes the numeric CSV, profiles,
 Figure PDF/PNG, and output hashes.
 
+For the adopted static/v1 subset, `spatial_v1/` contains the four-method
+full-domain spatial comparison (PDF/PNG), raw profile CSV, provenance manifest,
+and regeneration script. The script imports the manuscript pulse plot's
+`fig_ax` and `axes_style` helpers without editing the paper repository.
+
 ## 512³ comparison
 
 `inputs512/` contains the two static and two moving 512³ pulse inputs for
 PLM and WENO-MZ. The accepted WOR-211 PLM input differs only in `problem_id`;
-the WENO-MZ input also changes `time/xorder`. The 20-node XD pilot uses
-`xd_512_pilot.sbatch`. Only after the pilot passes, submit the four independent
+the WENO-MZ input also changes `time/xorder`. The current 10-node XD pilot uses
+`xd_512_pilot_10n.sbatch`. Only after the pilot passes, submit the four independent
 cases with `xd_512_production_stage.sbatch CASE 0`. Wall-time stages continue
 from saved restart files. `xd_512_analysis.sbatch` checks all four final
 fields and creates streaming profile CSV and summary JSON using

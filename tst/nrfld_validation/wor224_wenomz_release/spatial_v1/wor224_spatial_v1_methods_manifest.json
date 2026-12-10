@@ -1,0 +1,24 @@
+{
+  "figure": "spatial v1 reconstruction comparison",
+  "source_commit": "ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e",
+  "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+  "binary_sha256": "57d98208862be901df423def04924e0a8477d391d236d3c5e42e3ffe88b541d5",
+  "time_code": 906.75278,
+  "time_s": 4.800561727097089e-05,
+  "shift_cm": 48.00561727097089,
+  "pulse_amplitudes": {
+    "rho": 1.1140139275262673,
+    "Tgas": 9862071.167439163,
+    "Erad": 1101805951442231.0
+  },
+  "normalization": "shared initial static PLM pulse amplitude for each field",
+  "comparison": "transversely averaged static profile versus periodically interpolated shifted moving profile",
+  "methods": [
+    "plm",
+    "ppm3f",
+    "wenoz",
+    "wenomz"
+  ],
+  "raw_runs": "/home/kosuke/simulation/wor224_integration_runs_20261210/pulse_matrix_full",
+  "paper_style_source": "/home/kosuke/simulation/fld-paper-integrated-20261204/figs/wor107/replot.py"
+}
