@@ -40,8 +40,9 @@ def physical_input(path: Path) -> list[str]:
             if (line := raw.strip()) and not line.startswith(("problem_id", "xorder"))]
 
 
-def evaluate(n: int, xorder: str, dirname: str, ref: dict) -> tuple[dict, dict]:
-    run = ROOT / dirname
+def evaluate(n: int, xorder: str, dirname: str, ref: dict,
+             run_root: Path = ROOT) -> tuple[dict, dict]:
+    run = run_root / dirname
     if not (run / "complete.txt").exists():
         raise RuntimeError(f"Unconfirmed run: {run}")
     if (run / "binary.sha256").read_text().split()[0] != EXPECTED_BINARY_SHA:

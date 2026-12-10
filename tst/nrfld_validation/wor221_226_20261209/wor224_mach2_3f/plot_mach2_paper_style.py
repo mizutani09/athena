@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Replot the audited Mach 2 xorder=3/3f CSVs in the manuscript shock style.
+"""Replot audited Mach 2 xorder=2-or-3 versus 3f CSVs in manuscript shock style.
 
 Only CSV files are read; this script never invokes Athena++ or changes data.
-Run after analyze.py from any working directory. Adjust STYLE and X_BOUNDS
-below, then rerun this script to make final editorial changes.
+Run after the matching analysis from any working directory. The default is
+3 versus 3f; pass --first-order 2 and --results-dir for the PLM comparison.
+Adjust STYLE and X_BOUNDS below for final editorial changes.
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -39,16 +41,16 @@ X_LABEL_SIZE = 25.0
 TICK_SIZE = 20.0
 LEGEND_SIZE = 16.0
 GRID_ALPHA = 0.2
-COLORS = {"3": "tab:blue", "3f": "tab:orange"}
-MARKERS = {"3": "+", "3f": "o"}
-RAD_COLORS = {"3": "tab:green", "3f": "tab:purple"}
-RAD_MARKERS = {"3": "x", "3f": "D"}
+COLORS = {"2": "tab:blue", "3": "tab:blue", "3f": "tab:orange"}
+MARKERS = {"2": "+", "3": "+", "3f": "o"}
+RAD_COLORS = {"2": "tab:green", "3": "tab:green", "3f": "tab:purple"}
+RAD_MARKERS = {"2": "x", "3": "x", "3f": "D"}
 
 
-def load_profiles() -> dict[tuple[int, str], np.ndarray]:
+def load_profiles(orders: tuple[str, str]) -> dict[tuple[int, str], np.ndarray]:
     data = {}
     for n in (256, 512):
-        for order in ("3", "3f"):
+        for order in orders:
             path = RESULTS / f"wor224_mach2_n{n}_{order}_profile.csv"
             if not path.exists():
                 raise FileNotFoundError(f"Run analyze.py first: {path}")
@@ -74,8 +76,15 @@ def save(fig: plt.Figure, stem: str) -> None:
 
 
 def main() -> None:
+    global RESULTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--first-order", choices=("2", "3"), default="3")
+    parser.add_argument("--results-dir", type=Path, default=RESULTS)
+    args = parser.parse_args()
+    RESULTS = args.results_dir
+    orders = (args.first_order, "3f")
     plt.rcParams.update(STYLE)
-    data = load_profiles()
+    data = load_profiles(orders)
     bvp = reference(REFERENCE)
     xx = np.linspace(*X_BOUNDS, 2401)
     rho = point(bvp, "rho_g_cm3", xx)
@@ -96,7 +105,7 @@ def main() -> None:
                  zorder=1, label="_nolegend_")
         axt.plot(xx, trad, ":", color="0.5", lw=REFERENCE_LINEWIDTH,
                  zorder=1, label="_nolegend_")
-        for order in ("3", "3f"):
+        for order in orders:
             row = data[n, order]
             x = row["x_aligned_cm"]
             take = slice(None, None, max(1, len(x) // 180))
@@ -123,7 +132,7 @@ def main() -> None:
         axrho.legend(fontsize=LEGEND_SIZE, frameon=True, loc="upper left")
         axt.legend(fontsize=LEGEND_SIZE, ncol=2, frameon=True,
                    loc="upper left")
-    save(fig, "wor224_mach2_3_vs_3f_paper_style")
+    save(fig, f"wor224_mach2_{args.first_order}_vs_3f_paper_style")
 
     # The full-range paper figure is complemented by a readable local view.
     fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.0), sharey=True,
@@ -134,7 +143,7 @@ def main() -> None:
     for ax, n in zip(axes, (256, 512)):
         ax.plot(xx, pgas / (rho * RGAS), "--", color="0.5",
                 lw=REFERENCE_LINEWIDTH, label="semi-analytic")
-        for order in ("3", "3f"):
+        for order in orders:
             row = data[n, order]
             selected = ((row["x_aligned_cm"] >= LOCAL_BOUNDS[0]) &
                         (row["x_aligned_cm"] <= LOCAL_BOUNDS[1]))
@@ -146,7 +155,7 @@ def main() -> None:
         ax.set_ylabel(r"$T_{\rm gas}$ [K]", fontsize=LABEL_SIZE)
         axes_style(ax, xlabel=True)
         ax.legend(fontsize=LEGEND_SIZE, frameon=True, loc="upper right")
-    save(fig, "wor224_mach2_3_vs_3f_local_zoom")
+    save(fig, f"wor224_mach2_{args.first_order}_vs_3f_local_zoom")
 
 
 if __name__ == "__main__":
