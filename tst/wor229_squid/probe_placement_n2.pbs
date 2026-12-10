@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 2
+#PBS -l cpunum_job=76,elapstim_req=00:10:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 >/dev/null 2>&1
+job="placement_n2_${PBS_JOBID:?}"
+mkdir -p "$job"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+printf '%s\n' "${NQSV_MPIOPTS:-unset}" > "$job/nqsv_mpiopts.txt"
+mpirun -hostfile "$PBS_NODEFILE" -np 128 -ppn 64 hostname \
+  | sort | uniq -c > "$job/ranks_per_node.txt"
+cat "$job/ranks_per_node.txt"
+test "$(awk '{print $1}' "$job/ranks_per_node.txt" | sort -u)" = 64
+test "$(wc -l < "$job/ranks_per_node.txt")" -eq 2
+printf 'PASS\n' > "$job/complete.txt"

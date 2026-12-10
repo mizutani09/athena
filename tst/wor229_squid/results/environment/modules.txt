@@ -1,0 +1,7 @@
+Currently Loaded Modulefiles:
+ 1) inteloneAPI/2023.2   7) advisor/latest            13) vtune/latest
+ 2) tbb/latest           8) dal/latest                14) debugger/latest
+ 3) compiler-rt/latest   9) inspector/latest          15) dpl/latest
+ 4) oclfpga/latest      10) intel_ipp_intel64/latest  16) BaseCPU/2025
+ 5) compiler/latest     11) itac/latest               17) hdf5/1.12.3.mpi
+ 6) mpi/latest          12) mkl/latest

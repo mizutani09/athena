@@ -15,16 +15,19 @@ def history(path):
     rows = [[float(x) for x in line.split()] for line in lines if line and not line.startswith("#")]
     initial, final = rows[0], rows[-1]
     mass = initial[names["mass"]]
-    mass_error = abs(final[names["mass"]] - mass) / abs(mass)
+    mass_error = abs(final[names["mass"]] - mass) / abs(mass) if len(rows) > 1 else None
     energy = initial[names["tot-E"]]
     energy_final = final[names["tot-E"]]
     if "Erad" in names:
         energy += initial[names["Erad"]]
         energy_final += final[names["Erad"]]
     return {
+        "history_samples": len(rows),
         "last_time": final[names["time"]],
         "mass_relative_error": mass_error,
-        "combined_energy_relative_error": abs(energy_final - energy) / abs(energy),
+        "combined_energy_relative_error": (
+            abs(energy_final - energy) / abs(energy) if len(rows) > 1 else None
+        ),
     }
 
 
@@ -43,6 +46,22 @@ def summarize(run):
     row["max_newton_iterations"] = max(
         step["newton_iterations"] for item in metrics for step in item["steps"]
     )
+    row["max_newton_l2"] = max(
+        step["newton_l2"] for item in metrics for step in item["steps"]
+    )
+    stdout = (run / "stdout.log").read_text()
+    solves = re.findall(
+        r"\[LINEAR_FGMRES\] iterations=(\d+) relative_residual=([\d.eE+-]+)",
+        stdout,
+    )
+    row["fgmres_calls"] = len(solves)
+    row["fgmres_iterations_total"] = sum(int(item[0]) for item in solves)
+    row["fgmres_iterations_per_call"] = (
+        row["fgmres_iterations_total"] / len(solves) if solves else None
+    )
+    row["max_fgmres_true_relative_residual"] = (
+        max(float(item[1]) for item in solves) if solves else None
+    )
     row.update(history(run / "final_weak64.hst"))
     rss = []
     for path in run.glob("resources*.txt"):
@@ -51,7 +70,7 @@ def summarize(run):
         if match:
             rss.append(int(match.group(1)))
     row["max_rank_rss_kb"] = max(rss) if rss else None
-    row["success"] = "Terminating on cycle limit" in (run / "stdout.log").read_text()
+    row["success"] = "Terminating on cycle limit" in stdout
     return row
 
 

@@ -41,7 +41,8 @@ for rep in 0 1 2 3 4; do
     mkdir -p "$run"
     cd "$run"
     date -Ins > start.txt
-    mpirun ${NQSV_MPIOPTS:?} -np "$ranks" "$job/rank_wrapper.sh" "$root/bin/$variant" \
+mpirun -hostfile "${PBS_NODEFILE:?}" -np "$ranks" -ppn 64 \
+      "$job/rank_wrapper.sh" "$root/bin/$variant" \
       -i "$root/athinput.weak64" \
       mesh/nx1=256 mesh/nx2=256 "mesh/nx3=$((256 * nodes))" \
       mesh/x1max=4 mesh/x2max=4 "mesh/x3max=$((4 * nodes))" \

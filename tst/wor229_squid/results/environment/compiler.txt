@@ -1,0 +1,5 @@
+Intel(R) oneAPI DPC++/C++ Compiler 2023.2.4 (2023.2.4.20240127)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /system/apps/rhel8/cpu/intel/inteloneAPI2023.2/2023.2.0/compiler/2023.2.4/linux/bin-llvm
+Configuration file: /system/apps/rhel8/cpu/intel/inteloneAPI2023.2/2023.2.0/compiler/2023.2.4/linux/bin-llvm/../bin/icpx.cfg
