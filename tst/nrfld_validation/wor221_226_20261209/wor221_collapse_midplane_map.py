@@ -62,8 +62,12 @@ def main():
         sc=ax.scatter(a[:,0],a[:,2],c=color,s=2,cmap='viridis',vmin=-12,vmax=9,
                       linewidths=0,rasterized=True)
         ax.set_xscale('symlog',linthresh=.01);ax.set_yscale('symlog',linthresh=.01)
-        ax.set(xlabel='x [code length]',ylabel='z [code length]',title=f'{method}, k={it}')
+        ax.set(xlabel='x [code length]',title=f'{method}, k={it}')
+        ax.set_xticks([-1e3,-1,0,1,1e3],['-1000','-1','0','1','1000'])
+        ax.set_yticks([-1e3,-1,0,1,1e3],['-1000','-1','0','1','1000'])
+        ax.tick_params(labelsize=7)
         ax.set_aspect('equal',adjustable='box')
+    axes[0].set_ylabel('z [code length]')
     fig.colorbar(sc,ax=axes,label=r'$\log_{10}|\delta E_k-\delta E_*|$ [code energy]')
     for ext in ['pdf','png']:
         fig.savefig(args.output/f'collapse_midplane_error_map.{ext}',dpi=180)
