@@ -24,6 +24,9 @@ JOBS = {
     361515: "fgmres_mg",
     361516: "fgmres_mg",
     361517: "fgmres_mg",
+    361633: "no_pc",
+    361634: "fgmres_mg",
+    361635: "fixed_mg",
 }
 
 
