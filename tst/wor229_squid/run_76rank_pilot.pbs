@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=76,elapstim_req=00:15:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/pilot_n76_${PBS_JOBID:?}"
+mkdir -p "$job"
+date -Ins > "$job/start.txt"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+sha256sum "$root/athinput.weak64" "$root/bin/mhd_fld" > "$job/input_binary.sha256"
+cd "$job"
+mpirun -hostfile "$PBS_NODEFILE" -np 76 -ppn 76 "$root/bin/mhd_fld" \
+  -i "$root/athinput.weak64" \
+  mesh/nx1=1216 mesh/nx2=128 mesh/nx3=128 \
+  mesh/x1max=19 mesh/x2max=2 mesh/x3max=2 \
+  time/nlim=11 time/tlim=1.0e99 problem/dt=1.0e-4 \
+  performance/enabled=true performance/warmup=1 \
+  output1/dcycle=1000000 output2/dcycle=-1 \
+  > stdout.log 2> stderr.log
+grep -q 'Terminating on cycle limit' stdout.log
+test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 76
+date -Ins > end.txt
+printf 'PASS\n' > complete.txt

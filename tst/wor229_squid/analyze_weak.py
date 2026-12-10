@@ -44,13 +44,36 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     groups = defaultdict(list)
+    allocation_groups = defaultdict(list)
     for row in rows:
         groups[(row["variant"], row["nodes"])].append(row)
+        allocation_groups[(row["variant"], row["nodes"], row["job"])].append(row)
+    allocation_summary = []
+    for (variant, nodes, job), group in sorted(allocation_groups.items()):
+        values = [row["seconds_per_step"] for row in group]
+        allocation_summary.append({
+            "variant": variant,
+            "nodes": nodes,
+            "job": job,
+            "runs": len(values),
+            "median_seconds_per_step": statistics.median(values),
+            "within_allocation_stdev_seconds_per_step": (
+                statistics.stdev(values) if len(values) > 1 else 0
+            ),
+            "min_seconds_per_step": min(values),
+            "max_seconds_per_step": max(values),
+        })
+    with (args.output_dir / "allocation_summary.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, list(allocation_summary[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(allocation_summary)
     summary = []
     for (variant, nodes), group in sorted(groups.items()):
         values = [row["seconds_per_step"] for row in group]
         fld = [row["fld_solve_seconds_per_step"] for row in group]
         base = [row["seconds_per_step"] for row in groups[(variant, 1)]]
+        allocation_medians = [item["median_seconds_per_step"] for item in allocation_summary
+                              if item["variant"] == variant and item["nodes"] == nodes]
         summary.append({
             "variant": variant,
             "nodes": nodes,
@@ -63,6 +86,10 @@ def main():
             "max_seconds_per_step": max(values),
             "median_fld_solve_seconds_per_step": statistics.median(fld),
             "weak_efficiency_vs_n1": statistics.median(base) / statistics.median(values),
+            "allocation_median_spread_percent": (
+                100 * (max(allocation_medians) - min(allocation_medians))
+                / statistics.median(allocation_medians)
+            ),
         })
     with (args.output_dir / "weak_summary.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, list(summary[0]), lineterminator="\n")
