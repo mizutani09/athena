@@ -1,0 +1,15 @@
+strict_reference_sampled_cells=535536
+max_initial_frozen_field_difference=0.00000000000000000e+00
+fgmres_mg iteration=1 sampled_cells=535536
+fixed_mg iteration=0 sampled_cells=535536
+fixed_mg iteration=1 sampled_cells=535536
+no_pc iteration=1 sampled_cells=535536
+no_pc iteration=2 sampled_cells=535536
+no_pc iteration=5 sampled_cells=535536
+no_pc iteration=10 sampled_cells=535536
+no_pc iteration=20 sampled_cells=535536
+no_pc iteration=40 sampled_cells=535536
+no_pc iteration=80 sampled_cells=535536
+no_pc iteration=88 sampled_cells=535536
+frozen_face_q_quantiles_5_50_95=5.88420715e-09,5.34145319e-04,2.47910485e+00
+thick_proxy_q_quantiles_5_50_95=5.79936202e-09,5.25158967e-04,3.46049965e+00
