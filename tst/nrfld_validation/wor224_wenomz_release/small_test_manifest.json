@@ -1,6 +1,13 @@
 {
   "source_commit": "ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e",
   "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+  "overrides": {
+    "hd_wave": "time/xorder=2,3,3f,wenoz,wenomz with RK2; WENO-MZ also RK3; time/nlim=10",
+    "mhd_fieldloop": "time/xorder=2 or wenomz; time/nlim=10",
+    "mhd_fld": "time/xorder=wenomz; time/nlim=3",
+    "fld_amr_regrid": "time/xorder=wenomz; mesh/refinement=adaptive; time/nlim=6",
+    "pulse_smr": "time/xorder=wenomz; time/nlim=5"
+  },
   "tests": {
     "hd_wave": {
       "binary_sha256": "32da7dfbdf9837393f1aecc7624977439c9ddfbdf3a10bc2890e7d06835897d7",
