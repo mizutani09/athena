@@ -1,0 +1,122 @@
+{
+  "v1_2": {
+    "static": "/home/kosuke/simulation/wor221_226_runs_20261209/wor224_pulse_full128_job359835/static_plm",
+    "moving": "/home/kosuke/simulation/wor221_226_runs_20261209/wor224_pulse_full128_job359835/moving_plm",
+    "static_input_sha": "7342b385cb998ece0ed6536c10e2bade088fd7a8277b438009b5084e41f89a3b",
+    "moving_input_sha": "cba91308b9d44d9c49bb5ba4d8c78eb09513e98f8d7558281671fb5a4217325c",
+    "static_final_sha": "9591476e56ffbb7fb3dcc63407ec61dc21c0c4b6022f529eb315eaa24fd5391a",
+    "moving_final_sha": "f5c4c9a20bd466683869a6b72cb00f10d10730cbd473e5bdb1f5ae9e86ea20a6",
+    "static_binary_sha": "5dbc60a5546fdcba012802819ae6bd7d45ccafb224a32c0f67cc061e1ac8e941",
+    "moving_binary_sha": "5dbc60a5546fdcba012802819ae6bd7d45ccafb224a32c0f67cc061e1ac8e941"
+  },
+  "v1_3f": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_3f_rk2",
+    "moving": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/moving_3f_rk2",
+    "static_input_sha": "5ddc915303d32eabe343d398edc14c55e39f440189b774780b3ede14fc9055f0",
+    "moving_input_sha": "40552a8f1f1e3fec4dc62334fca9b42fd8b632f7ed7a2f33d725d3117f04209f",
+    "static_final_sha": "ad7c67a1b7e6d5731dbc0892fc7779e25bc46564b511e42c00a797525728632e",
+    "moving_final_sha": "814a25111f4eed3b51cdf13db909c85bc0444a5883f58cab2bc3066ef028bf5d",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v1_wenoz": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_wenoz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/moving_wenoz_rk2",
+    "static_input_sha": "e1e949423b8b967562d91ad748b19042619ddbf9493dc9a825087e31c2c5332b",
+    "moving_input_sha": "2702f65cb5d9bfbb05e808dd562e55fd235b64f84b50ba0f4df14f4fc3f9a39b",
+    "static_final_sha": "cb09d344f77c67be0208e43649d57bc503b2f02075db8eb0925811f4d990bc82",
+    "moving_final_sha": "8d6a2be0917d154c3ee8bd3ea99c25f774a46ce85005b70e27b8bbf8af351b41",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v1_wenomz": {
+    "static": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk2_job361396/static_wenomz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk2_job361396/moving_wenomz_rk2",
+    "static_input_sha": "b8f8c09c15247ca6dd382e2c8f92139ef450cbc5adf445e25a6e75f163c88e0d",
+    "moving_input_sha": "93a71ec485c07bb8c535ae301dd820a870134bf1256ee9d1fa0e561e424259eb",
+    "static_final_sha": "82e1567d5e8ee90bbaa7e528fe0850d117d4ef9bbd996d9c87775c18dd3d3dca",
+    "moving_final_sha": "6cb10da62afaca34a6c191609a601b0062ec8202f2c190a1bcb111316acb3d50",
+    "static_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+    "moving_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9"
+  },
+  "v4_2": {
+    "static": "/home/kosuke/simulation/wor221_226_runs_20261209/wor224_pulse_full128_job359835/static_plm",
+    "moving": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/speed_plm_rk2_job361431/v4_moving_plm_rk2",
+    "static_input_sha": "7342b385cb998ece0ed6536c10e2bade088fd7a8277b438009b5084e41f89a3b",
+    "moving_input_sha": "90ba1778e8e625ca4d42e48a7ac3d7e040b5469b232e93343c5ba5a75a0244ba",
+    "static_final_sha": "9591476e56ffbb7fb3dcc63407ec61dc21c0c4b6022f529eb315eaa24fd5391a",
+    "moving_final_sha": "5da860aa6f6e894860cfdb8d26555ceaad3515e3fecda0a0d778439d73246fc6",
+    "static_binary_sha": "5dbc60a5546fdcba012802819ae6bd7d45ccafb224a32c0f67cc061e1ac8e941",
+    "moving_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9"
+  },
+  "v4_3f": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_3f_rk2",
+    "moving": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v4_ppm_job360743/v4_moving_3f_rk2",
+    "static_input_sha": "5ddc915303d32eabe343d398edc14c55e39f440189b774780b3ede14fc9055f0",
+    "moving_input_sha": "0865e2a98e3e0f986d71f0712f1b2287c7441aef57546da4b8bddac5bf6f212e",
+    "static_final_sha": "ad7c67a1b7e6d5731dbc0892fc7779e25bc46564b511e42c00a797525728632e",
+    "moving_final_sha": "6ba38d382cd27f611d590dfac8f473cb92b44dc0293a05e278fa48d52972d53f",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v4_wenoz": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_wenoz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v4_other_job360744/v4_moving_wenoz_rk2",
+    "static_input_sha": "e1e949423b8b967562d91ad748b19042619ddbf9493dc9a825087e31c2c5332b",
+    "moving_input_sha": "eb998c170f46f323f88553ca362db2b9a6d325998a24a1a14fbe725791c9121c",
+    "static_final_sha": "cb09d344f77c67be0208e43649d57bc503b2f02075db8eb0925811f4d990bc82",
+    "moving_final_sha": "f93aa03133a537822048a57d66cb4c3de3a2ab5c9ad075536a3fddd064c1caaf",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v4_wenomz": {
+    "static": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk2_job361396/static_wenomz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/speed_rk2_job361423/v4_moving_wenomz_rk2",
+    "static_input_sha": "b8f8c09c15247ca6dd382e2c8f92139ef450cbc5adf445e25a6e75f163c88e0d",
+    "moving_input_sha": "663313739d68a3fc47a0f285d5ed3fd1fe810625bd3c12dc9fa9a5735e65af61",
+    "static_final_sha": "82e1567d5e8ee90bbaa7e528fe0850d117d4ef9bbd996d9c87775c18dd3d3dca",
+    "moving_final_sha": "17a1d6d849343ffe531ca17b22daa17de55c10c9a39a9f4466133ea6724c5116",
+    "static_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+    "moving_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9"
+  },
+  "v8_2": {
+    "static": "/home/kosuke/simulation/wor221_226_runs_20261209/wor224_pulse_full128_job359835/static_plm",
+    "moving": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/speed_plm_rk2_job361431/v8_moving_plm_rk2",
+    "static_input_sha": "7342b385cb998ece0ed6536c10e2bade088fd7a8277b438009b5084e41f89a3b",
+    "moving_input_sha": "c1d99b6b73ca034c5fab8952f6956df6384ba71e86378396c206b2c29f8ba3fe",
+    "static_final_sha": "9591476e56ffbb7fb3dcc63407ec61dc21c0c4b6022f529eb315eaa24fd5391a",
+    "moving_final_sha": "1cfc2aee8a99273d316ab8cb710451778a558747cd63731c19dc8150e6bf09d2",
+    "static_binary_sha": "5dbc60a5546fdcba012802819ae6bd7d45ccafb224a32c0f67cc061e1ac8e941",
+    "moving_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9"
+  },
+  "v8_3f": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_3f_rk2",
+    "moving": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v8_3f_rk2_debug_job360832/v8_moving_3f_rk2",
+    "static_input_sha": "5ddc915303d32eabe343d398edc14c55e39f440189b774780b3ede14fc9055f0",
+    "moving_input_sha": "cdce682f8b012a635f12400a00d3c3012839e5370a20af850afb0f019b4e4957",
+    "static_final_sha": "ad7c67a1b7e6d5731dbc0892fc7779e25bc46564b511e42c00a797525728632e",
+    "moving_final_sha": "c0a074e6370b0e7ab390e1d201089dbb7330b47b5b5d1943f29d5fd948c007c4",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v8_wenoz": {
+    "static": "/home/kosuke/simulation/wor224_recon_rk_matrix_runs_20261209/full_overlay_job360355/static_wenoz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_speed_sweep_runs_20261209/full_runs/full_v8_wenoz_rk2_debug_job360836/v8_moving_wenoz_rk2",
+    "static_input_sha": "e1e949423b8b967562d91ad748b19042619ddbf9493dc9a825087e31c2c5332b",
+    "moving_input_sha": "a8df9e3391d8d5ade05a1168528fa8afeac58ab3258fef1ea4bd5cb1c58d3895",
+    "static_final_sha": "cb09d344f77c67be0208e43649d57bc503b2f02075db8eb0925811f4d990bc82",
+    "moving_final_sha": "ec9dde3d27a95b7b0d5983583ff0532f0336d757e00ba2a5be0f9964fb44e0a5",
+    "static_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+    "moving_binary_sha": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949"
+  },
+  "v8_wenomz": {
+    "static": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk2_job361396/static_wenomz_rk2",
+    "moving": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/speed_rk2_job361423/v8_moving_wenomz_rk2",
+    "static_input_sha": "b8f8c09c15247ca6dd382e2c8f92139ef450cbc5adf445e25a6e75f163c88e0d",
+    "moving_input_sha": "010c7cf0d415fb5efc5161979b47e25339b4bf886877ab8b6a28b4b0ebf0c8f3",
+    "static_final_sha": "82e1567d5e8ee90bbaa7e528fe0850d117d4ef9bbd996d9c87775c18dd3d3dca",
+    "moving_final_sha": "05a8e54177abfeadb2a591781870b144c55b60880bb74e0f0dc1ffc719886705",
+    "static_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+    "moving_binary_sha": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9"
+  }
+}
