@@ -1,0 +1,40 @@
+{
+  "time_code": 906.75278,
+  "cycles": 7356,
+  "old_hdf_sha256": "8d6a2be0917d154c3ee8bd3ea99c25f774a46ce85005b70e27b8bbf8af351b41",
+  "new_hdf_sha256": "4e00a83c53784c4cfa960877c187ad50f0ed498b78c9797ede9d898b7e8fb1fa",
+  "old_lambda_min_max": [
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "new_lambda_min_max": [
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "fields": {
+    "rho": {
+      "max_absolute_difference": 0.0,
+      "rms_absolute_difference": 0.0,
+      "old_min": 0.750677304918329,
+      "new_min": 0.750677304918329
+    },
+    "Tgas": {
+      "max_absolute_difference": 0.0,
+      "rms_absolute_difference": 0.0,
+      "old_min": 10013847.320079474,
+      "new_min": 10013847.320079474
+    },
+    "Erad": {
+      "max_absolute_difference": 0.0,
+      "rms_absolute_difference": 0.0,
+      "old_min": 76076929913046.89,
+      "new_min": 76076929913046.89
+    },
+    "vel1": {
+      "max_absolute_difference": 0.0,
+      "rms_absolute_difference": 0.0,
+      "old_min": 625727.9964478145,
+      "new_min": 625727.9964478145
+    }
+  }
+}
