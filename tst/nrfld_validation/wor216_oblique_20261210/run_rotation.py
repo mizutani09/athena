@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Run a unit-cube Fourier diffusion mode against a rotated fixed SMR slab."""
-from __future__ import annotations
-
+"""Run a periodic Fourier diffusion mode against a fixed SMR slab."""
 import argparse
 import hashlib
 import json
@@ -16,18 +14,25 @@ def sha(path):
 
 
 def source_id(root):
+    if os.environ.get("WOR216_SOURCE_COMMIT") and os.environ.get("WOR216_SRC_TREE"):
+        return {"source_commit": os.environ["WOR216_SOURCE_COMMIT"],
+                "source_tree": os.environ["WOR216_SRC_TREE"]}
     return {key: subprocess.check_output(["git", "rev-parse", rev], cwd=root,
                                           text=True).strip()
             for key, rev in (("source_commit", "HEAD"), ("source_tree", "HEAD:src"))}
 
 
-def input_text(mode, normal, n, kind, block, dt, tlim, name):
+def input_text(mode, normal, n, kind, block, dt, tlim, name, lengths):
     smr = kind != "uniform"
-    cells = n if smr else 2*n
-    if cells % block or n % block or (2*n) % block:
+    root_cells = [round(n*length) for length in lengths]
+    if any(abs(root/n-length)>1.e-12 for root,length in zip(root_cells,lengths)):
+        raise ValueError("Lengths must yield integer root-cell counts")
+    cells = root_cells if smr else [2*root for root in root_cells]
+    if any(count % block for count in cells):
         raise ValueError("MeshBlock count must be integral")
     mask = sum(1 << a for a, value in enumerate(mode) if value)
-    slab = [(.25, .75) if a == normal else (0., 1.) for a in range(3)]
+    slab = [(.25*length, .75*length) if a == normal else (0., length)
+            for a,length in enumerate(lengths)]
     return f"""<job>
 problem_id = {name}
 
@@ -52,19 +57,19 @@ ncycle_out = 1
 
 <mesh>
 refinement = {'static' if smr else 'none'}
-nx1 = {cells}
+nx1 = {cells[0]}
 x1min = 0.0
-x1max = 1.0
+x1max = {lengths[0]}
 ix1_bc = periodic
 ox1_bc = periodic
-nx2 = {cells}
+nx2 = {cells[1]}
 x2min = 0.0
-x2max = 1.0
+x2max = {lengths[1]}
 ix2_bc = periodic
 ox2_bc = periodic
-nx3 = {cells}
+nx3 = {cells[2]}
 x3min = 0.0
-x3max = 1.0
+x3max = {lengths[2]}
 ix3_bc = periodic
 ox3_bc = periodic
 
@@ -149,6 +154,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--mode", nargs=3, type=int, required=True,
                    metavar=("N1", "N2", "N3"))
+    p.add_argument("--lengths", nargs=3, type=float, default=(1.,1.,1.),
+                   metavar=("L1", "L2", "L3"))
     p.add_argument("--normal", type=int, choices=(1, 2, 3), required=True)
     p.add_argument("--n", type=int, choices=(32, 64, 128), required=True)
     p.add_argument("--kind", choices=("uniform", "smr_on", "smr_off"), required=True)
@@ -162,13 +169,15 @@ def main():
     a = p.parse_args()
     if not any(a.mode):
         p.error("Fourier vector cannot be zero")
+    if any(length<=0 for length in a.lengths):
+        p.error("All lengths must be positive")
     if a.out.exists():
         raise FileExistsError(a.out)
     a.out.mkdir(parents=True)
     name = f"m{'_'.join(str(v) for v in a.mode)}_s{a.normal}_n{a.n}_{a.kind}"
     inp = a.out / "input.used"
     inp.write_text(input_text(a.mode, a.normal-1, a.n, a.kind,
-                              a.block_size, a.dt, a.tlim, name))
+                              a.block_size, a.dt, a.tlim, name, a.lengths))
     env = os.environ.copy()
     for key in list(env):
         if key.startswith("ATHENA_NRFLD_"):
@@ -194,6 +203,7 @@ def main():
                 if k.startswith("ATHENA_NRFLD_")}, "returncode": done.returncode,
                 "wall_seconds": time.time()-started, "input_sha256": sha(inp),
                 "binary_sha256": sha(a.binary), "mode": a.mode,
+                "lengths": a.lengths,
                 "slab_normal": a.normal, "root_n": a.n, "kind": a.kind,
                 "meshblock_size": a.block_size, "dt": a.dt, "tlim": a.tlim,
                 "subface_ledger": a.subface_ledger,

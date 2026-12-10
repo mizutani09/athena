@@ -182,12 +182,9 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
           || cosine_axis_mask > 7
           || (cosine_mode_n[0] == 0 && cosine_mode_n[1] == 0
               && cosine_mode_n[2] == 0)
-          || (cosine_mode_n[0] != 0 && (mesh_size.x1min != 0.0
-              || mesh_size.x1max != 1.0))
-          || (cosine_mode_n[1] != 0 && (mesh_size.x2min != 0.0
-              || mesh_size.x2max != 1.0 || mesh_size.nx2 == 1))
-          || (cosine_mode_n[2] != 0 && (mesh_size.x3min != 0.0
-              || mesh_size.x3max != 1.0 || mesh_size.nx3 == 1))))
+          || (cosine_mode_n[0] != 0 && mesh_size.nx1 == 1)
+          || (cosine_mode_n[1] != 0 && mesh_size.nx2 == 1)
+          || (cosine_mode_n[2] != 0 && mesh_size.nx3 == 1)))
       || (exact_cosine_mode && (density_low != density_high
           || transverse_amplitude != 0.0
           || (profile_axis == 2 && mesh_size.nx2 == 1)
@@ -292,15 +289,20 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
                   *std::cos(wave*distance);
         } else if (oblique_cosine_mode) {
           // Exact 3-D cell average of the separable Fourier factor.
-          // Signed integer mode numbers make k=2pi*(n1,n2,n3) periodic
-          // on the unit cube. Zero components do not contribute.
+          // Integer mode numbers make each component periodic over its
+          // own domain length, including rational-aspect-ratio boxes.
           Real phase=0.0, average=1.0;
           const Real centers[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
           const Real widths[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
+          const Real minima[3]={domain.x1min,domain.x2min,domain.x3min};
+          const Real lengths[3]={domain.x1max-domain.x1min,
+              domain.x2max-domain.x2min,domain.x3max-domain.x3min};
           for (int axis=0; axis<3; ++axis) {
             if (cosine_mode_n[axis] == 0) continue;
-            phase += 2.0*PI*cosine_mode_n[axis]*centers[axis];
-            const Real argument=PI*cosine_mode_n[axis]*widths[axis];
+            phase += 2.0*PI*cosine_mode_n[axis]
+                *(centers[axis]-minima[axis])/lengths[axis];
+            const Real argument=PI*cosine_mode_n[axis]
+                *widths[axis]/lengths[axis];
             average *= std::sin(argument)/argument;
           }
           prfld->u_rad(k,j,i) = erad_background
