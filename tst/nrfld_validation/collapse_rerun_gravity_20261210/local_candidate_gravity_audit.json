@@ -1,0 +1,39 @@
+[
+  {
+    "path": "/home/kosuke/simulation/test/collapse_rerun_gravity_20261210/baseline/output_local_candidate/collapse_rotmhd_table.prim.00002.athdf",
+    "cycle": 5,
+    "blocks": 120,
+    "four_pi_G_code": 1.8770092453262873e-07,
+    "rms_defect_over_source": 9.195858155403221e-14,
+    "core_5au_rms_defect_over_source": null,
+    "core_0p05au_rms_defect_over_source": null,
+    "max_abs_defect": [
+      3.80535109173735e-19,
+      [
+        5812.5,
+        -5812.5,
+        -5812.5
+      ]
+    ],
+    "rho_peak": [
+      5.292841911315918,
+      [
+        -1406.25,
+        -1593.75,
+        -1406.25
+      ],
+      1,
+      187.5
+    ],
+    "potential_min": [
+      -4.402249336242676,
+      [
+        -93.75,
+        -93.75,
+        -93.75
+      ]
+    ],
+    "center_of_mass_au": {},
+    "peak_distance_over_dx": 13.592277219068187
+  }
+]

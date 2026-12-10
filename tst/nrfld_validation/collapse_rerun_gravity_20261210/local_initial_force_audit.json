@@ -1,0 +1,116 @@
+[
+  {
+    "path": "baseline/output_local1/collapse_rotmhd_table.prim.00000.athdf",
+    "cycle": 0,
+    "dx_AU": 187.5,
+    "rho_core_code": 5.251585483551025,
+    "enclosed_mass_code": 595219232806.3099,
+    "phi_center_code": -4.441701412200928,
+    "bands": {
+      "500_1000_AU": {
+        "cells": 536,
+        "vector_error_median": 0.00018620809003409638,
+        "vector_error_p95": 0.00030542588862917286,
+        "radial_force_ratio_median": 1.0000142110249117
+      },
+      "1000_2000_AU": {
+        "cells": 4416,
+        "vector_error_median": 0.0006952679054144002,
+        "vector_error_p95": 0.0015000991392015194,
+        "radial_force_ratio_median": 1.0001480890461307
+      },
+      "2000_2500_AU": {
+        "cells": 4912,
+        "vector_error_median": 0.0011512865441897313,
+        "vector_error_p95": 0.0029768966856231916,
+        "radial_force_ratio_median": 1.0004223110446349
+      },
+      "3500_4500_AU": {
+        "cells": 1848,
+        "vector_error_median": 0.005171132869651658,
+        "vector_error_p95": 0.006208930216076764
+      },
+      "4500_5500_AU": {
+        "cells": 5784,
+        "vector_error_median": 0.003262965850560559,
+        "vector_error_p95": 0.006063113576396362
+      }
+    }
+  },
+  {
+    "path": "fixed8/output_local1/collapse_rotmhd_table.prim.00000.athdf",
+    "cycle": 0,
+    "dx_AU": 187.5,
+    "rho_core_code": 5.251585483551025,
+    "enclosed_mass_code": 595219232806.3099,
+    "phi_center_code": -4.441701412200928,
+    "bands": {
+      "500_1000_AU": {
+        "cells": 536,
+        "vector_error_median": 0.00018620809003409638,
+        "vector_error_p95": 0.0003083168684281085,
+        "radial_force_ratio_median": 1.0000105143743583
+      },
+      "1000_2000_AU": {
+        "cells": 4416,
+        "vector_error_median": 0.0006956032263442248,
+        "vector_error_p95": 0.0015000991392015194,
+        "radial_force_ratio_median": 1.0001480890461307
+      },
+      "2000_2500_AU": {
+        "cells": 4912,
+        "vector_error_median": 0.0011512865441897313,
+        "vector_error_p95": 0.0029778293360566595,
+        "radial_force_ratio_median": 1.000422356011154
+      },
+      "3500_4500_AU": {
+        "cells": 1848,
+        "vector_error_median": 0.005170800558027563,
+        "vector_error_p95": 0.006209599563866087
+      },
+      "4500_5500_AU": {
+        "cells": 5784,
+        "vector_error_median": 0.003262965850560559,
+        "vector_error_p95": 0.006063113576396362
+      }
+    }
+  },
+  {
+    "path": "mporder4/output_local1/collapse_rotmhd_table.prim.00000.athdf",
+    "cycle": 0,
+    "dx_AU": 187.5,
+    "rho_core_code": 5.251585483551025,
+    "enclosed_mass_code": 595219232806.3099,
+    "phi_center_code": -4.441707611083984,
+    "bands": {
+      "500_1000_AU": {
+        "cells": 536,
+        "vector_error_median": 0.00018294796195380907,
+        "vector_error_p95": 0.0003083168684281085,
+        "radial_force_ratio_median": 1.0000105143743583
+      },
+      "1000_2000_AU": {
+        "cells": 4416,
+        "vector_error_median": 0.0006962067829355663,
+        "vector_error_p95": 0.0015000991392015194,
+        "radial_force_ratio_median": 1.0001494476042032
+      },
+      "2000_2500_AU": {
+        "cells": 4912,
+        "vector_error_median": 0.0011506154823877584,
+        "vector_error_p95": 0.0029778293360566595,
+        "radial_force_ratio_median": 1.0004231204419782
+      },
+      "3500_4500_AU": {
+        "cells": 1848,
+        "vector_error_median": 0.005161739984359652,
+        "vector_error_p95": 0.006199093876739769
+      },
+      "4500_5500_AU": {
+        "cells": 5784,
+        "vector_error_median": 0.0032548288280480776,
+        "vector_error_p95": 0.006038411796079699
+      }
+    }
+  }
+]

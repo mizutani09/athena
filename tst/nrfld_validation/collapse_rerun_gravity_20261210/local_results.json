@@ -1,0 +1,109 @@
+{
+  "source_commit": "f173246c045a6bab40d7fb602157be3df23f40e0",
+  "one_cycle": {
+    "baseline": {
+      "pass": true,
+      "newton_converged": 1,
+      "fgmres_iterations": [
+        109,
+        101,
+        140
+      ],
+      "defect_source_rms": 9.177447021733036e-14,
+      "wall": "1:17.44",
+      "peak_rss_kib": 900492
+    },
+    "fixed8": {
+      "pass": true,
+      "newton_converged": 1,
+      "fgmres_iterations": [
+        109,
+        101,
+        136
+      ],
+      "defect_source_rms": 6.865237444709298e-06,
+      "wall": "0:41.88",
+      "peak_rss_kib": 900316
+    },
+    "mporder4": {
+      "pass": true,
+      "newton_converged": 1,
+      "fgmres_iterations": [
+        109,
+        101,
+        133
+      ],
+      "defect_source_rms": 9.11408100169102e-14,
+      "wall": "0:43.03",
+      "peak_rss_kib": 900252
+    }
+  },
+  "five_cycle": {
+    "base5": {
+      "pass": true,
+      "newton_converged": 5,
+      "fgmres_iterations": [
+        109,
+        101,
+        140,
+        105,
+        100,
+        102,
+        86,
+        59,
+        57,
+        57,
+        117,
+        71,
+        75,
+        77,
+        89,
+        38,
+        28,
+        28
+      ],
+      "mass_drift_relative": -7.367242985627666e-13,
+      "jeans_min_final": 30.20938517575187,
+      "wall": "2:38.83",
+      "peak_rss_kib": 904380
+    },
+    "candidate": {
+      "pass": true,
+      "newton_converged": 5,
+      "fgmres_iterations": [
+        109,
+        101,
+        140,
+        105,
+        100,
+        102,
+        86,
+        59,
+        57,
+        57,
+        117,
+        71,
+        75,
+        77,
+        89,
+        38,
+        28,
+        28
+      ],
+      "mass_drift_relative": -7.367242985627666e-13,
+      "jeans_min_final": 30.20938517575187,
+      "wall": "3:28.63",
+      "peak_rss_kib": 904112
+    }
+  },
+  "candidate_vs_base_c5_max_abs": {
+    "dens": 0.0,
+    "Tgas_K": 0.0,
+    "phi": 0.0,
+    "defect-phi": 0.0,
+    "Er": 0.0,
+    "Bcc1": 0.0,
+    "Bcc2": 0.0,
+    "Bcc3": 0.0
+  }
+}

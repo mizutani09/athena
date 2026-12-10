@@ -1,0 +1,113 @@
+[
+  {
+    "path": "baseline/output_local1/collapse_rotmhd_table.prim.00002.athdf",
+    "cycle": 1,
+    "blocks": 120,
+    "four_pi_G_code": 1.8770092453262873e-07,
+    "rms_defect_over_source": 9.177447021733036e-14,
+    "core_5au_rms_defect_over_source": null,
+    "core_0p05au_rms_defect_over_source": null,
+    "max_abs_defect": [
+      5.370188885592264e-19,
+      [
+        -93.75,
+        93.75,
+        1593.75
+      ]
+    ],
+    "rho_peak": [
+      5.258101463317871,
+      [
+        -1406.25,
+        -843.75,
+        -2156.25
+      ],
+      1,
+      187.5
+    ],
+    "potential_min": [
+      -4.434391498565674,
+      [
+        -93.75,
+        -93.75,
+        -93.75
+      ]
+    ],
+    "center_of_mass_au": {},
+    "peak_distance_over_dx": 14.44818327679989
+  },
+  {
+    "path": "fixed8/output_local1/collapse_rotmhd_table.prim.00002.athdf",
+    "cycle": 1,
+    "blocks": 120,
+    "four_pi_G_code": 1.8770092453262873e-07,
+    "rms_defect_over_source": 6.865237444709298e-06,
+    "core_5au_rms_defect_over_source": null,
+    "core_0p05au_rms_defect_over_source": null,
+    "max_abs_defect": [
+      1.1151159856614967e-10,
+      [
+        5812.5,
+        -5812.5,
+        -5812.5
+      ]
+    ],
+    "rho_peak": [
+      5.258101463317871,
+      [
+        -1406.25,
+        -843.75,
+        -2156.25
+      ],
+      1,
+      187.5
+    ],
+    "potential_min": [
+      -4.434391498565674,
+      [
+        -93.75,
+        -93.75,
+        -93.75
+      ]
+    ],
+    "center_of_mass_au": {},
+    "peak_distance_over_dx": 14.44818327679989
+  },
+  {
+    "path": "mporder4/output_local1/collapse_rotmhd_table.prim.00002.athdf",
+    "cycle": 1,
+    "blocks": 120,
+    "four_pi_G_code": 1.8770092453262873e-07,
+    "rms_defect_over_source": 9.11408100169102e-14,
+    "core_5au_rms_defect_over_source": null,
+    "core_0p05au_rms_defect_over_source": null,
+    "max_abs_defect": [
+      3.970466940254533e-19,
+      [
+        281.25,
+        -1031.25,
+        -656.25
+      ]
+    ],
+    "rho_peak": [
+      5.258101463317871,
+      [
+        -1406.25,
+        -843.75,
+        -2156.25
+      ],
+      1,
+      187.5
+    ],
+    "potential_min": [
+      -4.434394836425781,
+      [
+        -93.75,
+        -93.75,
+        -93.75
+      ]
+    ],
+    "center_of_mass_au": {},
+    "peak_distance_over_dx": 14.44818327679989
+  }
+]
