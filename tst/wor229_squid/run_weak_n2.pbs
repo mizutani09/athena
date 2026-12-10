@@ -1,0 +1,8 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 2
+#PBS -l cpunum_job=76,elapstim_req=01:00:00
+export WOR229_NODES=2
+exec bash "${PBS_O_WORKDIR:?}/run_weak_body.sh"

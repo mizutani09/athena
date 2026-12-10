@@ -1,0 +1,62 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=76,elapstim_req=01:00:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+test "$(cat source.commit)" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+test "$(sha256sum athinput.weak64 | cut -d' ' -f1)" = 36971952472603f3f5e650e4a2879d365019d120a715e827433dbea7e7e1e012
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+job="$root/build_pilot_${PBS_JOBID:?}"
+mkdir -p "$job" "$root/build" "$root/bin"
+date -Ins > "$job/start.txt"
+hostname > "$job/hostname.txt"
+lscpu > "$job/lscpu.txt"
+free -h > "$job/memory.txt"
+module list > "$job/modules.txt" 2>&1
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+qstat -f "$PBS_JOBID" > "$job/qstat.txt" || true
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+sha256sum athinput.weak64 source.tar.gz > "$job/source_input.sha256"
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+for variant in hd mhd mhd_fld; do
+  work="$root/build/$variant"
+  mkdir -p "$work"
+  cp -a "$root/source/." "$work/"
+  cd "$work"
+  common=(--prob=nrfld_lis_performance_ideal --eos=adiabatic --coord=cartesian
+          -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix"
+          --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3)
+  case "$variant" in
+    hd) python3 configure.py "${common[@]}" --flux=hllc > "$job/configure_hd.log" 2>&1 ;;
+    mhd) python3 configure.py "${common[@]}" -b --flux=hlld > "$job/configure_mhd.log" 2>&1 ;;
+    mhd_fld) python3 configure.py "${common[@]}" -b --flux=hlld_fld -nrmgfld > "$job/configure_mhd_fld.log" 2>&1 ;;
+  esac
+  make -j16 > "$job/build_${variant}.log" 2>&1
+  cp bin/athena "$root/bin/$variant"
+  sha256sum "$root/bin/$variant" > "$job/${variant}.sha256"
+  "$root/bin/$variant" -c > "$job/${variant}.config.txt"
+  run="$job/pilot_$variant"
+  mkdir -p "$run"
+  cd "$run"
+  date -Ins > start.txt
+  /usr/bin/time -f 'elapsed_s=%e maxrss_kb=%M' -o resources.txt \
+    mpirun ${NQSV_MPIOPTS:?} -np 1 "$root/bin/$variant" \
+      -i "$root/athinput.weak64" time/nlim=4 \
+      mesh/nx1=64 mesh/nx2=64 mesh/nx3=64 \
+      output1/dcycle=1 output2/dcycle=4 \
+      > stdout.log 2> stderr.log
+  date -Ins > end.txt
+  grep -q 'Terminating on cycle limit' stdout.log
+  test -f performance_rank0.json
+  test -f final_weak64.hst
+  sha256sum stdout.log final_weak64.hst performance_rank0.json > outputs.sha256
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

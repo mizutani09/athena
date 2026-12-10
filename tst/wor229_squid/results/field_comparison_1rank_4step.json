@@ -1,0 +1,60 @@
+{
+  "xd": "tst/wor229_squid/results/xd_pilot/final_weak64.prim.00002.athdf",
+  "squid": "tst/wor229_squid/results/squid_build_pilot/final_weak64.prim.00002.athdf",
+  "fields": {
+    "rho": {
+      "max_abs_delta": 4.547473508864641e-13,
+      "max_relative_to_xd_peak": 4.331679236130453e-16,
+      "xd_min": 950.1817390613762,
+      "squid_min": 950.1817390613762
+    },
+    "press": {
+      "max_abs_delta": 4.547473508864641e-13,
+      "max_relative_to_xd_peak": 7.427600170023045e-16,
+      "xd_min": 587.7374733608527,
+      "squid_min": 587.7374733608527
+    },
+    "vel1": {
+      "max_abs_delta": 1.0362389318472297e-17,
+      "max_relative_to_xd_peak": 3.405767142871228e-13,
+      "xd_min": -3.0426006487737434e-05,
+      "squid_min": -3.0426006487733053e-05
+    },
+    "vel2": {
+      "max_abs_delta": 1.0749695133604326e-17,
+      "max_relative_to_xd_peak": 3.533063714695808e-13,
+      "xd_min": -3.042598719318556e-05,
+      "squid_min": -3.042598719318099e-05
+    },
+    "vel3": {
+      "max_abs_delta": 1.0167783498840621e-17,
+      "max_relative_to_xd_peak": 3.3418113839356473e-13,
+      "xd_min": -3.0425964636178943e-05,
+      "squid_min": -3.042596463617398e-05
+    },
+    "Er": {
+      "max_abs_delta": 1.6653345369377348e-15,
+      "max_relative_to_xd_peak": 2.5237716254436227e-15,
+      "xd_min": 0.6598585611680498,
+      "squid_min": 0.6598585611680513
+    },
+    "Bcc1": {
+      "max_abs_delta": 4.440892098500626e-16,
+      "max_relative_to_xd_peak": 2.5639476331940623e-16,
+      "xd_min": 1.7320488498681033,
+      "squid_min": 1.7320488498681033
+    },
+    "Bcc2": {
+      "max_abs_delta": 4.440892098500626e-16,
+      "max_relative_to_xd_peak": 4.4408876049020863e-16,
+      "xd_min": 0.9999988634260394,
+      "squid_min": 0.9999988634260394
+    },
+    "Bcc3": {
+      "max_abs_delta": 8.358488036280934e-18,
+      "max_relative_to_xd_peak": 6.963224091270281e-11,
+      "xd_min": -1.200376137077056e-07,
+      "squid_min": -1.2003761370787942e-07
+    }
+  }
+}
