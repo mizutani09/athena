@@ -1,0 +1,14 @@
+run_name,root_n,kind,mpi_ranks,returncode,reason,remote_path
+m-1_-1_1_l1p75_1p75_1_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m-1_-1_1_l1p75_1p75_1_s1_n64_uniform
+m-1_1_-1_l1p75_1_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m-1_1_-1_l1p75_1_1p75_s1_n64_uniform
+m-1_1_1_l1p75_1_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m-1_1_1_l1p75_1_1p75_s1_n64_uniform
+m-1_1_1_l1p75_1p75_1_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m-1_1_1_l1p75_1p75_1_s1_n64_uniform
+m1_-1_-1_l1_1p75_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_-1_-1_l1_1p75_1p75_s1_n64_uniform
+m1_-1_1_l1_1p75_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_-1_1_l1_1p75_1p75_s1_n64_uniform
+m1_-1_1_l1p75_1p75_1_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_-1_1_l1p75_1p75_1_s1_n64_uniform
+m1_1_-1_l1_1p75_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_-1_l1_1p75_1p75_s1_n64_uniform
+m1_1_-1_l1p75_1_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_-1_l1p75_1_1p75_s1_n64_uniform
+m1_1_1_l1_1p75_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_1_l1_1p75_1p75_s1_n64_uniform
+m1_1_1_l1p75_1_1p75_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_1_l1p75_1_1p75_s1_n64_uniform
+m1_1_1_l1p75_1p75_1_s1_n64_uniform,64,uniform,16,4,Intel MPI invalid tag from local MeshBlock ID at 16 ranks,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_1_l1p75_1p75_1_s1_n64_uniform
+m1_1_1_l1_1p75_1p75_s1_n128_smr_on,128,smr_on,32,Slurm TIMEOUT,N=128 pilot reached t=0.0005 (2/12 steps) in 1 hour; no final solution,/work/mizutaniks/wor216_volume_20261211/runs/m1_1_1_l1_1p75_1p75_s1_n128_smr_on

@@ -38,6 +38,7 @@ def main():
     errors=read(root/'role_errors.csv') if (root/'role_errors.csv').exists() else []
     comparisons=read(root/'on_off_comparisons.csv') if (root/'on_off_comparisons.csv').exists() else []
     orders=read(root/'convergence_orders.csv') if (root/'convergence_orders.csv').exists() else []
+    regions=read(root/'regional_errors.csv') if (root/'regional_errors.csv').exists() else []
     orbits=read(a.orbits) if a.orbits.exists() else []
     counts=Counter(int(r['root_n']) for r in summary)
     gate=sum(r['all_pass']=='True' for r in quality)
@@ -45,6 +46,18 @@ def main():
     max_energy=max(float(r['max_energy_relative_drift']) for r in summary)
     max_face=max(float(r['max_patch_mismatch_over_DAk'] or 0) for r in summary)
     min_er=min(float(r['min_Er']) for r in summary)
+    smr_orders=[float(r['order']) for r in orders if r['kind']!='uniform']
+    uniform_orders=[float(r['order']) for r in orders if r['kind']=='uniform']
+    by_name={r['run_name']:r for r in summary}
+    primary_band={}
+    for kind in ('smr_on','smr_off'):
+        fractions=[]
+        for r in regions:
+            if r['region']!='interface_band' or r['kind']!=kind or int(r['root_n'])!=64:continue
+            case=by_name[r['run_name']]
+            if float(case[f'length{case["slab_normal"]}'])==1.:
+                fractions.append(float(r['fraction_of_global_L1']))
+        primary_band[kind]=statistics.mean(fractions) if fractions else float('nan')
     box_rows=[]
     directions=sorted({(tuple(int(r[f'mode_n{i}']) for i in (1,2,3)),
                         tuple(float(r[f'length{i}']) for i in (1,2,3)))
@@ -90,6 +103,10 @@ def main():
     rate=.06245676208333333*(2*math.pi)**2*(1+2*(4/7)**2)
     tau=1/rate
     decay=(1+rate*.00025)**-12
+    pilot_note=('N=128 pilot（XD job 362010）は1時間で2/12 step、t=0.0005まで進み、'
+                '時間制限で終了した。完了した2 stepは収束したが、最終時刻の解がないため'
+                '空間収束や品質判定には含めない。最大RSSはSlurm報告で132,702,076 K。'
+                if counts[128]==0 else '')
     html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOR-216 · 波数3成分の固定SMR拡散</title><style>
 @font-face{{font-family:WORJP;src:url(data:font/woff2;base64,{font}) format("woff2")}}
@@ -118,10 +135,14 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <section><h2>数値結果</h2><p>global volume-weighted absolute L1。off/onが大きいほど接線再構成が誤差を下げた。uniformは法線の概念がないため一方向につき1条件。</p>
 <div class="scroll"><table><thead><tr><th>root N</th><th>SMR界面法線の役割</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th><th>on/off方向数</th></tr></thead><tbody>{''.join(role_rows)}</tbody></table></div>
 <h3>観測収束次数</h3><div class="scroll"><table><thead><tr><th>法線の役割</th><th>格子</th><th>root N</th><th>次数p</th><th>方向数</th></tr></thead><tbody>{order_rows}</tbody></table></div></section>
+<section><h2>誤差の読み方</h2><p>N=32→64の二点で測った次数はuniformで{uniform_orders[0]:.3f}、SMRで{min(smr_orders):.3f}～{max(smr_orders):.3f}。uniformはほぼ2次だが、今回のSMRの二点だけから漸近的2次精度を主張しない。</p>
+<p>N=64の主軸法線では、各界面から2/N以内のbandは領域体積の12.5%で、全絶対L1誤差の{100*primary_band['smr_on']:.1f}%（再構成on）、{100*primary_band['smr_off']:.1f}%（off）を含む。界面での誤差集中が全体誤差に影響する。一方、横方向法線の改善は広い領域へ分布する。</p></section>
 <section><h2>数値的健全性・限界</h2><p>判定合格{gate}/{len(quality)}。最小Er={min_er:.6f}、最大相対総Er変動={max_energy:.2e}、共有粗細face flux不一致をDA|k|で割った最大値={max_face:.2e}。回転後の場差は最大{max_rotation:.2e}。すべて保存されたsolver logとHDFで評価した。</p>
+<p>N=64の16-rank uniform試行12件はMPI tag上限で開始時に失敗した。同じ物理入力、binary、MeshBlockで32 ranksへ変更して再実行し、成功した各方向の解だけを数値比較に採用した。失敗記録はXD rawに保持した。</p>
+<p>{pilot_note}</p>
 <p class="note">以前の平面波は主軸から29.745°で、今回の三次元波は38.942°。|k|と拡散時間が異なるため、誤差の絶対値が一致する必要はない。各々の参照解との収束と、同等な三次元配置を回した時の一致を評価する。一定係数・固定SMRの結論を変動opacityや動的AMRへ一般化しない。</p></section>
 <section><h2>再現資料</h2><p>verification source tree: <code>{escape(', '.join(source_trees))}</code>。実行binary SHA: <code>{escape(', '.join(binary_shas))}</code>。入力、source commit、binary SHA、wall time、環境フラグは各runの<code>command.json</code>と<code>input.used</code>。XD raw: <code>/work/mizutaniks/wor216_volume_20261211/runs/</code>、local raw: <code>/home/kosuke/simulation/wor216_volume_runs_20261211/</code>。</p>
-<p>数値表: <a href="summary.csv">summary.csv</a>、<a href="role_errors.csv">role_errors.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>。</p></section>
+<p>数値表: <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="role_errors.csv">role_errors.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="excluded_attempts.csv">excluded_attempts.csv</a>。</p></section>
 </main></body></html>'''
     a.out.write_text(html)
     print(a.out,'bytes',len(html))

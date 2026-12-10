@@ -79,8 +79,8 @@ def spatial_maps(rows,out):
     n,by=chosen
     errors={kind:map_from_hdf(by[kind],True) for kind in ('uniform','smr_on','smr_off')}
     final=map_from_hdf(by['smr_on'],False)
-    slices=(('x–y at z=0',lambda a:a[:,:,0].T,(0,1,0,1.75),'x','y'),
-            ('y–z at x=0.5',lambda a:a[a.shape[0]//2,:,:].T,(0,1.75,0,1.75),'y','z'))
+    slices=(('x–y: first z layer',lambda a:a[:,:,0].T,(0,1,0,1.75),'x','y'),
+            ('y–z: near x=0.5',lambda a:a[a.shape[0]//2,:,:].T,(0,1.75,0,1.75),'y','z'))
     maxerr=max(float(np.max(abs(v))) for v in errors.values())
     floor=maxerr*1e-6
     norm=LogNorm(vmin=floor,vmax=maxerr)
@@ -150,6 +150,13 @@ def convergence(rows,out):
     markers={'uniform':'o','smr_on':'s','smr_off':'^'}
     fig,axs=plt.subplots(1,2,figsize=(8.0,3.5),constrained_layout=True)
     for ax,slab_role in zip(axs,roles):
+        guide_start=[float(r['L1']) for r in rows if int(r['root_n'])==32
+                     and r['kind']=='smr_on' and role(r)==slab_role]
+        if guide_start:
+            baseline=.65*sum(guide_start)/len(guide_start)
+            guide_x=np.array([64.,128.])
+            ax.loglog(guide_x,baseline*(guide_x/64.)**-2,'k:',lw=1.0,
+                      label=r'$p=2$ guide')
         for kind in ('uniform','smr_on','smr_off'):
             series=[]
             for n in (32,64,128):

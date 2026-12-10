@@ -89,6 +89,82 @@ used only as a separate trend comparison; its wave vector magnitude differs.
 
 ## Results and adoption
 
-This section will record the full coverage, quality gates, role-wise spatial
-orders, tangential reconstruction improvement, rotation mismatch, numerical
-limitations, and paper recommendation once the queued matrix is complete.
+The full N=32 and N=64 matrices completed with 84 unique numerical conditions
+each. At N=64 there are 85 successful attempts because one 32-rank uniform
+control was repeated; the final numerical summary keeps one result for that
+condition. Twelve failed 16-rank uniform attempts are listed in
+`results/excluded_attempts.csv` and remain on XD.
+
+The N=128 SMR-on pilot (XD job 362010, 32 MPI ranks, block side 16) reached
+only `t=0.0005`, or 2/12 fixed steps, in the one-hour allocation before Slurm
+terminated it. Both completed steps converged in one Newton iteration and
+eight FGMRES iterations, with relative FGMRES residuals
+`2.37e-11` and `1.41e-11`. Slurm reported MaxRSS `132,702,076 K` for the
+MPI job step. Its incomplete field is not included in any final-time error,
+convergence order, or quality gate. The partial logs and history are saved at
+`/home/kosuke/simulation/wor216_volume_runs_20261211/n128_pilot_partial/`;
+the full initial HDF remains in the XD raw directory. At this rate a full
+N=128 matrix would require a substantially larger resource allocation, so
+this study's systematic spatial comparison uses N=32 and N=64.
+
+The combined gate passed **168/168** unique completed conditions. Every run
+had twelve converged Newton solves and twelve converged FGMRES solves; the
+maximum Newton count per step was one. Across the matrix, the largest true
+FGMRES relative residual recorded in the solver logs was `8.54e-11` against
+the `1e-10` target. The largest final nonlinear L2 residual was `6.57e-16`.
+The initial cell-average error was at most `4.44e-16`, the minimum radiation
+energy was `0.9506138796`, and the maximum relative total-radiation-energy
+drift was `4.35e-15`. The largest coarse/fine common-face mismatch normalized
+by `DA|k|` was `2.45e-14`. There was no unexpected tangential fallback.
+
+| Grid and slab normal | N=32 mean L1 | N=64 mean L1 | Observed p |
+|---|---:|---:|---:|
+| Uniform, finest spacing everywhere | 2.26215e-7 | 5.65934e-8 | 1.999 |
+| SMR on, primary-wave-axis normal | 4.02420e-6 | 1.21501e-6 | 1.728 |
+| SMR off, primary-wave-axis normal | 7.41001e-6 | 2.12870e-6 | 1.799 |
+| SMR on, transverse-wave-axis normal | 1.15092e-6 | 3.30448e-7 | 1.800 |
+| SMR off, transverse-wave-axis normal | 4.68598e-6 | 1.29672e-6 | 1.853 |
+
+Here `on` and `off` refer only to the tangential coarse/fine reconstruction;
+the common-face flux, center distance, diffusion coefficient, and solver are
+the same. At N=64, turning it on reduces global L1 by a factor of `1.752`
+for the 12 primary-normal configurations and `3.924` for the 24
+transverse-normal configurations. All symmetry-related directions in each
+role have equal L1 to within approximately `3.5e-18` across the full matrix.
+After coordinate permutation/reflection, the maximum complete final-field
+difference is `1.78e-15`; all SMR orbits are within `2.22e-16`. The uniformly
+discretized control reaches the expected two-point second-order rate. The
+SMR two-point rates are **1.73–1.85**, so this 3D extension does not by
+itself establish asymptotic second-order convergence at a coarse/fine
+interface. The queued representative N=128 retry (XD job `362246`) may help
+resolve the finer-grid trend; it is not part of the full 12-direction matrix.
+
+The error map shows a pronounced ridge at the two interfaces when their
+normal is the primary wave axis. For the N=64 primary-normal SMR-on group,
+the band within `2/N` of each face contains `12.5%` of the volume but
+`84.7%` of the global absolute-L1 error. The same band's contribution is
+`90.9%` with tangential reconstruction off. For transverse-normal slabs the
+band contains `7.14%` of the volume and only `1.95%` (on) or `1.57%` (off)
+of the global error; their reconstruction effect is distributed over the
+domain. These bands shrink with N and are used for localization, not as a
+separate global convergence-order claim.
+
+The self-contained overview is `results/index.html`. Figures are
+`results/volume_setup.pdf`, `volume_spatial_error.pdf`,
+`volume_orientation_matrix.pdf`, `volume_spatial_convergence.pdf`,
+`rotation_overlap.pdf`, and `volume_vs_planar.pdf`. Their PNG counterparts,
+full condition-level `summary.csv`, `regional_errors.csv`, `quality_gate.csv`,
+`on_off_comparisons.csv`, `convergence_orders.csv`, `rotation_pairs.csv`,
+`orbit_summary.csv`, and `excluded_attempts.csv` are in the same directory.
+The earlier planar result has a different `|k|` and decay time; its absolute
+error is not a matched control for this 3D wave.
+
+**Paper recommendation:** this result is suitable as supplementary evidence
+that the fixed-SMR operator preserves total radiation energy and common-face
+flux and respects coordinate permutation/reflection to roundoff for a smooth
+3D Fourier mode. It also demonstrates that tangential reconstruction lowers
+error at both slab-normal roles. Do not replace the existing Section 3.5
+adoption figure or claim a measured second-order SMR rate in 3D until the
+author has reviewed the sub-second-order two-point slopes and the optional
+finer-grid representative. No production solver or manuscript file was
+changed.
