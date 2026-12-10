@@ -261,7 +261,8 @@ Mesh::Mesh(ParameterInput *pin, int mesh_test) :
     if ((input_recon == "2") || (input_recon == "2c")) {
       xorder = 2;
     } else if ((input_recon == "3") || (input_recon == "3c")
-               || (input_recon == "3f") || (input_recon == "wenoz")) {
+               || (input_recon == "3f") || (input_recon == "wenoz")
+               || (input_recon == "wenomz")) {
       xorder = 3;
     } else if ((input_recon == "4") || (input_recon == "4c")) {
       xorder = 4;

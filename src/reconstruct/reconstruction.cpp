@@ -69,6 +69,9 @@ Reconstruction::Reconstruction(MeshBlock *pmb, ParameterInput *pin) :
   } else if (input_recon == "wenoz") {
     xorder = 3;
     rec3m = REC3METHOD::WENOZ;
+  } else if (input_recon == "wenomz") {
+    xorder = 3;
+    rec3m = REC3METHOD::WENOMZ;
   } else if ((input_recon == "4") || (input_recon == "4c")) {
     // Full 4th-order scheme for hydro or MHD on uniform Cartesian grids
     xorder = 4;
@@ -100,12 +103,12 @@ Reconstruction::Reconstruction(MeshBlock *pmb, ParameterInput *pin) :
               << "The combination of general EOS and xorder > 2 has documented bugs"
               << " in some cases." << std::endl;
   }
-  if (rec3m == REC3METHOD::WENOZ &&
+  if ((rec3m == REC3METHOD::WENOZ || rec3m == REC3METHOD::WENOMZ) &&
       (std::strcmp(COORDINATE_SYSTEM, "cartesian") != 0 ||
        pmb->block_size.x1rat != 1.0 || pmb->block_size.x2rat != 1.0 ||
        pmb->block_size.x3rat != 1.0)) {
     std::stringstream msg;
-    msg << "### FATAL ERROR: wenoz comparison supports uniform Cartesian grids only";
+    msg << "### FATAL ERROR: WENO comparison supports uniform Cartesian grids only";
     ATHENA_ERROR(msg);
   }
 
