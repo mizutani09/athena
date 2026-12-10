@@ -1,0 +1,88 @@
+Loading itac version 2022.2
+
+Loading PrgEnv-oneapi/2024.2
+  Loading requirement: tbb/2021.13 compiler-rt/2024.2.1 compiler/2024.2.1
+    mpi/2021.13 mkl/2024.2 debugger/2024.2.1 dpct/2024.2.0 itac/2022.2
+    advisor/2025.4 vtune/2025.8
+Currently Loaded Modulefiles:
+ 1) tbb/2021.13            7) dpct/2024.2.0
+ 2) compiler-rt/2024.2.1   8) itac/2022.2
+ 3) compiler/2024.2.1      9) advisor/2025.4
+ 4) mpi/2021.13           10) vtune/2025.8
+ 5) mkl/2024.2            11) PrgEnv-oneapi/2024.2(default)
+ 6) debugger/2024.2.1
+RUN C 64 uniform 2026-12-10T08:51:10Z
+{
+  "command": [
+    "mpirun",
+    "-np",
+    "16",
+    "/work/mizutaniks/wor216_oblique_20261210/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_uniform/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_uniform"
+  ],
+  "env": {
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1"
+  },
+  "returncode": 0,
+  "wall_seconds": 4.749811172485352,
+  "input_sha256": "4b0d9269a892dc3a5a6633ad0f1e2b09802d15cbd82bd69a1e05cdcb0a1fb19e",
+  "binary_sha256": "4b1a2aa66796ff498670d302a846915b38517275d3274b4686a5c4b0d04823c9",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf"
+}
+RUN C 64 smr_on 2026-12-10T08:51:15Z
+{
+  "command": [
+    "mpirun",
+    "-np",
+    "16",
+    "/work/mizutaniks/wor216_oblique_20261210/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_smr_on/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_smr_on"
+  ],
+  "env": {
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1"
+  },
+  "returncode": 0,
+  "wall_seconds": 8.749586582183838,
+  "input_sha256": "9923fafee6094686ede789c7200147ec945dbd0c06be5b31197d12fcfbb5e8f4",
+  "binary_sha256": "4b1a2aa66796ff498670d302a846915b38517275d3274b4686a5c4b0d04823c9",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf"
+}
+RUN C 64 smr_off 2026-12-10T08:51:24Z
+{
+  "command": [
+    "mpirun",
+    "-np",
+    "16",
+    "/work/mizutaniks/wor216_oblique_20261210/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_smr_off/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/C_n64_smr_off"
+  ],
+  "env": {
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "0",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1"
+  },
+  "returncode": 0,
+  "wall_seconds": 8.352343797683716,
+  "input_sha256": "6e093d806b9bed416f1bec7d673e097ab39afdeb9bbad193161b58ccf9ce4845",
+  "binary_sha256": "4b1a2aa66796ff498670d302a846915b38517275d3274b4686a5c4b0d04823c9",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf"
+}
+COMPLETED C 64 2026-12-10T08:51:32Z

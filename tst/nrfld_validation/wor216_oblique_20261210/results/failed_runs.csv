@@ -1,0 +1,3 @@
+run_path,returncode,reason
+/home/kosuke/simulation/wor216_oblique_runs_20261210/D_n128_smr_on,4,MPI invalid tag from too many 8^3 MeshBlocks
+/home/kosuke/simulation/wor216_oblique_runs_20261210/D_n128_uniform,4,MPI invalid tag from too many 8^3 MeshBlocks

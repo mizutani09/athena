@@ -1,0 +1,20 @@
+Loading itac version 2022.2
+
+Loading PrgEnv-oneapi/2024.2
+  Loading requirement: tbb/2021.13 compiler-rt/2024.2.1 compiler/2024.2.1
+    mpi/2021.13 mkl/2024.2 debugger/2024.2.1 dpct/2024.2.0 itac/2022.2
+    advisor/2025.4 vtune/2025.8
+Currently Loaded Modulefiles:
+ 1) tbb/2021.13            7) dpct/2024.2.0
+ 2) compiler-rt/2024.2.1   8) itac/2022.2
+ 3) compiler/2024.2.1      9) advisor/2025.4
+ 4) mpi/2021.13           10) vtune/2025.8
+ 5) mkl/2024.2            11) PrgEnv-oneapi/2024.2(default)
+ 6) debugger/2024.2.1
+RUN D 64 uniform 2026-12-10T09:07:35Z
+Traceback (most recent call last):
+  File "tst/nrfld_validation/wor216_oblique_20261210/run_oblique.py", line 198, in <module>
+    main()
+  File "tst/nrfld_validation/wor216_oblique_20261210/run_oblique.py", line 156, in main
+    raise FileExistsError(a.out)
+FileExistsError: /work/mizutaniks/wor216_oblique_20261210/runs/D_n64_uniform_b16

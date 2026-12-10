@@ -1,0 +1,30 @@
+{
+  "command": [
+    "mpirun",
+    "-outfile-pattern",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/D_n64_smr_on_b16_v2/mpi-%r.log",
+    "-np",
+    "16",
+    "/work/mizutaniks/wor216_oblique_20261210/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/D_n64_smr_on_b16_v2/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/D_n64_smr_on_b16_v2"
+  ],
+  "env": {
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1",
+    "ATHENA_NRFLD_FACE_LOG_PREFIX": "/work/mizutaniks/wor216_oblique_20261210/runs/D_n64_smr_on_b16_v2/face_rank_"
+  },
+  "returncode": 0,
+  "wall_seconds": 44.15209722518921,
+  "input_sha256": "1325567705278f760feafdff79d65d4aefb160f4b33ef437591768f7f01621a6",
+  "binary_sha256": "180024b5bf49d298d466cb8bc09d6636262c3cad6b77194ef5ac3eb81ce917f3",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "verification_source_commit": "2edabf29575d1d4a190538e7fe8aa62ff7d6d163",
+  "verification_src_tree": "238992be59402a7bff741f782707352baacd8264",
+  "meshblock_size": 16
+}

@@ -1,0 +1,23 @@
+361640|wor216_oblique_build|M-debug|COMPLETED|0:0|00:00:20|16|16G|cna208
+361642|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:24|16|96G|cna138
+361643|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:25|16|96G|cna138
+361644|wor216_oblique_build|M-debug|COMPLETED|0:0|00:00:18|16|16G|cna208
+361645|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:26|16|96G|cna138
+361646|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:24|16|96G|cna138
+361647|wor216_oblique|M-test-a|COMPLETED|0:0|00:01:12|16|96G|cna138
+361648|wor216_oblique|M-test-a|COMPLETED|0:0|00:01:14|16|96G|cna138
+361649|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:28|16|96G|cna138
+361650|wor216_oblique|M-test-a|COMPLETED|0:0|00:00:25|16|96G|cna138
+361651|wor216_oblique|M-test-a|COMPLETED|0:0|00:01:11|16|96G|cna138
+361653|wor216_oblique|M-test-a|COMPLETED|0:0|00:02:48|16|96G|cna138
+361676|wor216_oblique|P-test-a|FAILED|4:0|00:00:08|32|192G|cnb513
+361677|wor216_oblique|P-test-a|FAILED|4:0|00:00:10|32|192G|cnb513
+361678|wor216_oblique|P-test-a|CANCELLED by 2233|0:0|00:00:00|0|192G|None assigned
+361679|wor216_oblique|P-test-a|COMPLETED|0:0|00:00:18|16|96G|cnb531
+361680|wor216_oblique|P-test-a|COMPLETED|0:0|00:00:10|16|96G|cnb531
+361681|wor216_oblique|P-test-a|CANCELLED by 2233|0:0|00:00:03|16|96G|cnb531
+361683|wor216_oblique|P-test-a|COMPLETED|0:0|00:01:25|32|192G|cnb513
+361684|wor216_oblique|P-debug|FAILED|1:0|00:00:02|16|96G|cnb580
+361685|wor216_oblique|P-debug|COMPLETED|0:0|00:01:45|16|96G|cnb580
+361687|wor216_oblique|P-test-a|COMPLETED|0:0|00:03:24|32|192G|cnb514
+361688|wor216_oblique|P-test-a|COMPLETED|0:0|00:03:36|32|192G|cnb549

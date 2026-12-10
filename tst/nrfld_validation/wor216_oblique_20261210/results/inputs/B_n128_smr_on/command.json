@@ -1,0 +1,26 @@
+{
+  "command": [
+    "mpirun",
+    "-np",
+    "16",
+    "/work/mizutaniks/wor216_oblique_20261210/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/B_n128_smr_on/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_oblique_20261210/runs/B_n128_smr_on"
+  ],
+  "env": {
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1",
+    "ATHENA_NRFLD_FACE_LOG_PREFIX": "/work/mizutaniks/wor216_oblique_20261210/runs/B_n128_smr_on/face_rank_",
+    "ATHENA_NRFLD_SUBFACE_LEDGER": "1"
+  },
+  "returncode": 0,
+  "wall_seconds": 29.938876628875732,
+  "input_sha256": "38321710bfb8fbbde6389b1aec4303dfa1f364f7fe076e5ecc60c11b81f6b631",
+  "binary_sha256": "180024b5bf49d298d466cb8bc09d6636262c3cad6b77194ef5ac3eb81ce917f3",
+  "fixed_source_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf"
+}
