@@ -204,13 +204,15 @@ def parse_run(directory, metadata):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--runs",type=Path,required=True)
+    parser.add_argument("--runs",type=Path,action="append",required=True,
+                        help="run root; repeat for local and archived XD runs")
     parser.add_argument("--out",type=Path,required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
     chosen = {}
     failures = []
-    for command in sorted(args.runs.glob("**/command.json")):
+    for command in sorted(command for root in args.runs
+                          for command in root.glob("**/command.json")):
         directory = command.parent
         info = json.loads(command.read_text())
         if info.get("tlim") != .003:

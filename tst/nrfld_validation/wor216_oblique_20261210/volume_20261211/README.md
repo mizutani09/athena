@@ -15,3 +15,9 @@ Source arithmetic and defaults are unchanged. Run metadata retains each
 input SHA, binary SHA, exact src tree, environment switches, solver logs, and
 output. This extension uses the same `run_rotation.py` and analytic BE
 cell-average reference as the planar study.
+
+XD N=64 uniform control with 16 MPI ranks hit the Intel MPI tag limit because
+the uniform mesh has more local MeshBlocks than the SMR mesh. Those failed
+attempts have no numerical result and are retained as raw provenance. Uniform
+controls are rerun at 32 ranks with the same input and binary. Numerical
+comparisons do not use wall-clock time across these rank counts.

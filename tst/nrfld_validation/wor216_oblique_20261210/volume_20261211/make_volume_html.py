@@ -78,6 +78,7 @@ def main():
                       for (n,kind),values in sorted(walls.items()))
     fig_info=(
         ('volume_setup.png','3D初期分布のx–y断面とy–z断面。y–z面でも変化があるため、波数は一つの座標平面内に収まらない。'),
+        ('volume_spatial_error.png','代表的な3D modeの最終Erと解析的BEセル平均との差。x–y断面とy–z断面を示し、誤差の正負は別々の対数カラースケールで表示。'),
         ('volume_orientation_matrix.png','12方向×3界面法線のSMR on誤差とoff/on比。対応する座標回転後の組は同じ値になる。'),
         ('volume_spatial_convergence.png','uniform、SMR on、SMR offの解析的BEセル平均に対するL1誤差。主軸法線と横方向法線を分けた。'),
         ('volume_vs_planar.png','以前の平面波と新しい3D波の誤差推移。物理的な|k|が異なるため、同じ絶対誤差を要求する比較ではない。'),

@@ -5,12 +5,16 @@ import argparse
 import csv
 import math
 from pathlib import Path
+import sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 import numpy as np
 
 from summarize_volume import role,read
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+from plot_rotation import map_from_hdf
 
 
 def style():
@@ -59,6 +63,53 @@ def setup(out):
     fig.colorbar(im,ax=axs,shrink=.85,label=r'Initial $E_r$')
     fig.suptitle(r'$E_r=1+0.05\cos[2\pi(x+y/1.75+z/1.75)]$; dashed: fixed SMR faces')
     save(fig,out/'volume_setup')
+
+
+def spatial_maps(rows,out):
+    """Two independent slices of the same 3-D cell-average error field."""
+    chosen=None
+    for n in (64,32):
+        target=[r for r in rows if int(r['root_n'])==n
+                and mode(r)==(1,1,1) and box(r)==(1.,1.75,1.75)
+                and (r['kind']=='uniform' or int(r['slab_normal'])==1)]
+        by={r['kind']:r for r in target}
+        if all(k in by for k in ('uniform','smr_on','smr_off')):
+            chosen=(n,by);break
+    if chosen is None:return
+    n,by=chosen
+    errors={kind:map_from_hdf(by[kind],True) for kind in ('uniform','smr_on','smr_off')}
+    final=map_from_hdf(by['smr_on'],False)
+    slices=(('x–y at z=0',lambda a:a[:,:,0].T,(0,1,0,1.75),'x','y'),
+            ('y–z at x=0.5',lambda a:a[a.shape[0]//2,:,:].T,(0,1.75,0,1.75),'y','z'))
+    maxerr=max(float(np.max(abs(v))) for v in errors.values())
+    floor=maxerr*1e-6
+    norm=LogNorm(vmin=floor,vmax=maxerr)
+    fig,axs=plt.subplots(2,4,figsize=(10.8,5.8),constrained_layout=True)
+    positive=negative=None
+    for i,(slice_name,extract,extent,xlabel,ylabel) in enumerate(slices):
+        for j,(title,field) in enumerate((('final $E_r$',final),
+                ('uniform error',errors['uniform']),('SMR on error',errors['smr_on']),
+                ('SMR off error',errors['smr_off']))):
+            ax=axs[i,j];data=extract(field)
+            if j==0:
+                ax.imshow(data,origin='lower',extent=extent,cmap='viridis',
+                          vmin=.95,vmax=1.05,interpolation='nearest',aspect='auto')
+            else:
+                positive=ax.imshow(np.ma.masked_less_equal(data,floor),origin='lower',
+                    extent=extent,cmap='Reds',norm=norm,interpolation='nearest',aspect='auto')
+                negative=ax.imshow(np.ma.masked_less_equal(-data,floor),origin='lower',
+                    extent=extent,cmap='Blues',norm=norm,interpolation='nearest',aspect='auto')
+            if i==0:
+                for face in (.25,.75):ax.axvline(face,c='k',ls='--',lw=.8,alpha=.7)
+            ax.set_title(title);ax.set_xlabel(xlabel)
+            if j==0:ax.set_ylabel(slice_name+'\n'+ylabel)
+    fig.colorbar(axs[0,0].images[0],ax=axs[:,0],shrink=.65,label='$E_r$')
+    fig.colorbar(positive,ax=axs[:,1:],shrink=.52,pad=.02,
+                 label='Positive cell-average error (log)')
+    fig.colorbar(negative,ax=axs[:,1:],shrink=.52,pad=.02,
+                 label='Magnitude of negative error (log)')
+    fig.suptitle(f'3-D Fourier mode; root N={n}, finest N={2*n}; analytic BE cell-average reference')
+    save(fig,out/'volume_spatial_error')
 
 
 def matrix(rows,out):
@@ -163,7 +214,7 @@ def main():
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);style()
     rows=read(a.summary)
     planar=read(a.planar_summary) if a.planar_summary else []
-    setup(a.out);matrix(rows,a.out);convergence(rows,a.out)
+    setup(a.out);spatial_maps(rows,a.out);matrix(rows,a.out);convergence(rows,a.out)
     planar_comparison(rows,planar,a.out)
 
 
