@@ -207,7 +207,7 @@ def main():
         ax.tick_params(labelsize=7)
         ax.set_aspect("equal", adjustable="box")
     axes[0].set_ylabel("z [code length]")
-    fig.colorbar(scatter, ax=axes, label=r"$\log_{10}|b-S\delta E_k|/B_\mathrm{RMS}$")
+    fig.colorbar(scatter, ax=axes, label=r"$\log_{10}(|b-S\delta E_k|/B_\mathrm{RMS})$")
     for ext in ("pdf", "png"):
         fig.savefig(args.output / f"collapse_relative_residual_midplane.{ext}", dpi=180)
     plt.close(fig)

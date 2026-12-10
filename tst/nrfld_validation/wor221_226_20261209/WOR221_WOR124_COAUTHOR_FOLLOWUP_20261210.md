@@ -340,5 +340,6 @@ curve measures unfinished linear iteration.”
 - Output and conservation checks: `wor221_audit_controls.py`, `wor221_restart_analysis/control_run_audit.csv`.
 - Collapse: `wor221_instrument_collapse_sparse.py`, `wor221_instrument_collapse_coeff.py`, `wor221_collapse_one_step.sbatch`, `wor221_analyze_collapse_one_step.py`, `wor221_collapse_midplane_map.py`, and `wor221_restart_analysis/collapse_*`; raw XD job directories are listed above.
 - Collapse timing and provenance: `wor221_reduce_collapse_timing.py`, `wor221_collapse_manifest.py`, `wor221_restart_analysis/collapse_clock_{launches,summary}.csv`, `collapse_sacct.csv`, and `collapse_run_manifest.csv`. The manifest gives per-job input/log/provenance SHA-256 and raw XD directory; the earliest production-MG diagnostic job had no separate input overlay, so that entry has an empty input hash and is reproduced with `wor221_collapse_one_step.sbatch` plus the archived restart settings.
+- Cellwise true-residual follow-up: [WOR221_COLLAPSE_RELATIVE_RESIDUAL_20261210.md](WOR221_COLLAPSE_RELATIVE_RESIDUAL_20261210.md), `wor221_instrument_collapse_residual.py`, `wor221_plot_collapse_relative_residual.py`, and `wor221_restart_analysis/collapse_relative_residual_*`.
 
 No paper TeX, publication solver, or default was modified.
