@@ -1,0 +1,140 @@
+{
+  "source_commit": "9122b534636eeeaacf5315cda2abb40b5777bd46",
+  "source_tree": "e422a2b834c3f7b4c62900a2f9540a0d41bf6350",
+  "late_binary_sha": "95dded75ddb914bda58d645af9862e6a38e56accd11b133289f545ed616f245b",
+  "reference_sha": "ae0b0ae9aeb47beeb986739e00235e9a519c791be7c2678aeb5d49f0eaa2b835",
+  "cases": {
+    "n256_x2": {
+      "original_input_sha": "17916f4d4176633ef6273ff281baa5933b7afc90cc3d90df14a4bb40fd411bfa",
+      "late_input_sha": "a5326034811258b8b5c4face82f6a39ed360177173b0e9e62ea741c77e6dafd7",
+      "original_restart_sha": "14aac94f055d7ac67a12be2166896b3a5c4e4d26c1ffb91a964219a990a0ff15",
+      "original_solver": {
+        "steps": 10153,
+        "max_nonlinear_residual": 1.7007382833756512e-15,
+        "fgmres_iterations": 142142,
+        "max_true_linear_residual": 2.6845725431014257e-09,
+        "backward_retries": 0,
+        "log_sha256": "224b135bfb6fd456ab905a3d44627f9c47b937d29f25b2f9fd51b0f52723d7a8"
+      },
+      "late_solver": {
+        "steps": 2029,
+        "max_nonlinear_residual": 1.615905196088199e-15,
+        "fgmres_iterations": 28406,
+        "max_true_linear_residual": 2.119925732303788e-09,
+        "backward_retries": 0,
+        "log_sha256": "b2fc079df6e8e49f4db1ae5d7608475820ba4163a0c8b07c39c20e51cfa758ee"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n256_x2/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.05\n\tSystem time (seconds): 0.36\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:03.03\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10104\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 14\n\tMinor (reclaiming a frame) page faults: 2782\n\tVoluntary context switches: 11573\n\tInvoluntary context switches: 33\n\tSwaps: 0\n\tFile system inputs: 13848\n\tFile system outputs: 7656\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    },
+    "n256_x3": {
+      "original_input_sha": "7c8ff3cca0c159b68f8dd72ad8fd65e77020b731d8b5ca98fccd65929cb24384",
+      "late_input_sha": "279ba504766d551d230c60dbe945e40fb5deb75c0d329359013f19831b81d2d0",
+      "original_restart_sha": "c4ffe6ced4dda7188a0eb1959e216f62771f6ce615fe9f17200ccf863271b269",
+      "original_solver": {
+        "steps": 10153,
+        "max_nonlinear_residual": 1.793306563400706e-15,
+        "fgmres_iterations": 142142,
+        "max_true_linear_residual": 2.6938101584166246e-09,
+        "backward_retries": 0,
+        "log_sha256": "903ddf4a4201ebae6ffcdb777736150fff89506915669708e72865548c5473c2"
+      },
+      "late_solver": {
+        "steps": 2029,
+        "max_nonlinear_residual": 1.7622698255140142e-15,
+        "fgmres_iterations": 28406,
+        "max_true_linear_residual": 2.25004748303589e-09,
+        "backward_retries": 0,
+        "log_sha256": "48f1a8efdc1f628fd1c2c58a6c49b23787b3ad5d97f63b8bad46af950a9fd618"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n256_x3/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.04\n\tSystem time (seconds): 0.36\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:24.08\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 11740\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 29\n\tMinor (reclaiming a frame) page faults: 3025\n\tVoluntary context switches: 11949\n\tInvoluntary context switches: 34\n\tSwaps: 0\n\tFile system inputs: 48120\n\tFile system outputs: 7688\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    },
+    "n256_x3f": {
+      "original_input_sha": "0ccc418f9112fe9568d5a3a22e98dbc10d06f4d5310f9c7a4c306028d06e5922",
+      "late_input_sha": "9980b21197ae670b51a3e93b4df9571a8ef14bb75f6ea73918f91927f9d630d0",
+      "original_restart_sha": "5aedf28565bf1810a93fa74d529b2bf4cd75aa79d681e7fd3304eba7a1fe36a8",
+      "original_solver": {
+        "steps": 10153,
+        "max_nonlinear_residual": 1.789087203874515e-15,
+        "fgmres_iterations": 142142,
+        "max_true_linear_residual": 2.694182641134699e-09,
+        "backward_retries": 0,
+        "log_sha256": "03a2a32942b2739bef631d9a509239bb2a9220cdc859e32d665a1f5bd5c3be34"
+      },
+      "late_solver": {
+        "steps": 2029,
+        "max_nonlinear_residual": 1.614372469864519e-15,
+        "fgmres_iterations": 28406,
+        "max_true_linear_residual": 1.9945729561782573e-09,
+        "backward_retries": 0,
+        "log_sha256": "511fe22377aa1184c86bd3b229987ae97a0ddf8832c38464d3f64f36b4b4768c"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n256_x3f/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.06\n\tSystem time (seconds): 0.33\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:06.14\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10112\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 2746\n\tVoluntary context switches: 10862\n\tInvoluntary context switches: 33\n\tSwaps: 0\n\tFile system inputs: 8\n\tFile system outputs: 7672\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    },
+    "n512_x2": {
+      "original_input_sha": "db1785b6cb0f098bc0afe2a34816a5fd6c69687278c0c12dcba0dbb1668ff39d",
+      "late_input_sha": "7a36ecac9b83f484e11575c354b96646590a6270d811284a9c9c62c5b590f84e",
+      "original_restart_sha": "bb617ad5a983b997923c7f103d31f378655bcde9d4f1efefd5ed8c8096452455",
+      "original_solver": {
+        "steps": 20304,
+        "max_nonlinear_residual": 3.4214560369741644e-15,
+        "fgmres_iterations": 284256,
+        "max_true_linear_residual": 3.1576136341451965e-09,
+        "backward_retries": 0,
+        "log_sha256": "35236b346f4d117af7c56e702d496efb83e3818691c5b295205bbe4519b576e8"
+      },
+      "late_solver": {
+        "steps": 4057,
+        "max_nonlinear_residual": 2.9810546683639638e-15,
+        "fgmres_iterations": 56798,
+        "max_true_linear_residual": 2.623374195657145e-09,
+        "backward_retries": 0,
+        "log_sha256": "d63648688bcf71db84906137c6150d40e01dfca6772d3b3ce079aa67d06d10e3"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n512_x2/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.10\n\tSystem time (seconds): 0.61\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 3:44.12\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10128\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 2744\n\tVoluntary context switches: 21335\n\tInvoluntary context switches: 36\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 15560\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    },
+    "n512_x3": {
+      "original_input_sha": "8ee8d8e92501429e5f49695241996629f124073ac1a43d591208709eee5f2cac",
+      "late_input_sha": "838ae41aec83126d5c56cb98743479ca499b16821870cb92acd19b26d68e1823",
+      "original_restart_sha": "9a02dc6a0da699f6faa8bae11aa9a6ba7cf24b61d5f111e31dc1d01b80c2d67f",
+      "original_solver": {
+        "steps": 20304,
+        "max_nonlinear_residual": 3.59419710028276e-15,
+        "fgmres_iterations": 284256,
+        "max_true_linear_residual": 3.368123998401367e-09,
+        "backward_retries": 0,
+        "log_sha256": "5e4a17b2de9782d235bd0660032cd1a5f0533cd687c7a0bd6b45e1d0b6f3fbb7"
+      },
+      "late_solver": {
+        "steps": 4057,
+        "max_nonlinear_residual": 6.895098888652654e-13,
+        "fgmres_iterations": 56791,
+        "max_true_linear_residual": 2.459955325346611e-09,
+        "backward_retries": 0,
+        "log_sha256": "c3c4a47659a2b0023170bf2fe730c78522f3d1d862d3c0913adc5f4a68ec8ef2"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n512_x3/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.12\n\tSystem time (seconds): 0.61\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 4:45.28\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 10104\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 27\n\tMinor (reclaiming a frame) page faults: 2795\n\tVoluntary context switches: 19377\n\tInvoluntary context switches: 33\n\tSwaps: 0\n\tFile system inputs: 11856\n\tFile system outputs: 15632\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    },
+    "n512_x3f": {
+      "original_input_sha": "9f395a56c7c5354a24ed306c6cbcde9e98c3f4972b2c0bef8c57f17ebbe61b3f",
+      "late_input_sha": "3b959d2b79e4b7499a8c534f8e47ba641229dfdc0e1352ee4073e736ebc261b5",
+      "original_restart_sha": "b3c11c41252b6cc7b451362c0704b412591637d90393e7cc151a47be6c676469",
+      "original_solver": {
+        "steps": 20304,
+        "max_nonlinear_residual": 3.2568049995572257e-15,
+        "fgmres_iterations": 284256,
+        "max_true_linear_residual": 3.332815237924718e-09,
+        "backward_retries": 0,
+        "log_sha256": "269c34eb09c14e0a81c7699eae58d9ee8ae4dbd7e00195b0704cd9fd9f292d94"
+      },
+      "late_solver": {
+        "steps": 4057,
+        "max_nonlinear_residual": 9.122517944486775e-13,
+        "fgmres_iterations": 56791,
+        "max_true_linear_residual": 2.460160812435684e-09,
+        "backward_retries": 0,
+        "log_sha256": "987e9050e191fc883df0f159ea006c5306175e56e877aea522c27a9467c97cb5"
+      },
+      "late_wall_resource": "\tCommand being timed: \"mpirun -np 8 /work/mizutaniks/wor224_mach2_late_20261210/run_job361438/build_source/bin/athena -r /work/mizutaniks/wor224_mach2_late_20261210/n512_x3f/start_0p05.rst -i input.used -d output\"\n\tUser time (seconds): 0.09\n\tSystem time (seconds): 0.68\n\tPercent of CPU this job got: 0%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 4:39.35\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 11836\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 44\n\tMinor (reclaiming a frame) page faults: 3161\n\tVoluntary context switches: 19243\n\tInvoluntary context switches: 33\n\tSwaps: 0\n\tFile system inputs: 76320\n\tFile system outputs: 15544\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n"
+    }
+  }
+}
