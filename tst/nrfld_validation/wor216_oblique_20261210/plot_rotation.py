@@ -9,6 +9,7 @@ import h5py
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 import numpy as np
 from analyze_rotation import exact
 from analyze_oblique import D_COEFF
@@ -120,20 +121,29 @@ def convergence(rows,out):
 
 def symmetry(orbits,out):
     if not orbits:return
-    fig,ax=plt.subplots(figsize=(6.5,3.7),constrained_layout=True)
+    fig,ax=plt.subplots(figsize=(6.6,3.7),constrained_layout=True)
     kinds=('uniform','smr_on','smr_off')
     colors={'uniform':'#243f6b','smr_on':'#b24435','smr_off':'#788338'}
-    for kind in kinds:
-        sample=[r for r in orbits if r['kind']==kind]
-        ax.scatter([int(r['root_n']) for r in sample],
-                   [max(float(r['max_rotated_field_difference']),1e-16) for r in sample],
-                   label=kind,color=colors[kind],s=30,alpha=.85)
-    ax.axhline(1e-12,ls='--',c='.5',lw=1,label='1e−12 guide')
-    ax.set_yscale('log');ax.set_ylim(1e-17,1e-11)
-    ax.set_xticks(sorted({int(r['root_n']) for r in orbits}))
+    markers={'uniform':'o','smr_on':'s','smr_off':'^'}
+    ns=sorted({int(r['root_n']) for r in orbits})
+    for kind,offset in zip(kinds,(-.23,0,.23)):
+        for i,n in enumerate(ns):
+            vals=[float(r['max_rotated_field_difference'])/1e-16
+                  for r in orbits if r['kind']==kind and int(r['root_n'])==n]
+            if not vals:continue
+            x=i+offset
+            ax.vlines(x,min(vals),max(vals),color=colors[kind],lw=1.3)
+            ax.scatter(x,max(vals),label=kind if i==0 else None,
+                       color=colors[kind],marker=markers[kind],s=52,zorder=3)
+            ax.text(x,max(vals)+.12,str(len(vals)),color=colors[kind],
+                    ha='center',va='bottom',fontsize=7)
+    ax.set_ylim(-.2,3.2);ax.set_xlim(-.55,len(ns)-.45)
+    ax.set_xticks(range(len(ns)),[str(n) for n in ns])
     ax.set_xlabel('Root cells per unit length')
-    ax.set_ylabel(r'Max $|E_r^{\rm rotated}-E_r^{\rm reference}|$ (floor $10^{-16}$)')
-    ax.grid(True,which='both',alpha=.2);ax.legend(frameon=False,ncol=2)
+    ax.set_ylabel(r'Rotated-field max difference ($10^{-16}$)')
+    ax.text(.02,.97,'Whisker: orbit range; number: orbits\nAcceptance limit: $10^{-12}$ (above scale)',
+            transform=ax.transAxes,ha='left',va='top',fontsize=8)
+    ax.grid(True,axis='y',alpha=.2);ax.legend(frameon=False,ncol=3,loc='lower center')
     save(fig,out/'rotation_overlap')
 
 
@@ -152,7 +162,7 @@ def normal_flux(rows,out):
                           [float(r['subface_abs_mean_over_DAk']) for r in sample],
                           ls=ls,marker=marker,label=f'{name}, {kind}')
     ax.set_xlabel('Finest cells per unit length')
-    ax.set_ylabel(r'$\langle |F_n|\rangle/(D A |k|)$')
+    ax.set_ylabel('Unwanted normal flux / reference flux')
     ax.set_title('Zero-analytic-normal-flux control')
     ax.grid(True,which='both',alpha=.25);ax.legend(frameon=False,fontsize=8)
     save(fig,out/'spurious_normal_flux')
@@ -204,21 +214,36 @@ def spatial_maps(rows,out):
                     else a[a.shape[0]//2,:,:].T)
         data.append((title,plane(final),{kind:plane(v) for kind,v in fields.items()}))
     maxerr=max(float(np.max(abs(v))) for _,_,d in data for v in d.values())
-    fig,axs=plt.subplots(2,4,figsize=(9.2,6.0),constrained_layout=True)
+    floor=maxerr*1e-6
+    norm=LogNorm(vmin=floor,vmax=maxerr)
+    fig,axs=plt.subplots(2,4,figsize=(11.3,6.0),constrained_layout=True)
+    positive=negative=None
     for i,(title,final,errors) in enumerate(data):
         for j,(name,field) in enumerate((('final $E_r$',final),
                  ('uniform error',errors['uniform']),('SMR on error',errors['smr_on']),
                  ('SMR off error',errors['smr_off']))):
             ax=axs[i,j]
-            im=ax.imshow(field,origin='lower',extent=(0,1,0,1.75),
-                cmap='viridis' if j==0 else 'RdBu_r',
-                vmin=.95 if j==0 else -maxerr,vmax=1.05 if j==0 else maxerr,
-                interpolation='nearest',aspect='auto')
+            if j==0:
+                ax.imshow(field,origin='lower',extent=(0,1,0,1.75),
+                    cmap='viridis',vmin=.95,vmax=1.05,
+                    interpolation='nearest',aspect='auto')
+            else:
+                # Separate logarithmic scales keep the signs visible without
+                # misrepresenting a zero-valued signed logarithm.
+                positive=ax.imshow(np.ma.masked_less_equal(field,floor),origin='lower',
+                    extent=(0,1,0,1.75),cmap='Reds',norm=norm,
+                    interpolation='nearest',aspect='auto')
+                negative=ax.imshow(np.ma.masked_less_equal(-field,floor),origin='lower',
+                    extent=(0,1,0,1.75),cmap='Blues',norm=norm,
+                    interpolation='nearest',aspect='auto')
             for face in (.25,.75):ax.axvline(face,c='k',ls='--',lw=.8,alpha=.7)
             ax.set_title(name);ax.set_xlabel('$x$' if i==0 else '$y$')
             if j==0:ax.set_ylabel(title+'\n'+('$y$' if i==0 else '$z$'))
     fig.colorbar(axs[0,0].images[0],ax=axs[:,0],shrink=.68,label='$E_r$')
-    fig.colorbar(axs[0,1].images[0],ax=axs[:,1:],shrink=.68,label='Signed cell-average error')
+    fig.colorbar(positive,ax=axs[:,1:],shrink=.56,pad=.02,
+                 label='Positive cell-average error (log)')
+    fig.colorbar(negative,ax=axs[:,1:],shrink=.56,pad=.02,
+                 label='Magnitude of negative error (log)')
     save(fig,out/'rotated_spatial_error')
 
 

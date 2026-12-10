@@ -60,17 +60,18 @@ def main():
                         and tuple(float(r[f'length{i}']) for i in (1,2,3))==box),None)
                 if not all(values.get(k) for k in ('uniform','smr_on','smr_off')):continue
                 u,on,off=(float(values[k]['L1']) for k in ('uniform','smr_on','smr_off'))
-                tables.append(f'<tr><td>{n}</td><td>{"軸" if mode==(1,0,0) else "29.745°"}</td><td>{"xyz"[normal-1]}</td>'
+                wave='x方向 (n=1,0,0)' if mode==(1,0,0) else 'xからyへ29.745° (n=1,1,0; Lᵧ=1.75)'
+                tables.append(f'<tr><td>{n}</td><td>{wave}</td><td>{"xyz"[normal-1]}</td>'
                               f'<td>{u:.3e}</td><td>{on:.3e}</td><td>{off:.3e}</td><td>{off/on:.2f}</td></tr>')
     font=base64.b64encode((HERE/'results/NotoSansJP-subset.woff2').read_bytes()).decode('ascii')
     font_license=escape((HERE/'results/NotoSansJP_OFL.txt').read_text())
     figdir=a.out.parent
     figures=''.join(img(figdir/name,caption) for name,caption in (
-        ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。uniformの小さい誤差は共通色範囲では薄く見える。'),
+        ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。赤は正、青は負で別々の対数カラーバーを使い、白は最大絶対誤差の10⁻⁶未満。破線は粗細界面。'),
         ('orientation_matrix.png','15方向×3種類のSMR界面法線：接線再構成ありの誤差と、なし／ありの誤差比。数値は対数。'),
         ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。pを2個示す場合はN=32→64、N=64→128の順。'),
-        ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
-        ('spurious_normal_flux.png','解析的法線fluxがゼロのときの、実際に使用された細分face fluxの面積平均絶対値。')))
+        ('rotation_overlap.png','座標を置換・反射した同等な問題間の最終Er場の最大差。横位置を格子種別ごとにずらし、縦線は回転orbit間の範囲、数字はorbit数。判定値1e−12は図の上限より大きい。'),
+        ('spurious_normal_flux.png','解析的法線fluxがゼロの対照。縦軸は実際の細分faceにおける法線flux絶対値の面積平均を、代表的な拡散flux D A |k|で割った値。これはfluxの精度であり、共有face両側の保存誤差ではない。')))
     counts_text=', '.join((f'N={n}: {counts[n]}/105' if n<128
                            else f'N=128: {counts[n]}代表条件') for n in nset)
     pending=('N=64の全方向とN=128の代表条件はXDで計算中。このページはN=32完了分の暫定版。'
@@ -103,14 +104,20 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <div class="card"><b>{escape(counts_text)}</b><span>各Nの完了条件。1方向あたりuniform 1＋SMR 6＝7。</span></div>
 <div class="card"><b>{max_overlap:.2e}</b><span>座標置換・反射後の最大Er場差（解析済みorbit）</span></div></div>
 <p>{escape(pending)}</p>
+<p>数え方は、軸に沿う3方向に、主軸3通り×傾ける相手の軸2通り×符号±2通り＝12方向を足して15方向。各方向でuniform controlを1回、SMRは界面法線x/y/zの3通りについて接線再構成on/offの2通り、計6回。したがってroot N=32と64では各 <code>15×(1+3×2)=105</code> 条件。N=128は全105条件ではなく、空間収束と回転対称性を調べる代表15条件である。</p>
 <p class="note">「ぴったり重なる」は、座標の入れ替え・反射で同一の波数、領域、SMR slab、最細セルを写せる組に対して判定する。軸方向と29.745°方向、また法線が主方向・副方向・非変化方向の場合は別の離散問題であり、誤差値が同一になる必要はない。</p></section>
 <section><h2>計算設定</h2><p>初期値は <code>Er=1+0.05 cos(2π Σ nᵢ xᵢ/Lᵢ)</code> の厳密なセル平均。軸対照は <code>n=(1,0,0), L=(1,1,1)</code> とその座標置換。傾斜波は <code>n=(1,±1,0), L=(1,1.75,1)</code> とその座標置換・反射を用いる。波数の物理角は <code>atan(4/7)=29.744881°</code>。周期境界と立方セルを厳密に守れる有理近似である。</p>
 <p>各SMR領域は法線方向の中央半分 <code>0.25L≤x_normal≤0.75L</code> を1段階refineし、横断面を全て覆う。uniform controlは同じ最細セル幅。root Nは単位長あたりのセル数で、長さ1.75方向には1.75Nセルを置く。立方MeshBlockはN≤64で8³、N=128で16³。</p>
 <p>λ=1/3、opacity=4、一定密度、radiation-only、gas motion・thermal exchange・radiation force・mixed-frame termsは無効。全条件で固定Δt=0.00025を12 step、t=0.003。Newton–FGMRES+MG、非線形・線形許容値は1e−10。SMR on/offは接線再構成のruntime flagだけを変更し、自動retryは無効。</p>
 <p>主参照解は <code>A_(j+1)=A_j/(1+D|k|²Δt_j)</code> と各方向の <code>sinc(π nᵢ Δxᵢ/Lᵢ)</code> の積を使う解析的backward-Eulerセル平均。誤差はleaf cell体積で重み付けする。D=0.06245676208333333。</p>
 <details><summary>15方向の整数mode・領域長・物理波数（k/2π）</summary><div class="scroll"><table><thead><tr><th>整数mode n</th><th>領域長 L</th><th>k/2π</th><th>角度</th></tr></thead><tbody>{''.join(orientation_rows)}</tbody></table></div></details></section>
+<section><h2>t=0.003はどの程度の時間か</h2>
+<p>この問題は拡散modeであり、波が伝播して1周期を回る問題ではない。入力の長さ・密度・エネルギー単位から、コードの時間1単位は4000秒。したがって固定Δt=0.00025は1秒、12 step後のt=0.003は12秒に相当する。これは参照用の単位換算であり、実際の星や雲の進化時刻を表すものではない。</p>
+<p>波全体の振幅がe分の1になる拡散時間は <code>τ_mode=1/(D|k|²)</code>。軸波では0.405565（約1622秒）、29.745°傾斜波では0.305734（約1223秒）。t=0.003はそれぞれ0.74%、0.98%の拡散時間で、backward-Euler参照解の振幅低下は約0.737%、0.976%。波の形がほぼ残る短い時刻で、粗細境界に生じる小さな空間誤差を測っている。</p>
+<p>セル幅に対する拡散時間は <code>τ_cell=Δx²/D</code>、1 stepのdiffusion numberは <code>q=DΔt/Δx²</code>。同じ最細幅を持つuniformとSMRの比較で、root N=32/64/128に対応する最細セルのτ_cellは0.003909/0.000977/0.000244、qは0.064/0.256/1.023。よって全体の振幅は1%弱しか減らなくても、細かいセル幅では拡散が進む。長さ1の光横断時間は約0.000334（約1.33秒）だが、この計算はdiffusion方程式の検証であり光の輸送frontは追っていない。ガス運動と熱交換は無効で、それらの時間尺度は今回の解に入らない。</p>
+<p>参照解は <code>∂ₜEᵣ=D∇²Eᵣ</code> のFourier mode <code>cos(k·x)</code> が、1 stepごとに <code>1/(1+D|k|²Δt)</code> 倍になることから求めた。保存された実際の時刻差を順に掛け、さらに各セルについて <code>Π sinc(kᵢΔxᵢ/2)</code> を掛けて厳密なcell averageにした。連続時間の指数減衰やcell-center値ではなく、この解析的backward-Euler cell averageと数値解を比較している。</p></section>
 <section><h2>主要な図</h2>{figures}</section>
-<section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。波が粗細面に垂直で接線勾配がゼロの場合、on/offが一致するのは期待される。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
+<section><h2>代表的な数値</h2><p>下表の波数ベクトルはx方向、またはxからy方向へ傾いた代表であり、z成分はゼロ。これは模様が空間的に変化する方向であり、波が移動する速度や方向ではない。法線x/y/zは粗細界面がそれぞれx/y/z方向を向く意味。各値はglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。波が粗細面に垂直で接線勾配がゼロの場合、on/offが一致するのは期待される。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波数の向き</th><th>界面法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
 <section><h2>収束次数</h2><p>各orbit内の方向を平均したglobal L1誤差から、隣接するroot解像度間の次数を算出した。N=128は代表方向のみのため、N=64→128の行は同じ物理設定の代表方向を選んで比較している。</p><div class="scroll"><table><thead><tr><th>波</th><th>slabの役割</th><th>格子</th><th>root N</th><th>観測次数 p</th></tr></thead><tbody>{order_rows}</tbody></table></div></section>
 <section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件中、数値品質判定は{passed}/{len(quality)}条件で合格。最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。</p>
 <p>判定値は、初期セル平均誤差 &lt;10⁻¹²、Er&gt;0、相対総Er変動 &lt;10⁻¹²、共有face flux不一致 &lt;10⁻¹¹、12/12 stepのNewton/FGMRES収束、対応する回転後の最大場差 &lt;10⁻¹²。空間収束次数は連続解ではなくBE参照解に対して測る。界面の位置が波に対して異なる役割の場合、誤差値自体の一致は要求しない。</p>
