@@ -1,0 +1,15 @@
+JobIDRaw|JobName|Partition|State|ExitCode|Elapsed|MaxRSS|ReqMem|AllocCPUS
+361804|wor216_rotation_batch|M-test-a|CANCELLED by 2233|0:0|00:00:00||96G|0
+361805|wor216_rotation_batch|P-test-a|CANCELLED by 2233|0:0|00:00:00||96G|0
+361815|wor216_rotation_batch|P-debug|COMPLETED|0:0|00:06:23||300G|32
+361825|wor216_rotation|M-debug|COMPLETED|0:0|00:01:25||96G|16
+361884|wor216_rotation_batch|M-test-a|CANCELLED by 2233|0:0|00:00:00||96G|0
+361885|wor216_rotation_batch|P-test-a|CANCELLED by 2233|0:0|00:00:00||96G|0
+361937|wor216_rotation_batch|M-debug|COMPLETED|0:0|00:07:23||96G|16
+361938|wor216_rotation_batch|M-debug|COMPLETED|0:0|00:06:12||96G|16
+361939|wor216_rotation_batch|M-debug|CANCELLED by 2233|0:0|00:00:00||96G|0
+361940|wor216_rotation_batch|M-debug|CANCELLED by 2233|0:0|00:00:00||96G|0
+361941|wor216_rotation_batch|M-test-a|COMPLETED|0:0|00:14:36||96G|16
+361942|wor216_rotation_batch|P-debug|COMPLETED|0:0|00:13:54||96G|16
+361943|wor216_rotation_batch|P-debug|COMPLETED|0:0|00:05:18||96G|16
+361944|wor216_rotation_batch|P-test-a|COMPLETED|0:0|00:10:46||96G|16

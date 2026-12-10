@@ -1,6 +1,6 @@
 # WOR-216: 15-direction fixed-SMR diffusion rotation study
 
-Status: **N=32 complete; XD N=64 full matrix and N=128 representative convergence runs in progress.** This report will be updated from the archived CSV before closure.
+Status: **Final matrix complete and analysed: N=32 105/105, N=64 105/105, N=128 15/15 representative cases.** All 225 runs passed the numerical quality gate. This is an additional verification result for author review; no adopted paper figure has been replaced.
 
 ## Purpose and scope
 
@@ -42,18 +42,41 @@ For the tilted mode with slab normal z, the actual committed fine-subface area-m
 
 The separate high-wavenumber `(7,4,0)` stress matrix also completed 105/105 N=32 cases with rotated final-field difference ≤`1.89e-15`, but its absolute spatial errors at N=32 are under-resolved. It is **not** mixed into the low-harmonic convergence study.
 
-## Reproducibility and current running jobs
+## Final rotation, convergence, and reconstruction result
+
+All 225 analysed runs passed: exact initial cell-average mismatch at most `2.22e-16`, minimum `Er=0.9503733`, maximum relative total-Er drift `2.343e-14`, maximum shared coarse/fine face-flux mismatch divided by `D A |k|` `1.207e-13`, and 12/12 converged Newton and FGMRES solves per run. The maximum Newton iteration count was one and maximum true FGMRES relative residual `9.962e-11` under the specified `1e-10` tolerance. No automatic tangential fallback occurred. Two run directories with `_retry1` suffix were successful reruns after incomplete launcher output was preserved; no failed physics run was included.
+
+The 15 orientation matrix is complete at root N=32 and 64. Every corresponding coordinate-permutation/reflection orbit agrees after rotating the full final leaf field: maximum pointwise difference **`2.22e-16`**, including the sampled N=128 x–y to y–z rotated pair. This is a symmetry check for *equivalent* wave, box, and slab configurations, not a claim that distinct slab roles have equal errors.
+
+The measured global L1 orders relative to the analytic BE cell-average reference are:
+
+| Mode / slab role | Grid | root 32→64 | root 64→128 |
+|---|---|---:|---:|
+| axis / wave-normal | SMR on or off | 1.987 | 1.996 |
+| axis / inactive-normal | SMR on | 1.999 | 2.000 |
+| axis / inactive-normal | SMR off | 1.798 | 1.685 |
+| tilted / primary-normal | SMR on | 1.723 | 1.936 |
+| tilted / primary-normal | SMR off | 1.774 | 1.901 |
+| tilted / secondary-normal | SMR on | 1.792 | 1.960 |
+| tilted / secondary-normal | SMR off | 1.879 | 1.732 |
+| tilted / inactive-normal | SMR on | 2.129 | 2.066 |
+| tilted / inactive-normal | SMR off | 1.747 | 1.610 |
+| axis / tilted | uniform | 2.000 / 1.999 | 2.000 / 2.000 |
+
+At root N=64 (finest cell width 1/128), SMR off/on L1 ratios were exactly 1.00 for an axis wave with a wave-normal slab, 17.82 for the axis inactive-normal slab, and 1.60, 3.95, 15.57 for tilted primary-, secondary-, inactive-normal slabs. Across all rotated members of each role, these ratios varied only at floating-point roundoff. The tilted primary-normal case had `L1_on=1.206211e-6` and `L1_off=1.931558e-6`; its interface band occupied 12.5% of the domain volume and contributed `1.030479e-6` and `1.751503e-6` to the respective global L1. The band contracts with resolution, so its separate trend is not a global spatial order.
+
+For the tilted zero-analytic-normal-flux control at root N=32, area-mean committed fine-subface `|F_n|/(D A |k|)` was `0.00553` with reconstruction versus `0.16069` without. The on result decreases with resolution while the off result stays near `0.16`. The N=32 per-subface data include sign and position; this avoids cancellation in an interface-wide signed net flux. This diagnosis is distinct from shared-face conservation: the latter remains at roundoff for on and off, even when the off operator transports radiation spuriously across an analytically zero-flux normal.
+
+The on scheme is near second order at the finer pair for all representative slab roles, while the coarsest tilted primary and secondary cases have measured orders below two. The off scheme is conservative but shows larger error and subquadratic convergence for tangential-gradient roles. The result supports the fixed-SMR constant-coefficient test and the utility of the present tangential reconstruction. It does **not** establish second-order convergence for variable opacity, nonlinear limiter, moving AMR, or every orientation individually at root N=128; those are outside this experiment.
+
+## Reproducibility and completed jobs
 
 Local raw N=32 data: `/home/kosuke/simulation/wor216_rotation_low_runs_20261210/canonical/`. A subset was hardlinked from completed original runs after the first launcher was found to use ambiguous names that omitted box aspect ratio; the originals remain under `full/`, and the canonical copies carry `linked_from.txt`. This was a naming and archival problem, not a numerical-solver failure. The corrected launcher includes all three box lengths in the run name.
 
-XD raw data: `/work/mizutaniks/wor216_rotation_20261210/low_runs/`, source and build logs under the same parent. N=64 full-matrix arrays `361804` (M-test-a) and `361805` (P-test-a); N=128 first full run `361814` and representative array `361815` (P-debug); N=64 MeshBlock cross-check `361825` (M-debug). The N=128 one-step pilot `361809` completed in 49 seconds with Slurm MaxRSS about 76 GB, and the first 12-step run `361814` completed in 417 seconds with MaxRSS about 77 GB. The first N=128 tilted x+y/normal-x L1 is `3.15264e-7`; the N=64 value is `1.20621e-6`, giving order `1.9358` between these resolutions. This is a partial convergence result pending the other slab roles.
+XD raw data: `/work/mizutaniks/wor216_rotation_20261210/low_runs/`, source and build logs under the same parent. Compressed XD archives were copied and extracted under `/home/kosuke/simulation/wor216_rotation_low_runs_20261210/xd_archived_runs/`. Original N=64 arrays `361804` (M-test-a) and `361805` (P-test-a), N=128 first full run `361814` and representative array `361815` (P-debug), and N=64 MeshBlock cross-check `361825` (M-debug) were used. Pending array tasks were re-routed to completed batches `361937`, `361938` (M-debug), `361941` (M-test-a), `361942`, `361943` (P-debug), `361944` (P-test-a); scheduling cancellations and job status are recorded in `rotation_results_20261210/slurm_jobs.psv`. The N=128 one-step pilot `361809` completed in 49 seconds with Slurm MaxRSS about 76 GB, and the first 12-step run `361814` completed in 417 seconds with MaxRSS about 77 GB. For the tilted primary-normal example, `L1=1.20621e-6` at root N=64 and `3.15264e-7` at N=128 (order 1.9358).
 
 The exact source commit/tree, input and binary SHA, compile flags, MPI rank count, and environment flags are stored in each run's `command.json` and `input.used`. Local O3/MPI/double binary SHA: `a494f6beec3ae212ee971984eda0c5ed45a69d4851d14ffb684b6152bc2f9647`; XD O3/MPI/double binary SHA: `1a62404e8932666a50f38e4ba31354ef4e9f72682184999748c98626e860f698` (GCC 8.5, Intel MPI 2021.13, HDF5-parallel 1.14.5). There are different binary SHAs because local and XD compiler/MPI environments differ; numerical rotation comparisons are made within a resolution and binary.
 
-The reproducible scripts are `run_rotation.py`, `run_rotation_matrix.py`, `make_rotation_manifests.py`, `xd_rotation_build.sbatch`, `xd_rotation_matrix.sbatch`, `xd_rotation_batch.sbatch`, `analyze_rotation.py`, `compare_rotations.py`, `summarize_rotation.py`, `plot_rotation.py`, and `make_rotation_html.py` in this directory. CSV, PDF, PNG and the embedded-image offline HTML are under `rotation_results_20261210/`. The final HTML will show completion counts separately for N=32, N=64 and N=128. The earlier 45-degree WOR-216 results and publication figures remain separate and unchanged.
+The reproducible scripts are `run_rotation.py`, `run_rotation_matrix.py`, `make_rotation_manifests.py`, `xd_rotation_build.sbatch`, `xd_rotation_matrix.sbatch`, `xd_rotation_batch.sbatch`, `archive_xd_runs.sh`, `collect_rotation_archives.sh`, `finalize_rotation.py`, `analyze_rotation.py`, `compare_rotations.py`, `summarize_rotation.py`, `plot_rotation.py`, and `make_rotation_html.py` in this directory. Final CSV, PDF, PNG, and self-contained offline HTML are under `rotation_results_20261210/`. Primary entry point: `rotation_results_20261210/wor216_rotation_overview.html`; one-row-per-run values: `summary.csv` and `quality_gate.csv`; observed orders: `convergence_orders.csv`; full orbit comparisons: `orbit_summary.csv` and `rotation_pairs.csv`; per-subface flux at root N=32: `subface_flux.csv.gz`. The earlier 45-degree WOR-216 results and publication figures remain separate and unchanged.
 
-## Pending
-
-1. Complete and verify the N=64 all-direction matrix and N=128 representative convergence cases.
-2. Transfer XD raw outputs, run the same BE cell-average analysis, and check all permutation/reflection orbit maps.
-3. Compute the complete observed convergence orders and update the PDF/PNG/HTML and WOR-216 final comment.
+Author decision remaining: whether to use this additional fixed-SMR orientation study in Section 3.5 or retain the original normal-mode result and cite the new test only in discussion or supplement. No production-source or TeX merge is proposed here.
