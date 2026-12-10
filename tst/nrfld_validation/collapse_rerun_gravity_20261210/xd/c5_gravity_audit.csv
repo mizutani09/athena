@@ -1,0 +1,4 @@
+cycle,time_code,rho_max_code,phi_min_code,defect_source_rms_global,defect_source_rms_5AU,defect_source_rms_0p05AU,peak_phi_separation_AU,rho_x_AU,rho_y_AU,rho_z_AU,phi_x_AU,phi_y_AU,phi_z_AU,COM_0p1_x_AU,COM_0p1_y_AU,COM_0p1_z_AU,COM_1_x_AU,COM_1_y_AU,COM_1_z_AU,source_file
+5,121.67945098876953,5.292841911315918,-4.4022493362426758,1.1084179979199013e-13,-1,-1,2386.485386504598,-1406.25,-1593.75,-1406.25,-93.75,-93.75,-93.75,0,0,0,0,0,0,baseline/output/collapse_rotmhd_table.prim.00002.athdf
+5,121.67945098876953,5.292841911315918,-4.4022493362426758,6.8762323589204362e-06,-1,-1,2386.485386504598,-1406.25,-1593.75,-1406.25,-93.75,-93.75,-93.75,0,0,0,0,0,0,fixed8/output/collapse_rotmhd_table.prim.00002.athdf
+5,121.67945098876953,5.292841911315918,-4.402247428894043,1.115404443777374e-13,-1,-1,2386.485386504598,-1406.25,-1593.75,-1406.25,-93.75,-93.75,-93.75,0,0,0,0,0,0,mporder4/output/collapse_rotmhd_table.prim.00002.athdf

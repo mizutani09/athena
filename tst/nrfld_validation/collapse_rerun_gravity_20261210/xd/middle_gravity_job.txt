@@ -1,0 +1,29 @@
+JobId=361904 JobName=collapse_grav_mid
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=7745 Nice=0 Account=a QOS=normal
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:03 TimeLimit=00:10:00 TimeMin=N/A
+   SubmitTime=2026-12-10T22:31:06 EligibleTime=2026-12-10T22:31:06
+   AccrueTime=2026-12-10T22:31:06
+   StartTime=2026-12-10T22:31:07 EndTime=2026-12-10T22:41:07 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T22:31:07 Scheduler=Main
+   Partition=M-debug AllocNode:Sid=xd02:1939667
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna208
+   BatchHost=cna208
+   NumNodes=1 NumCPUs=1 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=1,mem=8G,node=1,billing=1
+   AllocTRES=cpu=1,mem=8G,node=1,billing=1
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=1 MinMemoryNode=8G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/audit_middle_gravity_mdebug.sbatch
+   WorkDir=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210
+   StdErr=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/mid-audit-361904.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/mid-audit-361904.out
+   TresPerTask=cpu=1
+   
+

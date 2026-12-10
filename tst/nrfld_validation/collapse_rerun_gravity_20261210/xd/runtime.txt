@@ -1,0 +1,14 @@
+source=f173246c045a6bab40d7fb602157be3df23f40e0
+binary=6648fbc67c3ec1594d9f453a9b826dad803b83ec4a98a5a8c518c7b07623fdbc  /work/mizutaniks/output/fld/collapse/wor124_collaborator_smoke_20261209/source/bin/athena
+ranks=16
+a76f1e2a9e1dba2b7f99e047c5ac4d36d36169bd6501985ca4eb5b757728c329  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/eos/tomida_extended_nested.tab
+d92fc783ad12b89fa602fbbcb1e86243e63a2a728f661e39535fa633705da377  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/opacity/semenov_optab_extended_rho_m1p2.h5
+21a84d3905e4f9beff18746af57b347a1a17cefb3699271f66510f3191572a03  athinput
+variant=baseline start=2026-12-10T22:16:09+09:00
+variant=baseline end=2026-12-10T22:16:52+09:00
+1a8eb463dea9fdc2d8724810d5f42128903396d2abff1c7769e70e9634261553  athinput
+variant=fixed8 start=2026-12-10T22:16:52+09:00
+variant=fixed8 end=2026-12-10T22:17:31+09:00
+8a38994f5403ab91720811061c0ef4cce74881352af7f958e18483caa32ef19d  athinput
+variant=mporder4 start=2026-12-10T22:17:31+09:00
+variant=mporder4 end=2026-12-10T22:18:11+09:00

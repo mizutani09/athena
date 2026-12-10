@@ -1,0 +1,15 @@
+361797|COMPLETED|00:02:03||billing=16,cpu=16,energy=37826,mem=64G,node=1|0:0
+361797.batch|COMPLETED|00:02:03|36968K|cpu=16,mem=64G,node=1|0:0
+361797.extern|COMPLETED|00:02:03||billing=16,cpu=16,mem=64G,node=1|0:0
+361797.0|COMPLETED|00:00:44|3884432K|billing=16,cpu=16,mem=64G,node=1|0:0
+361797.1|COMPLETED|00:01:23|3843284K|billing=16,cpu=16,mem=64G,node=1|0:0
+361797.2|COMPLETED|00:02:03|3853512K|billing=16,cpu=16,mem=64G,node=1|0:0
+361891|COMPLETED|00:00:11||billing=2,cpu=2,energy=3427,mem=8G,node=1|0:0
+361891.batch|COMPLETED|00:00:11|262924K|cpu=2,mem=8G,node=1|0:0
+361891.extern|COMPLETED|00:00:12||billing=2,cpu=2,mem=8G,node=1|0:0
+361898|COMPLETED|00:00:12||billing=2,cpu=2,energy=4641,mem=8G,node=1|0:0
+361898.batch|COMPLETED|00:00:12|1333748K|cpu=2,mem=8G,node=1|0:0
+361898.extern|COMPLETED|00:00:12||billing=2,cpu=2,mem=8G,node=1|0:0
+361904|COMPLETED|00:00:05||billing=1,cpu=1,energy=1829,mem=8G,node=1|0:0
+361904.batch|COMPLETED|00:00:05|1067528K|cpu=1,mem=8G,node=1|0:0
+361904.extern|COMPLETED|00:00:05||billing=1,cpu=1,mem=8G,node=1|0:0

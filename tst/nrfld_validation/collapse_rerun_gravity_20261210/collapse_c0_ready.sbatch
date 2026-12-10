@@ -13,7 +13,8 @@ module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/m
 module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
 export I_MPI_FABRICS=shm:ofi OMP_NUM_THREADS=1
 cd "$root"
-mkdir -p output_c0
+out="output_c0_${SLURM_JOB_ID}"
+mkdir -p "$out"
 scontrol show job "$SLURM_JOB_ID" > "c0_job_${SLURM_JOB_ID}.txt"
 sha256sum athena_f173 athinput.collapse_c0 \
   data/eos/tomida_extended_nested.tab \
@@ -22,4 +23,4 @@ sha256sum athena_f173 athinput.collapse_c0 \
 printf 'source=f173246c045a6bab40d7fb602157be3df23f40e0\nranks=%s\n' \
   "$SLURM_NTASKS" > "c0_runtime_${SLURM_JOB_ID}.txt"
 mpirun -np "$SLURM_NTASKS" ./athena_f173 \
-  -i athinput.collapse_c0 -d output_c0 > "c0_run_${SLURM_JOB_ID}.log" 2>&1
+  -i athinput.collapse_c0 -d "$out" > "c0_run_${SLURM_JOB_ID}.log" 2>&1
