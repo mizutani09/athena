@@ -1,0 +1,24 @@
+This Athena++ executable is configured with:
+  Problem generator:          nrfld_advect_radiation_pulse
+  Coordinate system:          cartesian
+  Equation of state:          adiabatic
+  Riemann solver:             hllc_fld
+  Magnetic fields:            OFF
+  Relativistic dynamics:      OFF 
+  General relativity:         OFF 
+  Radiative Transfer:         OFF
+  Implicit Radiation:         OFF
+  Cosmic Ray Transport:       OFF
+  Cosmic Ray Diffusion:       OFF
+  FLD with Newton-Raphson:    ON
+  Self-Gravity:               OFF
+  Super-Time-Stepping:        OFF
+  Floating-point precision:   double
+  Number of ghost cells:      3
+  MPI parallelism:            ON
+  OpenMP parallelism:         OFF
+  FFT:                        OFF
+  HDF5 output:                ON
+  HDF5 precision:             double
+  Compiler:                   g++
+  Compilation command:        mpicxx -O3 -std=c++11 -O2   -lhdf5

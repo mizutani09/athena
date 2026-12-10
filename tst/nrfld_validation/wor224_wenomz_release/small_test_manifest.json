@@ -1,0 +1,42 @@
+{
+  "source_commit": "ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e",
+  "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+  "tests": {
+    "hd_wave": {
+      "binary_sha256": "32da7dfbdf9837393f1aecc7624977439c9ddfbdf3a10bc2890e7d06835897d7",
+      "input": "inputs_small/hd_wave.input",
+      "input_sha256": "3c77825650dfcb2a64059b3ee1ad503603d0a1aceabad6ead047f9491728b602",
+      "configure_log": "configure_logs/configure_hd.log"
+    },
+    "mhd_fieldloop": {
+      "binary_sha256": "e5a00ab1e2009e9788bf8df3de2e4062550638ea955b85ee1776e43bde8bfb48",
+      "input": "inputs_small/mhd_fieldloop.input",
+      "input_sha256": "e32e98b9c51a025f1e295c1458942174e9f396d6793c1097838f36be7f29f0e6",
+      "configure_log": "configure_logs/configure_mhd.log"
+    },
+    "mhd_fld": {
+      "binary_sha256": "3cbcca25290c9468a7620fd2c473638ca714165e63273dfa68f3b9128feb073f",
+      "input": "inputs_small/mhd_fld.input",
+      "input_sha256": "1dd98c1455d3f3970bd59efd03a6b0ba0079d29dbee90c2b639532dcfa182bb1",
+      "configure_log": "configure_logs/configure_mhd_fld.log"
+    },
+    "fld_amr_regrid": {
+      "binary_sha256": "e5fe264830efb94725b934ae7fd27465531cf36a1aaca632355fd416c1371beb",
+      "input": "inputs_small/fld_amr_regrid.input",
+      "input_sha256": "f2bdda920f8e873ad668c29f413f567a9853161821f50ff6e42d5ac3c3bb3491",
+      "configure_log": "configure_logs/configure_amr.log"
+    },
+    "pulse_smr": {
+      "binary_sha256": "71441b15629d75390c52f952388b6fc51ea95bd88cd462921c56d274e2a7731e",
+      "input": "inputs_small/pulse_wenomz_smr.input",
+      "input_sha256": "259ff93151afd8ab9fcc48684834957cd506ff207cb0f79299a3dd5a8b6eeaf5",
+      "configure_log": "configure_logs/configure_pulse_ng4.log"
+    },
+    "pulse_128": {
+      "binary_sha256": "57d98208862be901df423def04924e0a8477d391d236d3c5e42e3ffe88b541d5",
+      "input": "inputs128/static_wenomz.input",
+      "input_sha256": "1ea60cd3754ff763f967f91fc2796bd165f885ee25a6290f201fd7278b6902b4",
+      "configure_log": "configure_logs/pulse_ng3_binary.config.txt"
+    }
+  }
+}
