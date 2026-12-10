@@ -32,6 +32,14 @@ At common physical time `Δt=0.01563581696241338` (a separate six-run strict-MG 
 
 All 18 main-history runs reached their intended time, kept `E_r>0`, had one converged Newton correction and no exceptional acceptance. Periodic mass was unchanged to printed precision; the maximum relative change in integrated radiation energy was `5.22e-14`. The accepted physical field, not merely the correction, was checked against the independent reference.
 
+### Why the `N_x=64`, no-PC curve falls faster late in Figure A
+
+The change is visible in the **true residual** as well as in the error to the strict discrete field, so it is a Krylov-convergence effect rather than a plotting normalization or reference-solution artifact. The `N_x=64` solve is initially *slower*: after 10 iterations its true relative residual is `4.33e-3`, versus `3.05e-4` (`N_x=128`) and `7.71e-6` (`N_x=256`). It then enters a rapid-decrease phase between roughly iterations 13 and 26.
+
+The periodic constant-coefficient uniform operator permits a direct Fourier audit. At the first restart boundary, iteration 20, only `1.13e-8` of the **squared residual norm** for `N_x=64` remains in Fourier modes `m=1…5`; `99.988%` lies at `m≥13`. In contrast, the same low modes carry `62.2%` (`N_x=128`) and `34.0%` (`N_x=256`) of the squared residual. The 64-cell first Arnoldi cycle has already removed the dominant smooth components; the next short cycle can eliminate its remaining residual rapidly. At 128 cells, important smooth components survive the restart, and restarting discards the previous Krylov basis, creating a much longer tail. The resolution-dependent discrete eigenvalues and mode weights determine which components the residual-minimizing polynomial removes first; holding `DΔt/Δx²=16` also makes the physical `Δt` different at each resolution. This is not evidence that the coarse discretization is intrinsically more accurate.
+
+As a control, `wor221_explain_uniform_tail.py` builds the independent periodic 1D discrete operator `A u_i = u_i - 16(u_{i-1}-2u_i+u_{i+1})` from the saved frozen field and strict solution and runs a separate twice-orthogonalized restarted GMRES. At restart 20, it reaches `10⁻¹⁰` after 27/73/53 iterations for `N_x=64/128/256`, respectively, versus 26/72/52 in the native Schur history. Increasing restart to 64 changes the independent counts to 25/41/50: the unusually long 128-cell tail is particularly sensitive to restarting, whereas the 64-cell result is not. The effect is therefore reproduced without AMR, limiter variation, MPI rank changes, or nonlinear coupling. Exact per-iteration Fourier fractions and model counts are saved in `uniform_tail_fourier.csv` and `uniform_tail_model.csv`. The strict-reference floor influences only the final few points; the rapid drop begins many orders of magnitude above that floor.
+
 ### Optional AMR spatial diagnostic
 
 ![AMR iterate error](wor221_restart_analysis/wor221_amr_spatial_history.png)
