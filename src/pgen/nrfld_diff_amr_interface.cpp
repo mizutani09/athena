@@ -53,6 +53,7 @@ Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
 int cosine_axis_mask;
+int cosine_mode_n[3];
 Real verification_fixed_dt;
 int cosine_wavenumber;
 bool layered_eigen_mode;
@@ -139,6 +140,12 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
   cosine_axis_mask = pin->GetOrAddInteger("problem", "cosine_axis_mask", 1);
+  cosine_mode_n[0] = pin->GetOrAddInteger("problem", "cosine_mode_n1",
+                                        (cosine_axis_mask & 1) ? 1 : 0);
+  cosine_mode_n[1] = pin->GetOrAddInteger("problem", "cosine_mode_n2",
+                                        (cosine_axis_mask & 2) ? 1 : 0);
+  cosine_mode_n[2] = pin->GetOrAddInteger("problem", "cosine_mode_n3",
+                                        (cosine_axis_mask & 4) ? 1 : 0);
   verification_fixed_dt = pin->GetOrAddReal("problem", "verification_fixed_dt", -1.0);
   if (verification_fixed_dt > 0.0)
     EnrollUserTimeStepFunction(VerificationTimeStep);
@@ -172,11 +179,14 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || (oblique_cosine_mode && (exact_cosine_mode || layered_eigen_mode
           || density_low != density_high || transverse_amplitude != 0.0
           || drift_velocity != 0.0 || cosine_axis_mask < 1
-          || cosine_axis_mask > 7 || mesh_size.x1min != 0.0
-          || mesh_size.x1max != 1.0
-          || ((cosine_axis_mask & 2) && (mesh_size.x2min != 0.0
+          || cosine_axis_mask > 7
+          || (cosine_mode_n[0] == 0 && cosine_mode_n[1] == 0
+              && cosine_mode_n[2] == 0)
+          || (cosine_mode_n[0] != 0 && (mesh_size.x1min != 0.0
+              || mesh_size.x1max != 1.0))
+          || (cosine_mode_n[1] != 0 && (mesh_size.x2min != 0.0
               || mesh_size.x2max != 1.0 || mesh_size.nx2 == 1))
-          || ((cosine_axis_mask & 4) && (mesh_size.x3min != 0.0
+          || (cosine_mode_n[2] != 0 && (mesh_size.x3min != 0.0
               || mesh_size.x3max != 1.0 || mesh_size.nx3 == 1))))
       || (exact_cosine_mode && (density_low != density_high
           || transverse_amplitude != 0.0
@@ -282,14 +292,15 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
                   *std::cos(wave*distance);
         } else if (oblique_cosine_mode) {
           // Exact 3-D cell average of the separable Fourier factor.
-          // The mask selects x/y/z components of k=(2pi,2pi,2pi).
+          // Signed integer mode numbers make k=2pi*(n1,n2,n3) periodic
+          // on the unit cube. Zero components do not contribute.
           Real phase=0.0, average=1.0;
           const Real centers[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
           const Real widths[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
           for (int axis=0; axis<3; ++axis) {
-            if (!(cosine_axis_mask & (1 << axis))) continue;
-            phase += 2.0*PI*centers[axis];
-            const Real argument=PI*widths[axis];
+            if (cosine_mode_n[axis] == 0) continue;
+            phase += 2.0*PI*cosine_mode_n[axis]*centers[axis];
+            const Real argument=PI*cosine_mode_n[axis]*widths[axis];
             average *= std::sin(argument)/argument;
           }
           prfld->u_rad(k,j,i) = erad_background
