@@ -52,18 +52,38 @@ absolute value. The normalized FLD solve time is roughly 0.666 versus
 counts, so this is an indicative scaling comparison, not a paired speedup
 estimate.
 
-## Four-node follow-up
+## Four-node follow-up (checked 2026-12-10)
 
-Job `360729` was submitted to M-test-a with four nodes / 256 ranks and a
-dependency on successful completion of `360728`. As of this note it is
-pending for priority; no result is claimed. The same fixed binary, input,
-block layout and 20-cycle settings are requested. A completed result should
-be analyzed against `360728`, including strict Newton/FGMRES counts, history
-differences, and per-rank FLD/wall times. For an H16-style CPU transport
-prototype, first measure actual same-peer messages per exchange epoch and
-cross-node share; the static topology count alone is insufficient.
+M-test-a job `360729` completed successfully on four nodes / 256 ranks.
+It used the same fixed binary, effective input, runner, block layout and
+20-cycle settings as `360728`; their three SHA-256 values match. All 256
+rank timing files and the `PASS` marker are present. Every Newton solve
+converged; the 20-call/155-iteration FGMRES sequence is identical to the
+two-node job. The maximum true linear relative residual was `9.6742e-9`
+versus `9.6711e-9` on two nodes. The 22 history rows have identical times.
+The maximum total-energy difference is `1.228e-11` (about `1.36e-14`
+relative to its column scale); mass differs by at most `1.080e-11` and
+radiation energy by `1.665e-15`. Near-zero transverse momentum columns have
+large relative differences, so absolute values are used for them.
 
-Derived data: `wor227_cpu_results_20261209/multinode_2node_360728_360730.json`,
+| Fixed job | Nodes / ranks | Max-rank FLD solve, 19 measured cycles | Max-rank explicit integrator | Max-rank total wall |
+| --- | ---: | ---: | ---: | ---: |
+| `360728` | 2 / 128 | 5.891 s | 2.009 s | 8.307 s |
+| `360729` | 4 / 256 | 2.783 s | 0.978 s | 4.020 s |
+
+Doubling ranks reduced FLD time by a factor of `2.117` and whole-job time
+by `2.066` in this one pair of allocations. This is strong scaling of the
+same 256³-cell problem, not a code optimization or evidence that H16/H73
+aggregation helps. The small apparent superlinear factor can come from
+per-rank working-set/cache effects or allocation variation; those causes
+were not isolated. Four-node runs have two blocks/rank, versus four on two
+nodes, so there is less potential aggregation per rank despite more
+cross-node communication. For an H16-style CPU transport prototype, first
+measure actual same-peer messages per exchange epoch and cross-node share;
+the static topology count alone is insufficient.
+
+Derived data: `wor227_cpu_results_20261209/multinode_scaling_360728_360729.json`,
+`multinode_2node_360728_360730.json`,
 `mg_timed_multinode_360730.json`, and `mg_topology_multinode_360730.json`.
 Raw receipts are in
 `/home/kosuke/simulation/athena-wor227-results-20261209/fld_multinode_20261209/`
