@@ -95,4 +95,22 @@ The five allocations consumed **2.5386 node-hours** by measured job elapsed time
 
 The continuation used 32 nodes/2,432 ranks with 19×16×8 blocks (1216×1024×512 cells), job `1880922.sqd`; and 64 nodes/4,864 ranks with 19×16×16 blocks (1216×1024×1024 cells), job `1880923.sqd`. Both completed with PASS using the same 45-minute wall request and exact binary/input. The 32-node job elapsed 302.62 s (2.6899 node-hours), and the 64-node job elapsed 317.61 s (5.6465 node-hours). MHD+FLD complete-step times were 2.52621 and 2.57589 s, with FLD-solve times 1.85158 and 1.90974 s/step. Both had 1026 FGMRES iterations, one Newton iteration per solve, and maximum true relative residual below `1e-8`. Their raw archives and per-rank RSS/phase timers are preserved. The measured 1–64-node seven-job total is **10.8750 node-hours**.
 
-For a **single** doubling series through 512 nodes (1+2+4+⋯+512=1023 node allocations), using the measured 1–64-node weighted mean elapsed time of 308.267 s/job predicts **87.60 node-hours** total. Applying the observed minimum/maximum job elapsed to all ten sizes gives **82.14–94.56 node-hours** as an empirical-time scenario range, not a confidence interval. The already completed 1–64 part is 10.8750 node-hours; the unrun 128–512 part contributes about 76.72 node-hours at the weighted-mean assumption. A 45-minute request at every size would cap the request-time envelope at 767.25 node-hours (about 264.54 points at the published normal CPU rate and 1.15 fuel factor); jobs taking longer would hit the wall limit and fail. MPI startup, communication, contention and memory at 128–512 nodes are unmeasured, so performance and queue feasibility there must be validated before submitting those sizes. Ten repeats of the full series would multiply these node-hour totals by ten.
+For a **single** doubling series through 512 nodes (1+2+4+⋯+512=1023 node allocations), using the measured 1–64-node weighted mean elapsed time of 308.267 s/job predicts **87.60 node-hours** total. Applying the observed minimum/maximum job elapsed to all ten sizes gives **82.14–94.56 node-hours** as an empirical-time scenario range, not a confidence interval. The already completed 1–64 part is 10.8750 node-hours; the pending 128–512 part contributes about 76.72 node-hours at the weighted-mean assumption. A 45-minute request at every size would cap the request-time envelope at 767.25 node-hours (about 264.54 points at the published normal CPU rate and 1.15 fuel factor); jobs taking longer would hit the wall limit and fail. MPI startup, communication, contention and memory at 128–512 nodes remain unmeasured until those jobs complete. Ten repeats of the full series would multiply these node-hour totals by ten.
+
+### Scaling observed through 64 nodes; 128–512 submitted
+
+Following the user's approval, the unchanged binary/input/tolerances were submitted for 128 nodes/9,728 ranks (`1880940.sqd`, 19×32×16 blocks, 1216×2048×1024 cells), 256 nodes/19,456 ranks (`1880941.sqd`, 19×32×32 blocks, 1216×2048×2048 cells), and 512 nodes/38,912 ranks (`1880942.sqd`, 19×64×32 blocks, 1216×4096×2048 cells). All three normal SQUID requests were accepted and initially queued. Their 45-minute wall request is the same as the completed series. The 512-node job is at the normal class's documented node limit; acceptance into the queue does not establish that it will start or complete. These scripts are `run_full76_n128.pbs`, `run_full76_n256.pbs` and `run_full76_n512.pbs`.
+
+The completed first-pass results give the following complete-timestep weak-scaling efficiencies relative to the one-node run, where each rank retains 64³ cells:
+
+| Nodes | HD step / efficiency | MHD step / efficiency | MHD+FLD step / efficiency |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.13770 s / 100.0% | 0.29698 s / 100.0% | 2.42671 s / 100.0% |
+| 2 | 0.13852 s / 99.4% | 0.29778 s / 99.7% | 2.46798 s / 98.3% |
+| 4 | 0.13999 s / 98.4% | 0.29829 s / 99.6% | 2.42655 s / 100.0% |
+| 8 | 0.13991 s / 98.4% | 0.30192 s / 98.4% | 2.45109 s / 99.0% |
+| 16 | 0.14163 s / 97.2% | 0.30091 s / 98.7% | 2.44375 s / 99.3% |
+| 32 | 0.13981 s / 98.5% | 0.30249 s / 98.2% | 2.52621 s / 96.1% |
+| 64 | 0.14372 s / 95.8% | 0.30195 s / 98.4% | 2.57589 s / 94.2% |
+
+`plot_full76.py` regenerates `results/aggregate/full76_scaling.csv` and `full76_scaling.png/pdf` from `full76_runs.csv`. Each row is one independent process run, so small non-monotonic differences should not be interpreted as reproducible effects. The 128–512-node results are pending and will be added to the same table/plot after validation and raw-log archiving.
