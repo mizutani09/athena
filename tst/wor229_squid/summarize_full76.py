@@ -81,7 +81,8 @@ def main():
     parser.add_argument("--raw-dir", type=Path, default=Path(__file__).resolve().parent / "results/raw")
     parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results/aggregate")
     args = parser.parse_args()
-    archives = sorted(args.raw_dir.glob("full76_n*_raw.tar.gz"),
+    archives = sorted((path for path in args.raw_dir.glob("full76_n*_raw.tar.gz")
+                       if re.fullmatch(r"full76_n\d+_raw\.tar\.gz", path.name)),
                       key=lambda path: int(re.search(r"full76_n(\d+)", path.name).group(1)))
     if not archives:
         raise SystemExit("no full76 raw archives")

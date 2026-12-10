@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 128
+#PBS -l cpunum_job=76,elapstim_req=00:15:00
+# Diagnose the first Mesh::NewTimeStep MPI_Allreduce at 9,728 ranks.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export I_MPI_ADJUST_ALLREDUCE=1
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/full76_n128_allreduce_probe_${PBS_JOBID:?}"
+mkdir -p "$job"
+cd "$job"
+date -Ins > start.txt
+cp "$PBS_NODEFILE" nodefile.txt
+module list > modules.txt 2>&1
+sha256sum "$root/bin/hd" "$root/athinput.weak64" > input_binary.sha256
+printf 'I_MPI_ADJUST_ALLREDUCE=%s\n' "$I_MPI_ADJUST_ALLREDUCE" > mpi_setting.txt
+mpirun -hostfile "$PBS_NODEFILE" -np 9728 -ppn 76 "$root/bin/hd" \
+  -i "$root/athinput.weak64" \
+  mesh/nx1=1216 mesh/nx2=2048 mesh/nx3=1024 \
+  mesh/x1max=19 mesh/x2max=32 mesh/x3max=16 \
+  time/nlim=2 time/tlim=1.0e99 problem/dt=1.0e-4 \
+  performance/enabled=true performance/warmup=1 \
+  output1/dcycle=1000000 output2/dcycle=-1 \
+  > stdout.log 2> stderr.log
+date -Ins > end.txt
+grep -q 'Terminating on cycle limit' stdout.log
+test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 9728
+printf 'PASS\n' > complete.txt

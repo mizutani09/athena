@@ -114,3 +114,7 @@ The completed first-pass results give the following complete-timestep weak-scali
 | 64 | 0.14372 s / 95.8% | 0.30195 s / 98.4% | 2.57589 s / 94.2% |
 
 `plot_full76.py` regenerates `results/aggregate/full76_scaling.csv` and `full76_scaling.png/pdf` from `full76_runs.csv`. Each row is one independent process run, so small non-monotonic differences should not be interpreted as reproducible effects. The 128–512-node results are pending and will be added to the same table/plot after validation and raw-log archiving.
+
+### 128-node stall and controlled diagnosis (2026-12-11)
+
+The default-MPI 128-node job `1880940.sqd` started but did not complete the first HD initialization after 38.6 minutes. All 9,728 rank wrappers started; no rank performance JSON or completed timestep appeared. A sampled rank was inside `MPI_Allreduce` called from `Mesh::NewTimeStep()` at the end of `Mesh::Initialize()`. The job was canceled before its 45-minute limit, with the scheduler snapshot and raw receipt retained. The 256/512-node requests `1880941.sqd` and `1880942.sqd` are on reversible scheduler hold. A 128-node two-step HD probe `1881097.sqd` uses Intel MPI's recursive-doubling Allreduce preset `I_MPI_ADJUST_ALLREDUCE=1`; it is queued for validation before any held large job is released. Full evidence, limitations and follow-up conditions are in `diagnostic_128_stall_20261211.md`. The earlier 87.60-node-hour projection assumes unchanged runtime per job and is **not reliable beyond 64 nodes** until the stall is resolved.
