@@ -1,5 +1,5 @@
 #!/bin/bash
-# Called by run_full76_n{1,2,4,8,16}.pbs from the SQUID stage root.
+# Called by run_full76_n{1,2,4,8,16,32,64}.pbs from the SQUID stage root.
 set -euo pipefail
 cd "${PBS_O_WORKDIR:?}"
 root=$PWD
@@ -10,6 +10,8 @@ case "$nodes" in
   4) by=4; bz=4 ;;
   8) by=8; bz=4 ;;
   16) by=8; bz=8 ;;
+  32) by=16; bz=8 ;;
+  64) by=16; bz=16 ;;
   *) echo "Unsupported node count: $nodes" >&2; exit 2 ;;
 esac
 ranks=$((76 * nodes))
