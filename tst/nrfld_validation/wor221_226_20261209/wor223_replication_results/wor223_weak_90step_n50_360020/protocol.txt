@@ -1,0 +1,3 @@
+active_nodes=50
+timed_steps=90
+repeats=5

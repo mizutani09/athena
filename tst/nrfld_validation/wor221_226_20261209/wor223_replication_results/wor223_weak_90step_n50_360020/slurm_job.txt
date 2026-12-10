@@ -1,0 +1,27 @@
+JobId=360020 JobName=wor223_weak50_test5a
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=14232 Nice=0 Account=a QOS=normal
+   JobState=RUNNING Reason=Prolog Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:02 TimeLimit=00:30:00 TimeMin=N/A
+   SubmitTime=2026-12-09T17:10:15 EligibleTime=2026-12-09T17:10:15
+   AccrueTime=2026-12-09T17:10:15
+   StartTime=2026-12-10T04:08:33 EndTime=2026-12-10T04:38:33 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T04:08:33 Scheduler=Main
+   Partition=M-test-a AllocNode:Sid=xd02:1413657
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna[019-027,034-036,050-053,056-060,065-072,098-100,102-103,120-122,138-139,143-144,150-153,155-156,188-189,202]
+   BatchHost=cna019
+   NumNodes=50 NumCPUs=11200 NumTasks=5600 CPUs/Task=1 ReqB:S:C:T=0:0:*:1
+   ReqTRES=cpu=5600,mem=5750G,node=50,billing=5600
+   AllocTRES=cpu=11200,mem=5750G,node=50,billing=11200
+   Socks/Node=* NtasksPerN:B:S:C=112:0:*:* CoreSpec=*
+   MinCPUsNode=112 MinMemoryNode=115G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/wor221_226_20261209/scripts/wor223_xd_weak_extension.sbatch
+   WorkDir=/home/mizutaniks
+   StdErr=/work/mizutaniks/wor221_226_20261209/jobs/wor223_weak50_test5a_360020.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/wor221_226_20261209/jobs/wor223_weak50_test5a_360020.out
+   TresPerTask=cpu=1

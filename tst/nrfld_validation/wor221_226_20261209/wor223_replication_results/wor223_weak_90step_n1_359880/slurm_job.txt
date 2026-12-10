@@ -1,0 +1,27 @@
+JobId=359880 JobName=wor223_weak1_90
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=12726 Nice=0 Account=a QOS=normal
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:02 TimeLimit=00:30:00 TimeMin=N/A
+   SubmitTime=2026-12-09T15:08:02 EligibleTime=2026-12-09T16:08:00
+   AccrueTime=2026-12-09T16:08:00
+   StartTime=2026-12-09T17:10:01 EndTime=2026-12-09T17:40:01 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T17:10:01 Scheduler=Backfill
+   Partition=M-test-a AllocNode:Sid=xd02:1303730
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna[175-176]
+   BatchHost=cna175
+   NumNodes=2 NumCPUs=448 NumTasks=1 CPUs/Task=1 ReqB:S:C:T=0:0:*:1
+   ReqTRES=cpu=224,mem=230G,node=2,billing=224
+   AllocTRES=cpu=448,mem=230G,node=2,billing=448
+   Socks/Node=* NtasksPerN:B:S:C=112:0:*:* CoreSpec=*
+   MinCPUsNode=112 MinMemoryNode=115G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/wor221_226_20261209/scripts/wor223_xd_weak_extension.sbatch
+   WorkDir=/home/mizutaniks
+   StdErr=/work/mizutaniks/wor221_226_20261209/jobs/wor223_weak1_359880.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/wor221_226_20261209/jobs/wor223_weak1_359880.out
+   TresPerTask=cpu=1

@@ -1,0 +1,842 @@
+{
+  "protocol": "Fixed source 54494e9e / src tree 62db17d4; 64^3 cells/rank; 112 ranks/active node; dt=1e-4; 1 warm-up + 90 timed steps",
+  "exclusion_rule": "Before aggregation: include a run only when it completed all 90 timed steps, has all 112*nodes rank timing and RSS records, correct hashes/placement/dt/cell count, normal termination, and required solver convergence. Never exclude a valid slow run. A timed-out allocation may contribute individually completed, validated process runs.",
+  "inference": "Nested bootstrap samples allocations then process runs. A cluster CI is omitted if either target or denominator has fewer than two allocations. With 2\u20134 allocations CIs remain unstable and do not account for calendar-time selection or hardware confounding. P-test-a cnb one-node controls are a separate sensitivity cohort, not pooled with M-node denominators.",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 20261210,
+  "conditions": [
+    {
+      "cohort": "P-node sensitivity",
+      "variant": "hd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "361113"
+      ],
+      "seconds_per_step_median": 0.12522185164238586,
+      "seconds_per_step_mean": 0.12523827104518812,
+      "seconds_per_step_sd": 0.0005079586265462711,
+      "seconds_per_step_min": 0.12444437240483239,
+      "seconds_per_step_max": 0.12591177280280844,
+      "within_allocation_sd": 0.0005079586265462711,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": null,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 489.8984375,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "P-node sensitivity",
+      "variant": "mhd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "361113"
+      ],
+      "seconds_per_step_median": 0.2715220025337961,
+      "seconds_per_step_mean": 0.2716961821029933,
+      "seconds_per_step_sd": 0.0013686042507262454,
+      "seconds_per_step_min": 0.2703297834135204,
+      "seconds_per_step_max": 0.27462223827541393,
+      "within_allocation_sd": 0.0013686042507262451,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": null,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 627.63671875,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "P-node sensitivity",
+      "variant": "mhd_fld",
+      "nodes": 1,
+      "valid_runs": 7,
+      "allocations": 1,
+      "job_ids": [
+        "361113"
+      ],
+      "seconds_per_step_median": 1.8813273939252313,
+      "seconds_per_step_mean": 1.8875550154295828,
+      "seconds_per_step_sd": 0.011751195579537944,
+      "seconds_per_step_min": 1.8785357961169211,
+      "seconds_per_step_max": 1.9060331072040653,
+      "within_allocation_sd": 0.011751195579537944,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": null,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 1115.80078125,
+      "implicit_fraction_median": 0.6902712971652344,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "hd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357976"
+      ],
+      "seconds_per_step_median": 0.06849718646068748,
+      "seconds_per_step_mean": 0.06827066783845011,
+      "seconds_per_step_sd": 0.0005186599627144502,
+      "seconds_per_step_min": 0.06753544377990894,
+      "seconds_per_step_max": 0.06887947200642278,
+      "within_allocation_sd": 0.0005186599627144502,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 493.46875,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "hd",
+      "nodes": 5,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357977"
+      ],
+      "seconds_per_step_median": 0.06905461434507743,
+      "seconds_per_step_mean": 0.06952493742082475,
+      "seconds_per_step_sd": 0.0014228576002705247,
+      "seconds_per_step_min": 0.06883881164249032,
+      "seconds_per_step_max": 0.07354069988812423,
+      "within_allocation_sd": 0.0014228576002705247,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9919277243139121,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 537.1875,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "hd",
+      "nodes": 10,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357978"
+      ],
+      "seconds_per_step_median": 0.06946479400956176,
+      "seconds_per_step_mean": 0.06953145550977853,
+      "seconds_per_step_sd": 0.00020302239790651237,
+      "seconds_per_step_min": 0.06929236641929795,
+      "seconds_per_step_max": 0.06994514781981706,
+      "within_allocation_sd": 0.00020302239790651237,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.98607053309996,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 533.55859375,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "hd",
+      "nodes": 20,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357983"
+      ],
+      "seconds_per_step_median": 0.07059751337833908,
+      "seconds_per_step_mean": 0.07102194276146798,
+      "seconds_per_step_sd": 0.0011785481601865047,
+      "seconds_per_step_min": 0.07029523615363158,
+      "seconds_per_step_max": 0.07417842824943363,
+      "within_allocation_sd": 0.0011785481601865047,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9702492790872711,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 531.76171875,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357976"
+      ],
+      "seconds_per_step_median": 0.17379017892397114,
+      "seconds_per_step_mean": 0.1723437564801942,
+      "seconds_per_step_sd": 0.0031115847853096634,
+      "seconds_per_step_min": 0.1680697970609698,
+      "seconds_per_step_max": 0.1766822737486412,
+      "within_allocation_sd": 0.0031115847853096634,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 634.2109375,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd",
+      "nodes": 5,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357977"
+      ],
+      "seconds_per_step_median": 0.17595598527566633,
+      "seconds_per_step_mean": 0.17553226817347523,
+      "seconds_per_step_sd": 0.0012652782248631037,
+      "seconds_per_step_min": 0.17345535081759508,
+      "seconds_per_step_max": 0.1777218772771044,
+      "within_allocation_sd": 0.0012652782248631037,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9876912038638409,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 680.15625,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd",
+      "nodes": 10,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357978"
+      ],
+      "seconds_per_step_median": 0.1764819249109779,
+      "seconds_per_step_mean": 0.1773957280281724,
+      "seconds_per_step_sd": 0.003187092456363507,
+      "seconds_per_step_min": 0.17518668432926965,
+      "seconds_per_step_max": 0.18594096188123027,
+      "within_allocation_sd": 0.003187092456363507,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9847477525623968,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 673.671875,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd",
+      "nodes": 20,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357983"
+      ],
+      "seconds_per_step_median": 0.1772066837357771,
+      "seconds_per_step_mean": 0.17749329354458798,
+      "seconds_per_step_sd": 0.000835604343011769,
+      "seconds_per_step_min": 0.17662276226716736,
+      "seconds_per_step_max": 0.17904021771262504,
+      "within_allocation_sd": 0.000835604343011769,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9807202260107744,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 675.25390625,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd_fld",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357976"
+      ],
+      "seconds_per_step_median": 1.1981741664633674,
+      "seconds_per_step_mean": 1.1997840001483242,
+      "seconds_per_step_sd": 0.02546267538044461,
+      "seconds_per_step_min": 1.1711851666681468,
+      "seconds_per_step_max": 1.2530797839578656,
+      "within_allocation_sd": 0.02546267538044461,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 1118.921875,
+      "implicit_fraction_median": 0.5820904565038172,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd_fld",
+      "nodes": 5,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357977"
+      ],
+      "seconds_per_step_median": 1.280281040244477,
+      "seconds_per_step_mean": 1.2770673318310743,
+      "seconds_per_step_sd": 0.01696123904607007,
+      "seconds_per_step_min": 1.252405629788215,
+      "seconds_per_step_max": 1.3056580134072444,
+      "within_allocation_sd": 0.01696123904607007,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9358680858341611,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 1173.8984375,
+      "implicit_fraction_median": 0.5995622612751246,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd_fld",
+      "nodes": 10,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357978"
+      ],
+      "seconds_per_step_median": 1.2951248467628222,
+      "seconds_per_step_mean": 1.2928385882540088,
+      "seconds_per_step_sd": 0.010481033977235633,
+      "seconds_per_step_min": 1.2711052644169993,
+      "seconds_per_step_max": 1.3082636860483843,
+      "within_allocation_sd": 0.010481033977235633,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9251418266418222,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 1175.51171875,
+      "implicit_fraction_median": 0.6003973665727101,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        9.833333333333334,
+        9.833333333333334
+      ],
+      "mg_vcycles_per_step_range": [
+        9.833333333333334,
+        9.833333333333334
+      ]
+    },
+    {
+      "cohort": "adopted",
+      "variant": "mhd_fld",
+      "nodes": 20,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "357983"
+      ],
+      "seconds_per_step_median": 1.3038751330550036,
+      "seconds_per_step_mean": 1.3013317846799166,
+      "seconds_per_step_sd": 0.015673345924621253,
+      "seconds_per_step_min": 1.270026926546254,
+      "seconds_per_step_max": 1.3177834089121057,
+      "within_allocation_sd": 0.015673345924621253,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 0.9189332138392908,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 1177.51171875,
+      "implicit_fraction_median": 0.596205191033158,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        9.011111111111111,
+        9.011111111111111
+      ],
+      "mg_vcycles_per_step_range": [
+        9.011111111111111,
+        9.011111111111111
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "hd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "359880"
+      ],
+      "seconds_per_step_median": 0.06861218778770611,
+      "seconds_per_step_mean": 0.0691370351763261,
+      "seconds_per_step_sd": 0.0017382014958496246,
+      "seconds_per_step_min": 0.0677910590718966,
+      "seconds_per_step_max": 0.07373900313072632,
+      "within_allocation_sd": 0.0017382014958496246,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 480.3203125,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "hd",
+      "nodes": 50,
+      "valid_runs": 10,
+      "allocations": 2,
+      "job_ids": [
+        "360020",
+        "360021"
+      ],
+      "seconds_per_step_median": 0.07189924296197003,
+      "seconds_per_step_mean": 0.07289623778198599,
+      "seconds_per_step_sd": 0.0036327591422658837,
+      "seconds_per_step_min": 0.07127923337070065,
+      "seconds_per_step_max": 0.08320067134692281,
+      "within_allocation_sd": 0.0036378168219882425,
+      "between_allocation_mean_sd": 0.0016064097253641273,
+      "median_cluster_bootstrap95": [
+        0.07141256194590824,
+        0.07207134970683707
+      ],
+      "weak_efficiency": 0.9542824786625006,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 539.33984375,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "mhd",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "359880"
+      ],
+      "seconds_per_step_median": 0.17049513197699628,
+      "seconds_per_step_mean": 0.1710737138430381,
+      "seconds_per_step_sd": 0.0010701980748918666,
+      "seconds_per_step_min": 0.17019420220733283,
+      "seconds_per_step_max": 0.17333237501443363,
+      "within_allocation_sd": 0.0010701980748918666,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 634.99609375,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "mhd",
+      "nodes": 50,
+      "valid_runs": 10,
+      "allocations": 2,
+      "job_ids": [
+        "360020",
+        "360021"
+      ],
+      "seconds_per_step_median": 0.1773015259004347,
+      "seconds_per_step_mean": 0.17827039411188,
+      "seconds_per_step_sd": 0.002554021043699941,
+      "seconds_per_step_min": 0.17647132893940176,
+      "seconds_per_step_max": 0.18497397205970223,
+      "within_allocation_sd": 0.002623106418891194,
+      "between_allocation_mean_sd": 0.0008557701965286881,
+      "median_cluster_bootstrap95": [
+        0.17677375862032124,
+        0.17869441779168685
+      ],
+      "weak_efficiency": 0.9616111937623109,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 682.4140625,
+      "implicit_fraction_median": 0.0,
+      "newton_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "fgmres_per_step_range": [
+        0.0,
+        0.0
+      ],
+      "mg_vcycles_per_step_range": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "mhd_fld",
+      "nodes": 1,
+      "valid_runs": 10,
+      "allocations": 1,
+      "job_ids": [
+        "359880"
+      ],
+      "seconds_per_step_median": 1.1990507855557855,
+      "seconds_per_step_mean": 1.2006681465426745,
+      "seconds_per_step_sd": 0.016444354343999528,
+      "seconds_per_step_min": 1.1708718840357808,
+      "seconds_per_step_max": 1.2221173841587087,
+      "within_allocation_sd": 0.016444354343999528,
+      "between_allocation_mean_sd": null,
+      "median_cluster_bootstrap95": null,
+      "weak_efficiency": 1.0,
+      "efficiency_cluster_bootstrap95": [
+        1.0,
+        1.0
+      ],
+      "peak_rss_mib_rank_max": 1119.1484375,
+      "implicit_fraction_median": 0.5874981255389906,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        10.0,
+        10.0
+      ],
+      "mg_vcycles_per_step_range": [
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "cohort": "extension",
+      "variant": "mhd_fld",
+      "nodes": 50,
+      "valid_runs": 10,
+      "allocations": 2,
+      "job_ids": [
+        "360020",
+        "360021"
+      ],
+      "seconds_per_step_median": 1.5548406354247062,
+      "seconds_per_step_mean": 1.5631979553041877,
+      "seconds_per_step_sd": 0.0366701468641342,
+      "seconds_per_step_min": 1.5287167393249952,
+      "seconds_per_step_max": 1.6294120405089214,
+      "within_allocation_sd": 0.038766128867324806,
+      "between_allocation_mean_sd": 0.003994873226280618,
+      "median_cluster_bootstrap95": [
+        1.5340557160961907,
+        1.5953607799080296
+      ],
+      "weak_efficiency": 0.7711727866105478,
+      "efficiency_cluster_bootstrap95": null,
+      "peak_rss_mib_rank_max": 1180.33984375,
+      "implicit_fraction_median": 0.6518169742238193,
+      "newton_per_step_range": [
+        1.0,
+        1.0
+      ],
+      "fgmres_per_step_range": [
+        9.0,
+        9.0
+      ],
+      "mg_vcycles_per_step_range": [
+        9.0,
+        9.0
+      ]
+    }
+  ],
+  "invalid_runs": [
+    {
+      "campaign": "extension",
+      "nodes": "1",
+      "ranks": "112",
+      "variant": "mhd_fld",
+      "repeat": "7",
+      "job_id": "361113",
+      "status": "invalid",
+      "reason": "incomplete run",
+      "seconds_per_step": "",
+      "zone_updates_s_rank": "",
+      "peak_rss_mib_rank": "",
+      "implicit_fraction_rank_mean": "",
+      "newton_iterations": "",
+      "fgmres_iterations": "",
+      "mg_vcycles": "",
+      "max_true_linear_residual": "",
+      "max_nonlinear_l2": "",
+      "max_nonlinear_max": "",
+      "backup_events": "",
+      "special_linear_accepts": "",
+      "partition": "P-test-a",
+      "job_state": "TIMEOUT",
+      "job_start": "2026-12-10T10:12:46",
+      "job_end": "2026-12-10T10:43:00",
+      "allocated_nodes": "2",
+      "node_list": "cnb[509-510]",
+      "active_node_list": "cnb509"
+    },
+    {
+      "campaign": "extension",
+      "nodes": "1",
+      "ranks": "112",
+      "variant": "mhd_fld",
+      "repeat": "8",
+      "job_id": "361113",
+      "status": "invalid",
+      "reason": "incomplete run",
+      "seconds_per_step": "",
+      "zone_updates_s_rank": "",
+      "peak_rss_mib_rank": "",
+      "implicit_fraction_rank_mean": "",
+      "newton_iterations": "",
+      "fgmres_iterations": "",
+      "mg_vcycles": "",
+      "max_true_linear_residual": "",
+      "max_nonlinear_l2": "",
+      "max_nonlinear_max": "",
+      "backup_events": "",
+      "special_linear_accepts": "",
+      "partition": "P-test-a",
+      "job_state": "TIMEOUT",
+      "job_start": "2026-12-10T10:12:46",
+      "job_end": "2026-12-10T10:43:00",
+      "allocated_nodes": "2",
+      "node_list": "cnb[509-510]",
+      "active_node_list": "cnb509"
+    },
+    {
+      "campaign": "extension",
+      "nodes": "1",
+      "ranks": "112",
+      "variant": "mhd_fld",
+      "repeat": "9",
+      "job_id": "361113",
+      "status": "invalid",
+      "reason": "incomplete run",
+      "seconds_per_step": "",
+      "zone_updates_s_rank": "",
+      "peak_rss_mib_rank": "",
+      "implicit_fraction_rank_mean": "",
+      "newton_iterations": "",
+      "fgmres_iterations": "",
+      "mg_vcycles": "",
+      "max_true_linear_residual": "",
+      "max_nonlinear_l2": "",
+      "max_nonlinear_max": "",
+      "backup_events": "",
+      "special_linear_accepts": "",
+      "partition": "P-test-a",
+      "job_state": "TIMEOUT",
+      "job_start": "2026-12-10T10:12:46",
+      "job_end": "2026-12-10T10:43:00",
+      "allocated_nodes": "2",
+      "node_list": "cnb[509-510]",
+      "active_node_list": "cnb509"
+    }
+  ]
+}
