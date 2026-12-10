@@ -1,0 +1,29 @@
+{
+  "baseline_publication_source": "54494e9ee31c8abf87e2a7b9429748516383dd5d / 62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "isolated_source_commit": "ab8b4fb244f2aa253872b7ded6ec707f6ab9d46e",
+  "isolated_source_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+  "wenomz_binary_sha256": "fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9",
+  "rk2_run": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk2_job361396",
+  "rk3_run": "/home/kosuke/simulation/wor224_wenomz_runs_20261210/full_rk3_job361398",
+  "archived_ten_series": "/home/kosuke/simulation/athena_wor224_pulse_wenomz_20261210/tst/nrfld_validation/wor221_226_20261209/wor224_recon_rk_matrix/plm_addition_20261210/results",
+  "normalization": "three-panel: delta T/maximum static pulse amplitude; companion: 100 delta T / local static T in percent",
+  "output_sha256": {
+    "profile_2_rk2.csv": "da004ecbd8bba38718d2ccc6f2eee42106d9c957336c548ac3c09c4be73359a5",
+    "wor224_pulse_pointwise_Tgas_percent_with_wenomz.png": "cd71a8c60119c87bd92084ff87975e1b8ba8c38df11329c8b7c02a6c4420473d",
+    "wor224_recon_rk_matrix_residuals_with_wenomz.png": "e55171f9aa6429d9657e05c2e0f02d8d51ef1175de8ed21436e099983fca4951",
+    "profile_3_rk2.csv": "266577f4d7252eaf070a4ae780c9d0c0b6ee8436f5f7ae0282e52a30ef485594",
+    "profile_wenoz_rk2.csv": "19d5847e23032a315a3fe4afc9c031578d1af95c866916212d9e1f9e75be6f54",
+    "profile_wenomz_rk3.csv": "144f1ab354164fa02f621b11d063cef13a87fe1a8d4b84f44a7db97e216c1f06",
+    "wor224_pulse_pointwise_Tgas_percent_with_wenomz.pdf": "f5b33f13e57539fc3adce63ebfd7717678f0150aaa0288f8b1303f3e24ba3867",
+    "profile_2_rk3.csv": "22cea10dd1f2c767d6349f981281593adbc5ce98b3d756530139d92a04870485",
+    "wor224_recon_rk_matrix_metrics_with_wenomz.csv": "3f6cd97125797c6372f07d58101712f3501a2f2317f312781f6039bb963c924c",
+    "wor224_recon_rk_matrix_residuals_with_wenomz.pdf": "8fea0d35972db5eea119adfd55a84fcf46c50c34dbea95da39c98fbe56858d62",
+    "profile_wenoz_rk3.csv": "7d0d369cfa253001c31993a759203d488dd66dcff684a6bdea237e164d433b93",
+    "profile_3_rk3.csv": "7998dff0f042ea3591f459b9369f3e23732de6e9a6ef19d71d15377cb5206cfe",
+    "profile_3f_rk3.csv": "015b54a53c5fbac1660f4877a702bb4e57fd846211cc6df3dadcb83ad5ac4e95",
+    "profile_wenomz_rk2.csv": "15efca8914a340d8a4dd41548be8551f2deb0e251d7d6b4427c32695d9472141",
+    "profile_3f_rk2.csv": "cc0243762dec22dd7dcfac95b61441622bc208777bce7311cca29d2bffb6db45",
+    "profile_3c_rk3.csv": "84282be00d3c0e74c7e9f9c794e6ccfee6696c0eb6f1debfab90b89d12844f44",
+    "profile_3c_rk2.csv": "5e1e57e76acc5ab795e539a3135964d5bdb909a2d6fdef0a5de0abdc59f9c969"
+  }
+}
