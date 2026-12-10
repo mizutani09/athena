@@ -44,7 +44,15 @@ python3 tst/nrfld_validation/wor216_oblique_20261210/plot_oblique.py \
   --runs /home/kosuke/simulation/wor216_oblique_runs_20261210 \
   --analysis /home/kosuke/simulation/wor216_oblique_analysis_20261210 \
   --out /home/kosuke/simulation/wor216_oblique_figures_20261210
+python3 tst/nrfld_validation/wor216_oblique_20261210/make_overview_html.py
 ```
+
+The last command creates `results/wor216_oblique_overview.html`, a Japanese
+single-file overview with all principal PNG figures and a small subset of
+Noto Sans JP embedded. It opens without network access or installed Japanese
+fonts. The font is distributed under the SIL Open Font License; its license is
+embedded in the HTML and saved as `results/NotoSansJP_OFL.txt`. The subset
+was generated from the [Google Fonts Noto Sans JP source](https://github.com/google/fonts/tree/main/ofl/notosansjp).
 
 The analytic backward-Euler reference is calculated independently of the
 numerical solver. For each active direction, the initial cell average of the
