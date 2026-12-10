@@ -48,7 +48,7 @@ def main():
         log = folder / "run.log"
         overlay = folder / "overlay.input"
         status = folder / "status.txt"
-        for item in (provenance, log, overlay, status):
+        for item in (provenance, log, status):
             if not item.is_file():
                 raise FileNotFoundError(item)
         lines = provenance.read_text().splitlines()
@@ -65,7 +65,8 @@ def main():
             actual_source_commit=next(line.split("=", 1)[1] for line in lines
                                       if line.startswith("actual_run_source=")),
             binary_sha256=binary[0] if binary else "",
-            input_sha256=digest(overlay), log_sha256=digest(log),
+            input_sha256=digest(overlay) if overlay.is_file() else "",
+            log_sha256=digest(log),
             provenance_sha256=digest(provenance),
             raw_history_file_count=sum(1 for p in history.rglob("*") if p.is_file())
             if history.exists() else 0,

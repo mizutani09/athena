@@ -90,6 +90,12 @@ so its values cannot be placed on the fixed-Schur true-residual axis. Its
 shorter first solve is offset by 5–6 Newton corrections; the accepted field
 still agrees with the independent strict field to `≤6.5e-12` in the stated
 contrast-normalized norm. The production curve is plotted separately.
+The diagnostic iteration applies the fixed Schur operator once per reported
+cycle to form its residual, yielding 7–15 explicit operator applications and
+the same number of one-V-cycle MG corrections across these Gaussian cases.
+Production standalone MG uses its own multilevel stencil work; its cycle
+count is not an equivalent Schur matrix-vector count. The exact counters are
+in `mg_comparison_summary.csv`.
 
 Five independent local single-rank launches per mesh/method used a timing
 binary without per-iteration field probes. Direct first-solve clock readings
@@ -279,6 +285,25 @@ estimate of the full 128-rank aggregate. Per-launch values, ranges, binary
 hashes, and statuses are in `collapse_clock_launches.csv`; the median and
 range reduction is in `collapse_clock_summary.csv`.
 
+The matched-node cohorts each used `cna085–086`, 128 ranks, three independent
+launches, the same checkpoint, and the same two-V-cycle setting. Numbers below
+are median seconds or GiB, with the observed launch range in parentheses.
+
+| Solver | Accepted launches | First direct solve (s) | Sum of direct solves (s) | Complete process (s) | Slurm-step MaxRSS (GiB) |
+|---|---:|---:|---:|---:|---:|
+| FGMRES+MG | 3/3 | 0.4808 (0.4753–0.4821) | 1.6608 (1.6548–1.6854) | 120.76 (92.26–121.13) | 37.98 (37.97–37.99) |
+| Production standalone MG | 3/3 | 0.0919 (0.0853–0.0933) | 0.9003 (0.8682–0.9655) | 122.43 (118.96–131.18) | 39.09 (36.64–39.82) |
+| FGMRES, no PC | 0/1 | 8.6405 | 37.1551 | 60.63 to **failure** | 30.79 |
+
+The process-wall ranges overlap, so these launches do not establish a
+reliable time-to-solution ordering between FGMRES+MG and production MG.
+An additional three FGMRES+MG launches on `cna143–144` had nearly the same
+first direct solve median (`0.4802` s) but a wider complete-process range
+(`110.62–143.83` s) and different step `MaxRSS` (`40.49–41.23` GiB), further
+illustrating why startup/I/O and job-step memory should not be ascribed to
+the first Schur solver. The no-PC process time ends at a rejected timestep;
+it is not a successful time-to-solution measurement.
+
 ## Figure recommendation
 
 The existing six-panel Figure 10 candidate remains the main paper figure.
@@ -313,5 +338,6 @@ curve measures unfinished linear iteration.”
 - Width/dt: `wor221_make_width_dt_controls.py`, `wor221_analyze_width_dt.py`, `wor221_width_dt_inputs/`, `wor221_restart_analysis/width_dt_*`.
 - Output and conservation checks: `wor221_audit_controls.py`, `wor221_restart_analysis/control_run_audit.csv`.
 - Collapse: `wor221_instrument_collapse_sparse.py`, `wor221_instrument_collapse_coeff.py`, `wor221_collapse_one_step.sbatch`, `wor221_analyze_collapse_one_step.py`, `wor221_collapse_midplane_map.py`, and `wor221_restart_analysis/collapse_*`; raw XD job directories are listed above.
+- Collapse timing and provenance: `wor221_reduce_collapse_timing.py`, `wor221_collapse_manifest.py`, `wor221_restart_analysis/collapse_clock_{launches,summary}.csv`, `collapse_sacct.csv`, and `collapse_run_manifest.csv`. The manifest gives per-job input/log/provenance SHA-256 and raw XD directory; the earliest production-MG diagnostic job had no separate input overlay, so that entry has an empty input hash and is reproduced with `wor221_collapse_one_step.sbatch` plus the archived restart settings.
 
 No paper TeX, publication solver, or default was modified.

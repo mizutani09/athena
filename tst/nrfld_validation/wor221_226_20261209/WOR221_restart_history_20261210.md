@@ -1,5 +1,9 @@
 # WOR-221: FGMRES convergence history and restart sensitivity (2026-12-10)
 
+The subsequent coauthor-requested mean-rate, standalone-MG, spatial/Fourier,
+Gaussian-control, and second-core one-step results are in
+[WOR221_WOR124_COAUTHOR_FOLLOWUP_20261210.md](WOR221_WOR124_COAUTHOR_FOLLOWUP_20261210.md).
+
 ## Scope and provenance
 
 This is a diagnostic supplement to [the original WOR-221 report](WOR221_solver_convergence.md), following the distinction between analytic error, discrete-solution error, and defect in [Tomida & Stone (2023), Sections 4.1.1 and 4.2.1 and Figures 5, 7, 8](https://arxiv.org/pdf/2302.13903). Their Poisson-solver convergence rates are not used as FLD predictions. The production solver is the fixed publication source commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`, `src/` tree `62db17d416cd7f2e733b134d95f939a7c33746cf`. The independent working branch is `codex/wor221-restart-history-20261210`; `src/` in that branch is byte-identical to the publication tree. No solver default, publication code, or paper TeX was changed.
