@@ -50,6 +50,12 @@ constant asymptotic rates. In particular the uniform Nx=64 no-PC curve changes
 rapidly around iterations 13–20. Its native log10 residual slopes are -0.106
 for iterations 10–13, -0.457 for 13–16, and -0.663 for 16–20; corresponding
 Nx=128 slopes are -0.148, -0.115, and -0.094. No restart occurs before 20.
+An independent common-residual-interval check interpolates the first crossings
+of `10^-2` and `10^-8` in log residual. Its geometric factors for uniform
+no-PC Nx=64/128/256 are `0.380/0.750/0.645`; for fixed-AMR no-PC they are
+`0.774/0.795/0.794`. MG-preconditioned factors over that interval are
+`0.030/0.029/0.019` (uniform) and `0.079/0.086/0.075` (AMR). The fractional
+crossing iterations and slopes are in `average_convergence_rates.csv`.
 The low Fourier modes (especially mode 1) dominate the Nx=64 error through
 iteration 13, whereas after iteration 16 higher modes dominate; Nx=128 retains
 substantial modes 1–4 through iteration 20. This is consistent with the
@@ -126,9 +132,15 @@ physical `Δt=0.003908954240603345` code units; its q rises with resolution.
 | B | 0.070,16; 26/7 | 0.035,16; 86/7 | 0.0175,16; 86/7 |
 | C | 0.070,1; 14/6 | 0.070,4; 26/6 | 0.070,16; 52/6 |
 
-All 18 ordinary B/C solves and strict references reached their intended
+All 18 B/C ordinary and strict-reference runs reached their intended
 physical time, stayed positive, converged in one Newton correction, and met
-native true residual `≤1e-10` without exceptional acceptance. Fourier power
+native true residual `≤1e-10` without exceptional acceptance. An independent
+output audit of these 18 runs plus the 12 standalone-MG comparison runs
+passed 30/30 checks: `E_r>0`, `ρ>0`, matched final time, Newton convergence,
+no over-target acceptance, and periodic mass unchanged at printed precision.
+The largest `|Δ∫E_r dV|/∫E_r dV` was `4.80e-14`. Full per-run values are in
+`control_run_audit.csv`; the production standalone-MG own defect is deliberately
+not relabeled a native Schur residual. Fourier power
 in modes 1–5 of the initial RHS is approximately 96.5% in A/C; in B it falls
 from 96.7% to 29.3% to 1.9% as the narrowed Gaussian populates higher modes.
 Thus Nx alone does not control the convergence shape. The fixed physical dt
@@ -139,19 +151,142 @@ dt on finer grids. The final C CSV uses the measured equal dt.
 
 ## 5. Second-core one-step comparison
 
-Pending XD analysis. The archived near-second-core checkpoint is cycle 22553
-at `t=1985.7342973730583`, with next `dt=2.8988604998756061e-7` in the
-pilot. It is read-only. Actual collapse source commit
-`b669a8b3de8b77a8a6f9dc9b6bd4900d6a410eec` differs from the publication
-source above. One uninstrumented-equivalent pilot at the archived state
-completed cycle 22554 on 128 XD ranks with FGMRES+MG, without replaying the
-long collapse. The current diagnostic jobs test the first fixed Schur system
-and a full one-step acceptance separately. The output will distinguish native
-linear true residual, production MG's own defect, and outer Newton convergence.
+The read-only archived checkpoint is cycle 22553 at
+`t=1985.7342973730583` code units. The next step is
+`Δt=2.8988604998756061e-7`, on 8163 active 8³-cell blocks and AMR levels
+1–21. Its SHA-256 is
+`320ea2f449f70e3489c505e3c8e94187596f55258c35c1d8129a76d8b57cd3fb`.
+The actual collapse source is
+`b669a8b3de8b77a8a6f9dc9b6bd4900d6a410eec`, with native FGMRES source
+SHA-256 `3540c4d4a13b17bf77ceac9e9da121941a8bc570218bb8479d56c53989c7795b`.
+It differs from the publication source in 55 `src` files; this comparison
+does **not** establish publication-source equivalence for collapse. The EOS
+and Rosseland/Planck tables are the archived Tomida extended nested EOS and
+Semenov/OPTAB blend named in `wor221_collapse_one_step.sbatch`. The one-step
+jobs used two XD M-test-a nodes, 128 MPI ranks, identical rank/block geometry,
+`fgmres_restart=40`, at most 300 FGMRES iterations, two V-cycles per MG
+preconditioner application, and the archived production time/opacity/AMR
+settings. No long collapse was replayed and the checkpoint was not modified.
+The EOS table SHA-256 is
+`a76f1e2a9e1dba2b7f99e047c5ac4d36d36169bd6501985ca4eb5b757728c329`,
+and the opacity table SHA-256 is
+`d92fc783ad12b89fa602fbbcb1e86243e63a2a728f661e39535fa633705da377`.
+The sparse-history, frozen-coefficient, and clock-only diagnostic binary
+SHA-256 values are respectively
+`d6fc30b1ec67ff9b486f8fe1099df8d2f0d2ee8d0983540238a01713919c0a9e`,
+`054a4d79a4e23c7793c45b1156626bad2c1dbec47b00bc2d5c16ea129101b4e0`,
+and `78ced8512939ca420f7158d3a8b431f4ee96e3e75509ba956d8ea7ae94c72024`.
+
+The first post-explicit Schur system has an identical frozen physical base
+field for all sampled 535,536 cells (`max |ΔE_base|=0`). A **separate**
+FGMRES+MG solve at threshold `1e-12`, with the archived bounded-inexact cap
+disabled, reached native true residual `1.529e-15` after two iterations;
+its volume-weighted true residual was `1.492e-12`. It supplies the strict
+discrete correction reference. This is a genuine independently converged
+reference, not an iteration-cap endpoint. The ordinary first-system results
+are:
+
+| Solver on frozen first Schur system | Iterations / cycles | Native true residual | Volume-weighted true residual | Sampled volume RMS error to strict correction |
+|---|---:|---:|---:|---:|
+| FGMRES, identity PC | 88 | `1.821e-8` | `4.847e-7` | `4.983e-4` |
+| FGMRES + MG | 1 | `1.235e-10` | `2.501e-10` | `6.289e-7` |
+| Diagnostic fixed-Schur MG Richardson | 1 MG application (2 V-cycles) | `1.235e-10` | `2.501e-10` | `6.289e-7` |
+| Independent strict FGMRES + MG | 2 | `1.529e-15` | `1.492e-12` | reference |
+
+The sampled RMS correction magnitude of the strict solution is `23.812` in
+code-energy units, so the ordinary no-PC and MG relative sampled errors are
+`2.09e-5` and `2.64e-8`. The FGMRES+MG and diagnostic MG fields agree to
+sampled precision after their first iteration/cycle. The native residual and
+volume-weighted residual differ substantially on AMR: the many small fine
+cells affect the native Euclidean norm differently from the physical-volume
+norm. Hence a native residual below `2e-8` does not imply an equally small
+volume-weighted *correction error*.
+The archived diagnostic log calls its one preconditioner application
+`mg_vcycles=1`; the input requests two V-cycles **per application**, so the
+underlying count is two. The reproducer now prints both counters explicitly.
+For the first system the algorithmic Schur matrix-vector counts were 90
+(no PC, 88 Krylov iterations), 1 (ordinary FGMRES+MG), 1 (fixed-Schur MG),
+and 3 (strict FGMRES+MG, two Krylov iterations). The latter three used 2,
+2, and 4 underlying MG V-cycles, respectively. Extra operator applications
+to sample the true residual and fields belong to the diagnostic binary and
+are excluded from those counts and from the clock-only performance runs.
+
+The error location changes over no-PC iterations. At iterations 1/20/40,
+levels 20–21 account for 99.996%/99.9998%/99.91% of the sampled
+volume-weighted squared error. By iterations 80/88, levels 11–12 account for
+89.4%/90.3%; the refined core error has been suppressed while a broader
+intermediate-level component persists. The central-plane map, level/radius
+profiles, and signed sampled-cell CSV show this explicitly. The frozen Schur
+face-diffusion number is measured from the six face coefficients, not inferred
+from a new limiter evaluation. Its sampled 5th/50th/95th percentiles are
+`5.88e-9 / 5.34e-4 / 2.48`; the optically thick opacity-table proxy is
+`5.80e-9 / 5.25e-4 / 3.46`. At no-PC iteration 88, 87% of the sampled
+volume-weighted squared error is in density `10^-12–10^-10 g cm^-3`, 82%
+in gas temperature `10^3–10^3.5 K`, and 52.5% at frozen face diffusion
+number `10^-4–10^-2`. These are correlated bins, not proof of one coefficient
+causing the remaining error.
+
+The **full Newton step** gives a different answer from the first Schur solve.
+FGMRES+MG, diagnostic fixed-Schur MG, production standalone MG, and the strict
+FGMRES+MG reference all converged in three outer Newton corrections and
+reached cycle 22554 at the identical printed physical time
+`1985.7342976629443`. The accepted history vectors differ from ordinary
+FGMRES+MG by at most `8.41e-14` relative across these solvers, with positive
+recorded `E_r,min=2.906e-10`, `ρ_min=2.470e-20`, and `P_min=1.198e-11` in
+code units. Gas mass changed by `5.95e-12` relative from the archived history
+row; this collapse model is not a closed conservation box, so that number is
+not interpreted as a solver conservation defect. The no-PC run's **second**
+Schur solve hit the common 300-iteration cap with native residual `6.385e-7`,
+above both the `2e-8` target and the archived `1e-7` bounded-inexact cap;
+the timestep was rejected. Its first-system convergence therefore must not
+be presented as a successful no-PC physical update.
+
+The archived bounded-inexact environment variable sets `inexact_accept=1`
+whenever the residual is below its `1e-7` cap, even when it already lies
+below the ordinary `2e-8` target. Thus the flag appears on some successful
+MG-preconditioned summaries, but their independently checked true residuals
+were **below the ordinary target**; no over-target acceptance was needed.
+The no-PC second solve had `inexact_accept=0` and genuinely failed. The
+production standalone-MG trace has a different own-defect normalization and
+rediscretized coarse-grid path. It logged seven internal MG calls (131
+V-cycles in total, 30 in its first call) during the converged three-Newton
+step; these are not points on the frozen-Schur residual curve.
+
+The physical one-step outputs and raw iteration fields remain on XD under
+`/work/mizutaniks/wor221_124_collab_20261210/`. Primary Slurm job IDs are
+361461 (FGMRES+MG), 361462 (fixed-Schur MG), 361463 (no PC), 361464 (strict
+reference), 361450 (production MG), and 361470 (frozen coefficient probe).
+Each job directory contains the exact input overlay, source/binary/table
+hashes, log, resources, and status. The raw first-Schur fields are sampled
+at selected iterations; the summary CSV, central-plane signed samples, and
+plots are in `wor221_restart_analysis/collapse_*`. The source/provenance and
+table SHA values are in each XD `provenance.txt`. The diagnostic binary
+includes extra true-residual matvecs, reductions, and CSV I/O, so its elapsed
+time is **excluded** from the performance comparison below.
+
+### Clock-only first-solve performance
+
+Clock-only repeat launches use a separate binary with only the native solver
+clock calls; no per-iteration field probes, additional operator products,
+reductions, or CSV output enter the measurements. The first direct FGMRES
+clock covers the native linear solve, whereas the standalone production MG
+clock covers only `SchurMultigridBackend::SolveMG`; its backend setup and
+later Newton updates are outside this timer. Therefore, the direct timings
+have different scopes and should not be interpreted as a speed ranking.
+Complete-process wall time includes restart reading, outer updates, and
+output. The Slurm `MaxRSS` is a job-step metric, not a per-rank peak or an
+estimate of the full 128-rank aggregate. Per-launch values, ranges, binary
+hashes, and statuses are in `collapse_clock_launches.csv`; the median and
+range reduction is in `collapse_clock_summary.csv`.
 
 ## Figure recommendation
 
 The existing six-panel Figure 10 candidate remains the main paper figure.
+`wor221_convergence_six_panel_with_diagnostic_mg.pdf` is an updated variant
+that adds fixed-Schur MG cycles on the same three metrics. Its x-axis mixes
+FGMRES iterations and MG cycles, which have unequal cost; the timing table
+should accompany it if chosen. Production standalone MG is deliberately
+absent from that common-operator figure and plotted separately.
 Add the geometric-factor table (or selected values) in Section 4.1, and state
 that the native true residual and volume-weighted field-error norms differ.
 The fixed-Schur MG comparison, spatial/Fourier panels, width/dt controls, and
@@ -176,6 +311,7 @@ curve measures unfinished linear iteration.”
 - Wall times and RSS: `wor221_time_mg_matrix.py`, `wor221_reduce_mg_timing.py`, `wor221_restart_analysis/mg_timing_summary.csv`.
 - Spatial/Fourier: `wor221_spatial_fourier_diagnostic.py`, `wor221_restart_analysis/uniform_n{64,128}_{spatial,fourier}.*`.
 - Width/dt: `wor221_make_width_dt_controls.py`, `wor221_analyze_width_dt.py`, `wor221_width_dt_inputs/`, `wor221_restart_analysis/width_dt_*`.
-- Collapse: `wor221_instrument_collapse_sparse.py`, `wor221_collapse_one_step.sbatch`; raw XD job directories and completed provenance to be added after analysis.
+- Output and conservation checks: `wor221_audit_controls.py`, `wor221_restart_analysis/control_run_audit.csv`.
+- Collapse: `wor221_instrument_collapse_sparse.py`, `wor221_instrument_collapse_coeff.py`, `wor221_collapse_one_step.sbatch`, `wor221_analyze_collapse_one_step.py`, `wor221_collapse_midplane_map.py`, and `wor221_restart_analysis/collapse_*`; raw XD job directories are listed above.
 
 No paper TeX, publication solver, or default was modified.

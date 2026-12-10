@@ -62,6 +62,7 @@ if [[ $method == fixed_mg ]]; then
   export ATHENA_WOR221_MG_DIAGNOSTIC_DIR="$job/history"
 elif [[ $method == production_mg ]]; then
   export ATHENA_WOR221_PRODUCTION_MG_HISTORY=1
+  export ATHENA_WOR221_PRODUCTION_MG_CLOCK=1
 else
   export ATHENA_WOR221_FULL_HISTORY_DIR="$job/history"
 fi
