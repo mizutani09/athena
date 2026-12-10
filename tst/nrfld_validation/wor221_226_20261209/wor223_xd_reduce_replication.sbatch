@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Reduce all completed WOR-223 90-step jobs after the replication chain.
-# Submit with --dependency=afterok:361832:361833:361855.
+# Submit after the 50-node reducer and final 104-node control succeed.
 #SBATCH --account=a
 #SBATCH --partition=M-large-a
-#SBATCH --nodes=2
+#SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=16G

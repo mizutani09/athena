@@ -1,0 +1,8 @@
+Currently Loaded Modulefiles:
+ 1) tbb/2022.1             8) dpct/2025.1.0
+ 2) compiler-rt/2025.1.1   9) itac/2022.2
+ 3) umf/0.10.0            10) advisor/2025.4
+ 4) compiler/2025.1.1     11) vtune/2025.8
+ 5) mpi/2021.15           12) PrgEnv-oneapi/2025.1
+ 6) mkl/2025.1            13) hdf5-parallel/1.14.5(default)
+ 7) debugger/2025.1.1

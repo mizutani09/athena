@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Validate WOR-223 replication jobs, including completed runs in timed-out 361113.
+"""Validate WOR-223 replication jobs, including completed runs in timed-out jobs.
 
-Usage: wor223_analyze_weak_extension.py EXTRACTED_REMOTE_ROOT
+Usage: wor223_analyze_replication_jobs.py EXTRACTED_REMOTE_ROOT
 The 50/104-node extension is supplemental to, not a replacement for, adopted 1–20 nodes.
 """
 import csv
@@ -22,6 +22,8 @@ OUT.mkdir(exist_ok=True)
 STEPS = 90
 NODES = (1, 50, 104)
 VARIANTS = ("hd", "mhd", "mhd_fld")
+# The reducer is submitted only after these allocations reach a terminal Slurm state.
+TERMINAL_PARTIAL_JOB_IDS = {"361113", "361830", "362235", "362236", "362237", "362238"}
 SOURCE_COMMIT = "54494e9ee31c8abf87e2a7b9429748516383dd5d"
 SOURCE_TREE = "62db17d416cd7f2e733b134d95f939a7c33746cf"
 EXPECTED = {
@@ -143,7 +145,7 @@ for nodes in NODES:
                         (job / "protocol.txt").read_text().splitlines())
         if int(protocol["active_nodes"]) != nodes or int(protocol["timed_steps"]) != STEPS:
             raise ValueError(f"wrong protocol {job}")
-        if not (job / "complete.txt").exists() and job.name.rsplit("_", 1)[-1] != "361113":
+        if not (job / "complete.txt").exists() and job.name.rsplit("_", 1)[-1] not in TERMINAL_PARTIAL_JOB_IDS:
             raise ValueError(f"incomplete Slurm job {job}")
         placement = [(int(line.split()[0]), line.split()[1])
                      for line in (job / "placement.txt").read_text().splitlines()]
@@ -154,7 +156,8 @@ for nodes in NODES:
         if hashes != EXPECTED:
             raise ValueError(f"wrong input/source/binary hashes {job}")
         for variant in VARIANTS:
-            for rep in range(int(protocol["repeats"])):
+            count = int(protocol.get(f"repeats_{variant}", protocol["repeats"]))
+            for rep in range(count):
                 rows.append(validate(job / f"{variant}_r{rep}", nodes,
                                      variant, rep, job.name.rsplit("_", 1)[-1]))
 

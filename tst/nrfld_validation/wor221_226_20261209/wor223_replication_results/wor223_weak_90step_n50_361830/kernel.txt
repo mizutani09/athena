@@ -1,0 +1,1 @@
+Linux cna024 4.18.0-553.193.1.el8_10.x86_64 #1 SMP Wed Dec 2 15:55:09 EST 2026 x86_64 x86_64 x86_64 GNU/Linux

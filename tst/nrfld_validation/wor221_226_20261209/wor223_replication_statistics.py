@@ -23,7 +23,9 @@ OUT.mkdir(exist_ok=True)
 ADOPTED = OUT / "figure11_adopted_runs_90step.csv"
 INITIAL = HERE / "wor223_weak_results" / "wor223_weak_runs_90step.csv"
 PARTIAL = OUT / "wor223_weak_runs_90step.csv"
-META = OUT / "slurm_metadata_20261210.psv"
+META = OUT / "slurm_metadata_20261211.psv"
+if not META.exists():
+    META = OUT / "slurm_metadata_20261210.psv"
 VARIANTS = ("hd", "mhd", "mhd_fld")
 LABELS = {"hd": "HD", "mhd": "MHD", "mhd_fld": "MHD+FLD"}
 COLORS = {"hd": "#2676ad", "mhd": "#cd6a27", "mhd_fld": "#7c4d9a"}
@@ -155,6 +157,31 @@ def summarize(rows):
     return result
 
 
+def allocation_summary(rows):
+    groups = defaultdict(list)
+    for r in rows:
+        if r["status"] == "valid":
+            cohort = "P-node sensitivity" if r["job_id"] == "361113" else r["campaign"]
+            groups[(cohort, r["variant"], int(r["nodes"]), r["job_id"])].append(r)
+    result = []
+    for (cohort, variant, nodes, job_id), group in sorted(groups.items()):
+        times = [float(r["seconds_per_step"]) for r in group]
+        first = group[0]
+        result.append(dict(cohort=cohort, variant=variant, nodes=nodes, job_id=job_id,
+                           valid_runs=len(group), seconds_per_step_median=stats.median(times),
+                           seconds_per_step_mean=stats.mean(times),
+                           seconds_per_step_sd=stats.stdev(times) if len(times)>1 else None,
+                           seconds_per_step_min=min(times), seconds_per_step_max=max(times),
+                           implicit_fraction_median=stats.median(float(r["implicit_fraction_rank_mean"]) for r in group),
+                           fgmres_per_step_min=min(float(r["fgmres_iterations"])/90 for r in group),
+                           fgmres_per_step_max=max(float(r["fgmres_iterations"])/90 for r in group),
+                           peak_rss_mib_rank_max=max(float(r["peak_rss_mib_rank"]) for r in group),
+                           partition=first["partition"], job_start=first["job_start"],
+                           job_end=first["job_end"], node_list=first["node_list"],
+                           active_node_list=first["active_node_list"]))
+    return result
+
+
 def figure(summary, rows):
     fig, ax = plt.subplots(figsize=(7.4, 4.6), constrained_layout=True)
     for variant in VARIANTS:
@@ -201,6 +228,11 @@ def main():
         w.writeheader()
         w.writerows(rows)
     summary = summarize(rows)
+    allocations = allocation_summary(rows)
+    with (OUT / "allocation_summary.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(allocations[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(allocations)
     with (OUT / "summary.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0]), lineterminator="\n")
         w.writeheader()

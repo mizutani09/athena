@@ -1,0 +1,4 @@
+active_nodes=1
+timed_steps=90
+repeats=5
+order=mfh

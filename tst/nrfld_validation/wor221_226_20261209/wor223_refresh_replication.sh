@@ -7,8 +7,8 @@ remote=mizutaniks@xd02.cfca.nao.ac.jp
 root=/work/mizutaniks/wor221_226_20261209
 mkdir -p "$out"
 ssh -o BatchMode=yes "$remote" \
-  'sacct -n -X -P -j 357976,357977,357978,357983,359878,359879,359880,360020,360021,361113,361830,361831,361832,361833,361850,361851,361852,361853,361854,361855,361862 --format=JobID,JobName%30,Partition,State,Submit,Start,End,Elapsed,NNodes,AllocNodes,NodeList%150,ExitCode' \
-  > "$out/slurm_metadata_20261210.psv"
+  'sacct -n -X -P -j 357976,357977,357978,357983,359878,359879,359880,360020,360021,361113,361830,361831,361832,361833,361850,361851,361852,361853,361854,361855,361862,362233,362235,362236,362237,362238,362239,362240 --format=JobID,JobName%30,Partition,State,Submit,Start,End,Elapsed,NNodes,AllocNodes,NodeList%150,ExitCode' \
+  > "$out/slurm_metadata_20261211.psv"
 ssh -o BatchMode=yes "$remote" \
   'cd /work/mizutaniks/wor221_226_20261209/output; for d in wor223_weak_90step_n*_* wor223_104pilot_job359878; do test -d "$d" || continue; for f in placement.txt modules.log input_binary_source.sha256 slurm_job.txt protocol.txt start.txt complete.txt numerical_gate.txt kernel.txt lscpu.txt; do test -f "$d/$f" && printf "%s\n" "$d/$f"; done; done | tar -cf - -T -' \
   | tar -xf - -C "$out"
