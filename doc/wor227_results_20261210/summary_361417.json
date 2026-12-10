@@ -1,0 +1,283 @@
+{
+  "job": "job_361417",
+  "arms": {
+    "A1": {
+      "start": "2026-12-10T14:50:39+09:00",
+      "end": "2026-12-10T14:50:56+09:00",
+      "wall_max_s": 8.402120539336465,
+      "wall_median_rank_s": 8.400921845139237,
+      "seconds_max_rank_by_component": {
+        "other": 0.43845370077178814,
+        "explicit_integrator": 2.0372084459813777,
+        "gravity_solve": 0,
+        "fld_prepare": 0.011092113272752613,
+        "fld_solve": 5.979337085329462,
+        "fld_sync": 0.06015542827663012,
+        "fld_finish": 0.011478387925308198,
+        "amr": 2.630538074299693e-05,
+        "output": 0.07866291326354258
+      },
+      "fld_solve_max_s": 5.979337085329462,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "fgmres_reduction_calls": 543,
+      "true_linear_residual_max": 9.671086215221447e-09,
+      "newton_iterations": 19,
+      "newton_max_final_residual": 2.749176322065917e-11,
+      "history_rows": 22,
+      "coscheduled_before": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ],
+      "coscheduled_after": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ]
+    },
+    "B1": {
+      "start": "2026-12-10T14:50:56+09:00",
+      "end": "2026-12-10T14:51:12+09:00",
+      "wall_max_s": 6.909965369850397,
+      "wall_median_rank_s": 6.908860105686472,
+      "seconds_max_rank_by_component": {
+        "other": 0.428333794901846,
+        "explicit_integrator": 1.9829011414549313,
+        "gravity_solve": 0,
+        "fld_prepare": 0.011453754705144092,
+        "fld_solve": 4.492235214740504,
+        "fld_sync": 0.06303175477660261,
+        "fld_finish": 0.011578286939766258,
+        "amr": 2.6770576369017363e-05,
+        "output": 0.07720392063492909
+      },
+      "fld_solve_max_s": 4.492235214740504,
+      "fgmres_calls": 21,
+      "fgmres_iterations": 112,
+      "fgmres_iterations_by_call": [
+        8,
+        8,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_reduction_calls": 399,
+      "true_linear_residual_max": 2.718250655379712e-07,
+      "newton_iterations": 19,
+      "newton_max_final_residual": 2.6143265624234053e-10,
+      "history_rows": 22,
+      "coscheduled_before": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ],
+      "coscheduled_after": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ]
+    },
+    "B2": {
+      "start": "2026-12-10T14:51:12+09:00",
+      "end": "2026-12-10T14:51:27+09:00",
+      "wall_max_s": 6.8665060003404506,
+      "wall_median_rank_s": 6.865649652245338,
+      "seconds_max_rank_by_component": {
+        "other": 0.42945870486437343,
+        "explicit_integrator": 1.9559227018035017,
+        "gravity_solve": 0,
+        "fld_prepare": 0.011486743343994021,
+        "fld_solve": 4.4469769690185785,
+        "fld_sync": 0.06101761569152586,
+        "fld_finish": 0.011597102944506332,
+        "amr": 1.3837008737027645e-05,
+        "output": 0.07827405285206623
+      },
+      "fld_solve_max_s": 4.4469769690185785,
+      "fgmres_calls": 21,
+      "fgmres_iterations": 112,
+      "fgmres_iterations_by_call": [
+        8,
+        8,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "fgmres_reduction_calls": 399,
+      "true_linear_residual_max": 2.718250655379712e-07,
+      "newton_iterations": 19,
+      "newton_max_final_residual": 2.6143265624234053e-10,
+      "history_rows": 22,
+      "coscheduled_before": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ],
+      "coscheduled_after": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ]
+    },
+    "A2": {
+      "start": "2026-12-10T14:51:27+09:00",
+      "end": "2026-12-10T14:51:43+09:00",
+      "wall_max_s": 8.590933449828299,
+      "wall_median_rank_s": 8.589680044708075,
+      "seconds_max_rank_by_component": {
+        "other": 0.6991026231262367,
+        "explicit_integrator": 1.9520901195064653,
+        "gravity_solve": 0,
+        "fld_prepare": 0.011365204321919009,
+        "fld_solve": 5.9078932914708275,
+        "fld_sync": 0.05974307781434618,
+        "fld_finish": 0.011474199156509712,
+        "amr": 2.0970561308786273e-05,
+        "output": 0.07789619496907108
+      },
+      "fld_solve_max_s": 5.9078932914708275,
+      "fgmres_calls": 20,
+      "fgmres_iterations": 155,
+      "fgmres_iterations_by_call": [
+        10,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "fgmres_reduction_calls": 543,
+      "true_linear_residual_max": 9.671086215221447e-09,
+      "newton_iterations": 19,
+      "newton_max_final_residual": 2.749176322065917e-11,
+      "history_rows": 22,
+      "coscheduled_before": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ],
+      "coscheduled_after": [
+        "361417 M-test-a RUNNING 448 cna[192-193]"
+      ]
+    }
+  },
+  "history_differences": {
+    "A1": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "B1": [
+      0.0,
+      0.0,
+      1.1368683772161603e-13,
+      2.6413875427178102e-17,
+      3.5561831257524545e-17,
+      1.9996753818779522e-17,
+      1.3241507245748867e-20,
+      1.323158107839823e-20,
+      1.3167060990619095e-20,
+      8.86757334228605e-12,
+      0.0,
+      8.86757334228605e-12,
+      1.3293699474559162e-11
+    ],
+    "B2": [
+      0.0,
+      0.0,
+      1.1368683772161603e-13,
+      2.6413875427178102e-17,
+      3.5561831257524545e-17,
+      1.9996753818779522e-17,
+      1.3241507245748867e-20,
+      1.323158107839823e-20,
+      1.3167060990619095e-20,
+      8.86757334228605e-12,
+      0.0,
+      8.86757334228605e-12,
+      1.3293699474559162e-11
+    ],
+    "A2": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "fld_B_over_A": 0.7520012568449328,
+  "wall_B_over_A": 0.8107119167028541
+}

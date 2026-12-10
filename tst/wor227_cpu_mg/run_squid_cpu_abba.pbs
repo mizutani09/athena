@@ -1,0 +1,49 @@
+#!/bin/bash
+# SQUID one-node 64-rank, 256^3-cell coupled HD+FLD pilot.
+# Submit from the staged source root, setting --group to the user's account group.
+#PBS -q SQUID
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l elapstim_req=00:30:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+test "$(cat source.commit)" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+module purge
+module load BaseCPU/2025 hdf5
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+block=${WOR227_BLOCK_SIZE:-64}
+case "$block" in 32|64) ;; *) echo 'WOR227_BLOCK_SIZE must be 32 or 64' >&2; exit 2;; esac
+root=$PWD/wor227_squid_abba_${PBS_JOBID:?}
+mkdir -p "$root"
+module list > "$root/modules.txt" 2>&1
+date -Is > "$root/start_time.txt"
+qstat -f "$PBS_JOBID" > "$root/qstat_start.txt"
+cp "$PBS_NODEFILE" "$root/nodefile.txt"
+mpiicpx -show > "$root/mpi.wrapper.txt"
+icpx --version > "$root/compiler.version.txt"
+sha256sum bin/athena inputs/radiation/athinput.nrfld_lis_performance_ideal_64 > "$root/build.sha256"
+awk '/^<output2>/{exit} {print}' inputs/radiation/athinput.nrfld_lis_performance_ideal_64 > "$root/input.template"
+sha256sum "$root/input.template" > "$root/effective_input.sha256"
+printf 'block_size=%s\nmesh_cells=256^3\nranks=64\n' "$block" > "$root/layout.txt"
+for arm in A1 B1 B2 A2; do
+  run=$root/$arm
+  mkdir -p "$run"
+  cp "$root/input.template" "$run/input.template"
+  if [[ $arm == A* ]]; then tol=1.0e-8; else tol=1.0e-6; fi
+  cd "$run"
+  date -Is > start_time.txt
+  mpirun ${NQSV_MPIOPTS:?} -np 64 "$PBS_O_WORKDIR/bin/athena" \
+    -i input.template mesh/nx1=256 mesh/nx2=256 mesh/nx3=256 \
+    "meshblock/nx1=$block" "meshblock/nx2=$block" "meshblock/nx3=$block" \
+    problem/dt=1.0e-5 time/nlim=20 time/tlim=1e60 \
+    "nrfld/fgmres_threshold=$tol" \
+    nrfld/fgmres_restart=10 nrfld/fgmres_max_iterations=300 \
+    > stdout.log 2> stderr.log
+  date -Is > end_time.txt
+  grep -q 'Terminating on cycle limit' stdout.log
+  test "$(grep -c '^\[NR\] status=converged' stdout.log)" -ge 20
+  test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 64
+  sha256sum ./*.hst ./performance_rank*.json > output.sha256
+done
+date -Is > "$root/end_time.txt"
+printf 'PASS\n' > "$root/complete"
