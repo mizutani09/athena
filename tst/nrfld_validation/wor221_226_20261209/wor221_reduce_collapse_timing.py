@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 IDS={'fgmres_mg':[361472,361473,361474],
-     'production_mg':[361475,361476,361477],
+     'production_mg':[361501,361502,361503],
      'no_pc':[361478]}
 
 
@@ -40,20 +40,29 @@ def main():
             folder=a.work/f'collapse_{method}_{job}'
             text=(folder/'run.log').read_text()
             if method=='production_mg':
-                line=next((x for x in text.splitlines()
-                           if x.startswith('[WOR221_PRODUCTION_MG_CLOCK] solve=1 ')),None)
+                clock_lines=[x for x in text.splitlines()
+                             if x.startswith('[WOR221_PRODUCTION_MG_CLOCK]')]
+                line=clock_lines[0] if clock_lines else None
                 if line is None:raise RuntimeError(f'missing first MG clock {job}')
                 data=fields(line);iterations='';residual=''
+                linear_times=[float(fields(x)['wall_sec']) for x in clock_lines]
             else:
-                line=next((x for x in text.splitlines()
-                           if x.startswith('[LINEAR_FGMRES]')),None)
+                clock_lines=[x for x in text.splitlines()
+                             if x.startswith('[LINEAR_FGMRES]')]
+                line=clock_lines[0] if clock_lines else None
                 if line is None:raise RuntimeError(f'missing first FGMRES summary {job}')
                 data=fields(line);iterations=data['iterations'];residual=data['relative_residual']
+                linear_times=[float(fields(x)['linear_wall_seconds']) for x in clock_lines]
             status=(folder/'status.txt').read_text().strip()
+            nr=re.findall(r'\[NR\] status=([^ ]+) iterations=(\d+)',text)
             rows.append(dict(method=method,job=job,status=status,
                              first_solve_iterations=iterations,
                              first_solve_true_residual=residual,
                              first_solve_wall_sec=float(data.get('linear_wall_seconds',data.get('wall_sec'))),
+                             linear_solve_calls=len(linear_times),
+                             sum_linear_wall_sec=sum(linear_times),
+                             outer_newton_status=nr[-1][0] if nr else 'not_completed',
+                             outer_newton_corrections=int(nr[-1][1]) if nr else '',
                              complete_process_wall_sec=elapsed_seconds(folder/'resources.txt'),
                              slurm_step_maxrss_gib=memory.get(job,''),
                              clock_only_binary_sha256=next((x.split()[0]
@@ -66,7 +75,8 @@ def main():
     for method in IDS:
         group=[r for r in rows if r['method']==method]
         item=dict(method=method,launches=len(group),accepted=sum(r['status'].startswith('PASS') for r in group))
-        for key in ['first_solve_wall_sec','complete_process_wall_sec','slurm_step_maxrss_gib']:
+        for key in ['first_solve_wall_sec','sum_linear_wall_sec',
+                    'complete_process_wall_sec','slurm_step_maxrss_gib']:
             vals=[float(r[key]) for r in group if r[key]!='']
             for label,fn in [('median',statistics.median),('min',min),('max',max)]:
                 item[f'{key}_{label}']=fn(vals) if vals else ''
