@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>    // memset, memcpy
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -704,6 +705,13 @@ bool NRFLDDriver::BackwardErrorRetryGate(Real target, Real &raw_total_max,
 
 void NRFLDDriver::RunCommittedDiagnostic() {
   if (vnr_.empty() || dt_ <= 0.0) return;
+  static std::ofstream face_file;
+  const char *face_file_prefix=std::getenv("ATHENA_NRFLD_FACE_LOG_PREFIX");
+  if (face_file_prefix != nullptr && !face_file.is_open()) {
+    face_file.open(std::string(face_file_prefix)
+                   +std::to_string(Globals::my_rank)+".log");
+    if (!face_file) throw std::runtime_error("Cannot open NRFLD face diagnostic log");
+  }
   const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
   FLD *first = static_cast<NRFLD*>(vnr_.front())->pmy_block_->prfld;
   if (std::getenv("ATHENA_NRFLD_ENERGY_LEDGER") != nullptr
@@ -711,6 +719,11 @@ void NRFLDDriver::RunCommittedDiagnostic() {
           || first->only_rad)) {
     const bool interface_ledger =
         (std::getenv("ATHENA_NRFLD_INTERFACE_LEDGER") != nullptr);
+    // Read-only verification output: one committed fine subface at each
+    // coarse/fine x interface. The solver flux arithmetic is untouched.
+    const bool subface_ledger =
+        (std::getenv("ATHENA_NRFLD_SUBFACE_LEDGER") != nullptr)
+        && pmy_mesh_->time + dt_ >= pmy_mesh_->tlim - 1.0e-14;
     long double gas_delta = 0.0L, radiation_delta = 0.0L;
     long double diffusion_delta = 0.0L, boundary_delta = 0.0L;
     long double absolute_scale = 0.0L, absolute_balance = 0.0L;
@@ -750,6 +763,26 @@ void NRFLDDriver::RunCommittedDiagnostic() {
                     face,k,j,i,centered_face_trial);
               }
               face_sum += face_term;
+              if (subface_ledger && face < 2
+                  && ((face == XMinus && i == mb->is)
+                      || (face == XPlus && i == mb->ie))
+                  && mb->pbval->nblevel[1][1][face == XMinus ? 0 : 2]
+                     < mb->loc.level) {
+                std::ostringstream line;
+                line << std::scientific << std::setprecision(17)
+                     << "[NR_SUBFACE_FLUX] cycle=" << pmy_mesh_->ncycle
+                     << " stage=" << stage_ << " gid=" << mb->gid
+                     << " x=" << (face == XMinus ? mb->block_size.x1min
+                                               : mb->block_size.x1max)
+                     << " y=" << mb->pcoord->x2v(j)
+                     << " z=" << mb->pcoord->x3v(k)
+                     << " area=" << volume/dx
+                     << " inward_flux=" << face_term/dx
+                     << " integrated_delta="
+                     << static_cast<long double>(dt_*face_term*idx2)*volume;
+                if (face_file.is_open()) face_file << line.str() << '\n';
+                else std::cout << line.str() << std::endl;
+              }
               if (interface_ledger &&
                   ((face == XMinus && i == mb->is)
                    || (face == XPlus && i == mb->ie)
@@ -791,7 +824,8 @@ void NRFLDDriver::RunCommittedDiagnostic() {
              << " yplus_delta=" << block_face_delta[YPlus]
              << " zminus_delta=" << block_face_delta[ZMinus]
              << " zplus_delta=" << block_face_delta[ZPlus];
-        std::cout << line.str() << std::endl;
+        if (face_file.is_open()) face_file << line.str() << '\n';
+        else std::cout << line.str() << std::endl;
       }
     }
     const long double balance = gas_delta+radiation_delta-diffusion_delta;
