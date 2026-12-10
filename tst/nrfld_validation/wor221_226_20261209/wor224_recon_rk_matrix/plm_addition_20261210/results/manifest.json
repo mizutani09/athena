@@ -1,0 +1,28 @@
+{
+  "new_rk3_job": "/home/kosuke/simulation/wor224_plm_rk3_runs_20261210/job361342",
+  "reused_rk2_job": "/home/kosuke/simulation/wor221_226_runs_20261209/wor224_pulse_full128_job359835",
+  "reused_eight_profiles": "/home/kosuke/simulation/athena_wor224_pulse_plm_rk3_20261210/tst/nrfld_validation/wor221_226_20261209/wor224_recon_rk_matrix/results_full",
+  "rk2_binary_sha256": "5dbc60a5546fdcba012802819ae6bd7d45ccafb224a32c0f67cc061e1ac8e941",
+  "rk3_binary_sha256": "32df02c482babb21753062f249dfce465e933a119594f3fa10d8425291177949",
+  "source_control": "/home/kosuke/simulation/athena_wor224_pulse_plm_rk3_20261210/tst/nrfld_validation/wor221_226_20261209/wor224_recon_rk_matrix/results_full/source_control.json",
+  "definition": "moving minus static after periodic shift; gas/radiation differences divided by static pulse contrast; velocity difference divided by vadv",
+  "inputs": {
+    "static": "9cf6b7dfdca6266a212553b7c293cd009bce90298a90e4b15060773bde19b83e",
+    "moving": "6d8e62b9d020c70870a7d9e1b18c723c0ff77140721f00557b4f510e18fd7731"
+  },
+  "output_sha256": {
+    "profile_2_rk2.csv": "da004ecbd8bba38718d2ccc6f2eee42106d9c957336c548ac3c09c4be73359a5",
+    "wor224_recon_rk_matrix_residuals_with_plm.png": "04753afddf89ae0bc3411782e06053d7401853145505c4358c97b5656d7eb39a",
+    "profile_3_rk2.csv": "266577f4d7252eaf070a4ae780c9d0c0b6ee8436f5f7ae0282e52a30ef485594",
+    "wor224_recon_rk_matrix_residuals_with_plm.pdf": "8dacea36a5bdae90036bdbed1b6b82aa8e02a82c04c38da6c01d45f1f65004c8",
+    "profile_wenoz_rk2.csv": "19d5847e23032a315a3fe4afc9c031578d1af95c866916212d9e1f9e75be6f54",
+    "wor224_recon_rk_matrix_metrics_with_plm.csv": "c5e69da582c6b2a4c4ec87a60982b2174499c122a9b4da8111ff5651e93ed697",
+    "profile_2_rk3.csv": "22cea10dd1f2c767d6349f981281593adbc5ce98b3d756530139d92a04870485",
+    "profile_wenoz_rk3.csv": "7d0d369cfa253001c31993a759203d488dd66dcff684a6bdea237e164d433b93",
+    "profile_3_rk3.csv": "7998dff0f042ea3591f459b9369f3e23732de6e9a6ef19d71d15377cb5206cfe",
+    "profile_3f_rk3.csv": "015b54a53c5fbac1660f4877a702bb4e57fd846211cc6df3dadcb83ad5ac4e95",
+    "profile_3f_rk2.csv": "cc0243762dec22dd7dcfac95b61441622bc208777bce7311cca29d2bffb6db45",
+    "profile_3c_rk3.csv": "84282be00d3c0e74c7e9f9c794e6ccfee6696c0eb6f1debfab90b89d12844f44",
+    "profile_3c_rk2.csv": "5e1e57e76acc5ab795e539a3135964d5bdb909a2d6fdef0a5de0abdc59f9c969"
+  }
+}
