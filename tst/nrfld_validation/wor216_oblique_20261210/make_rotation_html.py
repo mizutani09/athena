@@ -55,7 +55,7 @@ def main():
     figures=''.join(img(figdir/name,caption) for name,caption in (
         ('rotated_spatial_error.png','同じ29.745°の波とSMR slabをx–y面からy–z面へ回した比較。最終Erとanalytic BE cell-averageからの符号付き誤差。破線は粗細界面。'),
         ('orientation_matrix.png','15方向×3種類のSMR界面法線：接線再構成ありの誤差と、なし／ありの誤差比。数値は対数。'),
-        ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。'),
+        ('spatial_convergence.png','軸波と29.745°波を、法線が主方向・副方向・非変化方向の場合に分けて比較。uniformは同じ最細セル幅。pを2個示す場合はN=32→64、N=64→128の順。'),
         ('rotation_overlap.png','同じ離散問題を座標の置換・反射で重ねたときの最終Er場の最大差。'),
         ('spurious_normal_flux.png','解析的法線fluxがゼロのときの、実際に使用された細分face fluxの面積平均絶対値。')))
     counts_text=', '.join((f'N={n}: {counts[n]}/105' if n<128
@@ -93,11 +93,12 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <p>λ=1/3、opacity=4、一定密度、radiation-only、gas motion・thermal exchange・radiation force・mixed-frame termsは無効。全条件で固定Δt=0.00025を12 step、t=0.003。Newton–FGMRES+MG、非線形・線形許容値は1e−10。SMR on/offは接線再構成のruntime flagだけを変更し、自動retryは無効。</p>
 <p>主参照解は <code>A_(j+1)=A_j/(1+D|k|²Δt_j)</code> と各方向の <code>sinc(π nᵢ Δxᵢ/Lᵢ)</code> の積を使う解析的backward-Eulerセル平均。誤差はleaf cell体積で重み付けする。D=0.06245676208333333。</p></section>
 <section><h2>主要な図</h2>{figures}</section>
-<section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
+<section><h2>代表的な数値</h2><p>以下は各条件のglobal volume-weighted absolute L1。off/onが1を超える場合、接線再構成により誤差が小さくなったことを示す。波が粗細面に垂直で接線勾配がゼロの場合、on/offが一致するのは期待される。</p><div class="scroll"><table><thead><tr><th>root N</th><th>波</th><th>法線</th><th>uniform</th><th>SMR on</th><th>SMR off</th><th>off/on</th></tr></thead><tbody>{''.join(tables)}</tbody></table></div></section>
 <section><h2>健全性と限界</h2><p>解析済み{len(summary)}条件の最大相対Er総量変動は {max_energy:.2e}、共有粗細face flux不一致をDA|k|で規格化した最大値は {max_patch:.2e}。最大Newton反復数は{max_newton}、最大FGMRES相対残差は{max_linear:.2e}。いずれもlogで収束を確認した条件のみ表へ採用した。</p>
 <p>判定値は、初期セル平均誤差 &lt;10⁻¹²、Er&gt;0、相対総Er変動 &lt;10⁻¹²、共有face flux不一致 &lt;10⁻¹¹、12/12 stepのNewton/FGMRES収束、対応する回転後の最大場差 &lt;10⁻¹²。空間収束次数は連続解ではなくBE参照解に対して測る。界面の位置が波に対して異なる役割の場合、誤差値自体の一致は要求しない。</p>
 <p>接線方向勾配だけの対照では解析的法線fluxがゼロなので、signed net fluxではなく細分faceの面積平均|F_n|をDA|k|で規格化して比較する。解析fluxゼロで割る相対誤差は使わない。</p>
 <p>N=64の代表的29.745°条件について8³と16³の立方MeshBlockを比較したところ、最終Er場の最大差は0.0だった。N=128で16³を用いることによる解の変更は、この同解像度対照では検出されなかった。</p>
+<p>別枠の高波数整数mode (7,4,0)でもN=32の105条件を完走し、回転後の最大場差は1.89×10⁻¹⁵だった。ただしN=32ではこの波を十分に解像できないため、主たる空間精度評価には含めない。</p>
 <p>この測定は固定SMRと一定係数の拡散を対象とする。論文Figureの採否は著者判断に委ね、production solverと論文TeXは変更していない。</p></section>
 <section><h2>再現資料</h2><p>固定publication source <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、src tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。今回のverification専用source commit <code>d9331f38614f123f88246ac4919e6206c7170ecb</code>、src tree <code>5845c84a1ec42680a3df930ef2ad202994a5846b</code>。変更はverification pgenと読み出し専用のface診断であり、production演算は不変。</p>
 <p>各runの <code>input.used</code>、<code>command.json</code>、<code>run.log</code>、HDF、履歴、face logに入力・binary SHA・source SHA・solver状態を保存。解析は <code>analyze_rotation.py</code>、回転比較は <code>compare_rotations.py</code>、集計は <code>summarize_rotation.py</code>、作図は <code>plot_rotation.py</code>、HTML生成は <code>make_rotation_html.py</code>。数値表は <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>。細分faceの生データは <a href="subface_flux.csv.gz">subface_flux.csv.gz</a>。</p><details><summary>埋め込みフォントのライセンス</summary><pre style="white-space:pre-wrap">{font_license}</pre></details></section></main></body></html>'''

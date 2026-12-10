@@ -103,8 +103,10 @@ def convergence(rows,out):
                 y=np.array([float(r['L1']) for r in candidates])
                 ax.loglog(x,y,color=colors[kind],marker=markers[kind],label=kind)
                 if len(x)>=2:
-                    q=math.log(y[0]/y[-1])/math.log(x[-1]/x[0])
-                    ax.text(.05,.03+list(kinds).index(kind)*.11,f'{kind}: p={q:.2f}',
+                    orders=[math.log(y[j]/y[j+1])/math.log(x[j+1]/x[j])
+                            for j in range(len(x)-1)]
+                    text_value=','.join(f'{q:.2f}' for q in orders)
+                    ax.text(.05,.03+list(kinds).index(kind)*.11,f'{kind}: p={text_value}',
                             transform=ax.transAxes,fontsize=7,color=colors[kind])
         ax.set_title(title); ax.set_xlabel('Finest cells per unit length')
         ax.set_ylabel(r'Volume-weighted $L_1$')
