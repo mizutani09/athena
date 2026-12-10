@@ -137,7 +137,8 @@ def symmetry(orbits,out):
                        color=colors[kind],marker=markers[kind],s=52,zorder=3)
             ax.text(x,max(vals)+.12,str(len(vals)),color=colors[kind],
                     ha='center',va='bottom',fontsize=7)
-    ax.set_ylim(-.2,3.2);ax.set_xlim(-.55,len(ns)-.45)
+    top=max(float(r['max_rotated_field_difference'])/1e-16 for r in orbits)
+    ax.set_ylim(-.2,max(3.2,top*1.25));ax.set_xlim(-.55,len(ns)-.45)
     ax.set_xticks(range(len(ns)),[str(n) for n in ns])
     ax.set_xlabel('Root cells per unit length')
     ax.set_ylabel(r'Rotated-field max difference ($10^{-16}$)')

@@ -14,7 +14,7 @@ import numpy as np
 
 from summarize_volume import role,read
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from plot_rotation import map_from_hdf
+from plot_rotation import map_from_hdf,symmetry
 
 
 def style():
@@ -209,6 +209,7 @@ def planar_comparison(rows,planar,out):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--summary',type=Path,required=True)
+    p.add_argument('--orbits',type=Path)
     p.add_argument('--planar-summary',type=Path)
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);style()
@@ -216,6 +217,7 @@ def main():
     planar=read(a.planar_summary) if a.planar_summary else []
     setup(a.out);spatial_maps(rows,a.out);matrix(rows,a.out);convergence(rows,a.out)
     planar_comparison(rows,planar,a.out)
+    if a.orbits and a.orbits.exists():symmetry(read(a.orbits),a.out)
 
 
 if __name__=='__main__':main()
