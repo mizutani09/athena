@@ -1,0 +1,164 @@
+#!/bin/bash -l
+#SBATCH --partition=M-large-a
+#SBATCH --nodes=5
+#SBATCH --ntasks=320
+#SBATCH --ntasks-per-node=64
+#SBATCH --mem=110G
+#SBATCH --time=24:00:00
+#SBATCH --job-name=collapse_rerun_2core
+#SBATCH --output=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/production/slurm-%j.out
+
+set -euo pipefail
+root=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210
+chain="$root/production"
+reader=/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/scripts/read_restart.py
+binary="$root/athena_f173"
+input="$root/athinput.collapse_c0"
+output="$chain/output"
+mkdir -p "$output" "$chain/logs" "$chain/provenance"
+if [[ -s "$chain/failure.txt" || -s "$chain/SECOND_CORE_CANDIDATE" ]]; then
+  echo "SKIP previous terminal state"; exit 0
+fi
+if [[ ! -s "$binary" || ! -s "$input" ]]; then
+  echo "FAIL missing binary or input" | tee "$chain/failure.txt"; exit 1
+fi
+module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles
+module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
+export I_MPI_FABRICS=shm:ofi OMP_NUM_THREADS=1
+cd "$root"
+{
+  date -Is
+  echo "source_commit=f173246c045a6bab40d7fb602157be3df23f40e0"
+  echo "job=$SLURM_JOB_ID ranks=$SLURM_NTASKS nodes=$SLURM_JOB_NUM_NODES"
+  echo "gravity=FMG_auto_threshold0_mporder2"
+  echo "physics=rotating_weak_field_table_EOS_extended_opacity"
+  sha256sum "$binary" "$input" \
+    "$root/data/eos/tomida_extended_nested.tab" \
+    "$root/data/opacity/semenov_optab_extended_rho_m1p2.h5" "$0"
+  scontrol show job "$SLURM_JOB_ID"
+  module list 2>&1
+} > "$chain/provenance/job_${SLURM_JOB_ID}.txt"
+if [[ ! -s "$chain/progress.csv" ]]; then
+  echo 'job,segment,start_cycle,end_cycle,level,blocks,time,rho_max,Tgas_max,jeans_min,gas_mass,divB_max,Lz,elapsed_sec,exit_code,reason' > "$chain/progress.csv"
+fi
+if [[ ! -s "$chain/state.txt" ]]; then
+  echo '0 2 0' > "$chain/state.txt"
+fi
+read -r current level segment < "$chain/state.txt"
+started=$(date +%s)
+label=collapse_rerun
+rst="$output/$label.final.rst"
+hst="$output/$label.hst"
+while true; do
+  remaining=$(( 24*3600 - ($(date +%s) - started) ))
+  if (( remaining < 1200 )); then
+    echo "STOP_WALL_BUDGET job=$SLURM_JOB_ID cycle=$current" | tee -a "$chain/status.log"
+    exit 0
+  fi
+  if (( current > 0 )); then
+    [[ -s "$rst" ]] || { echo "FAIL missing restart" | tee "$chain/failure.txt"; exit 1; }
+    actual=$(python3 "$reader" "$rst" --field cycle)
+    [[ "$actual" == "$current" ]] || { echo "FAIL restart cycle=$actual state=$current" | tee "$chain/failure.txt"; exit 1; }
+  fi
+  rho=0; temp=14; jeans=99
+  if [[ -s "$hst" ]]; then
+    read -r rho temp jeans < <(awk '!/^#/ && NF>35 {a=$16;b=$20;c=$35} END{print a,b,c}' "$hst")
+  fi
+  # Add one AMR level before the 16-cell Jeans floor. Keep the previously
+  # accepted checkpoint if a segment unexpectedly crosses that floor.
+  if python3 - "$jeans" <<'PY'
+import sys
+raise SystemExit(0 if float(sys.argv[1]) < 26 else 1)
+PY
+  then
+    if (( level < 22 )); then
+      level=$((level+1))
+      echo "REFINE cycle=$current level=$level jeans=$jeans" | tee -a "$chain/status.log"
+    fi
+  fi
+  read -r steps hdf_interval < <(python3 - "$rho" "$temp" <<'PY'
+import sys
+r, t = map(float, sys.argv[1:])
+if r < 1e-10: print(100, 100)
+elif r < 1e-8: print(500, 200)
+elif r < 1e-6: print(200, 100)
+elif r < 1e-4: print(50, 50)
+elif r < 1e-2: print(20, 20)
+else: print(5, 5)
+PY
+  )
+  target=$((current + steps))
+  runtime=$((remaining - 600))
+  if (( runtime > 3600 )); then runtime=3600; fi
+  printf -v wallarg '%02d:%02d:%02d' $((runtime/3600)) $(((runtime%3600)/60)) $((runtime%60))
+  log="$chain/logs/segment_$(printf '%06d' "$segment")_job_${SLURM_JOB_ID}.log"
+  echo "START job=$SLURM_JOB_ID segment=$segment cycle=$current target=$target level=$level rho=$rho T=$temp jeans=$jeans" | tee -a "$chain/status.log"
+  if (( current == 0 )); then
+    source_arg=(-i "$input")
+  else
+    source_arg=(-r "$rst")
+    cp --reflink=auto "$rst" "$chain/previous_segment_start.rst.tmp"
+    mv -f "$chain/previous_segment_start.rst.tmp" "$chain/previous_segment_start.rst"
+    printf 'cycle=%s level=%s job=%s segment=%s\n' "$current" "$level" "$SLURM_JOB_ID" "$segment" > "$chain/previous_segment_start.meta"
+  fi
+  before=$(date +%s)
+  set +e
+  mpirun -np "$SLURM_NTASKS" "$binary" "${source_arg[@]}" -d "$output" -t "$wallarg" \
+    job/problem_id="$label" mesh/numlevel="$level" \
+    time/cfl_number=0.3 time/tlim=10000 time/nlim="$target" time/ncycle_out=100 \
+    output1/dcycle=1 output2/dcycle="$hdf_interval" output4/dcycle=1000000 \
+    nrfld/diagnostic_verbosity=0 nrfld/jacobian_check=false \
+    nrfld/jacobian_check_each_cycle=false > "$log" 2>&1
+  code=$?
+  set -e
+  elapsed=$(( $(date +%s) - before ))
+  if (( code != 0 )); then
+    # A positively identified MPI startup failure may be retried once in the
+    # next allocation; an application failure must stop the dependency chain.
+    if grep -Eiq 'Fatal error in (PMPI_|MPI_Init|internal_Init)|fi_getinfo\(\).*failed|libfabric.*(failed|error)|PMI.*(failed|error)|HYDRA.*(failed|error)' "$log" \
+      && ! grep -Eq 'FATAL ERROR|Newton-Raphson solve failed' "$log"; then
+      retries=0
+      [[ -s "$chain/mpi_retry_count.txt" ]] && retries=$(<"$chain/mpi_retry_count.txt")
+      retries=$((retries+1)); echo "$retries" > "$chain/mpi_retry_count.txt"
+      if (( retries <= 2 )); then
+        echo "RETRY_MPI_START job=$SLURM_JOB_ID cycle=$current count=$retries" | tee -a "$chain/status.log"
+        exit 0
+      fi
+    fi
+    echo "FAIL_RUN job=$SLURM_JOB_ID cycle=$current code=$code log=$log" | tee "$chain/failure.txt"
+    exit 1
+  fi
+  [[ -s "$rst" && -s "$hst" ]] || { echo "FAIL missing output job=$SLURM_JOB_ID segment=$segment" | tee "$chain/failure.txt"; exit 1; }
+  after=$(python3 "$reader" "$rst" --field cycle)
+  [[ "$after" =~ ^[0-9]+$ && "$after" -gt "$current" ]] || { echo "FAIL no cycle progress" | tee "$chain/failure.txt"; exit 1; }
+  blocks=$(python3 "$reader" "$rst" --field meshblocks)
+  read -r simtime rho temp jeans mass divb lz < <(awk '!/^#/ && NF>35 {a=$1;b=$16;c=$20;d=$35;e=$23;f=$24;g=$25} END{print a,b,c,d,e,f,g}' "$hst")
+  reason=CONTINUE
+  if ! grep -q '^FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 ' "$log"; then reason=FAIL_OPACITY_DIAGNOSTICS; fi
+  if ! python3 - "$rho" "$temp" "$jeans" "$mass" <<'PY'
+import math,sys
+r,t,j,m=map(float,sys.argv[1:])
+raise SystemExit(0 if all(map(math.isfinite,(r,t,j,m))) and r>0 and t>0 and j>=16 and m>0 and t<60000 else 1)
+PY
+  then reason=FAIL_PHYSICAL_GUARD; fi
+  if [[ "$reason" == CONTINUE ]] && python3 - "$rho" "$temp" <<'PY'
+import sys
+r,t=map(float,sys.argv[1:]); raise SystemExit(0 if r>=0.04 and t>=40000 else 1)
+PY
+  then reason=SECOND_CORE_CANDIDATE; fi
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+    "$SLURM_JOB_ID" "$segment" "$current" "$after" "$level" "$blocks" "$simtime" "$rho" "$temp" "$jeans" "$mass" "$divb" "$lz" "$elapsed" "$code" "$reason" >> "$chain/progress.csv"
+  echo "END job=$SLURM_JOB_ID cycle=$after level=$level blocks=$blocks rho=$rho T=$temp jeans=$jeans reason=$reason" | tee -a "$chain/status.log"
+  if [[ "$reason" == FAIL_* ]]; then
+    echo "$reason job=$SLURM_JOB_ID cycle=$after log=$log" | tee "$chain/failure.txt"
+    exit 1
+  fi
+  current=$after; segment=$((segment+1))
+  printf '%s %s %s\n' "$current" "$level" "$segment" > "$chain/state.txt.tmp"
+  mv -f "$chain/state.txt.tmp" "$chain/state.txt"
+  echo 0 > "$chain/mpi_retry_count.txt"
+  if [[ "$reason" == SECOND_CORE_CANDIDATE ]]; then
+    printf 'job=%s cycle=%s rho=%s T=%s restart=%s\n' "$SLURM_JOB_ID" "$current" "$rho" "$temp" "$rst" | tee "$chain/SECOND_CORE_CANDIDATE"
+    exit 0
+  fi
+done
