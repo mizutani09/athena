@@ -3,8 +3,8 @@
 
 Reads XD raw field CSV and the pre-step ATHDF by matching gid and local cell
 indices. Writes compact level/property/radial CSV and a diagnostic figure.
-The opacity-table q is explicitly an optically thick proxy, not the frozen
-limiter-active face coefficient.
+Records both the frozen limiter-active face coefficient and an optically thick
+opacity-table proxy; they must not be confused.
 """
 import argparse
 import csv
@@ -63,6 +63,7 @@ def main():
         'fixed_mg': args.work/'collapse_fixed_mg_361462/history',
         'no_pc': args.work/'collapse_no_pc_361463/history',
         'strict_ref': args.work/'collapse_strict_ref_361464/history',
+        'coeff': args.work/'collapse_fgmres_mg_361470/history',
     }
     args.output.mkdir(parents=True, exist_ok=True)
     with h5py.File(hdf) as f:
@@ -85,6 +86,8 @@ def main():
     zero_base_gap = 0.
     ref_count = 0
     method_count = defaultdict(int)
+    all_q_actual=[]
+    all_q_proxy=[]
     for rank in range(128):
         strict = load(jobs['strict_ref']/f'full_rank{rank}.csv')
         if not len(strict):
@@ -104,6 +107,15 @@ def main():
         sigma = np.power(10.,log_kr)*density*length_unit
         dx = np.cbrt(strict[:,9])
         q_proxy = c_ph*dt/(3.*sigma*dx*dx)
+        coeff = load(jobs['coeff']/f'full_rank{rank}.csv')
+        coeff = coeff[coeff[:,1] == 1]
+        coeff_key = code_key(coeff)
+        coeff_order = np.argsort(coeff_key)
+        if coeff.shape[1] != 13 or not np.array_equal(coeff_key[coeff_order],ref_key):
+            raise RuntimeError(f'frozen coefficient cell mismatch on rank {rank}')
+        q_actual = coeff[coeff_order,12]
+        all_q_actual.append(q_actual)
+        all_q_proxy.append(q_proxy)
         radius = np.sqrt(np.sum(strict[:,6:9]**2,axis=1))
         level = levels[gid]
         for method in ['fgmres_mg','fixed_mg','no_pc']:
@@ -128,6 +140,7 @@ def main():
                 for name,val,edges in [
                     ('rho_cgs',np.log10(density[pos]),np.arange(-22,3,2)),
                     ('Tgas_K',np.log10(temperature[pos]),np.arange(0,7.5,.5)),
+                    ('q_frozen_face',np.log10(np.maximum(q_actual[pos],1e-300)),np.arange(-16,17,2)),
                     ('q_thick_proxy',np.log10(np.maximum(q_proxy[pos],1e-300)),np.arange(-16,17,2)),
                 ]:
                     bins = np.searchsorted(edges,val,side='right')-1
@@ -160,6 +173,9 @@ def main():
         f.write(f'max_initial_frozen_field_difference={zero_base_gap:.17e}\n')
         for (method,iteration),count in sorted(method_count.items()):
             f.write(f'{method} iteration={iteration} sampled_cells={count}\n')
+        qa=np.concatenate(all_q_actual);qp=np.concatenate(all_q_proxy)
+        f.write('frozen_face_q_quantiles_5_50_95='+','.join(f'{v:.8e}' for v in np.quantile(qa,[.05,.5,.95]))+'\n')
+        f.write('thick_proxy_q_quantiles_5_50_95='+','.join(f'{v:.8e}' for v in np.quantile(qp,[.05,.5,.95]))+'\n')
 
     fig,axes=plt.subplots(1,2,figsize=(10.2,3.8),layout='constrained')
     for method,iteration,color,linestyle in [('no_pc',1,'#d55e00','-'),
