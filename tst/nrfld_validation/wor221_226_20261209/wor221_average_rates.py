@@ -27,6 +27,19 @@ def initial_discrete_error(case, reference, dt):
                          / np.sum(volume * contrast**2)))
 
 
+def crossing_iteration(rows, threshold):
+    """First interpolated crossing, linear in iteration versus log10 residual."""
+    before_k, before_log = 0., 0.
+    goal = math.log10(threshold)
+    for row in rows:
+        after_k = float(row['iteration'])
+        after_log = math.log10(float(row['true_residual_native']))
+        if after_log <= goal:
+            return before_k + (after_k-before_k)*(goal-before_log)/(after_log-before_log)
+        before_k, before_log = after_k, after_log
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('history_csv', type=Path)
@@ -62,6 +75,11 @@ def main():
              if float(r['true_residual_native']) <= 1e-10), None)
         first_error_1e8 = next(
             (r for r in rows if float(r['error_discrete']) <= 1e-8), None)
+        common_k_1e2 = crossing_iteration(rows,1e-2)
+        common_k_1e8 = crossing_iteration(rows,1e-8)
+        common_slope = (-6.0/(common_k_1e8-common_k_1e2)
+                        if common_k_1e2 is not None and common_k_1e8 is not None
+                        else None)
         if first_error_1e8 is not None:
             safe_k = int(first_error_1e8['iteration'])
             safe_error = float(first_error_1e8['error_discrete'])
@@ -75,6 +93,11 @@ def main():
                            residual_end_iteration=k, residual_end=native_residual,
                            residual_geometric_factor=native_residual**(1 / k),
                            mean_log10_residual_slope=math.log10(native_residual) / k,
+                           common_residual_interval='1e-2 to 1e-8',
+                           common_residual_start_iteration=common_k_1e2,
+                           common_residual_end_iteration=common_k_1e8,
+                           common_mean_log10_slope=common_slope,
+                           common_geometric_factor=10**common_slope if common_slope is not None else None,
                            final_volume_weighted_residual=volume_residual,
                            discrete_error_norm='volume L2 / analytic BE contrast',
                            discrete_error_start_iteration=0,
