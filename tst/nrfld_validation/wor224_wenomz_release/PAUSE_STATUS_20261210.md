@@ -1,8 +1,9 @@
-# WOR-224 pause checkpoint — updated 2026-12-11 00:19 JST
+# WOR-224 historical pause checkpoint — superseded 2026-12-11
 
-The user requested a pause while computations run. Do not treat the pending
-pilot as a production result or submit 512³ production until its receipts
-have been inspected.
+This checkpoint records the earlier 512³ plan. The author subsequently
+canceled the pending 512³ job 361983 and replaced it with a 512×8×8
+four-method comparison. See `RUN_512X8X8_20261211.md` for the current plan
+and job status. Do not submit the old 512³ scripts.
 
 ## Source and branch
 

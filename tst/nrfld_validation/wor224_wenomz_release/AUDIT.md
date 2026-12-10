@@ -52,7 +52,13 @@ The `mhd_divb_build` overlay modifies only the field-loop *diagnostic PGen* to r
 
 1. A fixed-source versus candidate PLM/PPM control with matched local build flags, and physical outflow boundary control.
 2. The 128×8×8 four-method RK2 **static/v1** frame comparison is complete from one candidate binary. The extra v4/v8 speed sweep was canceled at the author's request on 2026-12-11: four v4 cases completed before cancellation, three v8 cases have partial output, and one was not started. The full 16-case `analyze_pulse_matrix.py` is therefore not the final gate. The raw root is `pulse_matrix_full`; verify the primary eight manifests, physical-time terminations, and solver records. A full-domain spatial comparison of the eight primary cases was generated locally as `wor224_spatial_v1_methods.{pdf,png,csv}` with `plot_wor224_spatial_methods.py`, using the paper's `figs/wor107/replot.py` typography helpers.
-3. XD 512³, 32³ blocks, **10 nodes and 1024 ranks**: same-binary PLM/WENO-MZ static/v1 pilot before production. Existing WOR-211 measured 28,620/29,421 cycles for static/moving pulse and up to about 768 MiB peak per rank in a long run; four-step pilot memory was lower. Each old pulse took roughly 8 hours over two stages. The earlier 20-node allocation implied about **640 node-hours** for four new static/moving × PLM/WENO-MZ cases before queue time; the smaller pilot will refine node count and cost. The current pilot is queued as job **361983**; the previous 20-node pilot job 361868 was canceled before starting. No v4/v8 speed sweep was scheduled on XD. The pilot reuses the already-built optimized double-precision MPI/HDF5 binary from the exact `ab8b4fb2` source, SHA-256 `fef2d02bcd17d0e59e9ff11ca7bea0c3128b22901e39a759b8644234cdbc98c9`. Duplicate build jobs 361856/361860 were canceled before execution. `xd_512_production_stage.sbatch` is prepared with the old 20-node allocation and must be reviewed against pilot measurements before submission. No 512³ production result is claimed at this stage.
+3. The author canceled the pending 512³ pilot job 361983 before execution.
+   A replacement 512×8×8 four-method static/v1 comparison is in progress on
+   one XD M-debug node. Its first input exposed the existing Multigrid cubic-cell
+   requirement; after correcting the transverse domain to make all cell widths
+   2 cm, a 64-rank 100-cycle pilot completed in 8.94 s application time with
+   summed per-rank maximum RSS of 5.19 GiB. `RUN_512X8X8_20261211.md` records
+   the exact inputs, jobs, continuation chain, and remaining checks.
 
 The 16 matched 128×8×8 inputs are stored in `inputs128/`; the four 512³ inputs in `inputs512/`. Their physical setup was copied from the earlier accepted pulse tests, with only the reconstruction selector and run identifier changed as appropriate. The unmodified candidate source archive is SHA-256 `76f35d6da450e1564faf18c8f9466f6a6646ee47fc2babf5d20804d1a0ebccb8`.
 
