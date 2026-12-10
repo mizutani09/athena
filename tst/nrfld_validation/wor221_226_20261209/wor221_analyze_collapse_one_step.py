@@ -199,6 +199,27 @@ def main():
     axes[0].legend(fontsize=7);axes[1].legend(fontsize=7)
     for ext in ['pdf','png']:
         fig.savefig(args.output/f'collapse_error_distribution.{ext}',dpi=180)
+    fig,axes=plt.subplots(1,3,figsize=(11.0,3.5),layout='constrained')
+    properties=[('rho_cgs',-22.,2.,r'$\log_{10}(\rho\ [\mathrm{g\,cm^{-3}}])$'),
+                ('Tgas_K',0.,.5,r'$\log_{10}(T_\mathrm{gas}\ [\mathrm{K}])$'),
+                ('q_frozen_face',-16.,2.,r'$\log_{10}(q_\mathrm{face})$')]
+    for ax,(name,origin,step,xlabel) in zip(axes,properties):
+        for method,iteration,color,linestyle in [('no_pc',1,'#d55e00','-'),
+                                                  ('no_pc',20,'#d55e00','--'),
+                                                  ('no_pc',88,'#d55e00',':'),
+                                                  ('fgmres_mg',1,'#0072b2','-')]:
+            selected=[(k,v) for k,v in property_acc.items()
+                      if k[:3]==(method,iteration,name) and v[2]>=10]
+            selected.sort(key=lambda x:x[0][3])
+            if selected:
+                x=[origin+step*(k[3]+.5) for k,v in selected]
+                y=[np.sqrt(v[0]/v[1]) for k,v in selected]
+                ax.plot(x,y,color=color,ls=linestyle,label=f'{method} k={iteration}')
+        ax.set(xlabel=xlabel,ylabel='Sampled RMS correction error')
+        ax.set_yscale('log');ax.grid(alpha=.2,which='both')
+    axes[0].legend(fontsize=7)
+    for ext in ['pdf','png']:
+        fig.savefig(args.output/f'collapse_property_correlation.{ext}',dpi=180)
     print('reference cells',ref_count,'maximum base-field gap',zero_base_gap)
     print('output',args.output)
 
