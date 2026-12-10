@@ -4,19 +4,7 @@ set -euo pipefail
 cd "${PBS_O_WORKDIR:?}"
 root=$PWD
 nodes=${WOR229_NODES:?}
-case "$nodes" in
-  1) by=2; bz=2 ;;
-  2) by=4; bz=2 ;;
-  4) by=4; bz=4 ;;
-  8) by=8; bz=4 ;;
-  16) by=8; bz=8 ;;
-  32) by=16; bz=8 ;;
-  64) by=16; bz=16 ;;
-  128) by=32; bz=16 ;;
-  256) by=32; bz=32 ;;
-  512) by=64; bz=32 ;;
-  *) echo "Unsupported node count: $nodes" >&2; exit 2 ;;
-esac
+source "$root/full76_layout.sh"
 ranks=$((76 * nodes))
 module purge >/dev/null 2>&1
 module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
@@ -49,7 +37,16 @@ for variant in hd mhd mhd_fld; do
   mkdir -p "$run"
   cd "$run"
   date -Ins > start.txt
-  mpirun -hostfile "${PBS_NODEFILE:?}" -np "$ranks" -ppn 76 \
+  watchdog=()
+  if [[ ${WOR229_MIDRANGE_WATCHDOG:-0} == 1 ]]; then
+    case "$variant" in
+      hd) cap=240 ;;
+      mhd) cap=360 ;;
+      mhd_fld) cap=2400 ;;
+    esac
+    watchdog=(timeout --signal=TERM --kill-after=15s "${cap}s")
+  fi
+  "${watchdog[@]}" mpirun -hostfile "${PBS_NODEFILE:?}" -np "$ranks" -ppn 76 \
     "$job/rank_wrapper.sh" "$root/bin/$variant" \
     -i "$root/athinput.weak64" \
     mesh/nx1=1216 "mesh/nx2=$((64 * by))" "mesh/nx3=$((64 * bz))" \
