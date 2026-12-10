@@ -12,7 +12,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--scope",choices=("cyclic","extra","all"),default="all")
     parser.add_argument("--n",type=int,choices=(32,64,128),required=True)
-    parser.add_argument("--family",choices=("high","low"),default="low")
+    parser.add_argument("--family",choices=("high","low","volume"),default="low")
     parser.add_argument("--batch-size",type=int,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

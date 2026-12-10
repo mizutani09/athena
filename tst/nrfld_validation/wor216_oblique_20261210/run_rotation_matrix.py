@@ -11,7 +11,22 @@ from run_rotation import run_name
 
 
 def modes(scope, family):
-    """All signed near-30-degree directions, plus the three axis controls."""
+    """Signed planar modes or 3-D modes with two transverse gradients."""
+    if family=="volume":
+        if scope!="all":
+            raise ValueError("the 3-D volume family requires --scope all")
+        answer=[]
+        for primary in range(3):
+            transverse=[axis for axis in range(3) if axis!=primary]
+            for first in (-1,1):
+                for second in (-1,1):
+                    vector=[0,0,0];lengths=[1.,1.,1.]
+                    vector[primary]=1
+                    for axis,sign in zip(transverse,(first,second)):
+                        vector[axis]=sign;lengths[axis]=1.75
+                    answer.append((tuple(vector),tuple(lengths)))
+        assert len(answer)==12
+        return answer
     answer=[]
     for primary in range(3):
         if scope!="extra":
@@ -68,7 +83,7 @@ def run(task):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--scope",choices=("cyclic","extra","all"),default="cyclic")
-    parser.add_argument("--family",choices=("high","low"),default="low")
+    parser.add_argument("--family",choices=("high","low","volume"),default="low")
     parser.add_argument("--n",type=int,choices=(32,64,128),default=32)
     parser.add_argument("--block-size",type=int,choices=(8,16),default=8)
     parser.add_argument("--workers",type=int,default=4)
