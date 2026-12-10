@@ -262,8 +262,9 @@ The physical one-step outputs and raw iteration fields remain on XD under
 `/work/mizutaniks/wor221_124_collab_20261210/`. Primary Slurm job IDs are
 361461 (FGMRES+MG), 361462 (fixed-Schur MG), 361463 (no PC), 361464 (strict
 reference), 361450 (production MG), and 361470 (frozen coefficient probe).
-Each job directory contains the exact input overlay, source/binary/table
-hashes, log, resources, and status. The raw first-Schur fields are sampled
+Each job directory contains source/binary/table hashes, log, resources, and
+status; all except the earliest production-MG job also contain an exact input
+overlay. The raw first-Schur fields are sampled
 at selected iterations; the summary CSV, central-plane signed samples, and
 plots are in `wor221_restart_analysis/collapse_*`. The source/provenance and
 table SHA values are in each XD `provenance.txt`. The diagnostic binary
