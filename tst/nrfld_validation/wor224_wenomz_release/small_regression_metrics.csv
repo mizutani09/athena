@@ -1,0 +1,9 @@
+case,final_time,rho_min,press_min,relative_mass_drift,relative_total_energy_drift,field_0,field_final
+hd_wave_2,0.1406248609292469,0.9999990012045438,0.5999990012042111,0.0,1.2335811384723967e-16,hd_wave_2/wor224_hd_wave.out2.00000.athdf,hd_wave_2/wor224_hd_wave.out2.00011.athdf
+hd_wave_3,0.14062485942725836,0.9999990010730875,0.599999001073182,0.0,1.2335811384723967e-16,hd_wave_3/wor224_hd_wave.out2.00000.athdf,hd_wave_3/wor224_hd_wave.out2.00011.athdf
+hd_wave_3f,0.1406248608481888,0.9999990012045438,0.5999990012042111,2.220446049250313e-16,0.0,hd_wave_3f/wor224_hd_wave.out2.00000.athdf,hd_wave_3f/wor224_hd_wave.out2.00011.athdf
+hd_wave_wenoz,0.140624859427417,0.9999990010774251,0.5999990010775197,0.0,1.2335811384723967e-16,hd_wave_wenoz/wor224_hd_wave.out2.00000.athdf,hd_wave_wenoz/wor224_hd_wave.out2.00011.athdf
+hd_wave_wenomz,0.14062485942712344,0.9999990010808713,0.5999990010809657,0.0,1.2335811384723967e-16,hd_wave_wenomz/wor224_hd_wave.out2.00000.athdf,hd_wave_wenomz/wor224_hd_wave.out2.00011.athdf
+hd_wave_wenomz_rk3,0.14062485943474926,0.9999990012045438,0.5999990012042111,-4.440892098500626e-16,-4.934324553889587e-16,hd_wave_wenomz_rk3/wor224_hd_wave.out2.00000.athdf,hd_wave_wenomz_rk3/wor224_hd_wave.out2.00011.athdf
+mhd_fieldloop_plm,0.05456141457715171,0.9999998084147159,0.9999996786076981,0.0,,mhd_fieldloop_plm/wor224_mhd_wenomz.out2.00000.athdf,mhd_fieldloop_plm/wor224_mhd_wenomz.out2.00001.athdf
+mhd_fieldloop,0.054561413929450735,0.9999997674960319,0.9999996018214774,0.0,,mhd_fieldloop/wor224_mhd_wenomz.out2.00000.athdf,mhd_fieldloop/wor224_mhd_wenomz.out2.00001.athdf
