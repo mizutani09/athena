@@ -1,0 +1,8 @@
+362010          TIMEOUT   01:00:00          cnb531          1            
+362010.batch  CANCELLED   01:00:01          cnb531          1     24072K 
+362010.exte+  COMPLETED   01:00:09          cnb531          1            
+362010.0         FAILED   01:00:09          cnb531          1 132702076K 
+362246        COMPLETED   00:10:22          cnb531         32            
+362246.batch  COMPLETED   00:10:22          cnb531         32     26216K 
+362246.exte+  COMPLETED   00:10:22          cnb531         32            
+362246.0      COMPLETED   00:10:22          cnb531         32 131238972K 

@@ -30,10 +30,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--summary',type=Path,required=True)
     p.add_argument('--orbits',type=Path,required=True)
+    p.add_argument('--representative-summary',type=Path)
     p.add_argument('--out',type=Path,required=True)
     a=p.parse_args();a.out.parent.mkdir(parents=True,exist_ok=True)
     root=a.out.parent
     summary=read(a.summary)
+    representative=read(a.representative_summary) if a.representative_summary else []
     quality=read(root/'quality_gate.csv') if (root/'quality_gate.csv').exists() else []
     errors=read(root/'role_errors.csv') if (root/'role_errors.csv').exists() else []
     comparisons=read(root/'on_off_comparisons.csv') if (root/'on_off_comparisons.csv').exists() else []
@@ -103,10 +105,47 @@ def main():
     rate=.06245676208333333*(2*math.pi)**2*(1+2*(4/7)**2)
     tau=1/rate
     decay=(1+rate*.00025)**-12
-    pilot_note=('N=128 pilot（XD job 362010）は1時間で2/12 step、t=0.0005まで進み、'
-                '時間制限で終了した。完了した2 stepは収束したが、最終時刻の解がないため'
-                '空間収束や品質判定には含めない。最大RSSはSlurm報告で132,702,076 K。'
-                if counts[128]==0 else '')
+    representative_section=''
+    if representative:
+        if len(representative)!=1:raise ValueError('expected one N=128 representative')
+        high=representative[0]
+        def match(n):
+            found=[r for r in summary if int(r['root_n'])==n
+                   and all(r[f'mode_n{i}']==high[f'mode_n{i}'] and
+                           r[f'length{i}']==high[f'length{i}'] for i in (1,2,3))
+                   and r['kind']==high['kind'] and r['slab_normal']==high['slab_normal']]
+            if len(found)!=1:raise ValueError(f'expected one N={n} match')
+            return found[0]
+        low32,low64=match(32),match(64)
+        e32,e64,e128=(float(r['L1']) for r in (low32,low64,high))
+        p32=math.log2(e32/e64);p64=math.log2(e64/e128)
+        representative_section=(
+            '<section><h2>N=128：代表1方向の完走結果</h2>'
+            '<p>n=(1,1,1)、L=(1,1.75,1.75)、x法線SMR、接線再構成on。'
+            'XD job 362246は32 MPI ranksで12 stepを完走し、t=0.003に到達した。'
+            '全stepでNewton/FGMRESが収束し、正値性・全Er保存・粗細面flux相殺の個別判定を通過した。'
+            'これは12方向×7条件のN=32/64行列とは別の単一方向の診断である。</p>'
+            '<div class="scroll"><table><thead><tr><th>root N</th><th>finest N</th><th>MeshBlock辺長</th><th>L1誤差</th></tr></thead><tbody>'
+            f'<tr><td>32</td><td>64</td><td>8</td><td>{e32:.6e}</td></tr>'
+            f'<tr><td>64</td><td>128</td><td>8</td><td>{e64:.6e}</td></tr>'
+            f'<tr><td>128</td><td>256</td><td>16</td><td>{e128:.6e}</td></tr>'
+            '</tbody></table></div>'
+            f'<p>観測二点次数は32→64で{p32:.3f}、64→128で{p64:.3f}。'
+            '後者は2へ近づく傾向を示す。ただしN=128ではMeshBlock辺長が8から16へ変わり、'
+            '他の11方向やuniform/off対照もないため、完全に同一構成の三点収束試験や全方向の2次精度の証明とは扱わない。</p>'
+            f'<p>N=128: 最小Er={float(high["min_Er"]):.6f}、全Er最大相対変動={float(high["max_energy_relative_drift"]):.2e}、'
+            f'粗細face不一致/(DA|k|)={float(high["max_patch_mismatch_over_DAk"]):.2e}、'
+            f'最大真のFGMRES相対残差={float(high["max_fgmres_relative_residual"]):.2e}。'
+            f'wall time={float(high["wall_seconds"]):.1f} s、Slurm MaxRSS=131,238,972 K。</p>'
+            '<p>最初のpilot job 362010はSlurm記録上の割当CPUが1で時間切れになった。'
+            '完走job 362246の割当CPUは32で、入力・binary SHAは同一。'
+            '両jobの時間差を数値アルゴリズムや格子の効果として解釈しない。</p>'
+            +figure(root/'volume_representative_n128.png',
+                    '同じ物理modeのL1誤差。白抜きのN=128点はMeshBlock辺長16であり、他の2点は8。')
+            +'<p>個別CSV: <a href="../n128_representative/summary.csv">summary.csv</a>、'
+            '<a href="../n128_representative/regional_errors.csv">regional_errors.csv</a>、'
+            '<a href="../n128_representative/quality_gate.csv">quality_gate.csv</a>。'
+            'XDのrawとSlurm記録は技術報告に記載。</p></section>')
     html=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WOR-216 · 波数3成分の固定SMR拡散</title><style>
 @font-face{{font-family:WORJP;src:url(data:font/woff2;base64,{font}) format("woff2")}}
@@ -124,7 +163,7 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 </style></head><body><header><small>WOR-216 · 追加Verification · 2026-12-11</small>
 <h1>波数が三方向に向く拡散と固定SMR界面</h1><p>x、y、zすべてに勾配を持つ周期Fourier modeで、接線再構成の精度、保存性、回転対称性を調べる。</p></header><main>
 <section><h2>計算の範囲</h2><div class="grid"><div class="card"><b>12方向</b><span>主軸3×横2軸の符号4</span></div>
-<div class="card"><b>N=32: {counts[32]}/84 · N=64: {counts[64]}/84 · N=128: {counts[128]}</b><span>各方向uniform 1＋SMR 6。N=128はpilot/代表条件または全行列。</span></div>
+<div class="card"><b>N=32: {counts[32]}/84 · N=64: {counts[64]}/84 · N=128代表: {len(representative)}</b><span>各方向uniform 1＋SMR 6。N=128は別枠の代表1方向。</span></div>
 <div class="card"><b>{max_rotation:.2e}</b><span>回転・反射後の最大Er場差（解析済みorbit）</span></div></div>
 <p>全12方向は、主軸をx/y/zから選び、残り二つの軸の整数波数に±1の符号をそれぞれ選ぶ。cosineではkと−kは同じ模様なので、主軸成分を+1に固定する。1方向につきuniform 1、SMR法線x/y/z×接線再構成on/offで6、計7条件。したがってfull matrixは12×7=84条件/解像度。</p></section>
 <section><h2>物理設定と参照解</h2><p>代表例は <code>Er=1+0.05 cos[2π(x+y/1.75+z/1.75)]</code> の厳密なセル平均。周期領域L=(1,1.75,1.75)、立方セル・立方MeshBlock、中央半分の固定SMR slab。波数はk/2π=(1,4/7,4/7)、主軸との角は38.942441°。波数を座標の置換・反射で全方向へ回す。</p>
@@ -137,9 +176,9 @@ code{{background:#eef2f7;padding:.1rem .3rem;border-radius:4px;overflow-wrap:any
 <h3>観測収束次数</h3><div class="scroll"><table><thead><tr><th>法線の役割</th><th>格子</th><th>root N</th><th>次数p</th><th>方向数</th></tr></thead><tbody>{order_rows}</tbody></table></div></section>
 <section><h2>誤差の読み方</h2><p>N=32→64の二点で測った次数はuniformで{uniform_orders[0]:.3f}、SMRで{min(smr_orders):.3f}～{max(smr_orders):.3f}。uniformはほぼ2次だが、今回のSMRの二点だけから漸近的2次精度を主張しない。</p>
 <p>N=64の主軸法線では、各界面から2/N以内のbandは領域体積の12.5%で、全絶対L1誤差の{100*primary_band['smr_on']:.1f}%（再構成on）、{100*primary_band['smr_off']:.1f}%（off）を含む。界面での誤差集中が全体誤差に影響する。一方、横方向法線の改善は広い領域へ分布する。</p></section>
-<section><h2>数値的健全性・限界</h2><p>判定合格{gate}/{len(quality)}。最小Er={min_er:.6f}、最大相対総Er変動={max_energy:.2e}、共有粗細face flux不一致をDA|k|で割った最大値={max_face:.2e}。回転後の場差は最大{max_rotation:.2e}。すべて保存されたsolver logとHDFで評価した。</p>
+{representative_section}
+<section><h2>数値的健全性・限界</h2><p>N=32/64の行列で判定合格{gate}/{len(quality)}。最小Er={min_er:.6f}、最大相対総Er変動={max_energy:.2e}、共有粗細face flux不一致をDA|k|で割った最大値={max_face:.2e}。回転後の場差は最大{max_rotation:.2e}。すべて保存されたsolver logとHDFで評価した。</p>
 <p>N=64の16-rank uniform試行12件はMPI tag上限で開始時に失敗した。同じ物理入力、binary、MeshBlockで32 ranksへ変更して再実行し、成功した各方向の解だけを数値比較に採用した。失敗記録はXD rawに保持した。</p>
-<p>{pilot_note}</p>
 <p class="note">以前の平面波は主軸から29.745°で、今回の三次元波は38.942°。|k|と拡散時間が異なるため、誤差の絶対値が一致する必要はない。各々の参照解との収束と、同等な三次元配置を回した時の一致を評価する。一定係数・固定SMRの結論を変動opacityや動的AMRへ一般化しない。</p></section>
 <section><h2>再現資料</h2><p>verification source tree: <code>{escape(', '.join(source_trees))}</code>。実行binary SHA: <code>{escape(', '.join(binary_shas))}</code>。入力、source commit、binary SHA、wall time、環境フラグは各runの<code>command.json</code>と<code>input.used</code>。XD raw: <code>/work/mizutaniks/wor216_volume_20261211/runs/</code>、local raw: <code>/home/kosuke/simulation/wor216_volume_runs_20261211/</code>。</p>
 <p>数値表: <a href="summary.csv">summary.csv</a>、<a href="regional_errors.csv">regional_errors.csv</a>、<a href="role_errors.csv">role_errors.csv</a>、<a href="on_off_comparisons.csv">on_off_comparisons.csv</a>、<a href="convergence_orders.csv">convergence_orders.csv</a>、<a href="quality_gate.csv">quality_gate.csv</a>、<a href="orbit_summary.csv">orbit_summary.csv</a>、<a href="rotation_pairs.csv">rotation_pairs.csv</a>、<a href="excluded_attempts.csv">excluded_attempts.csv</a>。</p></section>

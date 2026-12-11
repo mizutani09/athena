@@ -206,6 +206,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs",type=Path,action="append",required=True,
                         help="run root; repeat for local and archived XD runs")
+    parser.add_argument("--max-root-n",type=int,
+                        help="exclude finer pilot runs when finalizing a complete matrix")
     parser.add_argument("--out",type=Path,required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
@@ -216,6 +218,8 @@ def main():
         directory = command.parent
         info = json.loads(command.read_text())
         if info.get("tlim") != .003:
+            continue
+        if args.max_root_n is not None and info["root_n"] > args.max_root_n:
             continue
         if info["returncode"] != 0:
             failures.append({"run_path":str(directory),"returncode":info["returncode"],

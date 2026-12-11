@@ -21,3 +21,10 @@ the uniform mesh has more local MeshBlocks than the SMR mesh. Those failed
 attempts have no numerical result and are retained as raw provenance. Uniform
 controls are rerun at 32 ranks with the same input and binary. Numerical
 comparisons do not use wall-clock time across these rank counts.
+
+The complete N=32/64 matrix has 168 unique final-time results. One N=128
+SMR-on primary-normal direction was also completed with block side 16 and is
+kept under `n128_representative/`, separate from the 168-case matrix. Its
+32→64→128 L1 trend is plotted in `results/volume_representative_n128.pdf`.
+Run `finalize_n128_representative.sh` after the 168-case matrix analysis to
+regenerate this result and the standalone HTML handoff.

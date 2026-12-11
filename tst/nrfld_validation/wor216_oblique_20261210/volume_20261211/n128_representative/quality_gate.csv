@@ -1,0 +1,2 @@
+run_name,root_n,kind,all_pass,initial_cell_average,positive_radiation,energy_conservation,shared_face_conservation,newton_convergence,fgmres_convergence,run_path
+m1_1_1_l1_1p75_1p75_s1_n128_smr_on_retry1,128,smr_on,True,True,True,True,True,True,True,/home/kosuke/simulation/wor216_volume_runs_20261211/xd_archived_runs/m1_1_1_l1_1p75_1p75_s1_n128_smr_on_retry1
