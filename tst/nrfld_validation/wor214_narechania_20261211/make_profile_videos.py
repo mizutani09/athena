@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render existing N=128 HDF snapshots as spatial-profile MP4s; no solver runs."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -26,8 +27,9 @@ plt.rcParams.update({'font.family':'Liberation Serif', 'font.size':12,
                      'lines.markersize':4.5, 'legend.fontsize':10})
 
 
-def render(case, mode):
-    directory = ROOT / f'{case}_{mode}_n128_a1e-05_dt0.001'
+def render(case, mode, nx=128):
+    dt_cap = {128:.001, 512:.00025}[nx]
+    directory = ROOT / f'{case}_{mode}_n{nx}_a1e-05_dt{dt_cap:g}'
     files = sorted(directory.glob('narechania_wave.prim.*.athdf'))
     if len(files) < 2:
         raise RuntimeError(f'Insufficient saved snapshots: {directory}')
@@ -75,9 +77,9 @@ def render(case, mode):
                 label='initial wave (fixed)', zorder=1)
         reference, = ax.plot(x, theory[0], 'k-', lw=2,
                              label='linear theory', zorder=2)
-        numerical, = ax.plot(x, waves[0], 'o', markevery=4,
+        numerical, = ax.plot(x, waves[0], 'o', markevery=max(1,nx//32),
                              color=COLORS[f'{case}_{mode}'],
-                             label='Athena++ N=128', zorder=3)
+                             label=f'Athena++ N={nx}', zorder=3)
         ax.set(xlim=(0, 1), ylim=(-bound, bound), xlabel=r'$x/\lambda$',
                ylabel=label+r' / $10^{-5}$')
         ax.grid(alpha=.18)
@@ -99,12 +101,13 @@ def render(case, mode):
     indices = list(range(len(snapshots))) + [len(snapshots)-1]*6
     animation = FuncAnimation(fig, update, frames=indices, interval=1000/6,
                               blit=False, repeat=False)
-    name = f'video_{case}_{mode}_profiles'
+    name = (f'video_{case}_{mode}_profiles' if nx == 128 else
+            f'video_{case}_{mode}_n{nx}_profiles')
     output = HERE/f'{name}.mp4'
     animation.save(output, writer=FFMpegWriter(fps=6, codec='libx264',
                    extra_args=['-crf', '25', '-pix_fmt', 'yuv420p',
                                '-movflags', '+faststart']))
-    if mode == 'alfven':
+    if mode == 'alfven' or nx == 512:
         update(len(snapshots)-1)
         fig.savefig(HERE/f'{name}_poster.png', dpi=150, bbox_inches='tight')
     plt.close(fig)
@@ -113,7 +116,10 @@ def render(case, mode):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--nx', type=int, choices=(128, 512), default=128)
+    args = parser.parse_args()
     for case, mode in [('weak','fast'), ('weak','slow'),
                        ('strong','fast'), ('strong','slow'),
                        ('weak','alfven')]:
-        render(case, mode)
+        render(case, mode, args.nx)

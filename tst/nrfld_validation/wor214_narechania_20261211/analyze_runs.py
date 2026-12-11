@@ -71,7 +71,15 @@ def reduce(directory):
     pgen_sha=('e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c'
               if setup['mode']=='alfven' else
               '1acc66a3cf52e7275520972c6a21ba24beb7f2ba8b2dc963acfbcb042d7d5928')
-    return row,{'directory':str(directory),'binary_sha256':binary_sha,'pgen_sha256':pgen_sha,
+    if (directory/'binary.sha256').exists():
+        binary_sha=(directory/'binary.sha256').read_text().split()[0]
+    if (directory/'pgen.sha256').exists():
+        pgen_sha=(directory/'pgen.sha256').read_text().split()[0]
+    site='XD' if (directory/'slurm_job.txt').exists() else 'local'
+    job_id=(re.search(r'JobId=(\d+)',(directory/'slurm_job.txt').read_text()).group(1)
+            if site=='XD' else None)
+    return row,{'directory':str(directory),'execution_site':site,'slurm_job_id':job_id,
+                'binary_sha256':binary_sha,'pgen_sha256':pgen_sha,
                 'input_sha256':digest(directory/'input'),
                 'setup_sha256':digest(directory/'setup.json'),
                 'run_log_sha256':digest(directory/'run.log'),
