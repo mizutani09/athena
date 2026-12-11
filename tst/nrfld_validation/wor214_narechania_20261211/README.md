@@ -1,6 +1,6 @@
 # WOR-214: Narechania et al. radiative MHD waves
 
-議論用の主成果は `WOR214_Narechania_RMHD_wave_report.html`（Figure 1–6と4条件の空間分布を埋め込んだ単一HTML）です。図は個別のPNG/PDFも保存しています。前回のWOR-214報告書と論文TeXは変更していません。
+議論用の主成果は `WOR214_Narechania_RMHD_wave_report.html`（Figure 1–7と、fast/slow各2条件・Alfvénの空間分布動画5本を埋め込んだ単一HTML）です。静止図は個別のPNG/PDF、動画はMP4も保存しています。前回のWOR-214報告書と論文TeXは変更していません。
 
 ## 再生成
 
@@ -8,8 +8,11 @@
 cd /home/kosuke/simulation/athena_wor214_narechania_20261211
 python3 tst/nrfld_validation/wor214_narechania_20261211/narechania_reference.py
 python3 tst/nrfld_validation/wor214_narechania_20261211/analyze_runs.py
+python3 tst/nrfld_validation/wor214_narechania_20261211/make_profile_videos.py
 python3 tst/nrfld_validation/wor214_narechania_20261211/make_report.py
 ```
+
+動画生成には `ffmpeg` が必要です。N=128の保存済みraw HDFを順に使用し、初期波形と縦軸範囲を全フレームで固定します。各時刻の線形理論と数値解を重ね、最後の保存時刻を1秒保持します。新たなsolver計算は行いません。
 
 `prepare_run.py` はケース別のinputと係数を生成します。実行例:
 

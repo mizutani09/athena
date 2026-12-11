@@ -45,6 +45,14 @@ def timeseries(row):
 def fig(tag,caption):
     return f'<figure><img src="data:image/png;base64,{images[tag]}" alt="{html.escape(caption)}"><figcaption>{html.escape(caption)}</figcaption></figure>'
 
+def video(tag,caption,poster):
+    encoded=base64.b64encode((HERE/f'{tag}.mp4').read_bytes()).decode()
+    return (f'<figure><video controls playsinline preload="metadata" '
+            f'poster="data:image/png;base64,{poster}">'
+            f'<source src="data:video/mp4;base64,{encoded}" type="video/mp4">'
+            f'動画を再生できない場合はMP4ファイルを直接開いてください。'
+            f'</video><figcaption>{html.escape(caption)}</figcaption></figure>')
+
 # 1. Published 8-root structure, using a symmetric log damping axis.
 f,axs=plt.subplots(1,2,figsize=(11.5,4.2),layout='constrained')
 for ax,case in zip(axs,('weak','strong')):
@@ -170,10 +178,16 @@ root_table=''.join(f'<tr><td>{r["case"]}</td><td>{r["mode"]}</td><td>{float(r["o
 main=[find(c,m,n,dt={64:.002,128:.001,256:.0005}[n]) for c,m in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')] for n in (64,128,256)]
 main=[r for r in main if r]
 summary_table=''.join(f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["nx"]}</td><td>{float(r["phase_speed_theory_cm_s"]):.7e}</td><td>{float(r["phase_speed_fit_cm_s"]):.7e}</td><td>{100*float(r["phase_speed_relative_error"]):+.3f}%</td><td>{float(r["gamma_theory_s"]):.7e}</td><td>{float(r["gamma_fit_s"]):.7e}</td><td>{100*float(r["gamma_relative_error"]):+.2f}%</td></tr>' for r in main)
-spatial_html=''.join(fig(tag,f'Figure 5 · {case} {mode}: 6場の初期波形（灰色破線）、1周期後の線形理論（黒線）、N=128の数値解（点）。') for tag,case,mode in spatial_figs)
+spatial_html=''.join(video(f'video_{case}_{mode}_profiles',
+    f'Figure 5 · {case} {mode} 動画: 6場の初期波形（固定した灰色破線）、各保存時刻の線形理論（黒線）、N=128の数値解（点）。1周期を表示。',
+    images[tag]) for tag,case,mode in spatial_figs)
+alfven_poster=base64.b64encode((HERE/'video_weak_alfven_profiles_poster.png').read_bytes()).decode()
+alfven_video=video('video_weak_alfven_profiles',
+    'Figure 7. Alfvén横速度・横磁場の空間分布動画。初期波形は固定した灰色破線、黒線は各時刻の理論、点はN=128の数値解。',
+    alfven_poster)
 page=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 Narechania RMHD波の減衰検証</title><style>
 :root{{font-family:"Yu Gothic","Meiryo","Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:19px;line-height:1.7;color:#1d2935}}
-body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
+body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img,figure video{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
 <h1>Radiative MHD wave の減衰検証<br><small>Narechania et al. (2025) に基づくWOR-214追加解析</small></h1>
 <p class="lead">2026-12-11。原論文の静止・一様・光学的厚いRMHD線形化を独立した8変数固有値問題で再現した。固定Athena++ NR-FLD solverで、弱/強輻射のfast・slowを周期境界の純粋複素固有modeとして実行し、Fourier振幅・位相を比較した。主な結果：強輻射fastの減衰率誤差はN=64/128/256で7.7%/3.7%/1.8%。原論文の境界駆動Figureとは測定量が異なる。論文採用は著者判断。</p>
 <h2>1. 原論文の検証設計</h2><p><a href="https://arxiv.org/html/2503.02764v1">Narechania et al., A&amp;A 696 A131 (2025)</a> の§4.3、Appendix B、Eq. (87)、Tables 2–3、Figures 9–16を確認した。原論文は40波長（強輻射fastのみ10波長）の領域で左端1波長を理想MHD解に上書きして右向き波を境界駆動し、空間方向の振幅減衰を測る。理想MHD固有ベクトルの初期化ではガス・輻射の温度変化を避けるため等温音速を使い、放射摂動は独立の厳密固有ベクトルではない。本試験は1波長の周期箱にAppendix Bの複素固有ベクトルを直接入れて時間減衰を測る。周期境界を選ぶと外部からの連続駆動、流入条件、立ち上がりの過渡応答を取り除き、ひとつの実数kに対する複素ωと固有ベクトルをFourier係数から直接検査できる。周期箱の質量・全エネルギー保存性も明確に評価できる。</p>
@@ -195,8 +209,8 @@ Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
 <h2>6. 理論値と測定値</h2><p>位相速度は c_ph=Re(ω)/k、k=2π/λ。Table 2–3との複素ω比較は第2節、実測のc_phとΓ=−Im(ω)は下表で分けて示す。</p><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>c理論 [cm s⁻¹]</th><th>c測定 [cm s⁻¹]</th><th>c誤差</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
 {fig('figure_3_convergence','Figure 4. 解像度に対する減衰率と位相速度の誤差、および強輻射fast・固定N=64のdt感度。')}
 <p>強輻射fastのΓ超過はN=64/128/256で7.7/3.7/1.8%。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。したがって空間と時間の誤差を混同しない。N256でも約1.8%残るため厳密一致とは述べない。弱・強slowと弱fastもN64→128で誤差が下がった。</p>
-<h2>7. 各modeの空間分布</h2><p>灰色破線は保存された初期波形、黒線は厳密な時間固有modeを1周期伝播させた波形、点はN128の数値結果である。3者は同じ背景平均を引いて表示したため、初期からの振幅低下を各場で読める。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
-<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。Figure 6左は初期振幅からの相対的なずれの絶対値を対数表示する。初期時刻と理論値は0なので対数軸上には描いていない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度の|A(t)/A(0)−1|（左、対数縦軸）と理論からの位相差（右）。左のずれは数値的。')}
+<h2>7. 各modeの空間分布</h2><p>以下の動画は既存N128計算の保存時刻（30–43点）を順に表示し、最後の状態を1秒保持する。灰色破線の初期波形と縦軸範囲は固定した。黒線は各時刻の厳密な時間固有mode、点は数値結果である。各時刻で同じ場の空間平均を引いて表示したため、初期からの振幅低下を各場で読める。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
+<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。Figure 6左は初期振幅からの相対的なずれの絶対値を対数表示する。初期時刻と理論値は0なので対数軸上には描いていない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度の|A(t)/A(0)−1|（左、対数縦軸）と理論からの位相差（右）。左のずれは数値的。')}{alfven_video}
 <p>全runの質量・総エネルギー相対drift、max|divB|、Newton非収束件数、FGMRES最大相対残差は <code>wave_summary.csv</code> に記録した。全runでNewton非収束0。全runを通じた最大絶対質量drift 1.14×10⁻¹⁴、最大絶対総エネルギーdrift 2.87×10⁻¹⁴、最大|divB| 8.23×10⁻¹²、FGMRES最大相対残差 9.98×10⁻⁹（閾値10⁻⁸）。個々の値はCSVを参照。</p>
 <h2>9. 空間減衰と時間減衰の違い</h2><p>本試験は実数kを固定して複素ω=ω_r−iΓを測る初期値問題。原論文は実数の駆動周波数に対する複素k=k_r+iαの境界値問題で、振幅∝exp(−αx)を測る。両者は同じ分散関係F(ω,k)=0の別の切り方であり、α=Γ/(ω_r/k)は一般に厳密ではない。弱減衰の一次近似ではα≈Γ/v_g（v_g=∂ω_r/∂k）で、分散が弱くv_g≈位相速度のときに原論文のΓ/cに近づく。この報告のFigure 2–5を原論文Figure 11–16と数値的に直接重ねない。</p>
 <h2>10. 論文掲載候補・制約</h2><p>候補はFigure 2の強輻射fast振幅とFigure 4の減衰収束を一組にした図。純mode初期化と物理減衰・数値拡散の分離が明確。必要なら弱/強slowを補助図へ。原論文の境界駆動は今回再実行しておらず、空間減衰の直接再現を主張しない。N512はN256で残る誤差の傾向と計算費用を見て保留した。FLDの光学的に薄い領域、背景流・成層・変動opacityは対象外。前回WOR-214報告書、production solver、default設定、論文TeXは変更していない。</p>
