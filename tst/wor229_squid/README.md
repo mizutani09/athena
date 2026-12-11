@@ -146,3 +146,7 @@ The 2026-12-11 short-gate continuation tested 65, 66, 68, 72, 80 and 96 nodes wi
 ### Paper handoff for the 64-rank/node series
 
 The separate 64-rank/node near-cubic 1–64-node series has four independent allocations per size and physics variant. `paper_handoff_series64_20261211.md` records its workload, provenance, all valid-run policy, median and Q1–Q3 throughput, and figure limitations. `results/aggregate/series64_paper_median_iqr.csv` is the figure-ready table; `series64_paper_runs.csv` retains all 84 variant observations and job IDs. Recreate both with `python3 tst/wor229_squid/make_series64_paper_data.py` after `summarize_series64_receipts.py`. The publication source and paper figure have not been changed here.
+
+### 4,864-rank boundary investigation
+
+`rank_boundary_investigation_20261211.md` records the capped 65-node Athena++ HD tests and the 128-node independent-MPI A/B sequence. A 4,875-rank fixed-source HD gate completed in one allocation (`1882053.sqd`) but the same setup stalled in another (`1882062.sqd`), disproving a universal 4,864-rank cutoff while leaving allocation-sensitive behavior unresolved. The original standalone MPI binary also succeeded twice in a same-allocation test after failing in earlier allocations. Raw compact receipts and the exact PBS scripts are retained; full per-rank files remain in the SQUID work area. No 90-step scaling point above 64 nodes is claimed.

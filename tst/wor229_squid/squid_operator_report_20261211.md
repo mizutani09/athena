@@ -14,9 +14,9 @@ Athena++のHD計算は64ノード・4,864 rankでは完了しますが、128ノ�
 
 Athena++を使わない最小プログラム`allreduce_min_probe.cpp`でも、128ノード・9,728 rankのジョブ`1881154.sqd`でrank 0が4個のdoubleの`MPI_Allreduce(MPI_MIN)`成功を4.70秒で表示した後、5分のジョブ上限まで全体が終了せず、スケジューラ標準エラーに`Exceeded per-req elapse time limit`が記録されました。この試験は`SQUID-H`、`I_MPI_ADJUST_ALLREDUCE=1`で、当時のrank 0スタックは`MPI_Finalize()`内のOFI finalize hookから呼ばれたbroadcast receiveでした。rank 0以外の進行位置は記録しておらず、全rankがAllreduceを抜けたとは主張しません。
 
-同じ問題を通常`SQUID`クラス・既定のAllreduce選択で切り分けるため、`mpi_stage_probe.cpp`でrank 0の`MPI_Init`後、`MPI_Allreduce`後、`MPI_Barrier`後、`MPI_Finalize`後に明示的な出力を行いました。64ノード・4,864 rankの対照ジョブ`1881860.sqd`と128ノード・9,728 rankのジョブ`1881861.sqd`は、**両方とも全段階を正常に完了しました**。128ノードでのAllreduceは8.53秒でした。通常`SQUID`クラスで`I_MPI_ADJUST_ALLREDUCE=1`を加えた64ノード`1881963.sqd`と128ノード`1881964.sqd`も、両方とも全段階を正常に完了しました。したがって、単純なMPIジョブが128ノードで常に停止するわけではなく、Allreduce設定だけでも再現しません。このプログラムはAthena++、HDF5、入出力データを使用しません。ただし以前停止した独立ジョブ`1881154.sqd`とは`SQUID-H`クラスとノード配置が異なり、新プログラムには追加の`MPI_Barrier`があります。プログラム差を消すため、以前と同じ`allreduce_min_probe.cpp`を通常`SQUID`クラス・同じAllreduce設定で再実行する`1881967.sqd`を投入しました。2026-12-11 13:27 JST時点で待機中（スケジューラ予定開始16:23 JST）で、結果は未反映です。
+同じ問題を通常`SQUID`クラス・既定のAllreduce選択で切り分けるため、`mpi_stage_probe.cpp`でrank 0の`MPI_Init`後、`MPI_Allreduce`後、`MPI_Barrier`後、`MPI_Finalize`後に明示的な出力を行いました。64ノード・4,864 rankの対照ジョブ`1881860.sqd`と128ノード・9,728 rankのジョブ`1881861.sqd`は、**両方とも全段階を正常に完了しました**。128ノードでのAllreduceは8.53秒でした。通常`SQUID`クラスで`I_MPI_ADJUST_ALLREDUCE=1`を加えた64ノード`1881963.sqd`と128ノード`1881964.sqd`も、両方とも全段階を正常に完了しました。したがって、単純なMPIジョブが128ノードで常に停止するわけではなく、Allreduce設定だけでも再現しません。このプログラムはAthena++、HDF5、入出力データを使用しません。ただし以前停止した独立ジョブ`1881154.sqd`とは`SQUID-H`クラスとノード配置が異なり、新プログラムには追加の`MPI_Barrier`があります。以前と同じ最小ソース・同じbinary SHAを通常`SQUID`クラスで再実行した`1881967.sqd`は180秒で停止しました。後続の同一allocation内の交互試験`1882079.sqd`では、その最小binaryが2回とも正常終了する一方、段階表示版が2回とも停止しました。一度はAllreduce完了表示前、もう一度はAllreduce完了表示後・Barrier完了表示前です。どちらのプログラムも常に成功または常に失敗するわけではありません。
 
-別のAthena++短時間試験では、76 rank/nodeの64ノードは完了し、65ノード（4,940 rank）から96ノードまで試した各構成は全rank起動後に3分間進みませんでした。65ノードを確保して64ノード・4,864 rankだけを使用した対照試験は完了しています。64 rank/nodeにすると65ノード・4,160 rankは完了し、128ノード・8,192 rankの短時間HD試験は別allocationで2回とも進みませんでした。これらはrank数だけでなく問題のblock配置や使用ノードも変わるため、閾値を断定できません。
+別のAthena++短時間試験では、76 rank/nodeの64ノードは完了し、65ノード（4,940 rank）から96ノードまで試した各構成は全rank起動後に3分間進みませんでした。65ノードを確保して64ノード・4,864 rankだけを使用した対照試験は完了しています。64 rank/nodeにすると65ノード・4,160 rankは完了し、128ノード・8,192 rankの短時間HD試験は別allocationで2回とも進みませんでした。その後、**65ノード・4,875 rankのAthena++ HD短時間試験`1882053.sqd`が完了**したので、4,864 rankを超えると必ず停止するという閾値説は否定されました。ただし同じrank数、mesh、`-ppn 76`の別allocation`1882062.sqd`では2回停止し、allocation依存があります。詳細は`rank_boundary_investigation_20261211.md`にまとめました。
 
 メモリ不足の兆候は見つかっていません。76 rank/nodeの完了済みMHD+FLDで、全rank最大RSSを76倍した保守的な上限は約74.5 GiB/ノードでした。128ノードのHD停止中のスケジューラ表示は総使用量約1.87 TB（平均約15 GB/ノード）で、通常CPUジョブの248 GB/ノード枠より低い値です。ただし、スケジューラ表示はノード別の瞬間最大値ではありません。
 
@@ -35,7 +35,12 @@ SQUID側で当該ジョブのMPI/Hydra、OFI/libfabric/InfiniBand、スケジュ
 | `1881861.sqd` | 段階表示付き独立MPI、128ノード×76 rank、既定MPIでPASS | `run_mpi_stage_probe_n128.pbs` | `mpi_stage_probe_n128_0:1881861.sqd` |
 | `1881963.sqd` | 段階表示付き独立MPI、64ノード×76 rank、Allreduce設定を変更、PASS | `run_mpi_stage_probe_adjust_n64.pbs` | `mpi_stage_probe_n64_0:1881963.sqd` |
 | `1881964.sqd` | 段階表示付き独立MPI、128ノード×76 rank、Allreduce設定を変更、PASS | `run_mpi_stage_probe_adjust_n128.pbs` | `mpi_stage_probe_n128_0:1881964.sqd` |
-| `1881967.sqd` | 以前と同じ最小MPIプログラム、通常SQUIDクラスで再試験 | `run_allreduce_min_normal_capped_n128.pbs` | `allreduce_min_normal_n128_0:1881967.sqd` |
+| `1881967.sqd` | 以前と同じ最小MPI binary、通常SQUIDクラスで180秒timeout | `run_allreduce_min_normal_capped_n128.pbs` | `allreduce_min_normal_n128_0:1881967.sqd` |
+| `1882079.sqd` | 同一128ノードで段階表示→最小→最小→段階表示。最小2回PASS、段階表示2回timeout | `run_mpi_code_abba_n128.pbs` | `mpi_code_abba_n128_0:1882079.sqd` |
+| `1882039.sqd` | 同一65ノードで4,864 rank/4,864 block PASS、4,875 rank/4,875 blockと4,864 rank/4,875 blockはtimeout | `run_rank_boundary_n65.pbs` | `rank_boundary_n65_0:1882039.sqd` |
+| `1882049.sqd` | 4,864 rank/4,875 block、76 rank/nodeでPASS | `run_fixedmesh_ppn76_n65.pbs` | `fixedmesh_ppn76_n65_0:1882049.sqd` |
+| `1882053.sqd` | **4,875 rank/4,875 block、76 rank/nodeでPASS** | `run_above_ppn76_n65.pbs` | `above_ppn76_n65_0:1882053.sqd` |
+| `1882062.sqd` | 同一65ノードで76→75→75→76 rank/node、4回ともtimeout | `run_ppn_abba_n65.pbs` | `ppn_abba_n65_0:1882062.sqd` |
 | `1881753.sqd` | Athena++ HD、65ノード×64 rank、PASS | `run_64rank_n65_probe.pbs` | `probe_64rank_n65_0:1881753.sqd` |
 | `1881772.sqd`, `1881824.sqd` | Athena++ HD、128ノード×64 rank、2回ともtimeout | `run_64rank_series_probe_n128.pbs` | `series64_probe_n128_0:<jobid>.sqd` |
 

@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 128
+#PBS -l cpunum_job=76,elapstim_req=00:07:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export I_MPI_ADJUST_ALLREDUCE=1
+job="$root/mpi_code_abba_n128_${PBS_JOBID:?}"
+mkdir -p "$job"
+cd "$job"
+date -Ins > start.txt
+cp "$PBS_NODEFILE" nodefile.txt
+module list > modules.txt 2>&1
+mpiicpx -O2 "$root/allreduce_min_probe.cpp" -o allreduce_min_probe
+mpiicpx -O2 "$root/mpi_stage_probe.cpp" -o mpi_stage_probe
+sha256sum "$root/allreduce_min_probe.cpp" allreduce_min_probe \
+          "$root/mpi_stage_probe.cpp" mpi_stage_probe > source_binary.sha256
+
+run_case() {
+  local name=$1 executable=$2
+  mkdir "$name"
+  cd "$name"
+  date -Ins > start.txt
+  set +e
+  timeout --signal=TERM --kill-after=15s 75s \
+    mpirun -hostfile "$PBS_NODEFILE" -np 9728 -ppn 76 "$job/$executable" \
+    > stdout.log 2> stderr.log
+  local status=$?
+  set -e
+  printf '%s\n' "$status" > exit_status.txt
+  date -Ins > end.txt
+  if ((status == 0)); then
+    printf 'PASS\n' > complete.txt
+  else
+    printf 'FAIL\n' > complete.txt
+  fi
+  cd "$job"
+}
+
+# Exact previous minimal and staged source/binary pairs; same allocation and
+# MPI setting in B/A/A/B order to expose order effects.
+run_case b1_staged mpi_stage_probe
+run_case a1_minimal allreduce_min_probe
+run_case a2_minimal allreduce_min_probe
+run_case b2_staged mpi_stage_probe
+date -Ins > end.txt
