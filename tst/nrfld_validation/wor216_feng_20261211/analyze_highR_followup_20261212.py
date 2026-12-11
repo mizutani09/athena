@@ -23,6 +23,7 @@ for name in ('current','normal_only','cellavg_pi','fine_bilinear'):
     row['initial_Linf_vs_N128']=base.compare(directory,initial64,initial128,name,0)['Linf_vs_N128']
     log=(directory/'mpi-0.log').read_text()
     nr=re.findall(r'\[NR\] status=(\w+) iterations=(\d+)',log)
+    nr=[(s,i) for s,i in nr if s!='dt_zero_initialization']
     fg=re.findall(r'\[LINEAR_FGMRES\] iterations=(\d+) relative_residual=([0-9.eE+-]+)',log)
     row['newton_solves']=len(nr)
     row['newton_total_iterations']=sum(int(i) for s,i in nr)

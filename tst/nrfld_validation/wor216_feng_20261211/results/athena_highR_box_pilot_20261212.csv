@@ -1,0 +1,3 @@
+case,steps,final_time,meshblocks,all_converged,newton_iterations,fgmres_iterations,max_true_linear_relative_residual,min_Er,max_Er,max_Er_relative_drift,retry_count
+current,1,2.5000000000000002e-08,322,True,1,7,4.9770902631359326e-12,0.5007861281412124,1.4992490769225129,5.800348863347751e-16,0
+cubic,1,2.5000000000000002e-08,322,True,3,16,9.834767107319646e-11,0.5008409451401501,1.4991493780696097,5.800348863347751e-16,0
