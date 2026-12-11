@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot global L1/L2 and four directly comparable x-resolved RMS profiles."""
+"""Plot global L1/L2 and five directly comparable x-resolved RMS profiles."""
 from __future__ import annotations
 
 import argparse
@@ -67,6 +67,16 @@ def main() -> None:
     expected={(method,n) for method in STYLES for n in (32,64)}
     if set(selected)!=expected:
         raise ValueError(f'missing or duplicate selected runs: {expected-set(selected)}')
+    legacy_summary=(Path(__file__).resolve().parents[1]/'volume_20261211'/
+                    'results'/'summary.csv')
+    with legacy_summary.open(newline='') as stream:
+        legacy=[r for r in csv.DictReader(stream)
+                if r['run_name']=='m1_1_1_l1_1p75_1p75_s1_n64_smr_off'
+                and r['kind']=='smr_off' and r['root_n']=='64'
+                and r['mode']=='(1, 1, 1)' and r['slab_normal']=='1']
+    if len(legacy)!=1:
+        raise ValueError(f'expected one matching legacy run in {legacy_summary}')
+    selected[('legacy_tangent_off',64)]=legacy[0]
     plt.rcParams.update({'font.family':'serif','mathtext.fontset':'stix',
                          'font.size':9,'axes.linewidth':.8,'pdf.fonttype':42})
     fig=plt.figure(figsize=(10.5,6.3))
@@ -90,7 +100,8 @@ def main() -> None:
     profiles=(
         ('uniform_finest',32,'Uniform $N_x=64$','0.48','--'),
         ('uniform_finest',64,'Uniform $N_x=128$','0.12',':'),
-        ('published_interface',64,'Current SMR $64\\to128$','#D55E00','-'),
+        ('legacy_tangent_off',64,'Legacy SMR, tangent off $64\\to128$','#7B61A8','-.'),
+        ('published_interface',64,'Current SMR, tangent on $64\\to128$','#D55E00','-'),
         ('quadratic_normal_coarse_tangent_exact_jv',64,
          'Quadratic SMR $64\\to128$','#009E73','-'),
     )
@@ -104,10 +115,10 @@ def main() -> None:
                             for xi,ei,hi in zip(x,rms,dx))
     right.axvspan(.25,.75,color='#e9f4ee',alpha=.8,zorder=-2)
     for face in (.25,.75):right.axvline(face,color='.6',lw=.7)
-    right.set(xlim=(0,1),ylim=(1e-9,2e-4),xlabel='$x$ (shaded: refined region in SMR)',
+    right.set(xlim=(0,1),ylim=(1e-9,8e-4),xlabel='$x$ (shaded: refined region in SMR)',
               ylabel=r'$x$-slice RMS error over $y,z$')
     right.set_title('Uniform $N_x=64,128$ and SMR base $64$, finest $128$',fontsize=9)
-    right.legend(fontsize=7.5,loc='upper center')
+    right.legend(fontsize=7.1,loc='upper center')
     fig.tight_layout()
     args.out.parent.mkdir(parents=True,exist_ok=True)
     fig.savefig(args.out)

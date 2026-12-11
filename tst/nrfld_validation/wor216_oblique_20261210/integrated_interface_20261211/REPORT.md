@@ -68,9 +68,14 @@ prototype. This two-resolution result is a promising local verification,
 not a general-order proof.
 
 The revised comparison figure retains all left-column L1 and L2 points.
-Its single right panel overlays four x-resolved RMS profiles: uniform
-Nx=64 and Nx=128, plus current and quadratic SMR with base Nx=64 and
-finest Nx=128. At finest resolution
+Its single right panel overlays five x-resolved RMS profiles: uniform
+Nx=64 and Nx=128, plus legacy tangential-off, current tangential-on, and
+quadratic SMR with base Nx=64 and finest Nx=128. The tangential-off run
+comes from `volume_20261211/results/summary.csv` (run
+`m1_1_1_l1_1p75_1p75_s1_n64_smr_off`); it is shown only in the right
+panel, not in the left convergence curves. It uses the same mode, domain,
+grid, dt=0.00025, and tlim=0.003. Its global L1 is `2.12870410e-6` and
+L2 is `1.15684669e-5`. At finest resolution
 128, uniform has 6,422,528 active cells, while the half-domain SMR has
 3,612,672 cells. Its coarse half has width 1/64 and its fine half 1/128.
 The uniform run with width 1/64 appears at finest resolution 64 and has
