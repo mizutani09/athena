@@ -515,7 +515,25 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                       -coarse_ref));
             } else {
               Real face_value=nr->u_(k,j,i);
-              if (NRFLDFaceReconstruction::QuadraticNormalTrial()
+              if (NRFLDFaceReconstruction::BalancedCubicNormalTrial()
+                  && coarser[face] && at_face) {
+                const int di=(face==0 ? 1 : face==1 ? -1 : 0);
+                const int dj=(face==2 ? 1 : face==3 ? -1 : 0);
+                const int dk=(face==4 ? 1 : face==5 ? -1 : 0);
+                const Real c0=NRFLDFaceReconstruction::CoarseReference(
+                    nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+                const Real c1=NRFLDFaceReconstruction::CoarseReference(
+                    nr->NewtonRaphson::coarse_u_,mb,face,k,j,i,1);
+                const Real t1=NRFLDPrototype::TangentialReconstruction()
+                    ? NRFLDFaceReconstruction::CoarseTangentialOffset(
+                        nr->NewtonRaphson::coarse_u_,mb,face,k,j,i,1)
+                    : 0.0;
+                moment(2*face+1,k,j,i)=d*
+                    NRFLDFaceReconstruction::BalancedCubicCoarseGhost(
+                        c1,c0,t1,correction,nr->u_(k,j,i),
+                        nr->u_(k+dk,j+dj,i+di));
+                continue;
+              } else if (NRFLDFaceReconstruction::QuadraticNormalTrial()
                   && coarser[face] && at_face) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
@@ -635,7 +653,23 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
                      : NRFLDFaceReconstruction::PositiveTangentialOffset(
                          delta,nr->u_,nr->NewtonRaphson::coarse_u_,
                          mb,face,k,j,i)) : 0.0;
-              if (quadratic) {
+              if (NRFLDFaceReconstruction::BalancedCubicNormalTrial()) {
+                const int di=(face==0 ? 1 : face==1 ? -1 : 0);
+                const int dj=(face==2 ? 1 : face==3 ? -1 : 0);
+                const int dk=(face==4 ? 1 : face==5 ? -1 : 0);
+                const Real c0=NRFLDFaceReconstruction::CoarseReference(
+                    nr->coarse_delta_u_,mb,face,k,j,i);
+                const Real c1=NRFLDFaceReconstruction::CoarseReference(
+                    nr->coarse_delta_u_,mb,face,k,j,i,1);
+                const Real t1=NRFLDPrototype::TangentialReconstruction()
+                    ? NRFLDFaceReconstruction::CoarseTangentialOffset(
+                        nr->coarse_delta_u_,mb,face,k,j,i,1)
+                    : 0.0;
+                moment(2*face+1,k,j,i)=d*
+                    NRFLDFaceReconstruction::BalancedCubicCoarseGhost(
+                        c1,c0,t1,offset,delta(k,j,i),
+                        delta(k+dk,j+dj,i+di));
+              } else if (quadratic) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
