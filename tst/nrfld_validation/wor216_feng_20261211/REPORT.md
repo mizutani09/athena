@@ -394,6 +394,9 @@ HTML and all small provenance. Its `raw/wor216_feng_varlimiter_raw_20261211_435c
 contains both pilots' HDFs and all-rank logs (SHA-256
 `5bb002851b046a6a42e8800f96559914c20860e2aba7e40357fd6dede3075c9f`).
 The older raw archive above holds the matched constant-limiter runs.
+The high-R uniform N32/N64/N128 raw HDFs and all-rank logs are in the
+same Dropbox folder under `raw/wor216_feng_highR_uniform_raw_20261211_c5a512aa7.tar.gz`
+(SHA-256 `227297f625e204899de198ac4d00fc5a5c136cbe5b3400935e84c8677a8db694`).
 
 `plot_2d_error_maps.py` also saves the N64 signed 2D cell-average error
 map and region-wise L1 contributions. The coarse and fine regions each
