@@ -1,0 +1,9 @@
+metric,value
+L1 Uniform $h=1/64$,2.2621493629816121e-07
+L1 Uniform $h=1/128$,5.6593408576504441e-08
+"L1 SMR, reconstruction on",1.2150056511542014e-06
+"L1 SMR, reconstruction off",2.1287040968403898e-06
+flux_subface_count,25088
+flux_error_correlation,9.6740143937929113e-01
+actual_flux_error_mean_absolute,4.2511112404503785e-04
+analytic_stencil_flux_error_mean_absolute,5.1555367211798071e-04
