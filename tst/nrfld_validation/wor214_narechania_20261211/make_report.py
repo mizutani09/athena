@@ -127,10 +127,14 @@ for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','s
         yf=np.asarray(final[name]).mean(axis=(0,1))*scale
         a0=2*np.mean((yi-yi.mean())*np.exp(-2j*np.pi*x))
         ref=np.real(a0*np.exp(s*t)*np.exp(2j*np.pi*x))
-        ax.plot(x,ref/1e-5,'k-',lw=2,label='linear theory')
-        ax.plot(x,(yf-yf.mean())/1e-5,'o',ms=4,color=PALETTE[f'{case}_{mode}'],label='Athena++ N=128')
+        ax.plot(x,(yi-yi.mean())/1e-5,'--',lw=1.8,color='#858b93',
+                label='initial wave',zorder=1)
+        ax.plot(x,ref/1e-5,'k-',lw=2,label='linear theory after one period',zorder=2)
+        ax.plot(x,(yf-yf.mean())/1e-5,'o',ms=4,markevery=4,
+                color=PALETTE[f'{case}_{mode}'],label='Athena++ N=128',zorder=3)
         ax.set(xlabel=r'$x/\lambda$',ylabel=label+r' / $10^{-5}$');ax.grid(alpha=.18)
-    axs.flat[0].legend(frameon=False,fontsize=10)
+    axs.flat[0].legend(frameon=True,facecolor='white',framealpha=.9,
+                       edgecolor='none',fontsize=9,loc='lower left')
     f.suptitle(f'{case.capitalize()} radiation · {mode} · one wave period',fontsize=16)
     tag=f'figure_5_{case}_{mode}_profiles';save(tag,f);spatial_figs.append((tag,case,mode))
 
@@ -152,7 +156,7 @@ root_table=''.join(f'<tr><td>{r["case"]}</td><td>{r["mode"]}</td><td>{float(r["o
 main=[find(c,m,n,dt={64:.002,128:.001,256:.0005}[n]) for c,m in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')] for n in (64,128,256)]
 main=[r for r in main if r]
 summary_table=''.join(f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["nx"]}</td><td>{float(r["phase_speed_theory_cm_s"]):.7e}</td><td>{float(r["phase_speed_fit_cm_s"]):.7e}</td><td>{100*float(r["phase_speed_relative_error"]):+.3f}%</td><td>{float(r["gamma_theory_s"]):.7e}</td><td>{float(r["gamma_fit_s"]):.7e}</td><td>{100*float(r["gamma_relative_error"]):+.2f}%</td></tr>' for r in main)
-spatial_html=''.join(fig(tag,f'Figure 5 · {case} {mode}: 1周期後の6場。黒線はAppendix Bの複素固有mode、点はN=128の数値解。') for tag,case,mode in spatial_figs)
+spatial_html=''.join(fig(tag,f'Figure 5 · {case} {mode}: 6場の初期波形（灰色破線）、1周期後の線形理論（黒線）、N=128の数値解（点）。') for tag,case,mode in spatial_figs)
 page=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 Narechania RMHD波の減衰検証</title><style>
 :root{{font-family:"Yu Gothic","Meiryo","Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:19px;line-height:1.7;color:#1d2935}}
 body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
@@ -177,7 +181,7 @@ Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
 <h2>6. 理論値と測定値</h2><p>位相速度は c_ph=Re(ω)/k、k=2π/λ。Table 2–3との複素ω比較は第2節、実測のc_phとΓ=−Im(ω)は下表で分けて示す。</p><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>c理論 [cm s⁻¹]</th><th>c測定 [cm s⁻¹]</th><th>c誤差</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
 {fig('figure_3_convergence','Figure 4. 解像度に対する減衰率と位相速度の誤差、および強輻射fast・固定N=64のdt感度。')}
 <p>強輻射fastのΓ超過はN=64/128/256で7.7/3.7/1.8%。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。したがって空間と時間の誤差を混同しない。N256でも約1.8%残るため厳密一致とは述べない。弱・強slowと弱fastもN64→128で誤差が下がった。</p>
-<h2>7. 各modeの空間分布</h2><p>以下は1周期後のN128。黒線は厳密な時間固有modeの6場、点は数値結果。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
+<h2>7. 各modeの空間分布</h2><p>灰色破線は保存された初期波形、黒線は厳密な時間固有modeを1周期伝播させた波形、点はN128の数値結果である。3者は同じ背景平均を引いて表示したため、初期からの振幅低下を各場で読める。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
 <h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度のFourier振幅と理論からの位相差。減衰は数値的。')}
 <p>全runの質量・総エネルギー相対drift、max|divB|、Newton非収束件数、FGMRES最大相対残差は <code>wave_summary.csv</code> に記録した。全runでNewton非収束0。全runを通じた最大絶対質量drift 1.14×10⁻¹⁴、最大絶対総エネルギーdrift 2.87×10⁻¹⁴、最大|divB| 8.23×10⁻¹²、FGMRES最大相対残差 9.98×10⁻⁹（閾値10⁻⁸）。個々の値はCSVを参照。</p>
 <h2>9. 空間減衰と時間減衰の違い</h2><p>本試験は実数kを固定して複素ω=ω_r−iΓを測る初期値問題。原論文は実数の駆動周波数に対する複素k=k_r+iαの境界値問題で、振幅∝exp(−αx)を測る。両者は同じ分散関係F(ω,k)=0の別の切り方であり、α=Γ/(ω_r/k)は一般に厳密ではない。弱減衰の一次近似ではα≈Γ/v_g（v_g=∂ω_r/∂k）で、分散が弱くv_g≈位相速度のときに原論文のΓ/cに近づく。この報告のFigure 2–5を原論文Figure 11–16と数値的に直接重ねない。</p>
