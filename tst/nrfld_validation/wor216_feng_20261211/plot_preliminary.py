@@ -83,18 +83,21 @@ def main():
     rows=load('helmholtz_2d_slab.csv')
     fig,axs=plt.subplots(1,2,figsize=(10.5,3.8),sharey=True)
     methods=['Uniform_N64','Uniform_N128','LIF_Delta','LIF_littlePi',
-             'QIF_Lambda','QIF_Pi','QIF_Pi_cellavg_adapted']
+             'QIF_Lambda','QIF_Pi','QIF_Pi_cellavg_adapted',
+             'QI_Lambda_nonconservative']
     labels={'LIF_Delta':'LIF Δ / current 2D',
             'LIF_littlePi':'LIF little-Π',
             'QIF_Lambda':'QIF Λ', 'QIF_Pi':'QIF Π',
-            'QIF_Pi_cellavg_adapted':'QIF Π, cell-average trial'}
+            'QIF_Pi_cellavg_adapted':'QIF Π, cell-average trial',
+            'QI_Lambda_nonconservative':'QI Λ, unbalanced flux'}
     for ax,form in zip(axs,['point','cell_average']):
         for method in methods[2:]:
             data=sorted((r for r in rows if r['method']==method and
                          r['formulation']==form),key=lambda r:int(r['root_n']))
             ax.loglog([2*int(r['root_n']) for r in data],
                       [float(r['L1']) for r in data],marker='o',
-                      label=labels[method])
+                      linestyle='--' if method=='QI_Lambda_nonconservative'
+                                else '-',label=labels[method])
         for multiplier,label,style in [(1,'Uniform, same coarse h','--'),
                                        (2,'Uniform, same finest h',':')]:
             data=sorted((r for r in rows if r['formulation']==form and
@@ -109,6 +112,21 @@ def main():
     axs[1].legend(fontsize=7,loc='upper right')
     fig.suptitle('Independent 2D periodic x-SMR slab Helmholtz test')
     save(fig,'figure_2d_slab_convergence')
+
+    fig,ax=plt.subplots(figsize=(5.7,3.6))
+    for form,color in [('point','C0'),('cell_average','C1')]:
+        data=sorted((r for r in rows if r['method']=='QI_Lambda_nonconservative'
+                     and r['formulation']==form),
+                    key=lambda r:int(r['root_n']))
+        ax.loglog([int(r['root_n']) for r in data],
+                  [float(r['interface_mean_abs_flux_mismatch']) for r in data],
+                  marker='o',color=color,label=form.replace('_',' '))
+    ax.set(xlabel='Root-grid resolution N',
+           ylabel='Mean absolute coarse/fine flux difference',
+           title='Nonconservative QI Λ: local interface mismatch')
+    ax.grid(True,which='both',alpha=.25)
+    ax.legend()
+    save(fig,'figure_qi_flux_mismatch')
 
     oracle=load('face_oracle_3d.csv')
     variants=['LIF_Delta_additive','LIF_littlePi_tensor','QIF_Lambda_diagonal',
@@ -225,13 +243,19 @@ CI曲線は独立に導出した幾何学的三次式の代替値であり、原
 1+0.05 cos[2π(x+y/1.75)]、β=D=1。各faceの数値fluxを隣接する
 coarse/fineセルへ逆符号で入れ、共通fluxによる保存性を検査した。
 横軸は最細x解像度。同じ粗セル幅と同じ最細幅のuniform controlを別々に表示。</p>
-<figure><img src="figure_2d_slab_convergence.png"><figcaption>全方式でほぼ二次収束。
+<figure><img src="figure_2d_slab_convergence.png"><figcaption>保存的な5方式はほぼ二次収束。
 この滑らかな2D条件ではQIFが必ず最小誤差にはならず、点値ではLIF Δが最小。
 セル平均ではQIF Πの適応式が最小だが、差は大きくない。
-どのSMRも同じ粗格子幅のuniformより誤差が小さく、全面fine uniformより大きい。</figcaption></figure>
+保存的な5方式ではSMRが同じ粗格子幅のuniformより良く、全面fine uniformより悪い。
+破線のQIはfine ghostにQIF Λを使うがcoarse側fluxを別に作る非保存対照で、
+N=32→64のL1収束は約一次に落ちる。</figcaption></figure>
 <p>この共通face fluxによるassembled matrixでは、LIF Δのみが体積重み付きで機械精度まで対称で、
 正の非対角係数も生じなかった。他候補には負の補間weightに由来する正の非対角係数がある。
 これはこの独立したcomposite operatorの性質であり、FengのFAS全体の性質を表すものではない。</p>
+<figure><img src="figure_qi_flux_mismatch.png"><figcaption>QIのcoarse/fine別々のface fluxは
+局所では一致せず、格子を倍にすると差は概ね半分になる。今回の対称Fourier modeでは正負が打ち消し、
+領域全体のsigned mass defectだけを見ると約10⁻¹²以下になる。局所の保存破れを隠すため、
+faceごとの絶対差を評価した。</figcaption></figure>
 <h2>三次元：局所face flux</h2>
 <p>既存WOR-216と同じ斜めFourier mode・格子・係数の局所oracle。
 境界faceに解析解を入れ、各補間式で得るsubface fluxを解析face-average fluxと比較。

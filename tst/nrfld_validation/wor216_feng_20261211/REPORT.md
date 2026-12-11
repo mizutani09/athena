@@ -128,6 +128,22 @@ This is a structural caution, not evidence of an unstable eigenmode.
 It also does not contradict Feng's results, because their complete
 zombie/FAS construction and corner rules are not assembled here.
 
+The separate `QI_Lambda_nonconservative` control retains QIF Λ for the
+fine ghost but takes the coarse face difference to a bilinearly
+interpolated covered coarse-center value, without matching the two
+physical fluxes. On the cell-average mode, N=16/32/64 global L1 is
+`2.15409e-4 / 6.92852e-5 / 3.30042e-5`; the last refinement has
+order 1.07, versus about 2 for conservative QIF Λ. The mean absolute
+**local** coarse/fine face-flux difference is
+`1.11357e-2 / 5.59924e-3 / 2.80364e-3`, roughly first order.
+The signed global mass defect happens to be ≤`1.3e-12` here because
+the symmetric Fourier mode cancels positive and negative interface
+defects. That signed value alone would falsely suggest local flux
+conservation. The result illustrates why global L1, signed mass,
+and subface absolute flux mismatch must be reported separately.
+This is our nonconservative control on a slab, not a reproduction of
+Feng's QI result on its box-in-box grid.
+
 ## 3D local face-flux oracle and reused Athena++ result
 
 `feng_3d_face_oracle.py` uses the existing WOR-216 three-component mode,

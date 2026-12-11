@@ -18,7 +18,7 @@ from scipy.sparse.linalg import spsolve
 
 
 METHODS=('LIF_Delta','LIF_littlePi','QIF_Lambda','QIF_Pi',
-         'QIF_Pi_cellavg_adapted')
+         'QIF_Pi_cellavg_adapted','QI_Lambda_nonconservative')
 LY=1.75
 KX=2*np.pi
 KY=2*np.pi/LY
@@ -66,6 +66,14 @@ def solve(n:int,method:str,formulation:str)->dict:
             I.extend((left,right));J.extend((q,q))
             V.extend((area*w/volume[left],-area*w/volume[right]))
 
+    def add_biflux(left:int,right:int,left_coeff:dict[int,float],
+                   right_coeff:dict[int,float],area:float)->None:
+        """Deliberately nonconservative control: distinct face fluxes."""
+        for q,w in left_coeff.items():
+            I.append(left);J.append(q);V.append(area*w/volume[left])
+        for q,w in right_coeff.items():
+            I.append(right);J.append(q);V.append(-area*w/volume[right])
+
     for q in range(count):I.append(q);J.append(q);V.append(BETA)
     for i in list(range(left_n))+list(range(3*n//4,n)):
         for j in range(ny0):
@@ -96,7 +104,7 @@ def solve(n:int,method:str,formulation:str)->dict:
         if method=='LIF_littlePi':
             return {C:2/3,c(coarse_i,jc+1):s/12,
                     c(coarse_i,jc-1):-s/12,F:1/3}
-        if method=='QIF_Lambda':
+        if method in ('QIF_Lambda','QI_Lambda_nonconservative'):
             return {C:8/15,f(fine_i,jf+s):2/3,
                     f(fine_next_i,jf+s*2):-1/5}
         F1=f(fine_next_i,jf)
@@ -109,12 +117,28 @@ def solve(n:int,method:str,formulation:str)->dict:
         return {C:1/2,c(coarse_i,jc+1):s/16,
                 c(coarse_i,jc-1):-s/16,F:3/4,F1:-1/4}
 
+    def zombie(fine_i:int,fine_next_i:int,jf:int)->dict[int,float]:
+        """Bilinear point / conservative four-fine-cell coarse-center value."""
+        first=2*(jf//2)
+        return {f(i,j):1/4 for i in (fine_i,fine_next_i)
+                for j in (first,first+1)}
+
     for j in range(ny1):
         left=c(left_n-1,j//2);right=f(0,j)
-        add_face(left,right,flux(ghost(left_n-1,0,1,j),{right:1.},h),h)
+        fine_coeff=flux(ghost(left_n-1,0,1,j),{right:1.},h)
+        if method=='QI_Lambda_nonconservative':
+            coarse_coeff=flux({left:1.},zombie(0,1,j),H)
+            add_biflux(left,right,coarse_coeff,fine_coeff,h)
+        else:
+            add_face(left,right,fine_coeff,h)
         left=f(fine_n-1,j);right=c(3*n//4,j//2)
-        add_face(left,right,flux({left:1.},ghost(3*n//4,fine_n-1,
-                                                fine_n-2,j),h),h)
+        fine_coeff=flux({left:1.},ghost(3*n//4,fine_n-1,
+                                         fine_n-2,j),h)
+        if method=='QI_Lambda_nonconservative':
+            coarse_coeff=flux(zombie(fine_n-1,fine_n-2,j),{right:1.},H)
+            add_biflux(left,right,fine_coeff,coarse_coeff,h)
+        else:
+            add_face(left,right,fine_coeff,h)
 
     a=coo_matrix((V,(I,J)),shape=(count,count)).tocsr()
     phase=KX*x+KY*y
@@ -127,6 +151,25 @@ def solve(n:int,method:str,formulation:str)->dict:
     wall=time.perf_counter()-start
     error=u-exact
     mass=abs(np.dot(volume,BETA*u-rhs))/sum(volume)
+    mismatch_abs=0.;mismatch_signed=0.;mismatch_max=0.
+    if method=='QI_Lambda_nonconservative':
+        def value(coeff:dict[int,float])->float:
+            return sum(weight*u[q] for q,weight in coeff.items())
+        for j in range(ny1):
+            C=c(left_n-1,j//2);F=f(0,j)
+            fg=value(flux(ghost(left_n-1,0,1,j),{F:1.},h))
+            cg=value(flux({C:1.},zombie(0,1,j),H))
+            difference=cg-fg
+            mismatch_abs+=h*abs(difference)
+            mismatch_signed+=h*difference
+            mismatch_max=max(mismatch_max,abs(difference))
+            F=f(fine_n-1,j);C=c(3*n//4,j//2)
+            fg=value(flux({F:1.},ghost(3*n//4,fine_n-1,fine_n-2,j),h))
+            cg=value(flux(zombie(fine_n-1,fine_n-2,j),{C:1.},H))
+            difference=cg-fg
+            mismatch_abs+=h*abs(difference)
+            mismatch_signed+=h*difference
+            mismatch_max=max(mismatch_max,abs(difference))
     diffusion=a.copy();diffusion.setdiag(diffusion.diagonal()-BETA)
     off=diffusion.copy();off.setdiag(np.zeros(count));off.eliminate_zeros()
     asym=diffusion.multiply(volume[:,None]).tocsr()
@@ -136,6 +179,9 @@ def solve(n:int,method:str,formulation:str)->dict:
             'L2':float(np.sqrt(np.dot(volume,error**2)/sum(volume))),
             'Linf':float(max(abs(error))),
             'mass_residual':float(mass),'min_u':float(min(u)),
+            'interface_mean_abs_flux_mismatch':mismatch_abs/(2*LY),
+            'interface_signed_flux_mismatch':mismatch_signed,
+            'interface_max_abs_flux_mismatch':mismatch_max,
             'max_true_residual':float(max(abs(a@u-rhs))),
             'constant_operator_error':float(max(abs(a@np.ones(count)-BETA))),
             'positive_offdiagonal_max':float(max(0.,max(off.data))) if off.nnz else 0.,
@@ -179,6 +225,9 @@ def solve_uniform(n:int,formulation:str)->dict:
             'Linf':float(max(abs(error))),
             'mass_residual':float(abs(np.mean(BETA*u-rhs))),
             'min_u':float(min(u)),
+            'interface_mean_abs_flux_mismatch':0.,
+            'interface_signed_flux_mismatch':0.,
+            'interface_max_abs_flux_mismatch':0.,
             'max_true_residual':float(max(abs(a@u-rhs))),
             'constant_operator_error':float(max(abs(a@np.ones(count)-BETA))),
             'positive_offdiagonal_max':0.,
