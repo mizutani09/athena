@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import base64
 from pathlib import Path
+import re
 
 import matplotlib
 matplotlib.use('Agg')
@@ -153,6 +155,44 @@ def main():
         ax.legend(fontsize=7)
     save(fig,'figure_1d_variable_coefficient')
 
+    athena=load('athena_littlepi_matched.csv')
+    fig,(ax,ax_ratio)=plt.subplots(1,2,figsize=(9.5,3.7))
+    athena_labels={'current':'Current additive tangent + two-point normal',
+      'LIF_littlePi_coarse_tangent_trial':'Derived little-Π tangent + two-point normal',
+      'QIF_Pi_cellavg_quadratic_trial':'Cell-average Π tangent + quadratic normal'}
+    for method,label in athena_labels.items():
+        data=sorted((r for r in athena if r['method']==method),
+                    key=lambda r:int(r['root_n']))
+        ax.loglog([int(r['root_n']) for r in data],
+                  [float(r['L1']) for r in data],marker='o',label=label)
+    ax.set(xlabel='Root-grid resolution N',
+           ylabel='Global volume-weighted absolute L1 error',
+           title='Matched-bin Athena++ 3D oblique SMR trial')
+    ax.set_xticks([32,64],['32','64'])
+    ax.grid(True,which='both',alpha=.25)
+    ax.legend(fontsize=7)
+    for method,color,label in [
+       ('LIF_littlePi_coarse_tangent_trial','C1','Tangent only'),
+       ('QIF_Pi_cellavg_quadratic_trial','C2','Quadratic normal+tangent')]:
+        x=[];gain=[]
+        for n in (32,64):
+            baseline=next(float(r['L1']) for r in athena if r['root_n']==str(n)
+                          and r['method']=='current')
+            candidate=next(float(r['L1']) for r in athena if r['root_n']==str(n)
+                           and r['method']==method)
+            x.append(n);gain.append(100*(1-candidate/baseline))
+        ax_ratio.plot(x,gain,marker='o',color=color,label=label)
+        for n,value in zip(x,gain):
+            ax_ratio.annotate(f'{value:.2f}%',(n,value),xytext=(4,4),
+                              textcoords='offset points',fontsize=8)
+    ax_ratio.set(xlabel='Root-grid resolution N',
+                 ylabel='L1 reduction from current (%)',
+                 title='Change from current method',ylim=(-5,100))
+    ax_ratio.set_xticks([32,64],['32','64'])
+    ax_ratio.grid(alpha=.25)
+    ax_ratio.legend(fontsize=7,loc='center right')
+    save(fig,'figure_athena_3method')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -204,6 +244,15 @@ coarse/fineセルへ逆符号で入れ、共通fluxによる保存性を検査�
 幅0.01の狭い係数ピークを粗細界面に置くと、粗いNでQIFの拡散行列に正の非対角成分が現れ、
 対角優位性の十分条件が破れる。LIFではこの例で正の非対角成分は出ない。
 ピークが未解像の条件では解の誤差も非常に大きく、この図を物理解の精度比較とは扱わない。</figcaption></figure>
+<h2>Athena++：同一バイナリでの3D斜め波</h2>
+<p>既存の二次法線＋coarse tangent試作を再利用し、同じバイナリ・入力で現行法と
+法線二点差分のままcoarse tangentだけ変更した試行を追加した。root N=32/64、
+一段SMR、12×0.00025 step、analytic backward-Euler cell averageを参照。
+これは隔離実験sourceの結果であり、publication solverの新しい採用値ではない。</p>
+<figure><img src="figure_athena_3method.png"><figcaption>coarse tangentのみの変更では
+L1低下は約0.2～0.3%。法線をセル平均に整合した二次式へ変更した試作では
+N=64のL1が現行の約1/7。全runで正値、収束、総Er保存、共通face flux相殺を確認。
+点が各2つのみなので大域収束次数の強い主張はしない。</figcaption></figure>
 <h2>現時点の判断</h2><p>高次補間を一律に採用する根拠はまだない。
 保存的な共通face fluxは維持し、cell-averageに整合した補間を優先する。
 二次元slabだけでcorner、可変係数、正値性、MG・FGMRESコスト、非線形FLDの
@@ -212,6 +261,11 @@ coarse/fineセルへ逆符号で入れ、共通fluxによる保存性を検査�
 <code>python3 feng_2d_slab_helmholtz.py --output results/helmholtz_2d_slab.csv</code>、
 <code>python3 feng_3d_face_oracle.py</code>、<code>python3 plot_preliminary.py</code>。</p>
 </html>'''
+    # Embed every figure so one downloaded HTML file works offline.
+    html=re.sub(r'src="([^"]+\.png)"',
+                lambda match: 'src="data:image/png;base64,'+
+                base64.b64encode((OUT/match.group(1)).read_bytes()).decode()+'"',
+                html)
     (OUT/'preliminary_report_ja.html').write_text(html)
 
 

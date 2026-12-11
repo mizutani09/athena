@@ -144,6 +144,8 @@ def main()->None:
     points3ca={**coarse3,'F0':(H,H,H),'F1':(R(3,2),H,H)}
     weights3ca={key:R(1,2)*w for key,w in coarse_weights.items()}
     weights3ca.update({'F0':R(3,4),'F1':R(-1,4)})
+    worst3ca=sum(w*(R(1,100) if w>=0 else R(1))
+                 for w in weights3ca.values())
     quad3=[(0,0,0),(1,0,0),(0,1,0),(0,0,1),
            (2,0,0),(0,2,0),(0,0,2),(1,1,0),(1,0,1),(0,1,1)]
     for powers in quad3:
@@ -158,7 +160,7 @@ def main()->None:
                      'coefficient_sum':str(sum(weights3ca.values())),
                      'min_weight':str(min(weights3ca.values())),
                      'max_weight':str(max(weights3ca.values())),
-                     'ghost_for_positive_inputs':''})
+                     'ghost_for_positive_inputs':str(worst3ca)})
         if value!=0:
             raise AssertionError(('3D cell-average quadratic exactness',powers,value))
 

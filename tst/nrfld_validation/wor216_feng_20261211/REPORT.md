@@ -150,6 +150,11 @@ three dimensions, including the yz term. Its centered fine-cell
 difference therefore gives the exact face-normal gradient for such a
 quadratic. This is a local property; it does not prove global accuracy
 or stability for variable-coefficient FLD.
+The same exact-rational audit gives a negative ghost value
+`-2411/6400` when each positive-weight input is 0.01 and each
+negative-weight input is 1. This deliberately discontinuous positive
+pattern shows why a nonlinear positivity strategy needs separate tests;
+it is not a result from a smooth Fourier calculation.
 
 The **previously completed**, isolated Athena++ integrated prototype
 already applied a cell-average-adapted quadratic normal flux plus coarse
@@ -162,6 +167,57 @@ It preserved total radiation to about `3e-16`, kept Er positive, and
 converged the nonlinear and linear solves. This one mode is encouraging;
 it is not a production-qualification result and must not be conflated
 with Feng's literal QIF Π.
+
+## Matched-bin Athena++ 3D tangent trial
+
+To isolate tangent interpolation from the normal gradient, we used the
+**same XD binary** and input for current, a 3D cell-average little-Π-like
+coarse tangent plane with the old two-point normal gradient, and the
+previous cell-average Π-like quadratic-normal prototype. The new
+current/little-Π runs are Slurm 362565–362567; the N=32 quadratic run
+is 362569. The N=64 quadratic run 362394 was already complete and is
+reused. All six rows in `results/athena_littlepi_matched.csv` have the
+same source tree `233a29b4e8f5bba537aec4f206d24e0dbea2bc3b`, the
+same XD binary SHA `ef3ca8b6...`, and, within each N, the same input
+SHA. The local raw HDF and all rank logs are at
+`/home/kosuke/simulation/wor216_feng_runs_20261211/` for the new runs,
+and `/home/kosuke/simulation/wor216_exact_jv_runs_20261211/n64_full`
+for the reused quadratic run. Rank-0 logs, inputs, manifests, scripts,
+and sacct records are archived in `results/provenance/`.
+
+| Root N | Current L1 | Little-Π-like tangent L1 | Cell-average Π-like quadratic L1 |
+|---:|---:|---:|---:|
+| 32 | 4.02419973e-6 | 4.01256433e-6 | 7.07539622e-7 |
+| 64 | 1.21500565e-6 | 1.21335888e-6 | 1.74452659e-7 |
+
+Changing only the coarse tangent plane lowers global L1 by 0.29% at
+N=32 and 0.14% at N=64. It lowers the local L∞ peak more substantially
+(N=64: `3.90125e-5` to `2.41262e-5`). The cell-average quadratic
+normal+tangent trial lowers N=64 L1 by a factor 6.96 and L∞ by a factor
+22.3 relative to current. Its N=32→64 L1 order is 2.02 versus 1.73
+for current. These two N points are not a broad convergence proof.
+
+All six runs have positive Er (minimum ≥0.950615 at N=64), all 12
+backward-Euler steps converged, maximum relative integrated Er drift
+≤2.90e-16, and maximum normalized coarse/fine face mismatch
+≤2.56e-14. Maximum FGMRES true relative residual is below 3.00e-11.
+The quadratic trial requires more solver work: at N=64 it used 216
+FGMRES iterations and maximum 3 Newton iterations per step, compared
+with 84/1 for current and 72/1 for the tangent-only trial. XD jobs
+shared a node and include read-only face diagnostics; wall seconds are
+recorded for provenance **but are not a matched performance benchmark**.
+The one-step global finite-difference Jacobian check for the tangent-
+only trial (Slurm 362568) gives a coarse/fine-region relative L2 Jv
+mismatch `8.50e-13` for a smooth direction at epsilon `1e-4`, and
+`1.01e-12` for the first Newton direction. This is at the numerical
+roundoff level for that check. The `results/provenance/littlepi_jv_mpi0.log`
+contains all epsilons and regions.
+
+The initial Slurm 362564 setup failed before simulation because XD's
+site oneAPI initializer reported a missing optional `vtune` module
+under `set -e`. The script now tolerates that initializer return value
+and verifies `mpirun`; the subsequent jobs all completed. The failed
+setup is excluded from numerical comparisons and retained in sacct/logs.
 
 ## Variable coefficient control
 
@@ -202,3 +258,14 @@ Athena++ switchable implementation of all four conservative stencils;
 Jacobian/matrix-free audits for those switches; nonlinear FLD, regrid,
 corner, MPI, and MG performance trials. No practical production choice
 between Feng's four stencils is justified yet.
+
+The paper itself needs care for exact table reproduction. Section 5.1
+describes a root box of width 0.5 and a first refined box of width
+0.375 while also saying every level has the same cell count and implying
+factor-two refinement; these statements do not jointly determine a
+single 2:1 cell hierarchy. Section 7.1's 3D nested boxes have the
+unambiguous factor-two widths 2, 1, 0.5. Table 7 also prints a 3-level
+N=128 error `1.090e-4` with reported order 2.19, inconsistent with
+neighboring rows (`4.960e-3` at N=64 and `2.728e-4` at N=256);
+`1.090e-3` would match the printed order. We will preserve the printed
+numbers separately from any independently reconstructed result.
