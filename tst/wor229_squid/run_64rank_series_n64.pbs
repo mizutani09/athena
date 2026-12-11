@@ -1,0 +1,8 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 64
+#PBS -l cpunum_job=64,elapstim_req=00:45:00
+export WOR229_NODES=64
+exec bash "${PBS_O_WORKDIR:?}/run_64rank_series_body.sh"
