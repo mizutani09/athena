@@ -177,7 +177,7 @@ void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
     s.nr->delta_u_=s.direction;
   }
   pschur_driver_->SynchronizeCorrectionBoundaries(stage_);
-  if (NRFLDFaceReconstruction::QuadraticNormalTrial())
+  if (NRFLDFaceReconstruction::HighOrderNormalTrial())
     SyncCorrectionFaceMoments();
   for (Saved &s:saved) s.direction=s.nr->delta_u_;
 

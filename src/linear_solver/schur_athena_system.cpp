@@ -105,7 +105,7 @@ void AthenaSchurLinearSystem::StoreCorrection(const SchurBlockVector &x) const {
 
 void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
   boundary_tasks_->DoTaskListOneStage(mesh_,stage_);
-  if (NRFLDFaceReconstruction::QuadraticNormalTrial())
+  if (NRFLDFaceReconstruction::HighOrderNormalTrial())
     static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
         ->SyncCorrectionFaceMoments();
 }
@@ -114,7 +114,7 @@ void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
 void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector &y) const {
     StoreCorrection(x);
     const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
-    if (centered_face_trial || NRFLDFaceReconstruction::QuadraticNormalTrial())
+    if (centered_face_trial || NRFLDFaceReconstruction::HighOrderNormalTrial())
       static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
           ->SyncCorrectionFaceMoments();
     if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {

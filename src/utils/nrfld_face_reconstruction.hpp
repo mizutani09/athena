@@ -19,6 +19,51 @@ inline bool CoarseTangentTrial() {
   return enabled;
 }
 
+inline bool FengQIFPiTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_FENG_QIF_PI") != nullptr;
+  return enabled;
+}
+
+inline bool HighOrderNormalTrial() {
+  return QuadraticNormalTrial() || FengQIFPiTrial();
+}
+
+inline Real CoarseReference(const AthenaArray<Real> &coarse,
+                           const MeshBlock *mb, int face,
+                           int k, int j, int i);
+
+// Literal point-value QIF Pi tangential interpolation from Feng Fig. 4(a),
+// applied experimentally to NR-FLD cell averages. Not a production option.
+inline Real FengQIFPiCoarseOffset(const AthenaArray<Real> &coarse,
+                                 const MeshBlock *mb, int face,
+                                 int k, int j, int i) {
+  const int ck=mb->cks+(k-mb->ks)/2;
+  const int cj=mb->cjs+(j-mb->js)/2;
+  const int ci=mb->cis+(i-mb->is)/2;
+  const int sk=((k-mb->ks)&1) ? 1 : -1;
+  const int sj=((j-mb->js)&1) ? 1 : -1;
+  const int si=((i-mb->is)&1) ? 1 : -1;
+  auto weight=[](int offset, int sign)->Real {
+    if (offset==0) return 15.0/16.0;
+    return 1.0/32.0+sign*offset/8.0;
+  };
+  Real value=0.0;
+  for (int a=-1;a<=1;++a)
+    for (int b=-1;b<=1;++b) {
+      if (face<2) {
+        const int normal=(face==0 ? mb->cis-1 : mb->cie+1);
+        value+=weight(a,sj)*weight(b,sk)*coarse(0,ck+b,cj+a,normal);
+      } else if (face<4) {
+        const int normal=(face==2 ? mb->cjs-1 : mb->cje+1);
+        value+=weight(a,si)*weight(b,sk)*coarse(0,ck+b,normal,ci+a);
+      } else {
+        const int normal=(face==4 ? mb->cks-1 : mb->cke+1);
+        value+=weight(a,si)*weight(b,sj)*coarse(0,normal,cj+b,ci+a);
+      }
+    }
+  return value-CoarseReference(coarse,mb,face,k,j,i);
+}
+
 // Verification-only quadratic interpolation of a coarse cell average to
 // the tangential center of one fine subface.  Opposite offsets sum to zero.
 inline Real CoarseTangentialOffset(const AthenaArray<Real> &coarse,
