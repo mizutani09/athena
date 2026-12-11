@@ -67,6 +67,21 @@ calculation. N=32 to N=64 gives observed order 2.020 for the full flux
 prototype. This two-resolution result is a promising local verification,
 not a general-order proof.
 
+The revised comparison figure now maps every displayed left-column point
+to an x-resolved RMS profile: finest resolution 64 is the top-right panel,
+and finest resolution 128 is the bottom-right panel. At finest resolution
+128, uniform has 6,422,528 active cells, while the half-domain SMR has
+3,612,672 cells. Its coarse half has width 1/64 and its fine half 1/128.
+The uniform run with width 1/64 appears at finest resolution 64 and has
+802,816 cells. Comparing the N=64 quadratic SMR with that coarse uniform
+run gives L1 `1.74452659e-7` versus `2.26214936e-7` (SMR 22.9% lower),
+but global L2/RMS `2.57410286e-7` versus `2.51259561e-7` (SMR 2.4%
+higher). The interface peaks explain why L2 does not improve as L1 does.
+The right panels show the square root of the volume-weighted mean squared
+cell-average error over y and z in each x slice. Their squared values,
+weighted by slice width and averaged over x, reproduce the global L2.
+`results/integrated_rms_profiles.csv` contains the plotted profiles.
+
 All 12-step runs have positive Er, converge the nonlinear
 residual, conserve total Er to ~1e-15 or better, and cancel the shared
 coarse/fine face flux to ~1e-14 in units D A |k|. `results/summary.csv`

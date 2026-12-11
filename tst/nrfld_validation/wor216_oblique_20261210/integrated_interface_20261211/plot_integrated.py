@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recreate the fixed-SMR interface prototype comparison figure."""
+"""Plot matched L1/L2 and x-resolved RMS for two fixed-SMR resolutions."""
 from __future__ import annotations
 
 import argparse
@@ -7,60 +7,106 @@ import csv
 from pathlib import Path
 import sys
 
+import h5py
 import matplotlib.pyplot as plt
 from matplotlib.ticker import NullLocator
+import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'interface_diagnostic_20261211'))
-from analyze_interface import profile  # noqa: E402
+from analyze_interface import exact, AM  # noqa: E402
 
 
 STYLES={
-    'uniform_finest':('Uniform grid','0.35','--','o'),
+    'uniform_finest':('Uniform (all fine cells)','0.38','--','o'),
     'published_interface':('Current SMR','#D55E00','-','s'),
-    'quadratic_normal_current_tangent':('Quadratic normal only','#CC79A7','-','D'),
-    'quadratic_normal_coarse_tangent':('Quadratic normal + coarse tangent','#0072B2','-','^'),
-    'quadratic_normal_coarse_tangent_exact_jv':('Same flux, synchronized Jv','#009E73',':','v'),
+    'quadratic_normal_coarse_tangent_exact_jv':('Quadratic interface SMR','#009E73','-','^'),
 }
 
 
-def main():
-    p=argparse.ArgumentParser()
-    p.add_argument('--summary',type=Path,required=True)
-    p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args()
-    with a.summary.open(newline='') as f: rows=list(csv.DictReader(f))
+def rms_profile(run: Path) -> tuple[np.ndarray,np.ndarray,np.ndarray]:
+    """At each x, return sqrt(volume mean of the squared cell-average error)."""
+    hdf=sorted(run.glob('*.fields.*.athdf'))[-1]
+    accum:dict[float,list[float]]={}
+    with h5py.File(hdf) as f:
+        names=[v.decode() if isinstance(v,bytes) else v
+               for v in f.attrs['VariableNames']]
+        index=names.index('Er')
+        for block in range(len(f['Levels'])):
+            edges=[np.asarray(f[f'x{axis}f'][block],dtype=float)
+                   for axis in (1,2,3)]
+            value=np.asarray(f['user_out_var'][index,block],dtype=float)
+            squared=(value-exact(edges,AM))**2
+            widths=[np.diff(edge) for edge in edges]
+            centers=.5*(edges[0][:-1]+edges[0][1:])
+            area=widths[2][:,None]*widths[1][None,:]
+            for i,center in enumerate(centers):
+                dx=float(widths[0][i])
+                volume=float(np.sum(area)*dx)
+                total=float(np.sum(squared[:,:,i]*area)*dx)
+                key=round(float(center),13)
+                entry=accum.setdefault(key,[0.,0.,dx])
+                if abs(entry[2]-dx)>1e-12:
+                    raise ValueError(f'mixed x-width at x={center} in {run}')
+                entry[0]+=total
+                entry[1]+=volume
+    xs=np.array(sorted(accum))
+    rms=np.array([np.sqrt(accum[x][0]/accum[x][1]) for x in xs])
+    dx=np.array([accum[x][2] for x in xs])
+    return xs,rms,dx
+
+
+def main() -> None:
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--summary',type=Path,required=True)
+    parser.add_argument('--out',type=Path,required=True)
+    args=parser.parse_args()
+    with args.summary.open(newline='') as stream:
+        rows=list(csv.DictReader(stream))
+    selected={(r['method'],int(r['root_n'])):r for r in rows
+              if r['method'] in STYLES}
+    expected={(method,n) for method in STYLES for n in (32,64)}
+    if set(selected)!=expected:
+        raise ValueError(f'missing or duplicate selected runs: {expected-set(selected)}')
     plt.rcParams.update({'font.family':'serif','mathtext.fontset':'stix',
                          'font.size':9,'axes.linewidth':.8,'pdf.fonttype':42})
-    fig,ax=plt.subplots(1,2,figsize=(10,3.7))
+    fig,axes=plt.subplots(2,2,figsize=(10.5,6.3))
     for method,(label,color,linestyle,marker) in STYLES.items():
-        series=sorted((r for r in rows if r['method']==method),
-                      key=lambda r:int(r['root_n']))
-        if not series:continue
-        ax[0].loglog([2*int(r['root_n']) for r in series],
-                     [float(r['L1']) for r in series],label=label,
-                     color=color,ls=linestyle,marker=marker,lw=1.3,ms=4.5)
-    ax[0].set(xlabel='Finest resolution $2N$',ylabel='Volume-weighted $L_1(E_r)$',
-              xlim=(60,134))
-    ax[0].set_xticks([64,128],['64','128'])
-    ax[0].xaxis.set_minor_locator(NullLocator())
-    ax[0].legend(fontsize=6.5,loc='upper right')
-    for method in ('uniform_finest','published_interface',
-                   'quadratic_normal_current_tangent',
-                   'quadratic_normal_coarse_tangent_exact_jv'):
-        matches=[r for r in rows if r['method']==method and r['root_n']==str(32 if method=='uniform_finest' else 64)]
-        if not matches:continue
-        row=matches[0];label,color,linestyle,_=STYLES[method]
-        if method=='uniform_finest':label='Uniform grid, $h=1/64$'
-        x,e,_=profile(Path(row['run_path']))
-        ax[1].semilogy(x,e,label=label,color=color,ls=linestyle,lw=1.25)
-    for face in (.25,.75):ax[1].axvline(face,color='.65',lw=.7)
-    ax[1].set(xlabel='$x$',ylabel=r'Mean absolute $E_{\rm r}$ error over $y,z$',
-              xlim=(0,1),ylim=(1e-9,1e-4))
-    ax[1].legend(fontsize=6.7,loc='upper center')
+        series=[selected[(method,n)] for n in (32,64)]
+        for axis,metric in ((axes[0,0],'L1'),(axes[1,0],'L2')):
+            axis.loglog([64,128],[float(r[metric]) for r in series],
+                        label=label,color=color,ls=linestyle,
+                        marker=marker,lw=1.3,ms=4.8)
+    for axis,metric in ((axes[0,0],'L1'),(axes[1,0],'L2')):
+        axis.set(xlim=(60,134),ylabel=f'Global volume-weighted ${metric}(E_r)$')
+        axis.set_xticks([64,128],['64','128'])
+        axis.xaxis.set_minor_locator(NullLocator())
+    axes[1,0].set_xlabel('Finest resolution $2N$')
+    axes[0,0].legend(fontsize=7.2,loc='upper right')
+    profile_rows=[]
+    for n,axis in ((32,axes[0,1]),(64,axes[1,1])):
+        for method,(label,color,linestyle,_) in STYLES.items():
+            run=Path(selected[(method,n)]['run_path'])
+            x,rms,dx=rms_profile(run)
+            axis.semilogy(x,rms,color=color,ls=linestyle,lw=1.25,label=label)
+            profile_rows.extend({'root_n':n,'finest_n':2*n,'method':method,
+                                 'x':float(xi),'rms_over_yz':float(ei),
+                                 'dx':float(hi),'run_path':str(run)}
+                                for xi,ei,hi in zip(x,rms,dx))
+        axis.axvspan(.25,.75,color='#e9f4ee',alpha=.8,zorder=-2)
+        for face in (.25,.75):axis.axvline(face,color='.6',lw=.7)
+        axis.set(xlim=(0,1),ylim=(1e-9,2e-4),
+                 ylabel=r'$x$-slice RMS error over $y,z$')
+        axis.set_title(f'Left-column points at $2N={2*n}$; finest $h=1/{2*n}$',
+                       fontsize=9)
+    axes[0,1].legend(fontsize=7,loc='upper center')
+    axes[1,1].set_xlabel('$x$ (shaded: refined region in SMR)')
     fig.tight_layout()
-    a.out.parent.mkdir(parents=True,exist_ok=True)
-    fig.savefig(a.out)
-    fig.savefig(a.out.with_suffix('.png'),dpi=200)
+    args.out.parent.mkdir(parents=True,exist_ok=True)
+    fig.savefig(args.out)
+    fig.savefig(args.out.with_suffix('.png'),dpi=200)
+    with (args.out.parent/'integrated_rms_profiles.csv').open('w',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=profile_rows[0].keys())
+        writer.writeheader();writer.writerows(profile_rows)
 
 
 if __name__=='__main__':main()

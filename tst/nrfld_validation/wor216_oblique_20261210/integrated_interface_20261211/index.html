@@ -84,6 +84,14 @@
   <section>
     <h2>4. 同じ問題でどれだけ変わったか</h2>
     <p>比較したのは <i>E</i><sub>r</sub> = 1 + 0.05 cos[2π(<i>x</i> + <i>y</i>/1.75 + <i>z</i>/1.75)] の周期拡散です。x方向の中央半分を固定SMRで細分化し、root N=64、最細セル幅1/128、12回の同じ時間刻みで <i>t</i>=0.003まで進めました。参照解は各セルの解析的なbackward-Eulerセル平均です。</p>
+    <div class="callout"><b>図3の対応：</b> 左の横軸64の3点は右上、左の横軸128の3点は右下の分布に対応します。同じ横軸位置ならuniformとSMRの<b>最も細かいセル幅</b>が同じです。SMRは中央の緑色の領域だけ細かく、両端はその2倍のセル幅です。</div>
+    <table><thead><tr><th>図3の左の横軸</th><th>格子</th><th>中央 x=0.25–0.75 のセル幅</th><th>両端のセル幅</th><th>活動セル数</th></tr></thead><tbody>
+      <tr><td>64</td><td>uniform</td><td>1/64</td><td>1/64</td><td class="num">802,816</td></tr>
+      <tr><td>64</td><td>SMR root N=32</td><td>1/64</td><td>1/32</td><td class="num">451,584</td></tr>
+      <tr><td>128</td><td>uniform</td><td>1/128</td><td>1/128</td><td class="num">6,422,528</td></tr>
+      <tr><td>128</td><td>SMR root N=64</td><td>1/128</td><td>1/64</td><td class="num">3,612,672</td></tr>
+    </tbody></table>
+    <p class="small">それぞれのSMRは、同じ最細セル幅のuniformより活動セルが43.75%少ない構成です。SMR root N=64とuniform幅1/64を比べると、こちらは<b>粗い領域の幅</b>を合わせた比較なので、図3左では横軸128のSMR点と横軸64のuniform点を比較します。</p>
     <table><thead><tr><th>界面の扱い</th><th>64³ root SMRの全体L1誤差</th><th>何を変えたか</th></tr></thead><tbody>
       <tr><td>現行publication solver</td><td class="num">1.2150×10<sup>−6</sup></td><td>法線二点の勾配</td></tr>
       <tr><td>法線のみ二次式</td><td class="num">2.4474×10<sup>−7</sup></td><td>F₁を追加。接線方向は従来の方法</td></tr>
@@ -91,7 +99,9 @@
       <tr><td>同じ粗いセル幅のuniform</td><td class="num">2.2621×10<sup>−7</sup></td><td>比較用の一様格子</td></tr>
       <tr><td>同じ細かいセル幅のuniform</td><td class="num">5.6593×10<sup>−8</sup></td><td>比較用の一様格子</td></tr>
     </tbody></table>
-    <figure><img class="diagram" src="results/integrated_interface_comparison.png" alt="左に全体L1誤差の解像度依存性、右にx方向の平均絶対誤差。現行SMRの界面誤差ピークが二次試作で低下する。"><figcaption>図3：左は全体L1誤差、右はx方向に見た誤差の分布。細い縦線がx=0.25、0.75の粗細境界です。<a href="results/integrated_interface_comparison.pdf">PDF</a> · <a href="results/summary.csv">CSV</a></figcaption></figure>
+    <figure><img class="diagram" src="results/integrated_interface_comparison.png" alt="左上は全体L1、左下は全体L2。右上は左の横軸64の3点に対応するx方向のRMS誤差分布、右下は横軸128の3点に対応する分布。"><figcaption>図3：左上は全体L1、左下は全体L2（RMS）。右上は左の横軸64、右下は横軸128の各3点と同じrunです。右の縦軸は各x位置でy,z方向に取ったRMS誤差。緑の背景がSMRの細分領域、縦線が粗細境界です。<a href="results/integrated_interface_comparison.pdf">PDF</a> · <a href="results/summary.csv">全体誤差CSV</a> · <a href="results/integrated_rms_profiles.csv">分布CSV</a></figcaption></figure>
+    <p>右の各曲線は、同じx位置にあるセルの誤差をy,z方向に二乗平均して平方根を取ったものです。左下の全体L2は、この曲線の二乗を各x層の体積で重み付けして平均し、最後に平方根を取ると再現できます。<b>右側の曲線を単純に高さで平均した値ではありません。</b></p>
+    <div class="callout"><b>ご質問の比較：</b> SMR root N=64（左の横軸128）の二次式は、中央の細分領域では粗いuniform幅1/64（左の横軸64）より誤差が小さくなります。一方、x=0.25と0.75付近のピークがRMSに強く効きます。その結果、全体L1はSMRの <b>1.745×10<sup>−7</sup></b> が粗いuniformの <b>2.262×10<sup>−7</sup></b> より23%小さいのに、全体L2はSMRの <b>2.574×10<sup>−7</sup></b> と粗いuniformの <b>2.513×10<sup>−7</sup></b> でほぼ同じです。右下の灰線は最細幅を合わせたuniform幅1/128であり、粗いuniform幅1/64の灰線は右上にあります。</div>
     <p class="note">この試作で検証したのは滑らかな一定D・radiation-only・固定SMRの1つの斜め3D modeです。variable opacity、flux limiter、gas結合、動的regridなどへの一般化は未検証です。二次式は実験用branchで有効化し、既定では無効です。</p>
   </section>
 
