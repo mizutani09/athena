@@ -528,7 +528,8 @@ R=|∇Er|/(σR Er)の最大が2.9×10⁻⁴に過ぎず、実質的に拡散極�
 ただし実際の陰解法で使われたface係数そのものを計測した値ではない。</p>
 <table><tr><th>試験</th><th>方式</th><th>Newton合計</th><th>FGMRES合計</th>
 <th>最小Er</th><th>総Er相対drift</th><th>現行法とのL1差</th></tr>'''+''.join(entries)+'''</table>
-<p>全runは収束し、Erは正。右端は方式間の差であり<strong>精度誤差ではない</strong>。
+<p>全runは収束し、保存した初期・最終Erは正。中間stepの最小Erは未出力。
+右端は方式間の差であり<strong>精度誤差ではない</strong>。
 非線形FLDに解析的Fourier参照解はなく、精度順位には独立した高解像度参照解が要る。
 今回のwall timeは共用ノードと診断I/Oを含むため性能順位に使わない。
 入力・source/binary SHA、Slurm 362590/362591、HDF manifestは

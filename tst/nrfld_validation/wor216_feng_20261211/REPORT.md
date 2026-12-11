@@ -430,8 +430,9 @@ the actual lagged face coefficients used by the solver.
 | R≈1–3 | QIF Π | 36 | 174 | 0.5060 | 1.31e-15 | 1.86e-5 |
 | R≈1–3 | QIF Λ | 30 | 168 | 0.5060 | 3.91e-13 | 1.85e-5 |
 
-All 8 cases completed 12 steps, converged Newton and FGMRES, and
-remained positive. The maximum logged true linear relative residual
+All 8 cases completed 12 steps and converged Newton and FGMRES.
+The saved initial/final Er fields were positive; intermediate minimum
+Er was not output. The maximum logged true linear relative residual
 for the high-R cases was `9.71e-11`, below the `1e-10` threshold.
 The L1 numbers in the last column are **method-to-method differences,
 not accuracy errors**: nonlinear FLD has no analytic BE Fourier-mode
