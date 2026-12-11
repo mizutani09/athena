@@ -550,6 +550,13 @@ iterations are current/little-Π/QIF Π/QIF Λ = `48/36/72/96`.
 The uniform runs also converged; their maximum logged true linear
 relative residual is below `1e-10` (see rank-0 logs). The pilot's
 recorded sigma range verifies that the variable coefficient was used.
+For these native FGMRES runs `fgmres_mg_vcycles=1`; the source applies
+the MG preconditioner once per Krylov iteration
+(`src/linear_solver/schur_native_fgmres.cpp`) and executes one V-cycle
+per call (`src/linear_solver/linearMG/linearMG.cpp`). Consequently the
+MG V-cycle counts equal the recorded FGMRES iteration totals for this
+configuration (48/36/72/96). This equality is a call count, not an
+assumption that FGMRES and MG work cost the same.
 
 `analyze_highR_reference.py --final-time 0.003` applies exactly the
 same conservative volume averaging as in the high-R study. Initial Er
@@ -596,7 +603,9 @@ N32/N64/N128 controls. All completed without solver failure. The four
 SMR runs have saved final Er minimum `0.9500405`, total Er relative
 drift ≤`2.90e-16`, and maximum logged true linear relative residual
 ≤`1.15e-11`. FGMRES totals for current/little-Π/QIF Π/QIF Λ are
-`36/36/60/72`. Uniform controls also converged in all 12 steps,
+`36/36/60/72`; MG V-cycle totals are the same because the above
+one-cycle-per-iteration configuration is retained. Uniform controls
+also converged in all 12 steps,
 with final Er >`0.95001`, energy drift ≤`2.90e-16`, and true linear
 relative residual ≤`1.93e-12`.
 
