@@ -1,0 +1,9 @@
+g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-18)
+Copyright (C) 2018 Free Software Foundation, Inc.
+Currently Loaded Modulefiles:
+ 1) tbb/2021.13            7) dpct/2024.2.0                  
+ 2) compiler-rt/2024.2.1   8) itac/2022.2                    
+ 3) compiler/2024.2.1      9) advisor/2025.4                 
+ 4) mpi/2021.13           10) PrgEnv-oneapi/2024.2(default)  
+ 5) mkl/2024.2            11) hdf5-parallel/1.14.5(default)  
+ 6) debugger/2024.2.1     

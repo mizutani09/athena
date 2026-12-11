@@ -314,11 +314,67 @@ agree in this test. The jobs ran on shared nodes with diagnostic output;
 their elapsed seconds are preserved but are not a performance comparison.
 
 The literal QIF Λ diagonal stencil reaches two transverse fine cells
-beyond some MeshBlock faces. Existing nearest-ghost exchange does not
-guarantee those values for an arbitrary MPI/AMR layout. It remains an
-independent assembled-operator and local-face candidate, **not** an
-Athena++ runtime switch. This is an implementation/communication
-dependency, not a measured numerical failure of QIF Λ.
+beyond some MeshBlock faces. On the **slab configuration tested here**,
+those neighbours are same-level fine blocks and the NGHOST=3 exchange
+provides the needed values. A general corner/edge AMR configuration
+may have a coarse transverse neighbour; this extension has **not**
+been validated there. It is an isolated runtime trial, not a safe
+general production switch.
+
+### Four-method same-binary Athena++ comparison
+
+Source commit `611e5c2dc161bef8daf4ef5bc0ff79076cf76d79`, `src`
+tree `0b7f5c7e76deb0e654b5a7e11d7eac45d7a149c7`, and optimized XD
+binary SHA-256 `35e901d0c878be54b4ece4715ccbbbbbbe2bc669a568b5240242647825410ff3`.
+This isolated source adds QIF Λ as a second opt-in trial and retains
+the current/LIF little-Π/QIF Π modes. The 3D Λ formula is our tensor-
+diagonal extension of the *two-dimensional* original stencil. All
+methods have exactly the same input SHA within N, same 32-rank/node
+placement, 8³ MeshBlocks, 12×2.5e-4 steps, t=0.003, analytic BE
+cell-average reference, and ordinary 1e-10 Newton/FGMRES thresholds.
+
+| Root N | Method | Global L1 | FGMRES total / 12 steps |
+|---:|---|---:|---:|
+| 32 | Current / LIF Δ-like | 4.024199733e-6 | 60 |
+| 32 | LIF little-Π tangent trial | 4.012564330e-6 | 48 |
+| 32 | QIF Π point trial | 1.814664303e-6 | 96 |
+| 32 | QIF Λ diagonal point trial | 1.960612310e-6 | 120 |
+| 64 | Current / LIF Δ-like | 1.215005651e-6 | 84 |
+| 64 | LIF little-Π tangent trial | 1.213358878e-6 | 72 |
+| 64 | QIF Π point trial | 5.615690990e-7 | 216 |
+| 64 | QIF Λ diagonal point trial | 5.742942339e-7 | 216 |
+
+The N32→64 two-point L1 orders are 1.728, 1.726, 1.692 and 1.771,
+respectively. QIF Π/Λ have about 2.16×/2.12× lower L1 than current
+at N64, but both use 216 FGMRES iterations versus 84 for current.
+The previously tested **cell-average-adapted** normal+tangent
+quadratic method is a different scheme and has L1 `1.74453e-7` at N64;
+its source/binary lineage differs from this four-method table.
+
+All eight same-binary runs have minimum Er >0.9506, maximum total Er
+drift ≤2.91e-16, normalized shared-face flux mismatch ≤5.29e-14,
+maximum true FGMRES residual ≤4.34e-11, and at most three Newton
+iterations per step. Slurm 362580 (N32 Λ at 16/32 ranks and N32
+current), 362581 (Λ finite-difference Jv), 362582 (N64 Λ), 362583
+(N32/N64 Π), 362584 (N64 current), 362585 (N32 rotation/reflection),
+and 362586 (N32/N64 little-Π) all completed. The N32 Λ Jv mismatch
+in the coarse/fine-face region at epsilon 1e-4 is 8.52e-13 for the
+smooth direction and 9.68e-13 for the first Newton direction.
+
+N32 Λ final HDF arrays are **bitwise identical** between 16 and 32
+MPI ranks. After remapping the full Er field of 451,584 cells to the
+same coordinates, x↔y, x↔z and y-reflection controls each have maximum
+absolute difference `2.220446049250313e-16` from the original.
+That is double-precision machine epsilon for this problem, supporting
+coordinate symmetry on the tested slab. It does not establish the
+corner/edge behavior. The raw all-rank logs and HDFs are stored under
+`/home/kosuke/simulation/wor216_feng_runs_20261211/`; small manifests,
+input, scripts and rank-0 logs are versioned in `results/provenance/`.
+`analyze_athena_lambda.py` and `analyze_lambda_symmetry.py` regenerate
+the matched and symmetry CSV files. The shared/test queues and
+diagnostic I/O make elapsed seconds unsuitable for comparing runtime;
+the FGMRES counts are direct solver-work evidence, not a timed cost
+ratio.
 
 `plot_2d_error_maps.py` also saves the N64 signed 2D cell-average error
 map and region-wise L1 contributions. The coarse and fine regions each
@@ -348,6 +404,8 @@ python3 feng_3d_face_oracle.py
 python3 variable_coefficient_1d.py
 python3 plot_2d_error_maps.py
 python3 analyze_athena_literal_pi.py
+python3 analyze_athena_lambda.py
+python3 analyze_lambda_symmetry.py
 python3 plot_preliminary.py
 ```
 
@@ -360,8 +418,8 @@ is in the linked integrated prototype report.
 **Unfinished:** full Feng 2D box-in-box, L-shaped corner, and 3D paper
 problem reproductions; multidimensional variable-coefficient cases;
 literal CI/QI comparison that resolves the printed CI ambiguity;
-Athena++ switchable implementation of the other conservative stencils;
-Jacobian/matrix-free audits for those switches; nonlinear FLD, regrid,
+general corner/edge safety for Λ, Jacobian/matrix-free audits beyond
+the tested planar interface, nonlinear FLD, regrid,
 corner, MPI, and MG performance trials. No practical production choice
 between Feng's four stencils is justified yet.
 

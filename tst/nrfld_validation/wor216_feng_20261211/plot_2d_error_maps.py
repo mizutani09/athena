@@ -57,6 +57,7 @@ def main()->None:
     fig.savefig(OUT/'figure_2d_signed_error_maps.png',dpi=180)
     plt.close(fig)
 
+    regional_rows=[]
     with (OUT/'helmholtz_2d_regional_errors.csv').open('w',newline='') as stream:
         writer=csv.writer(stream,lineterminator='\n')
         writer.writerow(('method','region','volume_fraction','regional_L1',
@@ -76,9 +77,40 @@ def main()->None:
                 ('away_from_interface',
                  np.minimum(abs(x-.25),abs(x-.75))>2/N)):
                 local=float(volume[mask].sum())
-                writer.writerow((method,region,local/total,
-                                 float(np.dot(volume[mask],error[mask])/local),
-                                 float(np.dot(volume[mask],error[mask])/total)))
+                entry=(method,region,local/total,
+                       float(np.dot(volume[mask],error[mask])/local),
+                       float(np.dot(volume[mask],error[mask])/total))
+                writer.writerow(entry)
+                regional_rows.append(entry)
+    contribution={(method,region):global_part
+                  for method,region,_,_,global_part in regional_rows}
+    fig,axs=plt.subplots(1,2,figsize=(10.8,3.9),sharey=True,
+                         constrained_layout=True)
+    labels={'LIF_Delta':'LIF Δ','LIF_littlePi':'LIF little-Π',
+            'QIF_Lambda':'QIF Λ','QIF_Pi':'QIF Π',
+            'QIF_Pi_cellavg_adapted':'QIF Π average',
+            'QI_Lambda_nonconservative':'QI Λ control'}
+    names=[labels[m] for m in METHODS]
+    for ax,parts,title in (
+        (axs[0],('coarse','fine'),'Coarse and fine volume contributions'),
+        (axs[1],('interface_band','away_from_interface'),
+         'Interface band and rest of domain')):
+        bottom=np.zeros(len(METHODS))
+        for part,color in zip(parts,('C0','C1')):
+            share=np.array([100*contribution[m,part]/contribution[m,'all']
+                            for m in METHODS])
+            ax.bar(names,share,bottom=bottom,label=part.replace('_',' '),
+                   color=color,width=.7)
+            bottom+=share
+        ax.set(title=title,ylim=(0,100))
+        ax.tick_params(axis='x',rotation=35,labelsize=8)
+        ax.legend(fontsize=8)
+        ax.grid(axis='y',alpha=.2)
+    axs[0].set_ylabel('Share of global volume-weighted L1 error (%)')
+    fig.suptitle('Independent 2D N=64: where the total error comes from',fontsize=11)
+    fig.savefig(OUT/'figure_2d_regional_error_contributions.pdf')
+    fig.savefig(OUT/'figure_2d_regional_error_contributions.png',dpi=180)
+    plt.close(fig)
     print('2D signed maps and regional CSV written')
 
 

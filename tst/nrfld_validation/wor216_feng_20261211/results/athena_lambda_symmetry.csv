@@ -1,0 +1,4 @@
+case,transform,cells,max_abs_Er_difference,rms_Er_difference,bitwise_identical
+n32_lambda_normal2,normal2,451584,2.220446049250313e-16,4.602267071800276e-18,False
+n32_lambda_normal3,normal3,451584,2.220446049250313e-16,3.787855666017215e-17,False
+n32_lambda_reflect_y,reflect_y,451584,2.220446049250313e-16,4.9067892606201113e-17,False

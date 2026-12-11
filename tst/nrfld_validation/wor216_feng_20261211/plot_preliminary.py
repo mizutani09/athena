@@ -263,6 +263,70 @@ def main():
         fig.tight_layout()
         save(fig,'figure_athena_literal_pi')
 
+    lambda_rows=None
+    if (OUT/'athena_lambda_matched.csv').exists():
+        lambda_rows=load('athena_lambda_matched.csv')
+        fig,(ax,ax_iter)=plt.subplots(1,2,figsize=(9.7,3.7))
+        for method,label,color,marker in (
+            ('current','Current','C0','o'),
+            ('LIF_littlePi_tangent_trial','LIF little-Π tangent','C1','d'),
+            ('QIF_Pi_point_trial','QIF Π point stencil','C3','s'),
+            ('QIF_Lambda_point_trial','QIF Λ diagonal stencil','C2','^')):
+            data=sorted((r for r in lambda_rows if r['method']==method),
+                        key=lambda r:int(r['root_n']))
+            ns=[int(r['root_n']) for r in data]
+            ax.semilogy(ns,[float(r['L1']) for r in data],color=color,
+                        marker=marker,label=label)
+            ax_iter.plot(ns,[int(r['fgmres_total_iterations']) for r in data],
+                         color=color,marker=marker,label=label)
+        ax.set(xlabel='Root-grid resolution N',
+               ylabel='Global volume-weighted absolute L1',
+               title='3D oblique SMR, analytic BE reference')
+        ax_iter.set(xlabel='Root-grid resolution N',
+                    ylabel='Total FGMRES iterations over 12 steps',
+                    title='Linear solver work')
+        for axis in (ax,ax_iter):
+            axis.set_xticks([32,64],['32','64'])
+            axis.grid(True,which='both',alpha=.25)
+            axis.legend(fontsize=8)
+        fig.tight_layout()
+        save(fig,'figure_athena_literal_lambda_pi')
+        n64=[r for r in lambda_rows if r['root_n']=='64']
+        fig,(ax_energy,ax_flux)=plt.subplots(1,2,figsize=(9.4,3.5))
+        short={'current':'Current',
+               'LIF_littlePi_tangent_trial':'little-Π',
+               'QIF_Pi_point_trial':'QIF Π',
+               'QIF_Lambda_point_trial':'QIF Λ'}
+        names=[short[r['method']] for r in n64]
+        ax_energy.bar(names,[float(r['energy_relative_drift']) for r in n64],
+                      color=['C0','C1','C3','C2'])
+        ax_flux.bar(names,[float(r['flux_mismatch_over_DAk']) for r in n64],
+                    color=['C0','C1','C3','C2'])
+        ax_energy.set(ylabel='Maximum relative total-Er drift',
+                      title='Conservation, N=64')
+        ax_flux.set(ylabel='Maximum common-face mismatch / D A |k|',
+                    title='Coarse/fine flux equality, N=64')
+        for axis in (ax_energy,ax_flux):
+            axis.tick_params(axis='x',labelsize=8)
+            axis.grid(axis='y',alpha=.25)
+        fig.tight_layout()
+        save(fig,'figure_athena_lambda_conservation')
+        if (OUT/'athena_lambda_symmetry.csv').exists():
+            symmetry=load('athena_lambda_symmetry.csv')
+            fig,ax=plt.subplots(figsize=(6.3,3.5))
+            names=['x↔y','x↔z','y reflection']
+            differences=[float(r['max_abs_Er_difference']) for r in symmetry]
+            ax.bar(names,differences,color=['C0','C1','C2'],width=.62)
+            ax.axhline(np.finfo(float).eps,color='black',ls='--',lw=1,
+                       label='double-precision machine epsilon')
+            ax.set(ylabel='Maximum absolute difference in final Er',
+                   title='QIF Λ: coordinate symmetry after remapping',
+                   ylim=(0,3.5e-16))
+            ax.legend(fontsize=8)
+            ax.grid(axis='y',alpha=.25)
+            fig.tight_layout()
+            save(fig,'figure_athena_lambda_symmetry')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -274,6 +338,10 @@ table{border-collapse:collapse}td,th{padding:.4em .7em;border:1px solid #cbd5e1}
 <p>2026-12-11。publication solver・既定値・論文TeXは変更していない。
 ここに示す1D/2D Helmholtz solverと3D face oracleはAthena++から独立した計算。
 Athena++上で全方式を実行した結果ではない。</p>
+<p>原論文：<a href="https://doi.org/10.1016/j.jcp.2017.09.065">Feng et al. (2018), JCP 352, 463–497</a>。
+固定publication sourceはcommit <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、
+<code>src</code> tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。
+後半のAthena++比較は別の隔離実験sourceで実行した。</p>
 <h2>何を比較したか</h2>
 <p>Feng Fig. 4で著者が実際に採用したのは QIF Λ と LIF Δ。
 QIF Π と LIF little-Π は代替stencil。現行NR-FLDの2D界面fluxは、係数一定かつ
@@ -307,6 +375,12 @@ N=32→64のL1収束は約一次に落ちる。</figcaption></figure>
 QIFとLIFで誤差の位相・境界への集中の仕方が異なる。面全体のL1だけでは
 見えない局所分布を示す。領域別L1と全体への寄与は
 <code>helmholtz_2d_regional_errors.csv</code>に保存した。</figcaption></figure>
+<figure><img src="figure_2d_regional_error_contributions.png"><figcaption>
+左はcoarse/fine領域、右は各界面から2/N以内のbandとそれ以外がglobal L1に
+占める割合。各棒は100%に規格化される。ここで比較するのは各領域の
+<em>global L1への寄与</em>で、領域内平均L1の大小とは異なる。
+bandの物理幅はNに依存するため、この割合をそのまま空間収束次数と解釈しない。
+</figcaption></figure>
 <p>この共通face fluxによるassembled matrixでは、LIF Δのみが体積重み付きで機械精度まで対称で、
 正の非対角係数も生じなかった。他候補には負の補間weightに由来する正の非対角係数がある。
 これはこの独立したcomposite operatorの性質であり、FengのFAS全体の性質を表すものではない。</p>
@@ -374,6 +448,62 @@ Newton/FGMRES反復は<code>athena_literal_pi_matched.csv</code>を参照。
 領域別誤差は<code>athena_literal_pi_regions.csv</code>。
 一stepのglobal finite-difference Jv検証では、ε=1e−4の粗細face領域で
 相対L2差が約8.5e−13（滑らかな方向）だった。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
+    if lambda_rows is not None:
+        by={(int(row['root_n']),row['method']):row for row in lambda_rows}
+        entries=[]
+        for n in (32,64):
+            current=by[(n,'current')]
+            little=by[(n,'LIF_littlePi_tangent_trial')]
+            pi=by[(n,'QIF_Pi_point_trial')]
+            lam=by[(n,'QIF_Lambda_point_trial')]
+            entries.append(f'<tr><td>{n}</td><td>{float(current["L1"]):.5e}</td>'
+                           f'<td>{float(little["L1"]):.5e}</td>'
+                           f'<td>{float(pi["L1"]):.5e}</td>'
+                           f'<td>{float(lam["L1"]):.5e}</td>'
+                           f'<td>{current["fgmres_total_iterations"]} / '
+                           f'{little["fgmres_total_iterations"]} / '
+                           f'{pi["fgmres_total_iterations"]} / '
+                           f'{lam["fgmres_total_iterations"]}</td></tr>')
+        supplement='''<h2>Athena++：同一バイナリの4方式比較</h2>
+<p>点値用QIF Λの二次元斜めstencilを三次元の対角線へ拡張した隔離試験。
+Λは斜めfine-cellを2層目まで読むため、現在の試験ではNGHOST=3、
+slab沿いの隣接MeshBlockが同じrefinement levelの配置に限定した。
+corner、edge、regridを含む一般AMRへの適用は未検証。</p>
+<figure><img src="figure_athena_literal_lambda_pi.png"><figcaption>同一source・binary・入力で
+現行法、粗格子接線補間によるLIF little-Π、原論文点値QIF Π、
+独自3D対角拡張QIF Λを比較。
+滑らかな3D斜め波では高次法が誤差を下げる一方、FGMRES反復は増加する。
+wall timeは共用ノードと診断出力のため性能比較に使わない。</figcaption></figure>
+<table><tr><th>Root N</th><th>現行 L1</th><th>little-Π L1</th>
+<th>QIF Π L1</th><th>QIF Λ L1</th>
+<th>FGMRES反復（現行/little-Π/Π/Λ）</th></tr>'''+''.join(entries)+'''</table>
+<figure><img src="figure_athena_lambda_conservation.png"><figcaption>
+同じN=64の総輻射エネルギー相対driftと、共有する粗細face fluxの
+正規化不一致。すべて丸め誤差近傍。最小Erは全方式で0.9506より大きく、
+正値性を保った。これらの小さい数値は本試験の結果であり、
+不連続係数や非線形FLDの証明ではない。</figcaption></figure>
+<p>N=32のΛ試験は16 MPI ranksと32 MPI ranksで最終HDFの値がビット単位で一致。
+同試験の有限差分Jvは粗細face領域の相対L2差が約10⁻¹²。
+CSV、入力、binary SHA、Slurm logと実行sourceはGitHubおよびローカルの保存先に記録。</p>'''
+        sample=by[(32,'current')]
+        input32=sample['input_sha256']
+        input64=by[(64,'current')]['input_sha256']
+        supplement+=f'''<p>実行source commit <code>{sample['source_commit']}</code>、
+src tree <code>{sample['source_tree']}</code>、binary SHA-256
+<code>{sample['binary_sha256']}</code>。入力SHA-256はN32
+<code>{input32}</code>、N64 <code>{input64}</code>。
+条件はXD2000、32 MPI ranks、root N32/64、finest N64/128、
+一段固定SMR、立方MeshBlock 8³、12×2.5×10⁻⁴ step、t=0.003、
+Newton/FGMRES threshold各10⁻¹⁰、一定opacity・λ=1/3、radiation-only。
+最終場はanalytic backward-Euler cell averageと比較した。</p>'''
+        if (OUT/'athena_lambda_symmetry.csv').exists():
+            supplement+='''<figure><img src="figure_athena_lambda_symmetry.png">
+<figcaption>ΛのN=32最終Erを座標軸の置換・反射で元の座標に戻した後の
+最大絶対差。各場合451,584セルで2.22×10⁻¹⁶、doubleのmachine epsilon。
+MPI ranks変更では最終HDFはビット単位で一致した。これらは試したslab
+形状での対称性であり、corner/edgeの検証ではない。</figcaption></figure>'''
         html=html.replace('<h2>現時点の判断</h2>',
                           supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
