@@ -24,3 +24,5 @@ cd /home/kosuke/simulation/wor214_narechania_runs_20261211/strong_fast_n64_a1e-0
 新規raw HDF、入力、ログ、mode別Fourier時系列: `/home/kosuke/simulation/wor214_narechania_runs_20261211/`。runごとのbinary/PGen/input SHAと初期・最終raw HDF SHAは `run_manifest.json`。main runとAlfvén runはPGenバージョンが異なります。main runの初期PGenソースは `nrfld_narechania_wave_initial.cpp` に保存し、そのbinaryを同一configure条件で再ビルドしてSHAを記録しました。全runでproduction solverは固定commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`、src tree `62db17d416cd7f2e733b134d95f939a7c33746cf` に対応します。
 
 原論文は境界駆動・空間減衰、本計算は周期境界・時間減衰です。複素ωと複素kを混同せず、原論文Figures 11–16への直接重ね合わせは行っていません。N512は計算費用とN256結果を踏まえて今回の系列には含めていません。solverの失敗runはありません。実行途中のN256ログを解析しようとして集計scriptが停止したため、完了runのみ対象とするguardを追加しました。出力時刻は30–43点/周期です。
+
+`wave_summary.csv` には、実数kを固定した複素ωから求めた理論・測定位相速度 `phase_speed_*_cm_s`、物理減衰率 `gamma_*_s`、固有ベクトル誤差、保存量、solver収束を分けて記録しています。今回の追補は既存raw dataの再集計のみで、新しいsolver計算は実行していません。

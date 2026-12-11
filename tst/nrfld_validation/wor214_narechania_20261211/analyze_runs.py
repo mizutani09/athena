@@ -52,6 +52,8 @@ def reduce(directory):
     row={'case':setup['case'],'mode':setup['mode'],'nx':setup['nx'],'amplitude':setup['amplitude'],
          'dt_cap':setup['dt_cap'],'snapshots':len(times),'cycles':int(re.search(r'time=[^\n]+ cycle=(\d+)\s*\ntlim=',log).group(1)),
          'omega_theory_s':-s.imag,'omega_fit_s':omega_meas,'omega_relative_error':omega_meas/(-s.imag)-1,
+         'phase_speed_theory_cm_s':-s.imag/K,'phase_speed_fit_cm_s':omega_meas/K,
+         'phase_speed_relative_error':omega_meas/(-s.imag)-1,
          'gamma_theory_s':-s.real,'gamma_fit_s':gamma_meas,'gamma_relative_error':gamma_meas/(-s.real)-1 if -s.real>1e-15 else '',
          'mode_curve_relative_l2':residual,'eigenvector_relative_error_initial':vec_err[0],
          'eigenvector_relative_error_final':vec_err[-1],

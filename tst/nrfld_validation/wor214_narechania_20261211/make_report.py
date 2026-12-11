@@ -75,20 +75,24 @@ for ax,(case,mode) in zip(axs.flat,[('weak','fast'),('weak','slow'),('strong','f
     ax.grid(alpha=.18);ax.legend(frameon=False,ncol=2)
 save('figure_2_decay',f)
 
-# 3. Fitted damping errors and the fixed-N timestep experiment.
-f,axs=plt.subplots(1,2,figsize=(11.4,4.4),layout='constrained')
+# 3. Damping and phase-speed convergence plus the fixed-N timestep experiment.
+f,axs=plt.subplots(1,3,figsize=(15.2,4.4),layout='constrained')
 for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]:
     vals=[find(case,mode,n,dt={64:.002,128:.001,256:.0005}[n]) for n in (64,128,256)]
     vals=[v for v in vals if v]
     axs[0].plot([int(v['nx']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
                 'o-',color=PALETTE[f'{case}_{mode}'],label=f'{case} {mode}')
+    axs[1].plot([int(v['nx']) for v in vals],[100*float(v['phase_speed_relative_error']) for v in vals],
+                'o-',color=PALETTE[f'{case}_{mode}'],label=f'{case} {mode}')
 axs[0].set(xlabel='cells per wavelength',ylabel='damping-rate excess [%]',xlim=(55,270))
 axs[0].set_xticks([64,128,256]);axs[0].legend(frameon=False,fontsize=10);axs[0].grid(alpha=.18)
+axs[1].set(xlabel='cells per wavelength',ylabel='phase-speed error [%]',xlim=(55,270))
+axs[1].set_xticks([64,128,256]);axs[1].grid(alpha=.18)
 vals=[find('strong','fast',64,dt=d) for d in (.002,.00075)]
-axs[1].plot([float(v['dt_cap']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
+axs[2].plot([float(v['dt_cap']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
             'o-',color=PALETTE['strong_fast'])
-axs[1].set(xlabel='timestep cap [code time]',ylabel='damping-rate excess [%]',title='Strong fast · fixed N=64')
-axs[1].grid(alpha=.18)
+axs[2].set(xlabel='timestep cap [code time]',ylabel='damping-rate excess [%]',title='Strong fast · fixed N=64')
+axs[2].grid(alpha=.18)
 save('figure_3_convergence',f)
 
 # 4. Phase residual relative to each physical eigenvalue.
@@ -147,14 +151,14 @@ save('figure_6_alfven',f)
 root_table=''.join(f'<tr><td>{r["case"]}</td><td>{r["mode"]}</td><td>{float(r["omega_re"]):+.8e}</td><td>{float(r["omega_im"]):+.8e}</td><td>{float(r["paper_re"]):+.6e}</td><td>{float(r["paper_im"]):+.6e}</td></tr>' for r in roots)
 main=[find(c,m,n,dt={64:.002,128:.001,256:.0005}[n]) for c,m in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')] for n in (64,128,256)]
 main=[r for r in main if r]
-summary_table=''.join(f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["nx"]}</td><td>{float(r["omega_theory_s"]):.7e}</td><td>{float(r["omega_fit_s"]):.7e}</td><td>{float(r["gamma_theory_s"]):.7e}</td><td>{float(r["gamma_fit_s"]):.7e}</td><td>{100*float(r["gamma_relative_error"]):+.2f}%</td></tr>' for r in main)
+summary_table=''.join(f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["nx"]}</td><td>{float(r["phase_speed_theory_cm_s"]):.7e}</td><td>{float(r["phase_speed_fit_cm_s"]):.7e}</td><td>{100*float(r["phase_speed_relative_error"]):+.3f}%</td><td>{float(r["gamma_theory_s"]):.7e}</td><td>{float(r["gamma_fit_s"]):.7e}</td><td>{100*float(r["gamma_relative_error"]):+.2f}%</td></tr>' for r in main)
 spatial_html=''.join(fig(tag,f'Figure 5 · {case} {mode}: 1周期後の6場。黒線はAppendix Bの複素固有mode、点はN=128の数値解。') for tag,case,mode in spatial_figs)
 page=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 Narechania RMHD波の減衰検証</title><style>
 :root{{font-family:"Yu Gothic","Meiryo","Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:19px;line-height:1.7;color:#1d2935}}
 body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
 <h1>Radiative MHD wave の減衰検証<br><small>Narechania et al. (2025) に基づくWOR-214追加解析</small></h1>
 <p class="lead">2026-12-11。原論文の静止・一様・光学的厚いRMHD線形化を独立した8変数固有値問題で再現した。固定Athena++ NR-FLD solverで、弱/強輻射のfast・slowを周期境界の純粋複素固有modeとして実行し、Fourier振幅・位相を比較した。主な結果：強輻射fastの減衰率誤差はN=64/128/256で7.7%/3.7%/1.8%。原論文の境界駆動Figureとは測定量が異なる。論文採用は著者判断。</p>
-<h2>1. 原論文の検証設計</h2><p><a href="https://arxiv.org/html/2503.02764v1">Narechania et al., A&amp;A 696 A131 (2025)</a> の§4.3、Appendix B、Eq. (87)、Tables 2–3、Figures 9–16を確認した。原論文は40波長（強輻射fastのみ10波長）の領域で左端1波長を理想MHD解に上書きして右向き波を境界駆動し、空間方向の振幅減衰を測る。理想MHD固有ベクトルの初期化ではガス・輻射の温度変化を避けるため等温音速を使い、放射摂動は独立の厳密固有ベクトルではない。本試験は1波長の周期箱にAppendix Bの複素固有ベクトルを直接入れて時間減衰を測る。</p>
+<h2>1. 原論文の検証設計</h2><p><a href="https://arxiv.org/html/2503.02764v1">Narechania et al., A&amp;A 696 A131 (2025)</a> の§4.3、Appendix B、Eq. (87)、Tables 2–3、Figures 9–16を確認した。原論文は40波長（強輻射fastのみ10波長）の領域で左端1波長を理想MHD解に上書きして右向き波を境界駆動し、空間方向の振幅減衰を測る。理想MHD固有ベクトルの初期化ではガス・輻射の温度変化を避けるため等温音速を使い、放射摂動は独立の厳密固有ベクトルではない。本試験は1波長の周期箱にAppendix Bの複素固有ベクトルを直接入れて時間減衰を測る。周期境界を選ぶと外部からの連続駆動、流入条件、立ち上がりの過渡応答を取り除き、ひとつの実数kに対する複素ωと固有ベクトルをFourier係数から直接検査できる。周期箱の質量・全エネルギー保存性も明確に評価できる。</p>
 <h2>2. 8変数の独立線形固有値問題</h2><p>U=(δρ,δvₓ,δvᵧ,δv_z,δBᵧ,δB_z,δp,δE)ᵀ、摂動∝exp[i(kx−ωt)]。B₀=(Bₓ,0,B_z)。磁場はB[G]/√(4π)を方程式の単位として使う。s=−iωとおきdU/dt=A U。行列要素はAppendix BのEqs. (69)–(75)から実装し、正規化は固有値を変えない対角相似変換に限った。</p>
 <div class="eq">∂tδρ = −ikρ₀δvₓ
 ρ₀∂tδvₓ = −ik(δp+δE/3+B_zδB_z)
@@ -170,8 +174,8 @@ Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
 <p>物理入力はρ₀=3.216×10⁻⁹ g cm⁻³、Bₓ=B_z=330.14 G、γ=5/3、τ_λ=1000、λ=7.77363184×10¹¹ cm。弱輻射はp₀=1.734×10⁴、E₀=8.60834×10³ erg cm⁻³、強輻射はp₀=4.335×10⁴、E₀=3.3626331×10⁵ erg cm⁻³。原論文のTとAthena++のR_gas採用値が少し異なるため、コード入力のμを約0.503638に調整し、掲載されたp₀とE₀を厳密に再現した。これは物理状態を変える操作ではない。原論文は弱輻射β=1と記すが、記載Bとpを通常のβ=8πp/B²に代入すると約2となるため、比較では記載されたBとpを優先した。</p>
 <h2>4. 周期箱の数値設定と固有mode</h2><p>1波長×(8/N)×(8/N)の3D周期格子、8³ MeshBlock、VL2/2次再構成、CFL 0.2、HLLD-FLD、mixed-frame on、Newton/FGMRES各10⁻⁸。N=64/128を4条件、最優先の強輻射fastのみN=256まで実行。各runで1周期を30–43時刻に保存し、密度Fourier係数のlog振幅とunwrapした位相を全時刻の直線fitでΓとω_rへ変換した。Alfvénだけは横速度を追跡した。初期の8場固有ベクトル相対誤差は主な圧縮波で約10⁻¹¹以下。振幅10⁻⁵と3×10⁻⁶の強輻射fast N64は減衰率誤差7.708128%と7.708135%で実質一致。</p>
 <h2>5. Fourier振幅と位相</h2>{fig('figure_2_decay','Figure 2. 4条件のFourier振幅。黒線は物理的時間減衰、点はAthena++。粗格子で余分な数値減衰が見える。')}{fig('figure_4_phase','Figure 3. 理論位相からの差。位相はunwrapして比較。')}
-<h2>6. 理論値と測定値</h2><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>ω理論 [s⁻¹]</th><th>ω測定 [s⁻¹]</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
-{fig('figure_3_convergence','Figure 4. 物理減衰率に対する数値減衰超過。右は強輻射fastの固定N=64でdtだけ変更した結果。')}
+<h2>6. 理論値と測定値</h2><p>位相速度は c_ph=Re(ω)/k、k=2π/λ。Table 2–3との複素ω比較は第2節、実測のc_phとΓ=−Im(ω)は下表で分けて示す。</p><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>c理論 [cm s⁻¹]</th><th>c測定 [cm s⁻¹]</th><th>c誤差</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
+{fig('figure_3_convergence','Figure 4. 解像度に対する減衰率と位相速度の誤差、および強輻射fast・固定N=64のdt感度。')}
 <p>強輻射fastのΓ超過はN=64/128/256で7.7/3.7/1.8%。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。したがって空間と時間の誤差を混同しない。N256でも約1.8%残るため厳密一致とは述べない。弱・強slowと弱fastもN64→128で誤差が下がった。</p>
 <h2>7. 各modeの空間分布</h2><p>以下は1周期後のN128。黒線は厳密な時間固有modeの6場、点は数値結果。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
 <h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度のFourier振幅と理論からの位相差。減衰は数値的。')}
