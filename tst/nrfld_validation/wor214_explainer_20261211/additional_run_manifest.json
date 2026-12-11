@@ -1,0 +1,129 @@
+{
+  "fixed_solver_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_solver_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "binary_sha256": "f05f0cc53d3d9f5e992545584f8d365bbbc4257cfd7b03d90d3974401ab499b5",
+  "input_sha256": "a8e87690499918d581acfe2aa953408251dd55ea3049238561aa59f8ad53fb7e",
+  "pgen_sha256": "390e36269e733ad4e665ef49eba1124bf947ba397f27b22fb72f56581c3ec16f",
+  "runs": [
+    {
+      "case": "n128_quarter",
+      "directory": "/home/kosuke/simulation/wor214_runs_20261211/n128_quarter",
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor214_explainer_20261211/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=128",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.0625",
+        "mesh/x3max=0.0625",
+        "problem/dt=0.0008506115658516278",
+        "time/tlim=0.13609785053626045",
+        "time/nlim=10000"
+      ],
+      "exit_code": 0,
+      "raw_sha256": {
+        "rmhd_wave.prim.00000.athdf": "a2b9508adf6bb774c73992bba218ae59ad39b3658e2de73e829cd92c14ca473b",
+        "rmhd_wave.prim.00001.athdf": "4d9f28d448d41104baed56f49bee564e76a7c389f8861f2df9c0729046ad9ff6",
+        "run.log": "4a597afc44961cbebe9a24e14f8a114bf0b9ce1b02b4f7b54e4af08b3abad449",
+        "rmhd_wave.hst": "3b9c81b5a5acca5c6fcddfa68ce92eee5db69099584fba1c6faf3df961d78f5f"
+      }
+    },
+    {
+      "case": "n128_baseline",
+      "directory": "/home/kosuke/simulation/wor214_runs_20261211/n128_baseline",
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor214_explainer_20261211/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=128",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.0625",
+        "mesh/x3max=0.0625",
+        "problem/dt=0.0008506115658516278",
+        "time/tlim=0.5443914021450418",
+        "time/nlim=10000"
+      ],
+      "exit_code": 0,
+      "raw_sha256": {
+        "rmhd_wave.prim.00000.athdf": "4755614cd4a1d4e8cce1fea6ee3041c5b6782983748ae01322f6ce914df4c3c8",
+        "rmhd_wave.prim.00001.athdf": "c5c6ad0422a964c43a3f2a63991294b26573fcf71fb5d7f4b6a5467871e25889",
+        "run.log": "3ea78004ae7ac0cfe607737d70a4f87604089eaf7e017e59f476a163c532c467",
+        "rmhd_wave.hst": "027cc4361deb141226ba6778b089cebbd4dba50d406abd0e27f015dd4313f0e0"
+      }
+    },
+    {
+      "case": "n64_halfdt",
+      "directory": "/home/kosuke/simulation/wor214_runs_20261211/n64_halfdt",
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor214_explainer_20261211/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.0008506115658516278",
+        "time/tlim=0.5443914021450418",
+        "time/nlim=10000"
+      ],
+      "exit_code": 0,
+      "raw_sha256": {
+        "rmhd_wave.prim.00000.athdf": "0df6188580f872d0d0547b9c40952eafb7a49c1c6b9aa8560949e47bc6f68d76",
+        "rmhd_wave.prim.00001.athdf": "fd2a6830d3430aa8d0bc10d38e259ada8032a005c337399c184826217d577a9b",
+        "run.log": "b5cc9dea851ea79dca26dcf5747c54b2d3b43148476754792d7246cb8385ea92",
+        "rmhd_wave.hst": "d793fa6758df00be1fcd0624f7d77329782a59f6274eb762ceb2080ac25ed36f"
+      }
+    },
+    {
+      "case": "n64_quarterdt",
+      "directory": "/home/kosuke/simulation/wor214_runs_20261211/n64_quarterdt",
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor214_explainer_20261211/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=64",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.125",
+        "mesh/x3max=0.125",
+        "problem/dt=0.000425305782925814",
+        "time/tlim=0.5443914021450418",
+        "time/nlim=10000"
+      ],
+      "exit_code": 0,
+      "raw_sha256": {
+        "rmhd_wave.prim.00000.athdf": "e509f97660d389866b4f981f2cef74d8d2eab0b531ee721c82e7723c8d7af4ac",
+        "rmhd_wave.prim.00001.athdf": "76f9668dddc48017d48e80ed858567a3ee522c116ab5c2f594438f5fb721af2c",
+        "run.log": "88a27622ee39a9f985447b367e22cf72d52812f73e0a9d11f85900e08d897bac",
+        "rmhd_wave.hst": "c06c74bde6057252e55b0540c4a2dec9cd2e8df795dc1ed6745ba6f836b82556"
+      }
+    },
+    {
+      "case": "n128_halfdt",
+      "directory": "/home/kosuke/simulation/wor214_runs_20261211/n128_halfdt",
+      "command": [
+        "/home/kosuke/simulation/wor213_runs_20261209/wave_build/bin/athena",
+        "-i",
+        "/home/kosuke/simulation/athena_wor214_explainer_20261211/inputs/radiation/athinput.nrfld_magnetosonic_verify",
+        "mesh/nx1=128",
+        "mesh/nx2=8",
+        "mesh/nx3=8",
+        "mesh/x2max=0.0625",
+        "mesh/x3max=0.0625",
+        "problem/dt=0.000425305782925814",
+        "time/tlim=0.5443914021450418",
+        "time/nlim=10000"
+      ],
+      "exit_code": 0,
+      "raw_sha256": {
+        "rmhd_wave.prim.00000.athdf": "5eb924c1c53983c43a5c3d1e9024ba895a736b02b56679bbf4b7c0e517217a62",
+        "rmhd_wave.prim.00001.athdf": "d610d850b49f21299f2a00441b72276396d351c9dd46fbaf436da94f1035f84d",
+        "run.log": "99e6e2bb69dbdb455ed406ad879b9f6280a71863a60e064d82f515979b0e7df8",
+        "rmhd_wave.hst": "ca6cc00b67cab191c8c65d78a55e5a3bb7b69e0e3370205af8f1813a1310e5c6"
+      }
+    }
+  ]
+}

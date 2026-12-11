@@ -1,0 +1,45 @@
+{
+  "fast_eigenvalue": [
+    -0.011621039352653795,
+    -11.5415838713829
+  ],
+  "best_fit_fast_mode_relative_residual": 0.0030733510829868437,
+  "raw_eigenbasis_coefficient_fraction_fast": 0.9947466656745602,
+  "raw_eigenbasis_condition_number": 3.8663494855778864,
+  "all_eigenvalues": [
+    [
+      -35625488.58563181,
+      9.287015600989434e-14
+    ],
+    [
+      -0.011621039352653795,
+      -11.5415838713829
+    ],
+    [
+      -0.011621240752217682,
+      11.541583869924178
+    ],
+    [
+      -0.012017498090037906,
+      -4.780111546039291
+    ],
+    [
+      -0.012017584367823573,
+      4.780111545737022
+    ],
+    [
+      -0.049611572349086405,
+      1.7610886030022557e-09
+    ]
+  ],
+  "figures": [
+    "figure_A_geometry",
+    "figure_B_speed_limits",
+    "figure_C_finite_rates",
+    "figure_D_profiles",
+    "figure_E_fourier_time",
+    "figure_F_convergence",
+    "figure_G_controls",
+    "figure_H_dt_sensitivity"
+  ]
+}
