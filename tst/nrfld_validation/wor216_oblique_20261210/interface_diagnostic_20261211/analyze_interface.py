@@ -115,22 +115,29 @@ def analytic_stencil_error(n: int, mode: str, method: str) -> float:
         return 1+amplitude*sinc*np.cos(k[0]*x+k[1]*y+k[2]*z)
 
     fine = cell(xf, yy, zz, sf)
+    fine_next = cell(xf+hf, yy, zz, sf)
     coarse = cell(xc, yc, zc, sc)
     offset = 0.
-    if method == "current":
+    tangent = method.removeprefix("quadratic_")
+    if tangent == "current":
         offset = .5*(fine-cell(xf,2*yc-yy,zz,sf)) + \
                  .5*(fine-cell(xf,yy,2*zc-zz,sf))
-    elif method == "bilinear":
+    elif tangent == "bilinear":
         offset = fine-.25*(fine+cell(xf,2*yc-yy,zz,sf)
                             +cell(xf,yy,2*zc-zz,sf)
                             +cell(xf,2*yc-yy,2*zc-zz,sf))
-    elif method == "exact_tangential":
+    elif tangent == "exact_tangential":
         subface_sinc = np.sinc(k[0]*h/(2*math.pi))*np.prod(
             np.sinc(k[1:]*hf/(2*math.pi)))
         offset = cell(xc,yy,zz,subface_sinc)-coarse
-    elif method != "none":
+    elif tangent != "none":
         raise ValueError(method)
-    stencil = -D*(fine-coarse-offset)/(.75*h)
+    if method.startswith("quadratic_"):
+        # Three cell averages give a quadratic-consistent normal gradient.
+        # This is an offline truncation test, not a production solver flux.
+        stencil = -D*((fine-coarse-offset)/h + .5*(fine_next-fine)/h)
+    else:
+        stencil = -D*(fine-coarse-offset)/(.75*h)
     face_sinc = np.prod(np.sinc(k[1:]*hf/(2*math.pi)))
     physical = D*amplitude*k[0]*np.sin(k[0]*.25+k[1]*yy+k[2]*zz)*face_sinc
     return float(np.mean(np.abs(stencil-physical)))
@@ -199,7 +206,9 @@ def main() -> None:
         writer.writerow(("mode", "root_n", "method", "mean_absolute_flux_error"))
         for mode in ("normal", "planar", "volume"):
             for n in (32,64,128):
-                for method in ("none","current","bilinear","exact_tangential"):
+                for method in ("none","current","bilinear","exact_tangential",
+                               "quadratic_current","quadratic_bilinear",
+                               "quadratic_exact_tangential"):
                     writer.writerow((mode,n,method,
                                      f"{analytic_stencil_error(n,mode,method):.16e}"))
     print(metrics, "flux correlation", corr)

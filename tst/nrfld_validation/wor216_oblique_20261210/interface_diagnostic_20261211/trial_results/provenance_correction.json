@@ -1,0 +1,8 @@
+{
+  "reason": "N32 command.json was written before the experimental source was committed; the source bytes were unchanged between build and commit.",
+  "actual_experimental_source_commit": "286be2f01c99ab5564fd717dcc8041b45f27be3b",
+  "actual_experimental_src_tree": "02371a2ddf22634605d162e8ceca8ecf68fd7df2",
+  "modified_header_sha256": "e6b0175ab4947c93606383fc5146f487a743d23eed74fec6dfff4894ad0d9fb2",
+  "n32_binary_sha256": "668b8c9d61922e3ecafbd678eeb0268cffa1bc592c386b38ee3a3d57b0a1d37a",
+  "n64_xd_binary_sha256": "ed40fd448487c22cfa8d75355172cc4b0f75b37992fd7f2e1fed57875118e82f"
+}
