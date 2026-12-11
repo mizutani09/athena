@@ -511,7 +511,15 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                   * ((static_cast<long double>(nr->u_(k,j,i))-correction)
                       -coarse_ref));
             } else {
-              moment(2*face+1,k,j,i) = d*(nr->u_(k,j,i)-correction);
+              Real face_value=nr->u_(k,j,i);
+              if (NRFLDFaceReconstruction::QuadraticNormalTrial()
+                  && coarser[face] && at_face) {
+                const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
+                const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
+                const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
+                face_value=0.5*(face_value+nr->u_(kk,jj,ii));
+              }
+              moment(2*face+1,k,j,i) = d*(face_value-correction);
             }
           }
     nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
@@ -584,7 +592,8 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             nr->u_(gk,gj,gi) = NRFLDPrototype::CenteredFaceTrial()
                 ? nr->u_(k,j,i)+debar/dbar : debar/dbar;
             nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i)
-                = (4.0/3.0)*dbar;
+                = (NRFLDFaceReconstruction::QuadraticNormalTrial()
+                   ? 1.0 : 4.0/3.0)*dbar;
           }
         }
   }
@@ -1439,7 +1448,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         for (int i=is; i<=ie; ++i) {
           const bool at_face[6] = {i==is,i==ie,j==js,j==je,k==ks,k==ke};
           for (int face=0; face<6; ++face)
-            if (finer[face] && at_face[face])
+            if (finer[face] && at_face[face]
+                && !NRFLDFaceReconstruction::QuadraticNormalTrial())
               derivetive(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i) *= 4.0/3.0;
         }
   }

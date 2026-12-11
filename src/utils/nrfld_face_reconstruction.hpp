@@ -9,6 +9,11 @@
 #include "../mesh/mesh.hpp"
 
 namespace NRFLDFaceReconstruction {
+inline bool QuadraticNormalTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_QUADRATIC_NORMAL") != nullptr;
+  return enabled;
+}
+
 inline Real CoarseReference(const AthenaArray<Real> &coarse,
                            const MeshBlock *mb, int face,
                            int k, int j, int i) {

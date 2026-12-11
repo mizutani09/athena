@@ -787,7 +787,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,
                 nb.ni.ox1<0 ? 0 : 1,k,j,fi) : 0.0;
-        fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        if (NRFLDFaceReconstruction::QuadraticNormalTrial()) {
+          const int inner=fi-nb.ni.ox1;
+          fine(k,j,gi)=0.75*fine(k,j,fi)+0.5*(coarse(ck,cj,ci)+correction)
+                       -0.25*fine(k,j,inner);
+        } else {
+          fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        }
       }
   } else if (nb.ni.ox2 != 0) {
     const int fj = nb.ni.ox2 < 0 ? pmb->js : pmb->je;
@@ -801,7 +807,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,
                 nb.ni.ox2<0 ? 2 : 3,k,fj,i) : 0.0;
-        fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        if (NRFLDFaceReconstruction::QuadraticNormalTrial()) {
+          const int inner=fj-nb.ni.ox2;
+          fine(k,gj,i)=0.75*fine(k,fj,i)+0.5*(coarse(ck,cj,ci)+correction)
+                       -0.25*fine(k,inner,i);
+        } else {
+          fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        }
       }
   } else {
     const int fk = nb.ni.ox3 < 0 ? pmb->ks : pmb->ke;
@@ -815,7 +827,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,
                 nb.ni.ox3<0 ? 4 : 5,fk,j,i) : 0.0;
-        fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        if (NRFLDFaceReconstruction::QuadraticNormalTrial()) {
+          const int inner=fk-nb.ni.ox3;
+          fine(gk,j,i)=0.75*fine(fk,j,i)+0.5*(coarse(ck,cj,ci)+correction)
+                       -0.25*fine(inner,j,i);
+        } else {
+          fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
+        }
       }
   }
 }
