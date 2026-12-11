@@ -14,7 +14,8 @@ import h5py
 import numpy as np
 
 
-def uniform_array(directory: Path, n: int, snapshot_index: int = -1) -> np.ndarray:
+def uniform_array(directory: Path, n: int, snapshot_index: int = -1,
+                  final_time: float = 3e-7) -> np.ndarray:
     paths = sorted(directory.glob("*.fields.*.athdf"))
     if len(paths) != 2:
         raise ValueError(f"expected 2 snapshots in {directory}")
@@ -22,7 +23,7 @@ def uniform_array(directory: Path, n: int, snapshot_index: int = -1) -> np.ndarr
     with h5py.File(paths[snapshot_index]) as h:
         names = [v.decode() if isinstance(v, bytes) else v for v in h.attrs["VariableNames"]]
         idx = names.index("Er")
-        expected = 0. if snapshot_index == 0 else 3e-7
+        expected = 0. if snapshot_index == 0 else final_time
         if abs(float(h.attrs["Time"]) - expected) > 1e-14:
             raise ValueError(f"wrong reference time: {paths[snapshot_index]}")
         if np.any(h["Levels"][:] != 0):
@@ -52,7 +53,8 @@ def average_to_block(array: np.ndarray, n: int, h: h5py.File, b: int) -> np.ndar
 
 
 def compare(directory: Path, ref64: np.ndarray, ref128: np.ndarray,
-            label: str, snapshot_index: int = -1) -> dict:
+            label: str, snapshot_index: int = -1,
+            final_time: float = 3e-7) -> dict:
     paths = sorted(directory.glob("*.fields.*.athdf"))
     if len(paths) != 2:
         raise ValueError(f"expected 2 snapshots in {directory}")
@@ -64,7 +66,7 @@ def compare(directory: Path, ref64: np.ndarray, ref128: np.ndarray,
     with h5py.File(paths[snapshot_index]) as h:
         names = [v.decode() if isinstance(v, bytes) else v for v in h.attrs["VariableNames"]]
         idx = names.index("Er")
-        expected = 0. if snapshot_index == 0 else 3e-7
+        expected = 0. if snapshot_index == 0 else final_time
         if abs(float(h.attrs["Time"]) - expected) > 1e-14:
             raise ValueError(f"wrong target time: {paths[snapshot_index]}")
         for b in range(len(h["Levels"])):
@@ -106,21 +108,25 @@ def main() -> None:
     p.add_argument("--uniform-root", type=Path, required=True)
     p.add_argument("--smr-root", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--final-time", type=float, default=3e-7)
     args = p.parse_args()
-    ref64 = uniform_array(args.uniform_root / "n64", 64)
-    ref128 = uniform_array(args.uniform_root / "n128", 128)
-    rows = [compare(args.uniform_root / "n32", ref64, ref128, "uniform_N32"),
-            compare(args.uniform_root / "n64", ref64, ref128, "uniform_N64")]
+    ref64 = uniform_array(args.uniform_root / "n64", 64, final_time=args.final_time)
+    ref128 = uniform_array(args.uniform_root / "n128", 128, final_time=args.final_time)
+    rows = [compare(args.uniform_root / "n32", ref64, ref128, "uniform_N32",
+                    final_time=args.final_time),
+            compare(args.uniform_root / "n64", ref64, ref128, "uniform_N64",
+                    final_time=args.final_time)]
     for method in ("current", "littlepi", "qif_pi", "qif_lambda"):
         rows.append(compare(args.smr_root / method, ref64, ref128,
-                            f"smr_{method}"))
-    initial64 = uniform_array(args.uniform_root / "n64", 64, 0)
-    initial128 = uniform_array(args.uniform_root / "n128", 128, 0)
+                            f"smr_{method}", final_time=args.final_time))
+    initial64 = uniform_array(args.uniform_root / "n64", 64, 0, args.final_time)
+    initial128 = uniform_array(args.uniform_root / "n128", 128, 0, args.final_time)
     for row in rows:
         case = row["case"]
         directory = (args.uniform_root / case.removeprefix("uniform_").lower()
                      if case.startswith("uniform_") else args.smr_root / case.removeprefix("smr_"))
-        initial = compare(directory, initial64, initial128, case, 0)
+        initial = compare(directory, initial64, initial128, case, 0,
+                          args.final_time)
         row["initial_Linf_vs_N128"] = initial["Linf_vs_N128"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="") as f:

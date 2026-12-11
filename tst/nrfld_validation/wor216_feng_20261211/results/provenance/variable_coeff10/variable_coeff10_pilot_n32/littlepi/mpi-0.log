@@ -1,0 +1,33 @@
+MPI startup(): Warning: I_MPI_PMI_LIBRARY will be ignored since the hydra process manager was found
+TEST_C_SETUP density_low=1 density_high=10 slab_left=0.25 slab_right=0.75 interface_width=0.05 profile_axis=1 transverse_amplitude=0 pulse_center=0.25 pulse_width=0.08
+[LINEAR_MG_CONFIG] threshold=1.000000000000000e-10 max_vcycles=100 divergence_patience=1 max_transient_growth=2.000000000000000e+00 solver=fgmres hierarchy_required=1 coarse_operator=rediscretized
+[LINEAR_FGMRES_CONFIG] restart=20 max_iterations=200 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1
+### Warning in Multigrid::Multigrid
+The root grid can not be reduced to a single cell.
+Multigrid should still work, but this is not the most efficient configuration as the coarsest level is not solved exactly but iteratively.
+### Warning in Multigrid::Multigrid
+The degrees of freedom on the coarsest level is very large: 4 x 7 x 7 = 196
+Multigrid should still work, but this is not efficient configuration as the coarsest level solver costs considerably.
+We recommend to reconsider grid configuration.
+[SCHUR_DRIVER] solver=fgmres mg_backend=1 mg_hierarchy=1 post_schur_smooth=16 reasons=preconditioner=mg_vcycle coarse_scale_supported=1 correction_strategy=normal
+[NR_BACKWARD_RETRY_CONFIG] enabled=1 ratio=9.500000000000000e-01 consecutive=2 configured_backward=0
+[NRFLD_INTERFACE_MODE] path=conservative selection=supported_default
+[NRFLD_CONSERVATIVE_CONFIG] shared_coeff=1 difference_jv=0 variable_limiter_trial=1 coupled_trial=1 tangential_reconstruction=1 series_resistance=1 mach5_trial=0
+FLD_PRESSURE_COUPLING mode=off active=0 source_force=0 pressure_flux=0 mixed_frame_source=0 implicit_mixed_frame_drift=1 mixed_frame_ledger_limit=0 mixed_frame_transport=1 is_couple=0 only_rad=1 include_radiation_force=0 riemann_pressure=0
+[NR] status=dt_zero_initialization iterations=0 initial_l2=0.000000000000000e+00 initial_max=0.000000000000000e+00 initial_gas_l2=0.000000000000000e+00 initial_gas_max=0.000000000000000e+00 initial_radiation_l2=0.000000000000000e+00 initial_radiation_max=0.000000000000000e+00 initial_total_energy_l2=0.000000000000000e+00 initial_total_energy_max=0.000000000000000e+00 final_l2=0.000000000000000e+00 final_max=0.000000000000000e+00 final_gas_l2=0.000000000000000e+00 final_gas_max=0.000000000000000e+00 final_radiation_l2=0.000000000000000e+00 final_radiation_max=0.000000000000000e+00 final_total_energy_l2=0.000000000000000e+00 final_total_energy_max=0.000000000000000e+00 cycle=0 time=0.000000000000000e+00 stage=1 dt=0.000000000000000e+00
+
+Setup complete, entering main loop...
+
+cycle=0 time=0.0000000000000000e+00 dt=2.5000000000000001e-04
+[LINEAR_FGMRES] iterations=3 relative_residual=1.4636944371090911e-11 target=1.0000000000000000e-10 restart=20 preconditioner=mg_vcycle mg_vcycles=1 compact=1 reuse=1 batched_reductions=1 reduction_calls=12 basis_bytes=4534272 workspace_bytes=4976640 workspace_rebuilt=1 workspace_rebuilds=1 precision_floor_accept=0 inexact_accept=0 inexact_cap=0.0000000000000000e+00 stagnation_stop=0 roundoff_accepted=0 roundoff_cap=0.0000000000000000e+00 roundoff_predicted_rel=0.0000000000000000e+00 roundoff_gap_rel=0.0000000000000000e+00 roundoff_closure_rel=0.0000000000000000e+00 breakdown=0
+[NR_ENERGY_LEDGER] rank=0 cycle=0 stage=0 dt=2.5000000000000001e-04 gas_delta=0.0000000000000000e+00 radiation_delta=1.2358542035916338e-06 diffusion_delta=1.2358542035915733e-06 marshak_delta=0.0000000000000000e+00 interior_delta=1.2358542035915733e-06 balance=6.0485617738985335e-20 relative_balance=4.2734801026589456e-21 absolute_relative_balance=2.1786663797238289e-19
+[NR] status=converged iterations=1 initial_l2=2.3770229116723919e-05 initial_max=5.3679403083493435e-05 initial_gas_l2=0.0000000000000000e+00 initial_gas_max=0.0000000000000000e+00 initial_radiation_l2=2.3770229116723919e-05 initial_radiation_max=5.3679403083493435e-05 initial_total_energy_l2=0.0000000000000000e+00 initial_total_energy_max=0.0000000000000000e+00 final_l2=5.1045226465400493e-17 final_max=1.2029418741266594e-16 final_gas_l2=0.0000000000000000e+00 final_gas_max=0.0000000000000000e+00 final_radiation_l2=5.1045226465400493e-17 final_radiation_max=1.2029418741266594e-16 final_total_energy_l2=0.0000000000000000e+00 final_total_energy_max=0.0000000000000000e+00 cycle=0 time=0.0000000000000000e+00 stage=0 dt=2.5000000000000001e-04
+cycle=1 time=2.5000000000000001e-04 dt=2.5000000000000001e-04
+
+Terminating on cycle limit
+time=2.5000000000000001e-04 cycle=1
+tlim=2.5000000000000001e-04 nlim=1
+
+zone-cycles = 451584
+cpu time used  = 8.8035500000000000e-01
+zone-cycles/cpu_second = 5.1295670496561046e+05

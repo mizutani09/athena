@@ -315,7 +315,7 @@ their elapsed seconds are preserved but are not a performance comparison.
 
 The literal QIF Λ diagonal stencil reaches two transverse fine cells
 beyond some MeshBlock faces. On the **slab configuration tested here**,
-those neighbours are same-level fine blocks and the NGHOST=3 exchange
+those neighbours are same-level fine blocks and the XD NGHOST=2 exchange
 provides the needed values. A general corner/edge AMR configuration
 may have a coarse transverse neighbour; this extension has **not**
 been validated there. It is an isolated runtime trial, not a safe
@@ -397,6 +397,10 @@ The older raw archive above holds the matched constant-limiter runs.
 The high-R uniform N32/N64/N128 raw HDFs and all-rank logs are in the
 same Dropbox folder under `raw/wor216_feng_highR_uniform_raw_20261211_c5a512aa7.tar.gz`
 (SHA-256 `227297f625e204899de198ac4d00fc5a5c136cbe5b3400935e84c8677a8db694`).
+The smooth 10× variable-coefficient pilot, main SMR, uniform controls,
+and excluded local pre-step failure are archived there as
+`raw/wor216_feng_varcoeff10_raw_20261211.tar.gz` (SHA-256
+`431e9e48f084bccb864c41d739390bfee999224c0d83010055bf19b2d0373d8e`).
 
 `plot_2d_error_maps.py` also saves the N64 signed 2D cell-average error
 map and region-wise L1 contributions. The coarse and fine regions each
@@ -507,6 +511,77 @@ Uniform input, rank-0 logs, HDF SHA hashes and Slurm records are in
 `results/provenance/variable_limiter_uniform/`; full HDF/all-rank logs
 are under `.../wor216_feng_runs_20261211/variable_limiter_highR_uniform/`.
 
+### Smooth 10× variable opacity in Athena++
+
+An **opt-in verification pgen extension only** permits a cell-averaged
+oblique Er mode together with the existing smooth density slab. It is
+guarded by `allow_oblique_variable_density=true`; the default remains
+false. The new source commit is `3f174f33eb5e79ab9456d54a723815cd17ccd1a0`,
+`src` tree `da159524a78cb5730c4d584b5b90fdd929800ea9`.
+The rebuilt XD binary SHA-256 is
+`702405f07bec166154bd3652c1531636f522af5441ccd034a5ecdf5fcf6fbfa1`.
+The previous binary was preserved on XD. Generated XD build files
+`src/defs.hpp` (NGHOST=2) and `Makefile` are archived under
+`results/provenance/xd_build/`; the earlier report's NGHOST=3 label
+was a documentation error. The actual prior XD binary had NGHOST=2,
+and all static refinement runs completed with this even ghost count.
+
+The new test uses the same 3D oblique radiation mode and fixed SMR slab,
+`density_low=1`, `density_high=10`, `interface_width=0.05`,
+constant microscopic opacity 4, and `fixed_flux_limiter=true`.
+The actual output `sigma_R` spans approximately `1.6012e4` to
+`1.5999e5`, nearly a factor 10. Gas is stationary and thermal coupling,
+radiation force and mixed-frame terms are off. The density/opacity
+profile is sampled at cell centers, not analytically cell averaged;
+this is part of the tested discrete setup. All methods share the
+same initial Er cell averages, timestep sequence `12×0.00025`,
+and final time `0.003`.
+
+Slurm 362633 was a one-step pilot and 362635 the 12-step four-method
+SMR study (32 ranks); 362636 ran uniform N32/N64/N128 controls
+(32/32/128 ranks). All 7 full runs converged every step. For the four
+SMR runs, saved final Er minimum is `0.950095`, relative integrated
+Er drift ≤`2.90e-16`, and maximum logged true linear relative
+residual ≤`2.89e-11` against the `1e-10` target. Total FGMRES
+iterations are current/little-Π/QIF Π/QIF Λ = `48/36/72/96`.
+The uniform runs also converged; their maximum logged true linear
+relative residual is below `1e-10` (see rank-0 logs). The pilot's
+recorded sigma range verifies that the variable coefficient was used.
+
+`analyze_highR_reference.py --final-time 0.003` applies exactly the
+same conservative volume averaging as in the high-R study. Initial Er
+matches across grids within `4.44e-16` after averaging. Global
+volume-weighted absolute Er L1 against uniform N128 is:
+
+| Grid and method | L1 vs uniform N128 | Interface-band fraction of global L1 |
+|---|---:|---:|
+| Uniform N32 (same coarse width) | 4.00363e-6 | 52.7% |
+| SMR current | 6.97207e-6 | 62.9% |
+| SMR little-Π | 6.90706e-6 | 62.5% |
+| SMR QIF Π point | 6.71186e-6 | 61.5% |
+| SMR QIF Λ diagonal | 6.63079e-6 | 61.0% |
+| Uniform N64 (same finest width) | 8.40248e-7 | 54.1% |
+
+The interface band occupies 25% of volume. In this smooth 10× case
+the QIF stencils lower current SMR global L1 by only about 3.7–4.9%,
+far less than the factor 2.2 of the high-R constant-opacity case.
+All SMR variants remain worse than uniform N32 on this one mode.
+The two-grid Richardson estimate gives the same ordering; its values
+are in the CSV. This is a **numerical uniform reference**, not an
+analytic solution. The smooth coefficient changes with resolution
+because its center samples differ, and an abrupt opacity jump or
+matter-coupled FLD is still untested. The comparison figure is
+`figure_athena_varcoeff10_reference.pdf`; CSV and independent script
+are versioned. All-rank raw runs are local under
+`.../wor216_feng_runs_20261211/variable_coeff10_*`; rank-0 logs,
+inputs, HDF SHA manifest and Slurm records are in
+`results/provenance/variable_coeff10/`.
+
+An attempted one-rank local pilot using an older local generated
+`NGHOST=3` configuration failed before stepping because Athena++
+requires an even ghost count for mesh refinement. It is excluded from
+all results. The XD runs used `NGHOST=2` and are the accepted data.
+
 ## Reproduction and status
 
 Run these with the system Python packages NumPy 2.3.5, SciPy 1.16.3,
@@ -528,6 +603,7 @@ python3 plot_preliminary.py
 python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_n32 --out results/athena_variable_limiter_pilot.csv
 python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --out results/athena_variable_limiter_highR_pilot.csv
 python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --output results/athena_highR_uniform_reference.csv
+python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff10_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff10_main_n32 --final-time 0.003 --output results/athena_varcoeff10_uniform_reference.csv
 ```
 
 `results/preliminary_report_ja.html` embeds the generated PNG figures and

@@ -351,6 +351,30 @@ def main():
         fig.tight_layout()
         save(fig,'figure_athena_highR_uniform_reference')
 
+    varcoeff_reference=None
+    if (OUT/'athena_varcoeff10_uniform_reference.csv').exists():
+        varcoeff_reference=load('athena_varcoeff10_uniform_reference.csv')
+        data={r['case']:r for r in varcoeff_reference}
+        order=['uniform_N32','smr_current','smr_littlepi',
+               'smr_qif_pi','smr_qif_lambda','uniform_N64']
+        names=['Uniform N32','SMR current','SMR little-Π',
+               'SMR QIF Π','SMR QIF Λ','Uniform N64']
+        fig,ax=plt.subplots(figsize=(8.7,3.9))
+        x=np.arange(len(order))
+        ax.semilogy(x,[float(data[k]['L1_vs_N128']) for k in order],
+                    marker='o',linestyle='none',color='C0',
+                    label='Difference from uniform N128')
+        ax.semilogy(x,[float(data[k]['L1_vs_Richardson']) for k in order],
+                    marker='s',fillstyle='none',linestyle='none',color='C3',
+                    label='Difference from Richardson estimate')
+        ax.set_xticks(x,names,rotation=20,ha='right')
+        ax.set(ylabel='Global volume-weighted absolute L1 difference',
+               title='Smooth 10× opacity contrast: cell averages at t=0.003')
+        ax.grid(axis='y',which='both',alpha=.25)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        save(fig,'figure_athena_varcoeff10_reference')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -492,7 +516,7 @@ Newton/FGMRES反復は<code>athena_literal_pi_matched.csv</code>を参照。
                            f'{lam["fgmres_total_iterations"]}</td></tr>')
         supplement='''<h2>Athena++：同一バイナリの4方式比較</h2>
 <p>点値用QIF Λの二次元斜めstencilを三次元の対角線へ拡張した隔離試験。
-Λは斜めfine-cellを2層目まで読むため、現在の試験ではNGHOST=3、
+Λは斜めfine-cellを2層目まで読むため、現在のXD試験ではNGHOST=2、
 slab沿いの隣接MeshBlockが同じrefinement levelの配置に限定した。
 corner、edge、regridを含む一般AMRへの適用は未検証。</p>
 <figure><img src="figure_athena_literal_lambda_pi.png"><figcaption>同一source・binary・入力で
@@ -588,6 +612,33 @@ uniform N32はSMRの粗いセル幅、uniform N64はSMRの最細セル幅に相�
 どの方式も約5.0×10⁻⁶で、uniform N32の8.29×10⁻⁶より小さい。
 この試験では界面付近がSMRのglobal誤差を支配する。
 入力、source/binary SHA、Slurm jobはCSVとprovenanceに保存。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
+    if varcoeff_reference is not None:
+        data={r['case']:r for r in varcoeff_reference}
+        keys=[('uniform_N32','Uniform N32'),('smr_current','SMR current'),
+              ('smr_littlepi','SMR little-Π'),('smr_qif_pi','SMR QIF Π'),
+              ('smr_qif_lambda','SMR QIF Λ'),('uniform_N64','Uniform N64')]
+        entries=''.join(f'<tr><td>{label}</td>'
+                        f'<td>{float(data[key]["L1_vs_N128"]):.3e}</td>'
+                        f'<td>{float(data[key]["interface_band_fraction_of_global_L1_vs_N128"]):.1%}</td></tr>'
+                        for key,label in keys)
+        supplement='''<h2>滑らかな10倍可変係数のAthena++比較</h2>
+<p>隔離pgenの明示的なopt-inで斜め波と滑らかな密度slabを同時に初期化。
+σRは約1.60×10⁴～1.60×10⁵、flux limiterは固定1/3。
+輻射のみを12×2.5×10⁻⁴ step進め、同一新binaryのuniform N32/64/128を数値参照とした。
+N128から各SMRセルへの体積平均によるErのL1差を示す。
+初期Erセル平均の最大差は4.44×10⁻¹⁶。</p>
+<figure><img src="figure_athena_varcoeff10_reference.png"><figcaption>
+同じ粗幅のuniform N32と同じ最細幅のuniform N64を併記。
+二次Richardson推定との比較も別の点で示す。</figcaption></figure>
+<table><tr><th>格子・方式</th><th>L1 vs uniform N128</th>
+<th>界面帯（体積25%）のL1寄与率</th></tr>'''+entries+'''</table>
+<p>QIF Π/Λは現行法よりglobal差を約4–5%低減したが、
+このケースでも粗幅uniform N32の差より大きい。
+高Rの一定opacity試験とは改善幅が異なり、高次stencilの一律な優位性はない。
+全runは収束し、保存した初期・最終Erは正。一般AMR corner/edgeと
+不連続係数についての結論は出していない。</p>'''
         html=html.replace('<h2>現時点の判断</h2>',
                           supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
