@@ -376,7 +376,7 @@ diagnostic I/O make elapsed seconds unsuitable for comparing runtime;
 the FGMRES counts are direct solver-work evidence, not a timed cost
 ratio.
 
-The reviewed `79954049a` snapshot is also archived in Dropbox at
+The reviewed pre-pilot `79954049a` snapshot is archived in Dropbox at
 `AstroResearch/FLD_Paper_WOR213_Review_20261209/raw_packages/wor216_feng_20261211_79954049a/`.
 Its `study/` directory contains the scripts, CSVs, figures, HTML,
 report, and small provenance (197 files, size-checked against the local
@@ -386,6 +386,14 @@ controls, and the Jv log. It is 63 MB compressed, SHA-256
 `257686b353cd155f23108e63b59b449155d03a4134943e6fdb1ba3f411d3ee2c`;
 the Dropbox copy was size-checked. Per-HDF SHA-256 hashes are in
 `results/provenance/lambda_hdf_manifest.csv`.
+
+The updated study including Slurm 362590/362591 variable-limiter pilots
+is at `AstroResearch/FLD_Paper_WOR213_Review_20261209/raw_packages/wor216_feng_20261211_464c82fc1/`.
+Its `study/` directory contains this report, the updated self-contained
+HTML and all small provenance. Its `raw/wor216_feng_varlimiter_raw_20261211_435c96348.tar.gz`
+contains both pilots' HDFs and all-rank logs (SHA-256
+`5bb002851b046a6a42e8800f96559914c20860e2aba7e40357fd6dede3075c9f`).
+The older raw archive above holds the matched constant-limiter runs.
 
 `plot_2d_error_maps.py` also saves the N64 signed 2D cell-average error
 map and region-wise L1 contributions. The coarse and fine regions each
