@@ -24,8 +24,13 @@ inline bool FengQIFPiTrial() {
   return enabled;
 }
 
+inline bool FengQIFLambdaTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_FENG_QIF_LAMBDA") != nullptr;
+  return enabled;
+}
+
 inline bool HighOrderNormalTrial() {
-  return QuadraticNormalTrial() || FengQIFPiTrial();
+  return QuadraticNormalTrial() || FengQIFPiTrial() || FengQIFLambdaTrial();
 }
 
 inline Real CoarseReference(const AthenaArray<Real> &coarse,
@@ -62,6 +67,23 @@ inline Real FengQIFPiCoarseOffset(const AthenaArray<Real> &coarse,
       }
     }
   return value-CoarseReference(coarse,mb,face,k,j,i);
+}
+
+// Trial tensor-diagonal 3D extension of Feng's 2D QIF Lambda stencil.
+// Transverse depth=2 can require two same-level ghost layers, including
+// block-edge/corner neighbours. Do not enable it with NGHOST<2.
+inline Real FengQIFLambdaFine(const AthenaArray<Real> &fine,
+                              const MeshBlock *mb, int face,
+                              int k, int j, int i, int depth) {
+  const int sk=((k-mb->ks)&1) ? 1 : -1;
+  const int sj=((j-mb->js)&1) ? 1 : -1;
+  const int si=((i-mb->is)&1) ? 1 : -1;
+  if (face<2) return fine(k+depth*sk,j+depth*sj,
+                          i+(depth-1)*(face==0 ? 1 : -1));
+  if (face<4) return fine(k+depth*sk,
+                          j+(depth-1)*(face==2 ? 1 : -1),i+depth*si);
+  return fine(k+(depth-1)*(face==4 ? 1 : -1),
+              j+depth*sj,i+depth*si);
 }
 
 // Verification-only quadratic interpolation of a coarse cell average to

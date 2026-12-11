@@ -790,7 +790,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
                    coarse,pmb,face,k,j,fi)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,j,fi)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
+        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+          const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,k,j,fi,1);
+          const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,k,j,fi,2);
+          fine(k,j,gi)=8.0/15.0*coarse(ck,cj,ci)+2.0/3.0*f1-0.2*f2;
+        } else if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
           const int inner=fi-nb.ni.ox1;
           const Real offset=NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
               coarse,pmb,face,k,j,fi);
@@ -819,7 +825,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
                    coarse,pmb,face,k,fj,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,fj,i)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
+        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+          const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,k,fj,i,1);
+          const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,k,fj,i,2);
+          fine(k,gj,i)=8.0/15.0*coarse(ck,cj,ci)+2.0/3.0*f1-0.2*f2;
+        } else if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
           const int inner=fj-nb.ni.ox2;
           const Real offset=NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
               coarse,pmb,face,k,fj,i);
@@ -848,7 +860,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
                    coarse,pmb,face,fk,j,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,fk,j,i)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
+        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+          const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,fk,j,i,1);
+          const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
+              fine,pmb,face,fk,j,i,2);
+          fine(gk,j,i)=8.0/15.0*coarse(ck,cj,ci)+2.0/3.0*f1-0.2*f2;
+        } else if (NRFLDFaceReconstruction::FengQIFPiTrial()) {
           const int inner=fk-nb.ni.ox3;
           const Real offset=NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
               coarse,pmb,face,fk,j,i);

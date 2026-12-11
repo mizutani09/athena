@@ -515,7 +515,14 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                       -coarse_ref));
             } else {
               Real face_value=nr->u_(k,j,i);
-              if (NRFLDFaceReconstruction::FengQIFPiTrial()
+              if (NRFLDFaceReconstruction::FengQIFLambdaTrial()
+                  && coarser[face] && at_face) {
+                const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
+                    nr->u_,mb,face,k,j,i,1);
+                const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
+                    nr->u_,mb,face,k,j,i,2);
+                face_value=15.0/8.0*face_value-5.0/4.0*f1+3.0/8.0*f2;
+              } else if (NRFLDFaceReconstruction::FengQIFPiTrial()
                          && coarser[face] && at_face) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
@@ -528,7 +535,9 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
                 face_value=0.5*(face_value+nr->u_(kk,jj,ii));
               }
-              const Real offset=(NRFLDFaceReconstruction::FengQIFPiTrial()
+              const Real offset=NRFLDFaceReconstruction::FengQIFLambdaTrial()
+                  && coarser[face] && at_face ? 0.0
+                  : (NRFLDFaceReconstruction::FengQIFPiTrial()
                   && coarser[face] && at_face)
                   ? NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
                       nr->NewtonRaphson::coarse_u_,mb,face,k,j,i)
@@ -607,6 +616,7 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                 ? nr->u_(k,j,i)+debar/dbar : debar/dbar;
             nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i)
                 = (NRFLDFaceReconstruction::FengQIFPiTrial()
+                   || NRFLDFaceReconstruction::FengQIFLambdaTrial()
                    ? 16.0/15.0
                    : NRFLDFaceReconstruction::QuadraticNormalTrial()
                      ? 1.0 : 4.0/3.0)*dbar;
@@ -644,6 +654,7 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
               const Real offset=NRFLDFaceReconstruction::FengQIFPiTrial()
                   ? NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
                       nr->coarse_delta_u_,mb,face,k,j,i)
+                  : NRFLDFaceReconstruction::FengQIFLambdaTrial() ? 0.0
                   : NRFLDPrototype::TangentialReconstruction()
                   ? (NRFLDFaceReconstruction::CoarseTangentTrial()
                      ? NRFLDFaceReconstruction::CoarseTangentialOffset(
@@ -659,6 +670,13 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
                 if (NRFLDFaceReconstruction::FengQIFPiTrial())
                   face_value=5.0/8.0*delta(k,j,i)
                       +3.0/8.0*delta(kk,jj,ii);
+                if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+                  const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
+                      delta,mb,face,k,j,i,1);
+                  const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
+                      delta,mb,face,k,j,i,2);
+                  face_value=15.0/8.0*delta(k,j,i)-5.0/4.0*f1+3.0/8.0*f2;
+                }
                 moment(2*face+1,k,j,i)=d*(face_value-offset);
               } else {
                 const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
