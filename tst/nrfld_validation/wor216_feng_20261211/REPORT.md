@@ -117,6 +117,16 @@ QIF Π `9.908419e-6`. The last value reproduces the previous integrated
 prototype's analytic local oracle. Literal point-value formulas should
 not be assumed appropriate for cell averages.
 
+The derived cell-average QIF Π ghost has normal weights
+`G=(1/2)C_t+(3/4)F0-(1/4)F1`, where `C_t` is the coarse cell average
+interpolated to the fine subface using centered y/z slopes and a mixed
+yz difference. The exact-rational moment audit proves that this ghost
+reproduces **every total-degree ≤2 polynomial's fine-cell average** in
+three dimensions, including the yz term. Its centered fine-cell
+difference therefore gives the exact face-normal gradient for such a
+quadratic. This is a local property; it does not prove global accuracy
+or stability for variable-coefficient FLD.
+
 The **previously completed**, isolated Athena++ integrated prototype
 already applied a cell-average-adapted quadratic normal flux plus coarse
 tangent reconstruction to one smooth 3D fixed-SMR mode. See

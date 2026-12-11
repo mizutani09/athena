@@ -31,6 +31,35 @@ def save(fig,name:str):
 
 
 def main():
+    # Original schematic from the tested coordinates and exact rational
+    # weights; the paper's copyrighted Figure 4 is not copied here.
+    layouts=[
+      ('LIF Δ',{'C':(-1,0,'2/3'),'Fu':(.5,.5,'2/3'),
+                  'Fl':(.5,-.5,'−1/3')}),
+      ('LIF little-Π',{'Cm':(-1,-2,'−1/12'),'C':(-1,0,'2/3'),
+                       'Cp':(-1,2,'1/12'),'F0':(.5,.5,'1/3')}),
+      ('QIF Λ',{'C':(-1,0,'8/15'),'F1':(.5,1.5,'2/3'),
+                 'F2':(1.5,2.5,'−1/5')}),
+      ('QIF Π',{'Cm':(-1,-2,'−1/20'),'C':(-1,0,'1/2'),
+                 'Cp':(-1,2,'1/12'),'F0':(.5,.5,'2/3'),
+                 'F1':(1.5,.5,'−1/5')})]
+    fig,axs=plt.subplots(2,2,figsize=(8.4,7.1))
+    for ax,(title,nodes) in zip(axs.flat,layouts):
+        ax.axvline(0,color='0.4',linestyle='--',linewidth=1)
+        ax.scatter([-.5],[.5],marker='*',s=110,color='C3',zorder=5)
+        ax.annotate('G',(-.5,.5),xytext=(-.35,.55),fontsize=9)
+        for name,(x,y,weight) in nodes.items():
+            ax.scatter([x],[y],color='C0' if x<0 else 'C1',s=35,zorder=5)
+            ax.annotate(f'{name}: {weight}',(x,y),xytext=(5,4),
+                        textcoords='offset points',fontsize=8)
+        ax.set(xlim=(-1.45,2.7),ylim=(-2.45,3.15),
+               xlabel='normal coordinate / fine h',
+               ylabel='tangential coordinate / fine h',title=title)
+        ax.grid(alpha=.15)
+    fig.suptitle('Ghost G at (−1/2, +1/2): Figure 4 stencil geometry')
+    fig.tight_layout(rect=(0,0,1,.96),h_pad=1.4)
+    save(fig,'figure_stencil_geometry')
+
     tab=load('table1_reproduction.csv')
     fig,ax=plt.subplots(figsize=(5.7,3.6))
     for method,color,mark in [('LIF','C0','o'),('QIF','C1','s'),
@@ -144,6 +173,9 @@ positivity scaleが作動しないとき、LIF Δ のghost補間と代数的に�
 <div class="note">Fengの数式はcell-center point valueを対象にする。
 Athena++のErはcell average。点値用の高次式をそのままセル平均へ入れると、
 局所face flux誤差が大きくなる。cell-average適応式は別候補として表示した。</div>
+<figure><img src="figure_stencil_geometry.png"><figcaption>Feng Figure 4の4つの補間候補に対応する
+独自の座標・係数図。青はcoarse、橙はfine、赤星はghost。全座標はfine cell幅で規格化。
+各点の文字列はghost値への重み。界面は破線。</figcaption></figure>
 <h2>一次元：原論文Table 1</h2>
 <figure><img src="figure_1d_table1.png"><figcaption>QIF/LIFは原論文の丸め値と一致。
 CIの印刷式（3.24）は一次関数を、（3.25）は定数を保持しない。

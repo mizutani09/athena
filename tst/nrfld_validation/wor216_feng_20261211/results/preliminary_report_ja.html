@@ -18,6 +18,9 @@ positivity scaleが作動しないとき、LIF Δ のghost補間と代数的に�
 <div class="note">Fengの数式はcell-center point valueを対象にする。
 Athena++のErはcell average。点値用の高次式をそのままセル平均へ入れると、
 局所face flux誤差が大きくなる。cell-average適応式は別候補として表示した。</div>
+<figure><img src="figure_stencil_geometry.png"><figcaption>Feng Figure 4の4つの補間候補に対応する
+独自の座標・係数図。青はcoarse、橙はfine、赤星はghost。全座標はfine cell幅で規格化。
+各点の文字列はghost値への重み。界面は破線。</figcaption></figure>
 <h2>一次元：原論文Table 1</h2>
 <figure><img src="figure_1d_table1.png"><figcaption>QIF/LIFは原論文の丸め値と一致。
 CIの印刷式（3.24）は一次関数を、（3.25）は定数を保持しない。

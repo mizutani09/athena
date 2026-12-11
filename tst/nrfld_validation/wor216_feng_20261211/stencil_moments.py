@@ -27,6 +27,17 @@ def moment(weights:dict[str,sp.Rational],points:dict[str,tuple],
                              for d in range(len(powers))))
 
 
+def average_monomial(center:tuple,width:sp.Rational,
+                     powers:tuple[int,...])->sp.Rational:
+    factors=[]
+    for coordinate,power in zip(center,powers):
+        if power==0:factors.append(R(1))
+        elif power==1:factors.append(coordinate)
+        elif power==2:factors.append(coordinate**2+width**2/12)
+        else:raise ValueError(power)
+    return sp.prod(factors)
+
+
 def report(name:str,weights:dict[str,sp.Rational],
            points:dict[str,tuple],target:tuple,powers:list[tuple[int,...]])->list[dict]:
     rows=[]
@@ -117,6 +128,39 @@ def main()->None:
     rows+=report('Athena current 3D additive Delta',current3,
                  points3,target3,[(0,0,0),(1,0,0),(0,1,0),(0,0,1),
                                   (0,1,1),(1,1,0),(1,0,1)])
+
+    # A 3D tensor extension of the coarse tangential plane. This is a
+    # derived cell-average construction, not an equation in Feng Section 7.
+    coarse3={f'C{dy:+d}{dz:+d}':(R(-1),R(2*dy),R(2*dz))
+             for dy in (-1,0,1) for dz in (-1,0,1)}
+    coarse_weights={key:R(0) for key in coarse3}
+    coarse_weights['C+0+0']=R(1)
+    for axis in (-1,1):
+        coarse_weights[f'C{axis:+d}+0']+=R(axis,8)
+        coarse_weights[f'C+0{axis:+d}']+=R(axis,8)
+    for dy in (-1,1):
+        for dz in (-1,1):
+            coarse_weights[f'C{dy:+d}{dz:+d}']+=R(dy*dz,64)
+    points3ca={**coarse3,'F0':(H,H,H),'F1':(R(3,2),H,H)}
+    weights3ca={key:R(1,2)*w for key,w in coarse_weights.items()}
+    weights3ca.update({'F0':R(3,4),'F1':R(-1,4)})
+    quad3=[(0,0,0),(1,0,0),(0,1,0),(0,0,1),
+           (2,0,0),(0,2,0),(0,0,2),(1,1,0),(1,0,1),(0,1,1)]
+    for powers in quad3:
+        value=sp.expand(sum(w*average_monomial(points3ca[key],
+                                               R(2) if key.startswith('C') else R(1),
+                                               powers)
+                            for key,w in weights3ca.items())
+                        -average_monomial(target3,R(1),powers))
+        rows.append({'stencil':'Derived 3D cell-average QIF Pi',
+                     'monomial':' '.join(map(str,powers)),
+                     'error':str(value),
+                     'coefficient_sum':str(sum(weights3ca.values())),
+                     'min_weight':str(min(weights3ca.values())),
+                     'max_weight':str(max(weights3ca.values())),
+                     'ghost_for_positive_inputs':''})
+        if value!=0:
+            raise AssertionError(('3D cell-average quadratic exactness',powers,value))
 
     out=Path(__file__).parent/'results'/'stencil_moments.csv'
     out.parent.mkdir(exist_ok=True)
