@@ -237,6 +237,32 @@ def main():
     ax_ratio.legend(fontsize=7,loc='center right')
     save(fig,'figure_athena_3method')
 
+    literal=None
+    if (OUT/'athena_literal_pi_matched.csv').exists():
+        literal=load('athena_literal_pi_matched.csv')
+        fig,(ax,ax_iter)=plt.subplots(1,2,figsize=(9.7,3.7))
+        for mode,label,color in [('current_control','Current, same binary','C0'),
+                                 ('literal_pi','Literal Feng QIF Π trial','C3')]:
+            data=sorted((r for r in literal if r['method']==mode),
+                        key=lambda r:int(r['root_n']))
+            ns=[int(r['root_n']) for r in data]
+            ax.semilogy(ns,[float(r['L1']) for r in data],color=color,
+                        marker='o',label=label)
+            ax_iter.plot(ns,[int(r['fgmres_total_iterations']) for r in data],
+                         color=color,marker='o',label=label)
+        ax.set(xlabel='Root-grid resolution N',
+               ylabel='Global volume-weighted absolute L1',
+               title='3D oblique SMR, analytic BE reference')
+        ax_iter.set(xlabel='Root-grid resolution N',
+                    ylabel='Total FGMRES iterations over 12 steps',
+                    title='Linear solver work')
+        for axis in (ax,ax_iter):
+            axis.set_xticks([32,64],['32','64'])
+            axis.grid(True,which='both',alpha=.25)
+            axis.legend(fontsize=8)
+        fig.tight_layout()
+        save(fig,'figure_athena_literal_pi')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -275,6 +301,12 @@ coarse/fineセルへ逆符号で入れ、共通fluxによる保存性を検査�
 保存的な5方式ではSMRが同じ粗格子幅のuniformより良く、全面fine uniformより悪い。
 破線のQIはfine ghostにQIF Λを使うがcoarse側fluxを別に作る非保存対照で、
 N=32→64のL1収束は約一次に落ちる。</figcaption></figure>
+<figure><img src="figure_2d_signed_error_maps.png"><figcaption>同じ独立2D系のroot N=64について、
+解析的なセル平均参照解からの符号付き誤差。黒破線がx=0.25/0.75の粗細界面。
+色の絶対値は対数、赤と青で符号を区別し、全方式で同じ範囲を使用する。
+QIFとLIFで誤差の位相・境界への集中の仕方が異なる。面全体のL1だけでは
+見えない局所分布を示す。領域別L1と全体への寄与は
+<code>helmholtz_2d_regional_errors.csv</code>に保存した。</figcaption></figure>
 <p>この共通face fluxによるassembled matrixでは、LIF Δのみが体積重み付きで機械精度まで対称で、
 正の非対角係数も生じなかった。他候補には負の補間weightに由来する正の非対角係数がある。
 これはこの独立したcomposite operatorの性質であり、FengのFAS全体の性質を表すものではない。</p>
@@ -316,6 +348,34 @@ N=64のL1が現行の約1/7。全runで正値、収束、総Er保存、共通fac
 <code>python3 feng_2d_slab_helmholtz.py --output results/helmholtz_2d_slab.csv</code>、
 <code>python3 feng_3d_face_oracle.py</code>、<code>python3 plot_preliminary.py</code>。</p>
 </html>'''
+    if literal is not None:
+        by={(int(row['root_n']),row['method']):row for row in literal}
+        entries=[]
+        for n in (32,64):
+            current=by[(n,'current_control')]
+            trial=by[(n,'literal_pi')]
+            gain=float(current['L1'])/float(trial['L1'])
+            entries.append(f'<tr><td>{n}</td><td>{float(current["L1"]):.5e}</td>'
+                           f'<td>{float(trial["L1"]):.5e}</td><td>{gain:.2f}×</td>'
+                           f'<td>{trial["fgmres_total_iterations"]}</td></tr>')
+        supplement='''<h2>Athena++：原論文の点値QIF Πをセル平均へ直接適用</h2>
+<p>隔離branchに環境変数で切り替える試験実装を追加した。これはFengの
+点値用QIF Πをセル平均のErへそのまま適用する比較であり、先述の
+セル平均適応QIF Πとは別手法。各Nで現行法と同一のsource・binary・inputを使用。
+両者とも共通face fluxと同じSchur Jvを使用する。XDのshared nodeと診断I/Oを
+伴うため、記録したwall timeを性能順位に用いない。</p>
+<figure><img src="figure_athena_literal_pi.png"><figcaption>左は解析的BEセル平均参照解との
+大域L1、右は12 step合計FGMRES反復。点値用QIF Πはこの滑らかな問題では
+誤差を下げるが、セル平均適応式とは異なる結果になる。</figcaption></figure>
+<table><tr><th>Root N</th><th>現行 L1</th><th>点値QIF Π L1</th><th>誤差低下率</th>
+<th>点値QIF Π FGMRES総反復</th></tr>'''+''.join(entries)+'''</table>
+<p>全runの入力・binary/source SHA、Er正値性、保存誤差、粗細flux相殺、
+Newton/FGMRES反復は<code>athena_literal_pi_matched.csv</code>を参照。
+領域別誤差は<code>athena_literal_pi_regions.csv</code>。
+一stepのglobal finite-difference Jv検証では、ε=1e−4の粗細face領域で
+相対L2差が約8.5e−13（滑らかな方向）だった。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
     html=re.sub(r'src="([^"]+\.png)"',
                 lambda match: 'src="data:image/png;base64,'+

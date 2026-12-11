@@ -36,7 +36,8 @@ def diffusivity(x:float|np.ndarray,contrast:float)->tuple[np.ndarray,np.ndarray]
     return d,d*np.log(contrast)*2*np.pi*np.sin(4*np.pi*x)
 
 
-def solve(n:int,method:str,formulation:str,contrast:float=1.)->dict:
+def solve(n:int,method:str,formulation:str,contrast:float=1.,
+          field_csv:Path|None=None)->dict:
     if n<16 or n%4 or method not in METHODS:
         raise ValueError((n,method))
     if formulation not in ('point','cell_average'):
@@ -168,6 +169,16 @@ def solve(n:int,method:str,formulation:str,contrast:float=1.)->dict:
     u=spsolve(a,rhs)
     wall=time.perf_counter()-start
     error=u-exact
+    if field_csv is not None:
+        field_csv.parent.mkdir(parents=True,exist_ok=True)
+        with field_csv.open('w',newline='') as stream:
+            writer=csv.writer(stream,lineterminator='\n')
+            writer.writerow(('x','y','width','region','numerical','reference',
+                             'signed_error','volume'))
+            for q in range(count):
+                writer.writerow((x[q],y[q],width[q],
+                                 'fine' if q>=nc else 'coarse',
+                                 u[q],exact[q],error[q],volume[q]))
     mass=abs(np.dot(volume,BETA*u-rhs))/sum(volume)
     mismatch_abs=0.;mismatch_signed=0.;mismatch_max=0.
     if method=='QI_Lambda_nonconservative':
