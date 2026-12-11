@@ -5,6 +5,7 @@
 #include "../nr_multigrid/NRFLD.hpp"
 #include "../task_list/schur_boundary_task_list.hpp"
 #include "../utils/nrfld_prototype_flags.hpp"
+#include "../utils/nrfld_face_reconstruction.hpp"
 #include "linear_solver.hpp"
 #include "schur_stencil.hpp"
 #include <utility>
@@ -104,13 +105,16 @@ void AthenaSchurLinearSystem::StoreCorrection(const SchurBlockVector &x) const {
 
 void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
   boundary_tasks_->DoTaskListOneStage(mesh_,stage_);
+  if (NRFLDFaceReconstruction::QuadraticNormalTrial())
+    static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
+        ->SyncCorrectionFaceMoments();
 }
 
 
 void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector &y) const {
     StoreCorrection(x);
     const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
-    if (centered_face_trial)
+    if (centered_face_trial || NRFLDFaceReconstruction::QuadraticNormalTrial())
       static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
           ->SyncCorrectionFaceMoments();
     if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {
