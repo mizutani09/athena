@@ -506,6 +506,35 @@ MPI ranks変更では最終HDFはビット単位で一致した。これらは�
 形状での対称性であり、corner/edgeの検証ではない。</figcaption></figure>'''
         html=html.replace('<h2>現時点の判断</h2>',
                           supplement+'<h2>現時点の判断</h2>')
+    low_r_path=OUT/'athena_variable_limiter_pilot.csv'
+    high_r_path=OUT/'athena_variable_limiter_highR_pilot.csv'
+    if low_r_path.exists() and high_r_path.exists():
+        entries=[]
+        for label,filename in [('拡散極限','athena_variable_limiter_pilot.csv'),
+                               ('R≈1–3','athena_variable_limiter_highR_pilot.csv')]:
+            for row in load(filename):
+                entries.append(f'<tr><td>{label}</td><td>{row["method"]}</td>'
+                               f'<td>{row["newton_iterations_total"]}</td>'
+                               f'<td>{row["fgmres_iterations_total"]}</td>'
+                               f'<td>{float(row["min_Er"]):.4f}</td>'
+                               f'<td>{float(row["radiation_energy_relative_drift"]):.2e}</td>'
+                               f'<td>{float(row["L1_difference_vs_current"]):.2e}</td></tr>')
+        supplement='''<h2>非線形flux limiterの小規模試験</h2>
+<p>同じN32固定SMR・32 MPI ranks・12 step、同一binaryで4方式を比較した。
+最初の試験は<code>fixed_flux_limiter=false</code>でもセル中心で推定した
+R=|∇Er|/(σR Er)の最大が2.9×10⁻⁴に過ぎず、実質的に拡散極限である。
+次はopacityとdtを各10⁴分の1にし、Rの中央値1.87、最大2.90を得た。
+これから推定されるlimiterは約0.256、0.212であり、1/3から離れている。
+ただし実際の陰解法で使われたface係数そのものを計測した値ではない。</p>
+<table><tr><th>試験</th><th>方式</th><th>Newton合計</th><th>FGMRES合計</th>
+<th>最小Er</th><th>総Er相対drift</th><th>現行法とのL1差</th></tr>'''+''.join(entries)+'''</table>
+<p>全runは収束し、Erは正。右端は方式間の差であり<strong>精度誤差ではない</strong>。
+非線形FLDに解析的Fourier参照解はなく、精度順位には独立した高解像度参照解が要る。
+今回のwall timeは共用ノードと診断I/Oを含むため性能順位に使わない。
+入力・source/binary SHA、Slurm 362590/362591、HDF manifestは
+<code>results/provenance/variable_limiter/</code>を参照。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
     html=re.sub(r'src="([^"]+\.png)"',
                 lambda match: 'src="data:image/png;base64,'+
