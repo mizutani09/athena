@@ -9,9 +9,29 @@
 #include "../mesh/mesh.hpp"
 
 namespace NRFLDFaceReconstruction {
-inline bool QuadraticNormalTrial() {
-  static const bool enabled=std::getenv("ATHENA_WOR216_QUADRATIC_NORMAL") != nullptr;
+inline bool CubicNormalTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_CUBIC_NORMAL") != nullptr;
   return enabled;
+}
+
+inline bool QuadraticNormalTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_QUADRATIC_NORMAL") != nullptr
+      || CubicNormalTrial();
+  return enabled;
+}
+
+// Derivative at the interface from cell averages C=[-h,0],
+// F0=[0,h/2], F1=[h/2,h], F2=[h,3h/2]. It is exact for cubic polynomials.
+// The coarse and fine ghost values below generate the same shared face flux.
+inline Real CubicFineGhost(Real coarse, Real f0, Real f1, Real f2) {
+  return (11.0/30.0)*coarse + (27.0/20.0)*f0
+       - (59.0/60.0)*f1 + (4.0/15.0)*f2;
+}
+
+inline Real CubicCoarseGhost(Real coarse, Real tangent,
+                            Real f0, Real f1, Real f2) {
+  return (4.0/15.0)*coarse - (11.0/15.0)*tangent - (7.0/10.0)*f0
+       + (59.0/30.0)*f1 - (8.0/15.0)*f2;
 }
 
 inline bool CoarseTangentTrial() {

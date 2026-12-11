@@ -515,7 +515,19 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                       -coarse_ref));
             } else {
               Real face_value=nr->u_(k,j,i);
-              if (NRFLDFaceReconstruction::QuadraticNormalTrial()
+              if (NRFLDFaceReconstruction::CubicNormalTrial()
+                  && coarser[face] && at_face) {
+                const int di=(face==0 ? 1 : face==1 ? -1 : 0);
+                const int dj=(face==2 ? 1 : face==3 ? -1 : 0);
+                const int dk=(face==4 ? 1 : face==5 ? -1 : 0);
+                const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                    nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+                face_value=NRFLDFaceReconstruction::CubicCoarseGhost(
+                    coarse_ref,correction,nr->u_(k,j,i),
+                    nr->u_(k+dk,j+dj,i+di),nr->u_(k+2*dk,j+2*dj,i+2*di));
+                moment(2*face+1,k,j,i)=d*face_value;
+                continue;
+              } else if (NRFLDFaceReconstruction::QuadraticNormalTrial()
                   && coarser[face] && at_face) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
@@ -635,7 +647,18 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
                      : NRFLDFaceReconstruction::PositiveTangentialOffset(
                          delta,nr->u_,nr->NewtonRaphson::coarse_u_,
                          mb,face,k,j,i)) : 0.0;
-              if (quadratic) {
+              if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+                const int di=(face==0 ? 1 : face==1 ? -1 : 0);
+                const int dj=(face==2 ? 1 : face==3 ? -1 : 0);
+                const int dk=(face==4 ? 1 : face==5 ? -1 : 0);
+                const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                    nr->coarse_delta_u_,mb,face,k,j,i);
+                moment(2*face+1,k,j,i)=d*
+                    NRFLDFaceReconstruction::CubicCoarseGhost(
+                        coarse_ref,offset,delta(k,j,i),
+                        delta(k+dk,j+dj,i+di),
+                        delta(k+2*dk,j+2*dj,i+2*di));
+              } else if (quadratic) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
