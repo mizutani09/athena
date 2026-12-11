@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/home/kosuke/simulation/athena_wor216_balanced_cubic_20261211/bin/athena",
+    "-i",
+    "/home/kosuke/simulation/wor216_balanced_cubic_runs_20261211/jacobian_diagnostic/input.used",
+    "-d",
+    "/home/kosuke/simulation/wor216_balanced_cubic_runs_20261211/jacobian_diagnostic"
+  ],
+  "env": {
+    "ATHENA_WOR216_BALANCED_CUBIC_NORMAL": "1",
+    "ATHENA_WOR216_COARSE_TANGENT": "1"
+  },
+  "returncode": 0,
+  "wall_seconds": 37.26591682434082,
+  "binary_sha256": "9abf78ca55502ecbf129b8469cd7806a18f4662699ef352fdf712f42a9238606"
+}

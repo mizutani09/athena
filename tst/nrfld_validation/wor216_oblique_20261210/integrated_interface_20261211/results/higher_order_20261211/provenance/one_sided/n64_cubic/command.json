@@ -1,0 +1,46 @@
+{
+  "command": [
+    "mpirun",
+    "-outfile-pattern",
+    "/work/mizutaniks/wor216_cubic_normal_20261211/n64_cubic/mpi-%r.log",
+    "-np",
+    "32",
+    "/work/mizutaniks/wor216_cubic_normal_20261211/source/bin/athena",
+    "-i",
+    "/work/mizutaniks/wor216_cubic_normal_20261211/n64_cubic/input.used",
+    "-d",
+    "/work/mizutaniks/wor216_cubic_normal_20261211/n64_cubic"
+  ],
+  "env": {
+    "ATHENA_WOR216_CUBIC_NORMAL": "1",
+    "ATHENA_WOR216_COARSE_TANGENT": "1",
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1",
+    "ATHENA_NRFLD_FACE_LOG_PREFIX": "/work/mizutaniks/wor216_cubic_normal_20261211/n64_cubic/face_rank_"
+  },
+  "returncode": 0,
+  "wall_seconds": 330.3846216201782,
+  "input_sha256": "6f929068592262b7d093dbb57c806f4ed44bdaf33e72f4e3dc4b8450b6c6b469",
+  "binary_sha256": "061b5e0c6613d2824487e2e3b09cc5b6dd15c07d5bb417d2351c433490e39f4c",
+  "mode": [
+    1,
+    1,
+    1
+  ],
+  "lengths": [
+    1.0,
+    1.75,
+    1.75
+  ],
+  "slab_normal": 1,
+  "root_n": 64,
+  "kind": "smr_on",
+  "meshblock_size": 8,
+  "dt": 0.00025,
+  "tlim": 0.003,
+  "subface_ledger": false,
+  "source_commit": "9a77daed9138c622a7c3f9b329c08371e0eaaef9",
+  "source_tree": "50a185a7d3e474b88b164a341e7232dd9ca4a3a4"
+}

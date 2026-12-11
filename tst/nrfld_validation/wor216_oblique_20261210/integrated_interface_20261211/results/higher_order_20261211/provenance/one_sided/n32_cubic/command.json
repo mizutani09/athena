@@ -1,0 +1,41 @@
+{
+  "command": [
+    "/home/kosuke/simulation/athena_wor216_cubic_normal_20261211/bin/athena",
+    "-i",
+    "/home/kosuke/simulation/wor216_cubic_normal_runs_20261211/n32_cubic/input.used",
+    "-d",
+    "/home/kosuke/simulation/wor216_cubic_normal_runs_20261211/n32_cubic"
+  ],
+  "env": {
+    "ATHENA_WOR216_COARSE_TANGENT": "1",
+    "ATHENA_WOR216_CUBIC_NORMAL": "1",
+    "ATHENA_NRFLD_ENERGY_LEDGER": "1",
+    "ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY": "0",
+    "ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION": "1",
+    "ATHENA_NRFLD_INTERFACE_LEDGER": "1",
+    "ATHENA_NRFLD_FACE_LOG_PREFIX": "/home/kosuke/simulation/wor216_cubic_normal_runs_20261211/n32_cubic/face_rank_"
+  },
+  "returncode": 0,
+  "wall_seconds": 137.99603533744812,
+  "input_sha256": "14b0587dc8ac8fc2c659823355be820a56ea0e1eb748c5690474b9e19c1306c9",
+  "binary_sha256": "725f319a2ef2f926893ee38d8ec4f89427f94dff032903c1d5da519d5fe4dd79",
+  "mode": [
+    1,
+    1,
+    1
+  ],
+  "lengths": [
+    1.0,
+    1.75,
+    1.75
+  ],
+  "slab_normal": 1,
+  "root_n": 32,
+  "kind": "smr_on",
+  "meshblock_size": 8,
+  "dt": 0.00025,
+  "tlim": 0.003,
+  "subface_ledger": false,
+  "source_commit": "9a77daed9138c622a7c3f9b329c08371e0eaaef9",
+  "source_tree": "50a185a7d3e474b88b164a341e7232dd9ca4a3a4"
+}
