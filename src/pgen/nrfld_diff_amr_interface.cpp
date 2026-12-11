@@ -52,6 +52,7 @@ Real refine_x3min;
 Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
+bool allow_oblique_variable_density;
 int cosine_axis_mask;
 int cosine_mode_n[3];
 Real verification_fixed_dt;
@@ -139,6 +140,12 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   drift_velocity = pin->GetOrAddReal("problem", "drift_velocity", 0.0);
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
+  // Opt-in verification extension: a smooth density slab makes the FLD
+  // diffusion coefficient vary while retaining the exact cell-averaged
+  // oblique radiation perturbation as the initial condition. There is no
+  // analytic Fourier-mode solution after t=0 in this case.
+  allow_oblique_variable_density = pin->GetOrAddBoolean(
+      "problem", "allow_oblique_variable_density", false);
   cosine_axis_mask = pin->GetOrAddInteger("problem", "cosine_axis_mask", 1);
   cosine_mode_n[0] = pin->GetOrAddInteger("problem", "cosine_mode_n1",
                                         (cosine_axis_mask & 1) ? 1 : 0);
@@ -177,7 +184,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
       || (oblique_cosine_mode && (exact_cosine_mode || layered_eigen_mode
-          || density_low != density_high || transverse_amplitude != 0.0
+          || (density_low != density_high && !allow_oblique_variable_density)
+          || transverse_amplitude != 0.0
           || drift_velocity != 0.0 || cosine_axis_mask < 1
           || cosine_axis_mask > 7
           || (cosine_mode_n[0] == 0 && cosine_mode_n[1] == 0
