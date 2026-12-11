@@ -96,7 +96,7 @@ def flux_check(log: Path, root_n: int) -> np.ndarray:
     return np.array(result)
 
 
-def analytic_stencil_error(n: int, mode: str, reconstruction: bool) -> float:
+def analytic_stencil_error(n: int, mode: str, method: str) -> float:
     """Mean |face-flux error| for exact cell averages at an x=.25 interface."""
     h, hf = 1/n, 1/(2*n)
     k = np.array([2*math.pi, 2*math.pi/1.75 if mode != "normal" else 0.,
@@ -117,9 +117,19 @@ def analytic_stencil_error(n: int, mode: str, reconstruction: bool) -> float:
     fine = cell(xf, yy, zz, sf)
     coarse = cell(xc, yc, zc, sc)
     offset = 0.
-    if reconstruction:
+    if method == "current":
         offset = .5*(fine-cell(xf,2*yc-yy,zz,sf)) + \
                  .5*(fine-cell(xf,yy,2*zc-zz,sf))
+    elif method == "bilinear":
+        offset = fine-.25*(fine+cell(xf,2*yc-yy,zz,sf)
+                            +cell(xf,yy,2*zc-zz,sf)
+                            +cell(xf,2*yc-yy,2*zc-zz,sf))
+    elif method == "exact_tangential":
+        subface_sinc = np.sinc(k[0]*h/(2*math.pi))*np.prod(
+            np.sinc(k[1:]*hf/(2*math.pi)))
+        offset = cell(xc,yy,zz,subface_sinc)-coarse
+    elif method != "none":
+        raise ValueError(method)
     stencil = -D*(fine-coarse-offset)/(.75*h)
     face_sinc = np.prod(np.sinc(k[1:]*hf/(2*math.pi)))
     physical = D*amplitude*k[0]*np.sin(k[0]*.25+k[1]*yy+k[2]*zz)*face_sinc
@@ -186,12 +196,12 @@ def main() -> None:
         writer.writerow(("analytic_stencil_flux_error_mean_absolute", f"{np.mean(abs(predicted)):.16e}"))
     with (args.out / "analytic_stencil_scaling.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(("mode", "root_n", "reconstruction", "mean_absolute_flux_error"))
+        writer.writerow(("mode", "root_n", "method", "mean_absolute_flux_error"))
         for mode in ("normal", "planar", "volume"):
             for n in (32,64,128):
-                for recon in (True,False):
-                    writer.writerow((mode,n,int(recon),
-                                     f"{analytic_stencil_error(n,mode,recon):.16e}"))
+                for method in ("none","current","bilinear","exact_tangential"):
+                    writer.writerow((mode,n,method,
+                                     f"{analytic_stencil_error(n,mode,method):.16e}"))
     print(metrics, "flux correlation", corr)
 
 

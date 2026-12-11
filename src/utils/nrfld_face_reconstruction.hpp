@@ -2,6 +2,7 @@
 #define UTILS_NRFLD_FACE_RECONSTRUCTION_HPP_
 
 #include <algorithm>
+#include <cstdlib>
 #include <limits>
 
 #include "../athena_arrays.hpp"
@@ -31,6 +32,18 @@ inline Real TangentialOffset(const AthenaArray<Real> &u, int n,
   const int pj=mb->js+((j-mb->js)^1);
   const int pk=mb->ks+((k-mb->ks)^1);
   const Real center=u(n,k,j,i);
+  // Verification-only option: use the four siblings' exact area mean as
+  // the tangential coarse reference.  The mean offset remains zero over
+  // each coarse face, so the shared-flux conservation property is retained.
+  static const bool bilinear=(std::getenv("ATHENA_WOR216_TANGENTIAL_BILINEAR")
+      != nullptr);
+  if (bilinear) {
+    if (face < 2)
+      return 0.75*center-0.25*(u(n,k,pj,i)+u(n,pk,j,i)+u(n,pk,pj,i));
+    if (face < 4)
+      return 0.75*center-0.25*(u(n,k,j,pi)+u(n,pk,j,i)+u(n,pk,j,pi));
+    return 0.75*center-0.25*(u(n,k,j,pi)+u(n,k,pj,i)+u(n,k,pj,pi));
+  }
   if (face < 2)
     return 0.5*(center-u(n,k,pj,i))+0.5*(center-u(n,pk,j,i));
   if (face < 4)

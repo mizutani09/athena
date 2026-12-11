@@ -205,7 +205,8 @@ def main():
         done = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT)
     root = Path(__file__).resolve().parents[3]
     metadata = {"command": command, "env": {k: v for k, v in env.items()
-                if k.startswith("ATHENA_NRFLD_")}, "returncode": done.returncode,
+                if k.startswith("ATHENA_NRFLD_") or k.startswith("ATHENA_WOR216_")},
+                "returncode": done.returncode,
                 "wall_seconds": time.time()-started, "input_sha256": sha(inp),
                 "binary_sha256": sha(a.binary), "mode": a.mode,
                 "lengths": a.lengths,
