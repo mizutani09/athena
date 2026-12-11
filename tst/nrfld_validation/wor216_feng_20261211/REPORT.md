@@ -453,6 +453,57 @@ two CSVs; inputs, rank-0 logs, HDF SHA manifest, binary SHA, and
 Slurm records are in `results/provenance/variable_limiter/`. Full
 HDFs and all-rank logs are retained under the local raw-run directory.
 
+### High-R numerical uniform references
+
+To resolve the accuracy ambiguity above, Slurm 362612 ran uniform N64
+and N128 controls with the same source/binary, physical state, opacity,
+fixed timestep sequence and final time. Slurm 362620 ran uniform N32;
+the identical job was first submitted to the busy M-debug queue as
+362616, canceled before start, then moved to M-test-a. All three
+uniform runs finished 12/12 steps, with saved final Er minimum ≥0.5057,
+total Er drift ≤1.89e-15, and logged true FGMRES relative residual
+≤1.73e-12. No failed or incomplete run was included.
+
+`analyze_highR_reference.py` builds each full uniform numerical field,
+averages the N128 and N64 fields **conservatively over each target cell**,
+and compares every SMR cell on its own volume. The N64/N128 Richardson
+estimate assumes leading O(h²) uniform-grid spatial error and is a
+second, explicitly approximate reference. Neither is an analytic
+nonlinear FLD solution. At t=0, the maximum cell-average difference
+after the same mapping is
+≤2.23e-15 for every uniform/SMR case, so the reported final differences
+do not originate from inconsistent initial cell averages. The global
+volume-weighted absolute Er L1 is:
+
+| Grid and method | vs uniform N128 | vs Richardson estimate |
+|---|---:|---:|
+| Uniform N32 (same coarse width) | 8.28686e-6 | 8.82801e-6 |
+| SMR current | 3.00957e-5 | 3.05585e-5 |
+| SMR little-Π | 2.97647e-5 | 3.02267e-5 |
+| SMR QIF Π point | 1.34398e-5 | 1.39135e-5 |
+| SMR QIF Λ diagonal | 1.46109e-5 | 1.50833e-5 |
+| Uniform N64 (same finest width) | 1.75059e-6 | 2.33412e-6 |
+
+Thus the two QIF trials reduce current SMR error by factors 2.24
+and 2.06 against N128 but **remain worse than uniform N32** on this
+high-R mode. This is a real limitation of the tested flat-interface
+schemes, not hidden by the report. The interface band within
+`2/Nroot=0.0625` of either boundary occupies 25% of the volume but
+contributes 87.4% of current SMR L1, 72.0% for QIF Π, and 74.2% for
+QIF Λ. Outside that band, all SMR methods have mean absolute error
+around `5.0e-6`, below the uniform N32 `8.29e-6`; the interface
+contribution explains the global ranking. These numbers use a **numerical
+reference** and one short nonlinear mode, so they do not establish a
+general convergence order or that a particular stencil is invalid.
+The N64-to-N128 uniform difference is `1.75e-6`, much smaller than
+the SMR differences but still a finite reference uncertainty. The
+Richardson column preserves the same qualitative ranking. Figure
+`figure_athena_highR_uniform_reference.pdf` and CSV
+`athena_highR_uniform_reference.csv` retain the full comparison.
+Uniform input, rank-0 logs, HDF SHA hashes and Slurm records are in
+`results/provenance/variable_limiter_uniform/`; full HDF/all-rank logs
+are under `.../wor216_feng_runs_20261211/variable_limiter_highR_uniform/`.
+
 ## Reproduction and status
 
 Run these with the system Python packages NumPy 2.3.5, SciPy 1.16.3,
@@ -473,6 +524,7 @@ python3 analyze_lambda_symmetry.py
 python3 plot_preliminary.py
 python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_n32 --out results/athena_variable_limiter_pilot.csv
 python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --out results/athena_variable_limiter_highR_pilot.csv
+python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --output results/athena_highR_uniform_reference.csv
 ```
 
 `results/preliminary_report_ja.html` embeds the generated PNG figures and

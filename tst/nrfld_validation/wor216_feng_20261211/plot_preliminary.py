@@ -327,6 +327,30 @@ def main():
             fig.tight_layout()
             save(fig,'figure_athena_lambda_symmetry')
 
+    highr_reference=None
+    if (OUT/'athena_highR_uniform_reference.csv').exists():
+        highr_reference=load('athena_highR_uniform_reference.csv')
+        names=['Uniform N32','SMR current','SMR little-Π',
+               'SMR QIF Π','SMR QIF Λ','Uniform N64']
+        order=['uniform_N32','smr_current','smr_littlepi',
+               'smr_qif_pi','smr_qif_lambda','uniform_N64']
+        data={r['case']:r for r in highr_reference}
+        fig,ax=plt.subplots(figsize=(8.7,3.9))
+        positions=np.arange(len(order))
+        ax.semilogy(positions,[float(data[x]['L1_vs_N128']) for x in order],
+                    color='C0',marker='o',linestyle='none',
+                    label='Difference from uniform N128')
+        ax.semilogy(positions,[float(data[x]['L1_vs_Richardson']) for x in order],
+                    color='C3',marker='s',fillstyle='none',linestyle='none',
+                    label='Difference from two-grid Richardson estimate')
+        ax.set_xticks(positions,names,rotation=20,ha='right')
+        ax.set(ylabel='Global volume-weighted absolute L1 difference',
+               title='Variable-limiter FLD: cell averages at t=3×10⁻⁷')
+        ax.grid(axis='y',which='both',alpha=.25)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        save(fig,'figure_athena_highR_uniform_reference')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -534,6 +558,36 @@ R=|∇Er|/(σR Er)の最大が2.9×10⁻⁴に過ぎず、実質的に拡散極�
 今回のwall timeは共用ノードと診断I/Oを含むため性能順位に使わない。
 入力・source/binary SHA、Slurm 362590/362591、HDF manifestは
 <code>results/provenance/variable_limiter/</code>を参照。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
+    if highr_reference is not None:
+        rows={row['case']:row for row in highr_reference}
+        names=[('uniform_N32','Uniform N32'),('smr_current','SMR current'),
+               ('smr_littlepi','SMR little-Π'),('smr_qif_pi','SMR QIF Π'),
+               ('smr_qif_lambda','SMR QIF Λ'),('uniform_N64','Uniform N64')]
+        entries=''.join(f'<tr><td>{label}</td>'
+                        f'<td>{float(rows[key]["L1_vs_N128"]):.3e}</td>'
+                        f'<td>{float(rows[key]["L1_vs_Richardson"]):.3e}</td></tr>'
+                        for key,label in names)
+        supplement='''<h2>非線形FLD：uniform参照解との体積平均比較</h2>
+<p>別の同一binary計算でuniform N64とN128をt=3×10⁻⁷まで進めた。
+各SMRセルが覆うN128の全セルを保守的に平均して比較する。
+もう一つの値はN64/N128から二次空間誤差を仮定して作った
+Richardson推定値であり、厳密解ではない。初期場を同じセルへ平均すると
+全方式の最大差は2.23×10⁻¹⁵以下で、初期値の格子間不一致はない。</p>
+<figure><img src="figure_athena_highR_uniform_reference.png"><figcaption>
+同じ物理時刻・初期条件・limiter設定での輻射エネルギーの差。
+uniform N32はSMRの粗いセル幅、uniform N64はSMRの最細セル幅に相当する。
+点は解析解に対する誤差ではなくuniform数値参照解との差を表す。</figcaption></figure>
+<table><tr><th>格子・方式</th><th>L1 vs uniform N128</th>
+<th>L1 vs Richardson推定</th></tr>'''+entries+'''</table>
+<p>N128参照解の誤差は未評価。uniform N64とN128のL1差は
+上表のuniform N64行に示す。定量的な順位はこの参照解依存性を含めて読む。
+界面から各0.0625の帯は全体積の25%だが、global L1への寄与は
+現行SMRで87.4%、QIF Πで72.0%、QIF Λで74.2%。帯の外のSMR平均誤差は
+どの方式も約5.0×10⁻⁶で、uniform N32の8.29×10⁻⁶より小さい。
+この試験では界面付近がSMRのglobal誤差を支配する。
+入力、source/binary SHA、Slurm jobはCSVとprovenanceに保存。</p>'''
         html=html.replace('<h2>現時点の判断</h2>',
                           supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
