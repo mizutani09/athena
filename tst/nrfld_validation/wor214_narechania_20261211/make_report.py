@@ -6,6 +6,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import NullFormatter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from nrfld_validation.io import read_athdf
 from narechania_reference import STATES,RHO,C0,BN,K,modes,PUBLISHED
@@ -64,13 +65,23 @@ save('figure_1_eigenvalues',f)
 f,axs=plt.subplots(2,2,figsize=(11.4,7.5),layout='constrained')
 for ax,(case,mode) in zip(axs.flat,[('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]):
     p,E=STATES[case];_,w,_,ids=modes(p,E);s=w[ids[mode]]
+    min_amplitude=1.0
     for n,ls in [(64,'o'),(128,'s'),(256,'^')]:
         r=find(case,mode,n,dt={64:.002,128:.001,256:.0005}[n])
         if r is None:continue
         _,ts=timeseries(r);x=np.array([float(v['time_code']) for v in ts])/json.loads((ROOT/f"{case}_{mode}_n{n}_a1e-05_dt{float(r['dt_cap']):g}"/'setup.json').read_text())['period_code']
-        y=np.array([float(v['mode_amplitude']) for v in ts]);ax.plot(x,y/y[0],ls,linestyle='none',markevery=max(1,len(x)//12),label=f'N={n}')
+        y=np.array([float(v['mode_amplitude']) for v in ts]);relative=y/y[0]
+        min_amplitude=min(min_amplitude,float(relative.min()))
+        ax.plot(x,relative,ls,linestyle='none',markevery=max(1,len(x)//12),label=f'N={n}')
     xline=np.linspace(0,1,250);period=2*np.pi/(-s.imag)
-    ax.plot(xline,np.exp(s.real*period*xline),'k-',lw=2.3,label='linear theory')
+    theory=np.exp(s.real*period*xline)
+    min_amplitude=min(min_amplitude,float(theory.min()))
+    ax.plot(xline,theory,'k-',lw=2.3,label='linear theory')
+    ax.set_yscale('log')
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylim(min_amplitude*.98,1.02)
+    ticks=np.geomspace(min_amplitude*.98,1.0,4)
+    ax.set_yticks(ticks,[f'{tick:.4g}' for tick in ticks])
     ax.set(xlabel='time / wave period',ylabel='Fourier amplitude / initial',title=f'{case.capitalize()} radiation · {mode}')
     ax.grid(alpha=.18);ax.legend(frameon=False,ncol=2)
 save('figure_2_decay',f)
@@ -138,16 +149,19 @@ for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','s
     f.suptitle(f'{case.capitalize()} radiation · {mode} · one wave period',fontsize=16)
     tag=f'figure_5_{case}_{mode}_profiles';save(tag,f);spatial_figs.append((tag,case,mode))
 
-# 6. Alfvén control; y-axis magnifies tiny numerical damping.
+# 6. Alfvén control; logarithmic absolute relative amplitude deviation.
 f,axs=plt.subplots(1,2,figsize=(11.4,4.2),layout='constrained')
 for n,mark in [(64,'o'),(128,'s')]:
     r=find('weak','alfven',n,dt={64:.002,128:.001}[n]);d,ts=timeseries(r)
     setup=json.loads((d/'setup.json').read_text());x=np.array([float(v['time_code']) for v in ts])/setup['period_code']
     a=np.array([float(v['mode_amplitude']) for v in ts]);phase=np.unwrap([float(v['mode_phase_rad']) for v in ts])
-    axs[0].plot(x,a/a[0],mark+'-',label=f'N={n}',markevery=4)
+    deviation=np.abs(a/a[0]-1.0)
+    positive=deviation>0
+    axs[0].plot(x[positive],deviation[positive],mark+'-',label=f'N={n}',markevery=4)
     axs[1].plot(x,phase+2*np.pi*x,mark+'-',label=f'N={n}',markevery=4)
-axs[0].axhline(1,color='black',lw=1,label='ideal Alfvén')
-axs[0].set(xlabel='time / wave period',ylabel='transverse-velocity amplitude / initial')
+axs[0].set_yscale('log')
+axs[0].set(xlabel='time / wave period',ylabel=r'$|A(t)/A(0)-1|$')
+axs[0].text(.04,.96,'ideal theory: 0',transform=axs[0].transAxes,va='top',fontsize=10)
 axs[1].set(xlabel='time / wave period',ylabel='phase minus theory [rad]')
 for ax in axs:ax.grid(alpha=.18);ax.legend(frameon=False)
 save('figure_6_alfven',f)
@@ -177,12 +191,12 @@ Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
 <h2>3. 原論文との方程式・単位の照合</h2><p>原論文はcomoving-frameでE,F,Pとκ_P=κ_E=κ_F=0.4 cm² g⁻¹を使い、O(v/c)高次項を省く。Athena++はmixed-frameのexplicit放射力、radiation advection、implicit熱交換・拡散を使う。今回の静止・一様・熱平衡背景では、背景Fと∇Eは0で、速度×放射勾配やv²項は線形で消える。λ→1/3、P=EI/3、κ_P=κ_R=0.4を与えると上の8変数式に帰着する。離散operatorや有限振幅まで同一という意味ではない。</p>
 <p>物理入力はρ₀=3.216×10⁻⁹ g cm⁻³、Bₓ=B_z=330.14 G、γ=5/3、τ_λ=1000、λ=7.77363184×10¹¹ cm。弱輻射はp₀=1.734×10⁴、E₀=8.60834×10³ erg cm⁻³、強輻射はp₀=4.335×10⁴、E₀=3.3626331×10⁵ erg cm⁻³。原論文のTとAthena++のR_gas採用値が少し異なるため、コード入力のμを約0.503638に調整し、掲載されたp₀とE₀を厳密に再現した。これは物理状態を変える操作ではない。原論文は弱輻射β=1と記すが、記載Bとpを通常のβ=8πp/B²に代入すると約2となるため、比較では記載されたBとpを優先した。</p>
 <h2>4. 周期箱の数値設定と固有mode</h2><p>1波長×(8/N)×(8/N)の3D周期格子、8³ MeshBlock、VL2/2次再構成、CFL 0.2、HLLD-FLD、mixed-frame on、Newton/FGMRES各10⁻⁸。N=64/128を4条件、最優先の強輻射fastのみN=256まで実行。各runで1周期を30–43時刻に保存し、密度Fourier係数のlog振幅とunwrapした位相を全時刻の直線fitでΓとω_rへ変換した。Alfvénだけは横速度を追跡した。初期の8場固有ベクトル相対誤差は主な圧縮波で約10⁻¹¹以下。振幅10⁻⁵と3×10⁻⁶の強輻射fast N64は減衰率誤差7.708128%と7.708135%で実質一致。</p>
-<h2>5. Fourier振幅と位相</h2>{fig('figure_2_decay','Figure 2. 4条件のFourier振幅。黒線は物理的時間減衰、点はAthena++。粗格子で余分な数値減衰が見える。')}{fig('figure_4_phase','Figure 3. 理論位相からの差。位相はunwrapして比較。')}
+<h2>5. Fourier振幅と位相</h2>{fig('figure_2_decay','Figure 2. 4条件のFourier振幅（初期振幅で正規化、縦軸は対数）。黒線は物理的時間減衰、点はAthena++。粗格子で余分な数値減衰が見える。')}{fig('figure_4_phase','Figure 3. 理論位相からの差。位相はunwrapして比較。')}
 <h2>6. 理論値と測定値</h2><p>位相速度は c_ph=Re(ω)/k、k=2π/λ。Table 2–3との複素ω比較は第2節、実測のc_phとΓ=−Im(ω)は下表で分けて示す。</p><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>c理論 [cm s⁻¹]</th><th>c測定 [cm s⁻¹]</th><th>c誤差</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
 {fig('figure_3_convergence','Figure 4. 解像度に対する減衰率と位相速度の誤差、および強輻射fast・固定N=64のdt感度。')}
 <p>強輻射fastのΓ超過はN=64/128/256で7.7/3.7/1.8%。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。したがって空間と時間の誤差を混同しない。N256でも約1.8%残るため厳密一致とは述べない。弱・強slowと弱fastもN64→128で誤差が下がった。</p>
 <h2>7. 各modeの空間分布</h2><p>灰色破線は保存された初期波形、黒線は厳密な時間固有modeを1周期伝播させた波形、点はN128の数値結果である。3者は同じ背景平均を引いて表示したため、初期からの振幅低下を各場で読める。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
-<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度のFourier振幅と理論からの位相差。減衰は数値的。')}
+<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。Figure 6左は初期振幅からの相対的なずれの絶対値を対数表示する。初期時刻と理論値は0なので対数軸上には描いていない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度の|A(t)/A(0)−1|（左、対数縦軸）と理論からの位相差（右）。左のずれは数値的。')}
 <p>全runの質量・総エネルギー相対drift、max|divB|、Newton非収束件数、FGMRES最大相対残差は <code>wave_summary.csv</code> に記録した。全runでNewton非収束0。全runを通じた最大絶対質量drift 1.14×10⁻¹⁴、最大絶対総エネルギーdrift 2.87×10⁻¹⁴、最大|divB| 8.23×10⁻¹²、FGMRES最大相対残差 9.98×10⁻⁹（閾値10⁻⁸）。個々の値はCSVを参照。</p>
 <h2>9. 空間減衰と時間減衰の違い</h2><p>本試験は実数kを固定して複素ω=ω_r−iΓを測る初期値問題。原論文は実数の駆動周波数に対する複素k=k_r+iαの境界値問題で、振幅∝exp(−αx)を測る。両者は同じ分散関係F(ω,k)=0の別の切り方であり、α=Γ/(ω_r/k)は一般に厳密ではない。弱減衰の一次近似ではα≈Γ/v_g（v_g=∂ω_r/∂k）で、分散が弱くv_g≈位相速度のときに原論文のΓ/cに近づく。この報告のFigure 2–5を原論文Figure 11–16と数値的に直接重ねない。</p>
 <h2>10. 論文掲載候補・制約</h2><p>候補はFigure 2の強輻射fast振幅とFigure 4の減衰収束を一組にした図。純mode初期化と物理減衰・数値拡散の分離が明確。必要なら弱/強slowを補助図へ。原論文の境界駆動は今回再実行しておらず、空間減衰の直接再現を主張しない。N512はN256で残る誤差の傾向と計算費用を見て保留した。FLDの光学的に薄い領域、背景流・成層・変動opacityは対象外。前回WOR-214報告書、production solver、default設定、論文TeXは変更していない。</p>
