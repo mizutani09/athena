@@ -120,7 +120,8 @@ def parse_run(directory, metadata):
     fgmres = [fields(line) for line in log.splitlines()
               if line.startswith("[LINEAR_FGMRES]")]
     fgmres = [s for s in fgmres if "iterations" in s and "relative_residual" in s]
-    if len(newton)!=12 or len(fgmres)!=12:
+    expected_linear_solves=sum(int(s["iterations"]) for s in newton)
+    if len(newton)!=12 or len(fgmres)!=expected_linear_solves:
         raise ValueError(f"incomplete solver logs: {directory} {len(newton)} {len(fgmres)}")
     if "[NR_TANGENTIAL_FULL_RETRY]" in log or "[NR_TANGENTIAL_DIRECTION_REJECTED]" in log:
         raise ValueError(f"unexpected tangential retry: {directory}")
