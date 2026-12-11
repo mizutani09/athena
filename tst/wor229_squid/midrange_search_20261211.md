@@ -10,4 +10,17 @@ Create a job script with `python3 tst/wor229_squid/make_midrange_pbs.py probe N`
 
 | Candidate | Ranks | Blocks (x,y,z) | Gate job | Gate result | Full job | Full result |
 | ---: | ---: | --- | --- | --- | --- | --- |
-| 96 | 7,296 | 19×16×24 | `1881386.sqd` | queued 2026-12-11 08:51 JST | — | — |
+| 96 | 7,296 | 19×16×24 | `1881386.sqd` | FAIL: all 7,296 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 80 | 6,080 | 19×16×20 | `1881417.sqd` | FAIL: all 6,080 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 72 | 5,472 | 19×16×18 | `1881419.sqd` | FAIL: all 5,472 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 68 | 5,168 | 19×16×17 | `1881425.sqd` | FAIL: all 5,168 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 66 | 5,016 | 19×12×22 | `1881430.sqd` | FAIL: all 5,016 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 65 | 4,940 | 19×13×20 | `1881441.sqd` | FAIL: all 4,940 ranks placed, zero performance JSON and zero stdout bytes; inner 180-s timeout returned 124, then canceled during cleanup | — | — |
+| 64 control | 4,864 | 19×16×16 | `1881444.sqd` | PASS, 10.26 s internal elapsed, 4,864 placement and performance JSON files | — | — |
+| 65 allocated / 64 active | 4,864 | 19×16×16 | `1881450.sqd` | PASS, 19.76 s internal elapsed, same 4,864-rank workload on 64 of the 65 allocated nodes | — | — |
+
+The tested 65, 66, 68, 72, 80 and 96-node configurations did not meet the three-minute HD completion gate. The 64-node control shows that the gate itself works. All 65+ requests were routed to NQSV execution queue `SC128`; the 64-node control was in `SC64`. A 65-node `SC128` allocation running the exact 64-node/4,864-rank workload also passed, so routing to `SC128` alone does not explain the failure. The failing jobs increased both MPI rank count and global block layout. These observations do not prove every untested intermediate node count fails, establish a monotone rank-count threshold, or prove the same root cause as the 128-node stall.
+
+No 90-step jobs were submitted above 64 nodes because none of the six comparable configurations passed the short gate. The failed-job NQSV elapsed snapshots at cancellation total 27.78 requested-node-hours; the two passing controls add about 0.54 node-hours by internal elapsed (scheduler overhead and point accounting are separate). The short probes and controls are catalogued in `results/aggregate/midrange_probe_summary.csv`, with job-specific receipts in `results/raw/midrange_probe_n*_raw.tar.gz`. Each receipt contains rank counts and rank-0 evidence; individual rank placement and performance files remain in the SQUID stage directory shown in its `archive_manifest.txt`.
+
+The next useful expert question is why the Athena++ HD 2-step job fails to complete when the job grows from 4,864 to 4,940 ranks or changes to the 19×13×20 block layout, while the 4,864-rank workload runs on an `SC128` allocation. The empty stdout and missing performance JSON do not locate the wait within initialization, timestepping or finalization. Checking all rank stacks or a smaller non-power-of-two layout control would separate a rank-dependent code path from collective/fabric behavior. These tests are deferred until specialist guidance because the present evidence already answers the requested practical scaling question without further node-hour use.

@@ -67,6 +67,8 @@ def main():
         if any(archive.name.startswith("full76_n") for archive in archives):
             run(here / "summarize_full76.py")
             run(here / "plot_full76.py")
+        if any(archive.name.startswith("midrange_probe_n") for archive in archives):
+            run(here / "summarize_midrange.py")
     (results / "raw" / "SHA256SUMS").write_text("".join(
         "{}  {}\n".format(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
         for path in archives

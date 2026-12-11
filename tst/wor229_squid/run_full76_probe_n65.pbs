@@ -1,0 +1,8 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 65
+#PBS -l cpunum_job=76,elapstim_req=00:05:00
+export WOR229_NODES=65
+exec bash "${PBS_O_WORKDIR:?}/run_full76_midrange_probe_body.sh"

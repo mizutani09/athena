@@ -21,6 +21,8 @@ mpiicpx -show > mpi_wrapper.txt
 sha256sum "$root/bin/hd" "$root/athinput.weak64" > input_binary.sha256
 printf 'nodes=%s ranks=%s blocks=19x%sx%s cells=%sx%sx%s\n' \
   "$nodes" "$ranks" "$by" "$bz" 1216 "$((64 * by))" "$((64 * bz))" > layout.txt
+printf 'allocated_nodes=%s active_nodes=%s\n' \
+  "${WOR229_ALLOC_NODES:-$nodes}" "$nodes" >> layout.txt
 cat > rank_wrapper.sh <<'SH'
 #!/bin/bash
 set -euo pipefail
