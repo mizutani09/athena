@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 65
+#PBS -l cpunum_job=64,elapstim_req=00:05:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+job="$root/probe_64rank_n65_${PBS_JOBID:?}"
+mkdir -p "$job"
+cd "$job"
+date -Ins > start.txt
+cp "$PBS_NODEFILE" nodefile.txt
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+module list > modules.txt 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+sha256sum "$root/bin/hd" "$root/athinput.weak64" > input_binary.sha256
+printf 'nodes=65 ranks=4160 blocks=13x16x20 cells=832x1024x1280\n' > layout.txt
+cat > rank_wrapper.sh <<'SH'
+#!/bin/bash
+set -euo pipefail
+printf '%s\n' "$(hostname)" > "placement_${PMI_RANK:-unknown}.txt"
+exec "$@"
+SH
+chmod +x rank_wrapper.sh
+set +e
+timeout --signal=TERM --kill-after=15s 180s \
+  mpirun -hostfile "$PBS_NODEFILE" -np 4160 -ppn 64 \
+  "$job/rank_wrapper.sh" "$root/bin/hd" \
+  -i "$root/athinput.weak64" \
+  mesh/nx1=832 mesh/nx2=1024 mesh/nx3=1280 \
+  mesh/x1max=13 mesh/x2max=16 mesh/x3max=20 \
+  time/nlim=2 time/tlim=1.0e99 problem/dt=1.0e-4 \
+  performance/enabled=true performance/warmup=1 \
+  output1/dcycle=1000000 output2/dcycle=-1 \
+  > stdout.log 2> stderr.log
+status=$?
+set -e
+printf '%s\n' "$status" > exit_status.txt
+date -Ins > end.txt
+qstat -f "$PBS_JOBID" > qstat_end.txt 2>&1 || true
+if ((status == 0)) && grep -q 'Terminating on cycle limit' stdout.log &&
+   test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 4160 &&
+   test "$(find . -maxdepth 1 -name 'placement_*.txt' | wc -l)" -eq 4160; then
+  printf 'PASS\n' > complete.txt
+else
+  printf 'FAIL\n' > complete.txt
+  exit 1
+fi
