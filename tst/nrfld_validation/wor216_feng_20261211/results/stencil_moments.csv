@@ -1,0 +1,52 @@
+stencil,monomial,error,coefficient_sum,min_weight,max_weight,ghost_for_positive_inputs
+Feng LIF Eq3.19,0,0,1,1/3,2/3,1/100
+Feng LIF Eq3.19,1,0,1,1/3,2/3,1/100
+Feng LIF Eq3.19,2,1/2,1,1/3,2/3,1/100
+Feng LIF Eq3.19,3,-1/2,1,1/3,2/3,1/100
+Feng QIF Eq3.12,0,0,1,-1/5,2/3,-47/250
+Feng QIF Eq3.12,1,0,1,-1/5,2/3,-47/250
+Feng QIF Eq3.12,2,0,1,-1/5,2/3,-47/250
+Feng QIF Eq3.12,3,-1,1,-1/5,2/3,-47/250
+Feng CI printed Eq3.24,0,0,1,-1/9,2/3,-23/175
+Feng CI printed Eq3.24,1,223/126,1,-1/9,2/3,-23/175
+Feng CI printed Eq3.24,2,89/84,1,-1/9,2/3,-23/175
+Feng CI printed Eq3.24,3,1033/504,1,-1/9,2/3,-23/175
+Geometric cubic Lagrange,0,0,1,-3/5,1,-73/125
+Geometric cubic Lagrange,1,0,1,-3/5,1,-73/125
+Geometric cubic Lagrange,2,0,1,-3/5,1,-73/125
+Geometric cubic Lagrange,3,0,1,-3/5,1,-73/125
+Feng CI printed Eq3.25,0,341/210,551/210,-1/9,21/10,-2419/21000
+Feng CI printed Eq3.25,1,3253/1260,551/210,-1/9,21/10,-2419/21000
+Feng CI printed Eq3.25,2,1231/840,551/210,-1/9,21/10,-2419/21000
+Feng CI printed Eq3.25,3,11353/5040,551/210,-1/9,21/10,-2419/21000
+Feng LIF Delta Eq4.13,0 0,0,1,-1/3,2/3,-8/25
+Feng LIF Delta Eq4.13,1 0,0,1,-1/3,2/3,-8/25
+Feng LIF Delta Eq4.13,0 1,0,1,-1/3,2/3,-8/25
+Feng LIF Delta Eq4.13,2 0,1/2,1,-1/3,2/3,-8/25
+Feng LIF Delta Eq4.13,1 1,1/2,1,-1/3,2/3,-8/25
+Feng LIF Delta Eq4.13,0 2,-1/6,1,-1/3,2/3,-8/25
+Feng QIF Lambda Fig4(a),0 0,0,1,-1/5,2/3,-47/250
+Feng QIF Lambda Fig4(a),1 0,0,1,-1/5,2/3,-47/250
+Feng QIF Lambda Fig4(a),0 1,0,1,-1/5,2/3,-47/250
+Feng QIF Lambda Fig4(a),2 0,0,1,-1/5,2/3,-47/250
+Feng QIF Lambda Fig4(a),1 1,0,1,-1/5,2/3,-47/250
+Feng QIF Lambda Fig4(a),0 2,0,1,-1/5,2/3,-47/250
+Feng LIF little-Pi Fig4(b),0 0,0,1,-1/12,2/3,-29/400
+Feng LIF little-Pi Fig4(b),1 0,0,1,-1/12,2/3,-29/400
+Feng LIF little-Pi Fig4(b),0 1,0,1,-1/12,2/3,-29/400
+Feng LIF little-Pi Fig4(b),2 0,1/2,1,-1/12,2/3,-29/400
+Feng LIF little-Pi Fig4(b),1 1,0,1,-1/12,2/3,-29/400
+Feng LIF little-Pi Fig4(b),0 2,-1/6,1,-1/12,2/3,-29/400
+Feng QIF Pi Fig4(a),0 0,0,1,-1/5,2/3,-19/80
+Feng QIF Pi Fig4(a),1 0,0,1,-1/5,2/3,-19/80
+Feng QIF Pi Fig4(a),0 1,0,1,-1/5,2/3,-19/80
+Feng QIF Pi Fig4(a),2 0,0,1,-1/5,2/3,-19/80
+Feng QIF Pi Fig4(a),1 1,0,1,-1/5,2/3,-19/80
+Feng QIF Pi Fig4(a),0 2,0,1,-1/5,2/3,-19/80
+Athena current 3D additive Delta,0 0 0,0,1,-1/3,1,-13/20
+Athena current 3D additive Delta,1 0 0,0,1,-1/3,1,-13/20
+Athena current 3D additive Delta,0 1 0,0,1,-1/3,1,-13/20
+Athena current 3D additive Delta,0 0 1,0,1,-1/3,1,-13/20
+Athena current 3D additive Delta,0 1 1,1/6,1,-1/3,1,-13/20
+Athena current 3D additive Delta,1 1 0,1/2,1,-1/3,1,-13/20
+Athena current 3D additive Delta,1 0 1,1/2,1,-1/3,1,-13/20

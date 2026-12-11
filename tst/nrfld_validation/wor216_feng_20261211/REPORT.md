@@ -1,0 +1,170 @@
+# WOR-216 Feng et al. (2018): independent comparison, stage 1
+
+2026-12-11. This is an **isolated experimental branch**. The fixed
+publication source (`54494e9ee31c8abf87e2a7b9429748516383dd5d`,
+`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf`) is unchanged.
+The branch starts from isolated prior verification commit `462676f92`;
+that branch's `src` tree is `233a29b4e8f5bba537aec4f206d24e0dbea2bc3b`.
+No new production solver option or default has been installed in this stage.
+
+## Paper and code correspondence
+
+The paper's **printed Figure 4 was rendered and read**, not reconstructed
+from extracted text. It labels QIF Λ and LIF Δ as the stencils used in the
+paper; QIF Π and LIF little-Π are alternatives. The paper's Helmholtz
+equation `βu - div(M grad u)=f` matches constant-coefficient backward Euler
+diffusion with `β=1`, `M=dt D`, and `f=E_old` when there are no other terms.
+For a variable coefficient or coupled FLD Schur system, this correspondence
+does not make the full nonlinear operators identical.
+
+The fixed publication NR-FLD source in
+`src/utils/nrfld_face_reconstruction.hpp` forms a fine-sibling tangential
+offset and applies a positivity scale. `src/nr_multigrid/NRFLD.cpp`
+exchanges `D` and `D(E-offset)` moments, restricts the fine subface moments,
+and uses the same integrated coarse/fine face flux in the composite
+residual. The exact 1D two-point face gradient is Feng LIF Eq. (3.19):
+`G=2C/3+F/3`, `(F-G)/h=(F-C)/(3h/2)`. For a flat 2D interface, constant
+coefficient and inactive positivity scale, its fine-sibling tangent term is
+algebraically Feng LIF Δ Eq. (4.13):
+`G=2C/3+2F_upper/3-F_lower/3`. This equivalence was checked symbolically.
+In 3D the current additive extension reproduces affine functions but not
+the mixed tangential `yz` monomial exactly. None of these identities implies
+the global NR-FLD residual, nonlinear limiter, or MG operator is the same
+as Feng's FAS operator.
+
+The fixed self-gravity MG in `src/gravity/mg_gravity.cpp` interpolates a
+coarse tangential plane with centered slopes and combines it with one fine
+value using `1/3(2C_t+F)`. Its local interior face is geometrically like
+the LIF little-Π alternative, though the complete gravity algorithm has
+its own corner rules and flux balancing. The FLD Schur MG in
+`src/linear_solver/linearMG/linearMG.cpp` contains a similar octet boundary
+routine. These are **MG boundary operations**, separate from the NR-FLD
+physical face flux, from restriction/prolongation, and from Feng's FAS
+coarse-level force correction. Feng's mass correction must not be applied
+again to a flux already shared between fine and coarse cells.
+
+## Independent stencil checks
+
+`stencil_moments.py` uses exact rational arithmetic and writes
+`results/stencil_moments.csv`. QIF Λ/Π reproduce all 2D monomials through
+degree two at the point-value ghost; LIF Δ/little-Π reproduce constants
+and affine functions. All four methods contain negative weights in at
+least some situations, so unbounded use on a positive sharp front can
+create undershoots. This is a local check, not a full positivity proof.
+
+**Printed CI formula warning:** In the supplied PDF, Eq. (3.24) prints
+`(-1/9,10/21,2/3,-2/63)` and Eq. (3.25) prints a right-side coefficient
+`21/10`. At the actual 1D ghost coordinate, Eq. (3.24) fails the linear
+moment; Eq. (3.25) fails even the constant moment. These are the literal
+rendered formulas. The independently derived cubic Lagrange ghost weights
+are `(16/35,1,-3/5,1/7)`. We keep the printed audit and the geometric
+alternative separate; neither is silently labeled a reproduction of the
+paper's CI implementation.
+
+## 1D paper reproduction
+
+`feng_1d_helmholtz.py` assembles the cell-center point-value composite
+Helmholtz matrix independently, with `(0,2)`, zero Neumann boundaries,
+`M=β=1`, exact `cos[π sin(πx/2)]`, and refined `[0.5,1.5]`. N runs from
+8 to 512. LIF and QIF maximum errors match the paper's Table 1 to its
+printed rounding (largest relative difference under `4.5e-4`); for N=512
+we obtain LIF `2.72374176e-5` and QIF `3.46853878e-5`. The shared flux
+conserves mass to roundoff. The geometric cubic CI alternative is
+nonconservative and does not reproduce Table 1's CI values; at N=512 it
+gives `3.68977272e-5` versus the table's `3.751e-5`.
+
+## 2D flat-interface comparison
+
+`feng_2d_slab_helmholtz.py` assembles the **same periodic composite
+linear system** for five candidate ghost formulas, with each physical
+fine subface flux inserted into both adjacent cells with opposite signs.
+The domain is `[0,1]×[0,1.75]`; the x-slab `[0.25,0.75]` is refined
+once. The manufactured solution is `1+0.05 cos[2π(x+y/1.75)]`,
+`β=D=1`. Both point-value and exact cell-average source/reference
+formulations are reported, with uniform controls at the coarse and fine
+cell widths. This is an interface-only comparison, **not** Feng's
+box-in-box Tables 2–3 reproduction. No corner exception is exercised.
+
+At root N=64, the cell-average absolute L1 results are:
+
+| Method | L1 |
+|---|---:|
+| Uniform N=64 | 2.092490e-5 |
+| LIF Δ / current 2D | 1.714236e-5 |
+| LIF little-Π | 1.544649e-5 |
+| QIF Λ | 1.386999e-5 |
+| QIF Π | 1.350297e-5 |
+| Cell-average-adapted QIF Π trial | 1.336155e-5 |
+| Uniform N=128 | 5.231881e-6 |
+
+All five composite methods show near-second-order L1 convergence over
+N=16,32,64 and conserve the manufactured equation's integral to about
+`1e-12` or better at N=64. At point values, LIF Δ is actually the most
+accurate of these five on this mode. Therefore, neither higher stencil
+degree nor a lower local ghost error guarantees a lower global error.
+These are **independent solver** values, not Athena++ measurements.
+
+## 3D local face-flux oracle and reused Athena++ result
+
+`feng_3d_face_oracle.py` uses the existing WOR-216 three-component mode,
+the exact face-averaged Fourier flux, and a common coarse/fine plane.
+The 3D stencil extensions are explicitly *our* constructions, not
+formulae given by Feng Section 7. At root N=64 using exact cell averages,
+mean absolute local subface flux errors are: additive LIF Δ
+`2.575954e-4`, tensor little-Π `2.019652e-4`, literal point-value QIF Π
+`6.756250e-5`, literal QIF Λ `7.264614e-5`, and cell-average-adapted
+QIF Π `9.908419e-6`. The last value reproduces the previous integrated
+prototype's analytic local oracle. Literal point-value formulas should
+not be assumed appropriate for cell averages.
+
+The **previously completed**, isolated Athena++ integrated prototype
+already applied a cell-average-adapted quadratic normal flux plus coarse
+tangent reconstruction to one smooth 3D fixed-SMR mode. See
+`../wor216_oblique_20261210/integrated_interface_20261211/REPORT.md`.
+At base N=64, its SMR global L1 was `1.74452659e-7`, versus
+`1.21500565e-6` for the current SMR method, `2.26214936e-7` for
+uniform width `1/64`, and `5.65934086e-8` for uniform width `1/128`.
+It preserved total radiation to about `3e-16`, kept Er positive, and
+converged the nonlinear and linear solves. This one mode is encouraging;
+it is not a production-qualification result and must not be conflated
+with Feng's literal QIF Π.
+
+## Variable coefficient control
+
+`variable_coefficient_1d.py` tests smooth 10×/100× diffusivity and an
+intentionally under-resolved narrow diffusivity peak at the interface.
+The smooth cases retain near-second-order error convergence for LIF/QIF.
+For the narrow peak, QIF's stiffness matrix acquires positive
+off-diagonal entries at N=32/64, while LIF's does not. This illustrates
+the paper's Eq. (3.28) diagonal-dominance condition. The narrow peak is
+unresolved at those N and its manufactured-solution error is very large;
+the experiment is a structural robustness diagnostic, not an accuracy
+recommendation for the unresolved physical problem.
+
+## Reproduction and status
+
+Run these with the system Python packages NumPy 2.3.5, SciPy 1.16.3,
+SymPy 1.14.0, Matplotlib 3.10.7 (double precision):
+
+```sh
+python3 stencil_moments.py
+python3 feng_1d_helmholtz.py --output results/table1_reproduction.csv
+python3 feng_2d_slab_helmholtz.py --output results/helmholtz_2d_slab.csv
+python3 feng_3d_face_oracle.py
+python3 variable_coefficient_1d.py
+python3 plot_preliminary.py
+```
+
+`results/preliminary_report_ja.html` embeds the four PDF/PNG figures and
+explains the present scope in Japanese. The raw CSV files, source scripts,
+and all figures are in this directory. No XD job or Athena++ binary was
+used for the **new independent solver runs**; existing Athena++ provenance
+is in the linked integrated prototype report.
+
+**Unfinished:** full Feng 2D box-in-box, L-shaped corner, and 3D paper
+problem reproductions; multidimensional variable-coefficient cases;
+literal CI/QI comparison that resolves the printed CI ambiguity;
+Athena++ switchable implementation of all four conservative stencils;
+Jacobian/matrix-free audits for those switches; nonlinear FLD, regrid,
+corner, MPI, and MG performance trials. No practical production choice
+between Feng's four stencils is justified yet.
