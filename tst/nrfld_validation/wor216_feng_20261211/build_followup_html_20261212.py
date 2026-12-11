@@ -18,6 +18,8 @@ follow = read('athena_highR_followup_20261212.csv')
 cubic = read('athena_highR_cubic_20261212.csv')
 var = read('athena_cubic_varcoeff_20261212.csv')
 box = read('athena_highR_box_pilot_20261212.csv')
+box_main_path = results / 'athena_highR_box_main_20261212.csv'
+box_main = read(box_main_path.name) if box_main_path.exists() else None
 combined_path = results / 'athena_highR_varcoeff10_20261212.csv'
 combined = read(combined_path.name) if combined_path.exists() else None
 
@@ -58,11 +60,11 @@ html_text = f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><titl
 <h2>局所 flux を別に診断</h2><p>解析的な初期セル平均を候補ステンシルに代入し、連続 LP-FLD flux を面積積分した値と比較した。QIF Π/Λ、粗セルだけの Zhang 型二次多項式、二粗二細三次 ghost、直接三次 face 勾配を含む。後二つのうち Athena++ に統合したのは三次 ghost のみ。直接 face 勾配と Zhang 型は局所 oracle であり、solver の結果ではない。</p>
 {img('figure_highR_face_oracle_20261212.png','局所解析 oracle の平均絶対 face-flux 誤差。正確なセル平均を与えたときの stencil 自体の誤差で、実際の lagged 拡散係数は含まない。')}
 <h2>変動する係数と非線形 FLD</h2><p>滑らかな opacity 10 倍変化では、現行→三次の Er L1 は {float(var['contrast10_current']['L1_vs_N128']):.3e} → {float(var['contrast10_cubic']['L1_vs_N128']):.3e}（3.82% 低下）。100 倍では {float(var['contrast100_current']['L1_vs_N128']):.3e} → {float(var['contrast100_cubic']['L1_vs_N128']):.3e}（0.44% 低下）。これらは λ=1/3 固定であり、完全な非線形 FLD ではない。100 倍では粗いままの領域が global 誤差を支配する。</p>{combined_html}
-<h2>corner/edge の安全性</h2><p>box 状の固定 refinement を用いた一ステップ pilot（322 MeshBlocks）は、現行・三次とも正の Er と総 Er 保存 ≈5.8e−16 を保ち、Newton と FGMRES が収束した。三次は Newton 3 回・FGMRES 16 回、現行は 1 回・7 回。長時間・edge/corner 各面の局所 flux 保存や regrid は未確認。</p>
+<h2>corner/edge の安全性</h2><p>box 状の固定 refinement（322 MeshBlocks）の 12 step 計算でも、現行・三次とも正の Er、総 Er drift &lt;1.6e−15、Newton/FGMRES 収束を確認。既存 uniform N128 数値参照に対する global L1 は現行 1.44158e−5 → 三次 8.47463e−6（41.2% 低下）。ただし同じ粗幅の uniform N32 は 8.28686e−6 で、三次 box はこれを約 2.3% 上回る。実 solver の積分 face ledger で x/y/z 全方向の coarse/fine 504 対×12 cycle を照合し、最大相対不一致は三次 4.90e−14。これは揃った box patch の面積積分保存性を示すが、任意の regrid や各 subface 単位の保証ではない。</p>
 <h2>文献から得た候補</h2><ul><li><a href="https://doi.org/10.1016/j.jcp.2017.09.065">Feng et al. (2018)</a>：LIF/QIF と flux balancing。FAS force correction は現行共通 face flux と重ねない。</li><li><a href="https://doi.org/10.1016/j.cma.2011.07.009">Zhang (2011)</a>：粗セル平均から保存的多次元多項式を作る方法。局所 oracle で候補を試した。</li><li><a href="https://doi.org/10.1016/j.jcp.2013.12.020">Pletzer et al. (2014)</a>：二次 ghost、調整体積。後者は BE の質量項も変えるため今回の単一スイッチ比較には含めない。</li><li><a href="https://doi.org/10.1016/j.cma.2009.01.023">Chang &amp; Yuan (2009)</a>、<a href="https://doi.org/10.1016/j.jcp.2021.110794">Wu et al. (2021)</a>：変係数・非整合格子の設計参考。</li><li><a href="https://doi.org/10.3847/1538-4365/acc2c0">Tomida &amp; Stone (2023)</a>：Athena++ 自己重力 MG の関連例。ただし NR-FLD の物理 face operator と区別する。</li></ul>
 <p>OpenAlex で Feng を引用する 33 件を title screening した。網羅的全文精査ではない。候補の選定と DOI は CSV・技術報告に記録した。</p>
 <div class="caution"><strong>採用判断：</strong>法線勾配は有力な改良対象。ただし、非線形係数の実 solver face 値を直接記録した誤差分解、強い不連続係数、物質結合、regrid、複雑な界面の複数 step、計算コストを確認するまで production 採用は保留。</div>
-<h2>再現先</h2><p>source commit <code>4f45ccfd834e88465ab25fb0c562023504a4f56e</code>、src tree <code>4b44050a8fb2ff951770d36901b95a92c82e7b55</code>、XD binary SHA-256 <code>1f11ea19ff3fb8d913c64d981a184dd8b241ed9f7e9236ac0995c5ff6ce761c0</code>。CSV・input・batch script・再作図 Python は本 HTML と同じディレクトリの親にある。raw HDF/log は <code>/home/kosuke/simulation/wor216_highR_*</code>。Slurm 362853, 362861/862/865, 362867, 362870/874, 362871。uniform 参照の 362878/879 は現在待機中。</p>
+<h2>再現先</h2><p>source commit <code>4f45ccfd834e88465ab25fb0c562023504a4f56e</code>、src tree <code>4b44050a8fb2ff951770d36901b95a92c82e7b55</code>、XD binary SHA-256 <code>1f11ea19ff3fb8d913c64d981a184dd8b241ed9f7e9236ac0995c5ff6ce761c0</code>。CSV・input・batch script・再作図 Python は本 HTML と同じディレクトリの親にある。raw HDF/log は <code>/home/kosuke/simulation/wor216_highR_*</code>。Slurm 362853, 362861/862/865, 362867, 362870/874, 362871/880, 362878。uniform N128 参照の 362879 は現在待機中。</p>
 </body></html>'''
 out = results / 'followup_report_ja_20261212.html'
 out.write_text(html_text)
