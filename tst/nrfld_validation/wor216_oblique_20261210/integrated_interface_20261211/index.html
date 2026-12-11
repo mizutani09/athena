@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WOR-216 | 粗細境界の二次拡散fluxを理解する</title>
+  <style>
+    @font-face{font-family:WORJP;src:url("worjp.woff2") format("woff2");font-style:normal;font-weight:100 900}
+    :root{color-scheme:light;--ink:#172333;--sub:#46566b;--line:#d5dee8;--blue:#0072b2;--orange:#d55e00;--green:#008970;--paper:#fff;--wash:#f4f7fa}
+    *{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font-family:WORJP,"Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif;font-size:16px;line-height:1.78}
+    main{max-width:1080px;margin:0 auto;padding:36px 26px 70px;background:var(--paper)}
+    h1{font-size:clamp(25px,4vw,36px);line-height:1.3;margin:0 0 12px}h2{font-size:23px;line-height:1.4;margin:44px 0 13px;border-bottom:2px solid var(--line);padding-bottom:8px}h3{font-size:18px;margin:22px 0 8px}
+    p{margin:10px 0 16px}a{color:#075b9a}.lead{font-size:18px;max-width:850px}.sub{color:var(--sub);font-size:14px}.callout{border-left:4px solid var(--blue);background:#edf5fa;padding:13px 17px;margin:24px 0}.note{border-left:4px solid #98a6b7;background:var(--wash);padding:11px 16px;margin:19px 0}
+    figure{margin:22px 0 30px;padding:18px;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--sub);margin-top:12px}.diagram{display:block;max-width:100%;height:auto;margin:auto}
+    .eq{font-family:STIXGeneral,"Cambria Math","Times New Roman",serif;font-size:21px;line-height:1.55;text-align:center;background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:13px 8px;margin:16px 0;overflow-x:auto;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid>div{border:1px solid var(--line);border-radius:8px;padding:15px 18px}.grid h3{margin-top:0}
+    table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--wash)}td.num{text-align:right;font-variant-numeric:tabular-nums}.small{font-size:14px;color:var(--sub)}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.94em;background:#f0f3f6;padding:1px 4px;border-radius:3px}.tag{display:inline-block;color:#fff;background:var(--blue);padding:2px 9px;border-radius:20px;font-size:13px;margin-bottom:14px}
+    @media(max-width:720px){main{padding:23px 16px 48px}.grid{grid-template-columns:1fr}.eq{font-size:17px}figure{padding:8px}table{font-size:13px}th,td{padding:6px}}
+  </style>
+</head>
+<body><main>
+  <span class="tag">WOR-216 · 実験用solverの説明</span>
+  <h1>粗細境界の二次拡散fluxは、何を変えたのか</h1>
+  <p class="lead">境界で「粗いセル1個」と「細かいセル1個」の値だけを引き算すると、曲がった分布の勾配を取り違えます。二次式では細かいセルをもう1個使い、両側で面積を共有するfluxを作ります。</p>
+  <p class="sub">対象：2026-12-11の隔離試作。固定publication solver、既定値、論文TeX、採用済みFigureは変更していません。<a href="../volume_20261211/results/index.html">既存の全方向検証HTML</a> · <a href="REPORT.md">技術報告</a></p>
+
+  <section>
+    <h2>1. まず境界を横から見る</h2>
+    <p>横軸を粗細境界に垂直な <i>x</i> とし、境界面を <i>x</i> = 0 に置きます。粗いセル幅を <i>h</i> とすると、細かいセル幅は <i>h</i>/2 です。<b>C</b>、<b>F₀</b>、<b>F₁</b> は各セル内の輻射エネルギーの<strong>セル平均</strong>です。</p>
+    <figure>
+      <svg class="diagram" viewBox="0 0 900 280" role="img" aria-label="粗いセルCと細かいセルF0、F1の位置、境界面、セル中心間距離">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#46566b"/></marker></defs>
+        <path d="M90 213H765" stroke="#46566b" stroke-width="2" marker-end="url(#arr)"/><text x="776" y="219" font-size="18" fill="#46566b">x</text>
+        <rect x="100" y="70" width="300" height="115" fill="#e6f1f8" stroke="#0072b2" stroke-width="2"/>
+        <rect x="400" y="70" width="150" height="115" fill="#fff0e5" stroke="#d55e00" stroke-width="2"/>
+        <rect x="550" y="70" width="150" height="115" fill="#fff5eb" stroke="#d55e00" stroke-width="2"/>
+        <line x1="400" y1="43" x2="400" y2="197" stroke="#172333" stroke-width="3"/>
+        <text x="400" y="39" text-anchor="middle" font-size="15" fill="#172333">粗細境界・fluxを求める面</text>
+        <text x="250" y="118" text-anchor="middle" font-size="22" fill="#0072b2">C</text><text x="250" y="145" text-anchor="middle" font-size="14" fill="#46566b">粗いセル</text>
+        <text x="475" y="118" text-anchor="middle" font-size="22" fill="#d55e00">F₀</text><text x="475" y="145" text-anchor="middle" font-size="14" fill="#46566b">細かいセル</text>
+        <text x="625" y="118" text-anchor="middle" font-size="22" fill="#d55e00">F₁</text><text x="625" y="145" text-anchor="middle" font-size="14" fill="#46566b">次の細かいセル</text>
+        <circle cx="250" cy="163" r="4" fill="#0072b2"/><circle cx="475" cy="163" r="4" fill="#d55e00"/><circle cx="625" cy="163" r="4" fill="#d55e00"/>
+        <text x="100" y="237" text-anchor="middle" font-size="16">−h</text><text x="400" y="237" text-anchor="middle" font-size="16">0</text><text x="550" y="237" text-anchor="middle" font-size="16">h/2</text><text x="700" y="237" text-anchor="middle" font-size="16">h</text>
+        <path d="M250 254H475" stroke="#46566b" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="363" y="272" text-anchor="middle" font-size="14" fill="#46566b">従来の中心間距離 3h/4</text>
+      </svg>
+      <figcaption>図1：CとF₀だけを使う従来式は、中心間距離3<i>h</i>/4の二点勾配です。二次式はF₁も使い、境界面の勾配を推定します。</figcaption>
+    </figure>
+    <div class="grid">
+      <div><h3>従来の法線勾配</h3><div class="eq">G<sub>old</sub> = (F₀ − C*) / (3h/4)</div><p>C*は同じfine小面の位置で使う粗側の値です。二点だけなので、<i>x</i>方向に直線的な分布なら正しく、曲率があると偏りが残ります。</p></div>
+      <div><h3>試作した二次の法線勾配</h3><div class="eq">G<sub>2</sub> = [½(F₀ + F₁) − C*] / h</div><p>F₀とF₁の平均は、境界から右側へ幅<i>h</i>の領域の平均です。左側の幅<i>h</i>の粗いセル平均C*と比べるため、境界を挟んで釣り合った差になります。</p></div>
+    </div>
+    <p class="note"><b>なぜ「二次」か：</b> <i>E</i>(<i>x</i>) = <i>a</i> + <i>bx</i> + <i>cx</i>² という放物線のセル平均を上の図に入れると、従来式は <i>b</i> − <i>ch</i>/3、二次式はちょうど <i>b</i> になります。真の境界勾配は <i>b</i> です。ここでの「二次」は、セル平均の放物線に対して境界勾配が厳密になる、という意味です。</p>
+  </section>
+
+  <section>
+    <h2>2. 斜めの波では、粗い面の中でも値が違う</h2>
+    <p>3Dでは粗いface 1枚にfine faceが4枚接します。波が界面に対して斜めなら、4枚の小面の位置で輻射エネルギーは異なります。そこで粗いセルの平均C₀を、各小面の位置に合わせたC*<sub>pq</sub>へ補間します。</p>
+    <figure>
+      <svg class="diagram" viewBox="0 0 800 340" role="img" aria-label="粗いfaceを4つのfine subfaceに分け、各小面の位置へ粗側の値を補間する図">
+        <text x="405" y="28" text-anchor="middle" font-size="17" fill="#46566b">境界面を正面から見た図（接線方向 y–z）</text>
+        <rect x="210" y="55" width="340" height="240" fill="#edf5fa" stroke="#0072b2" stroke-width="3"/>
+        <path d="M380 55V295M210 175H550" stroke="#d55e00" stroke-width="2"/>
+        <circle cx="380" cy="175" r="6" fill="#0072b2"/><text x="394" y="169" font-size="17" fill="#0072b2">C₀：粗いface中心</text>
+        <circle cx="295" cy="115" r="4" fill="#d55e00"/><circle cx="465" cy="115" r="4" fill="#d55e00"/><circle cx="295" cy="235" r="4" fill="#d55e00"/><circle cx="465" cy="235" r="4" fill="#d55e00"/>
+        <text x="295" y="104" text-anchor="middle" font-size="18" fill="#b54d00">C*₋₊</text><text x="465" y="104" text-anchor="middle" font-size="18" fill="#b54d00">C*₊₊</text>
+        <text x="295" y="261" text-anchor="middle" font-size="18" fill="#b54d00">C*₋₋</text><text x="465" y="261" text-anchor="middle" font-size="18" fill="#b54d00">C*₊₋</text>
+        <text x="571" y="179" font-size="16" fill="#46566b">→ y</text><text x="380" y="46" text-anchor="middle" font-size="16" fill="#46566b">↑ z</text>
+        <text x="380" y="325" text-anchor="middle" font-size="15" fill="#46566b">青い外枠が粗いface、橙の4区画がfine subface</text>
+      </svg>
+      <figcaption>図2：粗側の接線方向の傾きと混合項を用いて各C*を作ります。4枚の補正の和は0なので、小面で平均すると元のC₀に戻ります。</figcaption>
+    </figure>
+    <div class="eq">C*<sub>pq</sub> = C₀ + δ<sub>pq</sub> ,　Σ<sub>p,q</sub> δ<sub>pq</sub> = 0</div>
+    <p>各小面で図1の式を使い、<i>G</i><sub>2,pq</sub> = [½(F₀,pq + F₁,pq) − C*<sub>pq</sub>]/<i>h</i> を求めます。粗い面の中心値C₀を4枚へ一律に流用するより、斜めの勾配を表現できます。</p>
+  </section>
+
+  <section>
+    <h2>3. 同じfluxを粗側と細側で共有する</h2>
+    <p>各fine小面の拡散fluxは <i>F</i><sub>pq</sub> = −<i>D G</i><sub>2,pq</sub> です。fine cellから出た量をcoarse cellが同じ値だけ受け取るよう、solverは4小面のfluxを共有します。これが<strong>保存性</strong>を保つ部分です。</p>
+    <p>陰的solverでは、Newtonの残差だけでなくFGMRESが使うJacobian–vector積にも同じ界面式が必要です。試作版ではfine側の境界ghost、coarse側の共有face moment、FGMRESの補正ベクトルの通信を揃えました。flux式だけを替えた初期試作ではJacobianの不一致が約1.2×10<sup>−4</sup>残り、通信を揃えた後は診断上約8.3×10<sup>−13</sup>になりました。</p>
+    <div class="callout"><b>まとめ：</b> 法線方向は「fineを1層追加して曲率を捉える」。接線方向は「粗いfaceの4小面に合わせて粗側の値をずらす」。その小面fluxを粗・細の両方で共用する、という3点です。</div>
+  </section>
+
+  <section>
+    <h2>4. 同じ問題でどれだけ変わったか</h2>
+    <p>比較したのは <i>E</i><sub>r</sub> = 1 + 0.05 cos[2π(<i>x</i> + <i>y</i>/1.75 + <i>z</i>/1.75)] の周期拡散です。x方向の中央半分を固定SMRで細分化し、root N=64、最細セル幅1/128、12回の同じ時間刻みで <i>t</i>=0.003まで進めました。参照解は各セルの解析的なbackward-Eulerセル平均です。</p>
+    <table><thead><tr><th>界面の扱い</th><th>64³ root SMRの全体L1誤差</th><th>何を変えたか</th></tr></thead><tbody>
+      <tr><td>現行publication solver</td><td class="num">1.2150×10<sup>−6</sup></td><td>法線二点の勾配</td></tr>
+      <tr><td>法線のみ二次式</td><td class="num">2.4474×10<sup>−7</sup></td><td>F₁を追加。接線方向は従来の方法</td></tr>
+      <tr><td>法線二次式＋粗側接線補間</td><td class="num"><b>1.7445×10<sup>−7</sup></b></td><td>各fine小面にC*を補間</td></tr>
+      <tr><td>同じ粗いセル幅のuniform</td><td class="num">2.2621×10<sup>−7</sup></td><td>比較用の一様格子</td></tr>
+      <tr><td>同じ細かいセル幅のuniform</td><td class="num">5.6593×10<sup>−8</sup></td><td>比較用の一様格子</td></tr>
+    </tbody></table>
+    <figure><img class="diagram" src="results/integrated_interface_comparison.png" alt="左に全体L1誤差の解像度依存性、右にx方向の平均絶対誤差。現行SMRの界面誤差ピークが二次試作で低下する。"><figcaption>図3：左は全体L1誤差、右はx方向に見た誤差の分布。細い縦線がx=0.25、0.75の粗細境界です。<a href="results/integrated_interface_comparison.pdf">PDF</a> · <a href="results/summary.csv">CSV</a></figcaption></figure>
+    <p class="note">この試作で検証したのは滑らかな一定D・radiation-only・固定SMRの1つの斜め3D modeです。variable opacity、flux limiter、gas結合、動的regridなどへの一般化は未検証です。二次式は実験用branchで有効化し、既定では無効です。</p>
+  </section>
+
+  <section><h2>再現資料とコード</h2>
+    <p><a href="REPORT.md">計算条件と検証結果</a> · <a href="plot_integrated.py">図3の作図script</a> · <a href="analyze_integrated.py">解析script</a> · <a href="results/regional.csv">領域別誤差</a></p>
+    <p class="small">試作source commit <code>b644e8d530796dad3a37ee0856331e2afb935edb</code>、src tree <code>233a29b4e8f5bba537aec4f206d24e0dbea2bc3b</code>。図と数値の保存commitは <code>24ea7b5a85f782949ee70553f83c8ac9f108d2fa</code>。法線ghostは <a href="../../../../src/bvals/bvals_refine.cpp">bvals_refine.cpp</a>、接線補間は <a href="../../../../src/utils/nrfld_face_reconstruction.hpp">nrfld_face_reconstruction.hpp</a>、共有face momentは <a href="../../../../src/nr_multigrid/NRFLD.cpp">NRFLD.cpp</a>。</p>
+  </section>
+  <p class="small">日本語表示用フォントはNoto Sans JPのsubsetです。文章に日本語の文字を追加した場合は <a href="make_explainer_font.py">make_explainer_font.py</a> で再生成できます。<a href="embedded_font_license.txt">フォントライセンス（SIL OFL 1.1）</a></p>
+</main></body></html>
