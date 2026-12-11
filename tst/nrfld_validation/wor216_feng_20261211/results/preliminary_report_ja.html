@@ -34,6 +34,9 @@ coarse/fineセルへ逆符号で入れ、共通fluxによる保存性を検査�
 この滑らかな2D条件ではQIFが必ず最小誤差にはならず、点値ではLIF Δが最小。
 セル平均ではQIF Πの適応式が最小だが、差は大きくない。
 どのSMRも同じ粗格子幅のuniformより誤差が小さく、全面fine uniformより大きい。</figcaption></figure>
+<p>この共通face fluxによるassembled matrixでは、LIF Δのみが体積重み付きで機械精度まで対称で、
+正の非対角係数も生じなかった。他候補には負の補間weightに由来する正の非対角係数がある。
+これはこの独立したcomposite operatorの性質であり、FengのFAS全体の性質を表すものではない。</p>
 <h2>三次元：局所face flux</h2>
 <p>既存WOR-216と同じ斜めFourier mode・格子・係数の局所oracle。
 境界faceに解析解を入れ、各補間式で得るsubface fluxを解析face-average fluxと比較。

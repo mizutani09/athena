@@ -127,6 +127,10 @@ def solve(n:int,method:str,formulation:str)->dict:
     wall=time.perf_counter()-start
     error=u-exact
     mass=abs(np.dot(volume,BETA*u-rhs))/sum(volume)
+    diffusion=a.copy();diffusion.setdiag(diffusion.diagonal()-BETA)
+    off=diffusion.copy();off.setdiag(np.zeros(count));off.eliminate_zeros()
+    asym=diffusion.multiply(volume[:,None]).tocsr()
+    asym=(asym-asym.T).tocsr()
     return {'root_n':n,'method':method,'formulation':formulation,
             'dof':count,'L1':float(np.dot(volume,abs(error))/sum(volume)),
             'L2':float(np.sqrt(np.dot(volume,error**2)/sum(volume))),
@@ -134,6 +138,10 @@ def solve(n:int,method:str,formulation:str)->dict:
             'mass_residual':float(mass),'min_u':float(min(u)),
             'max_true_residual':float(max(abs(a@u-rhs))),
             'constant_operator_error':float(max(abs(a@np.ones(count)-BETA))),
+            'positive_offdiagonal_max':float(max(0.,max(off.data))) if off.nnz else 0.,
+            'diagonal_dominance_margin_min':float(min(diffusion.diagonal()
+                -np.asarray(abs(off).sum(axis=1)).ravel())),
+            'volume_weighted_asymmetry_max':float(max(abs(asym.data))) if asym.nnz else 0.,
             'matrix_nnz':a.nnz,'solve_seconds':wall}
 
 
@@ -163,6 +171,8 @@ def solve_uniform(n:int,formulation:str)->dict:
                  np.concatenate(cols))),shape=(count,count)).tocsr()
     start=time.perf_counter();u=spsolve(a,rhs);wall=time.perf_counter()-start
     error=u-exact
+    diffusion=a.copy();diffusion.setdiag(diffusion.diagonal()-BETA)
+    off=diffusion.copy();off.setdiag(np.zeros(count));off.eliminate_zeros()
     return {'root_n':n,'method':'Uniform','formulation':formulation,
             'dof':count,'L1':float(np.mean(abs(error))),
             'L2':float(np.sqrt(np.mean(error**2))),
@@ -171,6 +181,10 @@ def solve_uniform(n:int,formulation:str)->dict:
             'min_u':float(min(u)),
             'max_true_residual':float(max(abs(a@u-rhs))),
             'constant_operator_error':float(max(abs(a@np.ones(count)-BETA))),
+            'positive_offdiagonal_max':0.,
+            'diagonal_dominance_margin_min':float(min(diffusion.diagonal()
+                -np.asarray(abs(off).sum(axis=1)).ravel())),
+            'volume_weighted_asymmetry_max':0.,
             'matrix_nnz':a.nnz,'solve_seconds':wall}
 
 

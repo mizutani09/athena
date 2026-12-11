@@ -43,6 +43,18 @@ physical face flux, from restriction/prolongation, and from Feng's FAS
 coarse-level force correction. Feng's mass correction must not be applied
 again to a flux already shared between fine and coarse cells.
 
+For an outward-normal flux on one coarse face of area `A_C` tiled by fine
+subfaces `s`, the conservative condition is
+`A_C F_C = sum_s A_s F_s`. If a Feng-style coarse zombie `Z_C` is used
+only to represent this flux through a coarse-grid difference
+`F_C = -M_C (Z_C-C)/H`, its required value is
+`Z_C = C - H sum_s(A_s F_s)/(A_C M_C)` (for `M_C>0`). Each `F_s`
+uses its own subface coefficient `M_s` and fine ghost; replacing them by
+an unweighted mean is wrong for variable coefficients. In our composite
+flux form the sum is inserted directly into the coarse residual, so no
+additional zombie or FAS mass correction is added. Feng's modified
+coarse force corrects a *different* FAS coarse equation.
+
 ## Independent stencil checks
 
 `stencil_moments.py` uses exact rational arithmetic and writes
@@ -103,6 +115,18 @@ N=16,32,64 and conserve the manufactured equation's integral to about
 accurate of these five on this mode. Therefore, neither higher stencil
 degree nor a lower local ghost error guarantees a lower global error.
 These are **independent solver** values, not Athena++ measurements.
+At N=64 the composite system has 17,920 unknowns; assembled nonzeros are
+89,824 for LIF Δ, 90,720 for little-Π, and 91,168 for each QIF trial.
+This small footprint difference does not establish MPI or MG runtime
+cost. The direct SciPy solve times in the CSV are diagnostic only.
+For this **specific direct-common-flux composite assembly** at N=64,
+LIF Δ has no positive off-diagonal entries and is volume-weighted
+symmetric to roundoff. The other four candidates have some positive
+off-diagonal entries and nonzero weighted asymmetry; see the CSV's
+`positive_offdiagonal_max` and `volume_weighted_asymmetry_max`.
+This is a structural caution, not evidence of an unstable eigenmode.
+It also does not contradict Feng's results, because their complete
+zombie/FAS construction and corner rules are not assembled here.
 
 ## 3D local face-flux oracle and reused Athena++ result
 
