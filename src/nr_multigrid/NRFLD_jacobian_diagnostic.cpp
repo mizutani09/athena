@@ -16,6 +16,7 @@
 #include "../linear_solver/linear_solver.hpp"
 #include "../task_list/nr_task_list.hpp"
 #include "../utils/nrfld_prototype_flags.hpp"
+#include "../utils/nrfld_face_reconstruction.hpp"
 
 namespace {
 constexpr int di[6]={-1,1,0,0,0,0};
@@ -176,6 +177,8 @@ void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
     s.nr->delta_u_=s.direction;
   }
   pschur_driver_->SynchronizeCorrectionBoundaries(stage_);
+  if (NRFLDFaceReconstruction::QuadraticNormalTrial())
+    SyncCorrectionFaceMoments();
   for (Saved &s:saved) s.direction=s.nr->delta_u_;
 
   const auto flags=std::cout.flags(); const auto precision=std::cout.precision();
