@@ -497,9 +497,12 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                 : (face==4 ? k==mb->ks : k==mb->ke));
             const Real correction=(NRFLDPrototype::TangentialReconstruction()
                                    && coarser[face] && at_face)
-                ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                    nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,
-                    mb,face,k,j,i) : 0.0;
+                ? (NRFLDFaceReconstruction::CoarseTangentTrial()
+                   ? NRFLDFaceReconstruction::CoarseTangentialOffset(
+                       nr->NewtonRaphson::coarse_u_,mb,face,k,j,i)
+                   : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                       nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,
+                       mb,face,k,j,i)) : 0.0;
             moment(2*face,k,j,i) = d;
             if (NRFLDPrototype::CenteredFaceTrial() && coarser[face]
                 && moment_neighbor_level[face]>=0
