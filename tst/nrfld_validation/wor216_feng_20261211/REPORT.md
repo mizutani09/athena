@@ -401,6 +401,9 @@ The smooth 10× variable-coefficient pilot, main SMR, uniform controls,
 and excluded local pre-step failure are archived there as
 `raw/wor216_feng_varcoeff10_raw_20261211.tar.gz` (SHA-256
 `431e9e48f084bccb864c41d739390bfee999224c0d83010055bf19b2d0373d8e`).
+The analogous smooth 100× series is archived as
+`raw/wor216_feng_varcoeff100_raw_20261211.tar.gz` (SHA-256
+`c17604f63e8bdd27cac820c99808b3343af3667521e29682cd261f864fe1ae2e`).
 
 `plot_2d_error_maps.py` also saves the N64 signed 2D cell-average error
 map and region-wise L1 contributions. The coarse and fine regions each
@@ -582,6 +585,53 @@ An attempted one-rank local pilot using an older local generated
 requires an even ghost count for mesh refinement. It is excluded from
 all results. The XD runs used `NGHOST=2` and are the accepted data.
 
+### Smooth 100× variable opacity: the higher-order gain disappears
+
+Using the same experimental binary, waveform, mesh, solver thresholds,
+fixed timestep sequence and `interface_width=0.05`, we changed only
+`density_high` from 10 to 100. Output `sigma_R` spans approximately
+`1.6134e4`–`1.5998e6`. Slurm 362643 was the one-step pilot,
+362644 the 12-step four-method SMR study, and 362645 the uniform
+N32/N64/N128 controls. All completed without solver failure. The four
+SMR runs have saved final Er minimum `0.9500405`, total Er relative
+drift ≤`2.90e-16`, and maximum logged true linear relative residual
+≤`1.15e-11`. FGMRES totals for current/little-Π/QIF Π/QIF Λ are
+`36/36/60/72`. Uniform controls also converged in all 12 steps,
+with final Er >`0.95001`, energy drift ≤`2.90e-16`, and true linear
+relative residual ≤`1.93e-12`.
+
+The same conservative reference analysis gives the following global
+L1 differences from uniform N128; initial Er cell averages agree to
+`4.44e-16` after remapping:
+
+| Grid and method | L1 vs uniform N128 | Mean L1 in refined half | Mean L1 outside refined half |
+|---|---:|---:|---:|
+| Uniform N32 | 4.06376e-6 | 2.72057e-7 | 7.85546e-6 |
+| SMR current | 6.70038e-6 | 2.71426e-7 | 1.31293e-5 |
+| SMR little-Π | 6.69029e-6 | 2.51239e-7 | 1.31293e-5 |
+| SMR QIF Π | 6.66776e-6 | 2.27622e-7 | 1.31079e-5 |
+| SMR QIF Λ | 6.65829e-6 | 2.18173e-7 | 1.30984e-5 |
+| Uniform N64 | 8.99742e-7 | 5.35200e-8 | 1.74596e-6 |
+
+The QIF trials reduce current global L1 by just 0.49–0.63%; all four
+SMR methods remain above uniform N32. The refined half has much lower
+mean error, and the unrefined half dominates global L1. The interface
+band occupies 25% of volume and contributes about 21% of SMR L1;
+unlike the high-R case, it is not the dominant spatial region. This
+explains why improving only the interface interpolation has little
+effect on the global metric at 100×. The coefficient is still smooth;
+an abrupt material jump has not been qualified. The numerical N128
+reference has finite error. Its N64-to-N128 L1 difference is
+`8.99742e-7`; the separately reported two-grid Richardson estimate
+preserves the same ordering. The observed current-to-QIF Λ global
+change is only `4.21e-8`, far below the N64-to-N128 uniform difference;
+this subpercent result is **not** strong evidence of a practical
+accuracy gain. The contrast comparison is in
+`figure_athena_varcoeff10_100_reference.pdf` and
+`athena_varcoeff100_uniform_reference.csv`. Inputs, binary/source SHA,
+rank-0 logs, HDF hashes, and Slurm records are in
+`results/provenance/variable_coeff100/`.
+
 ## Reproduction and status
 
 Run these with the system Python packages NumPy 2.3.5, SciPy 1.16.3,
@@ -604,6 +654,7 @@ python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_
 python3 analyze_variable_limiter_pilot.py --runs /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --out results/athena_variable_limiter_highR_pilot.csv
 python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_limiter_highR_n32 --output results/athena_highR_uniform_reference.csv
 python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff10_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff10_main_n32 --final-time 0.003 --output results/athena_varcoeff10_uniform_reference.csv
+python3 analyze_highR_reference.py --uniform-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff100_uniform --smr-root /home/kosuke/simulation/wor216_feng_runs_20261211/variable_coeff100_main_n32 --final-time 0.003 --output results/athena_varcoeff100_uniform_reference.csv
 ```
 
 `results/preliminary_report_ja.html` embeds the generated PNG figures and

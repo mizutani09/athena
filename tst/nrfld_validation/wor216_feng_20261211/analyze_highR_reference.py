@@ -61,6 +61,8 @@ def compare(directory: Path, ref64: np.ndarray, ref128: np.ndarray,
     sums = {name: [0., 0., 0.] for name in ("N128", "Richardson")}
     band_abs = 0.
     band_volume = 0.
+    refined_region_abs = 0.
+    refined_region_volume = 0.
     volume_total = 0.
     minimum = float("inf")
     with h5py.File(paths[snapshot_index]) as h:
@@ -83,6 +85,9 @@ def compare(directory: Path, ref64: np.ndarray, ref128: np.ndarray,
             band = (abs(centers_x - .25) <= .0625) | (abs(centers_x - .75) <= .0625)
             band_abs += float(np.abs(value - r128)[:, :, band].sum() * vol)
             band_volume += int(band.sum()) * value.shape[0] * value.shape[1] * vol
+            refined = (centers_x > .25) & (centers_x < .75)
+            refined_region_abs += float(np.abs(value - r128)[:, :, refined].sum() * vol)
+            refined_region_volume += int(refined.sum()) * value.shape[0] * value.shape[1] * vol
             for key, ref in estimates.items():
                 difference = abs(value - ref)
                 sums[key][0] += float(difference.sum() * vol)
@@ -100,6 +105,12 @@ def compare(directory: Path, ref64: np.ndarray, ref128: np.ndarray,
     row["outside_band_L1_mean_vs_N128"] = (
         sums["N128"][0] - band_abs) / (volume_total - band_volume)
     row["interface_band_fraction_of_global_L1_vs_N128"] = band_abs / sums["N128"][0]
+    row["refined_region_volume_fraction"] = refined_region_volume / volume_total
+    row["refined_region_L1_mean_vs_N128"] = refined_region_abs / refined_region_volume
+    row["outside_refined_region_L1_mean_vs_N128"] = (
+        sums["N128"][0] - refined_region_abs) / (volume_total - refined_region_volume)
+    row["refined_region_fraction_of_global_L1_vs_N128"] = (
+        refined_region_abs / sums["N128"][0])
     return row
 
 
@@ -130,7 +141,7 @@ def main() -> None:
         row["initial_Linf_vs_N128"] = initial["Linf_vs_N128"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="") as f:
-        w = csv.DictWriter(f, rows[0].keys())
+        w = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     for row in rows:

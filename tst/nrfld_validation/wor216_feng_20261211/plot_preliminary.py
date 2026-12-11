@@ -375,6 +375,32 @@ def main():
         fig.tight_layout()
         save(fig,'figure_athena_varcoeff10_reference')
 
+    varcoeff100_reference=None
+    if (OUT/'athena_varcoeff100_uniform_reference.csv').exists():
+        varcoeff100_reference=load('athena_varcoeff100_uniform_reference.csv')
+        data10={r['case']:r for r in varcoeff_reference}
+        data100={r['case']:r for r in varcoeff100_reference}
+        order=['uniform_N32','smr_current','smr_littlepi',
+               'smr_qif_pi','smr_qif_lambda','uniform_N64']
+        names=['Uniform N32','SMR current','SMR little-Π',
+               'SMR QIF Π','SMR QIF Λ','Uniform N64']
+        fig,axs=plt.subplots(1,2,figsize=(11.3,4.0),sharey=True)
+        for ax,contrast,data in zip(axs,(10,100),(data10,data100)):
+            x=np.arange(len(order))
+            ax.semilogy(x,[float(data[k]['L1_vs_N128']) for k in order],
+                        marker='o',linestyle='none',color='C0',
+                        label='vs uniform N128')
+            ax.semilogy(x,[float(data[k]['L1_vs_Richardson']) for k in order],
+                        marker='s',fillstyle='none',linestyle='none',color='C3',
+                        label='vs Richardson estimate')
+            ax.set_xticks(x,names,rotation=34,ha='right',fontsize=8)
+            ax.set(title=f'Smooth opacity contrast {contrast}×')
+            ax.grid(axis='y',which='both',alpha=.25)
+        axs[0].set_ylabel('Global volume-weighted absolute L1 difference')
+        axs[0].legend(fontsize=8,loc='lower left')
+        fig.tight_layout()
+        save(fig,'figure_athena_varcoeff10_100_reference')
+
     html='''<!doctype html><html lang="ja"><meta charset="utf-8">
 <title>WOR-216 Feng比較：独立試験の中間報告</title>
 <style>body{font-family:system-ui,sans-serif;line-height:1.7;max-width:1050px;
@@ -639,6 +665,34 @@ N128から各SMRセルへの体積平均によるErのL1差を示す。
 高Rの一定opacity試験とは改善幅が異なり、高次stencilの一律な優位性はない。
 全runは収束し、保存した初期・最終Erは正。一般AMR corner/edgeと
 不連続係数についての結論は出していない。</p>'''
+        html=html.replace('<h2>現時点の判断</h2>',
+                          supplement+'<h2>現時点の判断</h2>')
+    if varcoeff100_reference is not None:
+        data={r['case']:r for r in varcoeff100_reference}
+        methods=[('uniform_N32','Uniform N32'),('smr_current','SMR current'),
+                 ('smr_littlepi','SMR little-Π'),('smr_qif_pi','SMR QIF Π'),
+                 ('smr_qif_lambda','SMR QIF Λ'),('uniform_N64','Uniform N64')]
+        entries=''.join(f'<tr><td>{label}</td>'
+                        f'<td>{float(data[key]["L1_vs_N128"]):.3e}</td>'
+                        f'<td>{float(data[key]["refined_region_L1_mean_vs_N128"]):.3e}</td>'
+                        f'<td>{float(data[key]["outside_refined_region_L1_mean_vs_N128"]):.3e}</td></tr>'
+                        for key,label in methods)
+        supplement='''<h2>100倍contrastへの拡張</h2>
+<p>10倍と同じ滑らかなtanh密度分布・時刻・solver設定を保ち、
+内側密度のみ100へ変更した。出力σRは約1.61×10⁴～1.60×10⁶。
+1-step pilot、SMR 4方式の12-step、uniform N32/64/128の12-stepがすべて収束。
+初期Erのセル平均はuniform N128に対し最大4.44×10⁻¹⁶で一致。</p>
+<figure><img src="figure_athena_varcoeff10_100_reference.png"><figcaption>
+10倍と100倍のglobal Er L1差を同じ縦軸で比較。各panel内でuniform N128と
+二次Richardson推定の二つの数値参照を示す。正確な解析解ではない。</figcaption></figure>
+<table><tr><th>100倍の格子・方式</th><th>global L1 vs N128</th>
+<th>refined内の平均絶対差</th><th>refined外の平均絶対差</th></tr>'''+entries+'''</table>
+<p>100倍ではQIFによるglobal改善は1%未満。refined内はQIFで改善しても、
+非refined半領域の誤差約1.31×10⁻⁵がglobal値を支配する。
+体積25%の界面帯の寄与は約21%で、10倍ケースの約61–63%と異なる。
+高次界面補間だけで全体誤差を解決できる条件ではない。
+現行とQIF Λのglobal差4.21×10⁻⁸はuniform N64/N128間の差8.997×10⁻⁷より小さく、
+この小幅な改善だけで実用方式を選ぶ根拠にはならない。</p>'''
         html=html.replace('<h2>現時点の判断</h2>',
                           supplement+'<h2>現時点の判断</h2>')
     # Embed every figure so one downloaded HTML file works offline.
