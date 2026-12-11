@@ -785,12 +785,19 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int cj=pmb->cjs+(j-pmb->js)/2;
         const int face=nb.ni.ox1<0 ? 0 : 1;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? (NRFLDFaceReconstruction::CoarseTangentTrial()
+            ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
+                 || NRFLDFaceReconstruction::CubicNormalTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,k,j,fi)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,j,fi)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+          const int inner=fi-nb.ni.ox1;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,k,j,fi);
+          fine(k,j,gi)=0.7*(coarse(ck,cj,ci)+correction)-0.05*second
+                       +0.475*fine(k,j,fi)-0.125*fine(k,j,inner);
+        } else if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
           const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
               fine,pmb,face,k,j,fi,1);
           const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
@@ -820,12 +827,19 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int ci=pmb->cis+(i-pmb->is)/2;
         const int face=nb.ni.ox2<0 ? 2 : 3;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? (NRFLDFaceReconstruction::CoarseTangentTrial()
+            ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
+                 || NRFLDFaceReconstruction::CubicNormalTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,k,fj,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,fj,i)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+          const int inner=fj-nb.ni.ox2;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,k,fj,i);
+          fine(k,gj,i)=0.7*(coarse(ck,cj,ci)+correction)-0.05*second
+                       +0.475*fine(k,fj,i)-0.125*fine(k,inner,i);
+        } else if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
           const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
               fine,pmb,face,k,fj,i,1);
           const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(
@@ -855,12 +869,19 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int ci=pmb->cis+(i-pmb->is)/2;
         const int face=nb.ni.ox3<0 ? 4 : 5;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? (NRFLDFaceReconstruction::CoarseTangentTrial()
+            ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
+                 || NRFLDFaceReconstruction::CubicNormalTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,fk,j,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,fk,j,i)) : 0.0;
-        if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
+        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+          const int inner=fk-nb.ni.ox3;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,fk,j,i);
+          fine(gk,j,i)=0.7*(coarse(ck,cj,ci)+correction)-0.05*second
+                       +0.475*fine(fk,j,i)-0.125*fine(inner,j,i);
+        } else if (NRFLDFaceReconstruction::FengQIFLambdaTrial()) {
           const Real f1=NRFLDFaceReconstruction::FengQIFLambdaFine(
               fine,pmb,face,fk,j,i,1);
           const Real f2=NRFLDFaceReconstruction::FengQIFLambdaFine(

@@ -29,8 +29,16 @@ inline bool FengQIFLambdaTrial() {
   return enabled;
 }
 
+// Verification-only cell-average cubic-normal stencil: two coarse and two
+// fine averages.  Requires the second coarse normal ghost layer (NGHOST>=2).
+inline bool CubicNormalTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_CUBIC_NORMAL") != nullptr;
+  return enabled;
+}
+
 inline bool HighOrderNormalTrial() {
-  return QuadraticNormalTrial() || FengQIFPiTrial() || FengQIFLambdaTrial();
+  return QuadraticNormalTrial() || FengQIFPiTrial() || FengQIFLambdaTrial()
+      || CubicNormalTrial();
 }
 
 inline Real CoarseReference(const AthenaArray<Real> &coarse,
@@ -90,7 +98,7 @@ inline Real FengQIFLambdaFine(const AthenaArray<Real> &fine,
 // the tangential center of one fine subface.  Opposite offsets sum to zero.
 inline Real CoarseTangentialOffset(const AthenaArray<Real> &coarse,
                                   const MeshBlock *mb, int face,
-                                  int k, int j, int i) {
+                                  int k, int j, int i, int depth=1) {
   const int ck=mb->cks+(k-mb->ks)/2;
   const int cj=mb->cjs+(j-mb->js)/2;
   const int ci=mb->cis+(i-mb->is)/2;
@@ -98,24 +106,40 @@ inline Real CoarseTangentialOffset(const AthenaArray<Real> &coarse,
   const int sj=((j-mb->js)&1) ? 1 : -1;
   const int si=((i-mb->is)&1) ? 1 : -1;
   if (face < 2) {
-    const int normal=(face==0 ? mb->cis-1 : mb->cie+1);
+    const int normal=(face==0 ? mb->cis-depth : mb->cie+depth);
     return sj*(coarse(0,ck,cj+1,normal)-coarse(0,ck,cj-1,normal))/8.0
          + sk*(coarse(0,ck+1,cj,normal)-coarse(0,ck-1,cj,normal))/8.0
          + sj*sk*(coarse(0,ck+1,cj+1,normal)-coarse(0,ck+1,cj-1,normal)
                  -coarse(0,ck-1,cj+1,normal)+coarse(0,ck-1,cj-1,normal))/64.0;
   }
   if (face < 4) {
-    const int normal=(face==2 ? mb->cjs-1 : mb->cje+1);
+    const int normal=(face==2 ? mb->cjs-depth : mb->cje+depth);
     return si*(coarse(0,ck,normal,ci+1)-coarse(0,ck,normal,ci-1))/8.0
          + sk*(coarse(0,ck+1,normal,ci)-coarse(0,ck-1,normal,ci))/8.0
          + si*sk*(coarse(0,ck+1,normal,ci+1)-coarse(0,ck+1,normal,ci-1)
                  -coarse(0,ck-1,normal,ci+1)+coarse(0,ck-1,normal,ci-1))/64.0;
   }
-  const int normal=(face==4 ? mb->cks-1 : mb->cke+1);
+  const int normal=(face==4 ? mb->cks-depth : mb->cke+depth);
   return si*(coarse(0,normal,cj,ci+1)-coarse(0,normal,cj,ci-1))/8.0
        + sj*(coarse(0,normal,cj+1,ci)-coarse(0,normal,cj-1,ci))/8.0
        + si*sj*(coarse(0,normal,cj+1,ci+1)-coarse(0,normal,cj+1,ci-1)
                -coarse(0,normal,cj-1,ci+1)+coarse(0,normal,cj-1,ci-1))/64.0;
+}
+
+inline Real CubicSecondCoarseValue(const AthenaArray<Real> &coarse,
+                                  const MeshBlock *mb, int face,
+                                  int k, int j, int i) {
+  const int ck=mb->cks+(k-mb->ks)/2;
+  const int cj=mb->cjs+(j-mb->js)/2;
+  const int ci=mb->cis+(i-mb->is)/2;
+  Real value;
+  if (face==0) value=coarse(0,ck,cj,mb->cis-2);
+  else if (face==1) value=coarse(0,ck,cj,mb->cie+2);
+  else if (face==2) value=coarse(0,ck,mb->cjs-2,ci);
+  else if (face==3) value=coarse(0,ck,mb->cje+2,ci);
+  else if (face==4) value=coarse(0,mb->cks-2,cj,ci);
+  else value=coarse(0,mb->cke+2,cj,ci);
+  return value+CoarseTangentialOffset(coarse,mb,face,k,j,i,2);
 }
 
 inline Real CoarseReference(const AthenaArray<Real> &coarse,
