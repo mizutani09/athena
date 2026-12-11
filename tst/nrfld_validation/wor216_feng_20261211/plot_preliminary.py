@@ -128,6 +128,32 @@ def main():
     ax.legend()
     save(fig,'figure_qi_flux_mismatch')
 
+    fig,axs=plt.subplots(1,2,figsize=(10.2,3.7),sharey=True)
+    for ax,contrast in zip(axs,[10,100]):
+        variable2d=load(f'helmholtz_2d_variable{contrast}.csv')
+        for method in ('LIF_Delta','LIF_littlePi','QIF_Lambda','QIF_Pi',
+                       'QI_Lambda_nonconservative'):
+            data=sorted((r for r in variable2d if r['method']==method),
+                        key=lambda r:int(r['root_n']))
+            ax.loglog([int(r['root_n']) for r in data],
+                      [float(r['L1']) for r in data],marker='o',
+                      linestyle='--' if method=='QI_Lambda_nonconservative'
+                                else '-',label=labels[method])
+        for multiplier,label,style in [(1,'Uniform, same coarse h','--'),
+                                       (2,'Uniform, same finest h',':')]:
+            data=sorted((r for r in variable2d if r['method']==
+                         f"Uniform_N{multiplier*int(r['root_n'])}"),
+                        key=lambda r:int(r['root_n']))
+            ax.loglog([int(r['root_n']) for r in data],
+                      [float(r['L1']) for r in data],color='black',
+                      linestyle=style,marker='.',label=label)
+        ax.set(xlabel='Root-grid resolution N',
+               title=f'Smooth D(x), max/min={contrast}×')
+        ax.grid(True,which='both',alpha=.25)
+    axs[0].set_ylabel('Global absolute L1 error (point value)')
+    axs[1].legend(fontsize=7,loc='upper right')
+    save(fig,'figure_2d_variable_coefficient')
+
     oracle=load('face_oracle_3d.csv')
     variants=['LIF_Delta_additive','LIF_littlePi_tensor','QIF_Lambda_diagonal',
               'QIF_Pi_tensor','QIF_Pi_cellavg_adapted']
@@ -256,6 +282,11 @@ N=32→64のL1収束は約一次に落ちる。</figcaption></figure>
 局所では一致せず、格子を倍にすると差は概ね半分になる。今回の対称Fourier modeでは正負が打ち消し、
 領域全体のsigned mass defectだけを見ると約10⁻¹²以下になる。局所の保存破れを隠すため、
 faceごとの絶対差を評価した。</figcaption></figure>
+<figure><img src="figure_2d_variable_coefficient.png"><figcaption>
+滑らかな周期的D(x)=exp[ln(contrast) sin²(2πx)]の10倍・100倍係数を持つpoint-value製造解。
+全方式で解は正、保存的方式は二次に近い収束だが、このモードではSMRの誤差が
+同じ粗幅のuniformより大きい。LIF Δが最小で、高次ghost補間が最良とは限らない。
+これは独立Helmholtz solverの結果で、非線形FLDの結論ではない。</figcaption></figure>
 <h2>三次元：局所face flux</h2>
 <p>既存WOR-216と同じ斜めFourier mode・格子・係数の局所oracle。
 境界faceに解析解を入れ、各補間式で得るsubface fluxを解析face-average fluxと比較。

@@ -27,11 +27,22 @@ BETA=1.
 D=1.
 
 
-def solve(n:int,method:str,formulation:str)->dict:
+def diffusivity(x:float|np.ndarray,contrast:float)->tuple[np.ndarray,np.ndarray]:
+    x=np.asarray(x)
+    if contrast==1.:
+        return np.ones_like(x),np.zeros_like(x)
+    power=np.log(contrast)*np.sin(2*np.pi*x)**2
+    d=np.exp(power)
+    return d,d*np.log(contrast)*2*np.pi*np.sin(4*np.pi*x)
+
+
+def solve(n:int,method:str,formulation:str,contrast:float=1.)->dict:
     if n<16 or n%4 or method not in METHODS:
         raise ValueError((n,method))
     if formulation not in ('point','cell_average'):
         raise ValueError(formulation)
+    if contrast!=1. and formulation!='point':
+        raise ValueError('variable-coefficient cell-average RHS not implemented')
     H=1/n; h=H/2; ny0=round(LY*n); ny1=2*ny0
     if ny0!=LY*n:raise ValueError('lateral extent must fit whole coarse cells')
     left_n=n//4; fine_n=n; right_n=n//4
@@ -55,10 +66,12 @@ def solve(n:int,method:str,formulation:str)->dict:
     volume=width**2
     I=[];J=[];V=[]
 
-    def flux(a:dict[int,float],b:dict[int,float],spacing:float)->dict[int,float]:
+    def flux(a:dict[int,float],b:dict[int,float],spacing:float,
+             face_x:float)->dict[int,float]:
         out:dict[int,float]={}
-        for q,w in a.items():out[q]=out.get(q,0.)+D*w/spacing
-        for q,w in b.items():out[q]=out.get(q,0.)-D*w/spacing
+        coefficient=float(diffusivity(face_x,contrast)[0])
+        for q,w in a.items():out[q]=out.get(q,0.)+coefficient*w/spacing
+        for q,w in b.items():out[q]=out.get(q,0.)-coefficient*w/spacing
         return out
 
     def add_face(left:int,right:int,coeff:dict[int,float],area:float)->None:
@@ -81,20 +94,23 @@ def solve(n:int,method:str,formulation:str)->dict:
             # Right coarse neighbor, including the periodic outer seam.
             if i<left_n-1 or 3*n//4<=i<n-1:
                 right=c(i+1,j)
-                add_face(left,right,flux({left:1.},{right:1.},H),H)
+                add_face(left,right,flux({left:1.},{right:1.},H,
+                                         (i+1)*H),H)
             elif i==n-1:
                 right=c(0,j)
-                add_face(left,right,flux({left:1.},{right:1.},H),H)
+                add_face(left,right,flux({left:1.},{right:1.},H,1.),H)
             right=c(i,j+1)
-            add_face(left,right,flux({left:1.},{right:1.},H),H)
+            add_face(left,right,flux({left:1.},{right:1.},H,(i+.5)*H),H)
     for i in range(fine_n):
         for j in range(ny1):
             left=f(i,j)
             if i<fine_n-1:
                 right=f(i+1,j)
-                add_face(left,right,flux({left:1.},{right:1.},h),h)
+                add_face(left,right,flux({left:1.},{right:1.},h,
+                                         .25+(i+1)*h),h)
             right=f(i,j+1)
-            add_face(left,right,flux({left:1.},{right:1.},h),h)
+            add_face(left,right,flux({left:1.},{right:1.},h,
+                                     .25+(i+.5)*h),h)
 
     def ghost(coarse_i:int,fine_i:int,fine_next_i:int,jf:int)->dict[int,float]:
         jc=jf//2; s=1 if jf%2 else -1
@@ -125,17 +141,17 @@ def solve(n:int,method:str,formulation:str)->dict:
 
     for j in range(ny1):
         left=c(left_n-1,j//2);right=f(0,j)
-        fine_coeff=flux(ghost(left_n-1,0,1,j),{right:1.},h)
+        fine_coeff=flux(ghost(left_n-1,0,1,j),{right:1.},h,.25)
         if method=='QI_Lambda_nonconservative':
-            coarse_coeff=flux({left:1.},zombie(0,1,j),H)
+            coarse_coeff=flux({left:1.},zombie(0,1,j),H,.25)
             add_biflux(left,right,coarse_coeff,fine_coeff,h)
         else:
             add_face(left,right,fine_coeff,h)
         left=f(fine_n-1,j);right=c(3*n//4,j//2)
         fine_coeff=flux({left:1.},ghost(3*n//4,fine_n-1,
-                                         fine_n-2,j),h)
+                                         fine_n-2,j),h,.75)
         if method=='QI_Lambda_nonconservative':
-            coarse_coeff=flux(zombie(fine_n-1,fine_n-2,j),{right:1.},H)
+            coarse_coeff=flux(zombie(fine_n-1,fine_n-2,j),{right:1.},H,.75)
             add_biflux(left,right,fine_coeff,coarse_coeff,h)
         else:
             add_face(left,right,fine_coeff,h)
@@ -145,7 +161,9 @@ def solve(n:int,method:str,formulation:str)->dict:
     factor=(np.sinc(KX*width/(2*np.pi))*np.sinc(KY*width/(2*np.pi))
             if formulation=='cell_average' else np.ones(count))
     exact=1+AMP*factor*np.cos(phase)
-    rhs=BETA+(BETA+D*(KX**2+KY**2))*AMP*factor*np.cos(phase)
+    coeff,derivative=diffusivity(x,contrast)
+    rhs=BETA+AMP*factor*((BETA+coeff*(KX**2+KY**2))*np.cos(phase)
+                           +derivative*KX*np.sin(phase))
     start=time.perf_counter()
     u=spsolve(a,rhs)
     wall=time.perf_counter()-start
@@ -157,15 +175,15 @@ def solve(n:int,method:str,formulation:str)->dict:
             return sum(weight*u[q] for q,weight in coeff.items())
         for j in range(ny1):
             C=c(left_n-1,j//2);F=f(0,j)
-            fg=value(flux(ghost(left_n-1,0,1,j),{F:1.},h))
-            cg=value(flux({C:1.},zombie(0,1,j),H))
+            fg=value(flux(ghost(left_n-1,0,1,j),{F:1.},h,.25))
+            cg=value(flux({C:1.},zombie(0,1,j),H,.25))
             difference=cg-fg
             mismatch_abs+=h*abs(difference)
             mismatch_signed+=h*difference
             mismatch_max=max(mismatch_max,abs(difference))
             F=f(fine_n-1,j);C=c(3*n//4,j//2)
-            fg=value(flux({F:1.},ghost(3*n//4,fine_n-1,fine_n-2,j),h))
-            cg=value(flux(zombie(fine_n-1,fine_n-2,j),{C:1.},H))
+            fg=value(flux({F:1.},ghost(3*n//4,fine_n-1,fine_n-2,j),h,.75))
+            cg=value(flux(zombie(fine_n-1,fine_n-2,j),{C:1.},H,.75))
             difference=cg-fg
             mismatch_abs+=h*abs(difference)
             mismatch_signed+=h*difference
@@ -175,6 +193,7 @@ def solve(n:int,method:str,formulation:str)->dict:
     asym=diffusion.multiply(volume[:,None]).tocsr()
     asym=(asym-asym.T).tocsr()
     return {'root_n':n,'method':method,'formulation':formulation,
+            'diffusivity_contrast':contrast,
             'dof':count,'L1':float(np.dot(volume,abs(error))/sum(volume)),
             'L2':float(np.sqrt(np.dot(volume,error**2)/sum(volume))),
             'Linf':float(max(abs(error))),
@@ -191,10 +210,12 @@ def solve(n:int,method:str,formulation:str)->dict:
             'matrix_nnz':a.nnz,'solve_seconds':wall}
 
 
-def solve_uniform(n:int,formulation:str)->dict:
+def solve_uniform(n:int,formulation:str,contrast:float=1.)->dict:
     """Periodic Cartesian control with N cells across x and LY*N across y."""
     ny=round(LY*n)
     if ny!=LY*n:raise ValueError(n)
+    if contrast!=1. and formulation!='point':
+        raise ValueError('variable-coefficient cell-average RHS not implemented')
     h=1/n
     count=n*ny
     xx=(np.arange(n)+.5)*h
@@ -204,15 +225,23 @@ def solve_uniform(n:int,formulation:str)->dict:
     factor=(np.sinc(KX*h/(2*np.pi))*np.sinc(KY*h/(2*np.pi))
             if formulation=='cell_average' else 1.)
     exact=(1+AMP*factor*np.cos(phase)).ravel()
-    rhs=(BETA+(BETA+D*(KX**2+KY**2))*AMP*factor*np.cos(phase)).ravel()
+    coeff,derivative=diffusivity(x,contrast)
+    rhs=(BETA+AMP*factor*((BETA+coeff*(KX**2+KY**2))*np.cos(phase)
+                            +derivative*KX*np.sin(phase))).ravel()
     # Four periodic nearest-neighbour entries per row, with the same
     # finite-volume face flux convention as the composite operator.
     ids=np.arange(count).reshape((n,ny))
-    rows=[ids.ravel()];cols=[ids.ravel()];vals=[np.full(count,BETA+4*D/h**2)]
+    rows=[];cols=[];vals=[]
+    diagonal=np.full((n,ny),BETA)
     for shift,axis in ((1,0),(-1,0),(1,1),(-1,1)):
+        face_x=(x+(h/2 if shift==-1 else -h/2)
+                if axis==0 else x)
+        face_coefficient=diffusivity(face_x,contrast)[0]/h**2
+        diagonal+=face_coefficient
         rows.append(ids.ravel())
         cols.append(np.roll(ids,shift,axis=axis).ravel())
-        vals.append(np.full(count,-D/h**2))
+        vals.append(-face_coefficient.ravel())
+    rows.append(ids.ravel());cols.append(ids.ravel());vals.append(diagonal.ravel())
     a=coo_matrix((np.concatenate(vals),(np.concatenate(rows),
                  np.concatenate(cols))),shape=(count,count)).tocsr()
     start=time.perf_counter();u=spsolve(a,rhs);wall=time.perf_counter()-start
@@ -220,6 +249,7 @@ def solve_uniform(n:int,formulation:str)->dict:
     diffusion=a.copy();diffusion.setdiag(diffusion.diagonal()-BETA)
     off=diffusion.copy();off.setdiag(np.zeros(count));off.eliminate_zeros()
     return {'root_n':n,'method':'Uniform','formulation':formulation,
+            'diffusivity_contrast':contrast,
             'dof':count,'L1':float(np.mean(abs(error))),
             'L2':float(np.sqrt(np.mean(error**2))),
             'Linf':float(max(abs(error))),
@@ -241,19 +271,20 @@ def main()->None:
     parser=argparse.ArgumentParser()
     parser.add_argument('--resolutions',nargs='+',type=int,default=[16,32,64])
     parser.add_argument('--formulations',nargs='+',default=['point','cell_average'])
+    parser.add_argument('--contrast',type=float,default=1.)
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     rows=[]
     for formulation in args.formulations:
         for n in args.resolutions:
             for resolution in (n,2*n):
-                row=solve_uniform(resolution,formulation)
+                row=solve_uniform(resolution,formulation,args.contrast)
                 row['root_n']=n
                 row['method']=f'Uniform_N{resolution}'
                 rows.append(row)
                 print(formulation,n,row['method'],'L1',f"{row['L1']:.6e}",flush=True)
             for method in METHODS:
-                row=solve(n,method,formulation)
+                row=solve(n,method,formulation,args.contrast)
                 rows.append(row)
                 print(formulation,n,method,'L1',f"{row['L1']:.6e}",
                       'mass',f"{row['mass_residual']:.2e}",

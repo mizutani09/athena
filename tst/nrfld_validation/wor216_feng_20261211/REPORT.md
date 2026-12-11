@@ -247,6 +247,23 @@ unresolved at those N and its manufactured-solution error is very large;
 the experiment is a structural robustness diagnostic, not an accuracy
 recommendation for the unresolved physical problem.
 
+An additional **point-value** 2D manufactured test uses smooth periodic
+`D(x)=exp[ln(c) sin²(2πx)]`, `c=10` and `100`, with the same oblique
+solution and domain as the constant-D slab. Each coarse/fine subface
+uses the same physical `D_face` on both sides. The source contains the
+analytic `D'(x) ∂_x u` term; the variable-D *cell-average* source was
+not derived and is intentionally not run. At root N=64, for c=10,
+LIF Δ/QIF Λ/QIF Π L1 values are
+`1.07058e-4 / 1.20425e-4 / 1.20447e-4`; uniform with the same coarse
+width is `2.00346e-5`. For c=100 they are
+`2.94307e-4 / 3.14863e-4 / 3.14894e-4`, versus coarse uniform
+`7.03644e-5`. Across N=16,32,64, all conservative methods remain
+roughly second order, and all solutions remain positive on this smooth
+test. The higher-order ghost formulas do **not** improve global error
+here; LIF Δ is the lowest-error composite candidate. These numbers
+measure a particular high-contrast coefficient profile and a point-
+value Helmholtz operator. They cannot yet rank nonlinear FLD choices.
+
 ## Reproduction and status
 
 Run these with the system Python packages NumPy 2.3.5, SciPy 1.16.3,
@@ -256,6 +273,8 @@ SymPy 1.14.0, Matplotlib 3.10.7 (double precision):
 python3 stencil_moments.py
 python3 feng_1d_helmholtz.py --output results/table1_reproduction.csv
 python3 feng_2d_slab_helmholtz.py --output results/helmholtz_2d_slab.csv
+python3 feng_2d_slab_helmholtz.py --resolutions 16 32 64 --formulations point --contrast 10 --output results/helmholtz_2d_variable10.csv
+python3 feng_2d_slab_helmholtz.py --resolutions 16 32 64 --formulations point --contrast 100 --output results/helmholtz_2d_variable100.csv
 python3 feng_3d_face_oracle.py
 python3 variable_coefficient_1d.py
 python3 plot_preliminary.py
