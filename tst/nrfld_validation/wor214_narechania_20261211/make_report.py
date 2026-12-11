@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Self-contained Japanese report and publication-style discussion figures."""
+import base64, csv, html, json, sys
+from pathlib import Path
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from nrfld_validation.io import read_athdf
+from narechania_reference import STATES,RHO,C0,BN,K,modes,PUBLISHED
+
+HERE=Path(__file__).resolve().parent
+ROOT=Path('/home/kosuke/simulation/wor214_narechania_runs_20261211')
+PALETTE={'strong_fast':'#0072B2','strong_slow':'#D55E00',
+         'weak_fast':'#009E73','weak_slow':'#CC79A7','alfven':'#555555'}
+plt.rcParams.update({'font.family':'Liberation Serif','font.size':12,
+                     'axes.labelsize':13,'axes.titlesize':13,'axes.linewidth':1.0,
+                     'xtick.labelsize':11,'ytick.labelsize':11,
+                     'lines.linewidth':2.0,'lines.markersize':5,
+                     'legend.fontsize':10.5,'pdf.fonttype':42,'ps.fonttype':42,
+                     'savefig.dpi':180})
+rows=list(csv.DictReader((HERE/'wave_summary.csv').open()))
+roots=list(csv.DictReader((HERE/'table23_reproduction.csv').open()))
+run_manifest=json.loads((HERE/'run_manifest.json').read_text())
+images={}
+
+def save(name,fig):
+    fig.savefig(HERE/f'{name}.png',bbox_inches='tight')
+    fig.savefig(HERE/f'{name}.pdf',bbox_inches='tight')
+    plt.close(fig)
+    images[name]=base64.b64encode((HERE/f'{name}.png').read_bytes()).decode()
+
+def find(case,mode,n,amp=1e-5,dt=None):
+    vals=[r for r in rows if r['case']==case and r['mode']==mode
+          and int(r['nx'])==n and abs(float(r['amplitude'])-amp)<1e-12]
+    if dt is not None:vals=[r for r in vals if abs(float(r['dt_cap'])-dt)<1e-10]
+    return vals[0] if vals else None
+
+def timeseries(row):
+    d=ROOT/f"{row['case']}_{row['mode']}_n{row['nx']}_a{float(row['amplitude']):g}_dt{float(row['dt_cap']):g}"
+    return d,list(csv.DictReader((d/'fourier_timeseries.csv').open()))
+
+def fig(tag,caption):
+    return f'<figure><img src="data:image/png;base64,{images[tag]}" alt="{html.escape(caption)}"><figcaption>{html.escape(caption)}</figcaption></figure>'
+
+# 1. Published 8-root structure, using a symmetric log damping axis.
+f,axs=plt.subplots(1,2,figsize=(11.5,4.2),layout='constrained')
+for ax,case in zip(axs,('weak','strong')):
+    rr=[r for r in roots if r['case']==case]
+    for mode,color in [('fast','#0072B2'),('slow','#D55E00'),('alfven','#555555'),
+                       ('thermal','#CC79A7'),('diffusion','#009E73')]:
+        points=[r for r in rr if r['mode']==mode or r['mode']=='negative_'+mode]
+        ax.scatter([float(r['omega_re']) for r in points],
+                   [max(-float(r['omega_im']),1e-11) for r in points],
+                   s=60,color=color,label=mode,zorder=3)
+    ax.set_yscale('log');ax.set_xlabel(r'Re $\omega$ [s$^{-1}$]')
+    ax.set_ylabel(r'$-\mathrm{Im}\,\omega$ [s$^{-1}$]')
+    ax.set_title(case.capitalize()+' radiation');ax.grid(alpha=.18,which='both')
+axs[1].legend(frameon=False,loc='upper left',bbox_to_anchor=(1.01,1))
+save('figure_1_eigenvalues',f)
+
+# 2. Four decay curves, with the analytic pure-mode exponential.
+f,axs=plt.subplots(2,2,figsize=(11.4,7.5),layout='constrained')
+for ax,(case,mode) in zip(axs.flat,[('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]):
+    p,E=STATES[case];_,w,_,ids=modes(p,E);s=w[ids[mode]]
+    for n,ls in [(64,'o'),(128,'s'),(256,'^')]:
+        r=find(case,mode,n,dt={64:.002,128:.001,256:.0005}[n])
+        if r is None:continue
+        _,ts=timeseries(r);x=np.array([float(v['time_code']) for v in ts])/json.loads((ROOT/f"{case}_{mode}_n{n}_a1e-05_dt{float(r['dt_cap']):g}"/'setup.json').read_text())['period_code']
+        y=np.array([float(v['mode_amplitude']) for v in ts]);ax.plot(x,y/y[0],ls,linestyle='none',markevery=max(1,len(x)//12),label=f'N={n}')
+    xline=np.linspace(0,1,250);period=2*np.pi/(-s.imag)
+    ax.plot(xline,np.exp(s.real*period*xline),'k-',lw=2.3,label='linear theory')
+    ax.set(xlabel='time / wave period',ylabel='Fourier amplitude / initial',title=f'{case.capitalize()} radiation · {mode}')
+    ax.grid(alpha=.18);ax.legend(frameon=False,ncol=2)
+save('figure_2_decay',f)
+
+# 3. Fitted damping errors and the fixed-N timestep experiment.
+f,axs=plt.subplots(1,2,figsize=(11.4,4.4),layout='constrained')
+for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]:
+    vals=[find(case,mode,n,dt={64:.002,128:.001,256:.0005}[n]) for n in (64,128,256)]
+    vals=[v for v in vals if v]
+    axs[0].plot([int(v['nx']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
+                'o-',color=PALETTE[f'{case}_{mode}'],label=f'{case} {mode}')
+axs[0].set(xlabel='cells per wavelength',ylabel='damping-rate excess [%]',xlim=(55,270))
+axs[0].set_xticks([64,128,256]);axs[0].legend(frameon=False,fontsize=10);axs[0].grid(alpha=.18)
+vals=[find('strong','fast',64,dt=d) for d in (.002,.00075)]
+axs[1].plot([float(v['dt_cap']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
+            'o-',color=PALETTE['strong_fast'])
+axs[1].set(xlabel='timestep cap [code time]',ylabel='damping-rate excess [%]',title='Strong fast · fixed N=64')
+axs[1].grid(alpha=.18)
+save('figure_3_convergence',f)
+
+# 4. Phase residual relative to each physical eigenvalue.
+f,axs=plt.subplots(2,2,figsize=(11.4,7.5),layout='constrained')
+for ax,(case,mode) in zip(axs.flat,[('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]):
+    for n,mark in [(64,'o'),(128,'s'),(256,'^')]:
+        r=find(case,mode,n,dt={64:.002,128:.001,256:.0005}[n])
+        if not r:continue
+        d,ts=timeseries(r);setup=json.loads((d/'setup.json').read_text())
+        x=np.array([float(v['time_code']) for v in ts])/setup['period_code']
+        y=np.unwrap([float(v['mode_phase_rad']) for v in ts])+2*np.pi*x
+        ax.plot(x,y,marker=mark,markevery=max(1,len(x)//11),label=f'N={n}')
+    ax.axhline(0,color='black',lw=.9)
+    ax.set(xlabel='time / wave period',ylabel='phase minus theory [rad]',title=f'{case.capitalize()} radiation · {mode}')
+    ax.grid(alpha=.18);ax.legend(frameon=False)
+save('figure_4_phase',f)
+
+# 5. Four six-field spatial profiles, each compared with the exact pure-mode wave.
+spatial_figs=[]
+for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')]:
+    r=find(case,mode,128,dt=.001);d,ts=timeseries(r)
+    files=sorted(d.glob('narechania_wave.prim.*.athdf'))
+    initial=read_athdf(files[0]);final=read_athdf(files[-1]);x=np.asarray(final['x1v']);t=float(final['Time'])
+    setup=json.loads((d/'setup.json').read_text());s=complex(*setup['physical_eigenvalue_s'])*setup['time_unit_s']
+    p,E=STATES[case]
+    names=[('rho',1,r'$\delta\rho/\rho_0$'),('vel1',np.sqrt(p/RHO)/C0,r'$\delta v_x/(10^6\,\mathrm{cm\,s^{-1}})$'),
+           ('vel2',np.sqrt(p/RHO)/C0,r'$\delta v_{\perp}/(10^6\,\mathrm{cm\,s^{-1}})$'),
+           ('Bcc2',np.sqrt(p)/BN,r'$\delta B_{\perp}/B_0$'),('press',1,r'$\delta p/p_0$'),('Er',p/E,r'$\delta E/E_0$')]
+    f,axs=plt.subplots(2,3,figsize=(12.2,7.1),layout='constrained')
+    for ax,(name,scale,label) in zip(axs.flat,names):
+        yi=np.asarray(initial[name]).mean(axis=(0,1))*scale
+        yf=np.asarray(final[name]).mean(axis=(0,1))*scale
+        a0=2*np.mean((yi-yi.mean())*np.exp(-2j*np.pi*x))
+        ref=np.real(a0*np.exp(s*t)*np.exp(2j*np.pi*x))
+        ax.plot(x,ref/1e-5,'k-',lw=2,label='linear theory')
+        ax.plot(x,(yf-yf.mean())/1e-5,'o',ms=4,color=PALETTE[f'{case}_{mode}'],label='Athena++ N=128')
+        ax.set(xlabel=r'$x/\lambda$',ylabel=label+r' / $10^{-5}$');ax.grid(alpha=.18)
+    axs.flat[0].legend(frameon=False,fontsize=10)
+    f.suptitle(f'{case.capitalize()} radiation · {mode} · one wave period',fontsize=16)
+    tag=f'figure_5_{case}_{mode}_profiles';save(tag,f);spatial_figs.append((tag,case,mode))
+
+# 6. Alfvén control; y-axis magnifies tiny numerical damping.
+f,axs=plt.subplots(1,2,figsize=(11.4,4.2),layout='constrained')
+for n,mark in [(64,'o'),(128,'s')]:
+    r=find('weak','alfven',n,dt={64:.002,128:.001}[n]);d,ts=timeseries(r)
+    setup=json.loads((d/'setup.json').read_text());x=np.array([float(v['time_code']) for v in ts])/setup['period_code']
+    a=np.array([float(v['mode_amplitude']) for v in ts]);phase=np.unwrap([float(v['mode_phase_rad']) for v in ts])
+    axs[0].plot(x,a/a[0],mark+'-',label=f'N={n}',markevery=4)
+    axs[1].plot(x,phase+2*np.pi*x,mark+'-',label=f'N={n}',markevery=4)
+axs[0].axhline(1,color='black',lw=1,label='ideal Alfvén')
+axs[0].set(xlabel='time / wave period',ylabel='transverse-velocity amplitude / initial')
+axs[1].set(xlabel='time / wave period',ylabel='phase minus theory [rad]')
+for ax in axs:ax.grid(alpha=.18);ax.legend(frameon=False)
+save('figure_6_alfven',f)
+
+root_table=''.join(f'<tr><td>{r["case"]}</td><td>{r["mode"]}</td><td>{float(r["omega_re"]):+.8e}</td><td>{float(r["omega_im"]):+.8e}</td><td>{float(r["paper_re"]):+.6e}</td><td>{float(r["paper_im"]):+.6e}</td></tr>' for r in roots)
+main=[find(c,m,n,dt={64:.002,128:.001,256:.0005}[n]) for c,m in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','slow')] for n in (64,128,256)]
+main=[r for r in main if r]
+summary_table=''.join(f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["nx"]}</td><td>{float(r["omega_theory_s"]):.7e}</td><td>{float(r["omega_fit_s"]):.7e}</td><td>{float(r["gamma_theory_s"]):.7e}</td><td>{float(r["gamma_fit_s"]):.7e}</td><td>{100*float(r["gamma_relative_error"]):+.2f}%</td></tr>' for r in main)
+spatial_html=''.join(fig(tag,f'Figure 5 · {case} {mode}: 1周期後の6場。黒線はAppendix Bの複素固有mode、点はN=128の数値解。') for tag,case,mode in spatial_figs)
+page=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 Narechania RMHD波の減衰検証</title><style>
+:root{{font-family:"Yu Gothic","Meiryo","Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:19px;line-height:1.7;color:#1d2935}}
+body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
+<h1>Radiative MHD wave の減衰検証<br><small>Narechania et al. (2025) に基づくWOR-214追加解析</small></h1>
+<p class="lead">2026-12-11。原論文の静止・一様・光学的厚いRMHD線形化を独立した8変数固有値問題で再現した。固定Athena++ NR-FLD solverで、弱/強輻射のfast・slowを周期境界の純粋複素固有modeとして実行し、Fourier振幅・位相を比較した。主な結果：強輻射fastの減衰率誤差はN=64/128/256で7.7%/3.7%/1.8%。原論文の境界駆動Figureとは測定量が異なる。論文採用は著者判断。</p>
+<h2>1. 原論文の検証設計</h2><p><a href="https://arxiv.org/html/2503.02764v1">Narechania et al., A&amp;A 696 A131 (2025)</a> の§4.3、Appendix B、Eq. (87)、Tables 2–3、Figures 9–16を確認した。原論文は40波長（強輻射fastのみ10波長）の領域で左端1波長を理想MHD解に上書きして右向き波を境界駆動し、空間方向の振幅減衰を測る。理想MHD固有ベクトルの初期化ではガス・輻射の温度変化を避けるため等温音速を使い、放射摂動は独立の厳密固有ベクトルではない。本試験は1波長の周期箱にAppendix Bの複素固有ベクトルを直接入れて時間減衰を測る。</p>
+<h2>2. 8変数の独立線形固有値問題</h2><p>U=(δρ,δvₓ,δvᵧ,δv_z,δBᵧ,δB_z,δp,δE)ᵀ、摂動∝exp[i(kx−ωt)]。B₀=(Bₓ,0,B_z)。磁場はB[G]/√(4π)を方程式の単位として使う。s=−iωとおきdU/dt=A U。行列要素はAppendix BのEqs. (69)–(75)から実装し、正規化は固有値を変えない対角相似変換に限った。</p>
+<div class="eq">∂tδρ = −ikρ₀δvₓ
+ρ₀∂tδvₓ = −ik(δp+δE/3+B_zδB_z)
+ρ₀∂tδvᵧ = +ikBₓδBᵧ;   ∂tδBᵧ = +ikBₓδvᵧ
+ρ₀∂tδv_z = +ikBₓδB_z;  ∂tδB_z = −ikB_zδvₓ+ikBₓδv_z
+∂tδp = −ikγp₀δvₓ +(γ−1)Q
+∂tδE = −ik(4E₀/3)δvₓ −Q−Dk²δE
+Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
+<p>QはPlanck熱交換、δE/3は輻射力、4E₀/3は移流と輻射圧仕事、Dk²はFLD拡散。Alfvénの(δvᵧ,δBᵧ)が独立2×2ブロックとなり、ω=±kv_Axは実数で放射による物理減衰を持たない。残る6×6が前回WOR-214の(δρ,δuₓ,δuᵧ,δBᵧ,δe_g,δE)に対応する。紙面のz偏波をAthena++のy偏波へ回転し、δp=(γ−1)δe_gで変換すれば各行列要素が一致する。</p>
+{fig('figure_1_eigenvalues','Figure 1. Appendix Bの8根。Alfvén減衰0は表示下限10⁻¹¹に置いた。軸は物理単位。')}
+<h3>Tables 2–3 の再現</h3><p>以下はω [s⁻¹]。公表表の5–6桁の背景・定数を使ったため、特に強輻射の減衰と速いradiative diffusion根に最大約0.04%の差が残る。表値を強制的に合わせるために状態を調整していない。</p><div class="scroll"><table><tr><th>背景</th><th>mode</th><th>Re ω 独立</th><th>Im ω 独立</th><th>Re ω 文献</th><th>Im ω 文献</th></tr>{root_table}</table></div>
+<h2>3. 原論文との方程式・単位の照合</h2><p>原論文はcomoving-frameでE,F,Pとκ_P=κ_E=κ_F=0.4 cm² g⁻¹を使い、O(v/c)高次項を省く。Athena++はmixed-frameのexplicit放射力、radiation advection、implicit熱交換・拡散を使う。今回の静止・一様・熱平衡背景では、背景Fと∇Eは0で、速度×放射勾配やv²項は線形で消える。λ→1/3、P=EI/3、κ_P=κ_R=0.4を与えると上の8変数式に帰着する。離散operatorや有限振幅まで同一という意味ではない。</p>
+<p>物理入力はρ₀=3.216×10⁻⁹ g cm⁻³、Bₓ=B_z=330.14 G、γ=5/3、τ_λ=1000、λ=7.77363184×10¹¹ cm。弱輻射はp₀=1.734×10⁴、E₀=8.60834×10³ erg cm⁻³、強輻射はp₀=4.335×10⁴、E₀=3.3626331×10⁵ erg cm⁻³。原論文のTとAthena++のR_gas採用値が少し異なるため、コード入力のμを約0.503638に調整し、掲載されたp₀とE₀を厳密に再現した。これは物理状態を変える操作ではない。原論文は弱輻射β=1と記すが、記載Bとpを通常のβ=8πp/B²に代入すると約2となるため、比較では記載されたBとpを優先した。</p>
+<h2>4. 周期箱の数値設定と固有mode</h2><p>1波長×(8/N)×(8/N)の3D周期格子、8³ MeshBlock、VL2/2次再構成、CFL 0.2、HLLD-FLD、mixed-frame on、Newton/FGMRES各10⁻⁸。N=64/128を4条件、最優先の強輻射fastのみN=256まで実行。各runで1周期を30–43時刻に保存し、密度Fourier係数のlog振幅とunwrapした位相を全時刻の直線fitでΓとω_rへ変換した。Alfvénだけは横速度を追跡した。初期の8場固有ベクトル相対誤差は主な圧縮波で約10⁻¹¹以下。振幅10⁻⁵と3×10⁻⁶の強輻射fast N64は減衰率誤差7.708128%と7.708135%で実質一致。</p>
+<h2>5. Fourier振幅と位相</h2>{fig('figure_2_decay','Figure 2. 4条件のFourier振幅。黒線は物理的時間減衰、点はAthena++。粗格子で余分な数値減衰が見える。')}{fig('figure_4_phase','Figure 3. 理論位相からの差。位相はunwrapして比較。')}
+<h2>6. 理論値と測定値</h2><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>ω理論 [s⁻¹]</th><th>ω測定 [s⁻¹]</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
+{fig('figure_3_convergence','Figure 4. 物理減衰率に対する数値減衰超過。右は強輻射fastの固定N=64でdtだけ変更した結果。')}
+<p>強輻射fastのΓ超過はN=64/128/256で7.7/3.7/1.8%。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。したがって空間と時間の誤差を混同しない。N256でも約1.8%残るため厳密一致とは述べない。弱・強slowと弱fastもN64→128で誤差が下がった。</p>
+<h2>7. 各modeの空間分布</h2><p>以下は1周期後のN128。黒線は厳密な時間固有modeの6場、点は数値結果。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}
+<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測ΓはN64で3.71×10⁻⁹ s⁻¹、N128で4.41×10⁻¹⁰ s⁻¹で、解像度とともに小さくなる数値減衰である。放射Eの一次摂動は初期化していない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度のFourier振幅と理論からの位相差。減衰は数値的。')}
+<p>全runの質量・総エネルギー相対drift、max|divB|、Newton非収束件数、FGMRES最大相対残差は <code>wave_summary.csv</code> に記録した。全runでNewton非収束0。全runを通じた最大絶対質量drift 1.14×10⁻¹⁴、最大絶対総エネルギーdrift 2.87×10⁻¹⁴、最大|divB| 8.23×10⁻¹²、FGMRES最大相対残差 9.98×10⁻⁹（閾値10⁻⁸）。個々の値はCSVを参照。</p>
+<h2>9. 空間減衰と時間減衰の違い</h2><p>本試験は実数kを固定して複素ω=ω_r−iΓを測る初期値問題。原論文は実数の駆動周波数に対する複素k=k_r+iαの境界値問題で、振幅∝exp(−αx)を測る。両者は同じ分散関係F(ω,k)=0の別の切り方であり、α=Γ/(ω_r/k)は一般に厳密ではない。弱減衰の一次近似ではα≈Γ/v_g（v_g=∂ω_r/∂k）で、分散が弱くv_g≈位相速度のときに原論文のΓ/cに近づく。この報告のFigure 2–5を原論文Figure 11–16と数値的に直接重ねない。</p>
+<h2>10. 論文掲載候補・制約</h2><p>候補はFigure 2の強輻射fast振幅とFigure 4の減衰収束を一組にした図。純mode初期化と物理減衰・数値拡散の分離が明確。必要なら弱/強slowを補助図へ。原論文の境界駆動は今回再実行しておらず、空間減衰の直接再現を主張しない。N512はN256で残る誤差の傾向と計算費用を見て保留した。FLDの光学的に薄い領域、背景流・成層・変動opacityは対象外。前回WOR-214報告書、production solver、default設定、論文TeXは変更していない。</p>
+<h2>11. 再現性</h2><p>source固定commit <code>54494e9ee31c8abf87e2a7b9429748516383dd5d</code>、src tree <code>62db17d416cd7f2e733b134d95f939a7c33746cf</code>。新規変更は検証専用PGen、参照・解析・報告script。runごとのinput、setup、raw HDF、log、Fourier時系列とSHAは <code>run_manifest.json</code>、集計は <code>wave_summary.csv</code>、公表Table比較は <code>table23_reproduction.csv</code>。mainとAlfvénのbinary/PGen SHAは異なるためrun別に記録した。</p></body></html>'''
+(HERE/'WOR214_Narechania_RMHD_wave_report.html').write_text(page)
+print(HERE/'WOR214_Narechania_RMHD_wave_report.html')

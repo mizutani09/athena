@@ -1,0 +1,26 @@
+# WOR-214: Narechania et al. radiative MHD waves
+
+議論用の主成果は `WOR214_Narechania_RMHD_wave_report.html`（Figure 1–6と4条件の空間分布を埋め込んだ単一HTML）です。図は個別のPNG/PDFも保存しています。前回のWOR-214報告書と論文TeXは変更していません。
+
+## 再生成
+
+```bash
+cd /home/kosuke/simulation/athena_wor214_narechania_20261211
+python3 tst/nrfld_validation/wor214_narechania_20261211/narechania_reference.py
+python3 tst/nrfld_validation/wor214_narechania_20261211/analyze_runs.py
+python3 tst/nrfld_validation/wor214_narechania_20261211/make_report.py
+```
+
+`prepare_run.py` はケース別のinputと係数を生成します。実行例:
+
+```bash
+python3 tst/nrfld_validation/wor214_narechania_20261211/prepare_run.py strong fast 64 --periods 1 --dt-cap .002 --output-dt .025
+cd /home/kosuke/simulation/wor214_narechania_runs_20261211/strong_fast_n64_a1e-05_dt0.002
+/home/kosuke/simulation/athena_wor214_narechania_20261211/bin/athena -i input > run.log 2>&1
+```
+
+ビルド設定は `python3 configure.py --prob=nrfld_narechania_wave --coord=cartesian --eos=adiabatic --flux=hlld_fld -b -nrmgfld -mpi -hdf5 -h5double`、続いて `make -j8`。production solver自体は固定しています。Alfvénの横偏波を初期化するため、main run完了後に検証PGenだけを拡張して再ビルドしました。
+
+新規raw HDF、入力、ログ、mode別Fourier時系列: `/home/kosuke/simulation/wor214_narechania_runs_20261211/`。runごとのbinary/PGen/input SHAと初期・最終raw HDF SHAは `run_manifest.json`。main runとAlfvén runはPGenバージョンが異なります。main runの初期PGenソースは `nrfld_narechania_wave_initial.cpp` に保存し、そのbinaryを同一configure条件で再ビルドしてSHAを記録しました。全runでproduction solverは固定commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`、src tree `62db17d416cd7f2e733b134d95f939a7c33746cf` に対応します。
+
+原論文は境界駆動・空間減衰、本計算は周期境界・時間減衰です。複素ωと複素kを混同せず、原論文Figures 11–16への直接重ね合わせは行っていません。N512は計算費用とN256結果を踏まえて今回の系列には含めていません。solverの失敗runはありません。実行途中のN256ログを解析しようとして集計scriptが停止したため、完了runのみ対象とするguardを追加しました。出力時刻は30–43点/周期です。
