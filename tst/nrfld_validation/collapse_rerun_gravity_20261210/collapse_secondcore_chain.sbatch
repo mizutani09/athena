@@ -49,6 +49,15 @@ started=$(date +%s)
 label=collapse_rerun
 rst="$output/$label.final.rst"
 hst="$output/$label.hst"
+if (( current > 0 )); then
+  blocks_at_start=$(python3 "$reader" "$rst" --field meshblocks)
+else
+  blocks_at_start=64
+fi
+if (( blocks_at_start < SLURM_NTASKS )); then
+  echo "STOP_RANK_GATE job=$SLURM_JOB_ID cycle=$current blocks=$blocks_at_start ranks=$SLURM_NTASKS" | tee -a "$chain/status.log"
+  exit 1
+fi
 while true; do
   remaining=$(( 24*3600 - ($(date +%s) - started) ))
   if (( remaining < 1200 )); then
@@ -159,6 +168,11 @@ PY
   echo 0 > "$chain/mpi_retry_count.txt"
   if [[ "$reason" == SECOND_CORE_CANDIDATE ]]; then
     printf 'job=%s cycle=%s rho=%s T=%s restart=%s\n' "$SLURM_JOB_ID" "$current" "$rho" "$temp" "$rst" | tee "$chain/SECOND_CORE_CANDIDATE"
+    exit 0
+  fi
+  scale_gate=${COLLAPSE_SCALE_GATE_BLOCKS:-0}
+  if (( scale_gate > 0 && blocks >= scale_gate )); then
+    echo "SCALE_READY job=$SLURM_JOB_ID cycle=$current blocks=$blocks ranks_next=$scale_gate" | tee -a "$chain/status.log"
     exit 0
   fi
 done
