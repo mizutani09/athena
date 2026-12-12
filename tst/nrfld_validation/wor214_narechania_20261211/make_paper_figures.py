@@ -50,6 +50,8 @@ def series(case,mode,n):
 def save(fig,name):
     for suffix in ('png','pdf','svg'):
         fig.savefig(HERE/f'{name}.{suffix}',bbox_inches='tight')
+    svg=HERE/f'{name}.svg'
+    svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
     plt.close(fig)
 
 
@@ -72,41 +74,41 @@ ax.legend(frameon=False,fontsize=7.1,ncol=2,loc='upper right')
 for ax,metric,scale,ylabel,title in [
     (axs[1],'gamma_relative_error',100,'damping-rate excess [%]',
      '(b) Physical damping'),
-    (axs[2],'phase_speed_relative_error',100,'phase-speed error [%]',
+    (axs[2],'phase_speed_relative_error',100,'absolute phase-speed error [%]',
      '(c) Wave propagation')]:
     for case,mode in MODES:
         vals=[find(case,mode,n) for n in NS]
-        ax.plot(NS,[scale*float(r[metric]) for r in vals],'-o',ms=3.1,
+        ax.plot(NS,[scale*abs(float(r[metric])) for r in vals],'-o',ms=3.1,
                 color=MODE_COLORS[(case,mode)],label=f'{case} {mode}')
-    ax.axhline(0,color='#555555',lw=.75,ls=':')
     ax.set_xscale('log',base=2)
+    ax.set_yscale('log')
     ax.set_xticks(NS,[str(n) for n in NS])
     ax.set(xlabel='cells per wavelength',ylabel=ylabel,title=title,xlim=(55,580))
     ax.grid(alpha=.16)
-axs[1].set_ylim(0,18)
+axs[1].set_ylim(.4,30)
+axs[2].set_ylim(3e-4,.2)
 axs[1].legend(frameon=False,fontsize=6.7,ncol=2,loc='upper right')
 save(fig,'paper_wave_verification')
 
 fig,axs=plt.subplots(1,2,figsize=(6.95,2.55),layout='constrained')
+amplitude_error=[];phase_error=[]
 for n in NS:
     x,a,phase,_=series('weak','alfven',n)
-    delta=np.abs(a-1)
-    axs[0].plot(x[delta>0],delta[delta>0],'-'+MARKERS[n],
-                markevery=max(1,len(x)//9),ms=3.1,color=N_COLORS[n],
-                label=f'N={n}')
-    axs[1].plot(x,phase+2*np.pi*x,'-'+MARKERS[n],
-                markevery=max(1,len(x)//9),ms=3.1,color=N_COLORS[n],
-                label=f'N={n}')
-axs[0].set_yscale('log')
-axs[0].set(xlabel='time / wave period',ylabel=r'$|A(t)/A(0)-1|$',
-           title='(a) Numerical amplitude loss')
-axs[0].text(.03,.96,'radiative theory: 0',transform=axs[0].transAxes,
-            fontsize=7,va='top')
-axs[1].set(xlabel='time / wave period',ylabel='phase residual [rad]',
-           title='(b) Phase error')
-for ax in axs:
-    ax.grid(alpha=.16)
-axs[0].legend(frameon=False,ncol=2,fontsize=7)
+    assert abs(x[-1]-1)<1e-8
+    amplitude_error.append(abs(a[-1]-1))
+    phase_error.append(abs(phase[-1]+2*np.pi*x[-1])/(2*np.pi*x[-1]))
+for ax,values,slope,ylabel,title in [
+    (axs[0],amplitude_error,3,r'$|A(T)/A(0)-1|$',
+     '(a) Amplitude error after one period'),
+    (axs[1],phase_error,2,r'$|\phi_{\rm num}(T)-\phi_{\rm ref}(T)|/2\pi$',
+     '(b) Relative phase error')]:
+    ax.plot(NS,values,'o-',ms=3.5,color='#0072B2',label='Athena++')
+    ax.plot(NS,[values[0]*(n/NS[0])**(-slope) for n in NS],
+            '--',lw=1.2,color='#6c7279',label=rf'$N^{{-{slope}}}$ guide')
+    ax.set_xscale('log',base=2);ax.set_yscale('log')
+    ax.set_xticks(NS,[str(n) for n in NS])
+    ax.set(xlabel='cells per wavelength',ylabel=ylabel,title=title,xlim=(55,580))
+    ax.grid(alpha=.16,which='both');ax.legend(frameon=False,fontsize=7)
 save(fig,'paper_wave_alfven_control')
 
 # This fixed-grid control separates the timestep contribution from the N series.
@@ -127,8 +129,8 @@ for n,dts,color in [(64,(.002,.00075),'#D55E00'),
         mean_dt.append(setup['period_code']/int(row['cycles']))
     ax.plot(mean_dt,[100*float(r['gamma_relative_error']) for r in vals],
             '-o',ms=4,color=color,label=f'N={n}')
-ax.axhline(0,color='#555555',lw=.75,ls=':')
 ax.set_xscale('log')
+ax.set_yscale('log')
 ax.set(xlabel='mean timestep [code time]',ylabel='damping-rate excess [%]',
        title='Radiation-dominated fast: fixed-grid control')
 ax.grid(alpha=.16);ax.legend(frameon=False)

@@ -103,14 +103,16 @@ for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','s
     vals=[v for v in vals if v]
     axs[0].plot([int(v['nx']) for v in vals],[100*float(v['gamma_relative_error']) for v in vals],
                 'o-',color=PALETTE[f'{case}_{mode}'],label=f'{case} {mode}')
-    axs[1].plot([int(v['nx']) for v in vals],[100*float(v['phase_speed_relative_error']) for v in vals],
+    axs[1].plot([int(v['nx']) for v in vals],[100*abs(float(v['phase_speed_relative_error'])) for v in vals],
                 'o-',color=PALETTE[f'{case}_{mode}'],label=f'{case} {mode}')
 axs[0].set_xscale('log',base=2)
+axs[0].set_yscale('log')
 axs[0].set(xlabel='cells per wavelength',ylabel='damping-rate excess [%]',xlim=(55,580))
-axs[0].set_xticks(RESOLUTIONS,[str(n) for n in RESOLUTIONS]);axs[0].legend(frameon=False,fontsize=10);axs[0].grid(alpha=.18)
+axs[0].set_xticks(RESOLUTIONS,[str(n) for n in RESOLUTIONS]);axs[0].legend(frameon=False,fontsize=10);axs[0].grid(alpha=.18,which='both')
 axs[1].set_xscale('log',base=2)
-axs[1].set(xlabel='cells per wavelength',ylabel='phase-speed error [%]',xlim=(55,580))
-axs[1].set_xticks(RESOLUTIONS,[str(n) for n in RESOLUTIONS]);axs[1].grid(alpha=.18)
+axs[1].set_yscale('log')
+axs[1].set(xlabel='cells per wavelength',ylabel='absolute phase-speed error [%]',xlim=(55,580))
+axs[1].set_xticks(RESOLUTIONS,[str(n) for n in RESOLUTIONS]);axs[1].grid(alpha=.18,which='both')
 for n,dts,color in [(64,(.002,.00075),'#D55E00'),
                     (512,(.00025,.00008),'#0072B2')]:
     vals=[find('strong','fast',n,dt=d) for d in dts]
@@ -119,6 +121,7 @@ for n,dts,color in [(64,(.002,.00075),'#D55E00'),
     axs[2].plot(steps,[100*float(v['gamma_relative_error']) for v in vals],
                 'o-',color=color,label=f'N={n}')
 axs[2].set_xscale('log')
+axs[2].set_yscale('log')
 axs[2].set(xlabel='mean timestep [code time]',ylabel='damping-rate excess [%]',
            title='Strong fast · fixed N controls')
 axs[2].grid(alpha=.18);axs[2].legend(frameon=False)
@@ -167,23 +170,28 @@ for case,mode in [('weak','fast'),('weak','slow'),('strong','fast'),('strong','s
     f.suptitle(f'{case.capitalize()} radiation · {mode} · one wave period',fontsize=16)
     tag=f'figure_5_{case}_{mode}_profiles';save(tag,f);spatial_figs.append((tag,case,mode))
 
-# 6. Alfvén control; logarithmic absolute relative amplitude deviation.
+# 6. Alfvén control: final amplitude and relative phase errors versus resolution.
 f,axs=plt.subplots(1,2,figsize=(11.4,4.2),layout='constrained')
-for n,mark in [(64,'o'),(128,'s'),(256,'^'),(512,'D')]:
+alfven_amplitude=[];alfven_phase=[]
+for n in RESOLUTIONS:
     r=find('weak','alfven',n,dt=DT_CAPS[n])
     if r is None:continue
     d,ts=timeseries(r)
     setup=json.loads((d/'setup.json').read_text());x=np.array([float(v['time_code']) for v in ts])/setup['period_code']
     a=np.array([float(v['mode_amplitude']) for v in ts]);phase=np.unwrap([float(v['mode_phase_rad']) for v in ts])
-    deviation=np.abs(a/a[0]-1.0)
-    positive=deviation>0
-    axs[0].plot(x[positive],deviation[positive],mark+'-',label=f'N={n}',markevery=4)
-    axs[1].plot(x,phase+2*np.pi*x,mark+'-',label=f'N={n}',markevery=4)
-axs[0].set_yscale('log')
-axs[0].set(xlabel='time / wave period',ylabel=r'$|A(t)/A(0)-1|$')
-axs[0].text(.04,.96,'ideal theory: 0',transform=axs[0].transAxes,va='top',fontsize=10)
-axs[1].set(xlabel='time / wave period',ylabel='phase minus theory [rad]')
-for ax in axs:ax.grid(alpha=.18);ax.legend(frameon=False)
+    assert abs(x[-1]-1)<1e-8
+    alfven_amplitude.append(abs(a[-1]/a[0]-1.0))
+    alfven_phase.append(abs(phase[-1]+2*np.pi*x[-1])/(2*np.pi*x[-1]))
+for ax,values,slope,ylabel in [
+    (axs[0],alfven_amplitude,3,r'$|A(T)/A(0)-1|$'),
+    (axs[1],alfven_phase,2,r'$|\phi_{\rm num}(T)-\phi_{\rm ref}(T)|/2\pi$')]:
+    ax.plot(RESOLUTIONS,values,'o-',color='#0072B2',label='Athena++')
+    ax.plot(RESOLUTIONS,[values[0]*(n/RESOLUTIONS[0])**(-slope) for n in RESOLUTIONS],
+            '--',color='#6c7279',lw=1.5,label=rf'$N^{{-{slope}}}$ guide')
+    ax.set_xscale('log',base=2);ax.set_yscale('log')
+    ax.set_xticks(RESOLUTIONS,[str(n) for n in RESOLUTIONS])
+    ax.set(xlabel='cells per wavelength',ylabel=ylabel,xlim=(55,580))
+    ax.grid(alpha=.18,which='both');ax.legend(frameon=False)
 save('figure_6_alfven',f)
 for name in ('paper_wave_verification','paper_wave_alfven_control',
              'paper_wave_timestep_control'):
@@ -234,11 +242,11 @@ alfven_n128_poster=base64.b64encode((HERE/'video_weak_alfven_profiles_poster.png
 alfven_n128_video=video('video_weak_alfven_profiles',
     '既存N=128 Alfvénの横速度・横磁場動画。',alfven_n128_poster)
 paper_figure=fig('paper_wave_verification',
-    '論文掲載候補: (a) 強輻射fastのFourier減衰と線形理論、(b) 4 modeの減衰率誤差、(c) 位相速度誤差。N系列ではCFLによりdtも変化する。')
+    '論文掲載候補: (a) 強輻射fastのFourier減衰と線形理論（片対数）、(b) 4 modeの減衰率超過、(c) 位相速度相対誤差の絶対値（ともに両対数）。N系列ではCFLによりdtも変化する。')
 paper_alfven=fig('paper_wave_alfven_control',
-    '補助図候補: 輻射による物理減衰のないAlfvén modeに残る数値的な振幅・位相誤差。')
+    '補助図候補: Alfvén modeの1周期後の相対振幅・位相誤差を解像度に対して両対数表示。破線はN⁻³・N⁻²のガイド。')
 paper_timestep=fig('paper_wave_timestep_control',
-    '補助図候補: 強輻射fastの格子固定dt対照。N=64とN=512で、時間刻みだけを変えたときの減衰率誤差。')
+    '補助図候補: 強輻射fastの格子固定dt対照。N=64とN=512で、時間刻みだけを変えたときの減衰率誤差を両対数表示。')
 page=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 Narechania RMHD波の減衰検証</title><style>
 :root{{font-family:"Yu Gothic","Meiryo","Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:19px;line-height:1.7;color:#1d2935}}
 body{{max-width:1200px;margin:2rem auto;padding:0 1.3rem}}h1{{font-size:2rem;line-height:1.35}}h2{{font-size:1.5rem;margin-top:2.5rem;border-bottom:2px solid #7899ae}}h3{{font-size:1.2rem;margin-top:1.8rem}}p,li{{max-width:95ch}}.lead{{background:#eaf3f7;padding:1rem 1.2rem;border-left:5px solid #0072B2}}.caution{{background:#fff2dc;padding:.8rem 1rem}}table{{border-collapse:collapse;width:100%;font-size:.78rem;line-height:1.35;margin:1rem 0}}th,td{{border:1px solid #bac9d3;padding:.45rem .55rem;text-align:left;white-space:nowrap}}th{{background:#e4eef4}}.scroll{{overflow-x:auto}}figure{{margin:2rem 0;text-align:center}}figure img,figure video{{width:100%;max-width:1100px;height:auto}}figcaption{{font-size:.9rem;color:#4c5f6d;font-weight:600}}.eq{{font-family:"Liberation Serif",serif;background:#f2f5f7;white-space:pre-wrap;padding:1rem;overflow:auto}}code{{background:#edf1f4;padding:.08rem .25rem}}a{{color:#086496}}@media(max-width:650px){{:root{{font-size:17px}}}}</style></head><body>
@@ -261,10 +269,10 @@ Q=cκρ₀[δE−4E₀(δp/p₀−δρ/ρ₀)],  D=c/(3κρ₀).</div>
 <h2>4. 周期箱の数値設定と固有mode</h2><p>1波長×(8/N)×(8/N)の3D周期格子、8³ MeshBlock、VL2/2次再構成、CFL 0.2、HLLD-FLD、mixed-frame on、Newton/FGMRES各10⁻⁸。N=64/128/256/512を弱/強輻射のfast・slow各条件で実行。N=256/512ではAlfvénも追加した。各runで1周期を{min_snapshots}–{max_snapshots}時刻に保存し、密度Fourier係数のlog振幅とunwrapした位相を全時刻の直線fitでΓとω_rへ変換した。Alfvénだけは横速度を追跡した。初期の8場固有ベクトル相対誤差は主な圧縮波で約10⁻¹¹以下。振幅10⁻⁵と3×10⁻⁶の強輻射fast N64は減衰率誤差7.708128%と7.708135%で実質一致。</p>
 <h2>5. Fourier振幅と位相</h2>{fig('figure_2_decay','Figure 2. 4条件のFourier振幅（初期振幅で正規化、縦軸は対数）。黒線は物理的時間減衰、点はAthena++。粗格子で余分な数値減衰が見える。')}{fig('figure_4_phase','Figure 3. 理論位相からの差。位相はunwrapして比較。')}
 <h2>6. 理論値と測定値</h2><p>位相速度は c_ph=Re(ω)/k、k=2π/λ。Table 2–3との複素ω比較は第2節、実測のc_phとΓ=−Im(ω)は下表で分けて示す。</p><div class="scroll"><table><tr><th>条件</th><th>Nx</th><th>c理論 [cm s⁻¹]</th><th>c測定 [cm s⁻¹]</th><th>c誤差</th><th>Γ理論 [s⁻¹]</th><th>Γ測定 [s⁻¹]</th><th>Γ超過</th></tr>{summary_table}</table></div>
-{fig('figure_3_convergence','Figure 4. 解像度に対する減衰率と位相速度の誤差、および強輻射fast・固定N=64のdt感度。')}
+{fig('figure_3_convergence','Figure 4. 左2面は減衰率超過と位相速度相対誤差の絶対値を解像度に対して両対数表示。強輻射slow・N=512の位相速度誤差だけは負なので、符号は表を参照。右は強輻射fastの固定N=64/512におけるdt感度を両対数表示。')}
 <p>強輻射fastのΓ超過はN=64/128/256/512で{strong_fast_errors}。固定N64でdt capを0.002→0.00075へ下げると7.7→4.6%。固定N512で平均dtを約半分にした対照ではΓ超過が0.91%→{strong_fast_dt_error:.2f}%に変化した。N系列ではCFLにより実際のdtも小さくなるため、この図だけから純粋な空間収束次数は求めない。全条件で高解像度ほど理論値に近づくかを確認する。</p>
 <h2>7. 各modeの空間分布</h2><p>以下の主動画はN512計算の保存時刻を順に表示し、最後の状態を1秒保持する。灰色破線の初期波形と縦軸範囲は固定した。黒線は各時刻の厳密な時間固有mode、点は数値結果である。各時刻で同じ場の空間平均を引いて表示したため、初期からの振幅低下を各場で読める。原論文のB_zに対応する横磁場はAthena++入力ではB_yへ回転した。8場複素Fourierベクトルを密度係数で正規化した最終時刻の理論固有ベクトルとの相対誤差は、N128で弱fast 0.170%、弱slow 0.162%、強fast 0.396%、強slow 0.328%である。初期時刻は各10⁻¹¹以下であり、初期化の混入と進行後の数値誤差を区別できる。</p>{spatial_html}<details><summary>既存N=128の動画を開く</summary>{spatial_n128_html}</details>
-<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測Γ [s⁻¹] は{alfven_rates}であり、輻射による物理減衰ではない。放射Eの一次摂動は初期化していない。Figure 6左は初期振幅からの相対的なずれの絶対値を対数表示する。初期時刻と理論値は0なので対数軸上には描いていない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度の|A(t)/A(0)−1|（左、対数縦軸）と理論からの位相差（右）。左のずれは数値的。')}{alfven_hires_video}<details><summary>既存N=128 Alfvén動画を開く</summary>{alfven_n128_video}</details>
+<h2>8. Alfvén対照と保存性</h2><p>原論文Figure 9とEq. (30)に相当するAlfvén対照は、輻射と直接結合しない横偏波を用いた。理論Γ=0。実測Γ [s⁻¹] は{alfven_rates}であり、輻射による物理減衰ではない。放射Eの一次摂動は初期化していない。Figure 6は1周期後Tの振幅偏差 |A(T)/A(0)−1| と相対位相誤差 |φ数値(T)−φ理論(T)|/(2π) を、解像度に対して両対数表示する。破線のN⁻³とN⁻²は傾きを読むためのガイドであり、Nと実際のdtが同時に変わるため純粋な空間精度の主張ではない。</p>{fig('figure_6_alfven','Figure 6. Alfvén横速度の1周期後の相対振幅偏差（左）と理論からの相対位相誤差（右）。両対数軸。理論の輻射減衰は0で、表示されたずれは数値的。')}{alfven_hires_video}<details><summary>既存N=128 Alfvén動画を開く</summary>{alfven_n128_video}</details>
 <p>全runの質量・総エネルギー相対drift、max|divB|、Newton非収束件数、FGMRES最大相対残差は <code>wave_summary.csv</code> に記録した。全runでNewton非収束{nonconverged}。全runを通じた最大絶対質量drift {max_mass:.2e}、最大絶対総エネルギーdrift {max_energy:.2e}、最大|divB| {max_divb:.2e}、FGMRES最大相対残差 {max_fgmres:.2e}（閾値10⁻⁸）。個々の値はCSVを参照。</p><h3>N=512の固有ベクトル・保存性・solver診断</h3><div class="scroll"><table><tr><th>条件</th><th>cycle</th><th>固有ベクトル誤差 初期</th><th>固有ベクトル誤差 最終</th><th>質量drift</th><th>全エネルギーdrift</th><th>max|divB|</th><th>Newton非収束</th><th>FGMRES最大相対残差</th></tr>{quality_table}</table></div>
 <h2>9. 空間減衰と時間減衰の違い</h2><p>本試験は実数kを固定して複素ω=ω_r−iΓを測る初期値問題。原論文は実数の駆動周波数に対する複素k=k_r+iαの境界値問題で、振幅∝exp(−αx)を測る。両者は同じ分散関係F(ω,k)=0の別の切り方であり、α=Γ/(ω_r/k)は一般に厳密ではない。弱減衰の一次近似ではα≈Γ/v_g（v_g=∂ω_r/∂k）で、分散が弱くv_g≈位相速度のときに原論文のΓ/cに近づく。この報告のFigure 2–5を原論文Figure 11–16と数値的に直接重ねない。</p>
 <h2>10. 論文掲載候補・制約</h2><p>候補はFigure 2の強輻射fast振幅とFigure 4の減衰収束を一組にした図。純mode初期化と物理減衰・数値拡散の分離が明確。図の(a)は輻射の物理的減衰、(b)(c)は振幅と位相の両方が理論へ近づくことを示す。Alfvén補助図は放射と結合しない波の数値的減衰を対照として示す。原論文の境界駆動は今回再実行しておらず、空間減衰の直接再現を主張しない。N=512まで確認したがNとdt capを同時に変えており、空間誤差と時間誤差の完全な分離は今後の課題である。FLDの光学的に薄い領域、背景流・成層・変動opacityは対象外。前回WOR-214報告書、production solver、default設定、論文TeXは変更していない。</p>{paper_figure}{paper_alfven}{paper_timestep}
