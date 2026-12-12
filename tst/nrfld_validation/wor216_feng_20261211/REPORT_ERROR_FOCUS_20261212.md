@@ -29,6 +29,20 @@ At the same active cell count, moving the refined half to the outer quarters red
 
 For the 10x outer runs, both stencils completed 12 Newton solves without retry. Current/cellavg Pi used 48/36 FGMRES iterations, exactly their respective center-layout totals. In the 100x case, current used 36 in both placements; cellavg Pi used 24 center and 36 outer. All new runs were positive, converged, had maximum reported true relative FGMRES residual below 1e-10, and conserved total Er to ≤1.6e-14 relative. Shared-node wall times are retained in CSV but do not establish a performance ratio.
 
+## Finer placement test at root N64
+
+The root-N32 block width is 0.25, so a 50%-refined layout cannot cover narrow bands on *both* sides of each coefficient transition. A separate 4-node exclusive test reused the same physical 10x case, uniform N128 reference, fixed dt, final time and solver tolerances, with root 64×112×112, 8³ MeshBlocks, one refinement level. All layouts have 7056 blocks and 3,612,672 active cells: center [0.25,0.75], outer [0,0.25]∪[0.75,1], and transition bands [0.125,0.375]∪[0.625,0.875]. The first two have two coarse-fine x interfaces; the last has four.
+
+| Layout | Current L1 | Cellavg Pi L1 | Cellavg Pi L∞ | Current FGMRES | Cellavg Pi FGMRES |
+|---|---:|---:|---:|---:|---:|
+| Center | 1.004134e-5 | 7.436595e-6 | 7.168759e-5 | 60 | 48 |
+| Outer | 4.029760e-6 | **1.397116e-6** | **3.815256e-5** | 60 | 60 |
+| Transition bands | 1.100248e-5 | 2.211226e-6 | 2.182593e-4 | 84 | 72 |
+
+Uniform N64 L1 is 7.815676e-6, with 802,816 active cells; uniform N128 is the reference and has 6,422,528 cells. All six N64-SMR cases converged in 12 Newton solves, kept Er positive, showed no retry, and had true FGMRES relative residual <1e-10 and total Er drift <5.9e-15. The transition-band layout was **58.3% worse** in L1 than outer with the same cells and cellavg Pi, despite resolving the material transition on both sides. Its four new coarse-fine interfaces coincide with additional error peaks in the x profile, and it leaves the low-opacity regions near the periodic edges coarse. This is evidence against blindly refining both sides of a coefficient jump. It is not a proof that interface count alone causes the difference.
+
+The root-N64 outer layout improves L1 by 5.59× over uniform N64 at 4.5× as many active cells, while using 56.25% of uniform N128's active cells. It is also 9.21× lower error than the root-N32 outer layout at 8× the active cells; the N128 reference limits formal convergence-order claims. FGMRES iterations rise from 48 (center cellavg Pi) to 60 (outer cellavg Pi), a 25% increase, but error falls by 5.32× at the same cell count. Single wall times on the exclusive 4-node job are recorded but do not establish statistically stable runtime ratios.
+
 ## Interpretation and limits
 
 This is a strong counterexample to solving the variable-coefficient global error by interface interpolation alone. Error from the coarse cells immediately outside the material transition was dominant. Concentrating cells where the measured error is highest is more effective at the same cell count. The constant-opacity control isolates the important role of the coefficient distribution; it does not prove that only low extinction matters. Error changes at the material transition and coarse-fine interface may interact. The exact decomposition into bulk truncation, coefficient sampling, and interface flux needs a discrete residual/defect calculation or manufactured variable-coefficient solution.
@@ -38,8 +52,8 @@ The best placement is problem- and time-dependent. Before any production adoptio
 ## Files and provenance
 
 - Self-contained Japanese HTML: `results/error_focus_report_ja_20261212.html`.
-- Reproducible analysis: `diagnose_error_budget_20261212.py`, `diagnose_coefficient_sampling_20261212.py`, `analyze_error_focus_20261212.py`.
-- CSV: `results/error_focus_comparison_20261212.csv`, `results/highR_varcoeff10_error_blocks_20261212.csv`, `results/error_focus_uniform32_xprofile_20261212.csv`, `results/error_focus_coefficient_sampling_20261212.csv`.
-- PDF/PNG: `results/figure_error_focus_accuracy_20261212.*`, `figure_error_focus_spatial_20261212.*`, `figure_error_focus_coefficient_20261212.*`.
+- Reproducible analysis: `diagnose_error_budget_20261212.py`, `diagnose_coefficient_sampling_20261212.py`, `analyze_error_focus_20261212.py`, `analyze_error_focus_n64_20261212.py`.
+- CSV: `results/error_focus_comparison_20261212.csv`, `results/error_focus_n64_comparison_20261212.csv`, `results/error_focus_n64_xprofile_20261212.csv`, `results/highR_varcoeff10_error_blocks_20261212.csv`, `results/error_focus_uniform32_xprofile_20261212.csv`, `results/error_focus_coefficient_sampling_20261212.csv`.
+- PDF/PNG: `results/figure_error_focus_accuracy_20261212.*`, `figure_error_focus_spatial_20261212.*`, `figure_error_focus_coefficient_20261212.*`, `figure_error_focus_n64_20261212.*`, `figure_error_focus_n64_spatial_20261212.*`.
 - Inputs and Slurm scripts: `inputs/error_focus_20261212/`, `xd_error_focus_*_20261212.sbatch`.
-- XD jobs: 363078 (1-step pilot), 363080 (10x), 363086 (constant), 363090 (100x), all completed exit 0. Raw HDF, all MPI logs, exact input, binary/input SHA, environment and times: `/home/kosuke/simulation/wor216_error_focus_20261212/`; XD source run root: `/work/mizutaniks/wor216_feng_lambda_20261211/`.
+- XD jobs: 363078 (1-step pilot), 363080 (10x), 363086 (constant), 363090 (100x), 363107 (N64 pilot), 363108 (N64 six-condition main), all completed exit 0. All initial/final HDF, all MPI-rank logs, exact input, binary/input SHA, environment and times are saved in `/home/kosuke/simulation/wor216_error_focus_20261212/`. The original XD runs including XDMF sidecars remain under `/work/mizutaniks/wor216_feng_lambda_20261211/error_focus_n64_*_20261212/`.

@@ -230,6 +230,11 @@ outer=next(r for r in v if r['placement']=='outer' and r['method']=='cellavg_pi'
 v100=[r for r in rows if r['problem']=='100x fixed limiter']
 center100=next(r for r in v100 if r['placement']=='center' and r['method']=='cellavg_pi')
 outer100=next(r for r in v100 if r['placement']=='outer' and r['method']=='cellavg_pi')
+with (out/'error_focus_n64_comparison_20261212.csv').open() as stream:
+    n64rows=list(csv.DictReader(stream))
+n64table=''.join('<tr>'+''.join(f'<td>{r[k]}</td>' for k in
+                    ('placement','method','L1_vs_N128','L2_vs_N128','Linf_vs_N128','FGMRES'))+'</tr>'
+                for r in n64rows)
 cells=outer['active_cells']
 table=''.join('<tr>'+''.join(f'<td>{r[k]:.4e}</td>' if isinstance(r[k],float) else f'<td>{r[k]}</td>'
     for k in ('problem','placement','method','L1_vs_N128','L2_vs_N128','Linf_vs_N128',
@@ -249,9 +254,13 @@ code{{background:#eee;padding:2px 4px}}.note{{background:#edf3f8;padding:1em}}</
 <h2>Figure 3: 係数と粗格子誤差</h2><img src="{img('figure_error_focus_coefficient_20261212.png')}"><p>最終Erの絶対誤差を幅1/32のx-binで平均し、保存済みRosseland extinctionと重ねた。uniform N32の全誤差の76.2%は、係数遷移のすぐ外側、合計25%体積の帯にある。外側細分化がこの帯を直接解像する。相関だけで個別の切断誤差項を特定したものではない。</p>
 <h2>100倍contrastの独立対照</h2><p>既存WOR-216の固定λ=1/3、Er振幅0.05、dt=2.5×10⁻⁴、t=0.003を使用。center currentのL1は過去の6.700385×10⁻⁶と再現した。cellavg Piでは中央 {center100['L1_vs_N128']:.4e} → 外側 {outer100['L1_vs_N128']:.4e}（{center100['L1_vs_N128']/outer100['L1_vs_N128']:.2f}倍低下）。ここでも配置が補間方式より支配的。outer cellavg PiはFGMRES総反復24→36で、反復コストは増えた。</p>
 <h2>定量結果</h2><table><tr><th>opacity</th><th>配置</th><th>方式</th><th>L1</th><th>L2</th><th>L∞</th><th>active cells</th><th>Newton</th><th>FGMRES</th></tr>{table}</table>
-<p>新規外側配置は全runが12/12 stepで収束し、retryなし、Erは正、最大true linear relative residual &lt;10⁻¹⁰、総Er保存誤差は数×10⁻¹⁴以下。1ノード共有・1回ずつのwall timeは厳密な性能比較には使わない。MG/solver反復数は方式・配置で変わるのでCSVを参照。</p>
+<h2>root N64での同セル数6条件</h2><p>root 64×112×112、finest N128、各配置とも3,612,672 active cells・7056 MeshBlocks。物理状態、dt、終了時刻、solverは10倍変動opacity試験と同じ。中央[0.25,0.75]、外側[0,0.25]∪[0.75,1]、遷移両側[0.125,0.375]∪[0.625,0.875]を比較。後者は粗細界面が4か所、前2者は2か所。</p>
+<img src="{img('figure_error_focus_n64_20261212.png')}"><p>左がglobal L1、右が12ステップのFGMRES総反復。外側＋cellavg Piが最小の1.397×10⁻⁶。遷移両側＋cellavg Piは2.211×10⁻⁶で1.58倍大きく、FGMRESは60→72回。一定のセル数なら遷移の両側を覆うだけでは最適にならなかった。</p>
+<img src="{img('figure_error_focus_n64_spatial_20261212.png')}"><p>幅1/64のx-binで平均したErの絶対誤差（対uniform N128）。灰色の点線がx=0.25,0.75、緑の点線が遷移両側配置で新たに作るx=0.125,0.375,0.625,0.875の粗細界面。新しい界面近くにも誤差の山ができる。低opacityの外側の大半を細かくし、界面を2か所に保つ配置がこの時刻では有利だった。細かい領域での機械精度付近の差は、uniform N128と同じcell幅を使っているため。</p>
+<table><tr><th>配置</th><th>方式</th><th>L1</th><th>L2</th><th>L∞</th><th>FGMRES</th></tr>{n64table}</table>
+<p>新規計算は全runが12/12 stepで収束し、retryなし、Erは正、最大true linear relative residual &lt;10⁻¹⁰、総Er保存誤差は数×10⁻¹⁴以下。root N32は1ノード共有、root N64は4ノード専有であり、どちらも各条件1回のwall timeから厳密な性能比は主張しない。MG/solver反復数は方式・配置で変わるのでCSVを参照。</p>
 <h2>読み方と限界</h2><p>既存の細分化位置がこの試験の誤差分布に合っていなかった。補間法の改善も有効だが、ここでは格子の置き方がより大きく効いた。ただし外側配置の誤差はuniform N64より大きい。これは全域を細かくした計算との比較で、同じセル数ではない。結果は1つのsmooth oblique mode、1つの物理時刻に限定される。動的AMR、shock、collapseへの一般化やproduction default変更は未検証。</p>
-<h2>再現性</h2><p>XD jobs 363078（1-step pilot）、363080（10倍変動opacity）、363086（一定opacity）、363090（100倍変動opacity）。binary SHA256 71df15ccd5c2c5a0e3bac78ee8968fdd14a01e5450f8411383bc3433a38dfb22。実験source parent commit df5d769523f3a7bec7fb0005f0f6adb859214b48、src tree bbd3938f223fecc9cb753dbf1e96811da6bb7589。publication source 54494e9eとは別。raw logs/HDF/input/hash: /home/kosuke/simulation/wor216_error_focus_20261212/ 。解析コード: analyze_error_focus_20261212.py、diagnose_error_budget_20261212.py、diagnose_coefficient_sampling_20261212.py。数値CSV: error_focus_comparison_20261212.csv、highR_varcoeff10_error_blocks_20261212.csv、error_focus_uniform32_xprofile_20261212.csv、error_focus_coefficient_sampling_20261212.csv。</p>
+<h2>再現性</h2><p>XD jobs 363078（1-step pilot）、363080（10倍変動opacity）、363086（一定opacity）、363090（100倍変動opacity）、363107（N64 pilot）、363108（N64本計算）。binary SHA256 71df15ccd5c2c5a0e3bac78ee8968fdd14a01e5450f8411383bc3433a38dfb22。実験source parent commit df5d769523f3a7bec7fb0005f0f6adb859214b48、src tree bbd3938f223fecc9cb753dbf1e96811da6bb7589。publication source 54494e9eとは別。rawの初期・最終HDF、全MPI rankログ、input/hash: /home/kosuke/simulation/wor216_error_focus_20261212/ 。元のXD runは /work/mizutaniks/wor216_feng_lambda_20261211/error_focus_n64_*_20261212/ 。解析コード: analyze_error_focus_20261212.py、analyze_error_focus_n64_20261212.py、diagnose_error_budget_20261212.py、diagnose_coefficient_sampling_20261212.py。数値CSV: error_focus_comparison_20261212.csv、error_focus_n64_comparison_20261212.csv、error_focus_n64_xprofile_20261212.csv、highR_varcoeff10_error_blocks_20261212.csv、error_focus_uniform32_xprofile_20261212.csv、error_focus_coefficient_sampling_20261212.csv。</p>
 <h2>次の検証</h2><p>一つのstep・時刻だけで最適配置とは決めない。複数時刻で誤差が移動するか、保存済み非線形thermal-wave/checkpointで同じ傾向があるかを確認する。FLDが強く非線形で係数変化が急な箇所では、単純なEr勾配よりも局所残差・二格子差・flux差に基づくrefinement indicatorを検討する。</p>
 </html>'''
 (out/'error_focus_report_ja_20261212.html').write_text(html)
