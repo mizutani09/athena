@@ -19,6 +19,15 @@ inline bool CoarseTangentTrial() {
   return enabled;
 }
 
+// Experimental convex, one-sided coarse-plane interpolation. This is not
+// Feng's centered-slope little-Pi stencil; it is an affine-exact control with
+// nonnegative ghost weights when the normal interpolation is linear.
+inline bool PositiveCoarseTangentTrial() {
+  static const bool enabled=
+      std::getenv("ATHENA_WOR216_POSITIVE_COARSE_TANGENT") != nullptr;
+  return enabled;
+}
+
 inline bool FengQIFPiTrial() {
   static const bool enabled=std::getenv("ATHENA_WOR216_FENG_QIF_PI") != nullptr;
   return enabled;
@@ -113,6 +122,29 @@ inline Real CoarseTangentialOffset(const AthenaArray<Real> &coarse,
   const int sk=((k-mb->ks)&1) ? 1 : -1;
   const int sj=((j-mb->js)&1) ? 1 : -1;
   const int si=((i-mb->is)&1) ? 1 : -1;
+  if (depth==1 && PositiveCoarseTangentTrial()) {
+    // Tensor product of 3/4 at the parent center and 1/4 at the adjacent
+    // coarse center towards this fine subface. The coefficients sum to one.
+    if (face<2) {
+      const int n=(face==0 ? mb->cis-1 : mb->cie+1);
+      const Real c=coarse(0,ck,cj,n);
+      return (9.0*c+3.0*coarse(0,ck,cj+sj,n)
+              +3.0*coarse(0,ck+sk,cj,n)
+              +coarse(0,ck+sk,cj+sj,n))/16.0-c;
+    }
+    if (face<4) {
+      const int n=(face==2 ? mb->cjs-1 : mb->cje+1);
+      const Real c=coarse(0,ck,n,ci);
+      return (9.0*c+3.0*coarse(0,ck,n,ci+si)
+              +3.0*coarse(0,ck+sk,n,ci)
+              +coarse(0,ck+sk,n,ci+si))/16.0-c;
+    }
+    const int n=(face==4 ? mb->cks-1 : mb->cke+1);
+    const Real c=coarse(0,n,cj,ci);
+    return (9.0*c+3.0*coarse(0,n,cj,ci+si)
+            +3.0*coarse(0,n,cj+sj,ci)
+            +coarse(0,n,cj+sj,ci+si))/16.0-c;
+  }
   if (face < 2) {
     const int normal=(face==0 ? mb->cis-depth : mb->cie+depth);
     return sj*(coarse(0,ck,cj+1,normal)-coarse(0,ck,cj-1,normal))/8.0
