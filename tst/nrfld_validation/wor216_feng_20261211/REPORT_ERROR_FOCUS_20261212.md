@@ -9,6 +9,8 @@ The strongest previous fixed-center SMR stencil reduced local interface error bu
 
 Of the uniform N32 error, 76.2% lies in the two 0.125-wide bands immediately *outside* the coefficient-transition/interfaces, just 25% of domain volume. The high error is spread across y/z in those bands, not uniformly across all x. The position of the coarse cells relative to the material transition is thus the first target. Refinement indicators based on the quantity of interest or local truncation/solution error are consistent with the broad AMR literature; see [Feng et al. 2018](https://doi.org/10.1016/j.jcp.2017.09.065) for the conservative composite-grid interface operator and [Pernice & Philip 2006](https://doi.org/10.1137/040609069) for radiation-diffusion AMR. This experiment uses the *measured* error map to choose a fixed geometry, and is not a production error estimator.
 
+The saved initial `sigma_R` field compared with conservatively averaged uniform N128 has volume-weighted L1 `0.01349139` for center SMR and `0.01349290` for outer SMR (a 0.011% difference). Therefore the 65% Er improvement is not explained by a decrease in the *global* extinction-field sampling error. The placement may still change the local extinction error at the transition and its interaction with the discrete face operator.
+
 ## Controlled comparison
 
 Root grid 32×56×56, periodic box [0,1]×[0,1.75]², 8³ MeshBlocks. Exactly half of the root blocks are refined by one level in both layouts. Center: `0.25≤x≤0.75`. Outer: `0≤x≤0.25` and `0.75≤x≤1`. Each has 882 blocks and 451,584 active cells, compared with 196/100,352 for uniform N32 and 1568/802,816 for uniform N64. Interfaces stay at x=0.25 and 0.75. The physical density/opacity slab **stays in the center** in both runs.
@@ -36,8 +38,8 @@ The best placement is problem- and time-dependent. Before any production adoptio
 ## Files and provenance
 
 - Self-contained Japanese HTML: `results/error_focus_report_ja_20261212.html`.
-- Reproducible analysis: `diagnose_error_budget_20261212.py`, `analyze_error_focus_20261212.py`.
-- CSV: `results/error_focus_comparison_20261212.csv`, `results/highR_varcoeff10_error_blocks_20261212.csv`, `results/error_focus_uniform32_xprofile_20261212.csv`.
+- Reproducible analysis: `diagnose_error_budget_20261212.py`, `diagnose_coefficient_sampling_20261212.py`, `analyze_error_focus_20261212.py`.
+- CSV: `results/error_focus_comparison_20261212.csv`, `results/highR_varcoeff10_error_blocks_20261212.csv`, `results/error_focus_uniform32_xprofile_20261212.csv`, `results/error_focus_coefficient_sampling_20261212.csv`.
 - PDF/PNG: `results/figure_error_focus_accuracy_20261212.*`, `figure_error_focus_spatial_20261212.*`, `figure_error_focus_coefficient_20261212.*`.
 - Inputs and Slurm scripts: `inputs/error_focus_20261212/`, `xd_error_focus_*_20261212.sbatch`.
 - XD jobs: 363078 (1-step pilot), 363080 (10x), 363086 (constant), 363090 (100x), all completed exit 0. Raw HDF, all MPI logs, exact input, binary/input SHA, environment and times: `/home/kosuke/simulation/wor216_error_focus_20261212/`; XD source run root: `/work/mizutaniks/wor216_feng_lambda_20261211/`.
