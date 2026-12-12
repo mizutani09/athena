@@ -150,3 +150,7 @@ The separate 64-rank/node near-cubic 1–64-node series has four independent all
 ### 4,864-rank boundary investigation
 
 `rank_boundary_investigation_20261211.md` records the capped 65-node Athena++ HD tests and the 128-node independent-MPI A/B sequence. A 4,875-rank fixed-source HD gate completed in one allocation (`1882053.sqd`) but the same setup stalled in another (`1882062.sqd`), disproving a universal 4,864-rank cutoff while leaving allocation-sensitive behavior unresolved. The original standalone MPI binary also succeeded twice in a same-allocation test after failing in earlier allocations. Raw compact receipts and the exact PBS scripts are retained; full per-rank files remain in the SQUID work area. No 90-step scaling point above 64 nodes is claimed.
+
+### 2026-12-12 MHD-only repeats
+
+`mhd64_repeats_20261212.md` records four new independent MHD-only allocations per 1/2/4/8/16/32/64-node size. All 28 jobs passed, consuming 7.7561 measured node-hours. They repeat the 64-rank/node near-cubic workload to assess small nonmonotone MHD timing differences and the valid slow 32-node run across a second day. The original four measurements remain intact; `summarize_mhd64_repeats.py` produces a separate eight-run median/Q1/Q3 table and `plot_mhd64_repeats.py`/`plot_mhd64_periods.py` produce median/IQR figures. The old four-run period had HD before MHD in each job, whereas the new period ran MHD alone, so their shifts do not isolate date effects.

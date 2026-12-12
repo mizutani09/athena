@@ -64,3 +64,7 @@ Paths below are relative to `/home/kosuke/simulation/athena_wor229_squid_2026121
 | `make_series64_paper_data.py` | Regenerates the two paper CSVs from `series64_rank0_runs.csv` |
 
 Run `python3 tst/wor229_squid/make_series64_paper_data.py` from the worktree root after regenerating `series64_rank0_runs.csv` with `summarize_series64_receipts.py`. The script validates 28 distinct allocations, four runs per node and variant, 64 ranks/node and 90 timed steps.
+
+## Subsequent MHD-only repeats (2026-12-12)
+
+Four additional independent MHD-only allocations per 1–64-node size are now in `mhd64_repeats_20261212.md`; `results/aggregate/mhd64_combined_median_iqr.csv` has eight-run MHD time, throughput and efficiency medians with Q1–Q3. The original HD/MHD/MHD+FLD four-run paper CSV above remains unchanged. The original 2→4 and 8→16 median-time decreases did not recur in the new four-run MHD-only period; the pooled eight-run 8→16 difference is 0.35% with overlapping interquartile ranges. The old runs executed HD before MHD in each job, whereas the new runs execute MHD alone, so the period comparison mixes date and job-sequence effects. A paper figure that uses the eight-run MHD table alongside four-run HD/FLD must label the different repeat counts and measurement sequences explicitly; the paper author should decide whether to use the new MHD-only data.

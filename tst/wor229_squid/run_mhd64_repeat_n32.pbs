@@ -1,0 +1,8 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 32
+#PBS -l cpunum_job=64,elapstim_req=00:05:00
+export WOR229_NODES=32
+exec bash "${PBS_O_WORKDIR:?}/run_mhd64_repeat_body.sh"
