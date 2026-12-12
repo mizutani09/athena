@@ -36,9 +36,17 @@ inline bool CubicNormalTrial() {
   return enabled;
 }
 
+// Verification-only direct finite-volume face derivative from two coarse
+// and two fine cell averages. The equivalent fine ghost is used solely to
+// reuse the existing face coefficient and residual machinery.
+inline bool DirectFaceTrial() {
+  static const bool enabled=std::getenv("ATHENA_WOR216_DIRECT_FACE") != nullptr;
+  return enabled;
+}
+
 inline bool HighOrderNormalTrial() {
   return QuadraticNormalTrial() || FengQIFPiTrial() || FengQIFLambdaTrial()
-      || CubicNormalTrial();
+      || CubicNormalTrial() || DirectFaceTrial();
 }
 
 inline Real CoarseReference(const AthenaArray<Real> &coarse,

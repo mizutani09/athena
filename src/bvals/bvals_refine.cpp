@@ -786,12 +786,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int face=nb.ni.ox1<0 ? 0 : 1;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
-                 || NRFLDFaceReconstruction::CubicNormalTrial())
+                 || NRFLDFaceReconstruction::CubicNormalTrial()
+                 || NRFLDFaceReconstruction::DirectFaceTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,k,j,fi)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,j,fi)) : 0.0;
-        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+        if (NRFLDFaceReconstruction::DirectFaceTrial()) {
+          const int inner=fi-nb.ni.ox1;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,k,j,fi);
+          fine(k,j,gi)=23.0/30.0*(coarse(ck,cj,ci)+correction)
+                       -1.0/15.0*second+23.0/60.0*fine(k,j,fi)
+                       -1.0/12.0*fine(k,j,inner);
+        } else if (NRFLDFaceReconstruction::CubicNormalTrial()) {
           const int inner=fi-nb.ni.ox1;
           const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
               coarse,pmb,face,k,j,fi);
@@ -828,12 +836,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int face=nb.ni.ox2<0 ? 2 : 3;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
-                 || NRFLDFaceReconstruction::CubicNormalTrial())
+                 || NRFLDFaceReconstruction::CubicNormalTrial()
+                 || NRFLDFaceReconstruction::DirectFaceTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,k,fj,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,k,fj,i)) : 0.0;
-        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+        if (NRFLDFaceReconstruction::DirectFaceTrial()) {
+          const int inner=fj-nb.ni.ox2;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,k,fj,i);
+          fine(k,gj,i)=23.0/30.0*(coarse(ck,cj,ci)+correction)
+                       -1.0/15.0*second+23.0/60.0*fine(k,fj,i)
+                       -1.0/12.0*fine(k,inner,i);
+        } else if (NRFLDFaceReconstruction::CubicNormalTrial()) {
           const int inner=fj-nb.ni.ox2;
           const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
               coarse,pmb,face,k,fj,i);
@@ -870,12 +886,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
         const int face=nb.ni.ox3<0 ? 4 : 5;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
-                 || NRFLDFaceReconstruction::CubicNormalTrial())
+                 || NRFLDFaceReconstruction::CubicNormalTrial()
+                 || NRFLDFaceReconstruction::DirectFaceTrial())
                ? NRFLDFaceReconstruction::CoarseTangentialOffset(
                    coarse,pmb,face,fk,j,i)
                : NRFLDFaceReconstruction::PositiveTangentialOffset(
                    fine,base_fine,base_coarse,pmb,face,fk,j,i)) : 0.0;
-        if (NRFLDFaceReconstruction::CubicNormalTrial()) {
+        if (NRFLDFaceReconstruction::DirectFaceTrial()) {
+          const int inner=fk-nb.ni.ox3;
+          const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
+              coarse,pmb,face,fk,j,i);
+          fine(gk,j,i)=23.0/30.0*(coarse(ck,cj,ci)+correction)
+                       -1.0/15.0*second+23.0/60.0*fine(fk,j,i)
+                       -1.0/12.0*fine(inner,j,i);
+        } else if (NRFLDFaceReconstruction::CubicNormalTrial()) {
           const int inner=fk-nb.ni.ox3;
           const Real second=NRFLDFaceReconstruction::CubicSecondCoarseValue(
               coarse,pmb,face,fk,j,i);
