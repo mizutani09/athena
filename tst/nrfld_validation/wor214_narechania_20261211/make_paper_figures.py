@@ -85,9 +85,19 @@ for ax,metric,scale,ylabel,title in [
     ax.set_xticks(NS,[str(n) for n in NS])
     ax.set(xlabel='cells per wavelength',ylabel=ylabel,title=title,xlim=(55,580))
     ax.grid(alpha=.16)
+guide_n=np.asarray(NS,dtype=float)
+axs[1].plot(guide_n,18*(guide_n/64)**-1,'--',lw=1.0,color='#59636d',
+            label=r'$N^{-1}$ guide',zorder=1)
+axs[2].plot(guide_n,.14*(guide_n/64)**-1,'--',lw=1.0,color='#59636d',
+            label=r'$N^{-1}$ guide',zorder=1)
+axs[2].plot(guide_n,.025*(guide_n/64)**-2,':',lw=1.2,color='#59636d',
+            label=r'$N^{-2}$ guide',zorder=1)
 axs[1].set_ylim(.4,30)
 axs[2].set_ylim(3e-4,.2)
 axs[1].legend(frameon=False,fontsize=6.7,ncol=2,loc='upper right')
+guide_handles,guide_labels=axs[2].get_legend_handles_labels()
+axs[2].legend(guide_handles[-2:],guide_labels[-2:],frameon=False,
+              fontsize=6.5,loc='upper right')
 save(fig,'paper_wave_verification')
 
 fig,axs=plt.subplots(1,2,figsize=(6.95,2.55),layout='constrained')
