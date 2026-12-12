@@ -34,9 +34,27 @@ for variant in f173 b669; do
     binary="$root/athena_f173"
   else
     binary="$old/source_selective_hlle_20261207/bin/athena"
+    export ATHENA_NRFLD_CONSERVATIVE_PROTOTYPE=1
+    export ATHENA_NRFLD_CONSERVATIVE_SHARED_COEFF=1
+    export ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION=1
+    export ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY=1
+    export ATHENA_NRFLD_EXPERIMENTAL_VARIABLE_LIMITER=1
+    export ATHENA_NRFLD_EXPERIMENTAL_COUPLED=1
+    export ATHENA_NRFLD_EXPERIMENTAL_REGRID=1
+    export ATHENA_NRFLD_CONSERVATIVE_DIFFERENCE_JV=0
+    export ATHENA_WOR92_INEXACT_TRUE_CAP=1e-7
+    export ATHENA_WOR92_INEXACT_STAGNATION_RATIO=0.9
+    export ATHENA_WOR92_CENTERED_FACE_TRIAL=1
+    export ATHENA_WOR92_POSITIVE_NR_GHOST=2
+    export ATHENA_COLLAPSE_SELECTIVE_HLLE=1
   fi
   out="$job/$variant"
   mkdir -p "$out"
+  {
+    echo "variant=$variant binary=$binary"
+    sha256sum "$binary"
+    env | grep '^ATHENA_' | sort || true
+  } > "$job/${variant}_runtime.txt"
   set +e
   mpirun -np "$SLURM_NTASKS" "$binary" -r "$checkpoint" \
     -d "$out" -t 00:12:00 \
