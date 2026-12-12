@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 
-METHODS=('LIF_Delta','LIF_littlePi','QIF_Lambda','QIF_Pi',
+METHODS=('LIF_Delta','LIF_littlePi','LIF_convex_coarse','QIF_Lambda','QIF_Pi',
          'QIF_Pi_cellavg_adapted','QI_Lambda_nonconservative')
 LY=1.75
 KX=2*np.pi
@@ -121,6 +121,8 @@ def solve(n:int,method:str,formulation:str,contrast:float=1.,
         if method=='LIF_littlePi':
             return {C:2/3,c(coarse_i,jc+1):s/12,
                     c(coarse_i,jc-1):-s/12,F:1/3}
+        if method=='LIF_convex_coarse':
+            return {C:1/2,c(coarse_i,jc+s):1/6,F:1/3}
         if method in ('QIF_Lambda','QI_Lambda_nonconservative'):
             return {C:8/15,f(fine_i,jf+s):2/3,
                     f(fine_next_i,jf+s*2):-1/5}

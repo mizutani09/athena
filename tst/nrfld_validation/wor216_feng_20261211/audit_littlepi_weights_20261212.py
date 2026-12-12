@@ -31,3 +31,10 @@ convex_2d={'C':Q(1,2),'Cy':Q(1,6),'F':Q(1,3)}
 assert sum(convex_2d.values())==1 and all(w>=0 for w in convex_2d.values())
 print('convex_3d_weights',convex)
 print('convex_2d_weights',convex_2d)
+coords={'C':(Q(-1),Q(0),Q(0)), 'Cy':(Q(-1),Q(2),Q(0)),
+        'Cz':(Q(-1),Q(0),Q(2)), 'Cyz':(Q(-1),Q(2),Q(2)),
+        'F':(Q(1,2),Q(1,2),Q(1,2))}
+target=(Q(-1,2),Q(1,2),Q(1,2))
+for dim in range(3):
+    assert sum(w*coords[name][dim] for name,w in convex.items())==target[dim]
+print('convex_constant_and_affine_exact',True)

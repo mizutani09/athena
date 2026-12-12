@@ -7,7 +7,7 @@
 #SBATCH --ntasks-per-node=32
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=90G
-#SBATCH --time=00:20:00
+#SBATCH --time=00:15:00
 #SBATCH --output=/work/mizutaniks/wor216_feng_lambda_20261211/convex_build_n32_%j.log
 set -euo pipefail
 source /etc/profile.d/modules.sh
@@ -17,6 +17,11 @@ export PATH="${I_MPI_ROOT}/bin:${PATH}"
 export I_MPI_HYDRA_BOOTSTRAP=slurm OMP_NUM_THREADS=1
 study=/work/mizutaniks/wor216_feng_lambda_20261211
 source="$study/source_positive_20261212"
+if [[ ! -d $source ]]; then
+  cp -a "$study/source_direct_20261212" "$source"
+fi
+cp "$study/positive_coarse_tangent_header_20261212.hpp" \
+  "$source/src/utils/nrfld_face_reconstruction.hpp"
 cd "$source"
 make -j8
 sha256sum src/utils/nrfld_face_reconstruction.hpp bin/athena > "$study/convex_binary_hashes_20261212.txt"
