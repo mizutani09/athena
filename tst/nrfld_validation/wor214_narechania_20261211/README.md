@@ -1,5 +1,7 @@
 # WOR-214: Narechania et al. radiative MHD waves
 
+論文図の担当者に渡すファイル一覧と再生成方法は `PAPER_FIGURE_HANDOFF.md` にまとめました。
+
 議論用の主成果は `WOR214_Narechania_RMHD_wave_report.html`（Figure 1–7、N=128/512の空間分布動画計10本、論文候補図を埋め込んだ単一HTML）です。静止図は個別のPNG/PDF、論文候補図はSVGも保存しています。動画はMP4も保存しています。前回のWOR-214報告書と論文TeXは変更していません。
 
 ## 再生成
