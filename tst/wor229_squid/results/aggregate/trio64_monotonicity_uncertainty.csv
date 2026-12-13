@@ -1,0 +1,3 @@
+estimand,n,estimate,bootstrap_95_low,bootstrap_95_high,bootstrap_draws,seed
+pooled_unpaired_median_time_difference_4_minus_2_ms,20,-0.22515219435936817,-1.1660537356811829,1.0023417677252344,50000,20261214
+dec13_sweep_paired_median_time_ratio_4_over_2_percent,16,0.028726620239794,-0.43777884651606813,0.6587669448062217,50000,20261214
