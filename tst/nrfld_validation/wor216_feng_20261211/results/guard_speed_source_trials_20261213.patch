@@ -1,0 +1,160 @@
+diff --git a/src/linear_solver/schur_athena_system.cpp b/src/linear_solver/schur_athena_system.cpp
+index b1b7226f3..459e819ff 100644
+--- a/src/linear_solver/schur_athena_system.cpp
++++ b/src/linear_solver/schur_athena_system.cpp
+@@ -1,4 +1,5 @@
+ #include <cmath>
++#include <cstdlib>
+ #include <stdexcept>
+ 
+ #include "../coordinates/coordinates.hpp"
+@@ -114,6 +115,8 @@ void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
+ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector &y) const {
+     StoreCorrection(x);
+     const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
++    static const bool fast_face_matvec =
++        std::getenv("ATHENA_WOR216_FAST_FACE_MATVEC") != nullptr;
+     if (centered_face_trial || NRFLDFaceReconstruction::HighOrderNormalTrial())
+       static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
+           ->SyncCorrectionFaceMoments();
+@@ -159,6 +162,11 @@ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector
+     }
+     for (std::size_t b = 0; b < y.size(); ++b) {
+       MeshBlock *pmb = blocks_[b];
++      const int level=pmb->loc.level;
++      const int neighbor_level[6]={
++          pmb->pbval->nblevel[1][1][0],pmb->pbval->nblevel[1][1][2],
++          pmb->pbval->nblevel[1][0][1],pmb->pbval->nblevel[1][2][1],
++          pmb->pbval->nblevel[0][1][1],pmb->pbval->nblevel[2][1][1]};
+       const AthenaArray<Real> &delta = pmb->pnr->delta_u_;
+       const AthenaArray<Real> &coeff = pmb->pnr->coeff_;
+       const Real fac = dt_/SQR(pmb->pcoord->dx1f(pmb->is));
+@@ -177,10 +185,24 @@ void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector
+               for (int face = 0; face < 6; ++face) {
+                 const long double flux = coeff(linearSolver::DXMF+face,k,j,i);
+                 face_sum += flux;
+-                centered_value -= static_cast<long double>(fac)
+-                    *static_cast<NRFLD*>(pmb->pnr)->CenteredInterfaceFaceTerm(
+-                        delta,-flux,neighbor[face],center,face,k,j,i,
+-                        centered_face_trial);
++                long double face_term;
++                const bool at_block_face=face<2
++                    ? (face==0 ? i==pmb->is : i==pmb->ie)
++                    : face<4 ? (face==2 ? j==pmb->js : j==pmb->je)
++                    : (face==4 ? k==pmb->ks : k==pmb->ke);
++                if (fast_face_matvec
++                    && (!at_block_face || neighbor_level[face]<=level)) {
++                  // Match the Real arithmetic of CenteredInterfaceFaceTerm;
++                  // only the genuinely coarse/fine face needs its moment.
++                  face_term=(-static_cast<Real>(flux))
++                      *(static_cast<Real>(neighbor[face])
++                        -static_cast<Real>(center));
++                } else {
++                  face_term=static_cast<NRFLD*>(pmb->pnr)
++                      ->CenteredInterfaceFaceTerm(delta,-flux,neighbor[face],
++                                                  center,face,k,j,i,true);
++                }
++                centered_value -= static_cast<long double>(fac)*face_term;
+                 centered_value += static_cast<long double>(
+                     coeff(linearSolver::DXMS+face,k,j,i))*neighbor[face];
+               }
+diff --git a/src/utils/nrfld_face_reconstruction.hpp b/src/utils/nrfld_face_reconstruction.hpp
+index be2f3e770..b152e50d4 100644
+--- a/src/utils/nrfld_face_reconstruction.hpp
++++ b/src/utils/nrfld_face_reconstruction.hpp
+@@ -4,9 +4,12 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdlib>
++#include <cstdint>
+ #include <limits>
+ #include <map>
+ #include <tuple>
++#include <unordered_map>
++#include <vector>
+ 
+ #include "../athena_arrays.hpp"
+ #include "../mesh/mesh.hpp"
+@@ -23,6 +26,12 @@ inline bool GuardQuadraticNormalTrial() {
+   return enabled;
+ }
+ 
++inline bool FastGuardCacheTrial() {
++  static const bool enabled=
++      std::getenv("ATHENA_WOR216_FAST_GUARD_CACHE") != nullptr;
++  return enabled;
++}
++
+ inline bool CoarseTangentTrial() {
+   static const bool enabled=std::getenv("ATHENA_WOR216_COARSE_TANGENT") != nullptr;
+   return enabled;
+@@ -287,6 +296,47 @@ inline bool UseQuadraticNormalAtFace(const AthenaArray<Real> &base_fine,
+                                    const MeshBlock *mb, int face,
+                                    int k, int j, int i) {
+   if (!GuardQuadraticNormalTrial()) return true;
++  const auto calculate_safe=[&]() {
++    const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
++    const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
++    const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
++    const Real f0=base_fine(0,k,j,i);
++    const Real f1=base_fine(0,kk,jj,ii);
++    const Real offset=CoarseTangentTrial()
++        ? CoarseTangentialOffset(base_coarse,mb,face,k,j,i)
++        : PositiveTangentialOffset(base_fine,base_fine,base_coarse,
++                                   mb,face,k,j,i);
++    const Real c=CoarseReference(base_coarse,mb,face,k,j,i)+offset;
++    const Real ghost=0.75*f0+0.5*c-0.25*f1;
++    return std::isfinite(ghost) && f0>0.0 && c>0.0
++        && ghost>=0.1*std::min(f0,c);
++  };
++  if (FastGuardCacheTrial()) {
++    // A compact per-block face mask avoids a tree lookup on every interface
++    // evaluation. This remains an MPI-only benchmark trial: the cache needs
++    // explicit ownership and thread synchronization before production use.
++    struct BlockMask { int cycle=-1; std::vector<std::int8_t> choice; };
++    static std::unordered_map<const MeshBlock*,BlockMask> by_block;
++    BlockMask &mask=by_block[mb];
++    const int cycle=mb->pmy_mesh->ncycle;
++    const int nx=mb->block_size.nx1, ny=mb->block_size.nx2,
++        nz=mb->block_size.nx3;
++    if (mask.cycle!=cycle) {
++      mask.choice.assign(2*(ny*nz+nx*nz+nx*ny),-1);
++      mask.cycle=cycle;
++    }
++    int position=0;
++    if (face<2)
++      position=face*ny*nz+(k-mb->ks)*ny+(j-mb->js);
++    else if (face<4)
++      position=2*ny*nz+(face-2)*nx*nz+(k-mb->ks)*nx+(i-mb->is);
++    else
++      position=2*(ny*nz+nx*nz)+(face-4)*nx*ny
++          +(j-mb->js)*nx+(i-mb->is);
++    std::int8_t &choice=mask.choice[position];
++    if (choice<0) choice=calculate_safe() ? 1 : 0;
++    return choice!=0;
++  }
+   // Freeze the branch throughout all Newton and Krylov evaluations of one
+   // timestep. Switching the stencil inside Newton produces a nonsmooth
+   // residual and made the first pulse pilot stagnate after two steps.
+@@ -301,20 +351,7 @@ inline bool UseQuadraticNormalAtFace(const AthenaArray<Real> &base_fine,
+   const Key key(mb,face,k,j,i);
+   const auto found=use_high_by_face.find(key);
+   if (found!=use_high_by_face.end()) return found->second;
+-  const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
+-  const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
+-  const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
+-  const Real f0=base_fine(0,k,j,i);
+-  const Real f1=base_fine(0,kk,jj,ii);
+-  const Real offset=CoarseTangentTrial()
+-      ? CoarseTangentialOffset(base_coarse,mb,face,k,j,i)
+-      : PositiveTangentialOffset(base_fine,base_fine,base_coarse,
+-                                 mb,face,k,j,i);
+-  const Real c=CoarseReference(base_coarse,mb,face,k,j,i)+offset;
+-  const Real ghost=0.75*f0+0.5*c-0.25*f1;
+-  // A ten-percent local margin avoids a near-zero reconstructed ghost.
+-  const bool safe=std::isfinite(ghost) && f0>0.0 && c>0.0
+-      && ghost>=0.1*std::min(f0,c);
++  const bool safe=calculate_safe();
+   use_high_by_face.emplace(key,safe);
+   return safe;
+ }
