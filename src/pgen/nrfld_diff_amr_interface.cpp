@@ -53,6 +53,7 @@ Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
 bool gaussian3d_mode;
+Real gaussian_center[3];
 bool allow_oblique_variable_density;
 int cosine_axis_mask;
 int cosine_mode_n[3];
@@ -151,6 +152,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
   gaussian3d_mode = pin->GetOrAddBoolean("problem", "gaussian3d_mode", false);
+  const Real default_gaussian_center=0.5*(slab_left+slab_right);
+  gaussian_center[0]=pin->GetOrAddReal("problem", "gaussian_center_x", default_gaussian_center);
+  gaussian_center[1]=pin->GetOrAddReal("problem", "gaussian_center_y", default_gaussian_center);
+  gaussian_center[2]=pin->GetOrAddReal("problem", "gaussian_center_z", default_gaussian_center);
   // Opt-in verification extension: a smooth density slab makes the FLD
   // diffusion coefficient vary while retaining the exact cell-averaged
   // oblique radiation perturbation as the initial condition. There is no
@@ -317,15 +322,14 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
                   *std::cos(wave*distance);
         } else if (gaussian3d_mode) {
           // Exact cell average of a separable positive 3-D Gaussian.
-          const Real center=0.5*(slab_left+slab_right);
           const Real root_two=std::sqrt(2.0);
           const Real scale=std::sqrt(PI/2.0)*pulse_width;
           const Real xc[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
           const Real dx[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
           Real average=1.0;
           for (int axis=0;axis<3;++axis) {
-            const Real hi=(xc[axis]+0.5*dx[axis]-center)/(root_two*pulse_width);
-            const Real lo=(xc[axis]-0.5*dx[axis]-center)/(root_two*pulse_width);
+            const Real hi=(xc[axis]+0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
+            const Real lo=(xc[axis]-0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
             average*=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
           }
           prfld->u_rad(k,j,i)=erad_background+erad_amplitude*average;
