@@ -25,6 +25,9 @@ fi
 module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles
 module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
 export I_MPI_FABRICS=shm:ofi OMP_NUM_THREADS=1
+# If the full coarse-fine tangential trial stalls, retry the same step with
+# two-point face reconstruction. Verified from the production c1430 restart.
+export ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY=1
 cd "$root"
 {
   date -Is
@@ -35,6 +38,7 @@ cd "$root"
   sha256sum "$binary" "$input" \
     "$root/data/eos/tomida_extended_nested.tab" \
     "$root/data/opacity/semenov_optab_extended_rho_m1p2.h5" "$0"
+  env | grep '^ATHENA_' | sort
   scontrol show job "$SLURM_JOB_ID"
   module list 2>&1
 } > "$chain/provenance/job_${SLURM_JOB_ID}.txt"
