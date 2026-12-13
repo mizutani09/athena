@@ -8,9 +8,8 @@
 //!   (2) a static mesh-refinement interface, and
 //!   (3) their interaction.
 //!
-//! All physical fields vary only along x1.  x2 and x3 are retained so that the
-//! same three-dimensional SMR and multigrid paths used by collapse calculations
-//! are exercised.
+//! Optional verification modes add oblique and three-dimensional fields to
+//! exercise all coarse/fine faces and corners with static refinement.
 //======================================================================================
 
 #include <algorithm>
@@ -46,12 +45,14 @@ Real transverse_amplitude;
 Real drift_velocity;
 int test_regrid_cycle;
 bool test_refine_cuboid;
+bool density_cuboid;
 Real refine_x2min;
 Real refine_x2max;
 Real refine_x3min;
 Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
+bool gaussian3d_mode;
 bool allow_oblique_variable_density;
 int cosine_axis_mask;
 int cosine_mode_n[3];
@@ -82,15 +83,24 @@ int ControlledRefinement(MeshBlock *pmb) {
 // A periodic dense slab gives two interfaces without introducing a second
 // discontinuity at the periodic domain boundary.  width=0 requests a sharp
 // cell-centred step; width>0 uses a smooth pair of tanh transitions.
-Real DensityProfile(const Real x) {
-  Real window;
+Real DensityWindow(const Real x) {
   if (interface_width > 0.0) {
-    window = 0.5*(std::tanh((x - slab_left)/interface_width)
-                  - std::tanh((x - slab_right)/interface_width));
-  } else {
-    window = (x >= slab_left && x < slab_right) ? 1.0 : 0.0;
+    return 0.5*(std::tanh((x - slab_left)/interface_width)
+                - std::tanh((x - slab_right)/interface_width));
   }
-  return density_low + (density_high - density_low)*window;
+  return (x >= slab_left && x < slab_right) ? 1.0 : 0.0;
+}
+
+Real DensityProfile(const Real x) {
+  return density_low + (density_high - density_low)*DensityWindow(x);
+}
+
+// Verification-only smooth central cuboid coefficient field. In a unit
+// cube the same physical transition is used in x, y, and z. Refinement
+// geometry is specified separately in the input file.
+Real DensityCuboidProfile(const Real x, const Real y, const Real z) {
+  return density_low + (density_high - density_low)
+      *DensityWindow(x)*DensityWindow(y)*DensityWindow(z);
 }
 
 Real RadiationProfile(const Real x) {
@@ -140,6 +150,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   drift_velocity = pin->GetOrAddReal("problem", "drift_velocity", 0.0);
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
+  gaussian3d_mode = pin->GetOrAddBoolean("problem", "gaussian3d_mode", false);
   // Opt-in verification extension: a smooth density slab makes the FLD
   // diffusion coefficient vary while retaining the exact cell-averaged
   // oblique radiation perturbation as the initial condition. There is no
@@ -162,6 +173,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   eigen_inner_amplitude = pin->GetOrAddReal("problem", "eigen_inner_amplitude", -1.0);
   test_regrid_cycle = pin->GetOrAddInteger("problem", "test_regrid_cycle", -1);
   test_refine_cuboid = pin->GetOrAddBoolean("problem", "test_refine_cuboid", false);
+  density_cuboid = pin->GetOrAddBoolean("problem", "density_cuboid", false);
   refine_x2min = pin->GetOrAddReal("problem", "refine_x2min", mesh_size.x2min);
   refine_x2max = pin->GetOrAddReal("problem", "refine_x2max", mesh_size.x2max);
   refine_x3min = pin->GetOrAddReal("problem", "refine_x3min", mesh_size.x3min);
@@ -179,10 +191,15 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
           || refine_x3min < mesh_size.x3min || refine_x3max > mesh_size.x3max
           || !(refine_x2min < refine_x2max)
           || !(refine_x3min < refine_x3max)))
+      || (density_cuboid && (slab_left < mesh_size.x2min
+          || slab_right > mesh_size.x2max || slab_left < mesh_size.x3min
+          || slab_right > mesh_size.x3max))
       || std::abs(transverse_amplitude) >= erad_background
       || !std::isfinite(drift_velocity)
       || cosine_wavenumber < 1
       || (exact_cosine_mode && layered_eigen_mode)
+      || (gaussian3d_mode && (oblique_cosine_mode || exact_cosine_mode
+          || layered_eigen_mode || drift_velocity != 0.0))
       || (oblique_cosine_mode && (exact_cosine_mode || layered_eigen_mode
           || (density_low != density_high && !allow_oblique_variable_density)
           || transverse_amplitude != 0.0
@@ -230,6 +247,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
               << " slab_right=" << slab_right
               << " interface_width=" << interface_width
               << " profile_axis=" << profile_axis
+              << " density_cuboid=" << density_cuboid
               << " transverse_amplitude=" << transverse_amplitude
               << " pulse_center=" << pulse_center
               << " pulse_width=" << pulse_width << std::endl;
@@ -260,7 +278,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
       for (int i = il; i <= iu; ++i) {
         const Real position = profile_axis == 1 ? pcoord->x1v(i)
             : profile_axis == 2 ? pcoord->x2v(j) : pcoord->x3v(k);
-        const Real rho = DensityProfile(position);
+        const Real rho = density_cuboid
+            ? DensityCuboidProfile(pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k))
+            : DensityProfile(position);
         phydro->u(IDN,k,j,i) = rho;
         phydro->u(IM1,k,j,i) = profile_axis == 1 ? rho*drift_velocity : 0.0;
         phydro->u(IM2,k,j,i) = profile_axis == 2 ? rho*drift_velocity : 0.0;
@@ -295,6 +315,20 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           prfld->u_rad(k,j,i) = erad_background
               + erad_amplitude*amplitude*(std::sin(argument)/argument)
                   *std::cos(wave*distance);
+        } else if (gaussian3d_mode) {
+          // Exact cell average of a separable positive 3-D Gaussian.
+          const Real center=0.5*(slab_left+slab_right);
+          const Real root_two=std::sqrt(2.0);
+          const Real scale=std::sqrt(PI/2.0)*pulse_width;
+          const Real xc[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
+          const Real dx[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
+          Real average=1.0;
+          for (int axis=0;axis<3;++axis) {
+            const Real hi=(xc[axis]+0.5*dx[axis]-center)/(root_two*pulse_width);
+            const Real lo=(xc[axis]-0.5*dx[axis]-center)/(root_two*pulse_width);
+            average*=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
+          }
+          prfld->u_rad(k,j,i)=erad_background+erad_amplitude*average;
         } else if (oblique_cosine_mode) {
           // Exact 3-D cell average of the separable Fourier factor.
           // Integer mode numbers make each component periodic over its
