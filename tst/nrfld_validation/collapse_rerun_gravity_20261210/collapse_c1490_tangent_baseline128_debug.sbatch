@@ -1,0 +1,59 @@
+#!/bin/bash -l
+#SBATCH --partition=M-debug
+#SBATCH --nodes=1
+#SBATCH --ntasks=128
+#SBATCH --ntasks-per-node=128
+#SBATCH --mem=110G
+#SBATCH --time=00:15:00
+#SBATCH --job-name=c1490_tangent_baseline128
+#SBATCH --output=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/c1490_gate/raw_tangent_probe/baseline128-%j.out
+set -euo pipefail
+root=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210
+probe="$root/c1490_gate/raw_tangent_probe"
+checkpoint="$root/production/output/collapse_rerun.final.rst"
+reader=/work/mizutaniks/output/fld/collapse/wor124_rotmhd_20261116/scripts/read_restart.py
+job="$probe/baseline128_job_${SLURM_JOB_ID}"
+mkdir -p "$job"
+[[ $(python3 "$reader" "$checkpoint" --field cycle) == 1430 ]]
+module use /opt/modulefiles /work/opt/intel/modulefiles /work/opt/local_oneapi/modulefiles
+module load intel/2024.0 mpi/2021.13 hdf5-parallel/1.14.5
+export I_MPI_FABRICS=shm:ofi OMP_NUM_THREADS=1
+unset ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY
+cd "$root"
+{
+  date -Is
+  echo 'source_commit=f173246c045a6bab40d7fb602157be3df23f40e0'
+  echo 'variant=raw tangent replaces only two PositiveTangentialOffset calls with TangentialOffset'
+  sha256sum "$checkpoint" "$probe/athena_source_baseline" "$probe/athena_source" \
+    "$probe/source/src/nr_multigrid/NRFLD.cpp" \
+    "$root/data/eos/tomida_extended_nested.tab" \
+    "$root/data/opacity/semenov_optab_extended_rho_m1p2.h5" "$0"
+  scontrol show job "$SLURM_JOB_ID"
+} > "$job/provenance.txt"
+for variant in baseline; do
+  out="$job/$variant"
+  mkdir -p "$out/output"
+  if [[ "$variant" == baseline ]]; then binary="$probe/athena_source_baseline";
+  else binary="$probe/athena_source"; fi
+  set +e
+  mpirun -np "$SLURM_NTASKS" "$binary" -r "$checkpoint" \
+    -d "$out/output" -t 00:13:00 \
+    job/problem_id="c1490_${variant}" mesh/numlevel=12 \
+    time/cfl_number=0.3 time/tlim=10000 time/nlim=1491 time/ncycle_out=100 \
+    output1/dcycle=1000 output2/dcycle=1000 output4/dcycle=1000000 \
+    nrfld/exact_local_gas_solve=true nrfld/fgmres_threshold=1e-6 \
+    nrfld/fgmres_restart=160 nrfld/fgmres_max_iterations=600 \
+    nrfld/fgmres_mg_vcycles=3 nrfld/diagnostic_verbosity=0 \
+    nrfld/jacobian_check=false > "$out/run.log" 2>&1
+  code=$?
+  set -e
+  result="$out/output/c1490_${variant}.final.rst"
+  if (( code == 0 )) && [[ -s "$result" ]] \
+      && [[ $(python3 "$reader" "$result" --field cycle) == 1491 ]] \
+      && grep -q '^FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 ' "$out/run.log" \
+      && ! grep -q 'FATAL ERROR' "$out/run.log"; then
+    echo "PASS cycle=1491 exit=$code" | tee "$out/status.txt"
+  else
+    echo "FAIL exit=$code" | tee "$out/status.txt"
+  fi
+done
