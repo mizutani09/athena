@@ -1,0 +1,10 @@
+repeat,mode,rank0_cpu_seconds,mpi_wall_seconds,launcher_max_rss_kb,fgmres_iterations,converged_steps
+1,current,1.131623,5.44,8424,60,12
+1,high,1.216837,4.32,10108,48,12
+1,guard,1.184341,4.26,10184,49,12
+2,current,1.233118,4.52,10188,60,12
+2,high,1.158236,4.25,8396,48,12
+2,guard,1.188558,4.42,10308,49,12
+3,current,1.057803,4.26,8452,60,12
+3,high,1.243786,4.33,8492,48,12
+3,guard,1.34615,4.54,8380,49,12

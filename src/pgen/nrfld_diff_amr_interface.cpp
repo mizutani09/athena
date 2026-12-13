@@ -53,6 +53,7 @@ Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
 bool gaussian3d_mode;
+bool gaussian_periodic3d;
 Real gaussian_center[3];
 bool allow_oblique_variable_density;
 int cosine_axis_mask;
@@ -152,6 +153,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
   gaussian3d_mode = pin->GetOrAddBoolean("problem", "gaussian3d_mode", false);
+  gaussian_periodic3d = pin->GetOrAddBoolean("problem", "gaussian_periodic3d", false);
   const Real default_gaussian_center=0.5*(slab_left+slab_right);
   gaussian_center[0]=pin->GetOrAddReal("problem", "gaussian_center_x", default_gaussian_center);
   gaussian_center[1]=pin->GetOrAddReal("problem", "gaussian_center_y", default_gaussian_center);
@@ -326,11 +328,21 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           const Real scale=std::sqrt(PI/2.0)*pulse_width;
           const Real xc[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
           const Real dx[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
+          const Real periods[3]={domain.x1max-domain.x1min,
+                                 domain.x2max-domain.x2min,
+                                 domain.x3max-domain.x3min};
           Real average=1.0;
           for (int axis=0;axis<3;++axis) {
-            const Real hi=(xc[axis]+0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
-            const Real lo=(xc[axis]-0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
-            average*=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
+            Real axis_average=0.0;
+            const int min_image=gaussian_periodic3d ? -1 : 0;
+            const int max_image=gaussian_periodic3d ? 1 : 0;
+            for (int image=min_image;image<=max_image;++image) {
+              const Real center=gaussian_center[axis]+image*periods[axis];
+              const Real hi=(xc[axis]+0.5*dx[axis]-center)/(root_two*pulse_width);
+              const Real lo=(xc[axis]-0.5*dx[axis]-center)/(root_two*pulse_width);
+              axis_average+=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
+            }
+            average*=axis_average;
           }
           prfld->u_rad(k,j,i)=erad_background+erad_amplitude*average;
         } else if (oblique_cosine_mode) {

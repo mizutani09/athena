@@ -2,8 +2,11 @@
 #define UTILS_NRFLD_FACE_RECONSTRUCTION_HPP_
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
+#include <map>
+#include <tuple>
 
 #include "../athena_arrays.hpp"
 #include "../mesh/mesh.hpp"
@@ -11,6 +14,12 @@
 namespace NRFLDFaceReconstruction {
 inline bool QuadraticNormalTrial() {
   static const bool enabled=std::getenv("ATHENA_WOR216_QUADRATIC_NORMAL") != nullptr;
+  return enabled;
+}
+
+inline bool GuardQuadraticNormalTrial() {
+  static const bool enabled=QuadraticNormalTrial()
+      && std::getenv("ATHENA_WOR216_GUARD_QUADRATIC_NORMAL") != nullptr;
   return enabled;
 }
 
@@ -269,6 +278,45 @@ inline Real PositiveTangentialOffset(const AthenaArray<Real> &field,
                                     int k, int j, int i) {
   return PositiveTangentialScale(base_fine,base_coarse,mb,face,k,j,i)
       *TangentialOffset(field,0,mb,face,k,j,i);
+}
+
+// The selection is made from the nonlinear base state also when `field` is
+// a Krylov correction. This freezes the branch during one linear solve.
+inline bool UseQuadraticNormalAtFace(const AthenaArray<Real> &base_fine,
+                                   const AthenaArray<Real> &base_coarse,
+                                   const MeshBlock *mb, int face,
+                                   int k, int j, int i) {
+  if (!GuardQuadraticNormalTrial()) return true;
+  // Freeze the branch throughout all Newton and Krylov evaluations of one
+  // timestep. Switching the stencil inside Newton produces a nonsmooth
+  // residual and made the first pulse pilot stagnate after two steps.
+  using Key=std::tuple<const MeshBlock*,int,int,int,int>;
+  static int cached_cycle=-1;
+  static std::map<Key,bool> use_high_by_face;
+  const int cycle=mb->pmy_mesh->ncycle;
+  if (cycle!=cached_cycle) {
+    use_high_by_face.clear();
+    cached_cycle=cycle;
+  }
+  const Key key(mb,face,k,j,i);
+  const auto found=use_high_by_face.find(key);
+  if (found!=use_high_by_face.end()) return found->second;
+  const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
+  const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
+  const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
+  const Real f0=base_fine(0,k,j,i);
+  const Real f1=base_fine(0,kk,jj,ii);
+  const Real offset=CoarseTangentTrial()
+      ? CoarseTangentialOffset(base_coarse,mb,face,k,j,i)
+      : PositiveTangentialOffset(base_fine,base_fine,base_coarse,
+                                 mb,face,k,j,i);
+  const Real c=CoarseReference(base_coarse,mb,face,k,j,i)+offset;
+  const Real ghost=0.75*f0+0.5*c-0.25*f1;
+  // A ten-percent local margin avoids a near-zero reconstructed ghost.
+  const bool safe=std::isfinite(ghost) && f0>0.0 && c>0.0
+      && ghost>=0.1*std::min(f0,c);
+  use_high_by_face.emplace(key,safe);
+  return safe;
 }
 }  // namespace NRFLDFaceReconstruction
 

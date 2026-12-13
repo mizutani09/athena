@@ -495,7 +495,12 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
-            const Real correction=(NRFLDPrototype::TangentialReconstruction()
+            const bool guarded=NRFLDFaceReconstruction::GuardQuadraticNormalTrial()
+                && coarser[face] && at_face;
+            const bool use_high=!guarded
+                || NRFLDFaceReconstruction::UseQuadraticNormalAtFace(
+                    nr->u_,nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+            Real correction=(NRFLDPrototype::TangentialReconstruction()
                                    && coarser[face] && at_face)
                 ? ((NRFLDFaceReconstruction::CoarseTangentTrial()
                     || NRFLDFaceReconstruction::CubicNormalTrial()
@@ -505,7 +510,11 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                    : NRFLDFaceReconstruction::PositiveTangentialOffset(
                        nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,
                        mb,face,k,j,i)) : 0.0;
-            moment(2*face,k,j,i) = d;
+            if (guarded && !use_high)
+              correction=NRFLDFaceReconstruction::PositiveTangentialOffset(
+                  nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+            const Real face_scale=guarded && !use_high ? 4.0/3.0 : 1.0;
+            moment(2*face,k,j,i) = face_scale*d;
             if (NRFLDPrototype::CenteredFaceTrial() && coarser[face]
                 && moment_neighbor_level[face]>=0
                 && at_face) {
@@ -549,7 +558,7 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
                 face_value=5.0/8.0*face_value+3.0/8.0*nr->u_(kk,jj,ii);
               } else if (NRFLDFaceReconstruction::QuadraticNormalTrial()
-                         && coarser[face] && at_face) {
+                         && coarser[face] && at_face && use_high) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
@@ -562,7 +571,7 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                   ? NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
                       nr->NewtonRaphson::coarse_u_,mb,face,k,j,i)
                   : correction;
-              moment(2*face+1,k,j,i) = d*(face_value-offset);
+              moment(2*face+1,k,j,i) = face_scale*d*(face_value-offset);
             }
           }
     nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
@@ -635,7 +644,8 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             nr->u_(gk,gj,gi) = NRFLDPrototype::CenteredFaceTrial()
                 ? nr->u_(k,j,i)+debar/dbar : debar/dbar;
             nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i)
-                = (NRFLDFaceReconstruction::DirectFaceTrial() ? 23.0/15.0
+                = NRFLDFaceReconstruction::GuardQuadraticNormalTrial() ? dbar
+                : (NRFLDFaceReconstruction::DirectFaceTrial() ? 23.0/15.0
                    : NRFLDFaceReconstruction::CubicNormalTrial() ? 1.4
                    : NRFLDFaceReconstruction::FengQIFPiTrial()
                    || NRFLDFaceReconstruction::FengQIFLambdaTrial()
@@ -668,12 +678,19 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
         for (int i=mb->is; i<=mb->ie; ++i)
           for (int face=0; face<6; ++face) {
             const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
-            moment(2*face,k,j,i)=d;
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
+            const bool guarded=NRFLDFaceReconstruction::GuardQuadraticNormalTrial()
+                && neighbor_level[face]>=0 && neighbor_level[face]<level
+                && at_face;
+            const bool use_high=!guarded
+                || NRFLDFaceReconstruction::UseQuadraticNormalAtFace(
+                    nr->u_,nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+            const Real face_scale=guarded && !use_high ? 4.0/3.0 : 1.0;
+            moment(2*face,k,j,i)=face_scale*d;
             if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
-              const Real offset=NRFLDFaceReconstruction::FengQIFPiTrial()
+              Real offset=NRFLDFaceReconstruction::FengQIFPiTrial()
                   ? NRFLDFaceReconstruction::FengQIFPiCoarseOffset(
                       nr->coarse_delta_u_,mb,face,k,j,i)
                   : NRFLDFaceReconstruction::FengQIFLambdaTrial() ? 0.0
@@ -686,7 +703,11 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
                      : NRFLDFaceReconstruction::PositiveTangentialOffset(
                          delta,nr->u_,nr->NewtonRaphson::coarse_u_,
                          mb,face,k,j,i)) : 0.0;
-              if (quadratic) {
+              if (guarded && !use_high) {
+                offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    delta,nr->u_,nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+                moment(2*face+1,k,j,i)=face_scale*d*(delta(k,j,i)-offset);
+              } else if (quadratic) {
                 const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
                 const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
                 const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
