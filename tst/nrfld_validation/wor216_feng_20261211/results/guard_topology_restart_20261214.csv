@@ -1,0 +1,11 @@
+a_blocks,a_fine_blocks,b_blocks,b_fine_blocks,max_abs,radiation_L1,same_topology,test,time_a,time_b
+960,512,960,512,,,,static_radiation_topology,,
+960,512,960,512,,,,static_coupled_topology,,
+960,512,512,0,,,,adaptive_radiation_topology,,
+960,512,512,0,,,,adaptive_coupled_topology,,
+960,512,960,512,2.5644446161393543e-08,,True,static_vs_adaptive_before_regrid,1.2500000000000002e-07,1.2500000000000002e-07
+960,512,960,512,2.1654011087953655e-08,,True,restart_static,3e-07,3e-07
+512,0,512,0,0.0,,True,restart_adaptive,3e-07,3e-07
+960,512,960,512,0.0,,True,restart_current_static,3e-07,3e-07
+960,512,960,512,0.036208999291289956,6.157482312233127e-05,True,coupled_current_vs_guard_static,3e-07,3e-07
+512,0,512,0,0.0037907638746617067,0.00010321683202601443,True,coupled_current_vs_guard_adaptive,3e-07,3e-07
