@@ -1,0 +1,3 @@
+sweep,job,nodes,status,start_local,end_local,elapsed_seconds,node_hours,archive
+6,trio64_n16_0:1886209.sqd,16,FAIL variant=mhd_fld status=124,"2026-12-13T12:26:48,859737447+09:00","2026-12-13T12:32:43,957890149+09:00",355.098153,1.5782140133333336,trio64_n16_1886209_receipt.tar.gz
+15,trio64_n64_0:1886315.sqd,64,FAIL variant=mhd_fld status=124,"2026-12-13T12:56:54,119360642+09:00","2026-12-13T13:02:57,971345743+09:00",363.851985,6.468479733333334,trio64_n64_1886315_receipt.tar.gz

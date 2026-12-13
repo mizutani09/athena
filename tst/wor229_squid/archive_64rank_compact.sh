@@ -1,16 +1,21 @@
 #!/bin/bash
 # Run from the SQUID stage root. Retain all per-rank raw files here; transfer compact receipts.
 set -euo pipefail
-kind=${1:?full, probe128 or probe65}
+kind=${1:?full, trio, probe128 or probe65}
 nodes=${2:?node count}
 id=${3:?numeric job ID}
 case "$kind" in
   full) job="series64_n${nodes}_0:${id}.sqd"; archive="series64_n${nodes}_${id}_receipt.tar.gz" ;;
+  trio) job="trio64_n${nodes}_0:${id}.sqd"; archive="trio64_n${nodes}_${id}_receipt.tar.gz" ;;
   probe128) job="series64_probe_n128_0:${id}.sqd"; archive="series64_probe_n128_${id}_receipt.tar.gz" ;;
   probe65) job="probe_64rank_n65_0:${id}.sqd"; archive="series64_probe_n65_${id}_receipt.tar.gz" ;;
   *) exit 2 ;;
 esac
 test -f "$job/complete.txt"
+if [[ -f "$archive" ]]; then
+  sha256sum "$archive"
+  exit 0
+fi
 {
   printf 'remote_job=%s/%s\n' "$PWD" "$job"
   for variant in hd mhd mhd_fld; do
@@ -23,7 +28,7 @@ test -f "$job/complete.txt"
       find "$job/$variant" -maxdepth 1 -name 'resources_*.txt' | wc -l
     fi
   done
-  if [[ "$kind" != full ]]; then
+  if [[ "$kind" != full && "$kind" != trio ]]; then
     printf 'placement_files='; find "$job" -maxdepth 1 -name 'placement_*.txt' | wc -l
     printf 'performance_files='; find "$job" -maxdepth 1 -name 'performance_rank*.json' | wc -l
   fi
@@ -36,7 +41,7 @@ for name in start.txt end.txt complete.txt exit_status.txt layout.txt modules.tx
             placement_0.txt performance_rank0.json final_weak64.hst; do
   [[ -f "$job/$name" ]] && files+=("$job/$name")
 done
-if [[ "$kind" == full ]]; then
+if [[ "$kind" == full || "$kind" == trio ]]; then
   for variant in hd mhd mhd_fld; do
     for name in start.txt end.txt exit_status.txt qstat_end.txt stdout.log stderr.log \
                 outputs.sha256 placement_0.txt performance_rank0.json \
