@@ -24,6 +24,8 @@ screen=load('guard_speed_screen_20261213.csv')
 grid=load('guard_grid_tradeoff_20261213.csv')
 profile=load('guard_fgmres_profile_20261213.csv')
 stress=load('guard_speed_stress_20261213.csv')
+dedicated=load('guard_mdebug_mg_20261213.csv') if (root/'guard_mdebug_mg_20261213.csv').exists() else []
+hcache=load('guard_mdebug_hcache_20261213.csv') if (root/'guard_mdebug_hcache_20261213.csv').exists() else []
 
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,
                      'axes.labelsize':11,'axes.titlesize':11,
@@ -110,6 +112,48 @@ for mode in ('h0_mg22','h0_mg11','h1_mg22','h1_mg11','mg22','mg11'):
                        f"{statistics.median(float(r['max_rank_compute_step']) for r in rr):.4f}",
                        ', '.join(sorted(set(r['fgmres_iterations'] for r in rr)))))
 im='data:image/png;base64,'+base64.b64encode(png.read_bytes()).decode()
+dedicated_html=''
+if dedicated:
+    fig2,ax=plt.subplots(figsize=(6.2,3.6))
+    dedicated_rows=[]
+    for j,problem in enumerate(('cube10','sharp_cube10')):
+        baseline={int(r['repeat']):r for r in valid(dedicated,problem=problem,mode='mg22')}
+        trial={int(r['repeat']):r for r in valid(dedicated,problem=problem,mode='mg11')}
+        reps=sorted(baseline.keys()&trial.keys())
+        ratios=[float(trial[i]['max_rank_compute_step'])/
+                float(baseline[i]['max_rank_compute_step']) for i in reps]
+        if not ratios: continue
+        ax.plot(reps,ratios,'o-',label='Smooth cube' if j==0 else 'Gaussian')
+        dedicated_rows.append((problem,len(reps),f'{statistics.median(ratios):.4f}',
+            ', '.join(str(trial[i]['fgmres_iterations']) for i in reps),
+            ', '.join(str(baseline[i]['fgmres_iterations']) for i in reps)))
+    ax.axhline(1,color='k',linestyle='--',linewidth=1)
+    ax.set_xlabel('Independent paired run')
+    ax.set_ylabel('Compute time ratio: MG 1/1 ÷ MG 2/2')
+    ax.set_xticks([1,2,3,4,5])
+    ax.legend()
+    ax.grid(alpha=.25)
+    fig2.tight_layout()
+    dpng=root/'guard_mdebug_mg_20261213.png'
+    fig2.savefig(dpng,dpi=170)
+    fig2.savefig(root/'guard_mdebug_mg_20261213.pdf')
+    plt.close(fig2)
+    dim='data:image/png;base64,'+base64.b64encode(dpng.read_bytes()).decode()
+    dedicated_html='<h2>M-debug paired MG comparison</h2><img alt="MG paired timing" src="'+dim+'">'+\
+        row_table(['Problem','Paired runs','Median 1/1 ÷ 2/2',
+                   'FGMRES 1/1','FGMRES 2/2'],dedicated_rows)+\
+        '<p>Same binary, 112 MPI ranks on M-debug; no other job was observed on the node at status checks. The scheduler ignored --exclusive for this one-node allocation, so this is not a guaranteed dedicated-node measurement.</p>'
+if hcache:
+    off={int(r['repeat']):r for r in valid(hcache,mode='cache_off')}
+    on={int(r['repeat']):r for r in valid(hcache,mode='cache_on')}
+    reps=sorted(off.keys()&on.keys())
+    if reps:
+        ratios=[float(on[i]['max_rank_compute_step'])/
+                float(off[i]['max_rank_compute_step']) for i in reps]
+        dedicated_html+='<h3>Coefficient-hierarchy cache with MG 1/1, Gaussian</h3>'+\
+            row_table(['Paired runs','Median cache-on ÷ cache-off','Paired ratios'],
+                      [(len(reps),f'{statistics.median(ratios):.4f}',
+                        ', '.join(f'{x:.4f}' for x in ratios))])
 body='''<!doctype html><html lang="ja"><meta charset="utf-8"><title>WOR-216 guarded SMR: accuracy and speed</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:1200px;margin:2em auto;padding:0 1em;color:#222}
 img{max-width:100%}table{border-collapse:collapse;margin:1em 0}td,th{padding:.35em .7em;border:1px solid #bbb}
@@ -122,6 +166,7 @@ L1は有限解像度のuniform 128³数値解との差であり、厳密解に�
     ['格子','active cells','L1 vs uniform 128³','compute s/step median','FGMRES total'],gridrows)+'''
 <p>同じ物理設定と固定dtで12 step、最初の2 stepを除く10 stepを測定。1 shared XD node、64 MPI ranks。
 初期化とHDF出力時間を除いた最大rankの計算時間を示す。探索的な共有ノード測定であり、専有ノードの性能値ではない。</p>
+'''+dedicated_html+'''
 <h2>MG設定の探索</h2>'''+row_table(
     ['問題','条件','有効run','compute s/step median','FGMRES total'],mgrows)+'''
 <p>h0/h1はMG coefficient hierarchy cacheの無効/有効、mg22とmg11はpre/post smoothing回数。
