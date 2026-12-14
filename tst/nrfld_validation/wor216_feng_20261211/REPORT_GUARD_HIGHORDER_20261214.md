@@ -1,5 +1,9 @@
 # WOR-216: guarded quadratic and higher-order validation, 2026-12-14
 
+For an accessible Japanese explanation and integration handoff, see
+`INTEGRATION_GUIDE_JA_20261214.md` or the self-contained
+`results/guard_integration_guide_ja_20261214.html`.
+
 ## Scope and provenance
 
 The publication solver was **not changed**. This study uses the isolated guard
@@ -9,12 +13,13 @@ experiment, source commit `cbe2bb3bd`, source tree
 The fixed publication source remains `54494e9e`, source tree `62db17d4`.
 Inputs, all-rank logs, snapshots, histories and status files are in XD
 `/work/mizutaniks/wor216_guard_highorder_20261214`; copied analysis data are
-in `/home/kosuke/simulation/wor216_guard_highorder_20261214`. The scripts and
+in `/mnt/d/output/simulation/wor216_guard_highorder_20261214` (the former
+`/home/kosuke/simulation/` path is a symlink). The scripts and
 small CSV/Figure files are in this study directory. Job IDs: 364027, 364028,
 364029, 364031, 364032, 364033, 364035, 364041, 364044. The 128-root and
 uniform-256 pilots were jobs 364052 and 364053. The 128-root five-method main
 run was job 364065. Uniform-256 full reference job 364304 was cancelled before
-starting; replacement job 364315 was queued in M-test-a at this update.
+starting; replacement job 364315 completed in M-test-a.
 Guard-mask diagnostic jobs were 364060, 364061, 364066, 364068, 364069,
 364071, 364072 and 364305. The skip-either-nonpositive diagnostic binary
 SHA-256 is `3634dbdd9df5abfcca95dca6209ad0b37fd46f8061f9e05876cba98d90b8db62`.
@@ -134,7 +139,98 @@ Newton totals were 24 for every mode. FGMRES totals were respectively
 168, 146, 132, 132 and 144. The final Er field's volume L1 difference from
 current was respectively `4.6272e-10`, `4.4488e-10`, `4.2616e-10` and
 `4.1506e-10` for guard, cubic, direct and QIF Π. **These are scheme
-differences, not errors**. A matched uniform-256 reference is required to
-evaluate accuracy and spatial order. Uniform-256 full job 364304 never ran;
-replacement job 364315 is pending. The QIF Λ trial was omitted due to its
-earlier failure and high iteration count.
+differences, not errors**. Uniform-256 full job 364304 never ran;
+replacement job 364315 completed in 25 s allocation time, with 12/12
+converged steps, no retry, true FGMRES relative residual below `1e-10`,
+positive Er, and `1.02e-15` relative Er drift. Its final HDF was copied
+and checked byte-for-byte by SHA-256
+`5c4e9cafb95d1f7897e8132f90b9887bcaf0e8fac15bdaf207a4a232453369a2`.
+Its input SHA-256 is `f72648ab232a556f4978354518b615c7a16c3bc2581ea59b93e058b5973af29a`;
+the binary SHA-256 matches the other main runs. The QIF Λ trial was omitted
+due to its earlier failure and high iteration count.
+
+The initial radiation cell averages of root-64 and root-128 current SMR
+matched the uniform-256 initial HDF after conservative averaging to
+`Linf=3.33e-16` and `5.42e-20`, respectively. The inputs differ only in
+resolution/refinement and problem ID. For density ratio 10, final
+volume-weighted Er errors against **uniform 256³** are:
+
+| Grid / method | Active cells | L1 | L2 | Linf | FGMRES total |
+|---|---:|---:|---:|---:|---:|
+| Uniform 64³ | 262,144 | 3.94381e-7 | 3.36141e-6 | 1.85512e-4 | 24 |
+| SMR root 64³, current | 491,520 | 8.20234e-8 | 6.85308e-7 | 3.99801e-5 | 126 |
+| SMR root 64³, guard | 491,520 | 8.13722e-8 | 6.85196e-7 | 3.99801e-5 | 121 |
+| Uniform 128³ | 2,097,152 | 8.02636e-8 | 6.85033e-7 | 3.99801e-5 | 84 |
+| SMR root 128³, current | 3,932,160 | 1.03684e-9 | 1.33598e-8 | 5.42067e-7 | 168 |
+| SMR root 128³, guard | 3,932,160 | **6.67034e-10** | **9.11427e-9** | **4.29839e-7** | 146 |
+| SMR root 128³, cubic | 3,932,160 | 6.71278e-10 | 9.21919e-9 | 4.32569e-7 | 132 |
+| SMR root 128³, direct face | 3,932,160 | 6.75578e-10 | 9.33546e-9 | 4.36610e-7 | 132 |
+| SMR root 128³, point QIF Π | 3,932,160 | 6.79270e-10 | 9.39581e-9 | 4.39019e-7 | 144 |
+
+At root 128, the guarded method reduces L1/L2/Linf by 35.7/31.8/20.7%
+against the current method. The 0.6–1.8% L1 differences among the four
+higher-order methods do not justify added stencil complexity. At root 64,
+all methods have nearly the same error against uniform 256, because they
+share a finest width of 1/128 and the finite uniform-128 truncation dominates.
+Indeed the same root-64 guard had L1 `1.77578e-9` against uniform 128 but
+`8.13722e-8` against uniform 256. Neither value is an exact-solution error.
+The root-64 to root-128 L1 ratio against fixed uniform 256 implies a steep
+two-grid slope near 7, but this localized pulse is not an asymptotic spatial
+convergence test: the reference shares the refined cell width at root 128,
+and the pulse's interaction with the interface changes strongly with width.
+Do not report that slope as a numerical order. The matched-resolution data
+are in `results/guard_n128_vs_u256_20261214.csv` and the comparison figure
+`results/guard_n128_reference_20261214.pdf`.
+
+The 128-root methods were run sequentially in one P-test-a allocation.
+The `/usr/bin/time` elapsed values include startup and I/O, and each mode
+was run only once, so they are **not** a reliable speed ranking. FGMRES
+totals measure solver work but are not equal-cost units across stencils.
+
+## Impact of the first-cycle guard cache defect
+
+An isolated diagnostic binary (`3634dbdd9df5abfcca95dca6209ad0b37fd46f8061f9e05876cba98d90b8db62`)
+was used with `ATHENA_WOR216_SKIP_ZERO_GUARD_CACHE=1`. This flag only skips
+first-cycle cache insertion when the fine value or coarse reference is
+nonpositive; it is **not** a safe production fix. Inputs differ from the
+original guarded runs only in `problem_id`; the physics, mesh, time step,
+solver thresholds and original guard method are unchanged.
+
+| Grid | Original guard L1 vs uniform 256 | Diagnostic guard L1 | Diagnostic L2 | Diagnostic Linf | Original/diagnostic FGMRES |
+|---|---:|---:|---:|---:|---:|
+| root 64³ / finest 128³ | 8.13722e-8 | 8.13390e-8 | 6.85190e-7 | 3.99801e-5 | 121 / 120 |
+| root 128³ / finest 256³ | 6.67034e-10 | **6.68006e-10** | **8.91068e-9** | **4.20803e-7** | 146 / 149 |
+
+Root-64 diagnostic job 364343 used 112 ranks on one P-debug node. Its final
+Er differs from the original by volume L1 `6.23415e-11`, with maximum
+field difference `2.16540e-8`. At root 128, the diagnostic was run both
+with 112 ranks on one P-debug node (job 364343) and the **same 224 ranks on
+two P-test nodes** as the original (job 364594). The two diagnostic
+solutions agree to volume L1 `9.11e-25` and maximum field difference
+`1.73e-18`. Original versus rank-matched diagnostic final Er differs by
+volume L1 `3.88721e-11` and maximum field difference `2.03831e-8`. Their
+initial HDFs agree exactly for every saved field and cell. Both diagnostic
+runs completed 12/12 converged steps, with Er>0, no retry, total Er drift
+`5.10e-16`, and maximum true linear relative residual `9.59e-11` at root
+128. The rank-matched diagnostic needed 24 Newton/149 FGMRES iterations.
+
+The corrected-startup diagnostic is still the lowest L1/L2/Linf of the
+tested high-order methods at root 128, so the first-cycle bug does **not**
+reverse the ranking in this problem. Its root-128 L1 is 35.6% below the
+current method; the original guarded result was 35.7% below. The small
+ranking differences between guard, cubic, direct face and QIF Π still do
+not justify adopting the wider stencils. A 224-rank run on a *single*
+P-debug node (job 364593) failed with UCX UD endpoint timeout before a
+valid solution; it is excluded from numerical comparisons. Two queued
+duplicate alternatives (364340, 364342) were canceled before execution
+once P-debug started. The ablation CSVs are
+`results/guard_skipany_resolution_20261214.csv` and
+`results/guard_skipany_matched224_20261214.csv`. All-rank logs, inputs,
+binary hashes and HDFs are retained under the XD raw directory; local
+copies are under `/mnt/d/output/simulation/wor216_guard_highorder_20261214`.
+
+The integration recommendation is therefore unchanged: keep the publication
+solver as it is; if pursuing the guarded quadratic candidate, first replace
+the mask lifecycle, test OpenMP/restart/regrid/retry determinism and resolve
+the remaining coarse/fine Jv discrepancy. This diagnostic flag must not be
+merged as the fix.

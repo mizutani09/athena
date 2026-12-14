@@ -50,14 +50,16 @@ def main():
             continue
         coarse = next((x for x in rows if x['root_n']==64 and x['mode']==row['mode']), None)
         if coarse and row['L1'] > 0 and coarse['L1'] > 0:
-            row['observed_L1_order'] = math.log2(coarse['L1']/row['L1'])
+            # The localized pulse barely touches the interface at high N;
+            # this two-grid slope is NOT an asymptotic spatial order.
+            row['two_grid_slope_not_spatial_order'] = math.log2(coarse['L1']/row['L1'])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     keys = sorted({key for row in rows for key in row})
     with args.output.open('w', newline='') as stream:
         w=csv.DictWriter(stream, keys, lineterminator='\n')
         w.writeheader();w.writerows(rows)
     for row in rows:
-        print(row['root_n'], row['mode'], row['L1'], row.get('observed_L1_order'),
+        print(row['root_n'], row['mode'], row['L1'], row.get('two_grid_slope_not_spatial_order'),
               row['newton_iterations'], row['fgmres_iterations'])
 
 

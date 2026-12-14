@@ -60,7 +60,9 @@ images = []
 for stem, caption in [('guard_highorder_cube_20261214',
                        'Global and interface-band error; the N=64 control shares the same physical setup.'),
                       ('guard_highorder_iterations_20261214',
-                       'Total FGMRES iterations across 12 steps; a failed case has no point.')]:
+                       'Total FGMRES iterations across 12 steps; a failed case has no point.'),
+                      ('guard_n128_reference_20261214',
+                       'Root 64/128 SMR errors against the finite uniform-256 reference; the right panel compares methods at root 128.')]:
     path = here / 'results' / f'{stem}.png'
     encoded = base64.b64encode(path.read_bytes()).decode('ascii')
     images.append(f'<figure><img src="data:image/png;base64,{encoded}" alt="{caption}">'
@@ -75,12 +77,19 @@ text = '''<aside style="background:#f0f6ff;border-left:4px solid #2b6cb0;padding
 追跡計算で、静的格子の初回に未初期化の粗側値を読んだまま面選択を固定することを確認しました。
 初期化前の選択を記録しない診断操作で差はゼロになりましたが、これは正式な修正ではありません。
 面選択の寿命管理を直すまで統合・既定化は勧めません。128³基底格子の計算は5方式で完走し、
-uniform 256³参照解を待っています。下の英文本文に条件と未完事項を記載します。</p></aside>''' + '\n'.join(parts)
+uniform 256³参照解との比較ではガード二次が最小誤差でした。L1は現行比35.7%減ですが、
+初回cache欠陥を避けた同一224-rank診断でも35.6%減で順位は変わりません。
+他の高次候補との差は約1%です。下の英文本文に条件と限界を記載します。</p></aside>''' + '\n'.join(parts)
 insert_at = text.find('<h2>Coupling')
 if insert_at >= 0:
-    text = text[:insert_at] + '\n'.join(images) + text[insert_at:]
+    text = text[:insert_at] + '\n'.join(images[:2]) + text[insert_at:]
 else:
-    text += '\n'.join(images)
+    text += '\n'.join(images[:2])
+insert_at = text.find('<h2>Larger resolution')
+if insert_at >= 0:
+    text = text[:insert_at] + images[2] + text[insert_at:]
+else:
+    text += images[2]
 document = f'''<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <title>WOR-216 guarded and high-order validation, 2026-12-14</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:1100px;margin:2.5rem auto;
