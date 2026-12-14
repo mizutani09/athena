@@ -1,0 +1,13 @@
+cached_coarse_zero,cached_high,first_high,first_zero,max_abs,same_topology,test,time,traced_cache,traced_first
+,,,,0.0,True,current_geom_static_vs_adaptive,2.5000000000000002e-08,,
+,,,,7.846062785154401e-08,True,skipcompare_before_static_vs_adaptive,2.5000000000000002e-08,,
+,,,,7.846062785154401e-08,True,skipcompare_skip_static_vs_adaptive,2.5000000000000002e-08,,
+,,,,0.0,True,skipany_static_vs_adaptive,2.5000000000000002e-08,,
+,,,,0.0,True,restart_current_static_direct_vs_resumed,3e-07,,
+,,,,2.1654011087953655e-08,True,restart_static_direct_vs_resumed,3e-07,,
+,,,,2.1654011087953655e-08,True,restart_skipzero_static_direct_vs_resumed,3e-07,,
+,,,,0.0,True,restart_skipany_static_direct_vs_resumed,3e-07,,
+0,0,0,48,,,trace_static_first_decisions,,0,48
+0,0,48,0,,,trace_adaptive_first_decisions,,0,48
+48,0,0,44,,,tracecache_static_first_decisions,,48,46
+0,48,48,0,,,tracecache_adaptive_first_decisions,,48,48

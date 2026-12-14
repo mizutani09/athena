@@ -11,9 +11,15 @@ Inputs, all-rank logs, snapshots, histories and status files are in XD
 `/work/mizutaniks/wor216_guard_highorder_20261214`; copied analysis data are
 in `/home/kosuke/simulation/wor216_guard_highorder_20261214`. The scripts and
 small CSV/Figure files are in this study directory. Job IDs: 364027, 364028,
-364029, 364031, 364032, 364033, 364035, 364041, 364044. The multi-node
-resolution pilots 364052 and 364053 are queued as of this draft; their results
-are not included below.
+364029, 364031, 364032, 364033, 364035, 364041, 364044. The 128-root and
+uniform-256 pilots were jobs 364052 and 364053. The 128-root five-method main
+run was job 364065. Uniform-256 full reference job 364304 was cancelled before
+starting; replacement job 364315 was queued in M-test-a at this update.
+Guard-mask diagnostic jobs were 364060, 364061, 364066, 364068, 364069,
+364071, 364072 and 364305. The skip-either-nonpositive diagnostic binary
+SHA-256 is `3634dbdd9df5abfcca95dca6209ad0b37fd46f8061f9e05876cba98d90b8db62`.
+The diagnostic build is an isolated source copy;
+no production default or publication solver changed.
 
 The main nonlinear test is a positive 3-D Gaussian with width 0.06 and floor
 `1e-8` in a periodic unit cube. A fixed central cube `[0.25,0.75]^3` is refined
@@ -81,16 +87,28 @@ cycle-4-restarted guarded static SMR gives final `max |Δuser_out_var| =
 saved time. The guarded adaptive run, which derefines after cycle 5, also
 matches its resumed run exactly at final time. Before derefinement, guarded
 static versus adaptive runs already differ by `2.56e-8` at cycle 5 despite
-identical initial state and topology. Their differences are consistent with
-the static map that freezes face choices by `(MeshBlock*,face,k,j,i,ncycle)`:
-the first evaluation and the restart reconstruction may freeze different
-choices. At the first saved restart time the largest discrepancies are at
+identical initial state and topology. At the first saved restart time the largest discrepancies are at
 `x≈0.254` or `0.746` and axis permutations, adjacent to cube faces; the
 signed volume integral of the field difference is only `9.0e-23`. This
 supports a conservative redistribution at coarse/fine faces rather than a
-global source. **The mask mechanism remains a hypothesis, not yet
-instrumented proof.** The
-guard prototype cannot be merged or enabled by default until face-mask
+global source. Direct instrumentation and two causal ablations now identify
+the first-step cache initialization as the cause. In a static-mesh startup,
+the first actual cached decisions see a positive fine value but **zero coarse
+reference** in all 48 sampled cache insertions, so all choose the low-order stencil.
+In the matched adaptive startup, all 48 sampled cache insertions have a
+positive coarse reference and choose the high-order stencil. Skipping cache
+insertion only when *both* values were zero did not help: the root-32
+static/adaptive first-step maximum difference remained `7.8461e-8`, and the
+root-64 direct/restarted final difference remained `2.1654e-8`. A second
+diagnostic that skips first-cycle cache insertion when *either* value is
+nonpositive removed both differences exactly (`0.0` by array comparison),
+including root-64 direct/restarted comparisons at three saved times. The
+current-stencil control was also exactly reproducible. The full comparison
+is in `results/guard_mask_causal_20261214.csv`.
+
+This skip-on-nonpositive flag is **diagnostic only**, not a safe fix: valid
+transient states and Krylov evaluation order require a documented mask
+lifecycle. The guard prototype cannot be merged or enabled by default until face-mask
 ownership, initialization, retry/regrid/restart invalidation and OpenMP
 thread safety are fixed and regression-tested.
 
@@ -102,13 +120,21 @@ coefficients. Earlier width-0.02/0.04 Gaussian scans already established
 32/32 guard successes versus only 1/32 unguarded quadratic successes; those
 data are not rerun here.
 
-## Next resolution experiment
+## Larger resolution experiment
 
-The queued pilot 364052 tests a 3.93-million-active-cell root 128³, finest
-256³ central cube on two exclusive P-test nodes. Pilot 364053 tests a uniform
-256³ reference (16.78 million cells) on five nodes. Once wall time, memory
-and convergence are checked, the prepared `xd_guard_n128_main_20261214.sbatch`
-compares current, guard, cubic, direct face and QIF Π over 12 steps, and
-`xd_uniform256_main_20261214.sbatch` supplies the matching numerical
-reference. The QIF Λ trial is omitted from this larger test because of the
-failure and 204-solve outcome above. No full-resolution result is claimed yet.
+The pilots passed: root 128³/finest 256³ central cube has 3,932,160 active
+cells and took 43.63 s for the one-step pilot on two exclusive P-test nodes;
+uniform 256³ has 16,777,216 cells and took 9.46 s for one step on five
+exclusive P-test nodes. The latter had a Slurm step MaxRSS of about 36 GB
+(this is a step-level value, not per-rank RSS). Both converged with true
+linear relative residual below `1e-10`. Full root-128 runs completed all
+12 steps for current, guard, cubic, direct face and QIF Π; all remained
+positive, conserved total Er to about `5e-16`, and met the residual target.
+Newton totals were 24 for every mode. FGMRES totals were respectively
+168, 146, 132, 132 and 144. The final Er field's volume L1 difference from
+current was respectively `4.6272e-10`, `4.4488e-10`, `4.2616e-10` and
+`4.1506e-10` for guard, cubic, direct and QIF Π. **These are scheme
+differences, not errors**. A matched uniform-256 reference is required to
+evaluate accuracy and spatial order. Uniform-256 full job 364304 never ran;
+replacement job 364315 is pending. The QIF Λ trial was omitted due to its
+earlier failure and high iteration count.

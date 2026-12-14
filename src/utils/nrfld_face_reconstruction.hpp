@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <tuple>
@@ -293,10 +294,19 @@ inline bool UseQuadraticNormalAtFace(const AthenaArray<Real> &base_fine,
   using Key=std::tuple<const MeshBlock*,int,int,int,int>;
   static int cached_cycle=-1;
   static std::map<Key,bool> use_high_by_face;
+  static int trace_count=0;
+  static int trace_cache_count=0;
   const int cycle=mb->pmy_mesh->ncycle;
   if (cycle!=cached_cycle) {
+    if (std::getenv("ATHENA_WOR216_TRACE_GUARD") != nullptr)
+      std::cerr << "[W216_GUARD_RESET] old_cycle=" << cached_cycle
+                << " new_cycle=" << cycle << " cached_faces="
+                << use_high_by_face.size() << " mesh_time="
+                << mb->pmy_mesh->time << std::endl;
     use_high_by_face.clear();
     cached_cycle=cycle;
+    trace_count=0;
+    trace_cache_count=0;
   }
   const Key key(mb,face,k,j,i);
   const auto found=use_high_by_face.find(key);
@@ -315,6 +325,27 @@ inline bool UseQuadraticNormalAtFace(const AthenaArray<Real> &base_fine,
   // A ten-percent local margin avoids a near-zero reconstructed ghost.
   const bool safe=std::isfinite(ghost) && f0>0.0 && c>0.0
       && ghost>=0.1*std::min(f0,c);
+  if (std::getenv("ATHENA_WOR216_TRACE_GUARD") != nullptr && trace_count<2) {
+    std::cerr << "[W216_GUARD_FIRST] cycle=" << cycle << " mesh_time="
+              << mb->pmy_mesh->time << " gid=" << mb->gid
+              << " face=" << face << " cell=" << k << "," << j << "," << i
+              << " f0=" << f0 << " c=" << c << " ghost=" << ghost
+              << " high=" << safe << std::endl;
+    ++trace_count;
+  }
+  // Diagnostic ablation only. The static-mesh startup invokes this function
+  // before either the fine or coarse radiation data are initialized. Do not
+  // let those zero placeholders freeze the first physical step with this flag.
+  if (std::getenv("ATHENA_WOR216_SKIP_ZERO_GUARD_CACHE") != nullptr
+      && cycle==0 && (!(f0>0.0) || !(c>0.0)))
+    return false;
+  if (std::getenv("ATHENA_WOR216_TRACE_GUARD") != nullptr
+      && trace_cache_count<2) {
+    std::cerr << "[W216_GUARD_CACHE] cycle=" << cycle << " gid=" << mb->gid
+              << " face=" << face << " f0=" << f0 << " c=" << c
+              << " ghost=" << ghost << " high=" << safe << std::endl;
+    ++trace_cache_count;
+  }
   use_high_by_face.emplace(key,safe);
   return safe;
 }
