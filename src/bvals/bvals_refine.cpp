@@ -69,6 +69,7 @@
 #include "../hydro/hydro.hpp"
 #include "../mesh/mesh.hpp"
 #include "../newton_raphson/Newton_Raphson.hpp"
+#include "../nr_multigrid/NRFLD.hpp"
 #include "../nr_radiation/radiation.hpp"
 #include "../scalars/scalars.hpp"
 #include "../utils/nrfld_face_reconstruction.hpp"
@@ -783,6 +784,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int j=pmb->js; j<=pmb->je; ++j) {
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int cj=pmb->cjs+(j-pmb->js)/2;
+        if (NRFLDFaceReconstruction::GuardedQuadraticInterface()) {
+          const int face=nb.ni.ox1<0 ? 0 : 1;
+          if (static_cast<NRFLD*>(pmb->pnr)->UseQuadraticNormalAtFace(face,k,j,fi)) {
+            const Real offset=NRFLDFaceReconstruction::CoarseTangentialOffset(
+                coarse,pmb,face,k,j,fi);
+            fine(k,j,gi)=0.75*fine(k,j,fi)+0.5*(coarse(ck,cj,ci)+offset)
+                         -0.25*fine(k,j,fi-nb.ni.ox1);
+          } else {
+            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,face,k,j,fi);
+            fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
+          }
+          continue;
+        }
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,
@@ -797,6 +812,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int i=pmb->is; i<=pmb->ie; ++i) {
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
+        if (NRFLDFaceReconstruction::GuardedQuadraticInterface()) {
+          const int face=nb.ni.ox2<0 ? 2 : 3;
+          if (static_cast<NRFLD*>(pmb->pnr)->UseQuadraticNormalAtFace(face,k,fj,i)) {
+            const Real offset=NRFLDFaceReconstruction::CoarseTangentialOffset(
+                coarse,pmb,face,k,fj,i);
+            fine(k,gj,i)=0.75*fine(k,fj,i)+0.5*(coarse(ck,cj,ci)+offset)
+                         -0.25*fine(k,fj-nb.ni.ox2,i);
+          } else {
+            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,face,k,fj,i);
+            fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
+          }
+          continue;
+        }
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,
@@ -811,6 +840,20 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int i=pmb->is; i<=pmb->ie; ++i) {
         const int cj=pmb->cjs+(j-pmb->js)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
+        if (NRFLDFaceReconstruction::GuardedQuadraticInterface()) {
+          const int face=nb.ni.ox3<0 ? 4 : 5;
+          if (static_cast<NRFLD*>(pmb->pnr)->UseQuadraticNormalAtFace(face,fk,j,i)) {
+            const Real offset=NRFLDFaceReconstruction::CoarseTangentialOffset(
+                coarse,pmb,face,fk,j,i);
+            fine(gk,j,i)=0.75*fine(fk,j,i)+0.5*(coarse(ck,cj,ci)+offset)
+                         -0.25*fine(fk-nb.ni.ox3,j,i);
+          } else {
+            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
+                fine,base_fine,base_coarse,pmb,face,fk,j,i);
+            fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
+          }
+          continue;
+        }
         const Real correction=NRFLDPrototype::TangentialReconstruction()
             ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                 fine,base_fine,base_coarse,pmb,

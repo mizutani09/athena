@@ -90,6 +90,7 @@ class NRFLD : public NewtonRaphson {
   void PrintFailurePhysicsDebug(Real gas_max) final;
   void StoreIterate() final;
   void RestoreIterate() final;
+  bool UseQuadraticNormalAtFace(int face, int k, int j, int i);
 
   void CalculateDefect(AthenaArray<Real> &def, const AthenaArray<Real> &u,
                        const AthenaArray<Real> &u_old, const AthenaArray<Real> &coeff,
@@ -143,6 +144,10 @@ class NRFLD : public NewtonRaphson {
   AthenaArray<Real> mixed_drift_;
   AthenaArray<Real> last_delta_rad_;
   std::vector<std::uint64_t> user_diagnostic_counters_iter_backup_;
+  // One byte per coarse/fine subface. This belongs to the MeshBlock and is
+  // reset when a new nonlinear solve loads its initial state.
+  std::vector<std::int8_t> guard_face_mask_;
+  bool guard_mask_active_{false};
 
 
  private:

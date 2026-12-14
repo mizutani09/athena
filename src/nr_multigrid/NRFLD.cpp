@@ -494,12 +494,20 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
-            const Real correction=(NRFLDPrototype::TangentialReconstruction()
+            const bool guarded=NRFLDFaceReconstruction::GuardedQuadraticInterface()
+                && coarser[face] && at_face;
+            const bool use_high=!guarded
+                || nr->UseQuadraticNormalAtFace(face,k,j,i);
+            Real correction=(NRFLDPrototype::TangentialReconstruction()
                                    && coarser[face] && at_face)
                 ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                     nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,
                     mb,face,k,j,i) : 0.0;
-            moment(2*face,k,j,i) = d;
+            if (guarded && use_high)
+              correction=NRFLDFaceReconstruction::CoarseTangentialOffset(
+                  nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+            const Real face_scale=guarded && !use_high ? 4.0/3.0 : 1.0;
+            moment(2*face,k,j,i) = face_scale*d;
             if (NRFLDPrototype::CenteredFaceTrial() && coarser[face]
                 && moment_neighbor_level[face]>=0
                 && at_face) {
@@ -510,7 +518,14 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
                   * ((static_cast<long double>(nr->u_(k,j,i))-correction)
                       -coarse_ref));
             } else {
-              moment(2*face+1,k,j,i) = d*(nr->u_(k,j,i)-correction);
+              Real face_value=nr->u_(k,j,i);
+              if (guarded && use_high) {
+                const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
+                const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
+                const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
+                face_value=0.5*(face_value+nr->u_(kk,jj,ii));
+              }
+              moment(2*face+1,k,j,i) = face_scale*d*(face_value-correction);
             }
           }
     nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
@@ -583,14 +598,16 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             nr->u_(gk,gj,gi) = NRFLDPrototype::CenteredFaceTrial()
                 ? nr->u_(k,j,i)+debar/dbar : debar/dbar;
             nr->derivetive_(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i)
-                = (4.0/3.0)*dbar;
+                = NRFLDFaceReconstruction::GuardedQuadraticInterface()
+                    ? dbar : (4.0/3.0)*dbar;
           }
         }
   }
 }
 
 void NRFLDDriver::SyncCorrectionFaceMoments() {
-  if (!NRFLDPrototype::CenteredFaceTrial()) return;
+  const bool guarded_interface=NRFLDFaceReconstruction::GuardedQuadraticInterface();
+  if (!NRFLDPrototype::CenteredFaceTrial() && !guarded_interface) return;
   // FGMRES uses the same shifted face difference for a correction vector.
   // The Newton driver restores state moments after applying the correction.
   for (NewtonRaphson *base : vnr_) {
@@ -609,21 +626,38 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
         for (int i=mb->is; i<=mb->ie; ++i)
           for (int face=0; face<6; ++face) {
             const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
-            moment(2*face,k,j,i)=d;
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
+            const bool guarded=guarded_interface && neighbor_level[face]>=0
+                && neighbor_level[face]<level && at_face;
+            const bool use_high=!guarded
+                || nr->UseQuadraticNormalAtFace(face,k,j,i);
+            const Real face_scale=guarded && !use_high ? 4.0/3.0 : 1.0;
+            moment(2*face,k,j,i)=face_scale*d;
             if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
-              const Real offset=NRFLDPrototype::TangentialReconstruction()
+              Real offset=NRFLDPrototype::TangentialReconstruction()
                   ? NRFLDFaceReconstruction::PositiveTangentialOffset(
                       delta,nr->u_,nr->NewtonRaphson::coarse_u_,
                       mb,face,k,j,i) : 0.0;
-              const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
-                  nr->coarse_delta_u_,mb,face,k,j,i);
-              moment(2*face+1,k,j,i)=static_cast<Real>(
-                  static_cast<long double>(d)
-                  * ((static_cast<long double>(delta(k,j,i))-offset)
-                      -coarse_ref));
+              if (guarded && use_high) {
+                offset=NRFLDFaceReconstruction::CoarseTangentialOffset(
+                    nr->coarse_delta_u_,mb,face,k,j,i);
+                const int ii=i+(face==0 ? 1 : face==1 ? -1 : 0);
+                const int jj=j+(face==2 ? 1 : face==3 ? -1 : 0);
+                const int kk=k+(face==4 ? 1 : face==5 ? -1 : 0);
+                const Real face_value=0.5*(delta(k,j,i)+delta(kk,jj,ii));
+                moment(2*face+1,k,j,i)=d*(face_value-offset);
+              } else if (guarded) {
+                moment(2*face+1,k,j,i)=face_scale*d*(delta(k,j,i)-offset);
+              } else {
+                const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                    nr->coarse_delta_u_,mb,face,k,j,i);
+                moment(2*face+1,k,j,i)=static_cast<Real>(
+                    static_cast<long double>(d)
+                    * ((static_cast<long double>(delta(k,j,i))-offset)
+                        -coarse_ref));
+              }
             } else {
               moment(2*face+1,k,j,i)=0.0;
             }
@@ -643,6 +677,36 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
     NRFLD *nr=static_cast<NRFLD*>(base);
     nr->interface_bvar_->SetBoundaries();
     nr->interface_bvar_->ClearBoundary(BoundaryCommSubset::all);
+    if (!guarded_interface) continue;
+    MeshBlock *mb=nr->pmy_block_;
+    const int level=mb->loc.level;
+    const int neighbor_level[6]={
+        mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
+        mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
+        mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
+    for (int k=mb->ks;k<=mb->ke;++k)
+      for (int j=mb->js;j<=mb->je;++j)
+        for (int i=mb->is;i<=mb->ie;++i)
+          for (int face=0;face<6;++face) {
+            if (neighbor_level[face]<=level) continue;
+            const bool at_face=face<2 ? (face==0 ? i==mb->is : i==mb->ie)
+                : face<4 ? (face==2 ? j==mb->js : j==mb->je)
+                : (face==4 ? k==mb->ks : k==mb->ke);
+            if (!at_face) continue;
+            const int gi=i+(face==0 ? -1 : face==1 ? 1 : 0);
+            const int gj=j+(face==2 ? -1 : face==3 ? 1 : 0);
+            const int gk=k+(face==4 ? -1 : face==5 ? 1 : 0);
+            const int opposite=face^1;
+            const Real dbar=nr->interface_moments_(2*opposite,gk,gj,gi);
+            const Real debar=nr->interface_moments_(2*opposite+1,gk,gj,gi);
+            if (!(dbar>0.0) || !std::isfinite(dbar)
+                || !std::isfinite(debar)) {
+              std::stringstream msg;
+              msg << "Missing guarded correction face moment";
+              ATHENA_ERROR(msg);
+            }
+            nr->delta_u_(gk,gj,gi)=debar/dbar;
+          }
   }
 }
 
@@ -1049,6 +1113,15 @@ void NRFLD::RunJacobianDiagnostic(Real dt) {
 
 void NRFLD::LoadVariables() {
   FLD *pfld = pmy_block_->prfld;
+  guard_mask_active_=false;
+  if (NRFLDFaceReconstruction::GuardedQuadraticInterface()) {
+    const int nx=pmy_block_->ie-pmy_block_->is+1;
+    const int ny=pmy_block_->je-pmy_block_->js+1;
+    const int nz=pmy_block_->ke-pmy_block_->ks+1;
+    const std::size_t count=2*(nx*ny+nx*nz+ny*nz);
+    if (guard_face_mask_.size()!=count) guard_face_mask_.resize(count);
+    std::fill(guard_face_mask_.begin(),guard_face_mask_.end(),-1);
+  }
   fixed_linear_coefficients_initialized_ = false;
   pfld->LoadHydroVariables(pmy_block_->phydro->w,
                           pmy_block_->phydro->u, pfld->u_gas);
@@ -1082,7 +1155,30 @@ void NRFLD::LoadVariables() {
       }
     }
   }
+  guard_mask_active_=true;
   return;
+}
+
+bool NRFLD::UseQuadraticNormalAtFace(int face, int k, int j, int i) {
+  if (!NRFLDFaceReconstruction::GuardedQuadraticInterface()) return true;
+  if (!guard_mask_active_) return false;
+  const int nx=pmy_block_->ie-pmy_block_->is+1;
+  const int ny=pmy_block_->je-pmy_block_->js+1;
+  const int nz=pmy_block_->ke-pmy_block_->ks+1;
+  std::size_t index;
+  if (face<2) index=face*(ny*nz)+(k-pmy_block_->ks)*ny+(j-pmy_block_->js);
+  else if (face<4) index=2*ny*nz+(face-2)*(nx*nz)
+      +(k-pmy_block_->ks)*nx+(i-pmy_block_->is);
+  else index=2*ny*nz+2*nx*nz+(face-4)*(nx*ny)
+      +(j-pmy_block_->js)*nx+(i-pmy_block_->is);
+  const std::int8_t previous=guard_face_mask_[index];
+  if (previous>=0) return previous!=0;
+  bool state_ready=false;
+  const bool safe=NRFLDFaceReconstruction::QuadraticNormalSafe(
+      u_,NewtonRaphson::coarse_u_,pmy_block_,face,k,j,i,&state_ready);
+  if (!state_ready) return false;
+  guard_face_mask_[index]=safe ? 1 : 0;
+  return safe;
 }
 
 void NRFLD::UpdateHydroVariables() {
@@ -1393,7 +1489,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
         for (int i=is; i<=ie; ++i) {
           const bool at_face[6] = {i==is,i==ie,j==js,j==je,k==ks,k==ke};
           for (int face=0; face<6; ++face)
-            if (finer[face] && at_face[face])
+            if (finer[face] && at_face[face]
+                && !NRFLDFaceReconstruction::GuardedQuadraticInterface())
               derivetive(NewtonRaphsonFLD::dFr_dEr_xm+face,k,j,i) *= 4.0/3.0;
         }
   }

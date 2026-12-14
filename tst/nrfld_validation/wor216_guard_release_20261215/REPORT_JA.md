@@ -1,0 +1,48 @@
+# WOR-216 guarded interface: 統合候補とXD回帰検証（2026-12-15）
+
+## 結論と適用範囲
+
+固定publication commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`、`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf` から独立branchを作り、coarse-side tangential reconstruction と guarded normal quadratic だけを切り出した。Feng比較用のほかの補間方式は含めない。切替は `ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE=1` で、既定では無効。既存のshared-face coefficientとtangential reconstructionが有効な場合だけ作用し、full-solve retryがtangential処理を無効化したときは従来経路へ戻る。
+
+このbranchは著者が選択するための**統合候補**であり、固定publication solverや本家Athena++には統合していない。最も高速な方式であるとの確定は、専有ノードでの性能測定まで保留する。P-test-aの同一ノード対比較をジョブ `364805` に投入したが、XDは `--exclusive` を無視し「Node is shared」と通知した。従って結果が出ても探索的な比較とする。
+
+## 変更の要点
+
+- `NRFLD`（MeshBlockごとに一つ）に粗細faceごとの1 byte maskを持たせ、各 `LoadVariables()` の開始時に未決定へ戻す。初期化前、またはfine/coarse stateが正で有限となる前はmaskへ記録しない。restart/regridで生成されたblockは自分のmaskを持つ。
+- 同じmask選択を非線形ghost、共通face moment、Schur correction/Jvに使う。高次側はcoarse面の接線二次値と法線二次ghostを使う。局所的に正値性が危ういときは、固定版の正値性ガード付き接線補間と法線一次ghostへ戻す。
+- `static std::map` と全rank共有のcycle keyを削除した。map lookupとallocationを避け、OpenMPで別MeshBlockが同時に処理されても共有可変状態を持たない。
+- 検証用pgenの拡張を含めた差分はsource 7ファイル、343行追加、26行削除。solverの既定値は変更していない。
+
+## 実行条件とprovenance
+
+- XD2000、1 node、MPI 32/112 ranks、double precision。通常build `mpicxx -O3 -std=c++11`、MPI/HDF5有効。OpenMP試験は `-fopenmp`、2 threads/rank。
+- 最終normal binary SHA-256: `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。個別source SHAは `results/release_source_files.sha256`。
+- 原入力は `inputs/`、実行scriptはこのdirectory、各runの入力・環境・binary hash・全rankログ・HSTは `/mnt/d/output/simulation/wor216_guard_integration_20261215/release_logs/`。HDF、restart比較、4 step checkpointは同じraw directoryの `release_hdf/`、`release_restart_compare/`。XD原本は `/work/mizutaniks/wor216_guard_integration_20261215/`。
+- 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、OpenMP build/run `364800`、一定係数 `364804`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。
+
+## 数値回帰
+
+詳細数値は `results/validation_summary.csv`、再生成は `analyze_release_validation.py`。
+
+| 試験 | 到達 | 主な結果 |
+|---|---:|---|
+| static/adaptive startup | 1 step | 旧試作の未初期化cache回避版と全HDF値がbitwise一致 |
+| 可変係数・variable limiter、central cube | 12 steps | 旧試作と全HDF値がbitwise一致。Er正、Er体積積分相対変動最大 `6.37e-16` |
+| 一定係数・fixed limiter | 12 steps | 全solve収束。Er正、Er体積積分相対変動最大 `7.65e-16` |
+| gas–radiation結合、adaptive | 12 steps | Er正。gas total energy + Er体積積分相対変動最大 `1.89e-16`、mass相対変動 `1.25e-15`。1回のstagnationをbackward retryが受理し、受理後の最大残差 `4.93e-12` |
+| static restart | 12 steps | 4 step checkpointからの再開と直接計算が保存3時点すべてbitwise一致 |
+| adaptive regrid/restart | 12 steps | MeshBlock数120→64に変化。再開と直接計算が保存3時点すべてbitwise一致 |
+| OpenMP 2 threads/rank | 1 step | MPI 1 thread/rankの同一入力と全HDF値がbitwise一致 |
+| default opt-in off | 12 steps | 固定版由来の現行stencil出力とbitwise一致 |
+
+一定/可変係数・coupledの全受理solveは収束した。coupledの一度のstagnationとaccepted backward retryを隠していない。過去のsharp Gaussian 32位置でguardが32/32完走した実験結果は先行証拠として保持するが、この新branchで32条件を再実行したとは主張しない。
+
+## Jv差の原因
+
+最終候補でのfrozen-coefficient global Jv監査は、粗細面L2相対差 `5.3392956896e-7`。旧default/旧guardでも同じ値であり、新maskの回帰ではない。差が最大のfine-side faceでは高次guardが不許可となり、正値性用接線縮小率が `0.0942438725720793` から `0.0942438916290552` へ変化した。非線形残差をfinite differenceした値には縮小率の変化が含まれるが、FGMRESのactionは縮小率を固定している。縮小率の変化から予測されるghostの差は `4.492514e-7`、実測は `4.492683e-7`。したがって原因は固定版から引き継いだ**正値性ガードのinexact linearization**と判断する。粗細面から離れたinteriorの相対差は `1.26e-12`。この選択はNewtonが実際に収束した事実と併記し、厳密Jacobian一致とは記述しない。
+
+## 採用判断までに残る点
+
+1. 探索的な同一ノード速度対比較を確認する。共有ノードのため性能優位を確定できなければ、専有条件で再測定する。
+2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
+3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。導入する場合は保存済みcheckpointからの短時間比較を推奨する。
