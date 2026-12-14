@@ -96,6 +96,7 @@ class MeshRefinement {
                                int si, int ei, int sj, int ej, int sk, int ek);
   void ProlongateInternalField(FaceField &fine,
                                int si, int ei, int sj, int ej, int sk, int ek);
+  void ReconcileMhdThermalEnergyAfterRefinement();
   void CheckRefinementCondition();
 
   // setter functions for "enrolling" variable arrays in refinement via Mesh::AMR()
@@ -115,6 +116,7 @@ class MeshRefinement {
   AthenaArray<Real> csarea_x1_, csarea_x2_, csarea_x3_;
   int refine_flag_, neighbor_rflag_, deref_count_, deref_threshold_;
   bool fluxinterp_;
+  bool mhd_refine_thermal_energy_;
 
   // functions
   AMRFlagFunc AMRFlag_; // duplicate of Mesh class member

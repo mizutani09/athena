@@ -1048,6 +1048,7 @@ void Mesh::FillSameRankCoarseToFineAMR(MeshBlock* pob, MeshBlock* pmb,
         pob->cjs, pob->cje, pob->cks, pob->cke);
     pob_fc_it++;
   }
+  pmr->ReconcileMhdThermalEnergyAfterRefinement();
   return;
 }
 
@@ -1207,6 +1208,7 @@ void Mesh::FinishRecvCoarseToFineAMR(MeshBlock *pb, Real *recvbuf) {
         *var_fc, pb->cis, pb->cie,
         pb->cjs, pb->cje, pb->cks, pb->cke);
   }
+  pmr->ReconcileMhdThermalEnergyAfterRefinement();
   return;
 }
 

@@ -12,6 +12,8 @@
 #include <algorithm>   // max()
 #include <cmath>
 #include <cstring>     // strcmp()
+#include <cstdlib>
+#include <iostream>
 #include <sstream>
 #include <stdexcept>  // runtime_error
 #include <string>
@@ -53,6 +55,8 @@ inline Real MinmodTangent(Real bm, Real bp, Real dm, Real dp) {
 MeshRefinement::MeshRefinement(MeshBlock *pmb, ParameterInput *pin) :
     pmy_block_(pmb), deref_count_(0),
     deref_threshold_(pin->GetOrAddInteger("mesh", "derefine_count", 10)),
+    mhd_refine_thermal_energy_(
+        std::getenv("ATHENA_AMR_MHD_THERMAL_REMAP") != nullptr),
     AMRFlag_(pmb->pmy_mesh->AMRFlag_) {
   // Create coarse mesh object for parent grid
   if (std::strcmp(COORDINATE_SYSTEM, "cartesian") == 0) {
@@ -137,6 +141,85 @@ MeshRefinement::MeshRefinement(MeshBlock *pmb, ParameterInput *pin) :
 
 MeshRefinement::~MeshRefinement() {
   delete pcoarsec;
+}
+
+// Restore the prolonged parent thermal energy after independently prolonging
+// conserved hydro variables and face-centered B onto a newly refined block.
+// This is opt-in: the change in resolved subcell kinetic/magnetic energy can
+// change the volume-integrated total energy, which must be audited separately.
+void MeshRefinement::ReconcileMhdThermalEnergyAfterRefinement() {
+#if MAGNETIC_FIELDS_ENABLED
+  if (!mhd_refine_thermal_energy_) return;
+  MeshBlock *pmb = pmy_block_;
+  Hydro *ph = pmb->phydro;
+  Field *pf = pmb->pfield;
+  AthenaArray<Real> &cu = ph->coarse_cons_;
+  AthenaArray<Real> &fu = ph->u;
+  const int f2 = (pmb->block_size.nx2 > 1) ? 1 : 0;
+  const int f3 = (pmb->block_size.nx3 > 1) ? 1 : 0;
+  const int il = pmb->cis-1, iu = pmb->cie+1;
+  const int jl = pmb->cjs-f2, ju = pmb->cje+f2;
+  const int kl = pmb->cks-f3, ku = pmb->cke+f3;
+  pf->CalculateCellCenteredField(pf->coarse_b_, pf->coarse_bcc_,
+                                 pcoarsec, il, iu, jl, ju, kl, ku);
+  AthenaArray<Real> ce(1,pmb->ncc3,pmb->ncc2,pmb->ncc1);
+  AthenaArray<Real> fe(1,pmb->ncells3,pmb->ncells2,pmb->ncells1);
+  for (int k=kl; k<=ku; ++k) {
+    for (int j=jl; j<=ju; ++j) {
+      for (int i=il; i<=iu; ++i) {
+        const Real rho = cu(IDN,k,j,i);
+        if (!(rho > 0.0)) {
+          std::stringstream msg;
+          msg << "### FATAL ERROR: nonpositive coarse density in MHD AMR remap";
+          ATHENA_ERROR(msg);
+        }
+        const Real kin = 0.5*(SQR(cu(IM1,k,j,i))+SQR(cu(IM2,k,j,i))
+                              +SQR(cu(IM3,k,j,i)))/rho;
+        const Real mag = 0.5*(SQR(pf->coarse_bcc_(IB1,k,j,i))
+                              +SQR(pf->coarse_bcc_(IB2,k,j,i))
+                              +SQR(pf->coarse_bcc_(IB3,k,j,i)));
+        ce(0,k,j,i) = cu(IEN,k,j,i)-kin-mag;
+      }
+    }
+  }
+  ProlongateCellCenteredValues(ce,fe,0,0,pmb->cis,pmb->cie,
+                               pmb->cjs,pmb->cje,pmb->cks,pmb->cke);
+  pf->CalculateCellCenteredField(pf->b,pf->bcc,pmb->pcoord,
+                                 pmb->is,pmb->ie,pmb->js,pmb->je,pmb->ks,pmb->ke);
+  Real delta_sum=0.0;
+  int old_nonpositive=0;
+  for (int k=pmb->ks; k<=pmb->ke; ++k) {
+    for (int j=pmb->js; j<=pmb->je; ++j) {
+      for (int i=pmb->is; i<=pmb->ie; ++i) {
+        const Real rho = fu(IDN,k,j,i);
+        const Real gas = fe(0,k,j,i);
+        if (!(rho > 0.0) || !(gas > 0.0) || !std::isfinite(gas)) {
+          std::stringstream msg;
+          msg << "### FATAL ERROR: invalid gas energy in MHD AMR remap"
+              << " cycle=" << pmb->pmy_mesh->ncycle << " gid=" << pmb->gid
+              << " kji=" << k << "," << j << "," << i
+              << " rho=" << rho << " egas=" << gas;
+          ATHENA_ERROR(msg);
+        }
+        const Real kin = 0.5*(SQR(fu(IM1,k,j,i))+SQR(fu(IM2,k,j,i))
+                              +SQR(fu(IM3,k,j,i)))/rho;
+        const Real mag = 0.5*(SQR(pf->bcc(IB1,k,j,i))
+                              +SQR(pf->bcc(IB2,k,j,i))
+                              +SQR(pf->bcc(IB3,k,j,i)));
+        const Real old_gas = fu(IEN,k,j,i)-kin-mag;
+        if (!(old_gas > 0.0)) ++old_nonpositive;
+        const Real target = gas+kin+mag;
+        delta_sum += target-fu(IEN,k,j,i);
+        fu(IEN,k,j,i) = target;
+      }
+    }
+  }
+  if (std::getenv("ATHENA_AMR_MHD_REMAP_TRACE") != nullptr) {
+    std::cout << "[AMR_MHD_THERMAL_REMAP] cycle=" << pmb->pmy_mesh->ncycle
+              << " gid=" << pmb->gid << " old_nonpositive=" << old_nonpositive
+              << " summed_energy_density_delta=" << delta_sum << std::endl;
+  }
+#endif
 }
 
 //----------------------------------------------------------------------------------------
