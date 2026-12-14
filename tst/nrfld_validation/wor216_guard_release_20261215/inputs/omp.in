@@ -1,5 +1,5 @@
 <job>
-problem_id = w216_release_final_omp
+problem_id = w216_release_final_omp2
 
 <output1>
 file_type = hst
@@ -21,6 +21,7 @@ xorder = 2
 ncycle_out = 1
 
 <mesh>
+num_threads = 2
 refinement = static
 nx1 = 32
 x1min = 0.0

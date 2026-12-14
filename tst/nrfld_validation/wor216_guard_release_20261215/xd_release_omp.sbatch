@@ -22,9 +22,9 @@ root=/work/mizutaniks/wor216_guard_integration_20261215
 cd "$root/release_source_omp"
 make clean
 make -j16
-out=$root/release_final_omp
+out=$root/release_final_omp2
 mkdir -p "$out"
-sed -E 's/^problem_id = .*/problem_id = w216_release_final_omp/' \
+sed -E 's/^problem_id = .*/problem_id = w216_release_final_omp2/; /<mesh>/a num_threads = 2' \
   /work/mizutaniks/wor216_guard_highorder_20261214/current_geom_static/input.used \
   > "$out/input.used"
 sha256sum bin/athena "$out/input.used" > "$out/hashes.txt"

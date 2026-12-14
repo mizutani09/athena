@@ -37,7 +37,7 @@ def main():
     args = parser.parse_args()
     raw = args.raw
     out = args.output
-    cases = ["static", "adaptive", "cube10", "coupled", "jv", "current", "constant", "omp"]
+    cases = ["static", "adaptive", "cube10", "coupled", "jv", "current", "constant", "omp2"]
     summary = []
     for case in cases:
         log_dir = raw / "release_logs" / case
@@ -92,7 +92,7 @@ def main():
             comparison.append(dict(comparison="curated_vs_prototype", case=case,
                                    output_index=i, exact=exact(new, old)))
     for i in range(3):
-        new = raw / "release_hdf" / "omp" / f"w216_release_final_omp.fields.{i:05d}.athdf"
+        new = raw / "release_hdf" / "omp2" / f"w216_release_final_omp2.fields.{i:05d}.athdf"
         old = raw / "release_hdf" / "static" / f"w216_release_final_static.fields.{i:05d}.athdf"
         comparison.append(dict(comparison="openmp2_vs_mpi1", case="static",
                                output_index=i, exact=exact(new, old)))
