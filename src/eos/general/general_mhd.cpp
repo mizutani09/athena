@@ -18,6 +18,8 @@
 
 // C++ headers
 #include <cmath>   // sqrt()
+#include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include <sstream>
 
@@ -122,6 +124,20 @@ void EquationOfState::ConservedToPrimitive(
         // total-energy reconstruction can still leave zero gas energy.
         const Real gas_before_floor = u_e - ke - pb;
         if (!(gas_before_floor > energy_floor_)) {
+          if (std::getenv("ATHENA_COLD_FLOOR_TRACE") != nullptr
+              && pmy_block_->pmy_mesh->ncycle >= 10885
+              && pmy_block_->pmy_mesh->ncycle <= 10887
+              && std::abs(pco->x1v(i)) < 20.0
+              && std::abs(pco->x2v(j)) < 20.0
+              && pco->x3v(k) > 40.0 && pco->x3v(k) < 60.0) {
+            std::fprintf(stderr,
+                "[COLD_FLOOR] kind=energy cycle=%d gid=%d kji=%d,%d,%d "
+                "xyz=%.9g,%.9g,%.9g rho=%.9g E=%.9g ke=%.9g pb=%.9g "
+                "egas_before=%.9g efloor=%.9g\n",
+                pmy_block_->pmy_mesh->ncycle, pmy_block_->gid, k,j,i,
+                pco->x1v(i),pco->x2v(j),pco->x3v(k),
+                u_d,u_e,ke,pb,gas_before_floor,energy_floor_);
+          }
           Real floor_egas = energy_floor_;
 #if EOS_TABLE_ENABLED
           if (temperature_floor_ > 0.0) {
@@ -146,6 +162,20 @@ void EquationOfState::ConservedToPrimitive(
           const Real temperature = TempFromRhoEg(u_d, egas);
           if (!std::isfinite(egas) || egas <= energy_floor_ + roundoff_guard
               || !std::isfinite(temperature) || temperature < temperature_floor_) {
+            if (std::getenv("ATHENA_COLD_FLOOR_TRACE") != nullptr
+                && pmy_block_->pmy_mesh->ncycle >= 10885
+                && pmy_block_->pmy_mesh->ncycle <= 10887
+                && std::abs(pco->x1v(i)) < 20.0
+                && std::abs(pco->x2v(j)) < 20.0
+                && pco->x3v(k) > 40.0 && pco->x3v(k) < 60.0) {
+              std::fprintf(stderr,
+                  "[COLD_FLOOR] kind=temperature cycle=%d gid=%d kji=%d,%d,%d "
+                  "xyz=%.9g,%.9g,%.9g rho=%.9g E=%.9g ke=%.9g pb=%.9g "
+                  "egas_before=%.9g T_before=%.9g T_floor=%.9g\n",
+                  pmy_block_->pmy_mesh->ncycle, pmy_block_->gid, k,j,i,
+                  pco->x1v(i),pco->x2v(j),pco->x3v(k),
+                  u_d,u_e,ke,pb,egas,temperature,temperature_floor_);
+            }
             const Real floor_egas = EgasFromRhoT(u_d, temperature_floor_);
             if (!std::isfinite(floor_egas) || floor_egas <= 0.0) {
               std::stringstream msg;
