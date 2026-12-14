@@ -85,6 +85,8 @@
 5. 定数保持、体積重み付き保存、face-flux相殺、正値性、Newton/FGMRES収束、再起動の完全再現性、静的/動的格子一致、OpenMP並列を回帰試験する。gas coupling、thermal wave、AMR regridを含める。厳しいcollapse checkpointでの短時間restartは未実施。
 6. 計測は同一binary、入力、node占有、MPI配置で反復測定する。今回のroot128テストは各方式1回で、I/O込みwall timeから速度順位を付けない。
 
+**実装上の入口：** `src/bvals/bvals_refine.cpp` の `ApplyNRFLDTwoPointGhost` がfine ghostを作り、`src/utils/nrfld_face_reconstruction.hpp` の `CoarseTangentialOffset` と `UseQuadraticNormalAtFace` が補正と面選択を担当する。`src/nr_multigrid/NRFLD.cpp` には物理残差用・線形作用用の界面momentを別々に組む箇所があり、ここまで同じstencil選択を渡す必要がある。前処理の作用素との整合は別途確認する。実験source commitと各環境変数は上記の技術報告に記録した。
+
 ## 6. データと再現場所
 
 - 実験結果・解析：`tst/nrfld_validation/wor216_feng_20261211/REPORT_GUARD_HIGHORDER_20261214.md`、`analyze_guard_n128_20261214.py`、`results/guard_n128_vs_u256_20261214.csv`、`results/guard_n128_reference_20261214.pdf`。
