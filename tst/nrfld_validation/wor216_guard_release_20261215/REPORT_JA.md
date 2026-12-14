@@ -18,7 +18,7 @@
 - XD2000、1 node、MPI 32/112 ranks、double precision。通常build `mpicxx -O3 -std=c++11`、MPI/HDF5有効。OpenMP試験は `-fopenmp`、2 threads/rank。
 - 最終normal binary SHA-256: `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。個別source SHAは `results/release_source_files.sha256`。
 - 原入力は `inputs/`、実行scriptはこのdirectory、各runの入力・環境・binary hash・全rankログ・HSTは `/mnt/d/output/simulation/wor216_guard_integration_20261215/release_logs/`。HDF、restart比較、4 step checkpointは同じraw directoryの `release_hdf/`、`release_restart_compare/`。XD原本は `/work/mizutaniks/wor216_guard_integration_20261215/`。
-- 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、OpenMP build/run `364800`、一定係数 `364804`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。
+- 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、OpenMP build/run `364800`、一定係数 `364804`、共通face flux監査 `364813`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。
 
 ## 数値回帰
 
@@ -34,6 +34,7 @@
 | adaptive regrid/restart | 12 steps | MeshBlock数120→64に変化。再開と直接計算が保存3時点すべてbitwise一致 |
 | OpenMP 2 threads/rank | 1 step | MPI 1 thread/rankの同一入力と全HDF値がbitwise一致 |
 | default opt-in off | 12 steps | 固定版由来の現行stencil出力とbitwise一致 |
+| 共通face flux | 1 step | 粗細面24組をsolver ledgerからpairing。最大絶対不一致 `2.58e-26`、最大face fluxで規格化した不一致 `1.23e-16`。有意な4面の最大相対不一致も `1.23e-16`。極小横方向fluxでは相対値を解釈しない |
 
 一定/可変係数・coupledの全受理solveは収束した。coupledの一度のstagnationとaccepted backward retryを隠していない。過去のsharp Gaussian 32位置でguardが32/32完走した実験結果は先行証拠として保持するが、この新branchで32条件を再実行したとは主張しない。
 
