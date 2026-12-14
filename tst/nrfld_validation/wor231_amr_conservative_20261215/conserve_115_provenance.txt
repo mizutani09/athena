@@ -1,0 +1,37 @@
+2026-12-15T01:06:27+09:00
+9c4400510b2b2e43b6c09d4616e28a7cce9a34070e76bf94d8393fcbccde07ec  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/cold_cell_20261214/pre/cold_pre.final.rst
+2258174443f98e178ef625086840e0051f935f8bac094b284e52dd16a9a3eaee  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr_energy_conserve_source/bin/athena
+aad223e0e55043dbee4e3be4d63ade1d4476e071c148c1b5a9ce918d006c083c  /var/spool/slurmd/job364787/slurm_script
+a76f1e2a9e1dba2b7f99e047c5ac4d36d36169bd6501985ca4eb5b757728c329  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/eos/tomida_extended_nested.tab
+d92fc783ad12b89fa602fbbcb1e86243e63a2a728f661e39535fa633705da377  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/opacity/semenov_optab_extended_rho_m1p2.h5
+ATHENA_AMR_MHD_CONSERVE=1
+ATHENA_AMR_MHD_MIN_T=13.0
+ATHENA_AMR_MHD_REMAP_TRACE=1
+ATHENA_AMR_MHD_THERMAL_REMAP=1
+ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY=1
+JobId=364787 JobName=collapse_amr_conserve115
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=13069 Nice=0 Account=a QOS=normal
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:02 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-15T00:51:22 EligibleTime=2026-12-15T00:51:22
+   AccrueTime=2026-12-15T00:51:22
+   StartTime=2026-12-15T01:06:26 EndTime=2026-12-15T01:26:26 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T01:06:26 Scheduler=Main
+   Partition=M-test-a AllocNode:Sid=xd02:3933406
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna[022,029-030,102,117]
+   BatchHost=cna022
+   NumNodes=5 NumCPUs=1120 NumTasks=320 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=320,mem=550G,node=5,billing=320
+   AllocTRES=cpu=1120,mem=550G,node=5,billing=1120
+   Socks/Node=* NtasksPerN:B:S:C=64:0:*:* CoreSpec=*
+   MinCPUsNode=64 MinMemoryNode=110G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/collapse_c10885_amr_conservative_115.sbatch
+   WorkDir=/home/mizutaniks
+   StdErr=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr-conserve115-364787.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr-conserve115-364787.out

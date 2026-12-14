@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>     // fopen(), fprintf(), freopen()
+#include <cstdlib>
 #include <cstring>    // strcmp()
 #include <sstream>
 #include <stdexcept>
@@ -36,13 +37,34 @@
 Real threshold;
 
 int RefinementCondition(MeshBlock *pmb);
+Real BlastDivBMax(MeshBlock *pmb, int);
 
 void Mesh::InitUserMeshData(ParameterInput *pin) {
   if (adaptive) {
     EnrollUserRefinementCondition(RefinementCondition);
     threshold = pin->GetReal("problem","thr");
   }
+  if (std::getenv("ATHENA_AMR_BLAST_DELAY_REFINE") != nullptr) {
+    AllocateUserHistoryOutput(1);
+    EnrollUserHistoryOutput(0,BlastDivBMax,"divB_max",UserHistoryOperation::max);
+  }
   return;
+}
+
+Real BlastDivBMax(MeshBlock *pmb, int) {
+  Real out=0.0;
+  for (int k=pmb->ks; k<=pmb->ke; ++k)
+    for (int j=pmb->js; j<=pmb->je; ++j)
+      for (int i=pmb->is; i<=pmb->ie; ++i) {
+        const Real div=(pmb->pfield->b.x1f(k,j,i+1)-pmb->pfield->b.x1f(k,j,i))
+                             /pmb->pcoord->dx1f(i)
+                      +(pmb->pfield->b.x2f(k,j+1,i)-pmb->pfield->b.x2f(k,j,i))
+                             /pmb->pcoord->dx2f(j)
+                      +(pmb->pfield->b.x3f(k+1,j,i)-pmb->pfield->b.x3f(k,j,i))
+                             /pmb->pcoord->dx3f(k);
+        out=std::max(out,std::abs(div));
+      }
+  return out;
 }
 
 //========================================================================================
@@ -411,6 +433,9 @@ void Mesh::UserWorkAfterLoop(ParameterInput *pin) {
 
 // refinement condition: check the maximum pressure gradient
 int RefinementCondition(MeshBlock *pmb) {
+  // Test-only delay to exercise the dynamic new-block remap after one step.
+  if (std::getenv("ATHENA_AMR_BLAST_DELAY_REFINE") != nullptr
+      && pmb->pmy_mesh->time <= 0.0) return 0;
   AthenaArray<Real> &w = pmb->phydro->w;
   Real maxeps = 0.0;
   if (pmb->pmy_mesh->f3) {

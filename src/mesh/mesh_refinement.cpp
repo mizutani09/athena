@@ -14,6 +14,7 @@
 #include <cstring>     // strcmp()
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>  // runtime_error
 #include <string>
@@ -23,6 +24,7 @@
 #include "../athena.hpp"
 #include "../athena_arrays.hpp"
 #include "../coordinates/coordinates.hpp"
+#include "../eos/eos.hpp"
 #include "../field/field.hpp"
 #include "../globals.hpp"
 #include "../hydro/hydro.hpp"
@@ -56,7 +58,8 @@ MeshRefinement::MeshRefinement(MeshBlock *pmb, ParameterInput *pin) :
     pmy_block_(pmb), deref_count_(0),
     deref_threshold_(pin->GetOrAddInteger("mesh", "derefine_count", 10)),
     mhd_refine_thermal_energy_(
-        std::getenv("ATHENA_AMR_MHD_THERMAL_REMAP") != nullptr),
+        std::getenv("ATHENA_AMR_MHD_THERMAL_REMAP") != nullptr
+        || std::getenv("ATHENA_AMR_MHD_CONSERVE") != nullptr),
     AMRFlag_(pmb->pmy_mesh->AMRFlag_) {
   // Create coarse mesh object for parent grid
   if (std::strcmp(COORDINATE_SYSTEM, "cartesian") == 0) {
@@ -186,6 +189,121 @@ void MeshRefinement::ReconcileMhdThermalEnergyAfterRefinement() {
                                pmb->cjs,pmb->cje,pmb->cks,pmb->cke);
   pf->CalculateCellCenteredField(pf->b,pf->bcc,pmb->pcoord,
                                  pmb->is,pmb->ie,pmb->js,pmb->je,pmb->ks,pmb->ke);
+  if (std::getenv("ATHENA_AMR_MHD_CONSERVE") != nullptr) {
+    if (std::strcmp(COORDINATE_SYSTEM,"cartesian")!=0) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: conservative MHD remap currently requires Cartesian geometry";
+      ATHENA_ERROR(msg);
+    }
+    const char *floor_env=std::getenv("ATHENA_AMR_MHD_MIN_T");
+    char *floor_end=nullptr;
+    const Real floor_t=(floor_env != nullptr) ? std::strtod(floor_env,&floor_end) : 0.0;
+    if (!(floor_t >= 0.0) || !std::isfinite(floor_t)
+        || (floor_env != nullptr && (floor_end==floor_env || *floor_end!='\0'))) {
+      std::stringstream msg;
+      msg << "### FATAL ERROR: invalid ATHENA_AMR_MHD_MIN_T";
+      ATHENA_ERROR(msg);
+    }
+    Real net_delta=0.0, required_injection=0.0;
+    int repaired_groups=0, injected_groups=0, constrained_cells=0;
+    const int n2=(pmb->block_size.nx2>1) ? 2 : 1;
+    const int n3=(pmb->block_size.nx3>1) ? 2 : 1;
+    const int children=2*n2*n3;
+    for (int ck=pmb->cks; ck<=pmb->cke; ++ck) {
+      for (int cj=pmb->cjs; cj<=pmb->cje; ++cj) {
+        for (int ci=pmb->cis; ci<=pmb->cie; ++ci) {
+          int fi[8],fj[8],fk[8];
+          Real target[8],lower[8],kin[8],mag[8];
+          Real gas_budget=0.0, lower_sum=0.0;
+          bool needs_repair=false;
+          int n=0;
+          for (int dk=0; dk<n3; ++dk) for (int dj=0; dj<n2; ++dj)
+            for (int di=0; di<2; ++di,++n) {
+              const int k=pmb->ks+2*(ck-pmb->cks)+dk;
+              const int j=pmb->js+2*(cj-pmb->cjs)+dj;
+              const int i=pmb->is+2*(ci-pmb->cis)+di;
+              fk[n]=k; fj[n]=j; fi[n]=i;
+              const Real rho=fu(IDN,k,j,i);
+              if (!(rho>0.0) || !std::isfinite(rho)) {
+                std::stringstream msg;
+                msg << "### FATAL ERROR: invalid refined density in MHD AMR remap";
+                ATHENA_ERROR(msg);
+              }
+              const Real m1=fu(IM1,k,j,i),m2=fu(IM2,k,j,i);
+              const Real m3=fu(IM3,k,j,i);
+              kin[n]=0.5*(SQR(m1)+SQR(m2)+SQR(m3))/rho;
+              mag[n]=0.5*(SQR(pf->bcc(IB1,k,j,i))
+                          +SQR(pf->bcc(IB2,k,j,i))
+                          +SQR(pf->bcc(IB3,k,j,i)));
+              target[n]=fe(0,k,j,i);
+              if (!std::isfinite(target[n])) {
+                std::stringstream msg;
+                msg << "### FATAL ERROR: invalid thermal target in MHD AMR remap";
+                ATHENA_ERROR(msg);
+              }
+              lower[n]=8.0*std::numeric_limits<Real>::epsilon()
+                       *(std::abs(kin[n])+std::abs(mag[n])+1.0);
+#if EOS_TABLE_ENABLED
+              if (floor_t>0.0) lower[n]=std::max(lower[n],
+                                      pmb->peos->EgasFromRhoT(rho,floor_t));
+#endif
+              const Real old_gas=fu(IEN,k,j,i)-kin[n]-mag[n];
+              gas_budget+=old_gas;
+              lower_sum+=lower[n];
+              if (old_gas<lower[n]) needs_repair=true;
+            }
+          if (!needs_repair) continue;
+          ++repaired_groups;
+          if (gas_budget<lower_sum) {
+            required_injection+=lower_sum-gas_budget;
+            gas_budget=lower_sum;
+            ++injected_groups;
+          }
+          bool free_cell[8]={true,true,true,true,true,true,true,true};
+          Real remaining=gas_budget;
+          Real adjusted[8]={};
+          for (int sweep=0; sweep<children; ++sweep) {
+            Real target_sum=0.0;
+            int free_count=0;
+            for (int q=0; q<children; ++q) if (free_cell[q]) {
+              target_sum+=target[q];
+              ++free_count;
+            }
+            if (free_count==0) break;
+            const Real shift=(target_sum-remaining)/free_count;
+            bool clipped=false;
+            for (int q=0; q<children; ++q)
+              if (free_cell[q] && target[q]-shift<lower[q]) {
+              adjusted[q]=lower[q];
+              remaining-=lower[q];
+              free_cell[q]=false;
+              clipped=true;
+              ++constrained_cells;
+            }
+            if (!clipped) {
+              for (int q=0; q<children; ++q) if (free_cell[q])
+                adjusted[q]=target[q]-shift;
+              break;
+            }
+          }
+          for (int q=0; q<children; ++q) {
+            const Real replacement=adjusted[q]+kin[q]+mag[q];
+            net_delta+=replacement-fu(IEN,fk[q],fj[q],fi[q]);
+            fu(IEN,fk[q],fj[q],fi[q])=replacement;
+          }
+        }
+      }
+    }
+    if (std::getenv("ATHENA_AMR_MHD_REMAP_TRACE") != nullptr) {
+      std::cout << "[AMR_MHD_CONSERVATIVE_REMAP] cycle=" << pmb->pmy_mesh->ncycle
+                << " gid=" << pmb->gid << " repaired_groups=" << repaired_groups
+                << " constrained_cells=" << constrained_cells
+                << " injected_groups=" << injected_groups
+                << " required_injection_density_sum=" << required_injection
+                << " net_energy_density_delta=" << net_delta << std::endl;
+    }
+    return;
+  }
   Real delta_sum=0.0;
   int old_nonpositive=0;
   for (int k=pmb->ks; k<=pmb->ke; ++k) {

@@ -1,0 +1,68 @@
+{
+  "B_G": {
+    "center_max_abs_relative_difference": 1.1914489234186672e-07,
+    "roi_baseline_min": 0.0074442666955292225,
+    "roi_candidate_min": 0.007444083224982023,
+    "roi_max_abs_relative_difference": 0.061866515589929026,
+    "roi_mean_abs_relative_difference": 0.0010353706404012944
+  },
+  "Etot": {
+    "center_max_abs_relative_difference": 1.1915622143229591e-07,
+    "roi_baseline_min": 24339.697265625,
+    "roi_candidate_min": 23845.33984375,
+    "roi_max_abs_relative_difference": 0.12270829784643224,
+    "roi_mean_abs_relative_difference": 0.0021610286984557314
+  },
+  "NumCycles": 11000,
+  "NumMeshBlocks": 5482,
+  "Pgas_cgs": {
+    "center_max_abs_relative_difference": 1.1883415612122463e-07,
+    "roi_baseline_min": 1.5726119499959168e-06,
+    "roi_candidate_min": 1.580252273924998e-06,
+    "roi_max_abs_relative_difference": 0.3787463359696943,
+    "roi_mean_abs_relative_difference": 0.005016821268968249
+  },
+  "Tgas_K": {
+    "center_max_abs_relative_difference": 1.1910207989153136e-07,
+    "roi_baseline_min": 15.91259479522705,
+    "roi_candidate_min": 19.824766159057617,
+    "roi_max_abs_relative_difference": 0.37948616064244756,
+    "roi_mean_abs_relative_difference": 0.0046036368048988415
+  },
+  "Trad_K": {
+    "center_max_abs_relative_difference": 1.1916107741633045e-07,
+    "roi_baseline_min": 19.995882034301758,
+    "roi_candidate_min": 19.9404354095459,
+    "roi_max_abs_relative_difference": 0.026295172072376437,
+    "roi_mean_abs_relative_difference": 0.002727271984468998
+  },
+  "baseline_density_maximum": {
+    "rho_g_cm3": 2.0826786961691823e-09,
+    "xyz_AU": [
+      0.0457763671875,
+      0.0457763671875,
+      0.0457763671875
+    ]
+  },
+  "baseline_sha256": "feaadca60217d4aff6cfd48b3295f4413f9907d44f6bb26bce7f2b1839b7bb2d",
+  "candidate_density_maximum": {
+    "rho_g_cm3": 2.0826786961691823e-09,
+    "xyz_AU": [
+      0.0457763671875,
+      0.0457763671875,
+      0.0457763671875
+    ]
+  },
+  "candidate_sha256": "71ab113e6a64106201297b49c2e3158e53798872d6c176685831a612e63a71e0",
+  "center_cells": 5520,
+  "center_definition": "radius_AU < 1",
+  "rho_cgs": {
+    "center_max_abs_relative_difference": 1.1920728585394556e-07,
+    "roi_baseline_min": 2.2852288231222165e-15,
+    "roi_candidate_min": 2.2926291382241405e-15,
+    "roi_max_abs_relative_difference": 0.13820670681063843,
+    "roi_mean_abs_relative_difference": 0.0017212252607541575
+  },
+  "roi_cells": 10440,
+  "roi_definition": "45 < radius_AU < 55 and z_AU > 40"
+}
