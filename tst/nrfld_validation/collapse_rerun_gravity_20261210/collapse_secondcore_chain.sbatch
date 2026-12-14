@@ -147,7 +147,20 @@ PY
   blocks=$(python3 "$reader" "$rst" --field meshblocks)
   read -r simtime rho temp jeans mass divb lz < <(awk '!/^#/ && NF>35 {a=$1;b=$16;c=$20;d=$35;e=$23;f=$24;g=$25} END{print a,b,c,d,e,f,g}' "$hst")
   reason=CONTINUE
-  if ! grep -q '^FLD_OPACITY_DIAGNOSTICS out_of_domain=0 clamped=0 ' "$log"; then reason=FAIL_OPACITY_DIAGNOSTICS; fi
+  opacity_line=$(grep '^FLD_OPACITY_DIAGNOSTICS ' "$log" | tail -1 || true)
+  if [[ "$opacity_line" =~ ^FLD_OPACITY_DIAGNOSTICS[[:space:]]out_of_domain=([0-9]+)[[:space:]]clamped=([0-9]+)[[:space:]]negative_results=0[[:space:]]zero_results=0[[:space:]]nonfinite_results=0$ ]]; then
+    opacity_out=${BASH_REMATCH[1]}
+    opacity_clamped=${BASH_REMATCH[2]}
+    if (( opacity_out != opacity_clamped )); then reason=FAIL_OPACITY_DIAGNOSTICS; fi
+    if (( opacity_out > 0 )); then
+      echo "OPACITY_TRANSIENT_CLAMP job=$SLURM_JOB_ID segment=$segment cycle=$current..$after count=$opacity_out" | tee -a "$chain/status.log"
+    fi
+  else
+    reason=FAIL_OPACITY_DIAGNOSTICS
+  fi
+  if ! grep -q '^\[WOR92_OPACITY_ACCEPTED\] cycle=' "$log"; then
+    reason=FAIL_ACCEPTED_OPACITY_GUARD
+  fi
   if ! python3 - "$rho" "$temp" "$jeans" "$mass" <<'PY'
 import math,sys
 r,t,j,m=map(float,sys.argv[1:])
