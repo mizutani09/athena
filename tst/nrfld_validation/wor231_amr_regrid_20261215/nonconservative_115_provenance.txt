@@ -1,0 +1,39 @@
+2026-12-15T00:35:17+09:00
+purpose=isolated c10885 to c11000 corrected AMR MHD thermal remap trajectory
+source_base=f173246c045a6bab40d7fb602157be3df23f40e0
+9c4400510b2b2e43b6c09d4616e28a7cce9a34070e76bf94d8393fcbccde07ec  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/cold_cell_20261214/pre/cold_pre.final.rst
+5ece44e2b752452a4b157a3a572935e5ad3643e5e47bdcd6249d7d1d2d10fe00  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr_energy_source/bin/athena
+a76f1e2a9e1dba2b7f99e047c5ac4d36d36169bd6501985ca4eb5b757728c329  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/eos/tomida_extended_nested.tab
+d92fc783ad12b89fa602fbbcb1e86243e63a2a728f661e39535fa633705da377  /work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/data/opacity/semenov_optab_extended_rho_m1p2.h5
+0684dc13239d8a61c73743c18ff33faf8451b5c9513c252fea50697741e7590b  /var/spool/slurmd/job364759/slurm_script
+ATHENA_AMR_MHD_REMAP_TRACE=1
+ATHENA_AMR_MHD_THERMAL_REMAP=1
+ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY=1
+JobId=364759 JobName=collapse_amr_energy_115
+   UserId=mizutaniks(2233) GroupId=user(1001) MCS_label=N/A
+   Priority=13036 Nice=0 Account=a QOS=normal
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:02 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-15T00:30:02 EligibleTime=2026-12-15T00:30:02
+   AccrueTime=2026-12-15T00:30:02
+   StartTime=2026-12-15T00:35:16 EndTime=2026-12-15T00:55:16 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-15T00:35:16 Scheduler=Main
+   Partition=M-test-a AllocNode:Sid=xd02:3919700
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=cna[029-030,127-129]
+   BatchHost=cna029
+   NumNodes=5 NumCPUs=1120 NumTasks=320 CPUs/Task=1 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=320,mem=550G,node=5,billing=320
+   AllocTRES=cpu=1120,mem=550G,node=5,billing=1120
+   Socks/Node=* NtasksPerN:B:S:C=64:0:*:* CoreSpec=*
+   MinCPUsNode=64 MinMemoryNode=110G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/collapse_c10885_amr_energy_115.sbatch
+   WorkDir=/home/mizutaniks
+   StdErr=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr-energy-115-364759.out
+   StdIn=/dev/null
+   StdOut=/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/amr-energy-115-364759.out
+   
+

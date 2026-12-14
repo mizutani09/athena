@@ -186,6 +186,55 @@ void MeshRefinement::ReconcileMhdThermalEnergyAfterRefinement() {
                                pmb->cjs,pmb->cje,pmb->cks,pmb->cke);
   pf->CalculateCellCenteredField(pf->b,pf->bcc,pmb->pcoord,
                                  pmb->is,pmb->ie,pmb->js,pmb->je,pmb->ks,pmb->ke);
+  const bool trace = std::getenv("ATHENA_AMR_MHD_REMAP_TRACE") != nullptr;
+  Real parent_mass=0.0, parent_m1=0.0, parent_m2=0.0, parent_m3=0.0;
+  Real parent_total=0.0, parent_kin=0.0, parent_mag=0.0;
+  Real child_mass=0.0, child_m1=0.0, child_m2=0.0, child_m3=0.0;
+  Real child_total=0.0, child_kin=0.0, child_mag=0.0;
+  Real worst_group_gas=0.0, worst_cell_gas=0.0;
+  int negative_groups=0, negative_group_budgets=0;
+  if (trace) {
+    for (int ck=pmb->cks; ck<=pmb->cke; ++ck) {
+      for (int cj=pmb->cjs; cj<=pmb->cje; ++cj) {
+        for (int ci=pmb->cis; ci<=pmb->cie; ++ci) {
+          const Real prho=cu(IDN,ck,cj,ci);
+          const Real pm1=cu(IM1,ck,cj,ci), pm2=cu(IM2,ck,cj,ci);
+          const Real pm3=cu(IM3,ck,cj,ci);
+          parent_mass+=8.0*prho;
+          parent_m1+=8.0*pm1; parent_m2+=8.0*pm2; parent_m3+=8.0*pm3;
+          parent_total+=8.0*cu(IEN,ck,cj,ci);
+          parent_kin+=8.0*0.5*(SQR(pm1)+SQR(pm2)+SQR(pm3))/prho;
+          parent_mag+=8.0*0.5*(SQR(pf->coarse_bcc_(IB1,ck,cj,ci))
+                               +SQR(pf->coarse_bcc_(IB2,ck,cj,ci))
+                               +SQR(pf->coarse_bcc_(IB3,ck,cj,ci)));
+          Real group_gas=0.0;
+          bool group_has_negative=false;
+          for (int dk=0; dk<2; ++dk) for (int dj=0; dj<2; ++dj)
+            for (int di=0; di<2; ++di) {
+              const int k=pmb->ks+2*(ck-pmb->cks)+dk;
+              const int j=pmb->js+2*(cj-pmb->cjs)+dj;
+              const int i=pmb->is+2*(ci-pmb->cis)+di;
+              const Real rho=fu(IDN,k,j,i);
+              const Real m1=fu(IM1,k,j,i), m2=fu(IM2,k,j,i);
+              const Real m3=fu(IM3,k,j,i);
+              const Real kin=0.5*(SQR(m1)+SQR(m2)+SQR(m3))/rho;
+              const Real mag=0.5*(SQR(pf->bcc(IB1,k,j,i))
+                                  +SQR(pf->bcc(IB2,k,j,i))
+                                  +SQR(pf->bcc(IB3,k,j,i)));
+              const Real gas=fu(IEN,k,j,i)-kin-mag;
+              child_mass+=rho; child_m1+=m1; child_m2+=m2; child_m3+=m3;
+              child_total+=fu(IEN,k,j,i); child_kin+=kin; child_mag+=mag;
+              group_gas+=gas;
+              if (gas<=0.0) group_has_negative=true;
+              worst_cell_gas=std::min(worst_cell_gas,gas);
+            }
+          if (group_has_negative) ++negative_groups;
+          if (group_gas<=0.0) ++negative_group_budgets;
+          worst_group_gas=std::min(worst_group_gas,group_gas);
+        }
+      }
+    }
+  }
   Real delta_sum=0.0;
   int old_nonpositive=0;
   for (int k=pmb->ks; k<=pmb->ke; ++k) {
@@ -214,10 +263,24 @@ void MeshRefinement::ReconcileMhdThermalEnergyAfterRefinement() {
       }
     }
   }
-  if (std::getenv("ATHENA_AMR_MHD_REMAP_TRACE") != nullptr) {
+  if (trace) {
     std::cout << "[AMR_MHD_THERMAL_REMAP] cycle=" << pmb->pmy_mesh->ncycle
               << " gid=" << pmb->gid << " old_nonpositive=" << old_nonpositive
               << " summed_energy_density_delta=" << delta_sum << std::endl;
+    std::cout << "[AMR_MHD_REMAP_LEDGER] cycle=" << pmb->pmy_mesh->ncycle
+              << " gid=" << pmb->gid
+              << " parent_mass_x8=" << parent_mass << " child_mass=" << child_mass
+              << " parent_momentum_x8=" << parent_m1 << "," << parent_m2 << "," << parent_m3
+              << " child_momentum=" << child_m1 << "," << child_m2 << "," << child_m3
+              << " parent_Etot_x8=" << parent_total << " child_Etot=" << child_total
+              << " parent_Ekin_x8=" << parent_kin << " child_Ekin=" << child_kin
+              << " parent_Emag_x8=" << parent_mag << " child_Emag=" << child_mag
+              << " parent_Egas_x8=" << parent_total-parent_kin-parent_mag
+              << " child_Egas=" << child_total-child_kin-child_mag
+              << " negative_groups=" << negative_groups
+              << " negative_group_budgets=" << negative_group_budgets
+              << " worst_group_Egas=" << worst_group_gas
+              << " worst_cell_Egas=" << worst_cell_gas << std::endl;
   }
 #endif
 }
