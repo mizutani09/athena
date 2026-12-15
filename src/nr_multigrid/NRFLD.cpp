@@ -463,6 +463,7 @@ bool NRFLDDriver::DirectionRequiresFullRetry() {
 
 void NRFLDDriver::SyncInterfaceFaceMoments() {
   if (!NRFLDPrototype::SharedCoeff()) return;
+  int locally_limited=0;
   // CASTRO accumulates fine radiation face fluxes in a flux register and
   // refluxes their difference from the coarse flux during an implicit
   // update.  Athena++ advances all AMR levels at one time here, so the
@@ -494,11 +495,15 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
-            const Real correction=(NRFLDPrototype::TangentialReconstruction()
-                                   && coarser[face] && at_face)
-                ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                    nr->u_,nr->u_,nr->NewtonRaphson::coarse_u_,
-                    mb,face,k,j,i) : 0.0;
+            Real correction=0.0;
+            if (NRFLDPrototype::TangentialReconstruction()
+                && coarser[face] && moment_neighbor_level[face]>=0 && at_face) {
+              const Real theta=NRFLDFaceReconstruction::PositiveTangentialScale(
+                  nr->u_,nr->NewtonRaphson::coarse_u_,mb,face,k,j,i);
+              locally_limited |= theta<1.0;
+              correction=theta*NRFLDFaceReconstruction::TangentialOffset(
+                  nr->u_,0,mb,face,k,j,i);
+            }
             moment(2*face,k,j,i) = d;
             if (NRFLDPrototype::CenteredFaceTrial() && coarser[face]
                 && moment_neighbor_level[face]>=0
@@ -587,6 +592,14 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
           }
         }
   }
+  if (pmy_mesh_->multilevel && NRFLDPrototype::TangentialReconstruction()) {
+#ifdef MPI_PARALLEL
+    MPI_Allreduce(MPI_IN_PLACE,&locally_limited,1,MPI_INT,MPI_MAX,MPI_COMM_WORLD);
+#endif
+    needs_exact_tangent_jv_=locally_limited!=0;
+  } else {
+    needs_exact_tangent_jv_=false;
+  }
 }
 
 void NRFLDDriver::SyncCorrectionFaceMoments() {
@@ -595,6 +608,7 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
       && NRFLDPrototype::TangentialReconstruction();
   if (!centered && !default_tangent) return;
   if (!centered && !pmy_mesh_->multilevel) return;
+  if (!centered && !needs_exact_tangent_jv_) return;
   // The directional correction is synchronized after the ordinary boundary
   // exchange has populated coarse_delta_u_. The fine-to-coarse buffer pack
   // cannot differentiate the coarse-dependent positivity scale: it runs
@@ -610,15 +624,10 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
         mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
         mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
         mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
-    for (int k=mb->ks; k<=mb->ke; ++k)
-      for (int j=mb->js; j<=mb->je; ++j)
-        for (int i=mb->is; i<=mb->ie; ++i)
-          for (int face=0; face<6; ++face) {
+    auto fill_face=[&](int k,int j,int i,int face) {
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
-            if (!centered && !(neighbor_level[face]>=0
-                && neighbor_level[face]<level && at_face)) continue;
             const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
             moment(2*face,k,j,i)=d;
             if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
@@ -639,7 +648,26 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
             } else {
               moment(2*face+1,k,j,i)=0.0;
             }
-          }
+    };
+    if (centered) {
+      for (int k=mb->ks; k<=mb->ke; ++k)
+        for (int j=mb->js; j<=mb->je; ++j)
+          for (int i=mb->is; i<=mb->ie; ++i)
+            for (int face=0; face<6; ++face) fill_face(k,j,i,face);
+    } else {
+      for (int face=0;face<6;++face) {
+        if (neighbor_level[face]<0 || neighbor_level[face]>=level) continue;
+        const int il=face==0 ? mb->is : face==1 ? mb->ie : mb->is;
+        const int iu=face<2 ? il : mb->ie;
+        const int jl=face==2 ? mb->js : face==3 ? mb->je : mb->js;
+        const int ju=face>=2 && face<4 ? jl : mb->je;
+        const int kl=face==4 ? mb->ks : face==5 ? mb->ke : mb->ks;
+        const int ku=face>=4 ? kl : mb->ke;
+        for (int k=kl;k<=ku;++k)
+          for (int j=jl;j<=ju;++j)
+            for (int i=il;i<=iu;++i) fill_face(k,j,i,face);
+      }
+    }
     nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
   }
   for (NewtonRaphson *base : vnr_)
@@ -662,15 +690,17 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
         mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
         mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
         mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
-    for (int k=mb->ks;k<=mb->ke;++k)
-      for (int j=mb->js;j<=mb->je;++j)
-        for (int i=mb->is;i<=mb->ie;++i)
-          for (int face=0;face<6;++face) {
-            if (neighbor_level[face]<=level) continue;
-            const bool at_face=face<2 ? (face==0 ? i==mb->is : i==mb->ie)
-                : face<4 ? (face==2 ? j==mb->js : j==mb->je)
-                : (face==4 ? k==mb->ks : k==mb->ke);
-            if (!at_face) continue;
+    for (int face=0;face<6;++face) {
+      if (neighbor_level[face]<=level) continue;
+      const int il=face==0 ? mb->is : face==1 ? mb->ie : mb->is;
+      const int iu=face<2 ? il : mb->ie;
+      const int jl=face==2 ? mb->js : face==3 ? mb->je : mb->js;
+      const int ju=face>=2 && face<4 ? jl : mb->je;
+      const int kl=face==4 ? mb->ks : face==5 ? mb->ke : mb->ks;
+      const int ku=face>=4 ? kl : mb->ke;
+      for (int k=kl;k<=ku;++k)
+        for (int j=jl;j<=ju;++j)
+          for (int i=il;i<=iu;++i) {
             const int gi=i+(face==0 ? -1 : face==1 ? 1 : 0);
             const int gj=j+(face==2 ? -1 : face==3 ? 1 : 0);
             const int gk=k+(face==4 ? -1 : face==5 ? 1 : 0);
@@ -685,6 +715,7 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
             }
             nr->delta_u_(gk,gj,gi)=debar/dbar;
           }
+    }
   }
 }
 

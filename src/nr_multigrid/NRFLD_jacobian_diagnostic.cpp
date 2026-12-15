@@ -74,6 +74,7 @@ void NRFLDDriver::RunDirectionDiagnostic() {
 }
 
 void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
+  const bool saved_need_exact_tangent_jv=needs_exact_tangent_jv_;
   for (auto base:vnr_) {
     NRFLD *nr=static_cast<NRFLD*>(base);
     FLD *fld=nr->pmy_block_->prfld;
@@ -112,6 +113,7 @@ void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
     s.initialized=nr->fixed_linear_coefficients_initialized_;
   }
   auto restore=[&]() {
+    needs_exact_tangent_jv_=saved_need_exact_tangent_jv;
     for (Saved &s:saved) {
       NRFLD *nr=s.nr;
       nr->u_=s.u; nr->delta_u_=s.delta; nr->coeff_=s.coeff;
