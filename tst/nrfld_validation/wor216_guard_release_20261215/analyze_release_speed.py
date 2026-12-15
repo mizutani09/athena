@@ -24,8 +24,12 @@ def main():
             if not match:
                 raise ValueError(f"Missing time: {root}")
             wall = float(match.group(1))
+            cpu_match = re.search(r"cpu time used\s*=\s*([0-9.eE+-]+)", text)
+            if not cpu_match:
+                raise ValueError(f"Missing rank-0 CPU time: {root}")
             rows.append(dict(repeat=rep, mode=mode, wall_seconds=wall,
                              wall_seconds_per_step=wall / 12,
+                             rank0_cpu_seconds=float(cpu_match.group(1)),
                              successful_solves=text.count("[NR] status=converged")))
     a.output.parent.mkdir(parents=True, exist_ok=True)
     with a.output.open("w", newline="") as f:

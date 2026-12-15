@@ -4,7 +4,7 @@
 
 固定publication commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`、`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf` から独立branchを作り、coarse-side tangential reconstruction と guarded normal quadratic だけを切り出した。Feng比較用のほかの補間方式は含めない。切替は `ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE=1` で、既定では無効。既存のshared-face coefficientとtangential reconstructionが有効な場合だけ作用し、full-solve retryがtangential処理を無効化したときは従来経路へ戻る。
 
-このbranchは著者が選択するための**統合候補**であり、固定publication solverや本家Athena++には統合していない。最も高速な方式であるとの確定は、専有ノードでの性能測定まで保留する。P-test-aの同一ノード対比較をジョブ `364805` に投入したが、XDは `--exclusive` を無視し「Node is shared」と通知した。従って結果が出ても探索的な比較とする。
+このbranchは著者が選択するための**統合候補**であり、固定publication solverや本家Athena++には統合していない。最も高速な方式であるとの確定は、専有ノードでの性能測定まで保留する。P-test-aの同一ノード対比較ジョブ `364805` は正常完了したが、XDは `--exclusive` を無視し「Node is shared」と通知した。従って探索的な比較とする。
 
 ## 変更の要点
 
@@ -44,9 +44,20 @@
 
 安全側ghostは `g=(f+2(c+θT))/3`（`θ` は正値性用縮小率、`T` は接線offset）である。有限差分には `2T δθ/3` が入り、凍結したSchur actionには入らない。上記最大差のfaceでこの項が観測差のほぼ全量を説明する。
 
+## 探索的な速度対比較（XD job 364805）
+
+同じ112 ranks、同じ入力、12 steps、各3回、古い`std::map`試作と本branchのMeshBlock maskを交互に測定した。全6 runが12 step到達、各12回のNewton solveが収束した。詳細は `results/speed_screen.csv`、再生成は `analyze_release_speed.py`、全rankログ・環境・binary/input SHAはrawの `release_speed/` にある。
+
+| 方式 | 総wall time 3回 [s] | 中央値 [s] | rank 0 CPU time中央値 [s] |
+|---|---|---:|---:|
+| 古いmap試作 | 27.69, 22.01, 21.21 | 22.01 | 7.06 |
+| MeshBlock mask候補 | 25.17, 27.25, 25.16 | 25.17 | 10.51 |
+
+ペアのmask/map wall比は `0.909, 1.238, 1.186`（中央値 `1.186`）。この条件では高速化は確認できず、rank 0 CPU timeも候補の方が長い。CPU timeにはMPIの待機中消費も入り、共有ノード上の短い全実行時間には初期化・I/Oも含まれるため、補間方式の純粋なコスト比とは扱わない。性能を重視して既定化する前に、専有環境または非共有に近い条件でsolver区間を測る必要がある。
+
 ## 採用判断までに残る点
 
-1. 探索的な同一ノード速度対比較を確認する。共有ノードのため性能優位を確定できなければ、専有条件で再測定する。
+1. 共有ノードの探索的速度対比較では高速化を確認できなかった。専有条件でsolver区間を再測定し、計算時間に回帰がないか確認する。
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
 3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。導入する場合は保存済みcheckpointからの短時間比較を推奨する。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
