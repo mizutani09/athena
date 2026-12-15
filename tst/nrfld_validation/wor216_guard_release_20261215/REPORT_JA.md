@@ -16,7 +16,7 @@
 ## 実行条件とprovenance
 
 - XD2000、1 node、MPI 32/112 ranks、double precision。通常build `mpicxx -O3 -std=c++11`、MPI/HDF5有効。OpenMP試験は `-fopenmp`、2 threads/rank。
-- 最終のflag-cache付きnormal binary SHA-256: `6869bdba4ea86e214eb941b12e2bb2ad970b9a5acc53214c89177a776f0e71f8`。Jv補正後・flag-cache前のbinaryは `eaa592b139fa75bc4e031b89fe7379a07e6705b176f1cd5f0b04a55b5a7acdb5`、Jv補正前の候補binaryは `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。変更sourceのSHAは `results/flagfast_source.sha256` と `results/jv_derivative_source.sha256`、補正前の個別source SHAは `results/release_source_files.sha256`。
+- 最終のflag-cache付きnormal binary SHA-256: `6869bdba4ea86e214eb941b12e2bb2ad970b9a5acc53214c89177a776f0e71f8`、OpenMP buildは `e7f4422bc86ad5de70191a3e07a9753acf2a74a165278a91385c09faaa533294`。Jv補正後・flag-cache前のbinaryは `eaa592b139fa75bc4e031b89fe7379a07e6705b0f04a55b5a7acdb5`、Jv補正前の候補binaryは `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。変更sourceのSHAは `results/flagfast_source.sha256` と `results/jv_derivative_source.sha256`、補正前の個別source SHAは `results/release_source_files.sha256`。
 - 原入力は `inputs/`、実行scriptはこのdirectory、各runの入力・環境・binary hash・全rankログ・HSTは `/mnt/d/output/simulation/wor216_guard_integration_20261215/release_logs/`。HDF、restart比較、4 step checkpointは同じraw directoryの `release_hdf/`、`release_restart_compare/`。XD原本は `/work/mizutaniks/wor216_guard_integration_20261215/`。
 - 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、真の2-thread OpenMP build/run `364817`、一定係数 `364804`、共通face flux監査 `364813`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。OpenMP試行 `364800` は環境変数だけ2 threadsで、入力の`mesh/num_threads`が既定1だったため、2-thread検証から除外した。
 
@@ -65,7 +65,7 @@ Jv補正後binaryを対象にした60-step・3ペアの追加screen（job `36498
 
 flag-cache前後を同じ60-step・3ペアで測ったXD job `364993` では、前が `73.24, 71.28, 70.48 s`（中央値 `71.28 s`）、後が `52.61, 50.99, 54.72 s`（中央値 `52.61 s`）。ペアwall比は `0.718, 0.715, 0.776`、中央値 `0.718`。両者の全3ペアで60-stepのNewton/FGMRESログが完全一致した。CSVは `results/flagfast_speed60.csv`、rawは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/flagfast_speed/`。別jobの旧map試作中央値 `53.29 s` と近いが、共有ノード計測であるため同等性能が確定したとは主張しない。
 
-flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcoupled 12-step）の回帰はPASS。粗細面Jvの `1.592e-12` はflag-cache前と一致し、coupledのHDF全13 snapshotはbitwise一致した。OpenMPとstatic/adaptive restartはflag-cache前の候補で検証済みであり、今回の最終binaryで全条件を再走したとは主張しない。
+flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcoupled 12-step）の回帰はPASS。粗細面Jvの `1.592e-12` はflag-cache前と一致し、coupledのHDF全13 snapshotはbitwise一致した。追加job `364998` ではstatic/adaptiveの4-step checkpointからの再開と直接計算が、各3保存時点でbitwise一致。job `364999` では`mesh/num_threads=2`、`OMP_NUM_THREADS=2`、`-fopenmp`のOpenMP実行がMPI 1-threadの3保存時点とbitwise一致した。9組の照合CSVは `results/flagfast_exact_comparisons.csv`、再生成は `analyze_flagfast_final.py`。rawは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/flagfast_restart_static/`, `flagfast_restart_adaptive/`, `flagfast_omp2/`。
 
 ## 採用判断までに残る点
 
