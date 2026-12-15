@@ -16,7 +16,7 @@
 ## 実行条件とprovenance
 
 - XD2000、1 node、MPI 32/112 ranks、double precision。通常build `mpicxx -O3 -std=c++11`、MPI/HDF5有効。OpenMP試験は `-fopenmp`、2 threads/rank。
-- 最終normal binary SHA-256: `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。個別source SHAは `results/release_source_files.sha256`。
+- Jv補正後のnormal binary SHA-256: `eaa592b139fa75bc4e031b89fe7379a07e6705b176f1cd5f0b04a55b5a7acdb5`。Jv補正前の候補binaryは `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。変更した3 sourceのSHAは `results/jv_derivative_source.sha256`、補正前の個別source SHAは `results/release_source_files.sha256`。
 - 原入力は `inputs/`、実行scriptはこのdirectory、各runの入力・環境・binary hash・全rankログ・HSTは `/mnt/d/output/simulation/wor216_guard_integration_20261215/release_logs/`。HDF、restart比較、4 step checkpointは同じraw directoryの `release_hdf/`、`release_restart_compare/`。XD原本は `/work/mizutaniks/wor216_guard_integration_20261215/`。
 - 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、真の2-thread OpenMP build/run `364817`、一定係数 `364804`、共通face flux監査 `364813`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。OpenMP試行 `364800` は環境変数だけ2 threadsで、入力の`mesh/num_threads`が既定1だったため、2-thread検証から除外した。
 
@@ -40,13 +40,17 @@
 
 ## Jv差の原因
 
-最終候補でのfrozen-coefficient global Jv監査は、粗細面L2相対差 `5.3392956896e-7`。旧default/旧guardでも同じ値であり、新maskの回帰ではない。差が最大のfine-side faceでは高次guardが不許可となり、正値性用接線縮小率が `0.0942438725720793` から `0.0942438916290552` へ変化した。非線形残差をfinite differenceした値には縮小率の変化が含まれるが、FGMRESのactionは縮小率を固定している。縮小率の変化から予測されるghostの差は `4.492514e-7`、実測は `4.492683e-7`。したがって原因は固定版から引き継いだ**正値性ガードのinexact linearization**と判断する。粗細面から離れたinteriorの相対差は `1.26e-12`。この選択はNewtonが実際に収束した事実と併記し、厳密Jacobian一致とは記述しない。
+Jv補正前のfrozen-coefficient global Jv監査は、粗細面L2相対差 `5.3392956896e-7`。旧default/旧guardでも同じ値であり、新maskの回帰ではなかった。差が最大のfine-side faceでは高次guardが不許可となり、正値性用接線縮小率が `0.0942438725720793` から `0.0942438916290552` へ変化した。非線形残差をfinite differenceした値には縮小率の変化が含まれるが、従来のFGMRES actionは縮小率を固定していた。縮小率の変化から予測されるghostの差は `4.492514e-7`、実測は `4.492683e-7`。したがって原因は固定版から引き継いだ**正値性ガードのinexact linearization**だった。
 
-安全側ghostは `g=(f+2(c+θT))/3`（`θ` は正値性用縮小率、`T` は接線offset）である。有限差分には `2T δθ/3` が入り、凍結したSchur actionには入らない。上記最大差のfaceでこの項が観測差のほぼ全量を説明する。
+安全側ghostは `g=(f+2(c+θT))/3`（`θ` は正値性用縮小率、`T` は接線offset）である。Jv補正ではactive limiter branchで `δ(θT)=θδT+Tδθ` を使用する。`θ=(1-32ε_machine)c/(-m)` の縮小領域では `m` が4 subfaceの最小offset、`c` がcoarse基準値であり、`δθ=(1-32ε_machine)[δc/(-m)+cδm/m²]`。分岐境界・同値の最小値では通常の微分は一意でないため、基底状態で選んだbranchを線形action内に固定する。変更はopt-in guarded fallbackの補正vectorだけに限定し、非線形残差とdefault経路を変えない。
+
+XD job `364972`（build）、`364973`（global Jv）、`364974`（cube10/coupled/default off）、`364975`（sharp Gaussian）で確認した。粗細面7304 cellsのsmooth方向L2相対差は、摂動幅 `1e-4` で `5.339e-7 → 1.592e-12`。Newton方向では `1.156e-4 → 3.740e-11`。より小さい摂動幅では浮動小数点差分の丸め誤差が増える。CSVは `results/jv_derivative_trial/`、再生成は `analyze_jv_derivative_trial.py`、全rankログ・HDF・入力・binary hashは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/`。
+
+Jv補正後のcube10/coupled/default offは全て12 steps完走し、比較したHDF全17 snapshotsが補正前候補とbitwise一致。cube10のEr体積積分最大相対変動は `6.37e-16`、coupledのgas+Er総エネルギーは `1.89e-16`。coupledは従来と同じaccepted backward retryを1回含む。sharp Gaussianも12/12 solve収束、Er正、Er保存変動 `6.37e-16`。これらの結果は修正の有効性を示すが、分岐点における厳密な微分可能性を保証するものではない。
 
 ## 探索的な速度対比較（XD job 364805）
 
-同じ112 ranks、同じ入力、12 steps、各3回、古い`std::map`試作と本branchのMeshBlock maskを交互に測定した。全6 runが12 step到達、各12回のNewton solveが収束した。詳細は `results/speed_screen.csv`、再生成は `analyze_release_speed.py`、全rankログ・環境・binary/input SHAはrawの `release_speed/` にある。
+同じ112 ranks、同じ入力、12 steps、各3回、古い`std::map`試作と**Jv補正前の**MeshBlock maskを交互に測定した。全6 runが12 step到達、各12回のNewton solveが収束した。詳細は `results/speed_screen.csv`、再生成は `analyze_release_speed.py`、全rankログ・環境・binary/input SHAはrawの `release_speed/` にある。Jv補正後binaryの性能値ではない。
 
 | 方式 | 総wall time 3回 [s] | 中央値 [s] | rank 0 CPU time中央値 [s] |
 |---|---|---:|---:|
@@ -57,7 +61,7 @@
 
 ## 採用判断までに残る点
 
-1. 共有ノードの探索的速度対比較では高速化を確認できなかった。専有条件でsolver区間を再測定し、計算時間に回帰がないか確認する。
+1. 共有ノードの探索的速度対比較では高速化を確認できなかった。Jv補正後binaryについて、専有条件でsolver区間を再測定し、計算時間に回帰がないか確認する。
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
 3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。導入する場合は保存済みcheckpointからの短時間比較を推奨する。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
