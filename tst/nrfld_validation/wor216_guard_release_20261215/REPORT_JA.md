@@ -75,7 +75,7 @@ flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcouple
 
 ### 専有1ノードのdefault/guard対比較（job `365071`）
 
-最終optimized normal binaryを切替flagだけ変えて使用した。XD P-test-a、112 MPI ranks、`cpus-per-task=2`、`mem=450G`。Slurmはnode exclusiveと通知し、割当CPU 224/ノード総CPU 224を記録した。60 steps、3組交互実行、各runの全60 solve収束、full-solve retryなし。各runでNewton 120、FGMRESはdefault 606、guard 600。初期化・I/Oを含む総wall timeは次のとおり。
+最終optimized normal binaryを切替flagだけ変えて使用した。XD P-test-a、112 MPI ranks、`cpus-per-task=2`、`mem=450G`。Slurmはnode exclusiveと通知し、割当CPU 224/ノード総CPU 224を記録した。後続のsolver区間jobも同じnode `cnb537` を使用した。60 steps、3組交互実行、各runの全60 solve収束、full-solve retryなし。各runでNewton 120、FGMRESはdefault 606、guard 600。初期化・I/Oを含む総wall timeは次のとおり。
 
 | 方式 | 3回の総wall time [s] | 中央値 [s] |
 |---|---|---:|
@@ -93,7 +93,7 @@ flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcouple
 | default | 12.849, 12.964, 12.816 | 11.992, 12.084, 11.954 | 約93.3% |
 | guard | 15.037, 15.077, 14.952 | 14.223, 14.268, 14.148 | 約94.6% |
 
-ペア比の中央値は計測step全体で `1.167`、FLD solve単独で `1.183`。guardのFGMRES反復が6回少なくてもsolverが遅いので、反復回数の増加が主因ではない。guard経路の追加face moment構築・通信と高次stencil評価が候補だが、この計測だけで個別の時間寄与は確定しない。CSV `results/solver_default_guard55.csv`、再生成 `analyze_solver_ab.py`、各rank JSON・全rankログ・入力・ハッシュ・Slurm記録はrawの `solver_ab_v2/` に保存した。
+ペア比の中央値は計測step全体で `1.167`、FLD solve単独で `1.183`。guardのFGMRES反復が6回少なくてもsolverが遅いので、反復回数の増加が主因ではない。ソース上、guardを有効にすると `SyncCorrectionFaceMoments()` が全cell・6 faceを走査し、interface momentの通信も実行する（defaultの `CenteredFaceTrial` 無効時には早期return）。この追加処理と高次stencil評価がコストの候補だが、個別の時間寄与は今回の計測だけでは確定しない。CSV `results/solver_default_guard55.csv`、再生成 `analyze_solver_ab.py`、各rank JSON・全rankログ・入力・ハッシュ・Slurm記録はrawの `solver_ab_v2/` に保存した。
 
 ### Archived collapse checkpointの短時間gate（build job `365075`、run job `365079`）
 
