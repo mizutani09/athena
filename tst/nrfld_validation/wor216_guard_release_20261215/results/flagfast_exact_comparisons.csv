@@ -1,0 +1,10 @@
+comparison,case,snapshot,exact
+direct_vs_restart,static,w216_flagfast_restart_static.fields.00001.athdf,True
+direct_vs_restart,static,w216_flagfast_restart_static.fields.00002.athdf,True
+direct_vs_restart,static,w216_flagfast_restart_static.fields.00003.athdf,True
+direct_vs_restart,adaptive,w216_flagfast_restart_adaptive.fields.00001.athdf,True
+direct_vs_restart,adaptive,w216_flagfast_restart_adaptive.fields.00002.athdf,True
+direct_vs_restart,adaptive,w216_flagfast_restart_adaptive.fields.00003.athdf,True
+omp2_vs_mpi1,static,w216_flagfast_omp2.fields.00000.athdf,True
+omp2_vs_mpi1,static,w216_flagfast_omp2.fields.00001.athdf,True
+omp2_vs_mpi1,static,w216_flagfast_omp2.fields.00002.athdf,True

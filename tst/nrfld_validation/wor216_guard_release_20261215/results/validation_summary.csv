@@ -1,0 +1,9 @@
+case,final_cycle,final_time,solve_count,all_accepted,accepted_backward_retry,stagnation_attempts,max_newton,max_accepted_residual,min_erad,max_relative_energy_drift,max_relative_mass_drift,fatal_in_rank0,status
+static,1,2.5000000000000002e-08,1,True,0,0,2,1.2132526367018074e-16,1e-08,3.824429759061971e-16,0.0,False,returncode=0
+adaptive,1,2.5000000000000002e-08,1,True,0,0,2,1.2132526367018074e-16,1e-08,3.824429759061971e-16,0.0,False,returncode=0
+cube10,12,3e-07,12,True,0,0,2,1.7369866197350658e-16,1e-08,6.374049598436617e-16,0.0,False,returncode=0
+coupled,12,3e-07,13,True,1,1,14,4.931881864403235e-12,1e-08,1.8947376569814573e-16,1.2544386187668585e-15,False,returncode=0
+jv,1,2.5000000000000002e-08,1,True,0,0,3,2.089494562814156e-12,1e-08,6.453232015317381e-16,0.0,False,returncode=0
+current,12,3e-07,12,True,0,0,2,6.201579270531024e-16,1e-08,7.648859518123941e-16,0.0,False,returncode=0
+constant,12,3e-07,12,True,0,0,2,2.3872431696634307e-16,1e-08,7.648859518123942e-16,0.0,False,returncode=0
+omp2,1,2.5000000000000002e-08,1,True,0,0,2,1.2132526367018074e-16,1e-08,3.824429759061971e-16,0.0,False,returncode=0

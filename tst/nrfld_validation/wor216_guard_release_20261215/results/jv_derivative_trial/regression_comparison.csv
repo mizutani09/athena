@@ -1,0 +1,4 @@
+case,final_cycle,converged,accepted_backward_retry,fatal,min_erad,max_relative_energy_drift,exact_to_baseline,snapshots_compared
+cube10,12,12,0,False,1e-08,6.374049598436617e-16,True,2
+coupled,12,12,1,False,1e-08,1.8947376569814573e-16,True,13
+default_off,12,12,0,False,1e-08,7.648859518123941e-16,True,2
