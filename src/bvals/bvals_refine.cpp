@@ -792,8 +792,11 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             fine(k,j,gi)=0.75*fine(k,j,fi)+0.5*(coarse(ck,cj,ci)+offset)
                          -0.25*fine(k,j,fi-nb.ni.ox1);
           } else {
-            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,face,k,j,fi);
+            const Real offset=direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,k,j,fi)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,k,j,fi);
             fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
           }
           continue;
@@ -820,8 +823,11 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             fine(k,gj,i)=0.75*fine(k,fj,i)+0.5*(coarse(ck,cj,ci)+offset)
                          -0.25*fine(k,fj-nb.ni.ox2,i);
           } else {
-            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,face,k,fj,i);
+            const Real offset=direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,k,fj,i)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,k,fj,i);
             fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
           }
           continue;
@@ -848,8 +854,11 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
             fine(gk,j,i)=0.75*fine(fk,j,i)+0.5*(coarse(ck,cj,ci)+offset)
                          -0.25*fine(fk-nb.ni.ox3,j,i);
           } else {
-            const Real offset=NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,face,fk,j,i);
+            const Real offset=direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,fk,j,i)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,fk,j,i);
             fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+offset))/3.0;
           }
           continue;
