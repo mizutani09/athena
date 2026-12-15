@@ -637,9 +637,13 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
             moment(2*face,k,j,i)=face_scale*d;
             if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
               Real offset=NRFLDPrototype::TangentialReconstruction()
-                  ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                      delta,nr->u_,nr->NewtonRaphson::coarse_u_,
-                      mb,face,k,j,i) : 0.0;
+                  ? (guarded && !use_high
+                      ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                          delta,nr->coarse_delta_u_,nr->u_,
+                          nr->NewtonRaphson::coarse_u_,mb,face,k,j,i)
+                      : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                          delta,nr->u_,nr->NewtonRaphson::coarse_u_,
+                          mb,face,k,j,i)) : 0.0;
               if (guarded && use_high) {
                 offset=NRFLDFaceReconstruction::CoarseTangentialOffset(
                     nr->coarse_delta_u_,mb,face,k,j,i);
