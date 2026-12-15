@@ -1,0 +1,9 @@
+variant,case,mode,final_cycle,snapshots,all_hdf_exact,erad_relative_l1_difference,erad_max_absolute_difference,min_erad,newton_total,fgmres_total,accepted_backward_retry
+regression_pdebug,current12,base,12,13,True,0.0,0.0,1e-08,24,126,0
+regression_pdebug,current12,jv,12,13,True,0.0,0.0,1e-08,24,126,0
+regression_pdebug,coupled,base,12,13,True,0.0,0.0,1e-08,42,289,1
+regression_pdebug,coupled,jv,12,13,True,0.0,0.0,1e-08,42,289,1
+regression_opt_jv,current12,base,12,13,True,0.0,0.0,1e-08,24,126,0
+regression_opt_jv,current12,jv,12,13,True,0.0,0.0,1e-08,24,126,0
+regression_opt_jv,coupled,base,12,13,True,0.0,0.0,1e-08,42,289,1
+regression_opt_jv,coupled,jv,12,13,True,0.0,0.0,1e-08,42,289,1
