@@ -4,7 +4,7 @@
 
 固定publication commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`、`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf` から独立branchを作り、coarse-side tangential reconstruction と guarded normal quadratic だけを切り出した。Feng比較用のほかの補間方式は含めない。切替は `ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE=1` で、既定では無効。既存のshared-face coefficientとtangential reconstructionが有効な場合だけ作用し、full-solve retryがtangential処理を無効化したときは従来経路へ戻る。
 
-このbranchは著者が選択するための**統合候補**であり、固定publication solverや本家Athena++には統合していない。最も高速な方式であるとの確定は、専有ノードでの性能測定まで保留する。P-test-aの同一ノード対比較ジョブ `364805` は正常完了したが、XDは `--exclusive` を無視し「Node is shared」と通知した。従って探索的な比較とする。
+このbranchは著者が選択するための**統合候補**であり、固定publication solverや本家Athena++には統合していない。専有1ノードでの最終binary比較を追加した結果、guard有効時には同条件の既定方式よりsolver区間が約18%長かった。精度と頑健性の候補として保持するが、性能向上を理由とする既定化は勧めない。以前のP-test-a同一ノード対比較ジョブ `364805` はXDが「Node is shared」と通知したため、探索的な結果として残す。
 
 ## 変更の要点
 
@@ -67,10 +67,44 @@ flag-cache前後を同じ60-step・3ペアで測ったXD job `364993` では、�
 
 flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcoupled 12-step）の回帰はPASS。粗細面Jvの `1.592e-12` はflag-cache前と一致し、coupledのHDF全13 snapshotはbitwise一致した。追加job `364998` ではstatic/adaptiveの4-step checkpointからの再開と直接計算が、各3保存時点でbitwise一致。job `364999` では`mesh/num_threads=2`、`OMP_NUM_THREADS=2`、`-fopenmp`のOpenMP実行がMPI 1-threadの3保存時点とbitwise一致した。9組の照合CSVは `results/flagfast_exact_comparisons.csv`、再生成は `analyze_flagfast_final.py`。rawは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/flagfast_restart_static/`, `flagfast_restart_adaptive/`, `flagfast_omp2/`。
 
+## 残余ゲート：full-solve fallback、専有ノード性能、collapse restart
+
+### Full-solve retry経路（job `365070`）
+
+最終binaryで `ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY=1` を指定し、`nr_max_iterations=1`、`failure_policy=warn_keep_old` によって意図的に一次solveを失敗させた。rank 0ログには `action=restart_without_tangential_reconstruction` が現れ、その後の再solveも `max_iterations`、`committed=0`、`two_point_latched=0` となった。これは**retry制御経路の発動確認だけ**である。未収束のまま警告付きで進んだ状態は物理的に有効な検証には含めない。再試行側だけが成功する実例は今回得られていない。rawは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/flagfast_retry_path/`、scriptは `xd_flagfast_retry_path.sbatch`。
+
+### 専有1ノードのdefault/guard対比較（job `365071`）
+
+最終optimized normal binaryを切替flagだけ変えて使用した。XD P-test-a、112 MPI ranks、`cpus-per-task=2`、`mem=450G`。Slurmはnode exclusiveと通知し、割当CPU 224/ノード総CPU 224を記録した。60 steps、3組交互実行、各runの全60 solve収束、full-solve retryなし。各runでNewton 120、FGMRESはdefault 606、guard 600。初期化・I/Oを含む総wall timeは次のとおり。
+
+| 方式 | 3回の総wall time [s] | 中央値 [s] |
+|---|---|---:|
+| default | 25.77, 23.98, 23.73 | 23.98 |
+| guard | 26.60, 26.37, 26.52 | 26.52 |
+
+ペアのguard/default比は `1.032, 1.100, 1.118`、中央値 `1.100`。この比は初期化・I/Oを含むためsolver固有の差ではない。CSV `results/fullnode_default_guard60.csv`、再生成 `analyze_release_speed.py --steps 60 --modes default guard`、raw `fullnode_ab/`。
+
+### Warm-up除外のsolver区間（job `365080`）
+
+同じ最終binaryと同じノード配置で組み込み`PerformanceTimer`を有効にし、5 stepsのwarm-up後に55 stepsを計測した。各rankのMPI wall clockを保存し、**112 rank中の最大値**をcritical pathとして採用した。全runの全60 solve収束、Newton/FGMRES回数は上記と同じ。計測器が入るため、上記総wall値とは直接比較しない。
+
+| 方式 | 55-step critical wall [s] | 55-step critical FLD solve [s] | FLD solveのwall割合 |
+|---|---|---|---:|
+| default | 12.849, 12.964, 12.816 | 11.992, 12.084, 11.954 | 約93.3% |
+| guard | 15.037, 15.077, 14.952 | 14.223, 14.268, 14.148 | 約94.6% |
+
+ペア比の中央値は計測step全体で `1.167`、FLD solve単独で `1.183`。guardのFGMRES反復が6回少なくてもsolverが遅いので、反復回数の増加が主因ではない。guard経路の追加face moment構築・通信と高次stencil評価が候補だが、この計測だけで個別の時間寄与は確定しない。CSV `results/solver_default_guard55.csv`、再生成 `analyze_solver_ab.py`、各rank JSON・全rankログ・入力・ハッシュ・Slurm記録はrawの `solver_ab_v2/` に保存した。
+
+### Archived collapse checkpointの短時間gate（build job `365075`、run job `365079`）
+
+WOR-124のcycle 22553 checkpointから、固定publication sourceとguard候補sourceを同じmaterial EOS/opacity、128 ranks/2 nodes、同じbuild条件で別々に1 step再開した。両者ともcycle 22554に到達し、Newton 2回で収束。FGMRESは固定版が合計3回、候補が4回。候補の最後のnonlinear L2残差は `1.57e-10`、固定版は `1.04e-11`。rank 0ログにfull-solve fallback、fatal、負値opacity診断はない。pgenのhistory登録順に照合すると、gas mass、`rho_max=0.03086022415740138`、`Tgas_max=38124.93228234521` は同値。`Er_min` の相対差は `7.53e-12`、gas internal energyは `6.08e-11`、total radiation energyは `1.67e-9`。実行wall time `108.66` 対 `106.77 s` は一回のrestart・output込みで、性能比較には使わない。
+
+元checkpointはpublication固定版とは異なる旧source `b669a8b3` で作成された。そのためこの試験はcheckpointの読み込みと短時間の収束性gateであり、旧計算の数値軌道の再現性を立証しない。結果は `results/collapse_one_step_gate.csv`、再生成 `analyze_collapse_gate.py`。raw原本はXD `/work/mizutaniks/wor216_guard_collapse_gate_20261215/`、ローカルには1.5 GBの出力restartを除いた全ログ、HST、hash、build・Slurm記録を `/mnt/d/output/simulation/wor216_guard_collapse_gate_20261215/` に保存。再現scriptは `xd_collapse_gate_build.sbatch` と `xd_collapse_gate_one_step.sbatch`。初回build job `365074` はmodule環境、初回run job `365077` はrestartに存在しないparameterをコマンドラインから指定したためfatalで除外した。成功runは修正後の `365079` のみ。
+
 ## 採用判断までに残る点
 
-1. 60-step共有ノード対比較ではflag-cache後に大きな回帰は見られず、旧試作と近いwall timeになった。ただし性能を正式採用する前に、専有または負荷の安定した条件でsolver区間を測る。
+1. 専有1ノードでguardのFLD solve区間が約18%長い。精度との交換条件として評価し、最速を目的とする統合では既定化しない。次に性能を改善するなら、共通face moment処理の追加通信と全cell走査を個別に計測してから最小限の修正を検討する。
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
-3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。WOR-124のc22553 checkpointはarchived source `b669a8b3`系列で作成されており、本branchの検証用pgen・buildとそのまま同条件のrestartとは言えない。採用判断時には対応するmaterial EoS/opacity、磁場build、pgen、restart formatを照合した独立buildで短時間比較する。
+3. Archived WOR-124 c22553 checkpointからの1-step再開は固定版と候補版の両方で通過した。ただし長時間のcollapse回帰と、旧source系列との数値軌道の比較は未実施。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
-5. full-solve tangential fallback時には`TangentialOverride()==0`を動的に読むことをソースで確認したが、今回の最終binaryのrunではこのfallback自体は発動していない。実際の発動系列での短時間回帰は残る。coupled runのaccepted backward retryは別の機構であり、この代用にしない。
+5. full-solve tangential fallbackの制御経路は意図的な失敗runで発動を確認した。再試行が収束し有効なstepをcommitするケースは未検証。coupled runのaccepted backward retryは別の機構であり、この代用にしない。
