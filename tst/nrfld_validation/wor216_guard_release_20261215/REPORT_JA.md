@@ -16,7 +16,7 @@
 ## 実行条件とprovenance
 
 - XD2000、1 node、MPI 32/112 ranks、double precision。通常build `mpicxx -O3 -std=c++11`、MPI/HDF5有効。OpenMP試験は `-fopenmp`、2 threads/rank。
-- Jv補正後のnormal binary SHA-256: `eaa592b139fa75bc4e031b89fe7379a07e6705b176f1cd5f0b04a55b5a7acdb5`。Jv補正前の候補binaryは `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。変更した3 sourceのSHAは `results/jv_derivative_source.sha256`、補正前の個別source SHAは `results/release_source_files.sha256`。
+- 最終のflag-cache付きnormal binary SHA-256: `6869bdba4ea86e214eb941b12e2bb2ad970b9a5acc53214c89177a776f0e71f8`。Jv補正後・flag-cache前のbinaryは `eaa592b139fa75bc4e031b89fe7379a07e6705b176f1cd5f0b04a55b5a7acdb5`、Jv補正前の候補binaryは `f99996ef050f4fed2fe519b8c65b0f97c67a45fd723d03271e5a161a7eddb6eb`。変更sourceのSHAは `results/flagfast_source.sha256` と `results/jv_derivative_source.sha256`、補正前の個別source SHAは `results/release_source_files.sha256`。
 - 原入力は `inputs/`、実行scriptはこのdirectory、各runの入力・環境・binary hash・全rankログ・HSTは `/mnt/d/output/simulation/wor216_guard_integration_20261215/release_logs/`。HDF、restart比較、4 step checkpointは同じraw directoryの `release_hdf/`、`release_restart_compare/`。XD原本は `/work/mizutaniks/wor216_guard_integration_20261215/`。
 - 最終build `364793`、統合候補検証 `364796`、static/adaptive restart `364799`、真の2-thread OpenMP build/run `364817`、一定係数 `364804`、共通face flux監査 `364813`。全ジョブでrankログのfatal有無と実際の到達cycleを確認した。最初の試作pilotでは同名の誤った`coarse_u_`参照でsegfaultしたが、publication-base候補には含まない。112 ranks/64 blocksとなったadaptive試行 `364772` はMPIが終了コード0を返してもfatalだったため除外し、32 ranksで再実行した。OpenMP試行 `364800` は環境変数だけ2 threadsで、入力の`mesh/num_threads`が既定1だったため、2-thread検証から除外した。
 
@@ -59,11 +59,17 @@ Jv補正後のcube10/coupled/default offは全て12 steps完走し、比較し�
 
 ペアのmask/map wall比は `0.909, 1.238, 1.186`（中央値 `1.186`）。この条件では高速化は確認できず、rank 0 CPU timeも候補の方が長い。CPU timeにはMPIの待機中消費も入り、共有ノード上の短い全実行時間には初期化・I/Oも含まれるため、補間方式の純粋なコスト比とは扱わない。性能を重視して既定化する前に、専有環境または非共有に近い条件でsolver区間を測る必要がある。
 
-Jv補正後binaryを対象にした60-step・3ペアの追加screenをXD P-test-a job `364983` に投入した。出力はXDの `/work/mizutaniks/wor216_guard_integration_20261215/release_speed60/`。本報告更新時にはPriority待ちで開始見込み時刻が出ていない。結果は別CSVに追記し、共有ノードという制約を保持する。
+Jv補正後binaryを対象にした60-step・3ペアの追加screen（job `364983`）は全6 runが正常完了した。全runでNewton計120反復、FGMRES計600反復と等しい。旧map試作は `54.66, 53.01, 53.29 s`（中央値 `53.29 s`）、flag-cache前の候補は `73.52, 71.98, 71.73 s`（中央値 `71.98 s`）。ペアwall比の中央値は `1.346`。短い12-step screenのばらつきではなく、実際のホットパス回帰と判断した。CSVは `results/speed_screen60.csv`、rawは `release_speed60/`。
+
+原因は`GuardedQuadraticInterface()`が、内側のface loopとKrylov actionから呼ばれるたびに`SharedCoeff()`と`TangentialReconstruction()`を通して複数の環境変数を読み直していたこと。旧試作のflag判定は初回値をキャッシュしていた。FLD constructorによる既定値設定後の不変な適用条件だけを静的にキャッシュし、full-solve retryで変わる`TangentialOverride()`は毎回読むようにした。この変更は補間式やmaskに触れない。
+
+flag-cache前後を同じ60-step・3ペアで測ったXD job `364993` では、前が `73.24, 71.28, 70.48 s`（中央値 `71.28 s`）、後が `52.61, 50.99, 54.72 s`（中央値 `52.61 s`）。ペアwall比は `0.718, 0.715, 0.776`、中央値 `0.718`。両者の全3ペアで60-stepのNewton/FGMRESログが完全一致した。CSVは `results/flagfast_speed60.csv`、rawは `/mnt/d/output/simulation/wor216_guard_jv_derivative_20261215/flagfast_speed/`。別jobの旧map試作中央値 `53.29 s` と近いが、共有ノード計測であるため同等性能が確定したとは主張しない。
+
+flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcoupled 12-step）の回帰はPASS。粗細面Jvの `1.592e-12` はflag-cache前と一致し、coupledのHDF全13 snapshotはbitwise一致した。OpenMPとstatic/adaptive restartはflag-cache前の候補で検証済みであり、今回の最終binaryで全条件を再走したとは主張しない。
 
 ## 採用判断までに残る点
 
-1. 共有ノードの探索的速度対比較では高速化を確認できなかった。Jv補正後binaryについて、専有条件でsolver区間を再測定し、計算時間に回帰がないか確認する。
+1. 60-step共有ノード対比較ではflag-cache後に大きな回帰は見られず、旧試作と近いwall timeになった。ただし性能を正式採用する前に、専有または負荷の安定した条件でsolver区間を測る。
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
 3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。WOR-124のc22553 checkpointはarchived source `b669a8b3`系列で作成されており、本branchの検証用pgen・buildとそのまま同条件のrestartとは言えない。採用判断時には対応するmaterial EoS/opacity、磁場build、pgen、restart formatを照合した独立buildで短時間比較する。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
