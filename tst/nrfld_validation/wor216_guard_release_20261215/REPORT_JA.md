@@ -59,9 +59,11 @@ Jv補正後のcube10/coupled/default offは全て12 steps完走し、比較し�
 
 ペアのmask/map wall比は `0.909, 1.238, 1.186`（中央値 `1.186`）。この条件では高速化は確認できず、rank 0 CPU timeも候補の方が長い。CPU timeにはMPIの待機中消費も入り、共有ノード上の短い全実行時間には初期化・I/Oも含まれるため、補間方式の純粋なコスト比とは扱わない。性能を重視して既定化する前に、専有環境または非共有に近い条件でsolver区間を測る必要がある。
 
+Jv補正後binaryを対象にした60-step・3ペアの追加screenをXD P-test-a job `364983` に投入した。出力はXDの `/work/mizutaniks/wor216_guard_integration_20261215/release_speed60/`。本報告更新時にはPriority待ちで開始見込み時刻が出ていない。結果は別CSVに追記し、共有ノードという制約を保持する。
+
 ## 採用判断までに残る点
 
 1. 共有ノードの探索的速度対比較では高速化を確認できなかった。Jv補正後binaryについて、専有条件でsolver区間を再測定し、計算時間に回帰がないか確認する。
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
-3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。導入する場合は保存済みcheckpointからの短時間比較を推奨する。
+3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。WOR-124のc22553 checkpointはarchived source `b669a8b3`系列で作成されており、本branchの検証用pgen・buildとそのまま同条件のrestartとは言えない。採用判断時には対応するmaterial EoS/opacity、磁場build、pgen、restart formatを照合した独立buildで短時間比較する。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
