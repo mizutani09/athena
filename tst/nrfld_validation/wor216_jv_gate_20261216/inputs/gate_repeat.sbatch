@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Same-node A/B of the original default Jv and exact directional Jv.
+#SBATCH --job-name=w216_default_jv_timing
+#SBATCH --partition=M-test-a
+#SBATCH --nodes=1
+#SBATCH --ntasks=112
+#SBATCH --ntasks-per-node=112
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=110G
+#SBATCH --time=00:20:00
+#SBATCH --output=/work/mizutaniks/wor216_default_jv_20261216/timing_gate_repeat_%j.log
+set -euo pipefail
+source /etc/profile.d/modules.sh
+source /work/opt/local/bin/enable-oneapi.sh || :
+module load hdf5-parallel/1.14.5
+export PATH="${I_MPI_ROOT}/bin:${PATH}"
+export I_MPI_HYDRA_BOOTSTRAP=slurm I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export OMP_NUM_THREADS=1
+export ATHENA_NRFLD_EXPERIMENTAL_TANGENTIAL_RECONSTRUCTION=1
+unset ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE || :
+root=/work/mizutaniks/wor216_default_jv_20261216
+outroot=$root/timing_gate_repeat
+mkdir -p "$outroot"
+scontrol show job "$SLURM_JOB_ID" > "$outroot/slurm_job.txt"
+scontrol show node "$SLURMD_NODENAME" > "$outroot/slurm_node.txt"
+sha256sum "$root/inputs/speed60_perf.in" \
+  "$root/base_source/bin/athena" "$root/jv_source/bin/athena" "$root/gate_source/bin/athena" > "$outroot/hashes.txt"
+for rep in 1 2 3 4 5 6; do
+  if (( rep % 2 )); then order='base gate'; else order='gate base'; fi
+  for mode in $order; do
+    out=$outroot/${mode}_${rep}
+    mkdir -p "$out"
+    cp "$root/inputs/speed60_perf.in" "$out/input.used"
+    env | grep -E '^(ATHENA_|OMP_|I_MPI_PIN)' | sort > "$out/environment.txt"
+    cd "$out"
+    /usr/bin/time -f 'wall_seconds=%e max_rss_kb=%M' -o "$out/time.txt" \
+      mpirun -outfile-pattern "$out/mpi-%r.log" -np 112 \
+        "$root/${mode}_source/bin/athena" -i "$out/input.used" -d "$out" \
+        > "$out/run.log" 2>&1
+    cd "$root"
+    if grep -q 'FATAL ERROR' "$out"/mpi-*.log || \
+       ! grep -q 'cycle=60' "$out/mpi-0.log" || \
+       [[ $(grep -c '\[NR\] status=converged' "$out/mpi-0.log") -lt 60 ]] || \
+       [[ $(find "$out" -maxdepth 1 -name 'performance_rank*.json' | wc -l) -ne 112 ]]; then
+      exit 1
+    fi
+    echo returncode=0 > "$out/status.txt"
+  done
+done
