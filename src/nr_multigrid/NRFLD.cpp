@@ -590,9 +590,15 @@ void NRFLDDriver::SyncInterfaceFaceMoments() {
 }
 
 void NRFLDDriver::SyncCorrectionFaceMoments() {
-  if (!NRFLDPrototype::CenteredFaceTrial()) return;
-  // FGMRES uses the same shifted face difference for a correction vector.
-  // The Newton driver restores state moments after applying the correction.
+  const bool centered=NRFLDPrototype::CenteredFaceTrial();
+  const bool default_tangent=NRFLDPrototype::SharedCoeff()
+      && NRFLDPrototype::TangentialReconstruction();
+  if (!centered && !default_tangent) return;
+  if (!centered && !pmy_mesh_->multilevel) return;
+  // The directional correction is synchronized after the ordinary boundary
+  // exchange has populated coarse_delta_u_. The fine-to-coarse buffer pack
+  // cannot differentiate the coarse-dependent positivity scale: it runs
+  // before that coarse-neighbor correction is received.
   for (NewtonRaphson *base : vnr_) {
     NRFLD *nr=static_cast<NRFLD*>(base);
     MeshBlock *mb=nr->pmy_block_;
@@ -608,22 +614,28 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
       for (int j=mb->js; j<=mb->je; ++j)
         for (int i=mb->is; i<=mb->ie; ++i)
           for (int face=0; face<6; ++face) {
-            const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
-            moment(2*face,k,j,i)=d;
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
                 : (face==4 ? k==mb->ks : k==mb->ke));
+            if (!centered && !(neighbor_level[face]>=0
+                && neighbor_level[face]<level && at_face)) continue;
+            const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
+            moment(2*face,k,j,i)=d;
             if (neighbor_level[face]>=0 && neighbor_level[face]<level && at_face) {
               const Real offset=NRFLDPrototype::TangentialReconstruction()
-                  ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                      delta,nr->u_,nr->NewtonRaphson::coarse_u_,
-                      mb,face,k,j,i) : 0.0;
-              const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
-                  nr->coarse_delta_u_,mb,face,k,j,i);
-              moment(2*face+1,k,j,i)=static_cast<Real>(
-                  static_cast<long double>(d)
-                  * ((static_cast<long double>(delta(k,j,i))-offset)
-                      -coarse_ref));
+                  ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                      delta,nr->coarse_delta_u_,nr->u_,
+                      nr->NewtonRaphson::coarse_u_,mb,face,k,j,i) : 0.0;
+              if (centered) {
+                const Real coarse_ref=NRFLDFaceReconstruction::CoarseReference(
+                    nr->coarse_delta_u_,mb,face,k,j,i);
+                moment(2*face+1,k,j,i)=static_cast<Real>(
+                    static_cast<long double>(d)
+                    * ((static_cast<long double>(delta(k,j,i))-offset)
+                        -coarse_ref));
+              } else {
+                moment(2*face+1,k,j,i)=d*(delta(k,j,i)-offset);
+              }
             } else {
               moment(2*face+1,k,j,i)=0.0;
             }
@@ -643,6 +655,36 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
     NRFLD *nr=static_cast<NRFLD*>(base);
     nr->interface_bvar_->SetBoundaries();
     nr->interface_bvar_->ClearBoundary(BoundaryCommSubset::all);
+    if (centered) continue;
+    MeshBlock *mb=nr->pmy_block_;
+    const int level=mb->loc.level;
+    const int neighbor_level[6]={
+        mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
+        mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
+        mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
+    for (int k=mb->ks;k<=mb->ke;++k)
+      for (int j=mb->js;j<=mb->je;++j)
+        for (int i=mb->is;i<=mb->ie;++i)
+          for (int face=0;face<6;++face) {
+            if (neighbor_level[face]<=level) continue;
+            const bool at_face=face<2 ? (face==0 ? i==mb->is : i==mb->ie)
+                : face<4 ? (face==2 ? j==mb->js : j==mb->je)
+                : (face==4 ? k==mb->ks : k==mb->ke);
+            if (!at_face) continue;
+            const int gi=i+(face==0 ? -1 : face==1 ? 1 : 0);
+            const int gj=j+(face==2 ? -1 : face==3 ? 1 : 0);
+            const int gk=k+(face==4 ? -1 : face==5 ? 1 : 0);
+            const int opposite=face^1;
+            const Real dbar=nr->interface_moments_(2*opposite,gk,gj,gi);
+            const Real debar=nr->interface_moments_(2*opposite+1,gk,gj,gi);
+            if (!(dbar>0.0) || !std::isfinite(dbar)
+                || !std::isfinite(debar)) {
+              std::stringstream msg;
+              msg << "Missing default Jv coarse/fine correction face moment";
+              ATHENA_ERROR(msg);
+            }
+            nr->delta_u_(gk,gj,gi)=debar/dbar;
+          }
   }
 }
 

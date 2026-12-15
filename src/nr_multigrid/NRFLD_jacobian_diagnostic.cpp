@@ -176,6 +176,9 @@ void NRFLDDriver::CheckGlobalJacobian(bool actual_direction) {
     s.nr->delta_u_=s.direction;
   }
   pschur_driver_->SynchronizeCorrectionBoundaries(stage_);
+  if (NRFLDPrototype::SharedCoeff()
+      && NRFLDPrototype::TangentialReconstruction())
+    SyncCorrectionFaceMoments();
   for (Saved &s:saved) s.direction=s.nr->delta_u_;
 
   const auto flags=std::cout.flags(); const auto precision=std::cout.precision();
