@@ -73,3 +73,4 @@ flag-cache最終版のXD job `364992`（build）、`364994`（global Jvとcouple
 2. 本候補を独立draft PRで著者に提示する。production defaultへの切替、publication branchへのmergeは著者判断とする。
 3. 大規模collapseの長時間回帰はこの小規模検証に含まれない。WOR-124のc22553 checkpointはarchived source `b669a8b3`系列で作成されており、本branchの検証用pgen・buildとそのまま同条件のrestartとは言えない。採用判断時には対応するmaterial EoS/opacity、磁場build、pgen、restart formatを照合した独立buildで短時間比較する。
 4. maskは一つの非線形solve内で凍結するため、初期状態のlocal ghost正値性判定が全Newton中間反復の正値性を数学的に保証するわけではない。line search、positivity floor、retryを含むsolver全体の頑健性として評価する。
+5. full-solve tangential fallback時には`TangentialOverride()==0`を動的に読むことをソースで確認したが、今回の最終binaryのrunではこのfallback自体は発動していない。実際の発動系列での短時間回帰は残る。coupled runのaccepted backward retryは別の機構であり、この代用にしない。
