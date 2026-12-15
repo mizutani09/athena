@@ -14,8 +14,13 @@ namespace NRFLDFaceReconstruction {
 inline bool GuardedQuadraticInterface() {
   static const bool requested=NRFLDPrototype::Flag(
       "ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE");
-  return requested && NRFLDPrototype::SharedCoeff()
+  // FLD::FLD configures the default operator before NRFLD and its boundary
+  // calls. Cache the immutable environment/default checks: this predicate
+  // is evaluated on every face during each Krylov action. The retry override
+  // remains dynamic, so a full-solve fallback still uses the original path.
+  static const bool configured=requested && NRFLDPrototype::SharedCoeff()
       && NRFLDPrototype::TangentialReconstruction();
+  return configured && NRFLDPrototype::TangentialOverride()!=0;
 }
 
 inline Real CoarseReference(const AthenaArray<Real> &coarse,
