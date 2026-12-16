@@ -49,4 +49,6 @@ sharpのwall critical-path比は無条件Jv/base `0.609`、gate/base `0.604`。w
 
 入力・Slurm script・解析scriptはこのdirectory、数値CSVは `results/`、全rankログ・全rank timer JSON・初期HDF・source/binary/input SHA・Slurm配置は `/mnt/d/output/simulation/wor216_multinode_20261216/`（XD原本 `/work/mizutaniks/wor216_multinode_20261216/`）。raw archiveは `timing_sharp.tar.zst`、`timing_wide.tar.zst`。`/usr/bin/time` のmax RSSはmpirun親processの値であり、rankごとのpeak RSSと誤認しない。Slurm `hydra_bstrap_proxy` stepのMaxRSSもrankごとの値ではない。
 
-Guard候補に境界moment局所化を移した専有ノード性能試験は別ジョブで進行中。face限定試作binary SHA256は `d92a9b3fca7859676203747f414231e77340fded9e2a33d880d251763e96e8ef`。これらの実験branchはproductionへ未統合。
+Guard候補に境界moment局所化を移した専有2ノード試験では、状態momentだけを限定した場合に元のguarded版に対するFLD時間比がwide `0.638`、sharp `0.593`（各3組）だった。数値回帰では32/112 ranksのJv診断、coupledとsharpの全保存HDFがbitwise一致した。実装・条件・注意点は別報告 `tst/nrfld_validation/wor216_guard_face_opt_20261217/REPORT_JA.md` に記録した。補正momentも限定した試作、および受信側走査も限定した試作の性能・追加回帰はXD接続途絶時点で未確認である。関連jobは `366119`、`366125`、`366126`。前者の中間データだけから最終的な速度改善を主張しない。
+
+今回の性能入力は `post_schur_smooth=0` で、productionの多階層既定値は `16`。通常設定でwide/sharpの1-step pilotをjob `366121`、`366122` に投入したが、XD接続途絶時点で完了を確認できていない。pilotの収束・時間・メモリを確認するまで60-step本測定を投入しない。従って、現時点の速度比を通常設定の本番性能として採用しない。実験branchはproductionへ未統合。
