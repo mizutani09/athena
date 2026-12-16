@@ -474,8 +474,13 @@ NewtonSolveResult NewtonRaphsonDriver::Solve_general(int stage, Real dt) {
     try {
       result = Solve_general_once(stage, dt);
     } catch (const std::runtime_error &error) {
-      const bool fgmres_failure = std::string(error.what()).find(
-          "linearMGDriver::SolveFGMRES") != std::string::npos;
+      const std::string error_text(error.what());
+      const bool fgmres_failure = error_text.find(
+          "linearMGDriver::SolveFGMRES") != std::string::npos
+          || (error_text.find("NativeFGMRESSchurLinearSolver::Solve")
+                  != std::string::npos
+              && error_text.find("FGMRES did not reach its requested relative residual")
+                  != std::string::npos);
       if (!retry_enabled || !fgmres_failure) throw;
       return retry_without_tangential("fgmres_failure", -1);
     }
