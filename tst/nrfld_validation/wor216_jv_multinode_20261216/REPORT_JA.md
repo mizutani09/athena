@@ -13,6 +13,8 @@ Jv修正の直接診断では、sharp 3D SMRのcoarse/fine faceにおけるfroze
 
 Guarded normal quadraticは、既存のcentral cube・可変opacity 10×・12-step問題で、同じuniform N256数値参照解に対するErのL1を `1.03684e-9` から `6.67034e-10`（35.7%減）にした。保存性、正値性、restart/regrid、2-thread OpenMP、短いcollapse checkpointの回帰は先行報告にある。候補commitは `d8d3195f7b573b0330d1f5c4acc7c58ad74955d9`、`src` tree `318c88953818135e9863705b16078d53408344b4`、XDのflag-cache付きbinary SHA256は `6869bdba4ea86e214eb941b12e2bb2ad970b9a5acc53214c89177a776f0e71f8`。ただし別の滑らかな条件では大域誤差の95.9%が非細分化領域にあり、補間の高次化よりrefinement配置の方が効いた。これらは独立した問題の結果で、すべてのFLD問題で35.7%改善するという意味ではない。
 
+先行のsharp Gaussian 32配置では無条件二次補間が31/32で負のEr ghostを生じ失敗し、guard付きは32/32完走した。よってguardを取り除いて高速化する案は物理的頑健性を損なう。guardの導入は誤差・正値性のための選択であり、今回の高速化ではguardの判定式やfallbackを変えない。
+
 ## 5ノードの測定方法
 
 XD2000 `M-test-a`、5専有ノード、560 MPI ranks（112/node）、2 CPU/rank、`OMP_NUM_THREADS=1`、Intel oneAPI MPI、通常最適化build。3D周期、root `128³`、中央 `[0.25,0.75]³` に固定SMR一段、MeshBlock `8³`、正値制限付き接線補間有効。radiation-only・可変flux limiter、可変opacity（密度比10）、固定 `dt=2.5e-8`、60 steps、最初の5 stepsをwarm-upとして除外。出力は計測区間で発生しない。Newton/FGMRES threshold `1e-10`。`post_schur_smooth=0` は先行WOR-216探索と揃えた**実験診断設定**であり、publication既定値の性能値ではない。その他MG設定は入力の通り。wideはGaussian幅0.06、sharpは0.02。それぞれbase、無条件厳密Jv、gateを同一入力・同一配置で3回ずつ交互に測定した。全560 rankのtimer JSONを検査し、各rankの55-step計測時間の**最大値**をcritical pathに採用した。全runの60回のNewton solveは収束し、stagnation/accepted backward retryはゼロ。Slurm job `366092`（pilot）、`366098`（sharp）、`366099`（wide）。
