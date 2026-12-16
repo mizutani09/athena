@@ -1,0 +1,50 @@
+# WOR-216/232：界面Jvとguarded補間の物理・5ノード性能評価
+
+2026-12-17。publication固定sourceは `54494e9ee31c8abf87e2a7b9429748516383dd5d`（`src` tree `62db17d416cd7f2e733b134d95f939a7c33746cf`）。今回の計算は独立した実験branchを使い、publication solver、既定値、論文TeXは変更していない。
+
+## 二つの変更を分けて考える
+
+1. **正確なJv**：固定版の正値制限付き接線補間では、状態に依存する縮小率 `θ` の微分が線形作用素から欠けていた。`δ(θT)=θδT+Tδθ` としてSchur作用素と非線形残差の方向微分を揃える。非線形の物理flux自体は変更しない。無条件版 `004a1d5d5` と、制限が不活発な場合に追加moment交換を省略するgate版 `ad9dc4492` は別のdraft PR #19/#20。
+2. **Guarded normal quadratic**：粗側接線補間と法線二次補間を、局所正値性を確認して使用する別のopt-in候補。branch `codex/wor216-guard-release-candidate-20261215`。これは物理残差の離散化を変更するため、解の精度・頑健性・計算時間を別々に評価する。Jvだけの5ノード比較と混同しない。
+
+## 既存の物理回帰・精度証拠
+
+Jv修正の直接診断では、sharp 3D SMRのcoarse/fine faceにおけるfrozen-coefficient global Jv相対L2が `5.3393e-7` から `1.5919e-12`（smooth方向、差分幅 `1e-4`）へ、Newton方向では `1.1559e-4` から `3.7406e-11` へ減った。sharp放射のみ、adaptive gas–radiation結合、3D cosineを各12 stepで比較したところ、全runが収束し、放射エネルギー、質量、gas+Erエネルギー保存、正値性を維持した。sharp放射のみの現行版とgateの全保存時刻のEr相対L1差は `1.877e-16`、最大差 `4.963e-15`。adaptive coupledの圧力最大差は `1.78e-15`、速度最大差は `4.24e-21`。したがって確認した条件での利点は物理解の変更ではなく、線形化の整合と収束回数の減少である。詳細は `tst/nrfld_validation/wor216_jv_gate_20261216/REPORT_JA.md` とそのraw。
+
+Guarded normal quadraticは、既存のcentral cube・可変opacity 10×・12-step問題で、同じuniform N256数値参照解に対するErのL1を `1.03684e-9` から `6.67034e-10`（35.7%減）にした。保存性、正値性、restart/regrid、2-thread OpenMP、短いcollapse checkpointの回帰は先行報告にある。候補commitは `d8d3195f7b573b0330d1f5c4acc7c58ad74955d9`、`src` tree `318c88953818135e9863705b16078d53408344b4`、XDのflag-cache付きbinary SHA256は `6869bdba4ea86e214eb941b12e2bb2ad970b9a5acc53214c89177a776f0e71f8`。ただし別の滑らかな条件では大域誤差の95.9%が非細分化領域にあり、補間の高次化よりrefinement配置の方が効いた。これらは独立した問題の結果で、すべてのFLD問題で35.7%改善するという意味ではない。
+
+## 5ノードの測定方法
+
+XD2000 `M-test-a`、5専有ノード、560 MPI ranks（112/node）、2 CPU/rank、`OMP_NUM_THREADS=1`、Intel oneAPI MPI、通常最適化build。3D周期、root `128³`、中央 `[0.25,0.75]³` に固定SMR一段、MeshBlock `8³`、正値制限付き接線補間有効。radiation-only・可変flux limiter、可変opacity（密度比10）、固定 `dt=2.5e-8`、60 steps、最初の5 stepsをwarm-upとして除外。出力は計測区間で発生しない。Newton/FGMRES threshold `1e-10`。`post_schur_smooth=0` は先行WOR-216探索と揃えた**実験診断設定**であり、publication既定値の性能値ではない。その他MG設定は入力の通り。wideはGaussian幅0.06、sharpは0.02。それぞれbase、無条件厳密Jv、gateを同一入力・同一配置で3回ずつ交互に測定した。全560 rankのtimer JSONを検査し、各rankの55-step計測時間の**最大値**をcritical pathに採用した。全runの60回のNewton solveは収束し、stagnation/accepted backward retryはゼロ。Slurm job `366092`（pilot）、`366098`（sharp）、`366099`（wide）。
+
+### Jv候補の実測
+
+各値は55-stepのFLD solver critical-path時間。括弧は3回の範囲。比は同じrepeatの対比の中央値で、3点の範囲を付す。別々のrunの中央値を割った値ではない。
+
+| 条件 | base時間 [s] | 無条件Jv/base | gate/base | Newton/FGMRES（60 steps） |
+|---|---:|---:|---:|---:|
+| wide | 32.03 (31.99–32.79) | 1.091 (1.085–1.139) | 1.025 (0.995–1.146) | 全版120/840 |
+| sharp | 50.16 (49.64–51.77) | 0.600 (0.573–0.603) | 0.595 (0.577–0.610) | base 240/1191、Jv/gate 120/621 |
+
+sharpのwall critical-path比は無条件Jv/base `0.609`、gate/base `0.604`。wideのwall比はそれぞれ `1.087`、`1.024`。wide gateの3回目はFLD比 `1.146` で収束異常はなく、有効値として残した。このrunは560 rankすべてが同程度に遅く、rank時間の中央値 `36.628 s`、最大 `36.717 s` だった。局所rankの遅延やload imbalanceでは説明できないが、ノード全体の遅延原因は未確定。3回では真の平均overheadは確定できない。5ノードでのgateはwide時もglobal `MPI_Allreduce` を毎Newton状態で行うが、active limiterがなければ追加moment交換を省く。無条件Jvはwideで約9%遅い。sharpではJv整合性の改善による反復削減が通信費を上回った。
+
+5ノード試験の入力は放射のみの局所的な合成問題であり、gas–radiation結合applicationやuniform weak scalingの性能値として外挿しない。2ノードと5ノードはroot格子数が異なるため、両者の絶対秒数からstrong/weak scaling efficiencyを計算しない。今回の5ノード試験では、run終端のHDFを保存していないため、最終物理場の比較は上記の12-step独立回帰に依拠する。
+
+## 高速化案と精度向上案の優先順位
+
+1. **Jv gateの採用候補**：正確な線形化の物理的利点は明確。sharpで大きく速く、wideでは追加通信を大部分省く。ただしwideの5ノード中央値は約2.5%増でばらつきもあるため、他の本番負荷、長時間restart、10ノード以上の通信費を確認してから既定化を判断する。
+2. **Guarded補間はopt-inで保持**：局所精度・正値性の改善は実測済みだが、専有1ノードではguard有効時のFLD solverが既定版の約1.183倍。FGMRES回数の少なさだけで総計算時間は決まらない。5ノードsharpの同一binary対比較ではguard有効/無効FLD時間比が中央値 `0.605`（3組、`0.590–0.611`）で、有効時Newton/FGMRESが `120/600`、無効時 `240/1191`。このbranchではguard有効時のJv修正も同時に働くため、この比は**補間とJv整合の複合効果**である。wideではFLD時間比中央値 `1.009`（`0.909–1.026`）、有効時Newton/FGMRES `120/725`、無効時 `120/840`。FGMRES回数は減っても高次補間の計算費でほぼ相殺された。wideの1組目は無効時だけ全体に遅く、比 `0.909` は有効値として保持する。
+3. **境界moment形成の局所化**：`SyncInterfaceFaceMoments()` は全cell×6 faceを走査する。8³ MeshBlockでは従来3072 cell-face組のmomentを作り、新試作では6境界面×64で384組（1/8）を作る。補間式は変えない。32-rankのJv診断とsharp/coupled/cosine回帰を実施したところ、rank 0の全global Jv診断行は基準版とSHA256が完全一致し、sharp/coupledの各13 HDF、cosineの2 HDFは全データセットが各保存時刻でbitwise一致した。専有2ノード・224 ranks、60 steps、5 warm-up + 55測定、3組交互の同一条件比較では、gate版に対するFLD solver時間比の中央値がwide `0.638`（範囲 `0.636–0.654`）、sharp `0.651`（`0.646–0.659`）だった。専有5ノード・560 ranksの同様の3組ではwide `0.715`（`0.636–0.718`）、sharp `0.692`（`0.674–0.709`）。5ノードのwall critical-path比はwide `0.728`、sharp `0.704`。全runでNewton/FGMRES/MG報告値、真の線形残差、非線形最終残差は対照と一致し、retryなし。wideの3組目はgateだけ全rankが約4秒遅く、FLD比が`0.636`に下がったので、他の2組と矛盾する値として除外せず保持した。改善幅は5ノードでも大きいが、他のAMR配置で確認する前に既定化しない。generic restrictionが内部momentも読むため、境界面以外を残さない変更を広いAMR配置に一般化するには追加監査が必要。
+4. **精度の支配箇所を測ってrefinement**：滑らかな可変係数試験では非細分化領域の誤差が支配した。保存済み結果では同一cell数のrefinement配置を変えるだけでL1が65.1%減った。これは結果を見て選んだ配置であり、production indicatorではない。独立問題を用いてface flux差、係数勾配、局所離散残差を候補指標として検証する。
+5. **係数を考慮したface transmissibility**：高いopacity contrastでface diffusion coefficientとnormal gradientの組合せを独立のmanufactured-solutionで調べる。現行common-face flux、物理残差、Schur Jvの整合を保つ必要がある。新しい平均化則を結果なしに採用しない。
+6. **MG前処理のコスト**：V-cycle数、level別通信、全reduce、smoother、coarse-grid処理を区間計測し、guardで追加されるcommunicationを分離する。過去のMG 1/1試行は局所Gaussianで約9%速かったが、smoothでFGMRESが67→84となり約1.4%遅かった。単一問題を理由に既定値は変えない。
+
+広い最適化候補も既存WOR-183の実測と照合した。同じXD2000でも旧3D weak-scaling sampleの20ノード損失ではPMPIの`MPI_Test`と`MPI_Allreduce`が大きく、rank配置の変更で約5.8%速い例があった。一方、AVX幅強制、one-sync GMRES、dot積の単純な融合、MPI polling削減には再現性ある改善がなかった。今回の局所SMR・2/5ノード試験へ旧sampleのボトルネック比率を転用しない。次の計測は本候補の`SyncInterfaceFaceMoments`、MG各level、通信待ちの区間を同一runで分解するのが合理的である。資料は `tst/nrfld_validation/performance_review_20261204/notes/wor183_remaining_headroom_20261129.md`。
+
+関連文献として、[Feng et al. (2018)](https://doi.org/10.1016/j.jcp.2017.09.065) は線形/二次の粗細ghost補間とflux balancingを区別している。[MPI-AMRVAC FLD](https://ir.cwi.nl/pub/31475/31475.pdf) は可変拡散係数をfaceで調和平均する実装例を示す。[Overton-Katz et al. (2023)](https://onlinelibrary.wiley.com/doi/full/10.1002/fld.5165) は高次補間のboundednessと保存性を併せて扱う。いずれも現在の非線形FLD作用素に無検証で移植できる根拠にはならない。
+
+## 再現性と保留事項
+
+入力・Slurm script・解析scriptはこのdirectory、数値CSVは `results/`、全rankログ・全rank timer JSON・初期HDF・source/binary/input SHA・Slurm配置は `/mnt/d/output/simulation/wor216_multinode_20261216/`（XD原本 `/work/mizutaniks/wor216_multinode_20261216/`）。raw archiveは `timing_sharp.tar.zst`、`timing_wide.tar.zst`。`/usr/bin/time` のmax RSSはmpirun親processの値であり、rankごとのpeak RSSと誤認しない。Slurm `hydra_bstrap_proxy` stepのMaxRSSもrankごとの値ではない。
+
+Guard候補に境界moment局所化を移した専有ノード性能試験は別ジョブで進行中。face限定試作binary SHA256は `d92a9b3fca7859676203747f414231e77340fded9e2a33d880d251763e96e8ef`。これらの実験branchはproductionへ未統合。
