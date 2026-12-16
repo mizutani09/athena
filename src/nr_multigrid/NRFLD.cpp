@@ -631,10 +631,19 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
         mb->pbval->nblevel[1][1][0],mb->pbval->nblevel[1][1][2],
         mb->pbval->nblevel[1][0][1],mb->pbval->nblevel[1][2][1],
         mb->pbval->nblevel[0][1][1],mb->pbval->nblevel[2][1][1]};
-    for (int k=mb->ks; k<=mb->ke; ++k)
-      for (int j=mb->js; j<=mb->je; ++j)
-        for (int i=mb->is; i<=mb->ie; ++i)
-          for (int face=0; face<6; ++face) {
+    const bool full=NRFLDPrototype::CenteredFaceTrial();
+    for (int face=0; face<6; ++face) {
+      if (!full && (neighbor_level[face]<0 || neighbor_level[face]>=level))
+        continue;
+      const int il=full ? mb->is : face==0 ? mb->is : face==1 ? mb->ie : mb->is;
+      const int iu=full ? mb->ie : face<2 ? il : mb->ie;
+      const int jl=full ? mb->js : face==2 ? mb->js : face==3 ? mb->je : mb->js;
+      const int ju=full ? mb->je : face>=2 && face<4 ? jl : mb->je;
+      const int kl=full ? mb->ks : face==4 ? mb->ks : face==5 ? mb->ke : mb->ks;
+      const int ku=full ? mb->ke : face>=4 ? kl : mb->ke;
+      for (int k=kl; k<=ku; ++k)
+        for (int j=jl; j<=ju; ++j)
+          for (int i=il; i<=iu; ++i) {
             const Real d=-coeff(linearSolver::DXMF+face,k,j,i);
             const bool at_face=(face<2 ? (face==0 ? i==mb->is : i==mb->ie)
                 : face<4 ? (face==2 ? j==mb->js : j==mb->je)
@@ -676,6 +685,7 @@ void NRFLDDriver::SyncCorrectionFaceMoments() {
               moment(2*face+1,k,j,i)=0.0;
             }
           }
+    }
     nr->interface_bvar_->StartReceiving(BoundaryCommSubset::all);
   }
   for (NewtonRaphson *base : vnr_)
