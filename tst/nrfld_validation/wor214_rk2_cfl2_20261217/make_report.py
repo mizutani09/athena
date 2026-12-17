@@ -43,11 +43,12 @@ body.append('<h2>計算条件</h2>')
 body.append('<table><tr><th>N</th><th>CFL</th><th>入力dt上限</th><th>新規計算</th></tr>')
 for n,cfl,cap,new in [(64,.2,.002,'既存RK2を再利用'),(128,.1,.001,'4 mode'),(256,.05,.0005,'4 mode'),(512,.025,.00025,'4 mode')]:
     body.append(f'<tr><td>{n}</td><td>{cfl:g}</td><td>{cap:g}</td><td>{new}</td></tr>')
-body.append('</table><p>各新規入力は対応する既存RK2入力の<code>cfl_number</code>だけ変更した。固定solver・PGen・振幅・境界条件・出力時刻・Newton/FGMRES閾値は共通である。</p>')
+body.append('</table><p>各新規入力は対応する既存RK2入力の<code>cfl_number</code>を変更した。strong slow N=512の初回はcycle上限<code>nlim=100000</code>に達して時刻tlimより前に停止したため、再実行では停止上限だけ200000へ上げた。固定solver・PGen・振幅・境界条件・出力時刻・Newton/FGMRES閾値は共通である。失敗runのログと部分HDFも保存した。</p>')
 body.append('<h2>実測dtと収束性</h2>')
 body.append(img('figure_cfl2_actual_dt','実測平均時間刻みと空間解像度'))
 body.append(img('figure_cfl2_damping','4 modeの減衰率超過と解像度'))
 body.append('<p>縦軸は <code>100(Γnum/Γtheory−1)</code> [%]。Γnumは密度Fourier振幅のlogを1周期で直線fitした値。破線はN=64の値に合わせたN<sup>−1</sup>、N<sup>−2</sup>ガイドであり、形式精度の証明ではない。</p>')
+body.append('<p>既存のstrong fast固定N時間刻み対照から、相対誤差Eのdtに対する2点傾きはN=64で54.566、N=512で54.514（code timeの逆数）。ほぼ同じ時間誤差係数が見えることは、CFL一定系列の約1次傾きが時間刻みに強く支配されるという解釈を支持する。2点外挿の切片は純粋な空間誤差と断定しない。</p>')
 body.append('<table><tr><th>背景・mode</th><th>標準CFL N64→512 [%]</th><th>標準傾き</th><th>低CFL N64→512 [%]</th><th>低CFL傾き</th></tr>')
 for case in ('strong','weak'):
     for mode in ('fast','slow'):
@@ -58,6 +59,12 @@ for case in ('strong','weak'):
 body.append('</table>')
 body.append('<h2>位相速度と品質指標</h2>')
 body.append(img('figure_cfl2_phase','4 modeの位相速度誤差と解像度'))
+body.append('<table><tr><th>背景・mode</th><th>低CFL位相速度誤差の観測傾き</th><th>N=512の絶対相対誤差</th></tr>')
+for case in ('strong','weak'):
+    for mode in ('fast','slow'):
+        b=series(case,mode,'reduced')
+        body.append(f'<tr><td>{case} {mode}</td><td>N<sup>−{slope(b,"phase_speed_relative_error"):.2f}</sup></td><td>{abs(float(b[-1]["phase_speed_relative_error"])):.4g}</td></tr>')
+body.append('</table>')
 new=[r for r in rows if r['source_series']=='reduced']
 fmt=lambda x:f'{x:.3g}'
 mass=max(abs(float(r['mass_relative_drift'])) for r in new)

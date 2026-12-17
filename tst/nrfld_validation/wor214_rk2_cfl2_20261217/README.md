@@ -3,9 +3,11 @@
 The completed standard RK2 series used `cfl_number=0.2` at each N. This
 isolated follow-up uses N=64/128/256/512 with CFL=0.2/0.1/0.05/0.025 for
 weak/strong radiation × fast/slow. The N=64 data are reused unchanged from the
-completed standard series; only 12 higher-resolution runs are new. The input
-diff for every new run is exactly one `cfl_number` line. The old `dt_cap` values
-remain in place; `cfl_number` sets the actual timestep. The result CSV stores
+completed standard series; only 12 higher-resolution conditions are new. The
+input diff for each new condition is its `cfl_number` line, except the final
+strong-slow N=512 retry also increases the stopping-cycle ceiling `nlim` from
+100000 to 200000. That setting does not change the equations or timestep. The
+old `dt_cap` values remain in place; `cfl_number` sets the actual timestep. The result CSV stores
 the measured mean timestep to verify the intended `dt∝N^-2` scaling.
 
 The expectation is that a first-order full-step FLD update gives an error
@@ -25,7 +27,20 @@ second order. With `dt∝N^-2`, both terms can decrease approximately as
   nonconvergence 0. Standard N64 baseline gamma excess 7.8118%.
 - Remaining seven N128/256 cases: P-debug job array `366652`.
 - N512 fast cases: M-test-a job array `366653`.
-- N512 slow cases: M-large-a job array `366654`.
+- N512 strong slow: M-large-a job array element `366654_4` stopped at the
+  `nlim=100000` cycle ceiling before the one-period `tlim`, with Slurm state
+  FAILED (exit 1). It reached code time 2.0793174359334303, while the target
+  was 2.4852800412145974. Full failed raw data remain on XD under
+  `/work/mizutaniks/wor214_wave_rk2_cfl2_20261217/failed_runs/`.
+  Locally, the log, input, resource record, partial final HDF, and its SHA are
+  under `/home/kosuke/simulation/wor214_rk2_cfl2_failed_20261217/`.
+  A clean retry with only `nlim=200000` changed is job `366775` on M-large-a.
+- N512 weak slow: M-large-a job `366665` completed.
+- N512 strong fast: M-test-a job `366653_1` completed in 28:52; the
+  conditional M-large-a rescue `366680` was canceled without running.
+- The initial P-large-a array `366651` and pending job `366664` were canceled
+  before execution because the partition was unavailable; the corresponding
+  runs were submitted to debug/test/M-large-a as recorded above.
 
 Alfvén is not rerun because its radiative linear block is decoupled, and the
 completed fixed-CFL RK2 series already measures approximately second-order
