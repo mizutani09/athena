@@ -19,7 +19,19 @@
 | Archived first-core checkpoint | WOR-124 cycle22553、material EoS/opacity、128 ranks、1 step | 元版とguard候補のrestart・短時間収束 | checkpoint作成sourceは別版。長時間軌道の正しさを立証しない |
 | Recent magnetized collapse | WOR-231 c19885、回転・磁場・table EoS/opacity、動的AMR、320 ranks | full tangential失敗、two-point fallback、guard候補の線形/非線形収束 | **未解決のapplication gate**。WOR-216の合成問題とはsourceと物理が異なる |
 
-WOR-231のc19885では、full tangentialのnative FGMRESは600反復後も相対残差約`0.0382032`で失敗し、tangential offのtwo-point方式は1 cycleで通過した。正値縮小率のJv微分を直すWOR-216試作でも同じ失敗が残った。guarded quadratic試作はFGMRESを12–14反復・`1e-6`以下まで収束させたが、Newtonが17反復後に停滞し、受理stepは0。従って「tangential自体の数学的バグ」「guardedがcollapseを修復」とは結論しない。別の旧小格子collapseではrestart長10→40でideal-gasのtangential-on失敗が解消した一方、table opacityの厳格残差問題が残り、均一格子でも失敗した。失敗要因は設定・係数・前処理・非線形条件によって異なる。
+WOR-231のc19885では、full tangentialのnative FGMRESは600反復後も相対残差約`0.0382032`で失敗し、tangential offのtwo-point方式は1 cycleで通過した。正値縮小率のJv微分を直すWOR-216試作でも同じ失敗が残った。**旧guard候補`d8d3195f7`をWOR-231へ移植した別source**ではFGMRESを12–14反復・`1e-6`以下まで収束させたが、Newtonが17反復後に停滞し、受理stepは0。これは本branchのface最適化・guard時post既定0を含む**最新PR #21 binaryの直接試験ではない**。従って「tangential自体の数学的バグ」「guardedがcollapseを修復」「最新PR #21も必ず同じところで失敗」とは結論しない。別の旧小格子collapseではrestart長10→40でideal-gasのtangential-on失敗が解消した一方、table opacityの厳格残差問題が残り、均一格子でも失敗した。失敗要因は設定・係数・前処理・非線形条件によって異なる。
+
+## 接線補間で解きにくくなる仕組みと二つの方式の差
+
+fine側の界面セル値を`f0`、coarse側の対応値を`c`、二つの接線方向のfine sibling差から得るoffsetを`T_f`、4 subface共通の正値縮小率を`θ`とすると、現行のfine ghost値は `g_old=(f0+2(c+θT_f))/3`。接線補間を切る場合は`T_f=0`。接線補間ありでは`T_f`にfine sibling値が符号付きで入るため、各subfaceの法線fluxが接線隣接セルにも依存する。斜め勾配を表現できる反面、線形系の結合範囲が広がり、正値制限`θ`が切り替わると作用素が状態依存・区分的に滑らかとなる。線形solver/MG前処理にとって難しくなり得ることと、物理的に不適切な補間であることは同義ではない。
+
+とくに3Dで接線のfine sibling値を`f_y,f_z`と置くと、コードのoffsetは`T_f=f0-(f_y+f_z)/2`。正値縮小が働かない`θ=1`の面では `g_old-f0=(2c-f_y-f_z)/3` となり、**この面の法線差分から`f0`の直接寄与が代数的に消える**。時間項や他の面まで消えるわけではないが、通常の二点差分より接線隣接セルへの結合が相対的に強い。これが対角優位性とMG近似を悪くする可能性がある。c19885で実際にこの機構が支配したかは、該当faceの`θ`、局所行、MG error modeを計測するまで未確定。
+
+guard付き追加方式は、coarse側3×3近傍から接線offset`T_c`を作り、法線方向に隣接するfine値`f1`も使う。候補ghostは `g_quad=0.75 f0 + 0.5(c+T_c) - 0.25 f1`。`f0,c+T_c>0`かつ`g_quad≥0.1 min(f0,c+T_c)`等の局所条件を満たすfaceでだけ使い、危険なfaceでは元の`g_old`へ戻す。したがって滑らかな粗細境界では法線二次とcoarse側接線の高次候補、急峻・低背景では正値制限付き元方式になる。`-0.25 f1`の負weightを含むため、guardがghost正値性を守っても、行列の単調性やNewtonの全球収束を自動保証しない。
+
+この高次faceの選択maskは一つの非線形solve内で保持される。最初の状態で安全だったfaceが全Newton試行状態でも安全という数学的保証にはならず、line search・positivity floor・retryを含むsolver全体で検証する必要がある。
+
+実測の切り分け：c19885のfull tangentialでは600 FGMRES反復後の真の相対残差`0.03820323683`。正値縮小率の方向微分を修正した後でも`0.03820320694`で、既知のJv不整合だけでは説明できない。tangential offではFGMRES最大11反復で1 cycleを進めた。guard付き方式は線形solveを12–14反復で通したが、Newton 17反復後に規格化最大残差`5.2744e-4`で停滞し、total-energy成分が支配、受理step 0。最新の最大残差セル診断では粗細面隣接セルに集中したが、verbosity過多によるjob timeoutで全原因は未確定。元方式のFGMRES難化とguard方式のNewton停滞は**異なる失敗段階**である。局所作用素とMG前処理の不整合、opacity/EOS勾配、正値branch切替、total-energy線形化を仮説として扱い、現時点で一つを確定原因にしない。旧小格子でFGMRES restart長を10→40にするとideal tangential-onが通った事実も、接線補間自体の普遍的欠陥という説明に反する。
 
 ## defaultの暫定推奨
 
