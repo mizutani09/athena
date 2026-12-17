@@ -98,3 +98,5 @@ Guard候補に境界moment局所化を移した専有2ノード試験では、�
 `post_schur_smooth=0` の系列は探索設定、`16` の系列は元の多階層既定設定である。通常設定のpilot job `366121`/`366122` と60-step本測定 `366260`/`366261`、中間post値screen `366295`/`366319`、統合候補pilot `366356` と本測定 `366397`/`366398` は完了し、本報告に系列を分けて記録した。guard付きの統合候補では後段7点smootherの作用素不整合が見つかったため、**guard opt-inに限り**未指定時のpost値を0とする。production/publication sourceは未変更。
 
 通常設定5ノードの全rank元データ（default/guard、wide/sharpの4系列）はD driveの `default5_guard_default5_raw.tar.zst` に保存した。tarの33,868 entryと4系列directoryを読み切って検査済み。圧縮ファイルのSHA256は `4be710fbd3e2580f2b6271dfdef2faa1199c74ea348268a611525886225d880e` で、隣接する `.sha256` にも記録した。
+
+今回追加した中間post sweep、統合候補pilot/本測定、真の残差診断の全rank元データはD drive `post_sweep_guard_ready_raw.tar.zst` に保存した。tarの34,263 entryを全て読み切り、12のroot entryを確認した。SHA256は `5fee4c5835b968035e6892b75c67d7fc8928e673db806b08e2bebd4be0475daf`（隣接する `.sha256`にも保存）。
