@@ -1,0 +1,3 @@
+dataset,comparisons,max_field_difference
+rotation_pairs_planar.csv,216,2.220446049250313e-16
+rotation_pairs_volume.csv,168,1.7763568394002505e-15
