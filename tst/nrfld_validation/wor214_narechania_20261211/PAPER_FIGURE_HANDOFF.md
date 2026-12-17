@@ -35,4 +35,5 @@ python3 tst/nrfld_validation/wor214_narechania_20261211/make_paper_figures.py
 - `wave_summary.csv` の `gamma_*_s` は物理減衰率、`gamma_relative_error` は理論値に対する数値解の超過分です。Figure 4および論文候補図の減衰率誤差は数値拡散の診断です。
 - 位相速度の符号付き誤差はCSVにあります。プロットは絶対値で、強輻射slow・N=512では符号が負です。
 - N系列ではCFLに伴い実際のdtも変わります。図中のN⁻¹・N⁻²・N⁻³線は傾きのガイドで、純粋な空間精度の証明ではありません。固定Nでのdt対照は `paper_wave_timestep_control.*` を参照してください。
+- 減衰率N⁻¹とAlfvén振幅N⁻³・位相N⁻²の由来、論文用Alfvén図の選択理由は `ERROR_ORDER_EXPLANATION.md` にまとめました。既存データから数値を再計算するには `error_order_model.py` を使います。
 - raw dataディレクトリはgit管理外（約1.9 GB）です。SHAと実行履歴は `run_manifest.json`、XD高解像度runの詳細は `xd_hires_20261212/README.md` にあります。Production solver固定commitは `54494e9ee31c8abf87e2a7b9429748516383dd5d` です。
