@@ -19,6 +19,10 @@ guard_figure = HERE / "results/figure_guard_five.png"
 guard_img = base64.b64encode(guard_figure.read_bytes()).decode("ascii")
 guard_default_figure = HERE / "results/figure_guard_default5.png"
 guard_default_img = base64.b64encode(guard_default_figure.read_bytes()).decode("ascii")
+ready_figure = HERE / "results/figure_guard_ready5.png"
+ready_img = base64.b64encode(ready_figure.read_bytes()).decode("ascii")
+post_true_figure = HERE / "results/figure_post_sweep_true.png"
+post_true_img = base64.b64encode(post_true_figure.read_bytes()).decode("ascii")
 html = f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>WOR-216/232: 界面Jvとguarded補間の物理・5ノード性能評価</title>
@@ -33,6 +37,10 @@ figure{{margin:1.5rem 0}} img{{max-width:100%;height:auto}}
 figcaption{{font-size:.9rem;color:#444}}
 @media print{{body{{max-width:none;margin:0}}}}
 </style></head><body>
+<figure><img alt="guard統合候補の5ノード直接時間比" src="data:image/png;base64,{ready_img}">
+<figcaption>統合候補の実用設定。guardなしはpost=16、guardありはpost=0。各3組の実測値と中央値。wideとsharpで反復回数の効果が逆向きになる。</figcaption></figure>
+<figure><img alt="guard有無と後段平滑化回数による真のSchur残差" src="data:image/png;base64,{post_true_img}">
+<figcaption>32 MPI rank・1-stepの実際のSchur作用素残差。guardなしでは低下し、guardありでは最初の1掃引で約7700倍増加する。</figcaption></figure>
 <figure><img alt="通常MG設定での5ノードFLD solver時間比" src="data:image/png;base64,{default_img}">
 <figcaption>通常の多階層MG設定（post-Schur sweeps=16）、5ノード、560 MPI ranks、各3組。点は実測、黒線は中央値。</figcaption></figure>
 <figure><img alt="通常MG設定でのguard付き補間の時間比" src="data:image/png;base64,{guard_default_img}">

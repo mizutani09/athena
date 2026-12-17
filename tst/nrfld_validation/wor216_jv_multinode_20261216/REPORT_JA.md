@@ -59,6 +59,23 @@ guarded quadratic stencilを有効にした**同一binary**の5ノード各3組�
 
 統合候補は**guard env flagが明示的に要求された場合に限り**、入力でpost sweepが指定されなければ0とし、通常経路の既定値16を維持する。明示的に非零値を指定した場合は警告を出して指定値を尊重する。constructor時点ではFLDのshared-face modeがまだ設定されていないため、完全に構成済みのguard predicateではなく明示的なenv requestを用いる。小規模12-stepの入力省略/明示指定の4条件で設定値とHDFのbitwise一致を確認した。これはguarded mode専用の安全策であり、publication solverの既定値変更ではない。より一般の作用素整合post smootherを作ることは別課題であり、FGMRESが真の残差まで収束している現状では追加コストの根拠がない。
 
+## 2026-12-17追加：post sweep感度とguard統合候補の直接測定
+
+5ノードの中間post sweep screen（job `366295` guardなし、`366319` guardあり）はすべて正常終了した。両者は**異なるbinary**で、各post値は1回ずつの逐次screenであり、時間比の統計比較には使わない。60 steps中のNewton/FGMRES合計は次の通り。guardなしのwideはpost=1/2/4/8で`120/840`、`120/840`、`120/814`、`120/722`、sharpは`180/958`、`180/957`、`180/957`、`180/957`。guardありのwideは`180/1065`、`180/1017`、`180/1020`、`180/1020`、sharpは`180/797`、`180/798`、`180/796`、`180/795`。全16 runが60 step収束し、真の線形残差は`1e-10`以下、accepted backward retryなし。詳細秒数と全rank確認結果は`results/results_post_sweep5.csv`。post=0/16の先行系列は別job・別cohortとして保持する。
+
+独立した32-rank・1-stepの**実際のSchur作用素**診断（job `366405` guardあり、`366406` guardなし）で、FGMRES直後とpost掃引後の真の相対残差を測った。guardなしはpost=0/1/2/4/8/16で順に`4.431e-12`、`2.977e-14`、`5.636e-16`、`1.898e-16`、`1.898e-16`、`1.898e-16`。guardありは`4.917e-11`、`3.782e-7`、`3.795e-7`、`3.795e-7`、`3.795e-7`、`3.795e-7`。**guardなしでは平滑化が実際の残差を減らすが、guardありでは最初の1掃引から約7700倍悪化する。** この局所診断でguardなしの4回と16回が同じ丸め精度に達しても、多step・多問題で16回が不要という結論にはしない。診断matvecの追加費用は性能測定に含まない。CSV `results/results_post_sweep_true.csv`、図`results/figure_post_sweep_true.pdf`、解析`analyze_post_sweep_true.py`、作図`plot_post_sweep_true.py`。
+
+統合候補branch `codex/wor216-guard-ready-20261217`（本測定時のsource内容は後のcommit `b49c3b7c5` の`src` tree `c66a9f6f57e42433f27170ffe6749fc81f43bf41`と同じ、binary SHA256 `1a4b73d42fef53a2d80363966b18d8925986f1ff0a4f4d6e5d57ac854571fd88`）で5ノード直接比較を行った。job `366356` のsharp 1-step pilot、`366397` wide・`366398` sharpの60-step各3組がすべて正常終了。guardなしは従来の未指定post=16、guardありはopt-in時の未指定post=0。**同一binary・同一入力・同じ560-rank配置で、各repeat内でoff/onを交互に実行**した。全rankの55-step計測記録を検査し、rank最大時間をcritical pathに採用した。全runの60 Newton solveは収束、真の線形残差は`1e-10`以下、stagnationとaccepted backward retryはゼロ。性能測定は終端HDFを出さず、物理量の正値性・保存性・restart/OpenMPは別の12-step回帰で確認した。
+
+| 問題 | guardなしFLD時間中央値 [s/55 steps] | guardありFLD時間中央値 | guardあり/なし、paired中央値（範囲） | Newton/FGMRES、60 steps（なし→あり） |
+|---|---:|---:|---:|---|
+| wide | `9.614` | `22.446` | `2.345` (`2.298–2.433`) | `60/240` → `120/725` |
+| sharp | `38.377` | `19.604` | `0.502` (`0.489–0.525`) | `240/1140` → `120/600` |
+
+全step wall critical pathのpaired比中央値はwide`2.168`（`2.128–2.243`）、sharp`0.514`（`0.501–0.537`）。MG V-cycle報告数はwide`60→120`、sharp`240→120`。この比は**guarded離散化＋厳密Jv＋両方式で異なる安全なpost既定値**の実用上の複合差であり、補間一箇所の純粋な費用や一般のapplication速度を示さない。wideでは元方式のpost=16がNewtonを各step1回に抑える一方、guard modeはpost=0で各step2回を要し、約2.3倍遅い。sharpではguard modeの反復減が費用を上回り約半分の時間になる。これらはguardの全用途での高速化を主張する結果ではなく、guardをopt-inのままにする理由でもある。CSV `results/results_post_sweep_ready5.csv`、図`results/figure_guard_ready5.pdf`、解析`analyze_post_sweep_ready.py`、作図`plot_guard_ready5.py`。
+
+本測定binaryと中間screen binaryは異なる。screenはpost値の反復感度、直接比較は統合候補の実用性能として、別々に解釈する。
+
 ## 高速化案と精度向上案の優先順位
 
 1. **Jv gateの採用候補**：正確な線形化の物理的利点は明確。sharpで大きく速く、wideでは追加通信を大部分省く。ただしwideの5ノード中央値は約2.5%増でばらつきもあるため、他の本番負荷、長時間restart、10ノード以上の通信費を確認してから既定化を判断する。
@@ -78,6 +95,6 @@ guarded quadratic stencilを有効にした**同一binary**の5ノード各3組�
 
 Guard候補に境界moment局所化を移した専有2ノード試験では、状態momentだけを限定した場合に元のguarded版に対するFLD時間比がwide `0.638`、sharp `0.593`（各3組）だった。数値回帰では32/112 ranksのJv診断、coupledとsharpの全保存HDFがbitwise一致した。実装・条件・注意点は別報告 `tst/nrfld_validation/wor216_guard_face_opt_20261217/REPORT_JA.md` に記録した。補正momentも限定した試作（job `366119`）、受信側走査も限定した試作（`366125`/`366126`）は完了したが、各2ノード3組で一貫した追加高速化がないため正式候補に含めない。状態moment限定版と全く同じJv global行およびHDFを得た。
 
-`post_schur_smooth=0` の系列は探索設定、`16` の系列は元の多階層既定設定である。通常設定のpilot job `366121`/`366122` と60-step本測定 `366260`/`366261` は完了し、本報告に両系列を明示した。guard付きの統合候補では後段7点smootherの作用素不整合が見つかったため、**guard opt-inに限り**未指定時のpost値を0とする。production/publication sourceは未変更。5ノードの中間post値screen `366295`/`366319` と統合候補の5ノードpilot `366356` は待機中で、結果を推定していない。
+`post_schur_smooth=0` の系列は探索設定、`16` の系列は元の多階層既定設定である。通常設定のpilot job `366121`/`366122` と60-step本測定 `366260`/`366261`、中間post値screen `366295`/`366319`、統合候補pilot `366356` と本測定 `366397`/`366398` は完了し、本報告に系列を分けて記録した。guard付きの統合候補では後段7点smootherの作用素不整合が見つかったため、**guard opt-inに限り**未指定時のpost値を0とする。production/publication sourceは未変更。
 
 通常設定5ノードの全rank元データ（default/guard、wide/sharpの4系列）はD driveの `default5_guard_default5_raw.tar.zst` に保存した。tarの33,868 entryと4系列directoryを読み切って検査済み。圧縮ファイルのSHA256は `4be710fbd3e2580f2b6271dfdef2faa1199c74ea348268a611525886225d880e` で、隣接する `.sha256` にも記録した。
