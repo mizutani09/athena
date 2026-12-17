@@ -51,6 +51,14 @@ sharpのwall critical-path比は無条件Jv/base `0.609`、gate/base `0.604`。w
 
 60-step・5ノードのwideでは、`post=0` のbase/gateがともにNewton `120`・FGMRES `840` 回だったのに対し、`post=16` では両者 `60/240` 回になった。一方sharpではbaseのNewtonは両設定 `240` 回、gateは `post=0` の `120` から `post=16` の `180` 回になった。従って16回があらゆる条件で最適とは言えないが、0へ一律変更する根拠もない。既定値は維持し、1/2/4/8回の追加screen（job `366295`）で中間値を調べる。異なるjob間の絶対秒数を厳密なペア比として扱わない。
 
+### Guard付き高次界面では別の結論になる
+
+guarded quadratic stencilを有効にした**同一binary**の5ノード各3組比較（job `366291` wide、`366292` sharp）では、両条件とも正常収束、true linear residual `1e-10` 以下、accepted backward retryなしだったが、`post=16` のwideでguard有効/無効のFLD時間比が中央値 **`3.289`**（範囲 `3.256–3.340`）となった。guard無効はNewton/FGMRES `60/240`、有効は `180/1020`。sharpでは有効/無効比 `0.729`（`0.684–0.729`）、反復は無効 `240/1140`、有効 `180/795`。この比較はguarded stencilとその厳密Jvの複合効果であり、境界面だけの状態moment形成は両条件に含まれる。CSV `results/results_guard_default5.csv`、図 `results/figure_guard_default5.pdf`。別binaryの既存`post=0` guard試験ではwideの時間比が約1.009だった。異なるbinary間で比を直接差し引けないが、通常MG設定を省略した性能結論は危険である。
+
+原因切り分けのため、**実際のSchur Jv**を用いてFGMRES補正の残差を前後で再計算する独立診断版を作った。32-rank・1-stepの同一問題では、guard無効のtrue relative residualはFGMRES後 `4.43e-12`、16 Jacobi sweep後 `1.90e-16` に改善した。一方guard有効では `4.92e-11` から **`3.79e-7`** へ7700倍以上悪化した。これは既存handoff診断の7点stencil residualとは異なり、guarded faceを含む`AthenaSchurLinearSystem::Apply()`による値である。`SchurCorrectionSmoother::Apply()` は7点係数だけで更新し、guarded quadraticの非局所界面作用素を含む`SyncCorrectionFaceMoments()`を各sweepで行わない。したがって、guarded modeに16回の後段Jacobiをそのまま適用するのは数学的に整合していない。診断版はopt-in追加matvecを含み、性能比較には使っていない。再生成script `analyze_post_true.py` とCSV `results/results_post_true.csv`、raw `post_true_diag.tar.zst`を保存した。
+
+統合候補は**guard env flagが明示的に要求された場合に限り**、入力でpost sweepが指定されなければ0とし、通常経路の既定値16を維持する。明示的に非零値を指定した場合は警告を出して指定値を尊重する。constructor時点ではFLDのshared-face modeがまだ設定されていないため、完全に構成済みのguard predicateではなく明示的なenv requestを用いる。小規模12-stepの入力省略/明示指定の4条件で設定値とHDFのbitwise一致を確認した。これはguarded mode専用の安全策であり、publication solverの既定値変更ではない。より一般の作用素整合post smootherを作ることは別課題であり、FGMRESが真の残差まで収束している現状では追加コストの根拠がない。
+
 ## 高速化案と精度向上案の優先順位
 
 1. **Jv gateの採用候補**：正確な線形化の物理的利点は明確。sharpで大きく速く、wideでは追加通信を大部分省く。ただしwideの5ノード中央値は約2.5%増でばらつきもあるため、他の本番負荷、長時間restart、10ノード以上の通信費を確認してから既定化を判断する。
@@ -68,6 +76,6 @@ sharpのwall critical-path比は無条件Jv/base `0.609`、gate/base `0.604`。w
 
 入力・Slurm script・解析scriptはこのdirectory、数値CSVは `results/`、全rankログ・全rank timer JSON・初期HDF・source/binary/input SHA・Slurm配置は `/mnt/d/output/simulation/wor216_multinode_20261216/`（XD原本 `/work/mizutaniks/wor216_multinode_20261216/`）。raw archiveは `timing_sharp.tar.zst`、`timing_wide.tar.zst`。`/usr/bin/time` のmax RSSはmpirun親processの値であり、rankごとのpeak RSSと誤認しない。Slurm `hydra_bstrap_proxy` stepのMaxRSSもrankごとの値ではない。
 
-Guard候補に境界moment局所化を移した専有2ノード試験では、状態momentだけを限定した場合に元のguarded版に対するFLD時間比がwide `0.638`、sharp `0.593`（各3組）だった。数値回帰では32/112 ranksのJv診断、coupledとsharpの全保存HDFがbitwise一致した。実装・条件・注意点は別報告 `tst/nrfld_validation/wor216_guard_face_opt_20261217/REPORT_JA.md` に記録した。補正momentも限定した試作、および受信側走査も限定した試作の性能・追加回帰はXD接続途絶時点で未確認である。関連jobは `366119`、`366125`、`366126`。前者の中間データだけから最終的な速度改善を主張しない。
+Guard候補に境界moment局所化を移した専有2ノード試験では、状態momentだけを限定した場合に元のguarded版に対するFLD時間比がwide `0.638`、sharp `0.593`（各3組）だった。数値回帰では32/112 ranksのJv診断、coupledとsharpの全保存HDFがbitwise一致した。実装・条件・注意点は別報告 `tst/nrfld_validation/wor216_guard_face_opt_20261217/REPORT_JA.md` に記録した。補正momentも限定した試作（job `366119`）、受信側走査も限定した試作（`366125`/`366126`）は完了したが、各2ノード3組で一貫した追加高速化がないため正式候補に含めない。状態moment限定版と全く同じJv global行およびHDFを得た。
 
-今回の性能入力は `post_schur_smooth=0` で、productionの多階層既定値は `16`。通常設定でwide/sharpの1-step pilotをjob `366121`、`366122` に投入したが、XD接続途絶時点で完了を確認できていない。pilotの収束・時間・メモリを確認するまで60-step本測定を投入しない。従って、現時点の速度比を通常設定の本番性能として採用しない。実験branchはproductionへ未統合。
+`post_schur_smooth=0` の系列は探索設定、`16` の系列は元の多階層既定設定である。通常設定のpilot job `366121`/`366122` と60-step本測定 `366260`/`366261` は完了し、本報告に両系列を明示した。guard付きの統合候補では後段7点smootherの作用素不整合が見つかったため、**guard opt-inに限り**未指定時のpost値を0とする。production/publication sourceは未変更。5ノードの中間post値screen `366295`/`366319` と統合候補の5ノードpilot `366356` は待機中で、結果を推定していない。

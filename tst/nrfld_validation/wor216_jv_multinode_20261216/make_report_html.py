@@ -17,6 +17,8 @@ face_figure = HERE / "results/figure_face_2_5_nodes.png"
 face_img = base64.b64encode(face_figure.read_bytes()).decode("ascii")
 guard_figure = HERE / "results/figure_guard_five.png"
 guard_img = base64.b64encode(guard_figure.read_bytes()).decode("ascii")
+guard_default_figure = HERE / "results/figure_guard_default5.png"
+guard_default_img = base64.b64encode(guard_default_figure.read_bytes()).decode("ascii")
 html = f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>WOR-216/232: 界面Jvとguarded補間の物理・5ノード性能評価</title>
@@ -33,6 +35,8 @@ figcaption{{font-size:.9rem;color:#444}}
 </style></head><body>
 <figure><img alt="通常MG設定での5ノードFLD solver時間比" src="data:image/png;base64,{default_img}">
 <figcaption>通常の多階層MG設定（post-Schur sweeps=16）、5ノード、560 MPI ranks、各3組。点は実測、黒線は中央値。</figcaption></figure>
+<figure><img alt="通常MG設定でのguard付き補間の時間比" src="data:image/png;base64,{guard_default_img}">
+<figcaption>通常設定（post-Schur sweeps=16）でのguard有効/無効の複合効果。境界面限定版を両条件に使用。wideではNewton反復増加により約3.29倍になった。</figcaption></figure>
 <figure><img alt="5ノードでのFLD solver時間比" src="data:image/png;base64,{img}">
 <figcaption>実験設定（post-Schur sweeps=0）、5ノード、560 MPI ranks、各3組。同じrepeatの基準版に対するFLD solver時間比。黒線は中央値。</figcaption></figure>
 <figure><img alt="境界面限定moment計算の2・5ノード時間比" src="data:image/png;base64,{face_img}">
