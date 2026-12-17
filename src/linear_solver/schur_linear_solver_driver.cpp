@@ -7,6 +7,7 @@
 #include "schur_correction_smoother.hpp"
 #include "schur_linear_solver_driver.hpp"
 #include "schur_solver_config.hpp"
+#include "../utils/nrfld_prototype_flags.hpp"
 #include <stdexcept>
 #include <iostream>
 #include <vector>
@@ -28,12 +29,28 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
   flux_form_matvec_ = input->GetOrAddBoolean(
       "nrfld", "fgmres_flux_form_matvec", false);
   boundary_tasks_.reset(new SchurCorrectionBoundaryTaskList(input,mesh));
+  // The legacy seven-point Jacobi polish does not represent the guarded
+  // quadratic coarse/fine Schur operator.  FGMRES already checks that true
+  // operator, so use its converged correction directly in the opt-in mode.
+  // The publication/default path retains its previous multilevel value.
+  // FLD's shared-face mode is configured later than this driver. The explicit
+  // opt-in request is available now; checking the fully configured predicate
+  // here would incorrectly leave the legacy 16-sweep default in place.
+  const bool guarded_requested=NRFLDPrototype::Flag(
+      "ATHENA_NRFLD_GUARDED_QUADRATIC_INTERFACE");
+  const int post_smooth_default=(mesh->multilevel && !guarded_requested) ? 16 : 0;
   const int post_smooth = ReadSchurIntegerOption(
-      input,"post_schur_smooth","post_mg_smooth",mesh->multilevel ? 16 : 0);
+      input,"post_schur_smooth","post_mg_smooth",post_smooth_default);
   if (post_smooth < 0) {
     std::cerr << "nrfld/post_schur_smooth must be nonnegative." << std::endl;
     std::exit(EXIT_FAILURE);
   }
+  if (guarded_requested && post_smooth > 0 && Globals::my_rank == 0)
+    std::cerr << "[SCHUR_DRIVER_WARNING] guarded quadratic interface with "
+              << "post_schur_smooth=" << post_smooth
+              << " uses a seven-point polish inconsistent with the guarded "
+              << "coarse/fine Schur operator; use zero unless separately "
+              << "validated." << std::endl;
   const int retry_sweeps = ReadSchurIntegerOption(
       input,"extended_schur_sweeps","smoothing_only_sweeps",256);
   if (retry_sweeps <= 0) {
