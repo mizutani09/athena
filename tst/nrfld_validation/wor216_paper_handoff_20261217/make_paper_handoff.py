@@ -96,3 +96,44 @@ with (OUT / "symmetry_summary.csv").open("w", newline="") as f:
     writer.writerows(symmetry)
 print(selection)
 print(symmetry)
+
+# New constant-coefficient Gaussian test. Every point is measured against an
+# analytic periodic Gaussian BE solution, so the uniform 128^3 point is finite.
+analytic_path = OUT / "analytic_gaussian_accuracy.csv"
+if analytic_path.exists():
+    with analytic_path.open(newline="") as f:
+        analytic = list(csv.DictReader(f))
+    assert {r["case"] for r in analytic} == {"u32", "u40", "u64", "u80", "u128", "s32", "s64"}
+    fig, ax = plt.subplots(figsize=(5.4, 3.8), layout="constrained")
+    for cases, label, color, marker, filled in (
+        (["u32", "u40", "u64", "u80", "u128"], "Uniform", "#165a9e", "o", False),
+        (["s32", "s64"], "Fixed SMR", "#b45f13", "D", True),
+    ):
+        rr = [next(r for r in analytic if r["case"] == case) for case in cases]
+        xx = [int(r["active_cells"]) for r in rr]
+        yy = [float(r["L1"]) for r in rr]
+        ax.plot(xx, yy, color=color, linewidth=1.2, alpha=0.8)
+        ax.scatter(xx, yy, facecolor=color if filled else "white", edgecolor=color,
+                   marker=marker, s=43, linewidth=1.2, zorder=4, label=label)
+        for r, x, y in zip(rr, xx, yy):
+            if r["case"] in ("u40", "u80"):
+                offset = (3, 8)
+            elif r["case"].startswith("s"):
+                offset = (4, -12)
+            else:
+                offset = (4, 4)
+            ax.annotate(r["case"].upper(), (x, y), xytext=offset,
+                        textcoords="offset points", fontsize=7, color=color)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Active cells (12 matched timesteps)")
+    ax.set_ylabel(r"Volume-weighted $L_1$ error in $E_r$")
+    ax.grid(True, which="both", linewidth=0.5, alpha=0.22)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
+              ncol=2, frameon=False)
+    ax.text(0.04, 0.05, "Analytic periodic-Gaussian BE reference\n"
+            r"$\lambda=1/3$, constant opacity, $t=0.003$",
+            transform=ax.transAxes, fontsize=7, va="bottom")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"wor216_analytic_gaussian_accuracy_work.{ext}", dpi=220)
+    plt.close(fig)
