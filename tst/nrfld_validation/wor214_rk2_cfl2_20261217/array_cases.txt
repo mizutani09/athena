@@ -1,0 +1,11 @@
+strong_fast_n256_a1e-05_dt0.0005_cfl0.05
+strong_fast_n512_a1e-05_dt0.00025_cfl0.025
+strong_slow_n128_a1e-05_dt0.001_cfl0.1
+strong_slow_n256_a1e-05_dt0.0005_cfl0.05
+strong_slow_n512_a1e-05_dt0.00025_cfl0.025
+weak_fast_n128_a1e-05_dt0.001_cfl0.1
+weak_fast_n256_a1e-05_dt0.0005_cfl0.05
+weak_fast_n512_a1e-05_dt0.00025_cfl0.025
+weak_slow_n128_a1e-05_dt0.001_cfl0.1
+weak_slow_n256_a1e-05_dt0.0005_cfl0.05
+weak_slow_n512_a1e-05_dt0.00025_cfl0.025

@@ -1,0 +1,1 @@
+strong_fast_n128_a1e-05_dt0.001_cfl0.1
