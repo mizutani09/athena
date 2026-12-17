@@ -1,0 +1,150 @@
+{
+  "fixed_solver_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "fixed_solver_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "runs": [
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_fast_n128_a1e-05_dt0.001_cfl0.1",
+      "execution_site": "XD",
+      "slurm_job_id": "366648",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "12094d7572065932a8a2a7948af80bb3faafedeb5ad1990e24b0ee5b59bf89ca",
+      "setup_sha256": "a3df396ffa3f0a68053b71481624610ee3638c982dc2f92fb495f1b53126f394",
+      "run_log_sha256": "3a7594e3904fc41a4f38343538fd02746e6837ea3c1e7c57b6ecdaa8fcc475b1",
+      "initial_hdf_sha256": "153cb672e5f9fe379379cf1cdefaf652b355f0b785b058cc7cc48dc428339c65",
+      "final_hdf_sha256": "a06d6bcc89710c2e1e809842e39e2bb9196cc385f604aac5b0450d2e79409f75"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_fast_n256_a1e-05_dt0.0005_cfl0.05",
+      "execution_site": "XD",
+      "slurm_job_id": "366655",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "c47d756cd5a4018fca4d1f72314072afd84a12f366bc1414368867c150bd3b1b",
+      "setup_sha256": "6238c01c1102c3328f15542b4dafebd4eb2325386551f10fa20ca927301c075a",
+      "run_log_sha256": "27fd7eb526f6830c47482a72603dfd35ed48cd1af0c131353efbfdd9512ad012",
+      "initial_hdf_sha256": "fe3946c3faee9d3a1202fa2eaca08abfaec38e9f5361b5bbc568eaf0d6decae7",
+      "final_hdf_sha256": "d2cf6fe52ea13fac0dcd0cd7ad9610ad8185c5f009375584da050a53f8e3d37b"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_fast_n512_a1e-05_dt0.00025_cfl0.025",
+      "execution_site": "XD",
+      "slurm_job_id": "366675",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "663c91117c38104a25eacf30c474814648b314d161ee45fec12516a46a23985f",
+      "setup_sha256": "99b5240373bf2f2481fde51a03c3a337bf03c1028d38c5469cad1b224ba8dfde",
+      "run_log_sha256": "fcc07e64a042822556d1c513e4d2859bc90945357bf05d407026f74ec69b0150",
+      "initial_hdf_sha256": "f81522f5040cbf0f895a6d9a2f9d272d7735c501c96b9fafa87cea2fdf268625",
+      "final_hdf_sha256": "3f749da1fa68d2c994a5106034f3368219df679329cd72d07ac3d34fdfdade65"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_slow_n128_a1e-05_dt0.001_cfl0.1",
+      "execution_site": "XD",
+      "slurm_job_id": "366657",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "9423f8c21c1f3185786a7ad7291fb0e448ae2700d9ef64f1a6db18018859105d",
+      "setup_sha256": "e09ce499338634f75cf163a1540aa34a45f151528f578f3f49643877ffd24208",
+      "run_log_sha256": "bc6f63521dec4c14190a32c26dff2774882c260c7fc80268b8aa73e762c9e39d",
+      "initial_hdf_sha256": "a9f5dbe7db39b7965cbe038cede4aa2bbb0cf2675ebcca4bfffeec4385e360fe",
+      "final_hdf_sha256": "983ca76710e0a886e4bb582bd3ab49c62dd657fdb4930323a53a48732e892d2f"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_slow_n256_a1e-05_dt0.0005_cfl0.05",
+      "execution_site": "XD",
+      "slurm_job_id": "366659",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "38548c0d9f726b46d5253b501875c22f369ea1671fc01254c4dffa7de2bc5aac",
+      "setup_sha256": "60001a265b897412c78210049076a2fd2119508c1860d220c5ff1a8e99fc7077",
+      "run_log_sha256": "bbdc5ad805503988e93206efe5260ce836859580df6db60dd1d9e37e15d9f64c",
+      "initial_hdf_sha256": "da54f73de5bf97c02aa88ade5cbbe803ee4ab08942e73ed40a30c4ce59491038",
+      "final_hdf_sha256": "a984b28bc4b62c5f44292f04aa88625eafaacb146f9680644d7287970c7433a7"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/strong_slow_n512_a1e-05_dt0.00025_cfl0.025",
+      "execution_site": "XD",
+      "slurm_job_id": "366775",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "a87f155cf52638ddf33585aca793783191cd2251fd54fd5fe94b9e7fae4b0069",
+      "setup_sha256": "c3e92905351cb06417f82b859714621c25c533611baebe51bbae245b8fcefb0a",
+      "run_log_sha256": "c3c68af5dd7209725eed34770b409356c40a3ef477837915ef6aca6ac1b0d550",
+      "initial_hdf_sha256": "eba40902c72b89328cc9e12fca582a89976c59a8414cdba3a2d8b7785b8705d0",
+      "final_hdf_sha256": "2f0b37e2a794a325b264f9f005f73ab3a2ca2a02a38083db44008943eb5112da"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_fast_n128_a1e-05_dt0.001_cfl0.1",
+      "execution_site": "XD",
+      "slurm_job_id": "366673",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "8b00de752d2296e57209dfae3874691799ab71f10a90192eb786c242c2669abe",
+      "setup_sha256": "a4aa6ab63a827fa6364d249c461c6956ecfa4ba7db6dc398f20a14f2fd4ffbb2",
+      "run_log_sha256": "37e9c2ef4b0807bd6f6d4ca90686a32802364e26b002a26d87de57aa9f547736",
+      "initial_hdf_sha256": "17697a78d538808858a1459144e5b02b96d7dc1ede627d06266ebc88ce54d1d8",
+      "final_hdf_sha256": "e0f47bab133ed9874acb6e3e0c308b2221fcc0e0505a60f1e4d0a66a0aa7c578"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_fast_n256_a1e-05_dt0.0005_cfl0.05",
+      "execution_site": "XD",
+      "slurm_job_id": "366674",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "b72b94b6864b3960f55d102f6fe2ae0867ec323163c55301bd3833c7d4f1fdef",
+      "setup_sha256": "878149bdcd8cd9c6fd43f7aed0ec96f4f480f7d28ce87879bb85cb084f818914",
+      "run_log_sha256": "0b717e041dd63350fd56399b9fdaac0b369c55f6638e572e6eaed51fd4f370df",
+      "initial_hdf_sha256": "551e980661a9fc653f67d2f6b4bffafde5e4a767f1c9f206df9ad7281f39ac03",
+      "final_hdf_sha256": "03b4601663b83981f09ed5fe9720248db93d767baa6fa96071e55844fc212ed9"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_fast_n512_a1e-05_dt0.00025_cfl0.025",
+      "execution_site": "XD",
+      "slurm_job_id": "366653",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "3cb8f51bb7cf04ff1ce99d6e354e5d1b36e00a22ea07486eca35ec02d2fe55c7",
+      "setup_sha256": "47caf635539562edbfd24147d2f9e118c73697da641187cb6afc54b6fa6ea151",
+      "run_log_sha256": "9faf490f8f92b82b79b1dac3cb311bf2ab00d9d19e469fa96ae3cfa7040f04ed",
+      "initial_hdf_sha256": "fd5a52340af2f86d63bba9e4d4dd8b4d86800f25952dead1682992e7e833cd3a",
+      "final_hdf_sha256": "deb7efe0399e7c9c9b4b0ad2b088cba6322edb9f2f525307d5b05fa07f2b0b7d"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_slow_n128_a1e-05_dt0.001_cfl0.1",
+      "execution_site": "XD",
+      "slurm_job_id": "366676",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "d68fc833e74a7563e30a0866a70982324caca7fe31f3b0edc8fbafe383cedbd6",
+      "setup_sha256": "2154500052a733dd86bd1da22611f9654d90ff1b4c37c3c98e533cbf52010097",
+      "run_log_sha256": "ee943fb7f1f0e9dc950e27d88a7e2f9fe27f2dcdcfc6d19f2f655a8582ab3243",
+      "initial_hdf_sha256": "ee2cded6700a31d6f185e30559139f8f9f78edcc2c32ea7ddbdc850a197b51fc",
+      "final_hdf_sha256": "ec52eee299176980a00164a4610bb0eb3447615a338efdff94cf0e750463eb9f"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_slow_n256_a1e-05_dt0.0005_cfl0.05",
+      "execution_site": "XD",
+      "slurm_job_id": "366652",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "4d5204fd5617ebcd1a4e480f82368a1468b30ac098e8776a58dc435eb77a94a5",
+      "setup_sha256": "e32528df2936de4d31d96fb470ec00620aa9c26dd1ab77c2e65817957ecaf785",
+      "run_log_sha256": "b661bb32ed92e4055b15cc65da930743a866f4b784362be2359959238aa62d42",
+      "initial_hdf_sha256": "64857c9ba414202438e645723dd57235bdc5f72c748bcce3ea2d70b773ac69b4",
+      "final_hdf_sha256": "baee592ff8e81f47abff39f0d46d43ce7363f8d7cfa66d8ab8aadca6ff213454"
+    },
+    {
+      "directory": "/home/kosuke/simulation/wor214_rk2_cfl2_runs_20261217/weak_slow_n512_a1e-05_dt0.00025_cfl0.025",
+      "execution_site": "XD",
+      "slurm_job_id": "366665",
+      "binary_sha256": "406d35c718a952a4300e3d5f38a24645a9bb59947397e45cbea1169310e45ea0",
+      "pgen_sha256": "e58266e463b4a57705335504d12dbfb1197ab25d13bc93f4dccba118784c968c",
+      "input_sha256": "fd76464833a8f484a17132fd264d104c773dbf33be2d94f57bc83a77de4da013",
+      "setup_sha256": "f83e9bc2359fd49bb3ff2dbfc74b46733697e40359f21654b771d9ff44d85151",
+      "run_log_sha256": "2313882f4bd60804b201de1e158a87dd593faebe202b44d702ec24eae772a32c",
+      "initial_hdf_sha256": "a873f9aaf168165d694c23f4539f93e0d99915eddbaceef2cc813cd492f0afe2",
+      "final_hdf_sha256": "a01fe499e5356251f3ce95f7ce6d61a3ccb6d1138fb86d74745455d8062bfd9b"
+    }
+  ]
+}

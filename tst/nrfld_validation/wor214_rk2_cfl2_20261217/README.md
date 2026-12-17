@@ -63,3 +63,27 @@ python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_handoff.py
 completed fixed-CFL RK2 series. Figures use the matched CSV. Every raw run
 stores its input, setup, HDF outputs, Fourier time series, solver log, Slurm
 record, module list, and SHA receipts.
+
+## Completed results
+
+All 12 new conditions completed. The N=512 strong-slow retry `366775` reached
+the one-period `tlim` at cycle 119524 in 1:26:52. The local checks of all 36
+new-run input/setup, initial HDF, and final HDF SHA receipts passed. No Newton
+nonconvergence was reported. The maximum absolute relative mass and total
+energy drifts were 1.55e-14 and 2.57e-12; maximum |divB| was 2.10e-9.
+
+| Case / mode | Standard-CFL damping excess at N=512 [%] | Reduced-CFL at N=512 [%] | Reduced-CFL four-point power |
+| --- | ---: | ---: | ---: |
+| strong fast | 0.9110 | 0.1177 | N^-2.017 |
+| strong slow | 0.6899 | 0.0934 | N^-2.154 |
+| weak fast | 1.1527 | 0.1498 | N^-2.063 |
+| weak slow | 1.3141 | 0.1740 | N^-2.140 |
+
+The N=64/128/256/512 data are in `cfl2_comparison.csv`. The measured mean
+timesteps fall by factors 3.998–4.000 at each N doubling. The diagrams
+`figure_cfl2_damping.pdf`, `figure_cfl2_phase.pdf`, and
+`figure_cfl2_actual_dt.pdf` have matching PNG versions; `make_figures.py` is
+their source. `WOR214_RK2_CFL2_report.html` embeds the figures and Japanese
+derivation in one file. `PLOT_CHAT_HANDOFF.md` is a paste-ready Japanese
+handoff to the paper-figure chat. The observed power is a joint space/time
+convergence rate because both `dt` and cell width change along this series.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write a paste-ready Japanese handoff using the final matched CSV."""
 import csv
+import re
 from pathlib import Path
 
 import numpy as np
@@ -57,5 +58,6 @@ lines += ['',
           'python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_report.py',
           'python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_handoff.py',
           '```','']
-(HERE/'PLOT_CHAT_HANDOFF.md').write_text('\n'.join(lines))
+content=re.sub(r'`(file://[^`]+)`',r'\1','\n'.join(lines))
+(HERE/'PLOT_CHAT_HANDOFF.md').write_text(content)
 print('Wrote paste-ready handoff')
