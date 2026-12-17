@@ -79,3 +79,5 @@ guarded quadratic stencilを有効にした**同一binary**の5ノード各3組�
 Guard候補に境界moment局所化を移した専有2ノード試験では、状態momentだけを限定した場合に元のguarded版に対するFLD時間比がwide `0.638`、sharp `0.593`（各3組）だった。数値回帰では32/112 ranksのJv診断、coupledとsharpの全保存HDFがbitwise一致した。実装・条件・注意点は別報告 `tst/nrfld_validation/wor216_guard_face_opt_20261217/REPORT_JA.md` に記録した。補正momentも限定した試作（job `366119`）、受信側走査も限定した試作（`366125`/`366126`）は完了したが、各2ノード3組で一貫した追加高速化がないため正式候補に含めない。状態moment限定版と全く同じJv global行およびHDFを得た。
 
 `post_schur_smooth=0` の系列は探索設定、`16` の系列は元の多階層既定設定である。通常設定のpilot job `366121`/`366122` と60-step本測定 `366260`/`366261` は完了し、本報告に両系列を明示した。guard付きの統合候補では後段7点smootherの作用素不整合が見つかったため、**guard opt-inに限り**未指定時のpost値を0とする。production/publication sourceは未変更。5ノードの中間post値screen `366295`/`366319` と統合候補の5ノードpilot `366356` は待機中で、結果を推定していない。
+
+通常設定5ノードの全rank元データ（default/guard、wide/sharpの4系列）はD driveの `default5_guard_default5_raw.tar.zst` に保存した。tarの33,868 entryと4系列directoryを読み切って検査済み。圧縮ファイルのSHA256は `4be710fbd3e2580f2b6271dfdef2faa1199c74ea348268a611525886225d880e` で、隣接する `.sha256` にも記録した。
