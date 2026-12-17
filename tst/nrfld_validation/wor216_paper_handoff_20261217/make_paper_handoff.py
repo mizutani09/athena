@@ -68,7 +68,7 @@ for problem, (color, marker, legend) in styles.items():
                color=color, marker=marker, facecolors="white", s=45, zorder=4)
 for r in selection[:3]:
     ax.annotate(r["grid"], (r["active_cells"], r["L1_vs_uniform128"]),
-                xytext=((-5, 6) if r["grid"] == "SMR 64/128" else
+                xytext=((-5, 15) if r["grid"] == "SMR 64/128" else
                         (4, -12 if r["grid"] == "uniform 64" else 5)),
                 textcoords="offset points", fontsize=7, color="#333333",
                 ha="right" if r["grid"] == "SMR 64/128" else "left")
