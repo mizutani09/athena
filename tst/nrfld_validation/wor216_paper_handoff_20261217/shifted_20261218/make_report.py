@@ -75,8 +75,8 @@ def summarize(rows):
     return summaries
 
 def save(fig, out, name):
-    fig.savefig(out / f'{name}.pdf')
-    fig.savefig(out / f'{name}.png', dpi=210)
+    fig.savefig(out / f'{name}.pdf', bbox_inches='tight', pad_inches=0.12)
+    fig.savefig(out / f'{name}.png', dpi=210, bbox_inches='tight', pad_inches=0.12)
     plt.close(fig)
 
 def plot_setup(out):
@@ -189,7 +189,7 @@ section{{margin:2em 0}}code{{background:#eee;padding:1px 3px}}</style>
 <table><thead><tr><th>中心位置</th><th>格子</th><th>Active cells</th><th>L1</th><th>Wall s: median [range]</th><th>L1比</th><th>時間比</th><th>FGMRES総数</th></tr></thead><tbody>{''.join(trs)}</tbody></table></section>
 <section><h2>近い計算量での比較</h2><ul>{''.join(best)}</ul></section>
 <section><h2>健全性と範囲</h2><p>表には全12 stepのNewton convergence、正値性、初期cell-average一致、エネルギー保存、真の線形残差の確認を通過したrunのみ含めた。MPI launchの最大RSSはrankごとのpeak RSSと同一ではないため、ここでは時間と誤差を主指標とした。これは固定係数lambdaを用いる線形diffusion検証であり、非線形FLDやproduction solverの性能を直接代表しない。全runの入力、binary hash、logs、HDF、CSVは同じ出力rootに保存した。production solverと論文TeXは変更していない。</p></section>
-<section><h2>再生成</h2><p><code>python3 analyze_shifted.py ROOT --out results/run_metrics.csv</code>、<code>python3 make_report.py results/run_metrics.csv --out report</code>。CSV: <a href="../results/run_metrics.csv">全run</a>、<a href="../results/summary.csv">要約</a>。</p></section>
+<section><h2>再現性</h2><p>検証用source commit <code>a959caa90a320c1327eab779f3da63eb8127a54c</code>、src tree <code>83c3af602368e874e6797fcf3e30976648e8f817</code>、XD binary SHA-256 <code>93424365c1e5df63ea2bfa68870041dfb163f6d7fd06c6c267faaad104be70a4</code>。固定publication solver由来のNRFLDコードは変更していない。Slurm job 366972–366976、各位置を1 jobとして順次実行。pilotは366968。</p><p><code>python3 analyze_shifted.py ROOT --out results/run_metrics.csv</code>、<code>python3 make_report.py results/run_metrics.csv --out report</code>。CSV: <a href="../results/run_metrics.csv">全run</a>、<a href="../results/summary.csv">要約</a>。</p></section>
 </html>'''
     (out/'report_ja.html').write_text(html)
 
@@ -199,7 +199,8 @@ def main():
     rows=read_rows(a.csv);summary=summarize(rows)
     summary_path=a.csv.parent/'summary.csv'
     with summary_path.open('w',newline='') as f:
-        writer=csv.DictWriter(f,fieldnames=list(summary[0]));writer.writeheader();writer.writerows(summary)
+        fieldnames=list(dict.fromkeys(key for row in summary for key in row))
+        writer=csv.DictWriter(f,fieldnames=fieldnames);writer.writeheader();writer.writerows(summary)
     plot_setup(a.out);plot_time(summary,a.out);plot_accuracy(summary,a.out);html_report(summary,a.out)
     print(f'wrote {a.out}/report_ja.html')
 
