@@ -47,3 +47,5 @@ Production/default経路、論文TeX、publication sourceには統合してい�
 このbranchの`xd_guard_ready_restart.sbatch`、`xd_guard_ready_omp.sbatch`、`xd_guard_ready_config_gate_v2.sbatch`が追加回帰の実行script。全入力・全rankログ・Slurm record・HDF・hashはXD `/work/mizutaniks/wor216_multinode_20261216/`、D drive `/mnt/d/output/simulation/wor216_multinode_20261216/`。face性能・Jv診断の解析scriptとCSVは`wor216_jv_multinode_20261216/`、元のguard候補の精度・保存性は`wor216_guard_release_20261215/REPORT_JA.md`を参照。
 
 通常設定5ノードの元データ4系列はD drive `default5_guard_default5_raw.tar.zst` にアーカイブし、全33,868 entryを読み切って検査した（SHA256 `4be710fbd3e2580f2b6271dfdef2faa1199c74ea348268a611525886225d880e`）。
+
+追加のpost sweep、候補pilot/本測定、真の残差診断の元データはD drive `post_sweep_guard_ready_raw.tar.zst` にアーカイブし、全34,263 entryを読み切って検査した（SHA256 `5fee4c5835b968035e6892b75c67d7fc8928e673db806b08e2bebd4be0475daf`）。
