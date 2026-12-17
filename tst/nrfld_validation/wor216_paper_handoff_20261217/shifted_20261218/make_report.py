@@ -152,6 +152,30 @@ def plot_accuracy(summary,out):
         'SMR 64/128: root 64, finest 128',va='top')
     save(fig,out,'accuracy_by_position')
 
+def plot_accuracy_vs_wall(summary,out):
+    fig,axes=plt.subplots(2,3,figsize=(10.5,6.2),layout='constrained')
+    for ax,position in zip(axes.flat,POSITION_LABEL):
+        rr={r['case']:r for r in summary if r['position']==position}
+        for cases,color,marker,name in ((('u32','u40','u64','u80','u128'),'#165a9e','o','Uniform'),
+                                        (('s32','s64'),'#b45f13','D','Fixed SMR')):
+            for case in cases:
+                r=rr[case]
+                x=r['wall_median_s']; y=r['L1_median']
+                ax.errorbar(x,y,xerr=[[x-r['wall_min_s']],[r['wall_max_s']-x]],
+                            fmt=marker,color=color,markerfacecolor='white' if name=='Uniform' else color,
+                            markersize=5,capsize=2,linewidth=0.8)
+                if case in ('u40','u80','s32','s64'):
+                    ax.annotate(label(case),(x,y),xytext=(3,3),textcoords='offset points',fontsize=6)
+        ax.set(yscale='log',xlabel='Total wall time for 12 steps (s)',
+               ylabel=r'Volume-weighted $L_1$ error',title=POSITION_LABEL[position])
+        ax.grid(True,which='both',alpha=0.2)
+    axes.flat[-1].axis('off')
+    axes.flat[-1].text(0.04,0.85,'Lower left: less time and less error\n'
+        'Horizontal range: observed min–max\n'
+        '64 MPI ranks, node CPUs fully reserved\n'
+        'Total wall includes startup and I/O',va='top')
+    save(fig,out,'accuracy_vs_wall')
+
 def embedded(out,name):
     encoded=base64.b64encode((out/f'{name}.png').read_bytes()).decode('ascii')
     return f'<a href="{name}.pdf"><img src="data:image/png;base64,{encoded}" alt="{name}"></a>'
@@ -185,6 +209,7 @@ section{{margin:2em 0}}code{{background:#eee;padding:1px 3px}}</style>
 <section><h2>計算設定</h2><p>周期箱 [0,1]³、中央の[0.25,0.75]³を一段だけ固定細分化。初期値は E<sub>r</sub>=1+0.05 exp[-|x−x<sub>c</sub>|²/(2×0.06²)] の周期像の和を厳密にセル平均したもの。<b>Gaussianの中心</b>を図内に示す。D(x)=D₀[1+0.5 cos(2πx)]、D₀=0.06245676208333333、固定flux limiter λ=1/3。輻射のみを解き、gas motion、thermal exchange、radiation forceを無効にした。dt=0.00025、12 step、t=0.003。Newton/FGMRESの閾値はいずれも1e−10。</p>{embedded(out,'setup_positions')}</section>
 <section><h2>計算時間</h2><p>棒は3回のwall time中央値、ひげは実測最小–最大。12 stepの総時間で、初期化とHDF出力も含む。XDのP-test-aで1ノードの224論理CPUをすべて確保し、実際は64 MPI ranksを起動した。位置ごとに7格子を交互順序で3回実行し、自己ジョブの重複を避けた。別位置同士は別allocationなので厳密な速度比は同位置内で読む。</p>{embedded(out,'wall_time_by_position')}</section>
 <section><h2>解析参照解に対する誤差</h2><p>D(x)が位置依存のため単純なGaussian閉形式解は使わない。周期GaussianのFourier係数に中心位置の位相を入れ、Backward Eulerの各stepで三重対角のFourier–Galerkin系を解いた。K=32と40の差を確認し、各セルの参照解はFourier modeを厳密に体積平均して比較した。L1は全計算領域の体積重み付き絶対誤差。</p>{embedded(out,'accuracy_by_position')}</section>
+<section><h2>時間と誤差を同時に見る</h2><p>左下ほど、同じ12 stepを短時間で計算して誤差も小さい。水平線は3回のwall time実測範囲。短い計算ではMPI起動とI/Oの割合が大きいため、この図は長時間のproduction計算にそのまま外挿しない。</p>{embedded(out,'accuracy_vs_wall')}</section>
 <section><h2>数値一覧</h2><p>L1比と時間比は、それぞれほぼ同数のactive cellを持つU40またはU80に対するSMRの値。1未満ならSMRが小さい。時間には初期化/I/Oを含むので、純粋なsolver kernel速度とは解釈しない。</p>
 <table><thead><tr><th>中心位置</th><th>格子</th><th>Active cells</th><th>L1</th><th>Wall s: median [range]</th><th>L1比</th><th>時間比</th><th>FGMRES総数</th></tr></thead><tbody>{''.join(trs)}</tbody></table></section>
 <section><h2>近い計算量での比較</h2><ul>{''.join(best)}</ul></section>
@@ -201,7 +226,8 @@ def main():
     with summary_path.open('w',newline='') as f:
         fieldnames=list(dict.fromkeys(key for row in summary for key in row))
         writer=csv.DictWriter(f,fieldnames=fieldnames);writer.writeheader();writer.writerows(summary)
-    plot_setup(a.out);plot_time(summary,a.out);plot_accuracy(summary,a.out);html_report(summary,a.out)
+    plot_setup(a.out);plot_time(summary,a.out);plot_accuracy(summary,a.out)
+    plot_accuracy_vs_wall(summary,a.out);html_report(summary,a.out)
     print(f'wrote {a.out}/report_ja.html')
 
 if __name__=='__main__': main()
