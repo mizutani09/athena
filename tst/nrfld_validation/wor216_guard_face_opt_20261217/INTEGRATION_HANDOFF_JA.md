@@ -49,3 +49,11 @@ Production/default経路、論文TeX、publication sourceには統合してい�
 通常設定5ノードの元データ4系列はD drive `default5_guard_default5_raw.tar.zst` にアーカイブし、全33,868 entryを読み切って検査した（SHA256 `4be710fbd3e2580f2b6271dfdef2faa1199c74ea348268a611525886225d880e`）。
 
 追加のpost sweep、候補pilot/本測定、真の残差診断の元データはD drive `post_sweep_guard_ready_raw.tar.zst` にアーカイブし、全34,263 entryを読み切って検査した（SHA256 `5fee4c5835b968035e6892b75c67d7fc8928e673db806b08e2bebd4be0475daf`）。
+
+## WOR-231 c19885 実collapse gate（2026-12-17追記）
+
+WOR-231の保存的MHD remap基盤に本候補の2 source変更を隔離移植した同一binary（SHA256 `debfd188cf95e8bb067e245daec5c3b425a26827adb9c488ce38347fb206ab97`）で、同じc19885 checkpoint・5 XD nodes/320 ranksを比較した。checkpointには旧名の`nrfld/post_mg_smooth=16`が**保存されており**、guard時の新しいdefault=0は再開時には適用されない。job `366649`はpost=16のまま最初のNewtonで18反復後にstagnation（final normalized max `5.2744e-4`）、受理step 0。保存済みキーをコマンドラインから`nrfld/post_mg_smooth=0`に変更したjob `366701/366702/366772/366773`は同じバイナリでc19885→20085の**200 stepを受理**した。100-step各区間でNewton 300反復・FGMRES 3070/3107反復、最大最終非線形残差 `4.845e-6`/`1.464e-6`（許容`1e-5`）、最大true linear relative residual `9.929e-7`/`9.976e-7`（目標`1e-6`）。full-solve fallback、opacity異常、fatalはいずれも0。最終restartのcycle 19985/20085を実ファイルから確認した。
+
+既存のtwo-point fallback系列とcycle 20085を比較すると、guard側の`rho_max`は約0.061%低く、`Tgas_max`は約0.014%低い。物理時刻は完全には一致しないので同cycle比較は精度優劣の証明にならない。詳細・解析script・CSV・HTML・実行script・source manifestは`guard_collapse_gate/`、raw小容量データはD drive `/mnt/d/output/simulation/wor216_guard_collapse_gate_20261217/`、大容量restart/HDFはXDのWOR-231 opacity gateに保存した。
+
+統合時には、**既存restartの旧名`post_mg_smooth`保存値を確認する手順**が必要。既定値変更だけでは保存値を上書きしない。明示的なpost>0に警告を出す現候補の動作は維持する。200-stepの収束は重要なapplication gateの通過だが、長期collapseの物理解、全エネルギー収支、別checkpointの頑健性、PR #19/#20との最終統合回帰は引き続き確認する。
