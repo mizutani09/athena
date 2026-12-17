@@ -172,7 +172,8 @@ def main() -> None:
                 rows.append(final)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ['position', 'case'])
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ['position', 'case'],
+                                lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     print(f'validated runs: {len(rows)} / {len(POSITIONS)*len(CASES)*3}')

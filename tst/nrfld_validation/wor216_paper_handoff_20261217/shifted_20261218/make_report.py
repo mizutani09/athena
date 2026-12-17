@@ -40,6 +40,7 @@ def read_rows(path):
     return rows
 
 def summarize(rows):
+    assert len({r['binary_sha'] for r in rows}) == 1
     groups = defaultdict(list)
     for row in rows:
         groups[(row['position'], row['case'])].append(row)
@@ -143,9 +144,10 @@ def plot_accuracy(summary,out):
                     ax.annotate(label(c),(x,y),xytext=(3,3),textcoords='offset points',fontsize=6)
         ax.set(xscale='log',yscale='log',xlabel='Active cells',ylabel=r'Volume-weighted $L_1$ error',
                title=POSITION_LABEL[position]); ax.grid(True,which='both',alpha=0.2)
-    axes.flat[0].legend(frameon=False,fontsize=7)
+    handles,legend_labels=axes.flat[0].get_legend_handles_labels()
     axes.flat[-1].axis('off')
-    axes.flat[-1].text(0.04,0.85,'Reference: converged Fourier–Galerkin\n'
+    axes.flat[-1].legend(handles,legend_labels,loc='upper left',frameon=False,fontsize=8)
+    axes.flat[-1].text(0.04,0.68,'Reference: converged Fourier–Galerkin\n'
         'backward-Euler cell averages\n'
         'Markers: median of 3 physical repeats\n'
         'SMR 32/64: root 32, finest 64\n'
@@ -199,6 +201,24 @@ def html_report(summary,out):
                     f'S64/128 vs U80: L1 ratio '
                     f'{by["s64"]["L1_ratio_vs_near_equal_work"]:.3f}, wall ratio '
                     f'{by["s64"]["wall_ratio_vs_near_equal_work"]:.3f}.</li>')
+    center32=next(r for r in summary if r['position']=='center' and r['case']=='s32')
+    center64=next(r for r in summary if r['position']=='center' and r['case']=='s64')
+    shifted=[r for r in summary if r['position']!='center' and r['case'] in ('s32','s64')]
+    shifted_error_range=(min(r['L1_ratio_vs_near_equal_work'] for r in shifted),
+                         max(r['L1_ratio_vs_near_equal_work'] for r in shifted))
+    max_initial=max(r['max_initial_Linf'] for r in summary)
+    max_drift=max(r['max_energy_drift'] for r in summary)
+    max_residual=max(r['max_true_residual'] for r in summary)
+    min_er=min(r['min_Er'] for r in summary)
+    position_rows=[]
+    for position, center in (('center',(0.5,0.5,0.5)),('face',(0.25,0.5,0.5)),
+                             ('coarse',(0.125,0.5,0.5)),('diagonal',(0.375,0.625,0.375)),
+                             ('corner',(0.25,0.25,0.25))):
+        relative_d=1+0.5*np.cos(2*np.pi*center[0])
+        tau=0.06**2/(0.06245676208333333*relative_d)
+        position_rows.append(f'<tr><td>{position}</td><td>{center}</td>'
+                             f'<td>{relative_d:.3f}</td><td>{tau:.4f}</td>'
+                             f'<td>{0.003/tau:.3f}</td></tr>')
     html=f'''<!doctype html><html lang="ja"><meta charset="utf-8"><title>WOR-216 Gaussian位置と実行時間</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:1180px;margin:2em auto;line-height:1.6;color:#20232a}}
 img{{width:100%;height:auto;border:1px solid #ddd}}table{{border-collapse:collapse;font-size:0.88em;width:100%}}
@@ -206,14 +226,16 @@ th,td{{border-bottom:1px solid #ddd;padding:.35em .5em;text-align:right}}th:firs
 section{{margin:2em 0}}code{{background:#eee;padding:1px 3px}}</style>
 <h1>WOR-216：Gaussian位置とSMRの精度・実行時間</h1>
 <p>2026-12-18。<b>全5位置×7格子×3独立run</b>を同一の検証用binary、64 MPI ranksで比較した。ここでS32/64はroot 32³・finest 64³、S64/128はroot 64³・finest 128³を表す。</p>
-<section><h2>計算設定</h2><p>周期箱 [0,1]³、中央の[0.25,0.75]³を一段だけ固定細分化。初期値は E<sub>r</sub>=1+0.05 exp[-|x−x<sub>c</sub>|²/(2×0.06²)] の周期像の和を厳密にセル平均したもの。<b>Gaussianの中心</b>を図内に示す。D(x)=D₀[1+0.5 cos(2πx)]、D₀=0.06245676208333333、固定flux limiter λ=1/3。輻射のみを解き、gas motion、thermal exchange、radiation forceを無効にした。dt=0.00025、12 step、t=0.003。Newton/FGMRESの閾値はいずれも1e−10。</p>{embedded(out,'setup_positions')}</section>
+<section><h2>最初に読む結論</h2><p>Gaussianを細分化領域の中央に置いた場合、ほぼ同数の有効セルを持つuniform対照に対し、SMRのL1誤差比はS32/64で{center32['L1_ratio_vs_near_equal_work']:.3f}、S64/128で{center64['L1_ratio_vs_near_equal_work']:.3f}と小さい。一方、総実行時間比はそれぞれ{center32['wall_ratio_vs_near_equal_work']:.3f}、{center64['wall_ratio_vs_near_equal_work']:.3f}で、今回の短い計算ではSMRの時間短縮は見られない。</p><p>山を面・粗領域・斜め位置・角へ移すと、同じ近似計算量のuniform対照に対するSMRのL1誤差比は{shifted_error_range[0]:.3f}–{shifted_error_range[1]:.3f}となり、今回選んだ位置ではuniformより大きい。中心をどこに置くか、細分化領域が山とその裾をどれだけ覆うかが結果を左右する。面・角の試験だけから界面離散化を単独原因と断定しない。</p></section>
+<section><h2>計算設定</h2><p>周期箱 [0,1]³、中央の[0.25,0.75]³を一段だけ固定細分化。初期値は E<sub>r</sub>=1+0.05 exp[-|x−x<sub>c</sub>|²/(2×0.06²)] の周期像の和を厳密にセル平均したもの。<b>Gaussianの中心</b>を図内に示す。D(x)=D₀[1+0.5 cos(2πx)]、D₀=0.06245676208333333、固定flux limiter λ=1/3。Hydro更新は通常通り実行し、初期速度は0、gas pressureは一様。FLDのmatter–radiation exchangeとradiation forceはoff。dt=0.00025、12 step、t=0.003。Newton/FGMRESの閾値はいずれも1e−10。</p>{embedded(out,'setup_positions')}
+<p>参考として局所拡散時間を τ<sub>diff</sub>=σ²/D(x<sub>c</sub>) と定義する。係数が空間変化するのでこれは厳密な全体緩和時間ではなく、初期山の位置による拡散の速さを示す目安である。</p><table><thead><tr><th>位置</th><th>Gaussian中心</th><th>D(xc)/D0</th><th>τdiff</th><th>t/τdiff</th></tr></thead><tbody>{''.join(position_rows)}</tbody></table></section>
 <section><h2>計算時間</h2><p>棒は3回のwall time中央値、ひげは実測最小–最大。12 stepの総時間で、初期化とHDF出力も含む。XDのP-test-aで1ノードの224論理CPUをすべて確保し、実際は64 MPI ranksを起動した。位置ごとに7格子を交互順序で3回実行し、自己ジョブの重複を避けた。別位置同士は別allocationなので厳密な速度比は同位置内で読む。</p>{embedded(out,'wall_time_by_position')}</section>
 <section><h2>解析参照解に対する誤差</h2><p>D(x)が位置依存のため単純なGaussian閉形式解は使わない。周期GaussianのFourier係数に中心位置の位相を入れ、Backward Eulerの各stepで三重対角のFourier–Galerkin系を解いた。K=32と40の差を確認し、各セルの参照解はFourier modeを厳密に体積平均して比較した。L1は全計算領域の体積重み付き絶対誤差。</p>{embedded(out,'accuracy_by_position')}</section>
 <section><h2>時間と誤差を同時に見る</h2><p>左下ほど、同じ12 stepを短時間で計算して誤差も小さい。水平線は3回のwall time実測範囲。短い計算ではMPI起動とI/Oの割合が大きいため、この図は長時間のproduction計算にそのまま外挿しない。</p>{embedded(out,'accuracy_vs_wall')}</section>
 <section><h2>数値一覧</h2><p>L1比と時間比は、それぞれほぼ同数のactive cellを持つU40またはU80に対するSMRの値。1未満ならSMRが小さい。時間には初期化/I/Oを含むので、純粋なsolver kernel速度とは解釈しない。</p>
 <table><thead><tr><th>中心位置</th><th>格子</th><th>Active cells</th><th>L1</th><th>Wall s: median [range]</th><th>L1比</th><th>時間比</th><th>FGMRES総数</th></tr></thead><tbody>{''.join(trs)}</tbody></table></section>
 <section><h2>近い計算量での比較</h2><ul>{''.join(best)}</ul></section>
-<section><h2>健全性と範囲</h2><p>表には全12 stepのNewton convergence、正値性、初期cell-average一致、エネルギー保存、真の線形残差の確認を通過したrunのみ含めた。MPI launchの最大RSSはrankごとのpeak RSSと同一ではないため、ここでは時間と誤差を主指標とした。これは固定係数lambdaを用いる線形diffusion検証であり、非線形FLDやproduction solverの性能を直接代表しない。全runの入力、binary hash、logs、HDF、CSVは同じ出力rootに保存した。production solverと論文TeXは変更していない。</p></section>
+<section><h2>健全性と範囲</h2><p>105/105 runで12/12 stepのNewton収束を確認。最大の初期cell-average差は{max_initial:.3e}、相対輻射エネルギーdriftは最大{max_drift:.3e}、報告された真の線形相対残差は最大{max_residual:.3e}、最小E<sub>r</sub>は{min_er:.15g}。失敗runや恣意的な除外はない。MPI launchの最大RSSはrankごとのpeak RSSと同一ではないため、ここでは時間と誤差を主指標とした。これは固定limiter λを用いる線形diffusion検証であり、非線形FLDやproduction solverの性能を直接代表しない。全runの入力、binary hash、logs、HDF、CSVは同じ出力rootに保存した。production solverと論文TeXは変更していない。</p></section>
 <section><h2>再現性</h2><p>検証用source commit <code>a959caa90a320c1327eab779f3da63eb8127a54c</code>、src tree <code>83c3af602368e874e6797fcf3e30976648e8f817</code>、XD binary SHA-256 <code>93424365c1e5df63ea2bfa68870041dfb163f6d7fd06c6c267faaad104be70a4</code>。固定publication solver由来のNRFLDコードは変更していない。Slurm job 366972–366976、各位置を1 jobとして順次実行。pilotは366968。</p><p><code>python3 analyze_shifted.py ROOT --out results/run_metrics.csv</code>、<code>python3 make_report.py results/run_metrics.csv --out report</code>。CSV: <a href="../results/run_metrics.csv">全run</a>、<a href="../results/summary.csv">要約</a>。</p></section>
 </html>'''
     (out/'report_ja.html').write_text(html)
@@ -225,7 +247,8 @@ def main():
     summary_path=a.csv.parent/'summary.csv'
     with summary_path.open('w',newline='') as f:
         fieldnames=list(dict.fromkeys(key for row in summary for key in row))
-        writer=csv.DictWriter(f,fieldnames=fieldnames);writer.writeheader();writer.writerows(summary)
+        writer=csv.DictWriter(f,fieldnames=fieldnames,lineterminator='\n')
+        writer.writeheader();writer.writerows(summary)
     plot_setup(a.out);plot_time(summary,a.out);plot_accuracy(summary,a.out)
     plot_accuracy_vs_wall(summary,a.out);html_report(summary,a.out)
     print(f'wrote {a.out}/report_ja.html')
