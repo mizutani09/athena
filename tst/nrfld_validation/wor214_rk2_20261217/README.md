@@ -39,3 +39,13 @@ raw directory. `compare_integrators.py` matches all 23 runs and writes
 `wave_summary.csv`. The diagnostic plotting script reads only that matched CSV.
 The run-level `run_manifest.json` records binary/PGen/input/log/initial and
 final HDF SHA receipts, execution site, and Slurm job IDs.
+
+## Completed result and figure handoff
+
+All 23 RK2 jobs completed successfully. The 69 local input/setup, initial HDF,
+and final HDF checksum checks passed. The numerical findings and interpretation
+are in `RK2_RESULTS.md`; a Japanese paste-ready message for the paper-figure
+chat is in `PLOT_CHAT_HANDOFF.md`. The three comparison figures are
+`rk2_vl2_magnetosonic_damping.pdf`, `rk2_vl2_alfven_errors.pdf`, and
+`rk2_vl2_fixed_n_timestep.pdf`, with matching PNG versions. These are
+diagnostic figures; the existing manuscript figures and TeX were not edited.

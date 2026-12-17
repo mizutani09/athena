@@ -40,10 +40,14 @@ for ax, (case, mode) in zip(axes.flat,
     rr = [standard(case, mode, n) for n in NS]
     for integrator in ('vl2', 'rk2'):
         ax.plot(NS, [100 * float(r[f'gamma_relative_error_{integrator}'])
-                     for r in rr], 'o-', color=COLORS[integrator],
-                label=integrator.upper())
+                     for r in rr], marker='o' if integrator == 'vl2' else 's',
+                linestyle='-' if integrator == 'vl2' else '--',
+                markersize=7 if integrator == 'vl2' else 4,
+                markerfacecolor=(COLORS[integrator] if integrator == 'vl2'
+                                 else 'white'),
+                color=COLORS[integrator], label=integrator.upper(), zorder=3)
     ax.plot(NS, 18 * (NS / 64) ** -1, '--', color='#59636d',
-            linewidth=1.2, label=r'$N^{-1}$ guide')
+            linewidth=1.2, label=r'$N^{-1}$ guide', zorder=1)
     ax.set(xlabel='cells per wavelength',
            ylabel='damping-rate excess [%]',
            title=f'{case.capitalize()} radiation · {mode}')
@@ -64,10 +68,10 @@ for ax, field, title, guide in [
     for integrator in ('vl2', 'rk2'):
         values = [abs(float(r[f'{field}_{integrator}'])) for r in rr]
         ax.plot(NS, values, 'o-', color=COLORS[integrator],
-                label=integrator.upper())
+                label=integrator.upper(), zorder=3)
     base = max(abs(float(rr[0][f'{field}_{it}'])) for it in ('vl2', 'rk2'))
     ax.plot(NS, base * (NS / 64) ** (-guide), '--', color='#59636d',
-            linewidth=1.2, label=rf'$N^{{-{guide}}}$ guide')
+            linewidth=1.2, label=rf'$N^{{-{guide}}}$ guide', zorder=1)
     ax.set(xlabel='cells per wavelength', ylabel='relative error', title=title)
     ax.set_xscale('log', base=2)
     ax.set_yscale('log')
@@ -87,7 +91,11 @@ for n, marker in [(64, 'o'), (512, 's')]:
         ax.plot([float(r[f'mean_dt_{integrator}_code']) for r in rr],
                 [100 * float(r[f'gamma_relative_error_{integrator}'])
                  for r in rr], marker=marker, color=COLORS[integrator],
-                label=f'{integrator.upper()}, N={n}')
+                linestyle='-' if integrator == 'vl2' else '--',
+                markersize=8 if integrator == 'vl2' else 5,
+                markerfacecolor=(COLORS[integrator] if integrator == 'vl2'
+                                 else 'white'),
+                label=f'{integrator.upper()}, N={n}', zorder=3)
 ax.set(xlabel='mean timestep [code time]',
        ylabel='damping-rate excess [%]',
        title='Strong fast · fixed-grid timestep control')
