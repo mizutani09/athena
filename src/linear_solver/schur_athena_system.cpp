@@ -104,13 +104,18 @@ void AthenaSchurLinearSystem::StoreCorrection(const SchurBlockVector &x) const {
 
 void AthenaSchurLinearSystem::SynchronizeCorrectionBoundaries() const {
   boundary_tasks_->DoTaskListOneStage(mesh_,stage_);
+  if (NRFLDPrototype::SharedCoeff()
+      && NRFLDPrototype::TangentialReconstruction())
+    static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
+        ->SyncCorrectionFaceMoments();
 }
 
 
 void AthenaSchurLinearSystem::Apply(const SchurBlockVector &x, SchurBlockVector &y) const {
     StoreCorrection(x);
     const bool centered_face_trial = NRFLDPrototype::CenteredFaceTrial();
-    if (centered_face_trial)
+    if (centered_face_trial || (NRFLDPrototype::SharedCoeff()
+        && NRFLDPrototype::TangentialReconstruction()))
       static_cast<NRFLDDriver*>(mesh_->my_blocks(0)->pnr->pmy_driver_)
           ->SyncCorrectionFaceMoments();
     if (NRFLDPrototype::Enabled() && NRFLDPrototype::DifferenceJv()) {

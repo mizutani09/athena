@@ -84,6 +84,49 @@ inline Real PositiveTangentialOffset(const AthenaArray<Real> &field,
   return PositiveTangentialScale(base_fine,base_coarse,mb,face,k,j,i)
       *TangentialOffset(field,0,mb,face,k,j,i);
 }
+
+// Differentiate theta(u)*T(u) on the active positivity-limiter branch.
+// At a switch of the minimum subface or limiter branch the mapping is not
+// differentiable; use the branch selected by the current Newton iterate.
+inline Real PositiveTangentialDirectionalOffset(
+    const AthenaArray<Real> &direction_fine,
+    const AthenaArray<Real> &direction_coarse,
+    const AthenaArray<Real> &base_fine,
+    const AthenaArray<Real> &base_coarse,
+    const MeshBlock *mb, int face, int k, int j, int i) {
+  const int pi=mb->is+((i-mb->is)^1);
+  const int pj=mb->js+((j-mb->js)^1);
+  const int pk=mb->ks+((k-mb->ks)^1);
+  Real minimum=0.0, minimum_direction=0.0;
+  auto consider=[&](int kk,int jj,int ii) {
+    const Real value=TangentialOffset(base_fine,0,mb,face,kk,jj,ii);
+    if (value<minimum) {
+      minimum=value;
+      minimum_direction=TangentialOffset(
+          direction_fine,0,mb,face,kk,jj,ii);
+    }
+  };
+  if (face<2) {
+    consider(k,j,i); consider(k,pj,i); consider(pk,j,i); consider(pk,pj,i);
+  } else if (face<4) {
+    consider(k,j,i); consider(k,j,pi); consider(pk,j,i); consider(pk,j,pi);
+  } else {
+    consider(k,j,i); consider(k,j,pi); consider(k,pj,i); consider(k,pj,pi);
+  }
+  const Real t_base=TangentialOffset(base_fine,0,mb,face,k,j,i);
+  const Real t_direction=TangentialOffset(direction_fine,0,mb,face,k,j,i);
+  if (minimum>=0.0) return t_direction;
+  const Real coarse=CoarseReference(base_coarse,mb,face,k,j,i);
+  if (coarse>=-minimum) return t_direction;
+  if (coarse<=0.0) return 0.0;
+  const Real coarse_direction=CoarseReference(
+      direction_coarse,mb,face,k,j,i);
+  const Real margin=1.0-32.0*std::numeric_limits<Real>::epsilon();
+  const Real theta=margin*coarse/(-minimum);
+  const Real theta_direction=margin*(coarse_direction/(-minimum)
+      +coarse*minimum_direction/(minimum*minimum));
+  return theta*t_direction+theta_direction*t_base;
+}
 }  // namespace NRFLDFaceReconstruction
 
 #endif  // UTILS_NRFLD_FACE_RECONSTRUCTION_HPP_

@@ -1,0 +1,11 @@
+# WOR-231 c19885: WOR-216 exact-Jv gate on the collapse checkpoint
+
+Read-only checkpoint: XD `/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/opacity_gate/wor231_conservative_long_20261215/segments/w231_0017/output/w231_0017.final.rst`, cycle 19885, SHA-256 `cc3b8c68cf36392f93fe3dc46aac7c88f4bde1ac3190be442e22f9dab5e15ad3`.
+
+This isolated source starts from WOR-231 conservative remap plus native-FGMRES retry commit `c12214870` and copies only the six production `src` files changed by the WOR-216 exact-Jv gate commit `ad9dc4492`: `bvals_refine.cpp`, `schur_athena_system.cpp`, `NRFLD.cpp/.hpp`, `NRFLD_jacobian_diagnostic.cpp` and `nrfld_face_reconstruction.hpp`. The publication source file tree of this subset matches the WOR-216 base. The original conservative remap, table EOS and opacity were retained. `ATHENA_NRFLD_TANGENTIAL_FULL_SOLVE_RETRY` was deliberately disabled to test the full tangential operator directly.
+
+XD M-test-a job `366255`, five exclusive nodes/320 ranks, used `mesh/numlevel=15`, `time/nlim=19895`, `cfl=0.3`, with 13 K local AMR thermal lower bound. It built binary SHA-256 `d1120c9f5875bafeee3aedd7d5c99a84e767db4aa2d7623bdc4b35c88ebbd1d7`; the source and script hashes are in `.../opacity_gate/wor231_wor216_jv_gate_20261217/provenance_366255.txt`.
+
+**Result: FAIL before the first accepted physical step.** Native FGMRES reached 600 iterations with reported relative residual `3.820320694348586e-2`, against a `1e-6` target. The original c19885 full-tangential run reported `3.820323682720397e-2`. The active `tangential_reconstruction=1` was confirmed in both logs. Therefore this WOR-216 Jv correction does not resolve the c19885 collapse failure by itself. It may fix the independently measured Jv defect under active positivity limiting, but that defect is not sufficient to explain this particular 0.038 residual stall. This one-cycle failure does not assess the separate WOR-216 guarded-normal quadratic candidate.
+
+Reference direct A/B job `366082` on the same checkpoint: full tangential failed also at level 14; level 15 with tangential correction disabled passed c19886, with FGMRES at most 11 iterations and zero opacity violations. Native retry patch job `366085` then passed ten cycles, latching the two-point interface form after one full-solve failure.

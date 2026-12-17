@@ -783,10 +783,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int j=pmb->js; j<=pmb->je; ++j) {
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int cj=pmb->cjs+(j-pmb->js)/2;
+        const int face=nb.ni.ox1<0 ? 0 : 1;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,
-                nb.ni.ox1<0 ? 0 : 1,k,j,fi) : 0.0;
+            ? (direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,k,j,fi)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,k,j,fi)) : 0.0;
         fine(k,j,gi)=(fine(k,j,fi)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
   } else if (nb.ni.ox2 != 0) {
@@ -797,10 +800,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int i=pmb->is; i<=pmb->ie; ++i) {
         const int ck=pmb->cks+(k-pmb->ks)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
+        const int face=nb.ni.ox2<0 ? 2 : 3;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,
-                nb.ni.ox2<0 ? 2 : 3,k,fj,i) : 0.0;
+            ? (direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,k,fj,i)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,k,fj,i)) : 0.0;
         fine(k,gj,i)=(fine(k,fj,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
   } else {
@@ -811,10 +817,13 @@ void BoundaryValues::ApplyNRFLDTwoPointGhost(
       for (int i=pmb->is; i<=pmb->ie; ++i) {
         const int cj=pmb->cjs+(j-pmb->js)/2;
         const int ci=pmb->cis+(i-pmb->is)/2;
+        const int face=nb.ni.ox3<0 ? 4 : 5;
         const Real correction=NRFLDPrototype::TangentialReconstruction()
-            ? NRFLDFaceReconstruction::PositiveTangentialOffset(
-                fine,base_fine,base_coarse,pmb,
-                nb.ni.ox3<0 ? 4 : 5,fk,j,i) : 0.0;
+            ? (direction
+                ? NRFLDFaceReconstruction::PositiveTangentialDirectionalOffset(
+                    fine,coarse,base_fine,base_coarse,pmb,face,fk,j,i)
+                : NRFLDFaceReconstruction::PositiveTangentialOffset(
+                    fine,base_fine,base_coarse,pmb,face,fk,j,i)) : 0.0;
         fine(gk,j,i)=(fine(fk,j,i)+2.0*(coarse(ck,cj,ci)+correction))/3.0;
       }
   }
