@@ -44,6 +44,7 @@ class SchurLinearSolverDriver {
   Real dt_{0.0};
   Real coarse_scale_{1.0};
   bool flux_form_matvec_{false};
+  bool post_schur_true_residual_diag_{false};
   std::unique_ptr<SchurLinearSolver> solver_;
   SchurSolverOptions solver_options_;
   std::unique_ptr<SchurCorrectionBoundaryTaskList> boundary_tasks_;
