@@ -38,7 +38,7 @@ for case in ('strong','weak'):
         values=' → '.join(f'{100*float(r["gamma_relative_error"]):.4f}' for r in b)
         lines.append(f'| {case} {mode} | {values} | N⁻{power(b,"gamma_relative_error"):.3f} | N⁻{power(a,"gamma_relative_error"):.3f} |')
 lines += ['',
-          'CFL一定では全dt陰的FLD更新・分割の1次時間誤差が残ると約N⁻¹になり、今回のdt∝N⁻²系列では時間項と空間2次項がともに約N⁻²になります。実測平均dtの隣接N比は全4条件でほぼ4です。既存のstrong fast固定N・dt対照でも、相対減衰率誤差のdtに対する傾きはN=64で54.566、N=512で54.514（code timeの逆数）とほぼ同じでした。この説明は実測と整合しますが、4点の傾きだけから空間と時間の係数を個別に決めたわけではありません。','',
+          'CFL一定では全dt陰的FLD更新・分割の1次時間誤差が残ると約N⁻¹になり、今回のdt∝N⁻²系列では時間項と空間2次項がともに約N⁻²になります。実測平均dtの隣接N比は全4条件でほぼ4です。既存のstrong fast固定N・dt対照でも、相対減衰率誤差のdtに対する傾きはN=64で54.566、N=512で54.514（code timeの逆数）とほぼ同じでした。N=512の既存2点から低CFL runの誤差を0.117612%と予測し、実測は0.117706%でした。この説明は実測と整合しますが、4点の傾きだけから空間と時間の係数を個別に決めたわけではありません。','',
           '低CFL系列の位相速度相対誤差の4点観測傾きは次のとおりです。']
 for case in ('strong','weak'):
     for mode in ('fast','slow'):

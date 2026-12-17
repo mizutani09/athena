@@ -38,6 +38,7 @@ body.append('<h1>WOR-214: CFLを解像度とともに下げたRK2磁気音波検
 body.append('<p class="lede">周期境界の純固有mode試験。Nを2倍にするたびCFLを半分にし、実測時間刻みを約4分の1にした。N=64は既存RK2結果を再利用した。</p>')
 body.append('<h2>なぜこの系列を試すか</h2>')
 body.append('<p>通常のCFL一定系列ではΔt∝N<sup>−1</sup>であり、全dt陰的FLD更新・分割に由来する1次時間誤差があれば、空間2次の項より遅く減る。減衰率誤差を概念的に <code>Γnum−Γtheory ≈ Ct Δt + Cx N⁻²</code> と書くと、今回のCFL∝N<sup>−1</sup>ではΔt∝N<sup>−2</sup>となり、両leading termsが2次になる。これは観測傾きの予測であり、係数を独立に決定するものではない。</p>')
+body.append('<p>線形模式系dq/dt=(H+S)qで、陽的RK2波動部をH、後退Euler型FLD部をSとすると、1ステップの積は <code>(I−ΔtS)⁻¹R₂(ΔtH)</code>。厳密な<code>exp[Δt(H+S)]</code>との差の2次項は <code>Δt²{S²+[S,H]}/2</code> となる。S²が陰的更新の時間誤差、交換子が分割誤差を示す。局所2次誤差が同じ時刻まで蓄積すると1次になり得る。実際のAthena++の離散演算子をこの式と同一視せず、観測傾きの仕組みを説明する模式式として用いる。</p>')
 body.append('<p>弱/強輻射 × fast/slowの4条件を対象とした。Alfvénの輻射交換・拡散は線形次数で分離し、既存CFL一定RK2系列の複素Fourier誤差が約2次なので再計算していない。</p>')
 body.append('<h2>計算条件</h2>')
 body.append('<table><tr><th>N</th><th>CFL</th><th>入力dt上限</th><th>新規計算</th></tr>')
@@ -48,7 +49,7 @@ body.append('<h2>実測dtと収束性</h2>')
 body.append(img('figure_cfl2_actual_dt','実測平均時間刻みと空間解像度'))
 body.append(img('figure_cfl2_damping','4 modeの減衰率超過と解像度'))
 body.append('<p>縦軸は <code>100(Γnum/Γtheory−1)</code> [%]。Γnumは密度Fourier振幅のlogを1周期で直線fitした値。破線はN=64の値に合わせたN<sup>−1</sup>、N<sup>−2</sup>ガイドであり、形式精度の証明ではない。</p>')
-body.append('<p>既存のstrong fast固定N時間刻み対照から、相対誤差Eのdtに対する2点傾きはN=64で54.566、N=512で54.514（code timeの逆数）。ほぼ同じ時間誤差係数が見えることは、CFL一定系列の約1次傾きが時間刻みに強く支配されるという解釈を支持する。2点外挿の切片は純粋な空間誤差と断定しない。</p>')
+body.append('<p>既存のstrong fast固定N時間刻み対照から、相対誤差Eのdtに対する2点傾きはN=64で54.566、N=512で54.514（code timeの逆数）。N=512の既存2点だけから低CFL runの平均dtに外挿した予測誤差は0.117612%、新runの実測は0.117706%で、差は0.000094 percentage pointsだった。ほぼ同じ時間誤差係数と外挿の一致は、CFL一定系列の約1次傾きが時間刻みに強く支配されるという解釈を支持する。2点外挿の切片は純粋な空間誤差と断定しない。</p>')
 body.append('<table><tr><th>背景・mode</th><th>標準CFL N64→512 [%]</th><th>標準傾き</th><th>低CFL N64→512 [%]</th><th>低CFL傾き</th></tr>')
 for case in ('strong','weak'):
     for mode in ('fast','slow'):
