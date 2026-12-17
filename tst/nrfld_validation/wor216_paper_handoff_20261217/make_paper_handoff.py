@@ -77,7 +77,7 @@ ax.set_yscale("log")
 ax.set_xlabel("Active cells (same 12 timesteps)")
 ax.set_ylabel(r"Volume-weighted $L_1$ error in $E_r$")
 ax.grid(True, which="both", alpha=0.22, linewidth=0.5)
-ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.53), frameon=False)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), frameon=False)
 ax.text(0.03, 0.04, "Filled: fixed SMR; open: uniform\nReference: uniform $128^3$",
         transform=ax.transAxes, fontsize=7, va="bottom")
 for ext in ("pdf", "png"):
