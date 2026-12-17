@@ -9,6 +9,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 HERE = Path(__file__).resolve().parent
@@ -136,4 +137,57 @@ if analytic_path.exists():
             transform=ax.transAxes, fontsize=7, va="bottom")
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"wor216_analytic_gaussian_accuracy_work.{ext}", dpi=220)
+    plt.close(fig)
+
+variable_path = OUT / "sinusoidal_gaussian_accuracy.csv"
+if variable_path.exists():
+    with variable_path.open(newline="") as f:
+        variable = list(csv.DictReader(f))
+    assert {r["case"] for r in variable} == {"u32", "u40", "u64", "u80", "u128", "s32", "s64"}
+    fig, ax = plt.subplots(figsize=(5.4, 3.8), layout="constrained")
+    for cases, label, color, marker, filled in (
+        (["u32", "u40", "u64", "u80", "u128"], "Uniform", "#165a9e", "o", False),
+        (["s32", "s64"], "Fixed SMR", "#b45f13", "D", True),
+    ):
+        rr = [next(r for r in variable if r["case"] == case) for case in cases]
+        xx = [int(r["active_cells"]) for r in rr]
+        yy = [float(r["L1"]) for r in rr]
+        ax.plot(xx, yy, color=color, linewidth=1.2, alpha=0.8)
+        ax.scatter(xx, yy, facecolor=color if filled else "white", edgecolor=color,
+                   marker=marker, s=43, linewidth=1.2, zorder=4, label=label)
+        for r, x, y in zip(rr, xx, yy):
+            offset = (3, 8) if r["case"] in ("u40", "u80") else (
+                (4, -12) if r["case"].startswith("s") else (4, 4))
+            ax.annotate(r["case"].upper(), (x, y), xytext=offset,
+                        textcoords="offset points", fontsize=7, color=color)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Active cells (12 matched timesteps)")
+    ax.set_ylabel(r"Volume-weighted $L_1$ error in $E_r$")
+    ax.grid(True, which="both", linewidth=0.5, alpha=0.22)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
+              ncol=2, frameon=False)
+    ax.text(0.04, 0.05, "Converged Fourier-Galerkin BE reference\n"
+            r"$D(x)=D_0[1+0.5\cos(2\pi x)]$, $t=0.003$",
+            transform=ax.transAxes, fontsize=7, va="bottom")
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"wor216_sinusoidal_gaussian_accuracy_work.{ext}", dpi=220)
+    plt.close(fig)
+    x = np.linspace(0, 1, 1001)
+    fig, ax = plt.subplots(figsize=(5.4, 2.6), layout="constrained")
+    ax.axvspan(0.25, 0.75, color="#d9d9d9", alpha=0.5,
+               label="Refined central cube")
+    ax.plot(x, 1 + 0.5 * np.cos(2 * np.pi * x), color="#165a9e",
+            label=r"$D(x)/D_0$")
+    ax.plot(x, np.exp(-0.5 * ((x - 0.5) / 0.06)**2), color="#b45f13",
+            label=r"Initial $(E_r-E_0)/A$ at $y=z=0.5$")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.55)
+    ax.set_xlabel(r"$x$")
+    ax.set_ylabel("Normalized profile")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2,
+              frameon=False, fontsize=7)
+    ax.grid(True, alpha=0.2, linewidth=0.5)
+    for ext in ("pdf", "png"):
+        fig.savefig(OUT / f"wor216_sinusoidal_gaussian_setup.{ext}", dpi=220)
     plt.close(fig)
