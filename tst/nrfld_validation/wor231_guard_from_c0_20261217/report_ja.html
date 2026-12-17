@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>WOR-231 guard付きcollapse初期状態からの再走</title>
+<style>body{font:16px/1.65 sans-serif;max-width:1060px;margin:3rem auto;padding:0 1rem;color:#202b35}h1,h2{line-height:1.25}table{border-collapse:collapse;width:100%;margin:1rem 0 2rem}th,td{border:1px solid #b9c4ce;padding:.4rem .6rem;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#eef3f7}code{background:#f1f3f5;padding:.1rem .3rem}.notice{background:#fff3d7;padding:1rem}</style>
+<h1>WOR-231：guard付きcollapseを初期状態から再走</h1>
+<p>2026-12-17 21:01 JST時点。既存の回転・弱磁場、tabulated material EoS、Semenov opacity、動的AMRのcollapse入力から独立した系列を開始した。production系列や既存の長時間ジョブには触れていない。</p>
+<h2>使用コードと入力</h2>
+<p>WOR-231の保存的MHD remap基盤（Git base <code>f173246c045a6bab40d7fb602157be3df23f40e0</code>）にWOR-216のguard候補とPR #21の変更を隔離移植したXDバイナリ。SHA256 <code>debfd188cf95e8bb067e245daec5c3b425a26827adb9c488ce38347fb206ab97</code>。11個の変更source fileのhashは <code>source_manifest.sha256</code> に保存した。固定publication solverそのものではない。</p>
+<p>原入力 <code>athinput.collapse_c0</code> の唯一の変更は <code>nrfld/post_mg_smooth=16 → 0</code>。新入力SHA256 <code>d89f200a5fd39536223a4711f7a7ed06617374ad4d88108fc178fbb2df88f27f</code>。guard有効、保存的MHD remap有効、full-solve two-point fallbackは無効。EOS/opacityファイルのSHAとSlurm環境は各provenanceにある。元入力と同じ初期状態、周期境界、CFL 0.3、RK2、xorder=2、物理tableを使用した。</p>
+<h2>実行状況</h2>
+<table><tr><th>Job</th><th>区間</th><th>配置</th><th>実測・状態</th><th>最終MeshBlocks</th></tr>
+<tr><td>366851</td><td>cycle 0→30</td><td>M-debug、1 node、16 ranks</td><td>37秒、restart cycle 30とsolver/opacityを確認、PASS</td><td>120</td></tr>
+<tr><td>366852</td><td>cycle 30→130</td><td>M-test-a、2 nodes、64 ranks</td><td>1分52秒、restart cycle 130とsolver/opacityを確認、PASS</td><td>904</td></tr>
+<tr><td>366853</td><td>cycle 130から継続</td><td>M-large-a / P-large-a、5 nodes、320 ranks</td><td>366852成功を条件に投入、待機中</td><td>—</td></tr>
+<tr><td>366854</td><td>366853の続き</td><td>同上</td><td>366853終了後に投入。失敗・second-core候補のmarkerがあれば計算しない</td><td>—</td></tr></table>
+<p>cycle 30では <code>rho_max=6.51842729297064e-18</code>、<code>Tgas_max=13.9866334858 K</code>、Jeans最小27.227。cycle 130では <code>rho_max=3.519159855402203e-17</code>、<code>Tgas_max=14.0207835038 K</code>、Jeans最小32.260。両区間ともログで <code>post_schur_smooth=0</code>、最終restart、Newton収束、opacity異常0を確認した。</p>
+<div class="notice">元のf173 production系列とcycle 130を比べると、rho_maxの差は約0.089%、Tgas_maxの差は約0.000095%。今回のバイナリにはguardに加えて保存的MHD remap等も含まれるため、差をguardだけの効果とは解釈しない。</div>
+<h2>長期ジョブの停止条件</h2>
+<p>各区間で実restartのcycle進行、Newton収束記録、guard時post=0、fallback未発動、opacity診断、rho/T/Jeans/質量を確認する。物理・solverの失敗は <code>main/failure.txt</code> に記録して後続計算を止める。MPI起動のみの障害はログの明示的なsignatureを確認して別扱いとする。second-core候補条件は元のWOR-231 chainと同じ <code>rho_max≥0.04</code> かつ <code>Tgas_max≥40000 K</code> で、成立時はmarkerを出して停止し、独立の構造確認を待つ。これらの閾値到達だけで形成を確定しない。</p>
+<p>入力、Slurm script、pilotsのログとhistoryはこの報告と同じD driveの <code>guard_from_c0_20261217/</code>。大容量restart/HDFと進行中の本計算はXD <code>/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/guard_from_c0_20261217/</code> に保存した。</p></html>
