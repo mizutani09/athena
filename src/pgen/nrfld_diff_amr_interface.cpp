@@ -53,6 +53,7 @@ Real refine_x3max;
 bool exact_cosine_mode;
 bool oblique_cosine_mode;
 bool gaussian3d_mode;
+bool gaussian_periodic_images;
 Real sinusoidal_diffusion_amplitude;
 Real gaussian_center[3];
 bool allow_oblique_variable_density;
@@ -153,6 +154,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   exact_cosine_mode = pin->GetOrAddBoolean("problem", "exact_cosine_mode", false);
   oblique_cosine_mode = pin->GetOrAddBoolean("problem", "oblique_cosine_mode", false);
   gaussian3d_mode = pin->GetOrAddBoolean("problem", "gaussian3d_mode", false);
+  gaussian_periodic_images = pin->GetOrAddBoolean(
+      "problem", "gaussian_periodic_images", false);
   // Verification-only mode: with constant opacity and lambda=1/3, setting
   // rho=rho_0/[1+eps*cos(2*pi*x)] gives D(x)=D_0[1+eps*cos(2*pi*x)].
   sinusoidal_diffusion_amplitude = pin->GetOrAddReal(
@@ -198,6 +201,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
       || !(pulse_width > 0.0) || profile_axis < 1 || profile_axis > 3
       || !std::isfinite(sinusoidal_diffusion_amplitude)
       || std::abs(sinusoidal_diffusion_amplitude) >= 1.0
+      || (gaussian_periodic_images && !gaussian3d_mode)
       || (sinusoidal_diffusion_amplitude != 0.0
           && (!gaussian3d_mode || density_cuboid
               || density_low != density_high || drift_velocity != 0.0
@@ -340,16 +344,28 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
               + erad_amplitude*amplitude*(std::sin(argument)/argument)
                   *std::cos(wave*distance);
         } else if (gaussian3d_mode) {
-          // Exact cell average of a separable positive 3-D Gaussian.
+          // Exact cell average of a separable positive 3-D Gaussian. Optional
+          // nearest periodic images preserve the periodic profile when its
+          // center is near a box boundary. The omitted farther images are
+          // exponentially small for the verification width used here.
           const Real root_two=std::sqrt(2.0);
           const Real scale=std::sqrt(PI/2.0)*pulse_width;
           const Real xc[3]={pcoord->x1v(i),pcoord->x2v(j),pcoord->x3v(k)};
           const Real dx[3]={pcoord->dx1f(i),pcoord->dx2f(j),pcoord->dx3f(k)};
+          const Real length[3]={domain.x1max-domain.x1min,
+                                domain.x2max-domain.x2min,
+                                domain.x3max-domain.x3min};
           Real average=1.0;
           for (int axis=0;axis<3;++axis) {
-            const Real hi=(xc[axis]+0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
-            const Real lo=(xc[axis]-0.5*dx[axis]-gaussian_center[axis])/(root_two*pulse_width);
-            average*=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
+            Real axis_average=0.0;
+            for (int image=-1;image<=1;++image) {
+              if (!gaussian_periodic_images && image != 0) continue;
+              const Real center=gaussian_center[axis]+image*length[axis];
+              const Real hi=(xc[axis]+0.5*dx[axis]-center)/(root_two*pulse_width);
+              const Real lo=(xc[axis]-0.5*dx[axis]-center)/(root_two*pulse_width);
+              axis_average+=scale*(std::erf(hi)-std::erf(lo))/dx[axis];
+            }
+            average*=axis_average;
           }
           prfld->u_rad(k,j,i)=erad_background+erad_amplitude*average;
         } else if (oblique_cosine_mode) {
