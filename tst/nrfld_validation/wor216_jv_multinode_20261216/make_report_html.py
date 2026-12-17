@@ -11,6 +11,8 @@ md = (HERE / "REPORT_JA.md").read_text()
 body = MarkdownIt("commonmark").enable("table").render(md)
 figure = HERE / "results/figure_five_node_jv.png"
 img = base64.b64encode(figure.read_bytes()).decode("ascii")
+default_figure = HERE / "results/figure_default5.png"
+default_img = base64.b64encode(default_figure.read_bytes()).decode("ascii")
 face_figure = HERE / "results/figure_face_2_5_nodes.png"
 face_img = base64.b64encode(face_figure.read_bytes()).decode("ascii")
 guard_figure = HERE / "results/figure_guard_five.png"
@@ -29,8 +31,10 @@ figure{{margin:1.5rem 0}} img{{max-width:100%;height:auto}}
 figcaption{{font-size:.9rem;color:#444}}
 @media print{{body{{max-width:none;margin:0}}}}
 </style></head><body>
+<figure><img alt="通常MG設定での5ノードFLD solver時間比" src="data:image/png;base64,{default_img}">
+<figcaption>通常の多階層MG設定（post-Schur sweeps=16）、5ノード、560 MPI ranks、各3組。点は実測、黒線は中央値。</figcaption></figure>
 <figure><img alt="5ノードでのFLD solver時間比" src="data:image/png;base64,{img}">
-<figcaption>5ノード、560 MPI ranks、各3組。同じrepeatの基準版に対するFLD solver時間比。黒線は中央値。</figcaption></figure>
+<figcaption>実験設定（post-Schur sweeps=0）、5ノード、560 MPI ranks、各3組。同じrepeatの基準版に対するFLD solver時間比。黒線は中央値。</figcaption></figure>
 <figure><img alt="境界面限定moment計算の2・5ノード時間比" src="data:image/png;base64,{face_img}">
 <figcaption>同じrepeatのgate版に対する境界面限定版のFLD solver時間比。点は全3組、線は中央値。</figcaption></figure>
 <figure><img alt="guarded補間とJv補正の5ノード複合効果" src="data:image/png;base64,{guard_img}">

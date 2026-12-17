@@ -32,6 +32,25 @@ sharpのwall critical-path比は無条件Jv/base `0.609`、gate/base `0.604`。w
 
 5ノード試験の入力は放射のみの局所的な合成問題であり、gas–radiation結合applicationやuniform weak scalingの性能値として外挿しない。2ノードと5ノードはroot格子数が異なるため、両者の絶対秒数からstrong/weak scaling efficiencyを計算しない。今回の5ノード試験では、run終端のHDFを保存していないため、最終物理場の比較は上記の12-step独立回帰に依拠する。
 
+## 通常の多階層MG設定での5ノード再測定
+
+上の探索系列は `post_schur_smooth=0` だった。通常の多階層MG既定値は `16` なので、同じ物理入力、560 ranks、60 steps（5 warm-up+55計測）、wide/sharp各3組、base/gate/faceを交互に測った。各runの560 rankのtimerを確認した。job `366121`/`366122` は1-step pilot、`366260`/`366261` は本測定で、すべて正常終了した。全runでNewton/FGMRESは収束し、stagnationとaccepted backward retryはなかった。`face` はJv gateに境界面だけの状態moment形成を重ねた版である。
+
+| 条件 | base FLD時間、55 steps [s] | gate/base、同一repeatの比 | face/base、同一repeatの比 | Newton/FGMRES、60 steps |
+|---|---:|---:|---:|---|
+| wide | 中央値15.810 | `1.011` (`0.965–1.016`) | `0.626` (`0.613–0.633`) | 全版 `60/240` |
+| sharp | 中央値52.712 | `0.873` (`0.824–0.876`) | `0.626` (`0.601–0.632`) | base `240/1140`、gate/face `180/957` |
+
+55-step全体のcritical-path wall比はface/baseでwide `0.655`、sharp `0.634`。baseの最大最終非線形L2はwide `2.87e-14`、sharp `2.40e-14`、gate/faceはwide `2.87e-14`、sharp `9.37e-14`。最大true linear relative residualは全版で所定閾値 `1e-10` 以下。CSV `results/results_default5.csv`、図 `results/figure_default5.pdf`、再生成 `analyze_default_smoothing.py` と `plot_default_performance.py`。本測定のraw全rank記録はXD `default5_wide_60/`、`default5_sharp_60/`。
+
+### `post_schur_smooth` の役割と必要性
+
+ソース `src/linear_solver/schur_linear_solver_driver.cpp` と `src/linear_solver/linearMG/linearMG.cpp` では、FGMRESとMG-V-cycleが終了し、補正をMeshBlockへ戻して境界交換した**後**に `SchurCorrectionSmoother::Apply()` が呼ばれる。これはMG-V-cycle内部の `npostsmooth=2` とは別のJacobi掃引である。したがってFGMRESを使っているという理由だけでは冗長と判断できない。
+
+32-rankの同一1-step問題で `handoff_diagnostics=true` とし、`post=0/16` の補正を比較した。FGMRESから取り出した後のcomposite Schur相対残差は両者 `4.48068e-12`。`post=16` の後は `1.29956e-16`、`post=0` は `4.48068e-12` のままだった。最終Erは正で、両設定の1-step最終場のvolume-weighted相対L1差は `1.38e-20`、最大絶対差は `4.34e-19`。これは線形補正の磨き込みを示すが、この1-step問題で目に見える物理差はない。
+
+60-step・5ノードのwideでは、`post=0` のbase/gateがともにNewton `120`・FGMRES `840` 回だったのに対し、`post=16` では両者 `60/240` 回になった。一方sharpではbaseのNewtonは両設定 `240` 回、gateは `post=0` の `120` から `post=16` の `180` 回になった。従って16回があらゆる条件で最適とは言えないが、0へ一律変更する根拠もない。既定値は維持し、1/2/4/8回の追加screen（job `366295`）で中間値を調べる。異なるjob間の絶対秒数を厳密なペア比として扱わない。
+
 ## 高速化案と精度向上案の優先順位
 
 1. **Jv gateの採用候補**：正確な線形化の物理的利点は明確。sharpで大きく速く、wideでは追加通信を大部分省く。ただしwideの5ノード中央値は約2.5%増でばらつきもあるため、他の本番負荷、長時間restart、10ノード以上の通信費を確認してから既定化を判断する。
