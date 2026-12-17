@@ -54,6 +54,8 @@ cd /home/kosuke/simulation/athena_wor214_rk2_20261217
 python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/analyze.py
 python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/compare.py
 python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_figures.py
+python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_report.py
+python3 tst/nrfld_validation/wor214_rk2_cfl2_20261217/make_handoff.py
 ```
 
 `wave_summary.csv` and `run_manifest.json` describe only the new 12 runs.
