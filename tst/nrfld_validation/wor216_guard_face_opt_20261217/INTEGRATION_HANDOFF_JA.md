@@ -20,7 +20,7 @@ Production/default経路、論文TeX、publication sourceには統合してい�
 
 同じ5ノード560-rank・各3組・60 steps・5 warm-up+55計測では、guard有効/無効のFLD時間比は`post=16`のwideで中央値`3.289`、sharpで`0.729`。wideのNewton/FGMRESは無効`60/240`、有効`180/1020`。この結果は性能上も非整合post smootherを放置できないことを示す。診断計測は追加matvecを行うため性能測定には含めない。CSV・解析script・rawは兄弟directoryの`wor216_jv_multinode_20261216`と、D driveの`/mnt/d/output/simulation/wor216_multinode_20261216/post_true_diag.tar.zst`。
 
-診断版のguard有効・1-step HDFは、別のhandoff診断版の全3保存時刻と`post=0/16`の両方でbitwise一致した。追加matvecによって今回の数値解が変わっていないことを確認した。
+診断版のguard有効・1-step HDFは、別のhandoff診断版の全3保存時刻と`post=0/16`の両方でbitwise一致した。追加matvecによって今回の数値解が変わっていないことを確認した。計測instrumentationは独立branch `codex/wor216-post-smoothing-diagnostic-20261217`、commit `5e8296a38e536bfa0c5b740111a93d874e3647d2` に保存し、正式候補には含めていない。
 
 ## 精度・安全性の証拠
 
@@ -36,7 +36,7 @@ Production/default経路、論文TeX、publication sourceには統合してい�
 
 新候補の物理的な採用判断には、guardを有効にする対象applicationの精度・保存性・費用を別途確認する。特に`post=0/1/2/4/8/16`の5ノードscreen job`366295`とguard付きjob`366319`は、他のユーザーjobによるqueue制限のため本書時点で待機中。これらは既定値を変更する根拠ではなく、guard付きのpost=0方針の感度資料とする。
 
-既存draft PR #18（guard補間）を基底とし、このbranchをその上の**別draft PR**でレビューする。publication固定版のJvを修正するdraft PR #19と、その交換をgateするdraft PR #20は別系列であり、最終統合時には順序・競合箇所を再監査する。PRのmerge、guardの既定化、production solverへの統合は著者判断とする。
+既存draft PR #18（guard補間）を基底とし、このbranchをその上の**別draft PR #21**でレビューする。publication固定版のJvを修正するdraft PR #19と、その交換をgateするdraft PR #20は別系列である。`git merge-tree --write-tree origin/pr20-head origin/codex/wor216-guard-ready-20261217` の乾式統合では、`src/bvals/bvals_refine.cpp`、`src/linear_solver/schur_athena_system.cpp`、`src/nr_multigrid/NRFLD.cpp`、`src/nr_multigrid/NRFLD_jacobian_diagnostic.cpp`、`src/utils/nrfld_face_reconstruction.hpp` の5ファイルで内容競合した。**自動統合可能とは判断していない。** PR #19/#20のdefault Jv経路とguarded Jv経路を、同じresidual/operator/diagnosticに重複適用しないよう、専用統合branchで解決し、coarse/fine有限差分Jv、各物理回帰、restart/OpenMP、5ノード性能を再確認する必要がある。PRのmerge、guardの既定化、production solverへの統合は著者判断とする。
 
 ## 再現場所
 
