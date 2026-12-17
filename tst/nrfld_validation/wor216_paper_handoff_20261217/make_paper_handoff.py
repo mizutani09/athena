@@ -123,7 +123,7 @@ if analytic_path.exists():
                 offset = (4, -12)
             else:
                 offset = (4, 4)
-            ax.annotate(r["case"].upper(), (x, y), xytext=offset,
+            ax.annotate({"s32": "S32/64", "s64": "S64/128"}.get(r["case"], r["case"].upper()), (x, y), xytext=offset,
                         textcoords="offset points", fontsize=7, color=color)
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -158,7 +158,7 @@ if variable_path.exists():
         for r, x, y in zip(rr, xx, yy):
             offset = (3, 8) if r["case"] in ("u40", "u80") else (
                 (4, -12) if r["case"].startswith("s") else (4, 4))
-            ax.annotate(r["case"].upper(), (x, y), xytext=offset,
+            ax.annotate({"s32": "S32/64", "s64": "S64/128"}.get(r["case"], r["case"].upper()), (x, y), xytext=offset,
                         textcoords="offset points", fontsize=7, color=color)
     ax.set_xscale("log")
     ax.set_yscale("log")
