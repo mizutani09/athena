@@ -76,6 +76,21 @@ Newton and FGMRES tolerances are 1e-10; no solver thresholds were relaxed.
    Final HDF datasets and iteration counts are identical between the original
    and face-only binaries for corresponding grids. This experiment does not
    yet establish a wall-time advantage for SMR at U128-like accuracy.
+7. Slurm step MaxRSS is lower for SMR, but far less than the active-cell ratio:
+   median U128 16.14 GiB (6 runs), moved SMR 13.73 GiB (3 runs), and central
+   SMR 11.15 GiB (3 runs). Thus moved SMR saves about 15% of measured step
+   peak RSS compared with U128, despite using 4.27 times fewer active cells.
+   The Slurm value is a job-step accounting measurement, not a per-rank peak
+   RSS or a direct measurement of only the solution arrays. Raw sacct data and
+   run-order mapping are in `results/slurm_memory_raw.psv` and
+   `results/slurm_memory_mapped.csv` in the D-drive archive.
+8. A Gaussian's maximum gradient lies on a shell at radius sigma, but its
+   center has large curvature and a large diffusion operator. Refining only
+   that shell while leaving the center coarse is not established as beneficial
+   here. The observed placement result supports covering both the steep
+   slopes and the relevant core/tails, keeping strong features away from the
+   coarse/fine interface, and checking the diffusion-broadened profile over
+   the full integration interval. No shell-only run was performed.
 
 ## Reproduction and interpretation
 
