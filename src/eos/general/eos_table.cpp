@@ -117,18 +117,41 @@ Real EquationOfState::AsqFromRhoP(Real rho, Real pres) {
 //! \fn Real EquationOfState::TempFromRhoEg(Real rho, Real egas)
 //! \brief Return interpolated gas temperature
 Real EquationOfState::TempFromRhoEg(Real rho, Real egas) {
-  Real x1, x2;
-  GetEosCoordinates(ptable, kTemperature, egas, rho, x2, x1);
-  Real temperature_phys = std::pow((Real)10, ptable->table.interpolate(kTemperature, x2, x1));
-  if (temperature_phys <= TINY_NUMBER) {
-    // std::stringstream msg;
-    // msg << "### FATAL ERROR in EquationOfState::TempFromRhoEg" << std::endl
-    //     << "Interpolated temperature is non-positive: T = " << temperature_phys << std::endl;
-    // ATHENA_ERROR(msg);
-    temperature_phys = TINY_NUMBER;
+  // Diagnostic: carry table coordinates and bilinear weights in extended
+  // precision, then return the same Real API value as the standard EOS.
+  const long double x1 = std::log10(static_cast<long double>(rho)
+      * static_cast<long double>(ptable->rhoUnit));
+  const long double x2 = std::log10(static_cast<long double>(egas)
+      * static_cast<long double>(ptable->EosRatios(kTemperature))
+      * static_cast<long double>(ptable->eUnit))
+      + static_cast<long double>(dens_pow)*x1;
+  long double xc = x2, yc = x1;
+  if (clamp_to_table) {
+    xc = std::min(std::max(xc, static_cast<long double>(ptable->logEgasMin)),
+                  static_cast<long double>(ptable->logEgasMax));
+    yc = std::min(std::max(yc, static_cast<long double>(ptable->logRhoMin)),
+                  static_cast<long double>(ptable->logRhoMax));
   }
-  // std::cout << "rho = " << rho << ", egas = " << egas << ", temperature_phys = " << temperature_phys << " K" << std::endl;
-  return temperature_phys/ptable->tUnit;
+  const long double x = (xc-static_cast<long double>(ptable->logEgasMin))
+      * (ptable->nEgas-1)
+      / (static_cast<long double>(ptable->logEgasMax)-ptable->logEgasMin);
+  const long double y = (yc-static_cast<long double>(ptable->logRhoMin))
+      * (ptable->nRho-1)
+      / (static_cast<long double>(ptable->logRhoMax)-ptable->logRhoMin);
+  int ix = static_cast<int>(x), iy = static_cast<int>(y);
+  ix = std::max(0,std::min(ix,ptable->nEgas-2));
+  iy = std::max(0,std::min(iy,ptable->nRho-2));
+  const long double fx = x-ix, fy = y-iy;
+  const long double f00 = ptable->table.data(kTemperature,ix,iy);
+  const long double f10 = ptable->table.data(kTemperature,ix+1,iy);
+  const long double f01 = ptable->table.data(kTemperature,ix,iy+1);
+  const long double f11 = ptable->table.data(kTemperature,ix+1,iy+1);
+  const long double row0 = f00+fx*(f10-f00);
+  const long double row1 = f01+fx*(f11-f01);
+  const long double temperature_phys = std::pow(10.0L,row0+fy*(row1-row0));
+  return static_cast<Real>(std::max(temperature_phys,
+      static_cast<long double>(TINY_NUMBER))
+      / static_cast<long double>(ptable->tUnit));
 }
 
 //----------------------------------------------------------------------------------------

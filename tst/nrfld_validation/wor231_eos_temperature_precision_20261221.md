@@ -1,0 +1,63 @@
+# WOR-231: table EOS temperature precision at the second-core continuation
+
+The guarded production run stopped after accepted cycle 21630 because the
+ordinary Newton maximum norm could not stay below `1e-5`. The failing dense
+core cell had `egas=3.478440934941960e18` code units and a binary64 ULP of
+512. Raising `egas` by one ULP changed `TempFromRhoEg` by
+`1.182343112304807e-10 K`, moving `a*T^4-Er` from `-0.006103515625` to
+`+0.000213623046875`. The implicit exchange coefficient magnified this table
+evaluation jump into a raw gas residual of order `1e-5`. The local equation
+has no continuously representable temperature between those two states.
+
+## Source and provenance
+
+- Parent local commit: `ba43239f700f264273509fc0c512d608b58ee9da`.
+- The NRFLD interface-moment loop update in this branch reproduces the
+  already-used production binary source
+  `opacity_gate/wor231_wor216_guard_ready_source_20261217`; it is independent
+  of the EOS change.
+- The sole new numerical change evaluates `TempFromRhoEg` table coordinates,
+  bilinear weights, and `pow10` in `long double` before returning `Real`.
+  Table values, units, domain, and public API are unchanged.
+- Candidate EOS source SHA256:
+  `8bb0e73524aaf57fd9836a41b03c67bfdd12fa06cca3859d392136c255e577b6`.
+- XD candidate binary SHA256:
+  `d62197986213cb9a602501564ee5303ed7f2f79e5d6930218c9309383711f3a9`.
+- Production binary SHA256:
+  `debfd188cf95e8bb067e245daec5c3b425a26827adb9c488ce38347fb206ab97`.
+- Accepted production c21630 restart SHA256:
+  `1d99db6a20d863007a64d9f806fb0745e58749393f68f6d3f0bdd39062de6bf4`.
+- Initial input `input_guard_c0.in` SHA256:
+  `d89f200a5fd39536223a4711f7a7ed06617374ad4d88108fc178fbb2df88f27f`.
+- EOS table `tomida_extended_nested.tab` SHA256:
+  `a76f1e2a9e1dba2b7f99e047c5ac4d36d36169bd6501985ca4eb5b757728c329`.
+- Opacity table `semenov_optab_extended_rho_m1p2.h5` SHA256:
+  `d92fc783ad12b89fa602fbbcb1e86243e63a2a728f661e39535fa633705da377`.
+
+All XD runs below used independent outputs under
+`/work/mizutaniks/output/fld/collapse/wor124_gravity_rerun_prep_20261210/guard_from_c0_20261217/`.
+They used two M-test-a nodes and 64 MPI ranks, `CFL=0.3`, the original
+Newton target and backup gate (`1e-5`), and the guarded quadratic interface.
+No production source, restart, job or main branch was modified.
+
+| Job | Source/input | Result | Newton backup | End state and checks |
+| --- | --- | --- | --- | --- |
+| 369546 | Candidate, production c21630 restart, 40 cycles | PASS, c21670, 10m21s | 0; 41 converged records, max final norm `6.8812e-6` | `rho_max=2.38296411e-3 g/cm3`, `Tmax=15102.56 K`, Jeans min `30.2503`, Poisson defect/source `3.9166e-13`, accepted Tmin `13.99751447 K`, opacity counters 0, gas mass relative change `1.002e-9`; Slurm step MaxRSS `40853612 KiB` |
+| 369548 | Candidate, c21670 restart from 369546, 20 cycles | PASS, c21690, 5m36s | 0; 21 converged records, max final norm `8.1233e-6` | `rho_max=3.14650985e-3 g/cm3`, `Tmax=16833.62 K`, Jeans min `27.7635`, Poisson defect/source `3.4187e-13`, accepted Tmin `13.99751444 K`, opacity counters 0, gas mass relative change `4.082e-10`; Slurm step MaxRSS `38684684 KiB` |
+| 369550 | Original binary, initial input, 5 cycles | PASS, c5, 10s | 0 | opacity counters 0 |
+| 369551 | Candidate binary, identical initial input, 5 cycles | PASS, c5, 9s | 0 | opacity counters 0 |
+
+In the initial pair, the maximum relative differences over stored samples were
+`7.634e-13` in peak density, `2.429e-10` in peak temperature, and
+`4.44e-16` in gas mass. Both had five converged Newton records and three
+zero-dt initialization records. Across the 40 late samples, the candidate and
+the independent nearest-root-plus-diagnostic-gate reference differed by at
+most `2.465e-14` in peak density, `3.442e-14` in peak temperature, and
+`4.44e-16` in gas mass at matched physical times. The candidate uses the
+original strict gate and never enters its backup path.
+
+The extended-precision effect depends on `long double` having more mantissa
+bits than `Real`, as on the tested XD x86 toolchain. This is a focused
+regression for the guarded collapse input, including cold ambient gas and the
+hot dense core; wider EOS table applications still need their usual regression
+before integration. No long production collapse continuation was launched.
