@@ -208,8 +208,10 @@ def plot_orders(root,out,summary):
                         key=lambda r:float(r['mean_dt']))
             if len(vals)<2:continue
             dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
-            ref=float(vals[0]['gamma_ref'])
+            omega=np.array([float(r['omega_num']) for r in vals]);
+            ref=float(vals[0]['gamma_ref']);omega_ref=float(vals[0]['omega_ref'])
             slope,inter=np.polyfit(dt,g,1)
+            omega_slope,omega_inter=np.polyfit(dt,omega,1)
             p_time=float('nan')
             if len(vals)>=3:
                 from scipy.optimize import brentq
@@ -223,20 +225,24 @@ def plot_orders(root,out,summary):
             fits.append({'case':case,'mode':mode,'n':n,'n_dt':len(vals),'time_order_p':p_time,
                          'slope':slope,'gamma_dt0':inter,'gamma_ref':ref,
                          'dt0_relative_error':inter/ref-1,
+                         'omega_slope':omega_slope,'omega_dt0':omega_inter,'omega_ref':omega_ref,
+                         'omega_dt0_relative_error':omega_inter/omega_ref-1,
                          'min_dt':dt.min(),'max_dt':dt.max()})
     if fits:
         with (out/'time_extrapolated.csv').open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=fits[0]);w.writeheader();w.writerows(fits)
     if not fits:return
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
-    for n,col in ((48,'#D55E00'),(96,'#E69F00')):
+    for n,col,marker in ((48,'#D55E00','s'),(96,'#E69F00','o')):
         vals=sorted((r for r in data if r['case']=='strong' and r['mode']=='fast' and int(r['n'])==n),key=lambda r:float(r['mean_dt']))
         if len(vals)<3:continue
         dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
         fit=next(f for f in fits if f['case']=='strong' and f['mode']=='fast' and f['n']==n)
-        axs[0].plot(dt,abs(g-fit['gamma_dt0']),'o-',ms=3.5,color=col,label=f'$N_1={n}$, p={fit["time_order_p"]:.2f}')
+        axs[0].plot(dt,abs(g-fit['gamma_dt0']),marker+'-',ms=4.2,color=col,
+                    markerfacecolor='white' if n==48 else col,zorder=4 if n==48 else 3,
+                    label=f'$N_1={n}$, p={fit["time_order_p"]:.2f}')
     if axs[0].lines:
-        first=axs[0].lines[0];dtguide=np.array([min(first.get_xdata()),max(first.get_xdata())]);axs[0].plot(dtguide,first.get_ydata()[0]*(dtguide/dtguide[0]),'k--',lw=1,label=r'$\Delta t^1$ guide')
+        first=axs[0].lines[0];dtguide=np.array([min(first.get_xdata()),max(first.get_xdata())]);axs[0].plot(dtguide,.78*first.get_ydata()[0]*(dtguide/dtguide[0]),'k--',lw=1,label=r'$\Delta t^1$ guide')
     axs[0].set_xscale('log');axs[0].set_yscale('log')
     axs[0].set(xlabel=r'measured mean $\Delta t$',ylabel=r'$|\Gamma_{\rm num}-\Gamma(\Delta t\to0)|$',
                title='(a) Fixed-grid time error')
@@ -251,10 +257,24 @@ def plot_orders(root,out,summary):
     axs[1].set(xlabel='$N_1$',ylabel=r'$|\Gamma(\Delta t\to0)/\Gamma_{\rm lin}-1|$',title='(b) Spatial error after time extrapolation')
     axs[1].grid(alpha=.15,which='both');axs[1].legend(frameon=False,fontsize=6.7,ncol=2)
     save(fig,out,'figure_7_time_space_orders')
+    fig,ax=plt.subplots(figsize=(4.3,2.8),layout='constrained')
+    for case,mode in MODES:
+        vals=sorted((f for f in fits if f['case']==case and f['mode']==mode),key=lambda f:f['n'])
+        if len(vals)<2:continue
+        nn=np.array([v['n'] for v in vals]);yy=np.array([abs(v['omega_dt0_relative_error']) for v in vals])
+        ax.plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
+    ax.plot([48,96,192,384],[.003*(n/48)**-2 for n in (48,96,192,384)],':',
+            color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
+    ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks([48,96,192,384],['48','96','192','384'])
+    ax.set(xlabel='$N_1$',ylabel=r'$|\omega(\Delta t\to0)/\omega_{\rm lin}-1|$',
+           title='Spatial phase error after time extrapolation')
+    ax.grid(alpha=.15,which='both');ax.legend(frameon=False,fontsize=6.5,ncol=2)
+    save(fig,out,'figure_7b_phase_spatial')
 
 def plot_slices(out):
-    src=HERE/'slices_strong_fast_n192.npz'
-    if not src.exists():return
+    src=next((HERE/f'slices_strong_fast_n{n}.npz' for n in (384,192)
+              if (HERE/f'slices_strong_fast_n{n}.npz').exists()),None)
+    if src is None:return
     z=np.load(src);setup=json.loads(str(z['setup']))
     lengths=np.array(setup['lengths']);x1=z['x1'];x2=z['x2'];x3=z['x3']
     iy=int(z['y_index']);iz=int(z['z_index'])

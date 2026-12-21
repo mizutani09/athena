@@ -67,6 +67,12 @@ def analyze(path,with_profile):
     file=path/'narechania_oblique3d.hst'
     if not file.exists() or not (path/'complete.txt').exists():return None
     h=np.loadtxt(file,comments='#',ndmin=2)
+    # Athena++ appends to an existing HST file when an incomplete queue run is
+    # repeated from t=0. Use only the final monotone segment, whose run.log
+    # and complete.txt belong to the successful execution.
+    resets=np.flatnonzero(np.diff(h[:,0])<=0)
+    prior_history_rows=int(resets[-1]+1) if len(resets) else 0
+    h=h[prior_history_rows:]
     mode=setup['mode'];kind='ma' if mode=='alfven' else 'rho'
     start={'rho':17,'er':19,'ma':21}[kind]
     q=h[:,start]+1j*h[:,start+1]
@@ -84,6 +90,7 @@ def analyze(path,with_profile):
     total=h[:,9]+h[:,15]
     row={'run':path.name,'case':setup['case'],'mode':mode,'n':setup['n'],
          'cfl':setup['cfl'],'mean_dt':t[-1]/cycles if cycles else np.median(h[:,1]),
+         'prior_history_rows':prior_history_rows,
          'cycles':cycles,
          'n_times':len(t),'time_final':t[-1],
          'gamma_ref':-s_ref.real,'gamma_num':-s_fit.real,

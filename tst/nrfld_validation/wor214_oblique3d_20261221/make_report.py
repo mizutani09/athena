@@ -21,10 +21,15 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,required=True);ap.add_argument('--out',type=Path,default=HERE/'results')
     a=ap.parse_args();summary=read_csv(a.root/'summary.csv');fits=read_csv(a.out/'time_extrapolated.csv')
     mainrows=[r for r in summary if r['run']==f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl0.2"]
-    high=max([int(r['n']) for r in mainrows if r['case']=='strong' and r['mode']=='fast'] or [0])
+    high=max([int(r['n']) for r in mainrows] or [0])
+    p192=[float(r['time_order_p']) for r in fits if int(r['n'])==192 and
+          r['case'] in ('strong','weak') and r['mode'] in ('fast','slow') and
+          r['time_order_p'] not in ('','nan')]
+    time_result=(f'{min(p192):.3f}–{max(p192):.3f}' if p192 else '集計中')
     quality={key:max([float(r[key]) for r in mainrows] or [float('nan')]) for key in ('mass_drift','total_energy_drift','divb_max','fgmres_max_relative_residual')}
     failed=sum(int(r['newton_failed']) for r in mainrows)
     tr=''
+    qualityrows=''
     for case,mode in MODES:
         vals=sorted((r for r in mainrows if r['case']==case and r['mode']==mode),key=lambda x:int(x['n']))
         if not vals:continue
@@ -34,6 +39,7 @@ def main():
         else:
             damping=fmt(r['gamma_num'])+' / '+fmt(r['gamma_ref']);error=fmt(100*float(r['gamma_rel_error']),'.2f')+'%'
         tr+=f"<tr><td>{case} {mode}</td><td>{r['n']}</td><td>{damping}</td><td>{error}</td><td>{fmt(100*float(r['omega_rel_error']),'.2f')}%</td><td>{fmt(r['mean_dt'])}</td></tr>"
+        qualityrows+=f"<tr><td>{case} {mode}</td><td>{r['n']}</td><td>{fmt(r['mass_drift'],'.2e')}</td><td>{fmt(r['total_energy_drift'],'.2e')}</td><td>{fmt(r['divb_max'],'.2e')}</td><td>{r['newton_failed']}</td><td>{fmt(r['fgmres_max_relative_residual'],'.2e')}</td></tr>"
     time_order_rows=''
     for case,mode in MODES[:4]:
         vals=sorted((r for r in fits if r['case']==case and r['mode']==mode and int(r['n_dt'])>=3),key=lambda x:int(x['n']))
@@ -48,10 +54,10 @@ def main():
         orderrows+=f'<tr><td>{case} {mode}</td><td>{", ".join(map(str,n))}</td><td>{fmt(order,".2f")}</td><td>{fmt(err[-1],".3g")}</td></tr>'
     fig=lambda name,cap:image(a.out,name,cap)
     body=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 3D斜め伝播 RMHD wave</title>
-<style>body{{font-family:"Noto Sans JP","Yu Gothic","DejaVu Sans",sans-serif;max-width:1150px;margin:2.2rem auto;padding:0 1.3rem;color:#17212b;line-height:1.72}}h1{{font-size:1.9rem}}h2{{margin-top:2.4rem;border-bottom:2px solid #dae4ed;padding-bottom:.25rem}}.lead{{font-size:1.08rem;color:#35475a}}.note{{background:#edf4f9;border-left:4px solid #0072B2;padding:.8rem 1rem}}.warn{{background:#fff3e6;border-left:4px solid #D55E00;padding:.8rem 1rem}}figure{{margin:1.2rem 0 2rem}}figure img{{width:100%;max-width:1040px;height:auto;border:1px solid #e7edf2}}figcaption{{font-size:.88rem;color:#425469}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{border-bottom:1px solid #dce4ea;padding:.35rem .5rem;text-align:right}}td:first-child,th:first-child{{text-align:left}}.eq{{font-family:"STIX Two Math","Cambria Math",serif;display:block;background:#f5f8fb;padding:.8rem 1rem;overflow-x:auto}}code{{background:#f2f5f7;padding:.1em .25em}}a{{color:#00639c}}</style></head><body>
+<style>body{{font-family:"Noto Sans JP","Yu Gothic","DejaVu Sans",sans-serif;max-width:1150px;margin:2.2rem auto;padding:0 1.3rem;color:#17212b;line-height:1.72}}h1{{font-size:1.9rem}}h2{{margin-top:2.4rem;border-bottom:2px solid #dae4ed;padding-bottom:.25rem}}.lead{{font-size:1.08rem;color:#35475a}}.note{{background:#edf4f9;border-left:4px solid #0072B2;padding:.8rem 1rem}}.warn{{background:#fff3e6;border-left:4px solid #D55E00;padding:.8rem 1rem}}figure{{margin:1.2rem 0 2rem}}figure img{{width:100%;max-width:1040px;height:auto;border:1px solid #e7edf2}}figcaption{{font-size:.88rem;color:#425469}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{border-bottom:1px solid #dce4ea;padding:.35rem .5rem;text-align:right;overflow-wrap:anywhere}}td:first-child,th:first-child{{text-align:left}}.eq{{font-family:"STIX Two Math","Cambria Math",serif;display:block;background:#f5f8fb;padding:.8rem 1rem;overflow-x:auto}}code{{background:#f2f5f7;padding:.1em .25em}}a{{color:#00639c}}</style></head><body>
 <h1>WOR-214：3D斜め伝播 Radiative MHD wave 検証</h1>
 <p class="lead"><a href="https://arxiv.org/html/2503.02764v1">Narechania et al. (2025)</a>の強輻射・弱輻射パラメータで、fast/slow各2条件とAlfvén対照を、一様な3D周期箱で独立線形固有modeとして励起する。高解像度の試験と時間・空間誤差の分離を目的とする。</p>
-<p class="note">この報告は得られたrunを自動集計する。現在、主系列の最大完了解像度は <strong>N₁={high}</strong>。表の値と図は完了した計算だけを含む。論文への採用は著者判断。</p>
+<p class="note">この報告は得られたrunを自動集計する。現在、主系列で少なくとも1条件が完了した最大解像度は <strong>N₁={high}</strong>。N₁=192で4つのmagnetosonic modeから実測した減衰率の時間次数は <strong>{time_result}</strong>。表の値と図は完了した計算だけを含む。論文への採用は著者判断。</p>
 <h2>1. なぜ3Dで試すか</h2><p>既存WOR-214は波がx₁方向だけに変化するため、磁場は斜めでも空間微分は1方向だった。ここでは<strong>波の位相がx₁,x₂,x₃すべてで変化</strong>し、流体輸送、CT磁場更新、FLD拡散の3方向を同時に確認する。WOR-216の斜めFourier試験から周期適合とセル平均の扱いを再利用し、refinementは含めない。</p>
 <h2>2. 幾何と線形参照</h2><p>長方形の箱は L=(√14, √14/2, √14/3)、整数Fourier番号は(1,1,1)。したがって物理的な波数は k=2π(1,2,3)/√14、|k|=2πで、既存1D試験と同じ波長・理論固有振動数を保つ。各軸のセル数は (N₁,N₁/2,N₁/3) として立方セルにする。波方向の実効セル数は Nλ=N₁/√14。</p>
 <div class="eq">eₖ=(1,2,3)/√14, &nbsp; eₜ=(1,1,−1)/√3, &nbsp; eₐ=eₖ×eₜ=(−5,4,−1)/√42;<br>B₀=B∥eₖ+B⊥eₜ, &nbsp; B∥=B⊥, &nbsp; ∠(B₀,k)=45°.</div>
@@ -81,8 +87,13 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <tr><td>元の波方向・面内磁場 [G]</td><td>330.14, 330.14</td><td>同左</td></tr>
 <tr><td>κₚ=κᵣ [cm² g⁻¹]</td><td>0.4</td><td>同左</td></tr>
 <tr><td>1波長の光学的厚さ κᵣρ₀λ</td><td>1000</td><td>同左</td></tr></table>
-<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。</p>
-<p>各物理量を Re[ε q̂ exp(i k·x)] で初期化し、ε=10⁻⁵を標準とする。面磁場は平面波の<strong>面平均</strong>で与え、離散divBが丸め誤差で消える。保存量と輻射エネルギーにはセル平均のsinc因子を掛ける。3D Fourier係数を履歴へ出力し、密度（Alfvénは横運動量）の係数から log振幅の傾きと位相の傾きを求める。</p>
+<table><tr><th>N₁</th><th>3D grid</th><th>総セル数</th><th>1波長あたりの実効セル数 Nλ</th></tr>
+<tr><td>48</td><td>48×24×16</td><td>18,432</td><td>12.8</td></tr>
+<tr><td>96</td><td>96×48×32</td><td>147,456</td><td>25.7</td></tr>
+<tr><td>192</td><td>192×96×64</td><td>1,179,648</td><td>51.3</td></tr>
+<tr><td>384</td><td>384×192×128</td><td>9,437,184</td><td>102.6</td></tr></table>
+<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。全方向周期境界。MeshBlockはN₁=48で8³、それ以上で16³とする。RK2輸送、空間2次再構成、HLLD-FLD、mixed-frame on、NewtonとFGMRESの相対許容誤差は各10⁻⁸。標準CFLは0.2で、時間次数の検査には0.1と0.05も用いる。</p>
+<p>各物理量を Re[ε q̂ exp(i k·x)] で初期化し、ε=10⁻⁵を標準とする。面磁場は平面波の<strong>面平均</strong>で与え、離散divBが丸め誤差で消える。保存量と輻射エネルギーにはセル平均のsinc因子を掛ける。strong fastのN₁=48 pilotではε=10⁻⁵と10⁻⁶の減衰率の相対差が約8.5×10⁻⁷であり、有限振幅の影響はこの試験の格子誤差より十分小さい。3D Fourier係数を履歴へ出力し、密度（Alfvénは横運動量）の係数から log振幅の傾きと位相の傾きを求める。</p>
 <div class="eq">q̂(t)/q̂(0)=exp[−Γt−iωᵣt], &nbsp; Γ=−Re(s), &nbsp; cph=ωᵣ/|k|;<br>ΔΓ=Γnum−Γlin, &nbsp; Δω=ωnum−ωlin.</div>
 <p>原論文は境界駆動・空間減衰（実ω、複素k）。本試験は周期初期値・時間減衰（実k、複素ω）であり、原論文の空間減衰長を同じ数値として比較しない。連続駆動と流入境界の影響を除き、1つの固有modeの時間発展を直接測れる。</p>
 <h2>4. 空間分布とFourier時系列</h2>{fig('figure_2_profiles','Figure 2. fast/slowの密度・輻射エネルギー分布。灰点線の初期profileは固定し、最終時刻の線形参照と数値解を重ねる。')}{fig('figure_3_alfven_profile','Figure 3. Alfvén横速度・横磁場の初期、理論最終、数値最終profile。')}{fig('figure_4_fourier_time','Figure 4. fast/slowのFourier振幅（片対数）と理論位相からのずれ（片対数）。')}
@@ -93,13 +104,19 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 3D中心差分のFourier固有値: −DΣᵢ[2sin(kᵢh/2)/h]² = −D|k|² +(Dh²/12)Σᵢkᵢ⁴ + O(h⁴)<br>
 後退Eulerの実効固有値: (1/Δt) log[(1−Δt s)⁻¹] = s +(Δt/2)s² + O(Δt²)</div>
 <p>最初の式はFLD拡散の空間誤差が滑らかな波で2次になる理由を示す。後退Eulerの式は時間1次の項が残る理由を示す。実際のRMHD更新は輸送・熱交換・拡散の結合とCTを含むため、これらの係数や符号をそのまま全体の誤差へ当てはめない。初期磁場を面平均してセル中心へ戻す際の固有ベクトルのずれもO(h²)であり、Figure 8で実測する。</p>
-{fig('figure_7_time_space_orders','Figure 7. 固定格子でのΔt依存性と、時間外挿後の空間誤差。2点だけの外挿は時間次数の実証に使わない。')}
+{fig('figure_7_time_space_orders','Figure 7. 固定格子でのΔt依存性と、時間外挿後の減衰率誤差。2点だけの外挿は時間次数の実証に使わない。')}
+{fig('figure_7b_phase_spatial','Figure 7b. 時間外挿後の位相周波数誤差。減衰率だけに依存しない空間収束性の確認。')}<p>fastの粗い格子では位相誤差が単調に減らない。誤差項の相殺または前漸近域の可能性があるため、N₁=48を含む単一のべき乗fitで位相の形式次数を決めない。</p>
 <table><tr><th>mode</th><th>固定N₁</th><th>実測時間次数</th><th>Δt点数</th></tr>{time_order_rows}</table>
 <table><tr><th>mode</th><th>時間外挿のN₁</th><th>空間誤差の見かけの次数</th><th>最高N₁の外挿誤差</th></tr>{orderrows}</table>
+<p>上表の減衰率残差は粗い格子を含めると約3次に見える。これは<strong>空間離散化全体が3次になった証拠ではない</strong>。減衰率は複素固有値の実部という一つの観測量で、2次の複数の誤差項が相殺されたり、前漸近域の格子が傾きを変えたりする。位相と固有vectorの混入量も併せて確認し、2次の形式精度を超える主張はしない。</p>
 <p class="warn">時間1次の判定には固定N₁で少なくとも3つの実測Δtが必要。空間2次の判定には複数N₁の時間外挿値に加え、線形領域、初期化誤差、solver許容誤差が十分小さいことを確認する。標準CFL系列のN⁻²や、CFL∝N⁻¹系列のN⁻²だけでは両者を分離できない。</p>
 {fig('figure_8_mode_purity','Figure 8. 初期Fourier係数を8固有modeに分解した混入量。面磁場のCT整合性と初期単一modeの純度を示す。')}
-<h2>7. 保存性・再現性・制約</h2><p>標準CFL主系列の最大値：質量相対drift <strong>{fmt(quality['mass_drift'])}</strong>、全エネルギー相対drift <strong>{fmt(quality['total_energy_drift'])}</strong>、|divB|最大 <strong>{fmt(quality['divb_max'])}</strong>、FGMRES相対残差最大 <strong>{fmt(quality['fgmres_max_relative_residual'])}</strong>、Newton失敗 <strong>{failed}</strong>件。divBは面磁場の差分をセル幅で割ったcode単位で、格子幅を含む値である。</p><p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>
-<p>XD raw: <code>/work/mizutaniks/wor214_oblique3d_20261221/runs/</code><br>解析CSV・図・HTML: <code>{esc(a.out)}</code><br>独立線形参照: <code>../wor214_narechania_20261211/narechania_reference.py</code>。計算は検証専用PGenと独立worktreeで行い、production solver・default・論文TeXを変更していない。継承元にあった無関係のstage_diagnostics guard差分は、論文固定commitとの同一PGen・同一toolchain比較でbinary SHAと履歴が一致し、初期/最終HDF配列もbitwise一致した。詳細は <code>PINNED_SOURCE_PARITY.md</code>。</p>
+<h2>7. 保存性・再現性・制約</h2><p>標準CFL主系列の最大値：質量相対drift <strong>{fmt(quality['mass_drift'])}</strong>、全エネルギー相対drift <strong>{fmt(quality['total_energy_drift'])}</strong>、|divB|最大 <strong>{fmt(quality['divb_max'])}</strong>、FGMRES相対残差最大 <strong>{fmt(quality['fgmres_max_relative_residual'])}</strong>、Newton失敗 <strong>{failed}</strong>件。divBは面磁場の差分をセル幅で割ったcode単位で、格子幅を含む値である。</p>
+<table><tr><th>条件</th><th>N₁</th><th>質量drift</th><th>全E drift</th><th>|divB| max</th><th>Newton失敗</th><th>FGMRES残差max</th></tr>{qualityrows}</table>
+<p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>
+<p>XD raw: <code>/work/mizutaniks/wor214_oblique3d_20261221/runs/</code><br>解析CSV・図・HTML: <code>{esc(a.out)}</code><br>独立線形参照: <code>../wor214_narechania_20261211/narechania_reference.py</code>。計算は検証専用PGenと独立worktreeで行い、production solver・default・論文TeXを変更していない。</p>
+<table><tr><th>provenance</th><th>値</th></tr><tr><td>論文固定FLD source commit</td><td>54494e9ee31c8abf87e2a7b9429748516383dd5d</td></tr><tr><td>3D検証PGen SHA256</td><td>db55cf363bde6a330bea97d7d57b0196c984bfc55fa2700795c56ca801935b70</td></tr><tr><td>XD binary SHA256</td><td>4e2c4e844ac463d3ca813aa6312b46549b5e32c73e1ea43449ebead393d4d539</td></tr></table>
+<p>継承元にあった無関係のstage_diagnostics guard差分は、論文固定commitとの同一PGen・同一toolchain比較でbinary SHAと履歴が一致し、初期/最終HDF配列もbitwise一致した。詳細は <code>PINNED_SOURCE_PARITY.md</code>。</p>
 <h2>8. 論文への候補</h2><p>主図の候補は、4条件の物理減衰率誤差と位相誤差の解像度依存性（Figure 5）、時間外挿による時間1次・空間2次の分離（Figure 7）。3D固有の確認として、2方向の断面図（Figure 1b）と初期mode混入の収束（Figure 8）を補助図にできる。Alfvénの位相誤差（Figure 6右）は輻射減衰を持たない対照として適している。最終的な採用・組み合わせは著者と共同研究者の判断に委ねる。</p>
 </body></html>'''
     a.out.mkdir(parents=True,exist_ok=True)

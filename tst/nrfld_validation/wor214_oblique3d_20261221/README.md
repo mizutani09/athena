@@ -21,3 +21,26 @@ differences from a continuum cell average and must be checked through an
 amplitude pilot.
 
 This is a verification-only PGen; production FLD and defaults are untouched.
+
+## Rebuilding the analysis and figures
+
+The XD raw runs live at
+`/work/mizutaniks/wor214_oblique3d_20261221/runs/`. Compact CSVs and
+`setup.json` are mirrored locally at
+`/home/kosuke/simulation/wor214_oblique3d_runs_20261221/`.
+From the root of this worktree, with Python 3, NumPy, SciPy, Matplotlib,
+and h5py available:
+
+```sh
+python3 tst/nrfld_validation/wor214_oblique3d_20261221/mode_purity.py /home/kosuke/simulation/wor214_oblique3d_runs_20261221
+python3 tst/nrfld_validation/wor214_oblique3d_20261221/make_figures.py --root /home/kosuke/simulation/wor214_oblique3d_runs_20261221
+python3 tst/nrfld_validation/wor214_oblique3d_20261221/make_report.py --root /home/kosuke/simulation/wor214_oblique3d_runs_20261221
+```
+
+`make_figures.py` writes publication-style PDF, SVG and PNG variants and a
+`time_extrapolated.csv`; `make_report.py` embeds PNGs into a standalone
+Japanese HTML file. `analyze.py` runs on XD against the raw HDF/HST/logs and
+generates `runs/summary.csv`, per-run `fourier_timeseries.csv`, and profile
+CSVs. `export_slices.py` extracts two perpendicular 3D cuts used in Figure 1b.
+See `RUN_LEDGER.md` for job IDs and cancellations, and
+`PINNED_SOURCE_PARITY.md` for the pinned FLD source check.
