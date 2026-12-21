@@ -116,6 +116,21 @@ Switching off tangential reconstruction from c21850 in independent job 369749
 also failed at c21867 with final total max `0.999553`. Tangential
 reconstruction alone is not a sufficient explanation or workaround.
 
+The agreed endpoint is the first accepted state with peak density above
+`1e-2 g/cm3`, at restart cycle **21859**. A short, isolated replay of the
+protected c21850 checkpoint to c21859 (M-test-a job 369771) completed in
+3m32s: nine ordinary Newton convergences, zero backup, maximum final NR
+max norm `9.13324e-6`, opacity-domain counters zero, accepted Tmin
+`13.99751433 K`, Jeans minimum `32.2297`. The final HST reports
+`rho_max=1.0026743407e-2 g/cm3`, `Tmax=25437.24 K`. Completed restart
+SHA256 `d32c1a601b6a4f70bef66a603151b730869d906d946fa13b284856778b8d586a`;
+endpoint HDF SHA256
+`547788917e5f9efd83b74350bb0da1bb884c103f5f254a7e7fb793657e83af78`.
+Independent endpoint Poisson defect/source RMS is `4.11716e-13`.
+The complete run summary and c21859 radial profile are under local
+`/home/kosuke/simulation/test/wor231_gravity_restart_20261218/summary_20261222/`.
+No later continuation is part of this accepted target result.
+
 The c21850 HDF has peak density `9.53236e-3 g/cm3` and peak temperature
 `24994.53 K`, with an inner dense/hot region and stronger infall outside.
 Its independent Poisson defect/source RMS is `4.17125e-13`. The radial plot
