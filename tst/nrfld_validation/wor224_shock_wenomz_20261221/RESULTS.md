@@ -37,6 +37,7 @@ The first multi-case launcher received an external SIGTERM while the initial WEN
 ## Figures, data, and decision
 
 - `results/mach2_n256_four_methods.pdf` and `.png`: full gas/radiation temperature and shock zoom/density comparison against BVP point curves.
+- `results/mach2_n256_shock_zoom_five_methods.pdf` and `.png`: author-review zoom of the shock region for PLM, classical PPM (`3`), PPM-fast (`3f`), WENO-Z, and WENO-MZ. The gas-temperature peak panel also marks cell-averaged BVP values. Regenerate from saved profile CSVs with `plot_mach2_shock_zoom.py`; no simulation is rerun.
 - `results/mach2_n256_errors_and_time.pdf` and `.png`: cell-average BVP error near the shock, radiation precursor error, and the late maximum-temperature change. Lines connect saved cell centers or HST samples directly; no spline is applied to numerical results.
 - `results/mach2_n256_metrics.csv`, `mach2_n256_profiles.csv`, and `mach2_n256_cell_average_error.csv`: exact numeric data for the four requested methods. `mach2_n256_classical_ppm_control.csv` and `_profile.csv` contain the auxiliary paper-method control. `run_manifest.json` identifies raw runs, source/binary/input hashes, and pilot completion.
 - `inputs/`, `run_matrix.py`, and `analyze_mach2.py`: exact inputs and regeneration scripts. Raw run directory: `/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/`.
