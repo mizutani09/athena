@@ -170,12 +170,45 @@ def plot_alfven(root,out,summary):
     for ax,yy,title,ylabel,p in ((axs[0],amp,'(a) Amplitude after one period',r'$|A(T)/A(0)-1|$',3),
                                 (axs[1],phi,'(b) Phase after one period',r'$|\Delta\phi(T)|/2\pi$',2)):
         ax.plot(nn,yy,'o-',ms=3.4,color='#0072B2',label='Athena++')
-        ax.plot(nn,yy[0]*(nn/nn[0])**-p,'--',lw=1,color='#777777',label=f'$N_1^{{-{p}}}$ guide')
+        ax.plot(nn,yy[-1]*(nn/nn[-1])**-p,'--',lw=1,color='#777777',label=f'$N_1^{{-{p}}}$ guide')
         ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks(nn,[str(x) for x in nn])
         ax.set(xlabel='$N_1$',ylabel=ylabel,title=title);ax.grid(alpha=.15,which='both')
     axs[0].legend(frameon=False,fontsize=7)
     axs[1].legend(frameon=False,fontsize=7)
     save(fig,out,'figure_6_alfven_control')
+
+def plot_paper_candidate(out,summary):
+    """The two observables that most directly test FLD damping and 3D MHD."""
+    data=[r for r in summary if valid(r) and abs(float(r['cfl'])-.2)<1e-6]
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.7),layout='constrained')
+    for case,mode in MODES:
+        vals=sorted((r for r in data if r['case']==case and r['mode']==mode),
+                    key=lambda x:int(x['n']))
+        if not vals:continue
+        nn=np.array([int(r['n']) for r in vals])
+        yy=np.array([abs(float(r['gamma_rel_error'])) for r in vals])
+        axs[0].plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
+    alf=sorted((r for r in data if r['mode']=='alfven'),key=lambda x:int(x['n']))
+    if alf:
+        nn=np.array([int(r['n']) for r in alf])
+        yy=np.array([abs(float(r['phase_final_error_rad']))/(2*np.pi) for r in alf])
+        axs[1].plot(nn,yy,'-o',ms=3,color='#0072B2',label='Athena++')
+        axs[1].plot(nn,yy[-1]*(nn/nn[-1])**-2,'--',lw=1,color='#777777',
+                    label='$N_1^{-2}$ guide')
+    guide=np.array([48,96,192,384])
+    axs[0].plot(guide,.5*(guide/48)**-1,'--',lw=1,color='#777777',
+                label='$N_1^{-1}$ guide')
+    for ax in axs:
+        ax.set_xscale('log',base=2);ax.set_yscale('log')
+        ax.set_xticks(guide,[str(n) for n in guide]);ax.set_xlabel('$N_1$')
+        ax.grid(alpha=.15,which='both')
+    axs[0].set(ylabel=r'$|\Gamma_{\rm num}/\Gamma_{\rm lin}-1|$',
+               title='(a) Radiative magnetosonic damping')
+    axs[1].set(ylabel=r'$|\Delta\phi_{\rm A}(T)|/2\pi$',
+               title=r'(b) Alfvén phase, $\Gamma_{\rm A}=0$')
+    axs[0].legend(frameon=False,fontsize=6.5,ncol=2)
+    axs[1].legend(frameon=False,fontsize=6.7)
+    save(fig,out,'paper_candidate_3d_convergence')
 
 def plot_alfven_time(root,out):
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.6),layout='constrained')
@@ -327,6 +360,7 @@ def main():
     plot_times(a.root,a.out)
     plot_convergence(a.root,a.out,summary)
     plot_alfven(a.root,a.out,summary)
+    plot_paper_candidate(a.out,summary)
     plot_alfven_time(a.root,a.out)
     plot_orders(a.root,a.out,summary)
     plot_purity(a.root,a.out)

@@ -99,9 +99,12 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <h2>4. 空間分布とFourier時系列</h2>{fig('figure_2_profiles','Figure 2. fast/slowの密度・輻射エネルギー分布。灰点線の初期profileは固定し、最終時刻の線形参照と数値解を重ねる。')}{fig('figure_3_alfven_profile','Figure 3. Alfvén横速度・横磁場の初期、理論最終、数値最終profile。')}{fig('figure_4_fourier_time','Figure 4. fast/slowのFourier振幅（片対数）と理論位相からのずれ（片対数）。')}
 <h2>5. 位相速度と減衰率</h2><table><tr><th>条件</th><th>N₁</th><th>Γnum / Γlin</th><th>減衰率相対誤差</th><th>周波数相対誤差</th><th>平均Δt</th></tr>{tr}</table>
 <p>32³の立方箱pilotは実効解像度が低く、物理減衰に比べて数値減衰が大きかった。主張に用いるのは長方形箱の収束系列。位相誤差と減衰誤差は別々に表示する。Alfvénの減衰率は理論値が0なので、相対減衰率は定義せず、振幅の1からのずれと位相誤差を示す。</p>
+<p>標準CFLのN₁=192→384における減衰率誤差の見かけの次数は、strong/weakのfast/slowで約1.05–1.34である。固定CFLではΔtも格子幅に比例するので、これは時間1次の誤差が残る場合と整合する。空間だけの次数として解釈しない。</p>
 {fig('figure_5_convergence','Figure 5. 標準CFL系列の減衰率・周波数誤差。ここでの傾きは時間誤差と空間誤差を含む。')}{fig('figure_6_alfven_control','Figure 6. Alfvénの1周期後の相対振幅ずれと位相誤差。')}{fig('figure_6b_alfven_time','Figure 6b. Alfvénの振幅の1からのずれと位相誤差の時間発展。')}
 <p>AlfvénのN₁=192→384では、1周期後の振幅偏差は約3.05次、位相誤差は約1.92次で減る。輻射の一次摂動と物理的な輻射減衰がないため、振幅偏差は数値的な散逸である。位相の2次は3D輸送・CTの空間精度と整合する。振幅と位相は複素固有値の別成分であり、観測される次数が異なってよい。</p>
-<h2>6. 時間1次と空間2次をどう分けるか</h2><p>陽的RK2輸送に対し、全step後のFLD陰的更新には後退Euler型の時間誤差がある。固定CFLでは Δt∝Δx となるため、減衰率誤差の見かけの傾きは空間次数だけを示さない。同じN₁でCFLを0.2,0.1,0.05へ変え、実際の平均Δtを確認して Γnum(Δt)=Γ₀+aΔt+… を検査する。各N₁の時間外挿Γ₀を独立の線形Γと比較し、残差がN₁⁻²に近づくか評価する。</p><div class="eq">連続拡散固有値: −D|k|²<br>
+<h2>6. 時間1次と空間2次をどう分けるか</h2><p>陽的RK2輸送に対し、全step後のFLD陰的更新には後退Euler型の時間誤差がある。固定CFLでは Δt∝Δx となるため、減衰率誤差の見かけの傾きは空間次数だけを示さない。同じN₁でCFLを0.2,0.1,0.05へ変え、実際の平均Δtを確認して Γnum(Δt)=Γ₀+aΔt+… を検査する。各N₁の時間外挿Γ₀を独立の線形Γと比較する。</p><div class="eq">誤差の先頭項: e ≃ aΔt + bh² + …, &nbsp; Δt ≃ CFL·h/v<br>
+固定CFL: e ≃ a' N₁⁻¹ + b' N₁⁻²; &nbsp; CFL∝N₁⁻¹: e ≃ (a''+b')N₁⁻²<br>
+連続拡散固有値: −D|k|²<br>
 3D中心差分のFourier固有値: −DΣᵢ[2sin(kᵢh/2)/h]² = −D|k|² +(Dh²/12)Σᵢkᵢ⁴ + O(h⁴)<br>
 後退Eulerの実効固有値: (1/Δt) log[(1−Δt s)⁻¹] = s +(Δt/2)s² + O(Δt²)</div>
 <p>最初の式はFLD拡散の空間誤差が滑らかな波で2次になる理由を示す。後退Eulerの式は時間1次の項が残る理由を示す。実際のRMHD更新は輸送・熱交換・拡散の結合とCTを含むため、これらの係数や符号をそのまま全体の誤差へ当てはめない。初期磁場を面平均してセル中心へ戻す際の固有ベクトルのずれもO(h²)であり、Figure 8で実測する。</p>
@@ -114,11 +117,12 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 {fig('figure_8_mode_purity','Figure 8. 初期Fourier係数を8固有modeに分解した混入量。面磁場のCT整合性と初期単一modeの純度を示す。')}<p>4つのmagnetosonic modeで、初期の不要mode混入量はN₁=192から384へ約1/4になった。これは斜め3Dセル・面平均初期化の2次収束を直接確認する。ただし初期化だけの検査なので、時間発展後の複素固有値誤差の次数とは区別する。</p>
 <h2>7. 保存性・再現性・制約</h2><p>標準CFL主系列の最大値：質量相対drift <strong>{fmt(quality['mass_drift'])}</strong>、全エネルギー相対drift <strong>{fmt(quality['total_energy_drift'])}</strong>、|divB|最大 <strong>{fmt(quality['divb_max'])}</strong>、FGMRES相対残差最大 <strong>{fmt(quality['fgmres_max_relative_residual'])}</strong>、Newton失敗 <strong>{failed}</strong>件。divBは面磁場の差分をセル幅で割ったcode単位で、格子幅を含む値である。</p>
 <table><tr><th>条件</th><th>N₁</th><th>質量drift</th><th>全E drift</th><th>|divB| max</th><th>Newton失敗</th><th>FGMRES残差max</th></tr>{qualityrows}</table>
-<p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>
+<p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。<a href="summary.csv">全run集計CSV</a>、<a href="mode_purity.csv">初期mode純度CSV</a>、<a href="time_extrapolated.csv">時間外挿CSV</a>、<a href="compact_analysis_data.tar.gz">入力・Fourier履歴・profileの小容量archive</a>を本HTMLと同じフォルダに置く。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはXDのrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>
 <p>XD raw: <code>/work/mizutaniks/wor214_oblique3d_20261221/runs/</code><br>解析CSV・図・HTML: <code>{esc(a.out)}</code><br>独立線形参照: <code>../wor214_narechania_20261211/narechania_reference.py</code>。計算は検証専用PGenと独立worktreeで行い、production solver・default・論文TeXを変更していない。</p>
-<table><tr><th>provenance</th><th>値</th></tr><tr><td>論文固定FLD source commit</td><td>54494e9ee31c8abf87e2a7b9429748516383dd5d</td></tr><tr><td>3D検証PGen SHA256</td><td>db55cf363bde6a330bea97d7d57b0196c984bfc55fa2700795c56ca801935b70</td></tr><tr><td>XD binary SHA256</td><td>4e2c4e844ac463d3ca813aa6312b46549b5e32c73e1ea43449ebead393d4d539</td></tr></table>
+<table><tr><th>provenance</th><th>値</th></tr><tr><td>論文固定FLD source commit</td><td>54494e9ee31c8abf87e2a7b9429748516383dd5d</td></tr><tr><td>論文固定FLD src tree</td><td>62db17d416cd7f2e733b134d95f939a7c33746cf</td></tr><tr><td>3D検証PGen SHA256</td><td>db55cf363bde6a330bea97d7d57b0196c984bfc55fa2700795c56ca801935b70</td></tr><tr><td>XD binary SHA256</td><td>4e2c4e844ac463d3ca813aa6312b46549b5e32c73e1ea43449ebead393d4d539</td></tr></table>
 <p>継承元にあった無関係のstage_diagnostics guard差分は、論文固定commitとの同一PGen・同一toolchain比較でbinary SHAと履歴が一致し、初期/最終HDF配列もbitwise一致した。詳細は <code>PINNED_SOURCE_PARITY.md</code>。</p>
-<h2>8. 論文への候補</h2><p>主図の候補は、4条件の物理減衰率誤差と位相誤差の解像度依存性（Figure 5）、時間外挿による時間1次・空間2次の分離（Figure 7）。3D固有の確認として、2方向の断面図（Figure 1b）と初期mode混入の収束（Figure 8）を補助図にできる。Alfvénの位相誤差（Figure 6右）は輻射減衰を持たない対照として適している。最終的な採用・組み合わせは著者と共同研究者の判断に委ねる。</p>
+<h2>8. 論文への候補</h2><p>主図の候補は、4条件の物理減衰率誤差と輻射減衰を持たないAlfvén位相誤差を組にした下図。これが「輻射の物理減衰を再現し、3D磁気波の空間位相も収束する」という目的に最も直結する。時間次数の根拠にはFigure 7を添える。3D固有の確認として、2方向の断面図（Figure 1b）と初期mode混入の収束（Figure 8）を補助図にできる。最終的な採用・組み合わせは著者と共同研究者の判断に委ねる。</p>
+{fig('paper_candidate_3d_convergence','論文Figure候補。左は4つのradiative fast/slow modeの物理減衰率誤差、右は物理的な輻射減衰がないAlfvénの位相誤差。標準CFL系列のため左は時間と空間の誤差を含む。')}
 </body></html>'''
     a.out.mkdir(parents=True,exist_ok=True)
     dest=a.out/'WOR214_3D_oblique_RMHD_wave_report.html';dest.write_text(body)

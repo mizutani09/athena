@@ -42,5 +42,8 @@ python3 tst/nrfld_validation/wor214_oblique3d_20261221/make_report.py --root /ho
 Japanese HTML file. `analyze.py` runs on XD against the raw HDF/HST/logs and
 generates `runs/summary.csv`, per-run `fourier_timeseries.csv`, and profile
 CSVs. `export_slices.py` extracts two perpendicular 3D cuts used in Figure 1b.
+`package_data.py --root <local-mirror>` copies the summary and mode-purity
+CSVs next to the figures, and archives the setup, input, Fourier history and
+profile CSVs for every completed run in `results/compact_analysis_data.tar.gz`.
 See `RUN_LEDGER.md` for job IDs and cancellations, and
 `PINNED_SOURCE_PARITY.md` for the pinned FLD source check.
