@@ -103,6 +103,27 @@ does not solve the new stall. Its last accepted state is not proposed as a
 continuation point. Cell-level total-energy residual diagnostics are needed
 before modifying the solver or restarting the long calculation.
 
+An independent logging-only instrumented reproduction, job 369747, located
+the maximum total-energy residual cell at c21867: rank 55, gid 7211,
+AMR level 23, `(x,y,z)=(0.00277162,0.00241399,0.01081824) AU`, cell width
+`0.000178814 AU`, with a coarser neighbor on its `+y` face. At the final
+**unaccepted** Newton trial this cell had normalized total defect `0.999553`,
+`rho=1.1255e-4 g/cm3`, gas energy `6.5815e16` code units (old `2.9365e13`),
+and radiation energy at the `1e-20` code floor (old `1.0477e10`). The
+interfacial location and drastic trial-state exchange require term-by-term
+flux/source and floor-clipping diagnosis; they do not establish a cause yet.
+Switching off tangential reconstruction from c21850 in independent job 369749
+also failed at c21867 with final total max `0.999553`. Tangential
+reconstruction alone is not a sufficient explanation or workaround.
+
+The c21850 HDF has peak density `9.53236e-3 g/cm3` and peak temperature
+`24994.53 K`, with an inner dense/hot region and stronger infall outside.
+Its independent Poisson defect/source RMS is `4.17125e-13`. The radial plot
+and CSV are in the local `c21867_structure/` report directory. This is a
+second-core **formation candidate**, requiring 3D shock and time-persistence
+checks before a definitive claim. The old runner's `0.04 g/cm3` and `40000 K`
+marker is a conservative output trigger, not a physical onset definition.
+
 The extended-precision effect depends on `long double` having more mantissa
 bits than `Real`, as on the tested XD x86 toolchain. This is a focused
 regression for the guarded collapse input, including cold ambient gas and the
