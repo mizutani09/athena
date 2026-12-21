@@ -46,6 +46,7 @@ No production source, restart, job or main branch was modified.
 | 369548 | Candidate, c21670 restart from 369546, 20 cycles | PASS, c21690, 5m36s | 0; 21 converged records, max final norm `8.1233e-6` | `rho_max=3.14650985e-3 g/cm3`, `Tmax=16833.62 K`, Jeans min `27.7635`, Poisson defect/source `3.4187e-13`, accepted Tmin `13.99751444 K`, opacity counters 0, gas mass relative change `4.082e-10`; Slurm step MaxRSS `38684684 KiB` |
 | 369550 | Original binary, initial input, 5 cycles | PASS, c5, 10s | 0 | opacity counters 0 |
 | 369551 | Candidate binary, identical initial input, 5 cycles | PASS, c5, 9s | 0 | opacity counters 0 |
+| 369552 | Candidate, c21690 restart from 369548, `mesh/numlevel=22`, 40 cycles | PASS, c21730, 9m50s | 0; 40 converged trials, max final norm `7.5938e-6` | `rho_max=4.37510218e-3 g/cm3`, `Tmax=19012.06 K`, Jeans min `32.0695`, Poisson defect/source `5.2502e-13`, accepted Tmin `13.99751440 K`, opacity counters 0, gas mass relative change `6.038e-10`; Slurm step MaxRSS `48349728 KiB` |
 
 In the initial pair, the maximum relative differences over stored samples were
 `7.634e-13` in peak density, `2.429e-10` in peak temperature, and
@@ -55,6 +56,15 @@ the independent nearest-root-plus-diagnostic-gate reference differed by at
 most `2.465e-14` in peak density, `3.442e-14` in peak temperature, and
 `4.44e-16` in gas mass at matched physical times. The candidate uses the
 original strict gate and never enters its backup path.
+
+The c21690→21730 test used completed c21690 restart SHA256
+`48db9c702eb894d084cf4fc5d633fe6f1932ac34895716f40db2190594c89c07`.
+Its completed c21730 restart SHA256 is
+`9cd7422ddca5b04a83544e6c35ab1d5439cf98bdbf5a5eb4d92df345b68963ac`.
+The HDF at the accepted endpoint was independently audited. The three
+successive late tests cover 100 cycles from the original protected c21630
+restart without a Newton backup. This is a local continuation test, not a
+long-duration production collapse or a proof of convergence at later density.
 
 The extended-precision effect depends on `long double` having more mantissa
 bits than `Real`, as on the tested XD x86 toolchain. This is a focused
