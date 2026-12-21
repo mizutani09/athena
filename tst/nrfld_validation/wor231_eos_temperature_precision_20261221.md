@@ -47,6 +47,7 @@ No production source, restart, job or main branch was modified.
 | 369550 | Original binary, initial input, 5 cycles | PASS, c5, 10s | 0 | opacity counters 0 |
 | 369551 | Candidate binary, identical initial input, 5 cycles | PASS, c5, 9s | 0 | opacity counters 0 |
 | 369552 | Candidate, c21690 restart from 369548, `mesh/numlevel=22`, 40 cycles | PASS, c21730, 9m50s | 0; 40 converged trials, max final norm `7.5938e-6` | `rho_max=4.37510218e-3 g/cm3`, `Tmax=19012.06 K`, Jeans min `32.0695`, Poisson defect/source `5.2502e-13`, accepted Tmin `13.99751440 K`, opacity counters 0, gas mass relative change `6.038e-10`; Slurm step MaxRSS `48349728 KiB` |
+| 369579 | Candidate, c21730 restart from 369552, `mesh/numlevel=23`, 100 cycles, one Athena process | PASS, c21830, 22m02s | 0; 100 converged trials, max final norm `9.9255e-6` | `rho_max=8.49693744e-3 g/cm3`, `Tmax=24018.18 K`, minimum Jeans over 101 samples `32.0012`, accepted Tmin `13.99751434 K`, opacity counters 0, gas mass relative change `1.315e-9`; Slurm step MaxRSS `39973708 KiB` |
 
 In the initial pair, the maximum relative differences over stored samples were
 `7.634e-13` in peak density, `2.429e-10` in peak temperature, and
@@ -65,6 +66,18 @@ The HDF at the accepted endpoint was independently audited. The three
 successive late tests cover 100 cycles from the original protected c21630
 restart without a Newton backup. This is a local continuation test, not a
 long-duration production collapse or a proof of convergence at later density.
+
+Job 369579 started from c21730 restart SHA256
+`9cd7422ddca5b04a83544e6c35ab1d5439cf98bdbf5a5eb4d92df345b68963ac`.
+The completed c21830 restart SHA256 is
+`a6681bf1d182d1f0df6078fea119c863de0db4c6431f08f6a54d1ef8911fe191`.
+Its most recent stored HDF is **c21825**, five cycles before the final restart;
+the independent Poisson defect/source ratio on that HDF is `4.4470e-13`.
+Endpoint c21830 density, temperature, Jeans and mass above come from the HST,
+not the c21825 HDF. The MG driver emitted slow-convergence warnings, but its
+reported final gravity defects were approximately `1e-13`; the independently
+audited c21825 Poisson defect remains small. The complete source-to-endpoint
+candidate continuation now spans 200 cycles from the original c21630 restart.
 
 The extended-precision effect depends on `long double` having more mantissa
 bits than `Real`, as on the tested XD x86 toolchain. This is a focused
