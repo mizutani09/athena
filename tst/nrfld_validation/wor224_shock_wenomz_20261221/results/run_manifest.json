@@ -1,0 +1,150 @@
+{
+  "reference_sha256": "ae0b0ae9aeb47beeb986739e00235e9a519c791be7c2678aeb5d49f0eaa2b835",
+  "raw_run_root": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221",
+  "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+  "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+  "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+  "cases": {
+    "plm": {
+      "pilot100": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_plm_pilot100",
+        "complete": true,
+        "method": "plm",
+        "mode": "pilot100",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "d21c560633337f553824d80d0d30b2103fa800ab2ce5819a69b7af7007da5099",
+        "mpi_ranks": 8,
+        "wall_time_s": 2.0377207590499893,
+        "exit_code": 0
+      },
+      "full": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_plm_full",
+        "complete": true,
+        "method": "plm",
+        "mode": "full",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "b357f8061b544028940af21220946cc672e0625f53f6e7f7be885302c45aa420",
+        "mpi_ranks": 8,
+        "wall_time_s": 213.48245565302204,
+        "exit_code": 0
+      }
+    },
+    "ppm3f": {
+      "pilot100": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_ppm3f_pilot100",
+        "complete": true,
+        "method": "ppm3f",
+        "mode": "pilot100",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "ffc3f84523af20a34bd8372abf47229dc819bf3cdf666f4dc3b0cc8a616b4e66",
+        "mpi_ranks": 8,
+        "wall_time_s": 1.95042668399401,
+        "exit_code": 0
+      },
+      "full": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_ppm3f_full",
+        "complete": true,
+        "method": "ppm3f",
+        "mode": "full",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "d9130b76735184dc28b1869a3ecc93d0e6e28a0eaec4eebcca5365aec5af3793",
+        "mpi_ranks": 8,
+        "wall_time_s": 241.96898026100826,
+        "exit_code": 0
+      }
+    },
+    "wenoz": {
+      "pilot100": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_wenoz_pilot100",
+        "complete": true,
+        "method": "wenoz",
+        "mode": "pilot100",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "9729735186c01c5d4bf16606a79946c25ab1abaebb501ed2a57cffd0bd230996",
+        "mpi_ranks": 8,
+        "wall_time_s": 1.9746631949674338,
+        "exit_code": 0
+      },
+      "full": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_wenoz_full",
+        "complete": true,
+        "method": "wenoz",
+        "mode": "full",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "5793832ea84cfa5235045dccda1be2ff1df6bfc1c0a10f47de9cc9cd72e49873",
+        "mpi_ranks": 8,
+        "wall_time_s": 210.69992082100362,
+        "exit_code": 0
+      }
+    },
+    "wenomz": {
+      "pilot100": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_wenomz_pilot100",
+        "complete": true,
+        "method": "wenomz",
+        "mode": "pilot100",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "95de7fed370d8a7a80d218fa2df5c43f2800537db09eceb5c919526c01d70da7",
+        "mpi_ranks": 8,
+        "wall_time_s": 2.2382960099494085,
+        "exit_code": 0
+      },
+      "full": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_wenomz_full",
+        "complete": true,
+        "method": "wenomz",
+        "mode": "full",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "006673d1efab616ff2609be47f8eab0c7f9a96fd05560d161c15120805735b4e",
+        "mpi_ranks": 8,
+        "wall_time_s": 216.1766969599994,
+        "exit_code": 0
+      }
+    },
+    "ppm3": {
+      "pilot100": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_ppm3_pilot100",
+        "complete": true,
+        "method": "ppm3",
+        "mode": "pilot100",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "b3f1bc3380a31fcc11ba0e8f91e3364a0f3138bc3384389a6c5f6f2175d1cd32",
+        "mpi_ranks": 8,
+        "wall_time_s": 2.29503099701833,
+        "exit_code": 0
+      },
+      "full": {
+        "path": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_ppm3_full",
+        "complete": true,
+        "method": "ppm3",
+        "mode": "full",
+        "source_commit": "6f77460754c5fc642af61a4bfd87415340de71c3",
+        "src_tree": "496ec9e92483946e26b319bac72d81449b4a1792",
+        "binary_sha256": "df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9",
+        "input_sha256": "3ae84eb5978f7f2688372445374d395306f677982b12bd109cc7a12544cf1104",
+        "mpi_ranks": 8,
+        "wall_time_s": 241.92001330596395,
+        "exit_code": 0
+      }
+    }
+  },
+  "excluded_partial_run": "/home/kosuke/simulation/wor224_shock_wenomz_runs_20261221/n256_wenoz_full_interrupted_session"
+}

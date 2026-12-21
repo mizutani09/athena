@@ -1,0 +1,8 @@
+Build receipt, 2026-12-21
+Source commit: 6f77460754c5fc642af61a4bfd87415340de71c3
+src/ tree: 496ec9e92483946e26b319bac72d81449b4a1792
+Configure: python3 configure.py --prob=nrfld_radiative_shock --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi --nghost=3
+Build: make -j 12
+Binary SHA-256: df354061ee4c7b8d786cde08cfe1e2d9829572043fcce5ba333fa5f96cadacb9
+Compiler: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Local execution: 8 MPI ranks per run, sequential launches, /usr/bin/time -v receipt per run
