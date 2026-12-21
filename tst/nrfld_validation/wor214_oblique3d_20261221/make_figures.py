@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Figures for the periodic oblique 3D RMHD eigenmode test."""
+import argparse,csv,json,math
+from pathlib import Path
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+HERE=Path(__file__).resolve().parent
+MODES=(('strong','fast'),('strong','slow'),('weak','fast'),('weak','slow'))
+COLORS={('strong','fast'):'#0072B2',('strong','slow'):'#D55E00',
+        ('weak','fast'):'#009E73',('weak','slow'):'#CC79A7'}
+NCOLORS={48:'#D55E00',96:'#E69F00',192:'#56B4E9',384:'#0072B2'}
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.5,
+                     'axes.labelsize':9,'axes.titlesize':9,'legend.fontsize':7.4,
+                     'xtick.labelsize':8,'ytick.labelsize':8,
+                     'lines.linewidth':1.7,'axes.spines.top':False,
+                     'axes.spines.right':False,'pdf.fonttype':42,
+                     'svg.fonttype':'none','savefig.dpi':300})
+
+def save(fig,out,name):
+    out.mkdir(parents=True,exist_ok=True)
+    for ext in ('pdf','png','svg'):
+        fig.savefig(out/f'{name}.{ext}',bbox_inches='tight')
+    plt.close(fig)
+
+def rows(path):
+    return list(csv.DictReader(path.open()))
+
+def get(root,case,mode,n,cfl=.2):
+    d=root/f'rect_{case}_{mode}_n{n}_cfl{cfl:g}'
+    return d if (d/'complete.txt').exists() else None
+
+def profile(d,tag):
+    return rows(d/f'profile_{tag}.csv')
+
+def field_profile(data,name,ea=None):
+    if name=='uA':return np.array([sum(float(r[f'vel{i+1}'])*ea[i] for i in range(3)) for r in data])
+    if name=='BA':return np.array([sum(float(r[f'Bcc{i+1}'])*ea[i] for i in range(3)) for r in data])
+    return np.array([float(r[name]) for r in data])
+
+def plot_geometry(out):
+    from mpl_toolkits.mplot3d import Axes3D  # noqa
+    ek=np.array((1,2,3))/np.sqrt(14)
+    et=np.array((1,1,-1))/np.sqrt(3)
+    ea=np.cross(ek,et)
+    B=(ek+et)/np.sqrt(2)
+    fig=plt.figure(figsize=(5.4,4.0),layout='constrained')
+    ax=fig.add_subplot(111,projection='3d')
+    for vec,col,label in ((ek,'#0072B2',r'$\hat{\bf k}$'),(B,'#D55E00',r'$\hat{\bf B}_0$'),
+                          (et,'#009E73',r'$\hat{\bf e}_t$'),(ea,'#CC79A7',r'$\hat{\bf e}_A$')):
+        ax.quiver(0,0,0,*vec,color=col,linewidth=2.2,arrow_length_ratio=.12,label=label)
+    ax.set(xlim=(-.9,1.0),ylim=(-.9,1.0),zlim=(-.9,1.0),xlabel='$x_1$',ylabel='$x_2$',zlabel='$x_3$')
+    ax.set_box_aspect((1,1,1));ax.view_init(elev=24,azim=-61)
+    ax.legend(frameon=False,loc='upper left',bbox_to_anchor=(0.0,.98))
+    save(fig,out,'figure_1_geometry')
+
+def plot_profiles(root,out):
+    available=[n for n in (48,96,192,384) if all(get(root,c,m,n) and
+                    (get(root,c,m,n)/'profile_final.csv').exists() for c,m in MODES)]
+    if not available:return None
+    n=max(available)
+    fig,axs=plt.subplots(4,2,figsize=(7.15,7.4),layout='constrained',sharex=True)
+    for ri,(case,mode) in enumerate(MODES):
+        d=get(root,case,mode,n);setup=json.loads((d/'setup.json').read_text())
+        ini=profile(d,'initial');fin=profile(d,'final')
+        phase=np.array([float(r['phase']) for r in fin])
+        tref=float(fin[0]['time']);s=complex(*setup['s_physical'])*setup['time_unit_s']
+        full=np.prod(np.sinc(np.array((1/n,2/n,3/n))))
+        for ci,(key,var,sym) in enumerate((('rho','rho',r'$\delta\rho$'),('er','Er',r'$\delta E_r$'))):
+            ax=axs[ri,ci];yi=field_profile(ini,var);yf=field_profile(fin,var)
+            background=yi.mean();scale=max(abs(yi-background))
+            eigen=complex(*setup['coefficients'][key])
+            ref=setup['amplitude']*full*np.real(eigen*np.exp(s*tref+2j*np.pi*phase))
+            ax.plot(phase,(yi-background)/scale,color='#80858A',ls=':',lw=1.3,label='initial')
+            ax.plot(phase,ref/scale,color='black',ls='--',lw=1.45,label='linear theory')
+            ax.plot(phase,(yf-background)/scale,color=COLORS[(case,mode)],lw=1.6,label='Athena++')
+            ax.axhline(0,color='#bbbbbb',lw=.55)
+            ax.set(ylabel=sym+'/ initial peak',title=f'({chr(97+ri*2+ci)}) {case} {mode}: {var}')
+            ax.grid(alpha=.15)
+    axs[0,0].legend(frameon=False,ncol=3,fontsize=6.8)
+    for ax in axs[-1]:ax.set_xlabel('phase $\\boldsymbol{k}\\cdot\\boldsymbol{x}/2\\pi$ mod 1')
+    fig.suptitle(f'Oblique 3D eigenmode profiles, $N_1={n}$, final time = one wave period',fontsize=10)
+    save(fig,out,'figure_2_profiles')
+    d=get(root,'strong','alfven',n)
+    if d and (d/'profile_final.csv').exists():
+        setup=json.loads((d/'setup.json').read_text());ea=np.array(setup['basis']['ea'])
+        ini=profile(d,'initial');fin=profile(d,'final');phase=np.array([float(r['phase']) for r in fin])
+        s=complex(*setup['s_physical'])*setup['time_unit_s'];tref=float(fin[0]['time'])
+        full=np.prod(np.sinc(np.array((1/n,2/n,3/n))))
+        coeff=setup['coefficients']
+        u=np.dot(np.array([complex(*coeff[f'u{i+1}']) for i in range(3)]),ea)
+        b=np.dot(np.array([complex(*coeff[f'db{i+1}']) for i in range(3)]),ea)
+        fig,axs=plt.subplots(1,2,figsize=(7.15,2.7),layout='constrained')
+        for ax,var,c,sym in zip(axs,('uA','BA'),(u,b),(r'$\delta u_A$',r'$\delta B_A$')):
+            yi=field_profile(ini,var,ea);yf=field_profile(fin,var,ea)
+            background=yi.mean();scale=max(abs(yi-background))
+            ref=setup['amplitude']*full*np.real(c*np.exp(s*tref+2j*np.pi*phase))
+            ax.plot(phase,(yi-background)/scale,':',color='#80858A',label='initial')
+            ax.plot(phase,ref/scale,'--',color='black',label='linear theory')
+            ax.plot(phase,(yf-background)/scale,color='#0072B2',label='Athena++')
+            ax.set(xlabel='wave phase',ylabel=sym+'/ initial peak');ax.grid(alpha=.15)
+        axs[0].legend(frameon=False,fontsize=7)
+        save(fig,out,'figure_3_alfven_profile')
+    return n
+
+def plot_times(root,out):
+    fig,axs=plt.subplots(4,2,figsize=(7.15,7.5),layout='constrained',sharex=True)
+    for ri,(case,mode) in enumerate(MODES):
+        axa,axp=axs[ri]
+        anyrun=False
+        for n in (48,96,192,384):
+            d=get(root,case,mode,n)
+            if not d or not (d/'fourier_timeseries.csv').exists():continue
+            data=rows(d/'fourier_timeseries.csv');setup=json.loads((d/'setup.json').read_text())
+            x=np.array([float(r['time']) for r in data])/setup['period_code']
+            amp=np.array([float(r['amplitude_ratio']) for r in data])
+            err=np.array([float(r['phase_relative_rad']) for r in data])
+            axa.plot(x,amp,color=NCOLORS[n],marker='o',ms=2.2,markevery=max(1,len(x)//12),label=f'$N_1={n}$')
+            axp.plot(x,abs(err)/(2*np.pi),color=NCOLORS[n],marker='o',ms=2.2,markevery=max(1,len(x)//12))
+            anyrun=True
+        if not anyrun:continue
+        d=get(root,case,mode,min(n for n in (48,96,192,384) if get(root,case,mode,n)))
+        setup=json.loads((d/'setup.json').read_text());s=complex(*setup['s_physical'])*setup['time_unit_s']
+        x=np.linspace(0,1,200)
+        axa.plot(x,np.exp(s.real*setup['period_code']*x),'k--',lw=1.25,label='linear theory')
+        axa.set_yscale('log');axp.set_yscale('log')
+        axa.set(ylabel=r'$|\hat q(t)/\hat q(0)|$',title=f'({chr(97+2*ri)}) {case} {mode}: Fourier amplitude')
+        axp.set(ylabel=r'$|\Delta\phi|/2\pi$',title=f'({chr(98+2*ri)}) {case} {mode}: phase error')
+        axa.grid(alpha=.15,which='both');axp.grid(alpha=.15,which='both')
+    axs[0,0].legend(frameon=False,fontsize=6.8,ncol=2)
+    for ax in axs[-1]:ax.set_xlabel('time / linear wave period')
+    save(fig,out,'figure_4_fourier_time')
+
+def valid(r):
+    return r['run']==f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl{float(r['cfl']):g}"
+
+def plot_convergence(root,out,summary):
+    data=[r for r in summary if valid(r) and abs(float(r['cfl'])-.2)<1e-6]
+    if not data:return
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.7),layout='constrained')
+    for case,mode in MODES:
+        vals=sorted((r for r in data if r['case']==case and r['mode']==mode),key=lambda x:int(x['n']))
+        if not vals:continue
+        nn=np.array([int(r['n']) for r in vals]);col=COLORS[(case,mode)]
+        axs[0].plot(nn,[abs(float(r['gamma_rel_error'])) for r in vals],'-o',ms=3,color=col,label=f'{case} {mode}')
+        axs[1].plot(nn,[abs(float(r['omega_rel_error'])) for r in vals],'-o',ms=3,color=col,label=f'{case} {mode}')
+    guide=np.array([48,96,192,384])
+    axs[0].plot(guide,.5*(guide/48)**-1,'--',lw=1,color='#777777',label='$N_1^{-1}$ guide')
+    axs[0].plot(guide,.5*(guide/48)**-2,':',lw=1.3,color='#777777',label='$N_1^{-2}$ guide')
+    axs[1].plot(guide,.005*(guide/48)**-1,'--',lw=1,color='#777777')
+    axs[1].plot(guide,.005*(guide/48)**-2,':',lw=1.3,color='#777777')
+    for ax in axs:
+        ax.set_xscale('log',base=2);ax.set_yscale('log')
+        ax.set_xticks(guide,[str(x) for x in guide]);ax.set_xlabel('$N_1$ (effective $N_\\lambda=N_1/\\sqrt{14}$)')
+        ax.grid(alpha=.15,which='both')
+    axs[0].set(ylabel=r'$|\Gamma_{\rm num}/\Gamma_{\rm lin}-1|$',title='(a) Physical damping rate')
+    axs[1].set(ylabel=r'$|\omega_{\rm num}/\omega_{\rm lin}-1|$',title='(b) Phase frequency')
+    axs[0].legend(frameon=False,fontsize=6.5,ncol=2)
+    save(fig,out,'figure_5_convergence')
+
+def plot_alfven(root,out,summary):
+    vals=sorted((r for r in summary if valid(r) and r['mode']=='alfven' and
+                 abs(float(r['cfl'])-.2)<1e-6),key=lambda x:int(x['n']))
+    if not vals:return
+    nn=np.array([int(r['n']) for r in vals]);amp=np.array([abs(float(r['amplitude_final_ratio'])-1) for r in vals]);
+    phi=np.array([abs(float(r['phase_final_error_rad']))/(2*np.pi) for r in vals])
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.55),layout='constrained')
+    for ax,yy,title,ylabel in ((axs[0],amp,'(a) Amplitude after one period',r'$|A(T)/A(0)-1|$'),
+                              (axs[1],phi,'(b) Phase after one period',r'$|\Delta\phi(T)|/2\pi$')):
+        ax.plot(nn,yy,'o-',ms=3.4,color='#0072B2',label='Athena++')
+        ax.plot(nn,yy[0]*(nn/nn[0])**-2,'--',lw=1,color='#777777',label='$N_1^{-2}$ guide')
+        ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks(nn,[str(x) for x in nn])
+        ax.set(xlabel='$N_1$',ylabel=ylabel,title=title);ax.grid(alpha=.15,which='both')
+    axs[0].legend(frameon=False,fontsize=7)
+    save(fig,out,'figure_6_alfven_control')
+
+def plot_orders(root,out,summary):
+    data=[r for r in summary if valid(r) and r['mode']!='alfven']
+    fits=[]
+    for case,mode in MODES:
+        for n in (48,96,192,384):
+            vals=sorted((r for r in data if r['case']==case and r['mode']==mode and int(r['n'])==n),
+                        key=lambda r:float(r['mean_dt']))
+            if len(vals)<2:continue
+            dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
+            ref=float(vals[0]['gamma_ref'])
+            slope,inter=np.polyfit(dt,g,1)
+            fits.append({'case':case,'mode':mode,'n':n,'n_dt':len(vals),'slope':slope,
+                         'gamma_dt0':inter,'gamma_ref':ref,'dt0_relative_error':inter/ref-1,
+                         'min_dt':dt.min(),'max_dt':dt.max()})
+    if fits:
+        with (out/'time_extrapolated.csv').open('w',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=fits[0]);w.writeheader();w.writerows(fits)
+    if not fits:return
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
+    for n,col in ((48,'#D55E00'),(96,'#E69F00'),(192,'#56B4E9'),(384,'#0072B2')):
+        vals=sorted((r for r in data if r['case']=='strong' and r['mode']=='fast' and int(r['n'])==n),key=lambda r:float(r['mean_dt']))
+        if len(vals)<2:continue
+        dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
+        fit=next(f for f in fits if f['case']=='strong' and f['mode']=='fast' and f['n']==n)
+        axs[0].plot(dt,g,'o',ms=3.5,color=col,label=f'$N_1={n}$')
+        xx=np.linspace(0,dt.max(),30);axs[0].plot(xx,fit['gamma_dt0']+fit['slope']*xx,'-',color=col,lw=1.2)
+    axs[0].axhline(float(data[0]['gamma_ref']),color='black',ls='--',lw=1,label='linear theory')
+    axs[0].set(xlabel='measured mean $\\Delta t$',ylabel='$\\Gamma_{\\rm num}$',title='(a) Fixed-grid timestep dependence')
+    axs[0].grid(alpha=.15);axs[0].legend(frameon=False,fontsize=6.7,ncol=2)
+    for case,mode in MODES:
+        vals=sorted((f for f in fits if f['case']==case and f['mode']==mode),key=lambda f:f['n'])
+        if len(vals)<2:continue
+        nn=np.array([v['n'] for v in vals]);yy=np.array([abs(v['dt0_relative_error']) for v in vals])
+        axs[1].plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
+    axs[1].plot([48,96,192,384],[.5*(n/48)**-2 for n in (48,96,192,384)],':',color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
+    axs[1].set_xscale('log',base=2);axs[1].set_yscale('log');axs[1].set_xticks([48,96,192,384],['48','96','192','384'])
+    axs[1].set(xlabel='$N_1$',ylabel=r'$|\Gamma(\Delta t\to0)/\Gamma_{\rm lin}-1|$',title='(b) Spatial error after time extrapolation')
+    axs[1].grid(alpha=.15,which='both');axs[1].legend(frameon=False,fontsize=6.7,ncol=2)
+    save(fig,out,'figure_7_time_space_orders')
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,default=HERE/'results')
+    a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    summary=rows(a.root/'summary.csv')
+    plot_geometry(a.out)
+    high=plot_profiles(a.root,a.out)
+    plot_times(a.root,a.out)
+    plot_convergence(a.root,a.out,summary)
+    plot_alfven(a.root,a.out,summary)
+    plot_orders(a.root,a.out,summary)
+    print('profile N',high,'figures',len(list(a.out.glob('*.pdf'))))
+if __name__=='__main__':main()
