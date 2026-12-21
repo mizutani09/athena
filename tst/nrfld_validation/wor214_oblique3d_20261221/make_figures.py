@@ -279,7 +279,7 @@ def plot_orders(root,out,summary):
     if fits:
         with (out/'time_extrapolated.csv').open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=fits[0],lineterminator='\n');w.writeheader();w.writerows(fits)
-    if not fits:return
+    if not fits:return []
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
     for n,col,marker in ((48,'#D55E00','s'),(96,'#E69F00','o')):
         vals=sorted((r for r in data if r['case']=='strong' and r['mode']=='fast' and int(r['n'])==n),key=lambda r:float(r['mean_dt']))
@@ -323,6 +323,52 @@ def plot_orders(root,out,summary):
            title='Spatial phase error after time extrapolation')
     ax.grid(alpha=.15,which='both');ax.legend(frameon=False,fontsize=6.5,ncol=2)
     save(fig,out,'figure_7b_phase_spatial')
+    return fits
+
+def plot_highres_orders(out,summary,fits):
+    """Paper candidate: fixed-grid time order and time-extrapolated spatial error."""
+    if not all(any(f['case']==case and f['mode']==mode and f['n']==768 and
+                   f['n_dt']>=3 for f in fits) for case,mode in MODES):
+        return
+    data=[r for r in summary if valid(r)]
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
+    for case,mode in MODES:
+        fit=next(f for f in fits if f['case']==case and f['mode']==mode and f['n']==768)
+        vals=sorted((r for r in data if r['case']==case and r['mode']==mode and
+                     int(r['n'])==768),key=lambda r:float(r['mean_dt']))
+        dt=np.array([float(r['mean_dt']) for r in vals])
+        excess=np.array([abs(float(r['gamma_num'])-fit['gamma_dt0'])/fit['gamma_ref'] for r in vals])
+        axs[0].plot(dt,excess,'-o',ms=3.2,color=COLORS[(case,mode)],
+                    label=f'{case} {mode} ($p={fit["time_order_p"]:.2f}$)')
+        sfits=sorted((f for f in fits if f['case']==case and f['mode']==mode and
+                      f['n']>=192 and f['n_dt']>=2),key=lambda f:f['n'])
+        n=np.array([f['n'] for f in sfits])
+        err=np.array([abs(f['dt0_relative_error']) for f in sfits])
+        axs[1].plot(n,err,'-',lw=1.2,color=COLORS[(case,mode)],
+                    label=f'{case} {mode}')
+        for f,x,y in zip(sfits,n,err):
+            axs[1].plot(x,y,'o',ms=4,color=COLORS[(case,mode)],
+                        markerfacecolor=COLORS[(case,mode)] if f['n_dt']>=3 else 'white')
+    guide_dt=np.array(axs[0].lines[0].get_xdata())
+    anchor=np.array(axs[0].lines[0].get_ydata())[0]
+    axs[0].plot(guide_dt,anchor*(guide_dt/guide_dt[0]),'k--',lw=1,
+                label=r'$Delta t^1$ guide')
+    sf=next(f for f in fits if f['case']=='strong' and f['mode']=='fast' and f['n']==768)
+    guide_n=np.array([192,384,768,1536])
+    axs[1].plot(guide_n,abs(sf['dt0_relative_error'])*(guide_n/768)**-2,
+                'k--',lw=1,label=r'$N_1^{-2}$ guide')
+    for ax in axs:
+        ax.set_xscale('log',base=2);ax.set_yscale('log');ax.grid(alpha=.15,which='both')
+    axs[0].set(xlabel=r'measured mean $Delta t$ at $N_1=768$',
+               ylabel=r'$|\Gamma(\Delta t)-\Gamma_0|/\Gamma_{\rm lin}$',
+               title='(a) Fixed-grid time error')
+    axs[1].set(xlabel=r'$N_1$',
+               ylabel=r'$|\Gamma_0/\Gamma_{\rm lin}-1|$',
+               title='(b) Spatial residual after time extrapolation')
+    axs[1].set_xticks(guide_n,[str(n) for n in guide_n])
+    axs[0].legend(frameon=False,fontsize=6.0,ncol=1)
+    axs[1].legend(frameon=False,fontsize=6.0,ncol=2)
+    save(fig,out,'paper_candidate_3d_magnetosonic_orders')
 
 def plot_slices(out):
     src=next((HERE/f'slices_strong_fast_n{n}.npz' for n in (384,192)
@@ -381,7 +427,8 @@ def main():
     plot_alfven(a.root,a.out,summary)
     plot_paper_candidate(a.out,summary)
     plot_alfven_time(a.root,a.out)
-    plot_orders(a.root,a.out,summary)
+    fits=plot_orders(a.root,a.out,summary)
+    plot_highres_orders(a.out,summary,fits)
     plot_purity(a.root,a.out)
     print('profile N',high,'figures',len(list(a.out.glob('*.pdf'))))
 if __name__=='__main__':main()

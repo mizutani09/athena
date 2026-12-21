@@ -10,8 +10,20 @@ XD root: `/work/mizutaniks/wor214_oblique3d_20261221/`. This extends the complet
 ## Proposed measurement series
 
 - `N1=768`, grid `(768,384,256)`, `32^3` MeshBlocks: strong/weak × fast/slow, CFL `0.2, 0.1, 0.05`. The 12 runs are listed in `runlist_768.txt` on XD and execute sequentially in one eight-node `M-large-a` job 369782. This fixed-grid three-step series measures the time order, then permits `dt -> 0` extrapolation for spatial error.
-- `N1=1536`, grid `(1536,768,512)`, `64^3` MeshBlocks: all four magnetosonic modes at CFL `0.2`, and both fast modes at CFL `0.1`. Strong fast CFL `0.2,0.1` then strong slow CFL `0.2` are listed in `runlist_1536_a.txt` and submitted as 20-node `M-large-a` job 369785. Weak fast CFL `0.2,0.1` then weak slow CFL `0.2` are listed in `runlist_1536_b.txt` and submitted as 20-node `M-large-a` job 369786. Both jobs were pending at submission due the user's existing concurrent-job QoS limit. Two-step extrapolation for the fast modes assumes the time-one result established at lower resolution; it does not independently measure time order at `N1=1536`. The slow modes at this resolution have only a constant-CFL value until further runs are justified by actual timing.
+- `N1=1536`, grid `(1536,768,512)`, `64^3` MeshBlocks: all four magnetosonic modes at CFL `0.2`, and both fast modes at CFL `0.1`. Strong fast CFL `0.2,0.1` then strong slow CFL `0.2` are listed in `runlist_1536_a.txt` and submitted as 21-node, 2304-rank `M-large-a` job 369794. Weak fast CFL `0.2,0.1` then weak slow CFL `0.2` are listed in `runlist_1536_b.txt` and submitted as 21-node, 2304-rank `M-large-a` job 369795. The first 20-node jobs 369785/369786 were cancelled before start: 2304 MeshBlocks on 2240 ranks would put a second block on only 64 ranks, increasing global step time. Both replacement jobs were pending at submission due the user's existing concurrent-job QoS limit. Two-step extrapolation for the fast modes assumes the time-one result established at lower resolution; it does not independently measure time order at `N1=1536`. The slow modes at this resolution have only a constant-CFL value until further runs are justified by actual timing.
 
 `prepare.py` now accepts `--meshblock` and `--hdf-count`; defaults reproduce the prior input. At `N1=768`, the CFL 0.2 run in each mode writes initial/final HDF for profiles and the other CFL runs write HST only. At `N1=1536`, HST is the raw Fourier history and no HDF is requested to keep I/O manageable. The `analyze.py` profile reader accepts either two or five HDF snapshots. Every completed run records its input/setup SHA, source/binary SHA, Slurm metadata, resources, logs, and `complete.txt`; failed runs retain `failed.txt` and logs. The job script is `run_extended.sbatch`.
+
+Dependent job 369796 (`postprocess_extended.sbatch`) runs after all three
+large jobs, reduces every completed HST and builds `extended_compact.tgz`.
+Dependent job 369797 (`postprocess_figures.sbatch`) then generates the
+publication-style figures and a standalone Japanese HTML report under XD
+`results_extended/`, with summary and time-extrapolation CSVs and the compact
+archive. The first figure job 369789 was cancelled while pending to add those
+CSV/archive copies; it did not start. Dependent jobs 369787/369791 were also
+cancelled before start when the 1536 jobs were replaced; the site's Slurm
+submission hook rejected an in-place dependency update. The local worktree report and figures
+must be refreshed from the completed compact archive before the WSL path is
+given as the final high-resolution result.
 
 The existing report and paper candidate figures are not updated until jobs complete and their analysis passes validation. The N-series at constant CFL is a combined spatial/time error; infer time order at fixed `N1` before comparing the extrapolated values across resolution.

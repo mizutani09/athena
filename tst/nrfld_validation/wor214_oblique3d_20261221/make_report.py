@@ -20,6 +20,7 @@ def image(out,name,caption):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,required=True);ap.add_argument('--out',type=Path,default=HERE/'results')
     a=ap.parse_args();summary=read_csv(a.root/'summary.csv');fits=read_csv(a.out/'time_extrapolated.csv')
+    fig=lambda name,cap:image(a.out,name,cap)
     mainrows=[]
     for r in summary:
         if abs(float(r['cfl'])-.2)>1e-8:continue
@@ -36,6 +37,15 @@ def main():
     extension_note=(f'<h2>高解像度拡張</h2><p>N₁≥768 の標準 CFL 完了runを以下に示す。'
                     f'各格子のCFL別runと時間外挿はFigure 7およびCSVを参照。N₁=1536 のslowには時間外挿用の追加CFLがない場合がある。</p>'
                     f'<table><tr><th>条件</th><th>N₁</th><th>Γ相対誤差</th><th>ω相対誤差</th><th>平均Δt</th></tr>{extension_rows}</table>') if extension_rows else ''
+    if high>=768:
+        paper_note=('論文図は、4つのfast/slowについて固定格子での時間誤差と、時間外挿後の空間残差を組にした上の図を優先候補とする。'
+                    'Alfvénは輻射減衰を持たない対照として空間profileとFourier時系列で示し、その収束指数を今回のFLD精度の根拠には使わない。'
+                    '白抜きの外挿点と、CFL系列が不足するslowの最高解像度を明記する。')
+        paper_fig=''
+    else:
+        paper_note=('主図の候補は、4条件の物理減衰率誤差と輻射減衰を持たないAlfvén位相誤差を組にした下図。'
+                    '時間次数の根拠にはFigure 7を添える。最終的な採用は著者判断。')
+        paper_fig=fig('paper_candidate_3d_convergence','論文Figure候補。左は4つのradiative fast/slow modeの物理減衰率誤差、右は物理的な輻射減衰がないAlfvénの位相誤差。標準CFL系列のため左は時間と空間の誤差を含む。')
     p192=[float(r['time_order_p']) for r in fits if int(r['n'])==192 and
           r['case'] in ('strong','weak') and r['mode'] in ('fast','slow') and
           r['time_order_p'] not in ('','nan')]
@@ -66,7 +76,6 @@ def main():
         keep=(err>0)
         order=-np.polyfit(np.log(n[keep]),np.log(err[keep]),1)[0] if keep.sum()>=2 else float('nan')
         orderrows+=f'<tr><td>{case} {mode}</td><td>{", ".join(map(str,n))}</td><td>{fmt(order,".2f")}</td><td>{fmt(err[-1],".3g")}</td></tr>'
-    fig=lambda name,cap:image(a.out,name,cap)
     body=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>WOR-214 3D斜め伝播 RMHD wave</title>
 <style>body{{font-family:"Noto Sans JP","Yu Gothic","DejaVu Sans",sans-serif;max-width:1150px;margin:2.2rem auto;padding:0 1.3rem;color:#17212b;line-height:1.72}}h1{{font-size:1.9rem}}h2{{margin-top:2.4rem;border-bottom:2px solid #dae4ed;padding-bottom:.25rem}}.lead{{font-size:1.08rem;color:#35475a}}.note{{background:#edf4f9;border-left:4px solid #0072B2;padding:.8rem 1rem}}.warn{{background:#fff3e6;border-left:4px solid #D55E00;padding:.8rem 1rem}}figure{{margin:1.2rem 0 2rem}}figure img{{width:100%;max-width:1040px;height:auto;border:1px solid #e7edf2}}figcaption{{font-size:.88rem;color:#425469}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{border-bottom:1px solid #dce4ea;padding:.35rem .5rem;text-align:right;overflow-wrap:anywhere}}td:first-child,th:first-child{{text-align:left}}.eq{{font-family:"STIX Two Math","Cambria Math",serif;display:block;background:#f5f8fb;padding:.8rem 1rem;overflow-x:auto}}code{{background:#f2f5f7;padding:.1em .25em}}a{{color:#00639c}}</style></head><body>
 <h1>WOR-214：3D斜め伝播 Radiative MHD wave 検証</h1>
@@ -126,6 +135,7 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <p>最初の式はFLD拡散の空間誤差が滑らかな波で2次になる理由を示す。後退Eulerの式は時間1次の項が残る理由を示す。実際のRMHD更新は輸送・熱交換・拡散の結合とCTを含むため、これらの係数や符号をそのまま全体の誤差へ当てはめない。初期磁場を面平均してセル中心へ戻す際の固有ベクトルのずれもO(h²)であり、Figure 8で実測する。</p>
 {fig('figure_7_time_space_orders','Figure 7. 固定格子でのΔt依存性と、時間外挿後の減衰率誤差。2点だけの外挿は時間次数の実証に使わない。')}
 {fig('figure_7b_phase_spatial','Figure 7b. 時間外挿後の位相周波数誤差。減衰率だけに依存しない空間収束性の確認。')}<p>fastの粗い格子では位相誤差が単調に減らない。誤差項の相殺または前漸近域の可能性があるため、N₁=48を含む単一のべき乗fitで位相の形式次数を決めない。</p>
+{fig('paper_candidate_3d_magnetosonic_orders','高解像度の論文候補：左はN₁=768を固定した4つのfast/slow減衰率の時間誤差、右は時間外挿後の空間残差。右の白抜き記号は2つの時間刻みだけによる外挿を示す。')}
 <table><tr><th>mode</th><th>固定N₁</th><th>実測時間次数</th><th>Δt点数</th></tr>{time_order_rows}</table>
 <table><tr><th>mode</th><th>時間外挿のN₁</th><th>空間誤差の見かけの次数</th><th>最高N₁の外挿誤差</th></tr>{orderrows}</table>
 <p>最優先のstrong fastでは、N₁=192→384の時間外挿後に減衰率相対誤差が0.505%→0.0928%（約2.44次）、位相周波数相対誤差が0.0549%→0.0155%（約1.83次）に減った。N₁=384の外挿はCFL 0.2と0.05の<strong>2点</strong>からの直線外挿であり、その格子だけで時間次数を再測定したものではない。時間1次はN₁=48,96,192で各3点から独立に検査した。</p>
@@ -139,8 +149,8 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <p>XD raw: <code>/work/mizutaniks/wor214_oblique3d_20261221/runs/</code><br>解析CSV・図・HTML: <code>{esc(a.out)}</code><br>独立線形参照: <code>../wor214_narechania_20261211/narechania_reference.py</code>。計算は検証専用PGenと独立worktreeで行い、production solver・default・論文TeXを変更していない。</p>
 <table><tr><th>provenance</th><th>値</th></tr><tr><td>論文固定FLD source commit</td><td>54494e9ee31c8abf87e2a7b9429748516383dd5d</td></tr><tr><td>論文固定FLD src tree</td><td>62db17d416cd7f2e733b134d95f939a7c33746cf</td></tr><tr><td>3D検証PGen SHA256</td><td>db55cf363bde6a330bea97d7d57b0196c984bfc55fa2700795c56ca801935b70</td></tr><tr><td>XD binary SHA256</td><td>4e2c4e844ac463d3ca813aa6312b46549b5e32c73e1ea43449ebead393d4d539</td></tr></table>
 <p>継承元にあった無関係のstage_diagnostics guard差分は、論文固定commitとの同一PGen・同一toolchain比較でbinary SHAと履歴が一致し、初期/最終HDF配列もbitwise一致した。詳細は <code>PINNED_SOURCE_PARITY.md</code>。</p>
-<h2>8. 論文への候補</h2><p>主図の候補は、4条件の物理減衰率誤差と輻射減衰を持たないAlfvén位相誤差を組にした下図。これが「輻射の物理減衰を再現し、3D磁気波の空間位相も収束する」という目的に最も直結する。時間次数の根拠にはFigure 7を添える。3D固有の確認として、2方向の断面図（Figure 1b）と初期mode混入の収束（Figure 8）を補助図にできる。最終的な採用・組み合わせは著者と共同研究者の判断に委ねる。</p>
-{fig('paper_candidate_3d_convergence','論文Figure候補。左は4つのradiative fast/slow modeの物理減衰率誤差、右は物理的な輻射減衰がないAlfvénの位相誤差。標準CFL系列のため左は時間と空間の誤差を含む。')}
+<h2>8. 論文への候補</h2><p>{paper_note} 3D固有の確認として、2方向の断面図（Figure 1b）と初期mode混入の収束（Figure 8）を補助図にできる。最終的な採用・組み合わせは著者と共同研究者の判断に委ねる。</p>
+{paper_fig}
 </body></html>'''
     a.out.mkdir(parents=True,exist_ok=True)
     dest=a.out/'WOR214_3D_oblique_RMHD_wave_report.html';dest.write_text(body)

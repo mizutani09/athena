@@ -54,8 +54,13 @@ before making claims from an earlier handoff.
 | 369763 | N1=192, 16³ versus 32³ MeshBlock; strong fast and slow sequentially | Completed; two run markers |
 | 369772 | Cubic N=64, 32³ and 64³ MeshBlocks sequentially versus 16³ baseline | Completed; two run markers |
 | 369782 | N1=768, four fast/slow conditions × CFL 0.2/0.1/0.05, one eight-node allocation | Pending, QoS limit |
-| 369785 | N1=1536, strong fast CFL 0.2/0.1 and strong slow CFL 0.2, one 20-node allocation | Pending, QoS limit |
-| 369786 | N1=1536, weak fast CFL 0.2/0.1 and weak slow CFL 0.2, one 20-node allocation | Pending, QoS limit |
+| 369785, 369786 | First 20-node N1=1536 submissions | Cancelled while pending; replaced to balance 2304 blocks across 2304 ranks |
+| 369794 | N1=1536, strong fast CFL 0.2/0.1 and strong slow CFL 0.2, one 21-node allocation | Pending, QoS limit |
+| 369795 | N1=1536, weak fast CFL 0.2/0.1 and weak slow CFL 0.2, one 21-node allocation | Pending, QoS limit |
+| 369787, 369791 | Earlier dependent reduction and figure jobs | Cancelled while pending after replacement of 1536 jobs |
+| 369789 | Initial dependent figure job | Cancelled before start to add CSV/archive packaging; no computation |
+| 369796 | After all high-resolution jobs: reduce completed HST runs to CSV and compact archive | Pending dependency |
+| 369797 | After 369796: generate figures and standalone Japanese HTML | Pending dependency |
 
 All extension jobs use the same pinned binary and PGen hashes checked by
 `run_extended.sbatch`. These entries are a submission ledger, not a claim that
