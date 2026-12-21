@@ -96,7 +96,7 @@ def analyze(path,with_profile):
          'mass_drift':max(abs(h[:,2]/h[0,2]-1)),
          'total_energy_drift':max(abs(total/total[0]-1)),
          'divb_max':max(h[:,16]),'tlim':setup['tlim'],
-         'newton_failed':len(re.findall(r'\[NR\] status=(?!converged)',log)),
+         'newton_failed':sum(x not in ('converged','dt_zero_initialization') for x in re.findall(r'\[NR\] status=([a-z_]+)',log)),
          'newton_converged':len(re.findall(r'\[NR\] status=converged',log)),
          'fgmres_max_relative_residual':max([float(x) for x in re.findall(r'\[LINEAR_FGMRES\] iterations=\d+ relative_residual=([0-9.eE+-]+)',log)] or [float('nan')]),
          'initial_q_abs':abs(q[0])}

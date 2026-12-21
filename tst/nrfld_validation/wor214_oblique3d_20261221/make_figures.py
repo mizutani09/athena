@@ -30,7 +30,7 @@ def rows(path):
 
 def get(root,case,mode,n,cfl=.2):
     d=root/f'rect_{case}_{mode}_n{n}_cfl{cfl:g}'
-    return d if (d/'complete.txt').exists() else None
+    return d if (d/'fourier_timeseries.csv').exists() else None
 
 def profile(d,tag):
     return rows(d/f'profile_{tag}.csv')
@@ -176,6 +176,29 @@ def plot_alfven(root,out,summary):
     axs[0].legend(frameon=False,fontsize=7)
     save(fig,out,'figure_6_alfven_control')
 
+def plot_alfven_time(root,out):
+    fig,axs=plt.subplots(1,2,figsize=(7.15,2.6),layout='constrained')
+    anyrun=False
+    for n in (48,96,192,384):
+        d=get(root,'strong','alfven',n)
+        if not d:continue
+        setup=json.loads((d/'setup.json').read_text())
+        data=rows(d/'fourier_timeseries.csv')
+        x=np.array([float(r['time']) for r in data])/setup['period_code']
+        amp=np.array([float(r['amplitude_ratio']) for r in data])
+        err=np.array([float(r['phase_relative_rad']) for r in data])
+        axs[0].plot(x[1:],abs(amp[1:]-1),'-o',ms=2.2,markevery=max(1,len(x)//12),
+                    color=NCOLORS[n],label=f'$N_1={n}$')
+        axs[1].plot(x[1:],abs(err[1:])/(2*np.pi),'-o',ms=2.2,markevery=max(1,len(x)//12),
+                    color=NCOLORS[n])
+        anyrun=True
+    if not anyrun:plt.close(fig);return
+    for ax in axs:ax.set_yscale('log');ax.set_xlabel('time / Alfvén period');ax.grid(alpha=.15,which='both')
+    axs[0].set(ylabel=r'$|A(t)/A(0)-1|$',title='(a) Alfvén amplitude deviation')
+    axs[1].set(ylabel=r'$|\Delta\phi(t)|/2\pi$',title='(b) Alfvén phase error')
+    axs[0].legend(frameon=False,fontsize=7)
+    save(fig,out,'figure_6b_alfven_time')
+
 def plot_orders(root,out,summary):
     data=[r for r in summary if valid(r) and r['mode']!='alfven']
     fits=[]
@@ -187,24 +210,37 @@ def plot_orders(root,out,summary):
             dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
             ref=float(vals[0]['gamma_ref'])
             slope,inter=np.polyfit(dt,g,1)
-            fits.append({'case':case,'mode':mode,'n':n,'n_dt':len(vals),'slope':slope,
-                         'gamma_dt0':inter,'gamma_ref':ref,'dt0_relative_error':inter/ref-1,
+            p_time=float('nan')
+            if len(vals)>=3:
+                from scipy.optimize import brentq
+                d1,d2,d3=dt[:3];g1,g2,g3=g[:3]
+                if abs(g2-g1)>0:
+                    ratio=(g3-g2)/(g2-g1)
+                    if ratio>0:
+                        func=lambda p:(d3**p-d2**p)/(d2**p-d1**p)-ratio
+                        try:p_time=brentq(func,.01,4.)
+                        except ValueError:pass
+            fits.append({'case':case,'mode':mode,'n':n,'n_dt':len(vals),'time_order_p':p_time,
+                         'slope':slope,'gamma_dt0':inter,'gamma_ref':ref,
+                         'dt0_relative_error':inter/ref-1,
                          'min_dt':dt.min(),'max_dt':dt.max()})
     if fits:
         with (out/'time_extrapolated.csv').open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=fits[0]);w.writeheader();w.writerows(fits)
     if not fits:return
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
-    for n,col in ((48,'#D55E00'),(96,'#E69F00'),(192,'#56B4E9'),(384,'#0072B2')):
+    for n,col in ((48,'#D55E00'),(96,'#E69F00')):
         vals=sorted((r for r in data if r['case']=='strong' and r['mode']=='fast' and int(r['n'])==n),key=lambda r:float(r['mean_dt']))
-        if len(vals)<2:continue
+        if len(vals)<3:continue
         dt=np.array([float(r['mean_dt']) for r in vals]);g=np.array([float(r['gamma_num']) for r in vals]);
         fit=next(f for f in fits if f['case']=='strong' and f['mode']=='fast' and f['n']==n)
-        axs[0].plot(dt,g,'o',ms=3.5,color=col,label=f'$N_1={n}$')
-        xx=np.linspace(0,dt.max(),30);axs[0].plot(xx,fit['gamma_dt0']+fit['slope']*xx,'-',color=col,lw=1.2)
-    axs[0].axhline(float(data[0]['gamma_ref']),color='black',ls='--',lw=1,label='linear theory')
-    axs[0].set(xlabel='measured mean $\\Delta t$',ylabel='$\\Gamma_{\\rm num}$',title='(a) Fixed-grid timestep dependence')
-    axs[0].grid(alpha=.15);axs[0].legend(frameon=False,fontsize=6.7,ncol=2)
+        axs[0].plot(dt,abs(g-fit['gamma_dt0']),'o-',ms=3.5,color=col,label=f'$N_1={n}$, p={fit["time_order_p"]:.2f}')
+    if axs[0].lines:
+        first=axs[0].lines[0];dtguide=np.array([min(first.get_xdata()),max(first.get_xdata())]);axs[0].plot(dtguide,first.get_ydata()[0]*(dtguide/dtguide[0]),'k--',lw=1,label=r'$\Delta t^1$ guide')
+    axs[0].set_xscale('log');axs[0].set_yscale('log')
+    axs[0].set(xlabel=r'measured mean $\Delta t$',ylabel=r'$|\Gamma_{\rm num}-\Gamma(\Delta t\to0)|$',
+               title='(a) Fixed-grid time error')
+    axs[0].grid(alpha=.15,which='both');axs[0].legend(frameon=False,fontsize=6.5)
     for case,mode in MODES:
         vals=sorted((f for f in fits if f['case']==case and f['mode']==mode),key=lambda f:f['n'])
         if len(vals)<2:continue
@@ -216,15 +252,62 @@ def plot_orders(root,out,summary):
     axs[1].grid(alpha=.15,which='both');axs[1].legend(frameon=False,fontsize=6.7,ncol=2)
     save(fig,out,'figure_7_time_space_orders')
 
+def plot_slices(out):
+    src=HERE/'slices_strong_fast_n192.npz'
+    if not src.exists():return
+    z=np.load(src);setup=json.loads(str(z['setup']))
+    lengths=np.array(setup['lengths']);x1=z['x1'];x2=z['x2'];x3=z['x3']
+    iy=int(z['y_index']);iz=int(z['z_index'])
+    coeff=complex(*setup['coefficients']['rho']);s=complex(*setup['s_physical'])*setup['time_unit_s']
+    n=setup['n'];full=np.prod(np.sinc(np.array((1/n,2/n,3/n))))
+    scale=setup['amplitude']*full*abs(coeff)
+    fig,axs=plt.subplots(2,3,figsize=(7.2,4.65),layout='constrained')
+    for row,(tag,xv,fixed,extent) in enumerate((('xy',x2,x3[iz],[0,lengths[0],0,lengths[1]]),
+                                                ('xz',x3,x2[iy],[0,lengths[0],0,lengths[2]]))):
+        initial=z[f'rho_{tag}_initial'];final=z[f'rho_{tag}_final']
+        if tag=='xy':phase=x1[None,:]/lengths[0]+xv[:,None]/lengths[1]+fixed/lengths[2]
+        else:phase=x1[None,:]/lengths[0]+fixed/lengths[1]+xv[:,None]/lengths[2]
+        ref=1+setup['amplitude']*full*np.real(coeff*np.exp(s*float(z['t1'])+2j*np.pi*phase))
+        images=((initial-1)/scale,(final-1)/scale,(final-ref)/scale)
+        for col,arr in enumerate(images):
+            lim=1 if col<2 else max(.02,np.max(abs(images[2])))
+            im=axs[row,col].imshow(arr,origin='lower',extent=extent,aspect='auto',
+                                   cmap='RdBu_r',vmin=-lim,vmax=lim,interpolation='nearest')
+            axs[row,col].set_xlabel('$x_1$')
+            if col==0:axs[row,col].set_ylabel('$x_2$' if tag=='xy' else '$x_3$')
+            if row==0:axs[row,col].set_title((r'initial $\delta\rho$',r'final $\delta\rho$','final − linear theory')[col])
+            fig.colorbar(im,ax=axs[row,col],fraction=.05,pad=.02)
+    save(fig,out,'figure_1b_3d_slices')
+
+def plot_purity(root,out):
+    src=root/'mode_purity.csv'
+    if not src.exists():return
+    data=rows(src)
+    fig,ax=plt.subplots(figsize=(4.4,2.9),layout='constrained')
+    for case,mode in MODES+(('strong','alfven'),):
+        vals=sorted((r for r in data if r['case']==case and r['mode']==mode),key=lambda x:int(x['n']))
+        if not vals:continue
+        nn=np.array([int(r['n']) for r in vals]);yy=np.array([float(r['initial_mode_leakage_l2']) for r in vals])
+        ax.plot(nn,yy,'-o',ms=3.2,color=COLORS.get((case,mode),'#444444'),label=f'{case} {mode}')
+    n=np.array([48,96,192,384]);ax.plot(n,.003*(n/48)**-2,':',color='#777777',lw=1.2,label='$N_1^{-2}$ guide')
+    ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks(n,[str(v) for v in n])
+    ax.set(xlabel='$N_1$',ylabel='initial eigenmode leakage / target amplitude',
+           title='3D CT initialization purity')
+    ax.grid(alpha=.15,which='both');ax.legend(frameon=False,fontsize=6.9,ncol=2)
+    save(fig,out,'figure_8_mode_purity')
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,default=HERE/'results')
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     summary=rows(a.root/'summary.csv')
     plot_geometry(a.out)
+    plot_slices(a.out)
     high=plot_profiles(a.root,a.out)
     plot_times(a.root,a.out)
     plot_convergence(a.root,a.out,summary)
     plot_alfven(a.root,a.out,summary)
+    plot_alfven_time(a.root,a.out)
     plot_orders(a.root,a.out,summary)
+    plot_purity(a.root,a.out)
     print('profile N',high,'figures',len(list(a.out.glob('*.pdf'))))
 if __name__=='__main__':main()
