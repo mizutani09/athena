@@ -85,6 +85,10 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <tr><td>輻射エネルギー Eᵣ₀ [erg cm⁻³]</td><td>8.60834×10³</td><td>3.3626331×10⁵</td></tr>
 <tr><td>Pᵣ/Pgas = Eᵣ/(3p)</td><td>0.1655</td><td>2.585</td></tr>
 <tr><td>元の波方向・面内磁場 [G]</td><td>330.14, 330.14</td><td>同左</td></tr>
+<tr><td>plasma β = 8πp/B²</td><td>約2.00</td><td>約5.00</td></tr>
+<tr><td>Alfvén速度 vₐ [cm s⁻¹]</td><td>2.32×10⁶</td><td>同左</td></tr>
+<tr><td>gas断熱音速 cₛ [cm s⁻¹]</td><td>3.00×10⁶</td><td>4.74×10⁶</td></tr>
+<tr><td>輻射圧を含むhyperbolic音速 [cm s⁻¹]</td><td>3.19×10⁶</td><td>8.30×10⁶</td></tr>
 <tr><td>κₚ=κᵣ [cm² g⁻¹]</td><td>0.4</td><td>同左</td></tr>
 <tr><td>1波長の光学的厚さ κᵣρ₀λ</td><td>1000</td><td>同左</td></tr></table>
 <table><tr><th>N₁</th><th>3D grid</th><th>総セル数</th><th>1波長あたりの実効セル数 Nλ</th></tr>
@@ -92,7 +96,7 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <tr><td>96</td><td>96×48×32</td><td>147,456</td><td>25.7</td></tr>
 <tr><td>192</td><td>192×96×64</td><td>1,179,648</td><td>51.3</td></tr>
 <tr><td>384</td><td>384×192×128</td><td>9,437,184</td><td>102.6</td></tr></table>
-<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。全方向周期境界。MeshBlockはN₁=48で8³、それ以上で16³とする。RK2輸送、空間2次再構成、HLLD-FLD、mixed-frame on、NewtonとFGMRESの相対許容誤差は各10⁻⁸。標準CFLは0.2で、時間次数の検査には0.1と0.05も用いる。</p>
+<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。表のhyperbolic音速はsqrt[(γp+4Eᵣ/9)/ρ]で、交換・拡散を含む実際の複素固有値から測った位相速度とは区別する。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。全方向周期境界。MeshBlockはN₁=48で8³、それ以上で16³とする。RK2輸送、空間2次再構成、HLLD-FLD、mixed-frame on、NewtonとFGMRESの相対許容誤差は各10⁻⁸。標準CFLは0.2で、時間次数の検査には0.1と0.05も用いる。</p>
 <p>各物理量を Re[ε q̂ exp(i k·x)] で初期化し、ε=10⁻⁵を標準とする。面磁場は平面波の<strong>面平均</strong>で与え、離散divBが丸め誤差で消える。保存量と輻射エネルギーにはセル平均のsinc因子を掛ける。strong fastのN₁=48 pilotではε=10⁻⁵と10⁻⁶の減衰率の相対差が約8.5×10⁻⁷であり、有限振幅の影響はこの試験の格子誤差より十分小さい。3D Fourier係数を履歴へ出力し、密度（Alfvénは横運動量）の係数から log振幅の傾きと位相の傾きを求める。</p>
 <div class="eq">q̂(t)/q̂(0)=exp[−Γt−iωᵣt], &nbsp; Γ=−Re(s), &nbsp; cph=ωᵣ/|k|;<br>ΔΓ=Γnum−Γlin, &nbsp; Δω=ωnum−ωlin.</div>
 <p>原論文は境界駆動・空間減衰（実ω、複素k）。本試験は周期初期値・時間減衰（実k、複素ω）であり、原論文の空間減衰長を同じ数値として比較しない。連続駆動と流入境界の影響を除き、1つの固有modeの時間発展を直接測れる。</p>
@@ -112,12 +116,14 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 {fig('figure_7b_phase_spatial','Figure 7b. 時間外挿後の位相周波数誤差。減衰率だけに依存しない空間収束性の確認。')}<p>fastの粗い格子では位相誤差が単調に減らない。誤差項の相殺または前漸近域の可能性があるため、N₁=48を含む単一のべき乗fitで位相の形式次数を決めない。</p>
 <table><tr><th>mode</th><th>固定N₁</th><th>実測時間次数</th><th>Δt点数</th></tr>{time_order_rows}</table>
 <table><tr><th>mode</th><th>時間外挿のN₁</th><th>空間誤差の見かけの次数</th><th>最高N₁の外挿誤差</th></tr>{orderrows}</table>
-<p>上表の減衰率残差は粗い格子を含めると約3次に見える。これは<strong>空間離散化全体が3次になった証拠ではない</strong>。減衰率は複素固有値の実部という一つの観測量で、2次の複数の誤差項が相殺されたり、前漸近域の格子が傾きを変えたりする。位相と固有vectorの混入量も併せて確認し、2次の形式精度を超える主張はしない。</p>
+<p>最優先のstrong fastでは、N₁=192→384の時間外挿後に減衰率相対誤差が0.505%→0.0928%（約2.44次）、位相周波数相対誤差が0.0549%→0.0155%（約1.83次）に減った。N₁=384の外挿はCFL 0.2と0.05の<strong>2点</strong>からの直線外挿であり、その格子だけで時間次数を再測定したものではない。時間1次はN₁=48,96,192で各3点から独立に検査した。</p>
+<p>上表の減衰率残差は粗い格子を含めると約3次に見える。これは<strong>空間離散化全体が3次になった証拠ではない</strong>。減衰率は複素固有値の実部という一つの観測量で、2次の複数の誤差項が相殺されたり、前漸近域の格子が傾きを変えたりする。位相と固有ベクトルの混入量も併せて確認し、2次の形式精度を超える主張はしない。</p>
 <p class="warn">時間1次の判定には固定N₁で少なくとも3つの実測Δtが必要。空間2次の判定には複数N₁の時間外挿値に加え、線形領域、初期化誤差、solver許容誤差が十分小さいことを確認する。標準CFL系列のN⁻²や、CFL∝N⁻¹系列のN⁻²だけでは両者を分離できない。</p>
 {fig('figure_8_mode_purity','Figure 8. 初期Fourier係数を8固有modeに分解した混入量。面磁場のCT整合性と初期単一modeの純度を示す。')}<p>4つのmagnetosonic modeで、初期の不要mode混入量はN₁=192から384へ約1/4になった。これは斜め3Dセル・面平均初期化の2次収束を直接確認する。ただし初期化だけの検査なので、時間発展後の複素固有値誤差の次数とは区別する。</p>
 <h2>7. 保存性・再現性・制約</h2><p>標準CFL主系列の最大値：質量相対drift <strong>{fmt(quality['mass_drift'])}</strong>、全エネルギー相対drift <strong>{fmt(quality['total_energy_drift'])}</strong>、|divB|最大 <strong>{fmt(quality['divb_max'])}</strong>、FGMRES相対残差最大 <strong>{fmt(quality['fgmres_max_relative_residual'])}</strong>、Newton失敗 <strong>{failed}</strong>件。divBは面磁場の差分をセル幅で割ったcode単位で、格子幅を含む値である。</p>
 <table><tr><th>条件</th><th>N₁</th><th>質量drift</th><th>全E drift</th><th>|divB| max</th><th>Newton失敗</th><th>FGMRES残差max</th></tr>{qualityrows}</table>
 <p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。<a href="summary.csv">全run集計CSV</a>、<a href="mode_purity.csv">初期mode純度CSV</a>、<a href="time_extrapolated.csv">時間外挿CSV</a>、<a href="compact_analysis_data.tar.gz">入力・Fourier履歴・profileの小容量archive</a>を本HTMLと同じフォルダに置く。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはXDのrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>
+<p>N₁=192、CFL 0.05の一部はdebugの15分枠に収まらないと判明し、中止して同じ入力をtestキューで完走した。Athena++のHSTが中止runの行へ追記されたため、解析は時刻が0に戻る最後の連続区間だけを採用した。<code>summary.csv</code>の<code>prior_history_rows</code>に除外行数を残す。中止runのraw HSTとSlurm記録も保存し、結果に混ぜていない。</p>
 <p>XD raw: <code>/work/mizutaniks/wor214_oblique3d_20261221/runs/</code><br>解析CSV・図・HTML: <code>{esc(a.out)}</code><br>独立線形参照: <code>../wor214_narechania_20261211/narechania_reference.py</code>。計算は検証専用PGenと独立worktreeで行い、production solver・default・論文TeXを変更していない。</p>
 <table><tr><th>provenance</th><th>値</th></tr><tr><td>論文固定FLD source commit</td><td>54494e9ee31c8abf87e2a7b9429748516383dd5d</td></tr><tr><td>論文固定FLD src tree</td><td>62db17d416cd7f2e733b134d95f939a7c33746cf</td></tr><tr><td>3D検証PGen SHA256</td><td>db55cf363bde6a330bea97d7d57b0196c984bfc55fa2700795c56ca801935b70</td></tr><tr><td>XD binary SHA256</td><td>4e2c4e844ac463d3ca813aa6312b46549b5e32c73e1ea43449ebead393d4d539</td></tr></table>
 <p>継承元にあった無関係のstage_diagnostics guard差分は、論文固定commitとの同一PGen・同一toolchain比較でbinary SHAと履歴が一致し、初期/最終HDF配列もbitwise一致した。詳細は <code>PINNED_SOURCE_PARITY.md</code>。</p>

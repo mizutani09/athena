@@ -15,9 +15,9 @@ Slurm state; do not infer completion from this ledger alone.
 | 369643, 369644 | Rectangular N1=48, CFL 0.1 and 0.05, four magnetosonic modes | Completed. |
 | 369605 | Rectangular N1=192, CFL 0.1, four magnetosonic modes | Completed. |
 | 369634_0, _2, _3 | Rectangular N1=192, CFL 0.05 on P-debug | Cancelled after run progress showed the 15-minute limit would be exceeded; no `complete.txt`. Restart output was not configured, so these were rerun from the identical input on M-test. |
-| 369635_1, 369665_0, 369669_2-3 | Rectangular N1=192, CFL 0.05 on M-test | See final Slurm state and per-run markers. |
-| 369626_1-4, 369691_0 | Rectangular N1=384, standard CFL 0.2, five modes | See final Slurm state and per-run markers. |
-| 369636_0 | Rectangular N1=384, strong fast, CFL 0.05 | See final Slurm state and per-run marker. |
+| 369635_1, 369665_0, 369669_2-3 | Rectangular N1=192, CFL 0.05 on M-test | Completed; per-run markers present. |
+| 369626_1-4, 369691_0 | Rectangular N1=384, standard CFL 0.2, five modes | Completed; per-run markers present. |
+| 369636_0 | Rectangular N1=384, strong fast, CFL 0.05 | Completed in 44:45; per-run marker present. |
 
 Other jobs were cancelled while pending when work was moved to a more suitable
 queue or the same physical coverage was replaced by the rectangular box:

@@ -22,7 +22,10 @@ plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.5,
 def save(fig,out,name):
     out.mkdir(parents=True,exist_ok=True)
     for ext in ('pdf','png','svg'):
-        fig.savefig(out/f'{name}.{ext}',bbox_inches='tight')
+        path=out/f'{name}.{ext}'
+        fig.savefig(path,bbox_inches='tight')
+        if ext=='svg':
+            path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
     plt.close(fig)
 
 def rows(path):
@@ -264,7 +267,7 @@ def plot_orders(root,out,summary):
                          'min_dt':dt.min(),'max_dt':dt.max()})
     if fits:
         with (out/'time_extrapolated.csv').open('w',newline='') as f:
-            w=csv.DictWriter(f,fieldnames=fits[0]);w.writeheader();w.writerows(fits)
+            w=csv.DictWriter(f,fieldnames=fits[0],lineterminator='\n');w.writeheader();w.writerows(fits)
     if not fits:return
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.8),layout='constrained')
     for n,col,marker in ((48,'#D55E00','s'),(96,'#E69F00','o')):
@@ -286,7 +289,10 @@ def plot_orders(root,out,summary):
         if len(vals)<2:continue
         nn=np.array([v['n'] for v in vals]);yy=np.array([abs(v['dt0_relative_error']) for v in vals])
         axs[1].plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
-    axs[1].plot([48,96,192,384],[.5*(n/48)**-2 for n in (48,96,192,384)],':',color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
+    guide_n=np.array([48,96,192,384])
+    anchor=next((abs(f['dt0_relative_error']) for f in fits if
+                 f['case']=='strong' and f['mode']=='fast' and f['n']==192),.01)
+    axs[1].plot(guide_n,anchor*(guide_n/192)**-2,':',color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
     axs[1].set_xscale('log',base=2);axs[1].set_yscale('log');axs[1].set_xticks([48,96,192,384],['48','96','192','384'])
     axs[1].set(xlabel='$N_1$',ylabel=r'$|\Gamma(\Delta t\to0)/\Gamma_{\rm lin}-1|$',title='(b) Spatial error after time extrapolation')
     axs[1].grid(alpha=.15,which='both');axs[1].legend(frameon=False,fontsize=6.7,ncol=2)
@@ -297,7 +303,9 @@ def plot_orders(root,out,summary):
         if len(vals)<2:continue
         nn=np.array([v['n'] for v in vals]);yy=np.array([abs(v['omega_dt0_relative_error']) for v in vals])
         ax.plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
-    ax.plot([48,96,192,384],[.003*(n/48)**-2 for n in (48,96,192,384)],':',
+    anchor=next((abs(f['omega_dt0_relative_error']) for f in fits if
+                 f['case']=='strong' and f['mode']=='fast' and f['n']==192),.001)
+    ax.plot(guide_n,anchor*(guide_n/192)**-2,':',
             color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
     ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks([48,96,192,384],['48','96','192','384'])
     ax.set(xlabel='$N_1$',ylabel=r'$|\omega(\Delta t\to0)/\omega_{\rm lin}-1|$',
