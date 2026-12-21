@@ -79,6 +79,30 @@ reported final gravity defects were approximately `1e-13`; the independently
 audited c21825 Poisson defect remains small. The complete source-to-endpoint
 candidate continuation now spans 200 cycles from the original c21630 restart.
 
+## c21867 stopping point
+
+Job 369677 attempted c21830→21930 with `mesh/numlevel=24`, 100-cycle target,
+the same candidate binary, and no solver-setting changes. It accepted through
+c21866 then failed at c21867 stage 0 after 6m20s. The NR reason was
+`stagnation`: final gas max norm `2.99791e-6` was below the strict `1e-5`
+target, but the total-energy max norm remained `0.999553` with total L2
+`1.87527e-12`. This is a different failure mode from the c21631 dense-core
+gas residual. The last accepted HST at c21866 has rho_max
+`1.04661653e-2 g/cm3`, Tmax `25822.30 K`, Jeans `32.2297`, and gas mass
+relative drift `1.875e-10` over the attempted segment. A completed c21850
+checkpoint is preserved, SHA256
+`166bf68aaeebcb88e31ffbcb7dbad9399ab42135fefe9229f0a847ca78c4f2e2`.
+No state at c21867 was accepted.
+
+An isolated test from that c21850 checkpoint, job 369704, enabled the existing
+`nrfld/backward_error_convergence=true` setting and otherwise kept the same
+binary/CFL/AMR settings. It again failed at c21867 stage 0 (7 Newton
+iterations). The gas max norm dropped to `3.63782e-15`, but total-energy max
+norm remained `0.541731` while total L2 was `1.06513e-12`. Thus this switch
+does not solve the new stall. Its last accepted state is not proposed as a
+continuation point. Cell-level total-energy residual diagnostics are needed
+before modifying the solver or restarting the long calculation.
+
 The extended-precision effect depends on `long double` having more mantissa
 bits than `Real`, as on the tested XD x86 toolchain. This is a focused
 regression for the guarded collapse input, including cold ambient gas and the
