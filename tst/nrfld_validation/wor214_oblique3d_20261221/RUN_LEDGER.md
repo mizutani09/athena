@@ -60,7 +60,8 @@ before making claims from an earlier handoff.
 | 369787, 369791 | Earlier dependent reduction and figure jobs | Cancelled while pending after replacement of 1536 jobs |
 | 369789 | Initial dependent figure job | Cancelled before start to add CSV/archive packaging; no computation |
 | 369796 | After all high-resolution jobs: reduce completed HST runs to CSV and compact archive | Pending dependency |
-| 369797 | After 369796: generate figures and standalone Japanese HTML | Pending dependency |
+| 369797 | First figure job after 369796 | Cancelled while pending to make its dependency tolerant of reduction failure |
+| 369805 | After any 369796 outcome: independently reanalyze completed runs, generate figures and standalone Japanese HTML | Pending dependency |
 
 All extension jobs use the same pinned binary and PGen hashes checked by
 `run_extended.sbatch`. These entries are a submission ledger, not a claim that

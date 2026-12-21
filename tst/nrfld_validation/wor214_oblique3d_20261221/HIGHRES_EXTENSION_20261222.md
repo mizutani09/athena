@@ -16,13 +16,17 @@ XD root: `/work/mizutaniks/wor214_oblique3d_20261221/`. This extends the complet
 
 Dependent job 369796 (`postprocess_extended.sbatch`) runs after all three
 large jobs, reduces every completed HST and builds `extended_compact.tgz`.
-Dependent job 369797 (`postprocess_figures.sbatch`) then generates the
+Dependent job 369805 (`postprocess_figures.sbatch`) then generates the
 publication-style figures and a standalone Japanese HTML report under XD
 `results_extended/`, with summary and time-extrapolation CSVs and the compact
 archive. The first figure job 369789 was cancelled while pending to add those
 CSV/archive copies; it did not start. Dependent jobs 369787/369791 were also
 cancelled before start when the 1536 jobs were replaced; the site's Slurm
-submission hook rejected an in-place dependency update. The local worktree report and figures
+submission hook rejected an in-place dependency update. Figure job 369797 was
+cancelled while pending and replaced by 369805: the dependency on reduction
+job 369796 is now `afterany`, and the figure job reruns the HST analysis itself,
+so a reduction packaging failure does not suppress figures. Optional archive
+copying is guarded by file existence. The local worktree report and figures
 must be refreshed from the completed compact archive before the WSL path is
 given as the final high-resolution result.
 
