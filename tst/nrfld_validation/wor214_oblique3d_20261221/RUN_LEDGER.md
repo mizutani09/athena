@@ -42,3 +42,21 @@ detects a nonincreasing time and uses the final monotone segment only;
 `prior_history_rows` in `summary.csv` records the number excluded. For
 N1=192, CFL 0.05, this is 13 rows for strong fast and 38 for weak fast.
 Without this selection, the combined history gives a spurious phase fit.
+
+## 2026-12-22 high-resolution extension
+
+Details, MeshBlock comparison values, and output policy are in
+`HIGHRES_EXTENSION_20261222.md`. Verify all states below with fresh `sacct`
+before making claims from an earlier handoff.
+
+| Job | Purpose | Status at submission/last check |
+| --- | --- | --- |
+| 369763 | N1=192, 16³ versus 32³ MeshBlock; strong fast and slow sequentially | Completed; two run markers |
+| 369772 | Cubic N=64, 32³ and 64³ MeshBlocks sequentially versus 16³ baseline | Completed; two run markers |
+| 369782 | N1=768, four fast/slow conditions × CFL 0.2/0.1/0.05, one eight-node allocation | Pending, QoS limit |
+| 369785 | N1=1536, strong fast CFL 0.2/0.1 and strong slow CFL 0.2, one 20-node allocation | Pending, QoS limit |
+| 369786 | N1=1536, weak fast CFL 0.2/0.1 and weak slow CFL 0.2, one 20-node allocation | Pending, QoS limit |
+
+All extension jobs use the same pinned binary and PGen hashes checked by
+`run_extended.sbatch`. These entries are a submission ledger, not a claim that
+the high-resolution science runs completed.

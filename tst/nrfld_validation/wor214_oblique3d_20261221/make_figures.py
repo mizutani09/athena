@@ -257,14 +257,19 @@ def plot_orders(root,out,summary):
             omega_slope,omega_inter=np.polyfit(dt,omega,1)
             p_time=float('nan')
             if len(vals)>=3:
-                from scipy.optimize import brentq
                 d1,d2,d3=dt[:3];g1,g2,g3=g[:3]
                 if abs(g2-g1)>0:
                     ratio=(g3-g2)/(g2-g1)
                     if ratio>0:
                         func=lambda p:(d3**p-d2**p)/(d2**p-d1**p)-ratio
-                        try:p_time=brentq(func,.01,4.)
-                        except ValueError:pass
+                        lo,hi=.01,4.
+                        flo,fhi=func(lo),func(hi)
+                        if flo*fhi<0:
+                            for _ in range(60):
+                                mid=(lo+hi)/2
+                                if func(mid)*flo<0:hi=mid
+                                else:lo,flo=mid,func(mid)
+                            p_time=(lo+hi)/2
             fits.append({'case':case,'mode':mode,'n':n,'n_dt':len(vals),'time_order_p':p_time,
                          'slope':slope,'gamma_dt0':inter,'gamma_ref':ref,
                          'dt0_relative_error':inter/ref-1,

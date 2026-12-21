@@ -20,8 +20,22 @@ def image(out,name,caption):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,required=True);ap.add_argument('--out',type=Path,default=HERE/'results')
     a=ap.parse_args();summary=read_csv(a.root/'summary.csv');fits=read_csv(a.out/'time_extrapolated.csv')
-    mainrows=[r for r in summary if r['run']==f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl0.2"]
+    mainrows=[]
+    for r in summary:
+        if abs(float(r['cfl'])-.2)>1e-8:continue
+        stem=f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl0.2"
+        if r['run']==stem or (int(r['n'])>384 and r['run'] in (stem+'_mb32',stem+'_mb64')):
+            mainrows.append(r)
     high=max([int(r['n']) for r in mainrows] or [0])
+    gridrows=''
+    for n in sorted({int(r['n']) for r in mainrows}):
+        gridrows+=f'<tr><td>{n}</td><td>{n}×{n//2}×{n//3}</td><td>{n*(n//2)*(n//3):,}</td><td>{n/math.sqrt(14):.1f}</td></tr>'
+    extension_rows=''
+    for r in sorted((r for r in mainrows if int(r['n'])>=768),key=lambda r:(int(r['n']),r['case'],r['mode'])):
+        extension_rows+=f'<tr><td>{r["case"]} {r["mode"]}</td><td>{r["n"]}</td><td>{fmt(r["gamma_rel_error"],".3e")}</td><td>{fmt(r["omega_rel_error"],".3e")}</td><td>{fmt(r["mean_dt"],".3e")}</td></tr>'
+    extension_note=(f'<h2>高解像度拡張</h2><p>N₁≥768 の標準 CFL 完了runを以下に示す。'
+                    f'各格子のCFL別runと時間外挿はFigure 7およびCSVを参照。N₁=1536 のslowには時間外挿用の追加CFLがない場合がある。</p>'
+                    f'<table><tr><th>条件</th><th>N₁</th><th>Γ相対誤差</th><th>ω相対誤差</th><th>平均Δt</th></tr>{extension_rows}</table>') if extension_rows else ''
     p192=[float(r['time_order_p']) for r in fits if int(r['n'])==192 and
           r['case'] in ('strong','weak') and r['mode'] in ('fast','slow') and
           r['time_order_p'] not in ('','nan')]
@@ -92,16 +106,14 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <tr><td>κₚ=κᵣ [cm² g⁻¹]</td><td>0.4</td><td>同左</td></tr>
 <tr><td>1波長の光学的厚さ κᵣρ₀λ</td><td>1000</td><td>同左</td></tr></table>
 <table><tr><th>N₁</th><th>3D grid</th><th>総セル数</th><th>1波長あたりの実効セル数 Nλ</th></tr>
-<tr><td>48</td><td>48×24×16</td><td>18,432</td><td>12.8</td></tr>
-<tr><td>96</td><td>96×48×32</td><td>147,456</td><td>25.7</td></tr>
-<tr><td>192</td><td>192×96×64</td><td>1,179,648</td><td>51.3</td></tr>
-<tr><td>384</td><td>384×192×128</td><td>9,437,184</td><td>102.6</td></tr></table>
-<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。表のhyperbolic音速はsqrt[(γp+4Eᵣ/9)/ρ]で、交換・拡散を含む実際の複素固有値から測った位相速度とは区別する。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。全方向周期境界。MeshBlockはN₁=48で8³、それ以上で16³とする。RK2輸送、空間2次再構成、HLLD-FLD、mixed-frame on、NewtonとFGMRESの相対許容誤差は各10⁻⁸。標準CFLは0.2で、時間次数の検査には0.1と0.05も用いる。</p>
+{gridrows}</table>
+<p>波長は λ=1000/(κᵣρ₀) をcode長さ1とし、両条件で同じ|k|を使う。表のhyperbolic音速はsqrt[(γp+4Eᵣ/9)/ρ]で、交換・拡散を含む実際の複素固有値から測った位相速度とは区別する。背景Bは波方向とその面内直交方向にそれぞれ上表の値を持つように回転する。全方向周期境界。MeshBlockはN₁=48で8³、96–384で16³、768で32³、1536で64³とする。後者２つは事前に小規模pilotで比較した。RK2輸送、空間2次再構成、HLLD-FLD、mixed-frame on、NewtonとFGMRESの相対許容誤差は各10⁻⁸。標準CFLは0.2で、時間次数の検査には0.1と0.05も用いる。</p>
 <p>各物理量を Re[ε q̂ exp(i k·x)] で初期化し、ε=10⁻⁵を標準とする。面磁場は平面波の<strong>面平均</strong>で与え、離散divBが丸め誤差で消える。保存量と輻射エネルギーにはセル平均のsinc因子を掛ける。strong fastのN₁=48 pilotではε=10⁻⁵と10⁻⁶の減衰率の相対差が約8.5×10⁻⁷であり、有限振幅の影響はこの試験の格子誤差より十分小さい。3D Fourier係数を履歴へ出力し、密度（Alfvénは横運動量）の係数から log振幅の傾きと位相の傾きを求める。</p>
 <div class="eq">q̂(t)/q̂(0)=exp[−Γt−iωᵣt], &nbsp; Γ=−Re(s), &nbsp; cph=ωᵣ/|k|;<br>ΔΓ=Γnum−Γlin, &nbsp; Δω=ωnum−ωlin.</div>
 <p>原論文は境界駆動・空間減衰（実ω、複素k）。本試験は周期初期値・時間減衰（実k、複素ω）であり、原論文の空間減衰長を同じ数値として比較しない。連続駆動と流入境界の影響を除き、1つの固有modeの時間発展を直接測れる。</p>
 <h2>4. 空間分布とFourier時系列</h2>{fig('figure_2_profiles','Figure 2. fast/slowの密度・輻射エネルギー分布。灰点線の初期profileは固定し、最終時刻の線形参照と数値解を重ねる。')}{fig('figure_3_alfven_profile','Figure 3. Alfvén横速度・横磁場の初期、理論最終、数値最終profile。')}{fig('figure_4_fourier_time','Figure 4. fast/slowのFourier振幅（片対数）と理論位相からのずれ（片対数）。')}
 <h2>5. 位相速度と減衰率</h2><table><tr><th>条件</th><th>N₁</th><th>Γnum / Γlin</th><th>減衰率相対誤差</th><th>周波数相対誤差</th><th>平均Δt</th></tr>{tr}</table>
+{extension_note}
 <p>32³の立方箱pilotは実効解像度が低く、物理減衰に比べて数値減衰が大きかった。主張に用いるのは長方形箱の収束系列。位相誤差と減衰誤差は別々に表示する。Alfvénの減衰率は理論値が0なので、相対減衰率は定義せず、振幅の1からのずれと位相誤差を示す。</p>
 <p>標準CFLのN₁=192→384における減衰率誤差の見かけの次数は、strong/weakのfast/slowで約1.05–1.34である。固定CFLではΔtも格子幅に比例するので、これは時間1次の誤差が残る場合と整合する。空間だけの次数として解釈しない。</p>
 {fig('figure_5_convergence','Figure 5. 標準CFL系列の減衰率・周波数誤差。ここでの傾きは時間誤差と空間誤差を含む。')}{fig('figure_6_alfven_control','Figure 6. Alfvénの1周期後の相対振幅ずれと位相誤差。')}{fig('figure_6b_alfven_time','Figure 6b. Alfvénの振幅の1からのずれと位相誤差の時間発展。')}
