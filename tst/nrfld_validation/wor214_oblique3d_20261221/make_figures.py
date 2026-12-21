@@ -167,13 +167,14 @@ def plot_alfven(root,out,summary):
     nn=np.array([int(r['n']) for r in vals]);amp=np.array([abs(float(r['amplitude_final_ratio'])-1) for r in vals]);
     phi=np.array([abs(float(r['phase_final_error_rad']))/(2*np.pi) for r in vals])
     fig,axs=plt.subplots(1,2,figsize=(7.15,2.55),layout='constrained')
-    for ax,yy,title,ylabel in ((axs[0],amp,'(a) Amplitude after one period',r'$|A(T)/A(0)-1|$'),
-                              (axs[1],phi,'(b) Phase after one period',r'$|\Delta\phi(T)|/2\pi$')):
+    for ax,yy,title,ylabel,p in ((axs[0],amp,'(a) Amplitude after one period',r'$|A(T)/A(0)-1|$',3),
+                                (axs[1],phi,'(b) Phase after one period',r'$|\Delta\phi(T)|/2\pi$',2)):
         ax.plot(nn,yy,'o-',ms=3.4,color='#0072B2',label='Athena++')
-        ax.plot(nn,yy[0]*(nn/nn[0])**-2,'--',lw=1,color='#777777',label='$N_1^{-2}$ guide')
+        ax.plot(nn,yy[0]*(nn/nn[0])**-p,'--',lw=1,color='#777777',label=f'$N_1^{{-{p}}}$ guide')
         ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks(nn,[str(x) for x in nn])
         ax.set(xlabel='$N_1$',ylabel=ylabel,title=title);ax.grid(alpha=.15,which='both')
     axs[0].legend(frameon=False,fontsize=7)
+    axs[1].legend(frameon=False,fontsize=7)
     save(fig,out,'figure_6_alfven_control')
 
 def plot_alfven_time(root,out):

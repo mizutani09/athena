@@ -100,6 +100,7 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <h2>5. 位相速度と減衰率</h2><table><tr><th>条件</th><th>N₁</th><th>Γnum / Γlin</th><th>減衰率相対誤差</th><th>周波数相対誤差</th><th>平均Δt</th></tr>{tr}</table>
 <p>32³の立方箱pilotは実効解像度が低く、物理減衰に比べて数値減衰が大きかった。主張に用いるのは長方形箱の収束系列。位相誤差と減衰誤差は別々に表示する。Alfvénの減衰率は理論値が0なので、相対減衰率は定義せず、振幅の1からのずれと位相誤差を示す。</p>
 {fig('figure_5_convergence','Figure 5. 標準CFL系列の減衰率・周波数誤差。ここでの傾きは時間誤差と空間誤差を含む。')}{fig('figure_6_alfven_control','Figure 6. Alfvénの1周期後の相対振幅ずれと位相誤差。')}{fig('figure_6b_alfven_time','Figure 6b. Alfvénの振幅の1からのずれと位相誤差の時間発展。')}
+<p>AlfvénのN₁=192→384では、1周期後の振幅偏差は約3.05次、位相誤差は約1.92次で減る。輻射の一次摂動と物理的な輻射減衰がないため、振幅偏差は数値的な散逸である。位相の2次は3D輸送・CTの空間精度と整合する。振幅と位相は複素固有値の別成分であり、観測される次数が異なってよい。</p>
 <h2>6. 時間1次と空間2次をどう分けるか</h2><p>陽的RK2輸送に対し、全step後のFLD陰的更新には後退Euler型の時間誤差がある。固定CFLでは Δt∝Δx となるため、減衰率誤差の見かけの傾きは空間次数だけを示さない。同じN₁でCFLを0.2,0.1,0.05へ変え、実際の平均Δtを確認して Γnum(Δt)=Γ₀+aΔt+… を検査する。各N₁の時間外挿Γ₀を独立の線形Γと比較し、残差がN₁⁻²に近づくか評価する。</p><div class="eq">連続拡散固有値: −D|k|²<br>
 3D中心差分のFourier固有値: −DΣᵢ[2sin(kᵢh/2)/h]² = −D|k|² +(Dh²/12)Σᵢkᵢ⁴ + O(h⁴)<br>
 後退Eulerの実効固有値: (1/Δt) log[(1−Δt s)⁻¹] = s +(Δt/2)s² + O(Δt²)</div>
@@ -110,7 +111,7 @@ G = cκₚρ₀[δEᵣ−4Eᵣ₀(δp/p₀−δρ/ρ₀)]</div>
 <table><tr><th>mode</th><th>時間外挿のN₁</th><th>空間誤差の見かけの次数</th><th>最高N₁の外挿誤差</th></tr>{orderrows}</table>
 <p>上表の減衰率残差は粗い格子を含めると約3次に見える。これは<strong>空間離散化全体が3次になった証拠ではない</strong>。減衰率は複素固有値の実部という一つの観測量で、2次の複数の誤差項が相殺されたり、前漸近域の格子が傾きを変えたりする。位相と固有vectorの混入量も併せて確認し、2次の形式精度を超える主張はしない。</p>
 <p class="warn">時間1次の判定には固定N₁で少なくとも3つの実測Δtが必要。空間2次の判定には複数N₁の時間外挿値に加え、線形領域、初期化誤差、solver許容誤差が十分小さいことを確認する。標準CFL系列のN⁻²や、CFL∝N⁻¹系列のN⁻²だけでは両者を分離できない。</p>
-{fig('figure_8_mode_purity','Figure 8. 初期Fourier係数を8固有modeに分解した混入量。面磁場のCT整合性と初期単一modeの純度を示す。')}
+{fig('figure_8_mode_purity','Figure 8. 初期Fourier係数を8固有modeに分解した混入量。面磁場のCT整合性と初期単一modeの純度を示す。')}<p>4つのmagnetosonic modeで、初期の不要mode混入量はN₁=192から384へ約1/4になった。これは斜め3Dセル・面平均初期化の2次収束を直接確認する。ただし初期化だけの検査なので、時間発展後の複素固有値誤差の次数とは区別する。</p>
 <h2>7. 保存性・再現性・制約</h2><p>標準CFL主系列の最大値：質量相対drift <strong>{fmt(quality['mass_drift'])}</strong>、全エネルギー相対drift <strong>{fmt(quality['total_energy_drift'])}</strong>、|divB|最大 <strong>{fmt(quality['divb_max'])}</strong>、FGMRES相対残差最大 <strong>{fmt(quality['fgmres_max_relative_residual'])}</strong>、Newton失敗 <strong>{failed}</strong>件。divBは面磁場の差分をセル幅で割ったcode単位で、格子幅を含む値である。</p>
 <table><tr><th>条件</th><th>N₁</th><th>質量drift</th><th>全E drift</th><th>|divB| max</th><th>Newton失敗</th><th>FGMRES残差max</th></tr>{qualityrows}</table>
 <p>各runのCSVには質量・全エネルギーのdrift、divB、Newton収束数、FGMRES最大相対残差、実測平均Δtを保存する。raw HDF、履歴、全rankログ、Slurm会計、入力、source/binary/input SHAはrunディレクトリに残す。粗いpilotでは固有modeの離散化による混入と数値拡散が大きいため、最終結論は高解像度の結果で判断する。</p>

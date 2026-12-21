@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-21T22:53:48.466725</dc:date>
+    <dc:date>2026-12-21T23:07:30.825928</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -463,35 +463,35 @@ L 259.146293 52.948091
    <g id="Line3DCollection_4">
     <path d="M 216.502054 118.175033 
 L 140.903763 143.897785 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
     <path d="M 216.502054 118.175033 
 L 208.199052 123.402445 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
     <path d="M 216.502054 118.175033 
 L 207.543458 118.817061 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #d55e00; stroke-width: 2.2"/>
    </g>
    <g id="Line3DCollection_5">
     <path d="M 206.10975 179.918559 
 L 140.903763 143.897785 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
     <path d="M 206.10975 179.918559 
 L 197.268683 177.915837 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
     <path d="M 206.10975 179.918559 
 L 200.168853 173.753607 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #009e73; stroke-width: 2.2"/>
    </g>
    <g id="Line3DCollection_6">
     <path d="M 110.840799 125.026581 
 L 140.903763 143.897785 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
     <path d="M 110.840799 125.026581 
 L 114.335504 129.547402 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
     <path d="M 110.840799 125.026581 
 L 114.009051 124.686076 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #cc79a7; stroke-width: 2.2"/>
    </g>
    <g id="legend_1">
     <g id="line2d_28">
@@ -557,18 +557,18 @@ L 28.66 60.377488
    <g id="Line3DCollection_7">
     <path d="M 182.841007 69.876396 
 L 140.903763 143.897785 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
     <path d="M 182.841007 69.876396 
 L 179.684165 79.490156 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
     <path d="M 182.841007 69.876396 
 L 176.263151 77.435302 
-" clip-path="url(#p835906234a)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
+" clip-path="url(#p753f6f80f5)" style="fill: none; stroke: #0072b2; stroke-width: 2.2"/>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p835906234a">
+  <clipPath id="p753f6f80f5">
    <rect x="7.2" y="7.2" width="271.622859" height="271.622859"/>
   </clipPath>
  </defs>
