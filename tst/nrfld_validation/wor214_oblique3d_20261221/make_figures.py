@@ -11,7 +11,9 @@ HERE=Path(__file__).resolve().parent
 MODES=(('strong','fast'),('strong','slow'),('weak','fast'),('weak','slow'))
 COLORS={('strong','fast'):'#0072B2',('strong','slow'):'#D55E00',
         ('weak','fast'):'#009E73',('weak','slow'):'#CC79A7'}
-NCOLORS={48:'#D55E00',96:'#E69F00',192:'#56B4E9',384:'#0072B2'}
+NS=(48,96,192,384,768,1536)
+NCOLORS={48:'#D55E00',96:'#E69F00',192:'#56B4E9',384:'#0072B2',
+         768:'#009E73',1536:'#CC79A7'}
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.5,
                      'axes.labelsize':9,'axes.titlesize':9,'legend.fontsize':7.4,
                      'xtick.labelsize':8,'ytick.labelsize':8,
@@ -32,8 +34,11 @@ def rows(path):
     return list(csv.DictReader(path.open()))
 
 def get(root,case,mode,n,cfl=.2):
-    d=root/f'rect_{case}_{mode}_n{n}_cfl{cfl:g}'
-    return d if (d/'fourier_timeseries.csv').exists() else None
+    stem=f'rect_{case}_{mode}_n{n}_cfl{cfl:g}'
+    for suffix in ('','_mb32','_mb64'):
+        d=root/(stem+suffix)
+        if (d/'fourier_timeseries.csv').exists():return d
+    return None
 
 def profile(d,tag):
     return rows(d/f'profile_{tag}.csv')
@@ -60,7 +65,7 @@ def plot_geometry(out):
     save(fig,out,'figure_1_geometry')
 
 def plot_profiles(root,out):
-    available=[n for n in (48,96,192,384) if all(get(root,c,m,n) and
+    available=[n for n in NS if all(get(root,c,m,n) and
                     (get(root,c,m,n)/'profile_final.csv').exists() for c,m in MODES)]
     if not available:return None
     n=max(available)
@@ -113,7 +118,7 @@ def plot_times(root,out):
     for ri,(case,mode) in enumerate(MODES):
         axa,axp=axs[ri]
         anyrun=False
-        for n in (48,96,192,384):
+        for n in NS:
             d=get(root,case,mode,n)
             if not d or not (d/'fourier_timeseries.csv').exists():continue
             data=rows(d/'fourier_timeseries.csv');setup=json.loads((d/'setup.json').read_text())
@@ -124,7 +129,7 @@ def plot_times(root,out):
             axp.plot(x,abs(err)/(2*np.pi),color=NCOLORS[n],marker='o',ms=2.2,markevery=max(1,len(x)//12))
             anyrun=True
         if not anyrun:continue
-        d=get(root,case,mode,min(n for n in (48,96,192,384) if get(root,case,mode,n)))
+        d=get(root,case,mode,min(n for n in NS if get(root,case,mode,n)))
         setup=json.loads((d/'setup.json').read_text());s=complex(*setup['s_physical'])*setup['time_unit_s']
         x=np.linspace(0,1,200)
         axa.plot(x,np.exp(s.real*setup['period_code']*x),'k--',lw=1.25,label='linear theory')
@@ -137,7 +142,8 @@ def plot_times(root,out):
     save(fig,out,'figure_4_fourier_time')
 
 def valid(r):
-    return r['run']==f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl{float(r['cfl']):g}"
+    stem=f"rect_{r['case']}_{r['mode']}_n{r['n']}_cfl{float(r['cfl']):g}"
+    return r['run']==stem or (int(r['n'])>384 and r['run'] in (stem+'_mb32',stem+'_mb64'))
 
 def plot_convergence(root,out,summary):
     data=[r for r in summary if valid(r) and abs(float(r['cfl'])-.2)<1e-6]
@@ -149,7 +155,7 @@ def plot_convergence(root,out,summary):
         nn=np.array([int(r['n']) for r in vals]);col=COLORS[(case,mode)]
         axs[0].plot(nn,[abs(float(r['gamma_rel_error'])) for r in vals],'-o',ms=3,color=col,label=f'{case} {mode}')
         axs[1].plot(nn,[abs(float(r['omega_rel_error'])) for r in vals],'-o',ms=3,color=col,label=f'{case} {mode}')
-    guide=np.array([48,96,192,384])
+    guide=np.array([n for n in NS if any(int(r['n'])==n for r in data)])
     axs[0].plot(guide,.5*(guide/48)**-1,'--',lw=1,color='#777777',label='$N_1^{-1}$ guide')
     axs[0].plot(guide,.5*(guide/48)**-2,':',lw=1.3,color='#777777',label='$N_1^{-2}$ guide')
     axs[1].plot(guide,.005*(guide/48)**-1,'--',lw=1,color='#777777')
@@ -198,7 +204,7 @@ def plot_paper_candidate(out,summary):
         axs[1].plot(nn,yy,'-o',ms=3,color='#0072B2',label='Athena++')
         axs[1].plot(nn,yy[-1]*(nn/nn[-1])**-2,'--',lw=1,color='#777777',
                     label='$N_1^{-2}$ guide')
-    guide=np.array([48,96,192,384])
+    guide=np.array([n for n in NS if any(int(r['n'])==n for r in data)])
     axs[0].plot(guide,.5*(guide/48)**-1,'--',lw=1,color='#777777',
                 label='$N_1^{-1}$ guide')
     for ax in axs:
@@ -240,7 +246,7 @@ def plot_orders(root,out,summary):
     data=[r for r in summary if valid(r) and r['mode']!='alfven']
     fits=[]
     for case,mode in MODES:
-        for n in (48,96,192,384):
+        for n in NS:
             vals=sorted((r for r in data if r['case']==case and r['mode']==mode and int(r['n'])==n),
                         key=lambda r:float(r['mean_dt']))
             if len(vals)<2:continue
@@ -289,11 +295,11 @@ def plot_orders(root,out,summary):
         if len(vals)<2:continue
         nn=np.array([v['n'] for v in vals]);yy=np.array([abs(v['dt0_relative_error']) for v in vals])
         axs[1].plot(nn,yy,'-o',ms=3,color=COLORS[(case,mode)],label=f'{case} {mode}')
-    guide_n=np.array([48,96,192,384])
+    guide_n=np.array([n for n in NS if any(f['n']==n for f in fits)])
     anchor=next((abs(f['dt0_relative_error']) for f in fits if
                  f['case']=='strong' and f['mode']=='fast' and f['n']==192),.01)
     axs[1].plot(guide_n,anchor*(guide_n/192)**-2,':',color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
-    axs[1].set_xscale('log',base=2);axs[1].set_yscale('log');axs[1].set_xticks([48,96,192,384],['48','96','192','384'])
+    axs[1].set_xscale('log',base=2);axs[1].set_yscale('log');axs[1].set_xticks(guide_n,[str(n) for n in guide_n])
     axs[1].set(xlabel='$N_1$',ylabel=r'$|\Gamma(\Delta t\to0)/\Gamma_{\rm lin}-1|$',title='(b) Spatial error after time extrapolation')
     axs[1].grid(alpha=.15,which='both');axs[1].legend(frameon=False,fontsize=6.7,ncol=2)
     save(fig,out,'figure_7_time_space_orders')
@@ -307,7 +313,7 @@ def plot_orders(root,out,summary):
                  f['case']=='strong' and f['mode']=='fast' and f['n']==192),.001)
     ax.plot(guide_n,anchor*(guide_n/192)**-2,':',
             color='#777777',lw=1.3,label='$N_1^{-2}$ guide')
-    ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks([48,96,192,384],['48','96','192','384'])
+    ax.set_xscale('log',base=2);ax.set_yscale('log');ax.set_xticks(guide_n,[str(n) for n in guide_n])
     ax.set(xlabel='$N_1$',ylabel=r'$|\omega(\Delta t\to0)/\omega_{\rm lin}-1|$',
            title='Spatial phase error after time extrapolation')
     ax.grid(alpha=.15,which='both');ax.legend(frameon=False,fontsize=6.5,ncol=2)

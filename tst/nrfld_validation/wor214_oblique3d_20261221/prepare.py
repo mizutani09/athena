@@ -20,13 +20,17 @@ EA=np.cross(EK,ET)
 assert abs(EK@ET)<1e-15 and abs(np.linalg.norm(EA)-1)<1e-15
 
 
-def prepare(case,mode,n,amplitude,cfl,dt_cap,periods,out,geometry="cube"):
+def prepare(case,mode,n,amplitude,cfl,dt_cap,periods,out,geometry="cube",
+            meshblock=None,hdf_count=4):
     if geometry not in ("cube","rect"):raise ValueError(geometry)
     if geometry=="rect" and n%48:raise ValueError("rect N must be multiple of 48")
     lengths=np.array((SIDE,SIDE,SIDE)) if geometry=="cube" else SIDE/np.array((1.,2.,3.))
     numbers=np.array(NMODE) if geometry=="cube" else np.array((1,1,1))
     grid=np.array((n,n,n)) if geometry=="cube" else np.array((n,n//2,n//3))
-    block=16 if n>=96 or geometry=="cube" else 8
+    block=meshblock if meshblock is not None else (16 if n>=96 or geometry=="cube" else 8)
+    if block not in (8,16,32,64) or np.any(grid%block):
+        raise ValueError(f"meshblock {block} does not divide grid {grid.tolist()}")
+    if hdf_count not in (0,1,4):raise ValueError("hdf_count must be 0, 1, or 4")
     p,E=STATES[case]
     _,s,V,ids=modes(p,E)
     z=s[ids[mode]]
@@ -130,24 +134,27 @@ kappa_r = {KAPPA:.17g}
 file_type = hst
 dt = {period/40:.17g}
 data_format = %.17e
-
+'''
+    if hdf_count:
+        text+=f'''
 <output2>
 file_type = hdf5
 id = prim
 variable = prim
-dt = {tlim/4:.17g}
+dt = {tlim/hdf_count:.17g}
 
 <output3>
 file_type = hdf5
 id = rad
 variable = uov
-dt = {tlim/4:.17g}
+dt = {tlim/hdf_count:.17g}
 '''
     (out/'input').write_text(text)
     setup={'case':case,'mode':mode,'n':n,'geometry':geometry,'grid':grid.tolist(),'wave_numbers':numbers.tolist(),
            'lengths':lengths.tolist(),'k_code':(2*np.pi*numbers/lengths).tolist(),
            'basis':{'ek':EK.tolist(),'et':ET.tolist(),'ea':EA.tolist()},
            'b0':b0.tolist(),'amplitude':amplitude,'cfl':cfl,'dt_cap':dt_cap,
+           'meshblock':block,'hdf_count':hdf_count,
            'periods':periods,'period_code':period,'tlim':tlim,'time_unit_s':tunit,
            's_physical':[z.real,z.imag],'omega_physical':[(1j*z).real,(1j*z).imag],
            'eigenvector':[[a.real,a.imag] for a in v],
@@ -165,6 +172,9 @@ if __name__=='__main__':
     ap.add_argument('--dt-cap',type=float,default=.01)
     ap.add_argument('--periods',type=float,default=1.)
     ap.add_argument('--geometry',choices=('cube','rect'),default='cube')
+    ap.add_argument('--meshblock',type=int,choices=(8,16,32,64))
+    ap.add_argument('--hdf-count',type=int,choices=(0,1,4),default=4)
     ap.add_argument('--out',type=Path,required=True)
     a=ap.parse_args()
-    prepare(a.case,a.mode,a.n,a.amplitude,a.cfl,a.dt_cap,a.periods,a.out,a.geometry)
+    prepare(a.case,a.mode,a.n,a.amplitude,a.cfl,a.dt_cap,a.periods,a.out,a.geometry,
+            a.meshblock,a.hdf_count)

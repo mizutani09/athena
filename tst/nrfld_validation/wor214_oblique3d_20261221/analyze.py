@@ -15,8 +15,10 @@ def profile(path,setup,bins=None):
     weights=n*numbers//grid; assert np.all(weights*grid==n*numbers)
     center_offset=weights.sum()//2; assert weights.sum()%2==0
     out={}
-    for tag,filename in (('initial','narechania_oblique3d.prim.00000.athdf'),
-                         ('final','narechania_oblique3d.prim.00004.athdf')):
+    snapshots=sorted(path.glob('narechania_oblique3d.prim.*.athdf'))
+    if not snapshots:return out
+    for tag,filename in (('initial',snapshots[0].name),
+                         ('final',snapshots[-1].name)):
         fpath=path/filename
         if not fpath.exists():continue
         count=np.zeros(bins)
