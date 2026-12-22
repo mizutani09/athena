@@ -84,3 +84,16 @@ submitted in the corrected batches below.
 | 369973, 369974 | First dependent reduction and figure jobs for the 15-run list | Cancelled while pending when two slow CFL 0.1 runs were added |
 | 369976 | After any outcome of 369970–369972: regenerate completed-run summary and archive | Pending dependency |
 | 369977 | After any 369976 outcome: regenerate figures and standalone HTML | Pending dependency |
+
+### 2026-12-22 23:14 JST queue check
+
+Fresh `squeue` and `sacct` showed 369970/369971/369972 still pending; none had
+started. `squeue --start` estimated 2026-12-24 15:00:01 JST for all three.
+XD reservation `maint2` covers all M/P compute nodes (`cna[001-208]` and
+`cnb[501-580]`) from 2026-12-23 09:00 through 2026-12-24 15:00 JST. The
+same M nodes serve `M-bulk-a`, whose pending jobs had the same estimated start.
+`M-test-a` is limited to 30 minutes, `P-debug` to 15 minutes, and the
+`M/P-large-t` partitions are for the `trial` account rather than account `a`.
+The remaining high-resolution runs do not fit those short limits at the
+available node counts. No jobs were canceled or resubmitted: changing queue
+cannot bypass the maintenance reservation and would risk losing priority.
