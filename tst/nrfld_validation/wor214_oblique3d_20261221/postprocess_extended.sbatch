@@ -32,7 +32,7 @@ with tarfile.open(root/'extended_compact.tgz','w:gz') as tar:
                      'final_hdf.sha256'):
             p=d/name
             if p.exists():tar.add(p,arcname=f'runs/{d.name}/{name}')
-print('extended completed',len(extended),'of 18 planned')
+print('extended completed',len(extended))
 PY
 sha256sum extended_compact.tgz >extended_compact.sha256
 date -Ins >postprocess_complete.txt

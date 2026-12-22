@@ -79,7 +79,8 @@ submitted in the corrected batches below.
 | Job | Purpose | State at submission |
 | --- | --- | --- |
 | 369970 | N1=768, remaining 11 runs sequentially | Pending |
-| 369971 | N1=1536, remaining strong fast CFL 0.1 and strong slow CFL 0.2 | Pending |
-| 369972 | N1=1536, remaining weak fast CFL 0.1 and weak slow CFL 0.2 | Pending |
-| 369973 | After any outcome of 369970–369972: regenerate completed-run summary and archive | Pending dependency |
-| 369974 | After any 369973 outcome: regenerate figures and standalone HTML | Pending dependency |
+| 369971 | N1=1536, strong fast CFL 0.1 then strong slow CFL 0.2/0.1 | Pending; last run appended before start |
+| 369972 | N1=1536, weak fast CFL 0.1 then weak slow CFL 0.2/0.1 | Pending; last run appended before start |
+| 369973, 369974 | First dependent reduction and figure jobs for the 15-run list | Cancelled while pending when two slow CFL 0.1 runs were added |
+| 369976 | After any outcome of 369970–369972: regenerate completed-run summary and archive | Pending dependency |
+| 369977 | After any 369976 outcome: regenerate figures and standalone HTML | Pending dependency |

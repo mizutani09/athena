@@ -45,11 +45,21 @@ success alone did not establish that all sequential runs were attempted.
 `run_extended.sbatch` now reads the full list with `mapfile` before starting
 MPI and redirects each `mpirun` standard input from `/dev/null`. Shell syntax
 and a two-entry list traversal were checked. The three completed runs are
-reused, with no duplicate solver execution. New lists contain the 15 missing
-runs: 11 at `N1=768` and two in each `N1=1536` group. They were submitted as
-369970, 369971, and 369972. Dependent reduction 369973 uses `afterany` on
-those three jobs, and figure/HTML job 369974 uses `afterany:369973`.
+reused, with no duplicate solver execution. New lists first contained the 15
+missing runs: 11 at `N1=768` and two in each `N1=1536` group. They were
+submitted as 369970, 369971, and 369972. While the jobs remained pending,
+one CFL 0.1 slow run was appended to each `N1=1536` group, making 20 planned
+high-resolution runs in total and allowing two-point time extrapolation for
+all four modes at `N1=1536`. The extra runs were prepared in the initial input
+bundle and have the same pinned source and numerical settings.
 
-The first-pass `results_extended/` is an incomplete interim product until
-the rerun jobs finish and 369973/369974 regenerate it. Treat only run-local
+Dependent reduction 369976 uses `afterany` on the three compute jobs, and
+figure/HTML job 369977 uses `afterany:369976`. Earlier dependent jobs
+369973/369974 were cancelled while pending to update the planned-run count;
+neither performed work.
+
+The first-pass figures/HTML were moved to
+`results_extended_firstpass_20261222/` on XD, so they cannot be confused with
+the final `results_extended/` directory that jobs 369976/369977 will
+regenerate. Treat only run-local
 `complete.txt` plus Slurm accounting and fitted CSV as a completed test.
