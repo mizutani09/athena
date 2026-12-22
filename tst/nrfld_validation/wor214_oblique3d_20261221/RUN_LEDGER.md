@@ -66,3 +66,20 @@ before making claims from an earlier handoff.
 All extension jobs use the same pinned binary and PGen hashes checked by
 `run_extended.sbatch`. These entries are a submission ledger, not a claim that
 the high-resolution science runs completed.
+
+### First-pass audit and repair
+
+The first large jobs 369782/369794/369795 all ended `COMPLETED` with exit code
+0, but only their first list entry ran. `mpirun` read the standard input of the
+script's `while read` loop. This is a batch orchestration failure, not a solver
+failure. The script now uses `mapfile` and gives MPI `/dev/null` as stdin.
+The three completed first-pass runs are retained; the remaining 15 were
+submitted in the corrected batches below.
+
+| Job | Purpose | State at submission |
+| --- | --- | --- |
+| 369970 | N1=768, remaining 11 runs sequentially | Pending |
+| 369971 | N1=1536, remaining strong fast CFL 0.1 and strong slow CFL 0.2 | Pending |
+| 369972 | N1=1536, remaining weak fast CFL 0.1 and weak slow CFL 0.2 | Pending |
+| 369973 | After any outcome of 369970–369972: regenerate completed-run summary and archive | Pending dependency |
+| 369974 | After any 369973 outcome: regenerate figures and standalone HTML | Pending dependency |

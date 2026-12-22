@@ -31,3 +31,25 @@ must be refreshed from the completed compact archive before the WSL path is
 given as the final high-resolution result.
 
 The existing report and paper candidate figures are not updated until jobs complete and their analysis passes validation. The N-series at constant CFL is a combined spatial/time error; infer time order at fixed `N1` before comparing the extrapolated values across resolution.
+
+## First completion audit and sequential-loop repair
+
+On the first pass, `sacct` reported jobs 369782/369794/369795 as `COMPLETED`
+with exit code 0, and reduction/figure jobs 369796/369805 also completed.
+However, `extended_completed.csv` contained only three science runs: the first
+run in each list (`strong fast N1=768 CFL=0.2`, `strong fast N1=1536 CFL=0.2`,
+`weak fast N1=1536 CFL=0.2`). The job script streamed `RUN_LIST` through a
+`while read` loop, and `mpirun` consumed that same standard input, so Slurm
+success alone did not establish that all sequential runs were attempted.
+
+`run_extended.sbatch` now reads the full list with `mapfile` before starting
+MPI and redirects each `mpirun` standard input from `/dev/null`. Shell syntax
+and a two-entry list traversal were checked. The three completed runs are
+reused, with no duplicate solver execution. New lists contain the 15 missing
+runs: 11 at `N1=768` and two in each `N1=1536` group. They were submitted as
+369970, 369971, and 369972. Dependent reduction 369973 uses `afterany` on
+those three jobs, and figure/HTML job 369974 uses `afterany:369973`.
+
+The first-pass `results_extended/` is an incomplete interim product until
+the rerun jobs finish and 369973/369974 regenerate it. Treat only run-local
+`complete.txt` plus Slurm accounting and fitted CSV as a completed test.
