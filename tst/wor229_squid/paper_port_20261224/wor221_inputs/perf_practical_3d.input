@@ -1,0 +1,102 @@
+<comment>
+problem = Final-source 3-D periodic LTE smooth benchmark, repeated unit-cell physics
+source = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+grid = 64^3 cells per rank; set mesh dimensions and domain lengths at launch
+
+<job>
+problem_id = wor221_practical_3d
+
+<time>
+cfl_number = 0.3
+nlim = 6
+tlim = 1.0e99
+integrator = vl2
+xorder = 2
+ncycle_out = 1000000
+
+<mesh>
+nx1 = 128
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+nx2 = 128
+x2min = 0.0
+x2max = 1.0
+ix2_bc = periodic
+ox2_bc = periodic
+nx3 = 128
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<meshblock>
+nx1 = 64
+nx2 = 64
+nx3 = 64
+
+<hydro>
+gamma = 1.6666666666666667
+rho_unit = 1.0e-18
+egas_unit = 1.0e-9
+leng_unit = 1.495978707e13
+mu = 2.381
+dfloor = 1.0e-8
+pfloor = 1.0e-10
+
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+const_opacity = 0.4
+include_mixed_frame_terms = false
+mixed_frame_transport = false
+
+<nrfld>
+mgmode = MGI
+fas = false
+linear_solver = fgmres
+fgmres_restart = 20
+fgmres_max_iterations = 400
+fgmres_mg_vcycles = 1
+linear_preconditioner = mg_vcycle
+fgmres_threshold = 1.0e-8
+threshold = 1.0e-8
+nr_threshold = 1.0e-8
+diagnostic_verbosity = 0
+failure_policy = abort
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+
+<problem>
+dt = 1.0e-4
+rho0 = 1.0e3
+p0 = 6.0e2
+density_amplitude = 0.05
+pressure_amplitude = 0.02
+kappa_p = 1.0
+kappa_r = 1.0
+b1 = 1.7320508075688772
+b2 = 1.0
+b3 = 0.0
+
+<performance>
+enabled = true
+warmup = 1
+
+<output1>
+file_type = hst
+dcycle = 1000000
+data_format = %.17e
+
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dcycle = 1000000

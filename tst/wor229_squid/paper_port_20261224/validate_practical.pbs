@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=8,elapstim_req=00:20:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+test -x "$stage/bin/practical_clock"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+unset ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT || true
+job="$stage/practical_validation_${PBS_JOBID:?}"
+mkdir -p "$job"
+date -Ins > "$job/start.txt"
+module list > "$job/modules.txt" 2>&1
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+sha256sum "$stage/bin/practical_clock" "$stage/wor221_inputs/perf_practical_3d.input" > "$job/input_binary.sha256"
+for width in 8 20 64; do
+  run="$job/mg_r${width}"
+  mkdir -p "$run"
+  cd "$run"
+  date -Ins > start.txt
+  timeout --signal=TERM --kill-after=15s 600s \
+    mpirun -hostfile "${PBS_NODEFILE:?}" -np 8 -ppn 8 \
+    "$stage/rank_wrapper.sh" "$stage/bin/practical_clock" \
+    -i "$stage/wor221_inputs/perf_practical_3d.input" \
+    nrfld/linear_preconditioner=mg_vcycle "nrfld/fgmres_restart=$width" \
+    output1/dcycle=6 output2/dcycle=6 \
+    > stdout.log 2> stderr.log
+  date -Ins > end.txt
+  grep -q 'Terminating on cycle limit' stdout.log
+  ! grep -Eq 'FATAL ERROR|accepted_relaxed|backtracking_exhausted' stdout.log stderr.log
+  test "$(find . -maxdepth 1 -name '*.athdf' | wc -l)" -ge 2
+  sha256sum stdout.log *.hst *.athdf > outputs.sha256
+  printf 'PASS\n' > complete.txt
+  cd "$stage"
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

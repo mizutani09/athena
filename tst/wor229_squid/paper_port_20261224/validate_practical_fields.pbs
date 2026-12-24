@@ -1,0 +1,11 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=1,elapstim_req=00:30:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+python3 validate_practical_fields.py > practical_field_validation.log 2>&1
+test "$(wc -l < practical_field_validation.csv)" -eq 4
+sha256sum practical_field_validation.csv > practical_field_validation.sha256

@@ -1,0 +1,56 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=8,elapstim_req=00:20:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+test -x "$stage/bin/gaussian_matrix"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$stage/gaussian_8rank_${PBS_JOBID:?}"
+mkdir -p "$job"
+date -Ins > "$job/start.txt"
+module list > "$job/modules.txt" 2>&1
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+sha256sum "$stage/bin/gaussian_matrix" "$stage"/wor221_inputs/perf_{uniform,amr}.input > "$job/input_binary.sha256"
+for mesh in uniform amr; do
+  for method in fgmres_none fgmres_mg; do
+    for repeat in 1 2 3 4 5; do
+      run="$job/${mesh}_${method}_${repeat}"
+      mkdir -p "$run"
+      cd "$run"
+      date -Ins > start.txt
+      pc=none
+      [[ $method == fgmres_mg ]] && pc=mg_vcycle
+      set +e
+      timeout --signal=TERM --kill-after=15s 180s \
+        mpirun -hostfile "${PBS_NODEFILE:?}" -np 8 -ppn 8 \
+        "$stage/rank_wrapper.sh" "$stage/bin/gaussian_matrix" \
+        -i "$stage/wor221_inputs/perf_${mesh}.input" \
+        nrfld/linear_solver=fgmres "nrfld/linear_preconditioner=$pc" \
+        output1/dcycle=1000000 output2/dcycle=-1 \
+        > stdout.log 2> stderr.log
+      status=$?
+      set -e
+      date -Ins > end.txt
+      printf '%s\n' "$status" > exit_status.txt
+      if ((status != 0)) || ! grep -q 'Terminating on cycle limit' stdout.log ||
+         test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -ne 8 ||
+         ! grep -q '\[NR\] status=converged' stdout.log ||
+         grep -Eq 'accepted_relaxed|backtracking_exhausted|FATAL ERROR' stdout.log stderr.log; then
+        printf 'FAIL %s %s %s status=%s\n' "$mesh" "$method" "$repeat" "$status" > "$job/complete.txt"
+        exit 1
+      fi
+      sha256sum stdout.log performance_rank0.json > outputs.sha256
+      printf 'PASS\n' > complete.txt
+      cd "$stage"
+    done
+  done
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

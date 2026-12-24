@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+root=$(dirname "$stage")
+test "$(cat "$root/source.commit")" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+test "$(sha256sum athinput.smr5 | cut -d' ' -f1)" = 0df366eed9e7935e9a4aa24972e992de3013deccd6d341246c5976bcdc020bb3
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$stage/build_smr5_${PBS_JOBID:?}"
+mkdir -p "$job" "$stage/bin" "$stage/build_smr5"
+date -Ins > "$job/start.txt"
+module list > "$job/modules.txt" 2>&1
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+sha256sum "$root/source.tar.gz" "$root/source/src/pgen/nrfld_diff_amr_interface.cpp" athinput.smr5 > "$job/source_input.sha256"
+cp -a "$root/source/." "$stage/build_smr5/"
+cd "$stage/build_smr5"
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+python3 configure.py --prob=nrfld_diff_amr_interface --eos=adiabatic \
+  --coord=cartesian -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix" \
+  --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3 --flux=hllc -nrmgfld \
+  > "$job/configure.log" 2>&1
+make -j16 > "$job/build.log" 2>&1
+cp bin/athena "$stage/bin/smr5"
+"$stage/bin/smr5" -c > "$job/smr5.config.txt"
+sha256sum "$stage/bin/smr5" > "$job/binary.sha256"
+run="$job/pilot_64rank"
+mkdir "$run"
+cd "$run"
+date -Ins > start.txt
+timeout --signal=TERM --kill-after=15s 1200s \
+  mpirun -hostfile "${PBS_NODEFILE:?}" -np 64 -ppn 64 \
+  "$stage/rank_wrapper.sh" "$stage/bin/smr5" -i "$stage/athinput.smr5" \
+  time/nlim=3 time/tlim=1.0e99 performance/enabled=true performance/warmup=1 \
+  output1/dcycle=1000000 output2/dcycle=-1 > stdout.log 2> stderr.log
+date -Ins > end.txt
+grep -q 'Terminating on cycle limit' stdout.log
+test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 64
+! grep -Eq 'FATAL ERROR|accepted_relaxed|backtracking_exhausted' stdout.log stderr.log
+python3 - <<'PY'
+import json,re
+from pathlib import Path
+for i in range(64):
+    d=json.loads(Path('performance_rank{}.json'.format(i)).read_text())
+    assert d['warmup']==1 and len(d['steps'])==2
+    assert all(s['newton_reason']=='converged' for s in d['steps'])
+log=Path('stdout.log').read_text()
+res=[float(x) for x in re.findall(r'\[LINEAR_FGMRES\] iterations=\d+ relative_residual=([\d.eE+-]+)',log)]
+assert len(res)==3 and max(res)<1e-10,(len(res),max(res))
+print('PASS true_residual_max={:.9g}'.format(max(res)))
+PY
+sha256sum stdout.log performance_rank0.json > outputs.sha256
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

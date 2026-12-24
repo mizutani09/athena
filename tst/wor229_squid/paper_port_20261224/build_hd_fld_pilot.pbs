@@ -1,0 +1,87 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+root=$(dirname "$stage")
+test "$(cat "$root/source.commit")" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+test "$(sha256sum "$root/source.tar.gz" | cut -d' ' -f1)" = ea66fc51e9f7c4e85d6c9b2129ef013dc4aca7106ca2e108f3fbec823fdd2632
+test "$(sha256sum athinput.hd_fld_weak64 | cut -d' ' -f1)" = 617918c0d98619b3e63d632069ddabf99332fb63e001da52f9ad20ea77d9927f
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+job="$stage/build_hd_fld_${PBS_JOBID:?}"
+mkdir -p "$job" "$stage/bin" "$stage/build"
+date -Ins > "$job/start.txt"
+module list > "$job/modules.txt" 2>&1
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+sha256sum "$root/source.tar.gz" "$root/source/src/pgen/nrfld_lis_performance_ideal.cpp" \
+  "$stage/athinput.hd_fld_weak64" > "$job/source_input.sha256"
+cp -a "$root/source/." "$stage/build/"
+cd "$stage/build"
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+python3 configure.py --prob=nrfld_lis_performance_ideal --eos=adiabatic \
+  --coord=cartesian -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix" \
+  --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3 --flux=hllc -nrmgfld \
+  > "$job/configure.log" 2>&1
+make -j16 > "$job/build.log" 2>&1
+cp bin/athena "$stage/bin/hd_fld"
+"$stage/bin/hd_fld" -c > "$job/hd_fld.config.txt"
+sha256sum "$stage/bin/hd_fld" > "$job/binary.sha256"
+cat > "$stage/rank_wrapper.sh" <<'SH'
+#!/bin/bash
+set -euo pipefail
+printf 'host=%s rank=%s\n' "$(hostname)" "${PMI_RANK:-unknown}" > "placement_${PMI_RANK:-unknown}.txt"
+grep '^Cpus_allowed_list:' /proc/self/status >> "placement_${PMI_RANK:-unknown}.txt"
+exec /usr/bin/time -f 'elapsed_s=%e maxrss_kb=%M' \
+  -o "resources_${PMI_RANK:-unknown}.txt" "$@"
+SH
+chmod +x "$stage/rank_wrapper.sh"
+for ranks in 1 64; do
+  run="$job/pilot_${ranks}rank"
+  mkdir -p "$run"
+  cd "$run"
+  date -Ins > start.txt
+  if ((ranks == 1)); then
+    bx=1; by=1; bz=1; nlim=4; outcycle=4; cap=300
+  else
+    bx=4; by=4; bz=4; nlim=6; outcycle=-1; cap=300
+  fi
+  timeout --signal=TERM --kill-after=15s "${cap}s" \
+    mpirun -hostfile "${PBS_NODEFILE:?}" -np "$ranks" -ppn "$ranks" \
+    "$stage/rank_wrapper.sh" "$stage/bin/hd_fld" \
+    -i "$stage/athinput.hd_fld_weak64" \
+    "mesh/nx1=$((64*bx))" "mesh/nx2=$((64*by))" "mesh/nx3=$((64*bz))" \
+    "mesh/x1max=$bx" "mesh/x2max=$by" "mesh/x3max=$bz" \
+    "time/nlim=$nlim" time/tlim=1.0e99 problem/dt=1.0e-4 \
+    performance/enabled=true performance/warmup=1 \
+    output1/dcycle=1 "output2/dcycle=$outcycle" \
+    > stdout.log 2> stderr.log
+  date -Ins > end.txt
+  grep -q 'Terminating on cycle limit' stdout.log
+  test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq "$ranks"
+  test "$(find . -maxdepth 1 -name 'placement_*.txt' | wc -l)" -eq "$ranks"
+  ! grep -Eq 'FATAL ERROR|accepted_relaxed|backtracking_exhausted' stdout.log stderr.log
+  python3 - "$ranks" "$nlim" <<'PY'
+import json,re,sys
+from pathlib import Path
+ranks,nlim=map(int,sys.argv[1:])
+for i in range(ranks):
+    data=json.loads(Path(f'performance_rank{i}.json').read_text())
+    assert data['warmup']==1 and len(data['steps'])==nlim-1
+    assert all(s['newton_reason']=='converged' for s in data['steps'])
+log=Path('stdout.log').read_text()
+res=[float(x) for x in re.findall(r'\[LINEAR_FGMRES\] iterations=\d+ relative_residual=([\d.eE+-]+)',log)]
+assert len(res)>=nlim and max(res)<1e-8,(len(res),max(res))
+print(f'PASS ranks={ranks} timed={nlim-1} max_true_residual={max(res):.9g}')
+PY
+  sha256sum stdout.log performance_rank0.json > outputs.sha256
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

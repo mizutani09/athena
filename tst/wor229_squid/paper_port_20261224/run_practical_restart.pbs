@@ -1,0 +1,60 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=8,elapstim_req=01:30:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+test -x "$stage/bin/practical_clock"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$stage/practical_restart_${PBS_JOBID:?}"
+mkdir -p "$job"
+date -Ins > "$job/start.txt"
+module list > "$job/modules.txt" 2>&1
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+sha256sum "$stage/bin/practical_clock" "$stage/wor221_inputs/perf_practical_3d.input" > "$job/input_binary.sha256"
+for method in fgmres_none fgmres_mg; do
+  pc=none
+  [[ $method == fgmres_mg ]] && pc=mg_vcycle
+  for width in 8 20 64; do
+    for repeat in 1 2 3 4 5; do
+      run="$job/${method}_r${width}_${repeat}"
+      mkdir -p "$run"
+      cd "$run"
+      date -Ins > start.txt
+      set +e
+      timeout --signal=TERM --kill-after=15s 360s \
+        mpirun -hostfile "${PBS_NODEFILE:?}" -np 8 -ppn 8 \
+        "$stage/rank_wrapper.sh" "$stage/bin/practical_clock" \
+        -i "$stage/wor221_inputs/perf_practical_3d.input" \
+        "nrfld/linear_preconditioner=$pc" "nrfld/fgmres_restart=$width" \
+        output1/dcycle=1000000 output2/dcycle=-1 \
+        > stdout.log 2> stderr.log
+      status=$?
+      set -e
+      printf '%s\n' "$status" > exit_status.txt
+      date -Ins > end.txt
+      sha256sum stdout.log "$stage/bin/practical_clock" \
+        "$stage/wor221_inputs/perf_practical_3d.input" > outputs.sha256
+      if ((status == 0)) && grep -q 'Terminating on cycle limit' stdout.log &&
+         test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 8 &&
+         ! grep -Eq 'accepted_relaxed|backtracking_exhausted|FATAL ERROR' stdout.log stderr.log; then
+        printf 'PASS\n' > complete.txt
+      elif ((status == 124 || status == 137)); then
+        printf 'TIMEOUT %s\n' "$status" > complete.txt
+      elif grep -Eq 'iterations=400|after 400 iterations|400 iterations' stdout.log stderr.log; then
+        printf 'FGMRES_400_CAP %s\n' "$status" > complete.txt
+      else
+        printf 'FAILED_OTHER %s\n' "$status" > complete.txt
+      fi
+      cd "$stage"
+    done
+  done
+done
+date -Ins > "$job/end.txt"
+printf 'COMPLETE\n' > "$job/complete.txt"

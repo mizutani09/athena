@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=1,elapstim_req=04:00:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+date -Ins > weak_allrank_scan_start.txt
+python3 scan_weak_allrank.py > weak_allrank_scan.log 2>&1
+test "$(wc -l < weak_allrank_runs.csv)" -eq 421
+sha256sum weak_allrank_runs.csv > weak_allrank_runs.sha256
+date -Ins > weak_allrank_scan_end.txt

@@ -1,0 +1,91 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:25:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+stage=$PWD
+root=$(dirname "$stage")
+test "$(cat "$root/source.commit")" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+job="$stage/gaussian_matrix_${PBS_JOBID:?}"
+build="$stage/build_gaussian_matrix"
+mkdir -p "$job" "$build" "$stage/bin"
+date -Ins > "$job/start.txt"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+sha256sum "$root/source.tar.gz" "$stage"/wor221_overlays/* "$stage"/wor221_inputs/* > "$job/source_input.sha256"
+cp -a "$root/source/." "$build/"
+cp "$stage/wor221_overlays/wor221_nrfld_diff_amr_interface.cpp" \
+   "$build/src/pgen/nrfld_diff_amr_interface.cpp"
+for patcher in full_history mg_richardson combo_clock; do
+  python3 "$stage/wor221_overlays/wor221_instrument_${patcher}.py" \
+    "$build/src/linear_solver/schur_native_fgmres.cpp" \
+    >> "$job/overlays.log"
+done
+sha256sum "$build/src/pgen/nrfld_diff_amr_interface.cpp" \
+   "$build/src/linear_solver/schur_native_fgmres.cpp" > "$job/compiled_overlay.sha256"
+cd "$build"
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+python3 configure.py --prob=nrfld_diff_amr_interface --eos=adiabatic \
+  --coord=cartesian -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix" \
+  --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3 --flux=hllc -nrmgfld \
+  > "$job/configure.log" 2>&1
+make -j16 > "$job/build.log" 2>&1
+cp bin/athena "$stage/bin/gaussian_matrix"
+"$stage/bin/gaussian_matrix" -c > "$job/gaussian_matrix.config.txt"
+sha256sum "$stage/bin/gaussian_matrix" > "$job/binary.sha256"
+for mesh in uniform amr; do
+  for method in fgmres_none fgmres_mg diagnostic_mg; do
+    for repeat in 1 2 3 4 5; do
+      run="$job/${mesh}_${method}_${repeat}"
+      mkdir -p "$run/output"
+      cp "$stage/wor221_inputs/gaussian_${mesh}_n128.input" "$run/input.used"
+      cd "$run"
+      date -Ins > start.txt
+      if [[ $method == fgmres_none ]]; then
+        unset ATHENA_WOR221_MG_DIAGNOSTIC
+        pc=none
+      elif [[ $method == fgmres_mg ]]; then
+        unset ATHENA_WOR221_MG_DIAGNOSTIC
+        pc=mg_vcycle
+      else
+        export ATHENA_WOR221_MG_DIAGNOSTIC=1
+        pc=mg_vcycle
+      fi
+      set +e
+      timeout --signal=TERM --kill-after=15s 120s \
+        mpirun -hostfile "${PBS_NODEFILE:?}" -np 1 -ppn 1 \
+        "$stage/rank_wrapper.sh" "$stage/bin/gaussian_matrix" \
+        -i input.used -d output nrfld/linear_solver=fgmres \
+        "nrfld/linear_preconditioner=$pc" \
+        > stdout.log 2> stderr.log
+      status=$?
+      set -e
+      date -Ins > end.txt
+      printf '%s\n' "$status" > exit_status.txt
+      sha256sum input.used "$stage/bin/gaussian_matrix" stdout.log > outputs.sha256
+      if ((status != 0)) || ! grep -q 'Terminating on cycle limit' stdout.log ||
+         ! grep -q '\[NR\] status=converged' stdout.log ||
+         grep -Eq 'accepted_relaxed|backtracking_exhausted|FATAL ERROR' stdout.log stderr.log; then
+        printf 'FAIL %s %s %s status=%s\n' "$mesh" "$method" "$repeat" "$status" > "$job/complete.txt"
+        exit 1
+      fi
+      if [[ $method == diagnostic_mg ]]; then
+        grep -q '\[WOR221_MG_RICHARDSON_FINAL\]' stdout.log
+      else
+        grep -q '\[LINEAR_FGMRES\].*linear_wall_seconds=' stdout.log
+      fi
+      printf 'PASS\n' > complete.txt
+      cd "$stage"
+    done
+  done
+done
+date -Ins > "$job/end.txt"
+printf 'PASS\n' > "$job/complete.txt"

@@ -1,0 +1,7 @@
+method,restart,attempted,completed,fgmres_400_cap,timeout,failed_other,median_max_rank_step_seconds,q1_max_rank_step_seconds,q3_max_rank_step_seconds,median_max_rank_fld_solve_seconds,median_iterations_per_solve,max_true_residual_timed,median_peak_rank_rss_kb,median_cap_true_residual
+fgmres_mg,8,5,5,0,0,0,0.6819857890164712,0.6572151372558437,0.6830635939026252,0.4417573209386319,6.4,7.90986725945893e-09,677616.0,
+fgmres_mg,20,5,5,0,0,0,0.6737202163785696,0.6606241062370828,0.6799018759717,0.43743984012689907,6.4,7.901821273308143e-09,726692.0,
+fgmres_mg,64,5,5,0,0,0,0.6802656193089206,0.6653599158569705,0.6845756603492191,0.44423237070732285,6.4,7.901821273308143e-09,906084.0,
+fgmres_none,8,5,0,5,0,0,,,,,,,,0.5460671364929771
+fgmres_none,20,5,0,5,0,0,,,,,,,,0.3178009508539562
+fgmres_none,64,5,0,5,0,0,,,,,,,,0.055184564413434486

@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=1,elapstim_req=02:00:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+for nodes in 1 2 4 8 16 32 64; do
+  count=0
+  for run in hd_fld_n${nodes}_0:*.sqd; do
+    if test -f "$run/complete.txt" && test "$(cat "$run/complete.txt")" = PASS; then
+      count=$((count + 1))
+    fi
+  done
+  test "$count" -eq 10
+done
+python3 scan_new_allrank.py --series hd_fld_weak --output hd_fld_allrank_runs.csv \
+  > hd_fld_allrank_scan.log 2>&1
+test "$(wc -l < hd_fld_allrank_runs.csv)" -eq 71
+sha256sum hd_fld_allrank_runs.csv > hd_fld_allrank_runs.sha256

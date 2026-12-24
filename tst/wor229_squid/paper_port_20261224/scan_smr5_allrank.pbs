@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=1,elapstim_req=01:00:00
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+python3 scan_new_allrank.py --series smr5_strong --output smr5_allrank_runs.csv \
+  > smr5_allrank_scan.log 2>&1
+test "$(wc -l < smr5_allrank_runs.csv)" -eq 21
+sha256sum smr5_allrank_runs.csv > smr5_allrank_runs.sha256
