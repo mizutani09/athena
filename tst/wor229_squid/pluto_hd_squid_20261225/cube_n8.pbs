@@ -1,0 +1,7 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 8
+#PBS -l cpunum_job=64,elapstim_req=00:45:00
+EXPECTED_NODES=8 exec bash "${PBS_O_WORKDIR:?}/run_cube.sh"

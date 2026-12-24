@@ -1,0 +1,31 @@
+Loading compiler version 2023.0.0
+Loading tbb version 2021.8.0
+Loading compiler-rt version 2023.0.0
+Loading oclfpga version 2023.0.0
+  Load "debugger" to debug DPC++ applications with the gdb-oneapi debugger.
+  Load "dpl" for additional DPC++ APIs: https://github.com/oneapi-src/oneDPL
+Loading mpi version 2021.8.0
+Loading advisor version 2023.0.0
+Loading clck version 2021.7.2
+Loading dal version 2023.0.0
+Loading inspector version 2023.0.0
+Loading intel_ipp_intel64 version 2021.7.0
+
+For a full Intel(R) Integrated Performance Primitives functionality, you should load Intel(R) oneAPI Compiler and Intel(R) oneAPI Threading Building Blocks modules.
+
+Loading itac version 2021.8.0
+Loading mkl version 2023.0.0
+Loading vtune version 2023.0.0
+Loading debugger version 2023.0.0
+Loading dpl version 2022.0.0
+
+Loading BaseCPU/2023
+  Loading requirement: inteloneAPI/2023.0 tbb/latest compiler-rt/latest
+    oclfpga/latest compiler/latest mpi/latest advisor/latest clck/latest
+    dal/latest inspector/latest intel_ipp_intel64/latest itac/latest mkl/latest
+    vtune/latest debugger/latest dpl/latest
+Loading BasePy/2023
+  Loading requirement: python3/3.6
+Unloading python3/3.6
+  WARNING: Dependent 'BasePy/2023' is loaded
+/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/run_cube.sh: 行 46: .txt: コマンドが見つかりません

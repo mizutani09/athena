@@ -4,9 +4,22 @@ The PLUTO HLLC HD series uses the same 3D sine problem, 64³ active cells
 per rank, 64 MPI ranks/node, `dt=1e-4`, and 1 warm-up plus 90 timed steps
 as the Athena++ WOR-229 HD series. The PLUTO timer synchronizes all ranks
 and uses their maximum; the Athena++ publication timer uses rank 0.
-The available runs in `remote_receipts/median_iqr.csv` should be refreshed
-before citation. The current `comparison.csv` and `comparison.png` are
-**preliminary** because only the first allocations have finished.
+The available auto-decomposition runs in `remote_receipts/median_iqr.csv`
+should be refreshed before citation. The current `auto_comparison.csv` and
+`auto_comparison.png` are diagnostic only: PLUTO chose 128×64×32 local
+cells at one node, while Athena++ uses 64×64×64 cells in each MeshBlock.
+The controlled 64×64×64 PLUTO series is running separately with `-dec`.
+
+The controlled series has currently reached 10 valid runs at both 1 and
+2 nodes. Its medians are 0.39886 and 0.40076 s/step, respectively,
+giving 99.53% weak efficiency at 2 nodes. The two pilot allocations
+`1955654`–`1955655.sqd` have explicit `valid_recovered` receipts: both
+process runs finished correctly, while the PBS wrapper failed after the
+timed interval because the script file was replaced during execution.
+The remaining allocations use the stable script. The controlled data and
+plot are `remote_receipts/cube_median_iqr.csv` and `cube_comparison.png`.
+The ten completed 1–2-node allocations consumed 0.407 node-hours by
+allocation start/end timestamps. The 4–64-node measurements are queued.
 
 | Nodes | Athena++ HD median (s/step; n=20) | PLUTO HLLC median (s/step; current n) | PLUTO weak efficiency |
 |---:|---:|---:|---:|

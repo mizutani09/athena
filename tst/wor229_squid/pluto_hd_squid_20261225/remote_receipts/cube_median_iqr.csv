@@ -1,0 +1,3 @@
+nodes,ranks,valid_runs,median_s_per_step,q1_s_per_step,q3_s_per_step,median_mzone_per_s_per_rank,weak_efficiency,total_cells,timing_unit
+1,64,10,0.398864326345,0.398505662516,0.400747094754,0.6572259855930485,1.0,16777216,MPI_MAX wall seconds / 90 steps
+2,128,10,0.40075854802349997,0.40004194328575,0.40225273245975,0.6541195472757033,0.9952734091690818,33554432,MPI_MAX wall seconds / 90 steps

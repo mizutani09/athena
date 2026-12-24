@@ -1,0 +1,2 @@
+2026-12-25T01:48:15+09:00
+Both process runs exited 0, reported 90 timed steps at t=0.0091 and 64x64x64 local shape. PBS script failed only after rep2 while writing complete.txt, because run_cube.sh was replaced during execution; see postprocess_stderr.log. End time is rep2/end.txt.

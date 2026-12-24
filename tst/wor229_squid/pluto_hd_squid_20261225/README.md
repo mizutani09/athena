@@ -2,6 +2,10 @@
 
 The public PLUTO 4.4-patch4 archive has SHA-256
 `1ba5527b76d49fdd78ae24dbfbdad085ec83393748f1e618516a9d63bd945787`.
+The archive was obtained from the
+[public mirror](https://huggingface.co/datasets/hhhhhhejia/sciaccelbench-sa-0001/resolve/main/pluto-4.4-patch4.tar.gz)
+after the official download endpoint returned a web page rather than a tar
+archive; the exact archive hash is the reproducibility key.
 It is held separately at
 `/sqfs/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/PLUTO`.
 The archive is a mirror of the public release; the PLUTO radiation module
@@ -22,7 +26,10 @@ absolute speed ratios.
 The benchmark is the paper's 3D periodic HD weak problem: `rho=1000(1+0.05S)`,
 `p=600(1+0.02S)`, `S=sin(2πx)sin(2πy)sin(2πz)`, zero velocity, gamma 5/3.
 Each rank owns 64³ active cells; domains have the same shape and `dx=1/64`
-as Athena++. The default linear reconstruction, RK2, and fixed step
+as Athena++. The main series passes `-dec` so each PLUTO rank has a
+64×64×64 local shape. In the earlier automatic-decomposition pilot, PLUTO
+used 128×64×32 local cells at one node despite the same cell count. Those
+pilot results remain separate. The default linear reconstruction, RK2, and fixed step
 `dt=1e-4` are used. The measured series uses HLLC, matching Athena++'s HD
 Riemann solver. `CFL_max_var=1` fixes PLUTO's step, and its stability must be
 checked from the successful state evolution. The timer excludes one warm-up
@@ -32,13 +39,13 @@ smoke test retains output and field validation.
 
 Generate inputs with `python3 generate.py`, job wrappers with
 `python3 make_jobs.py`. Build with `qsub build.pbs`, pilot with
-`qsub pilot.pbs`, and submit `scale_n{1,2,4,8,16,32,64}.pbs` from the
+`qsub pilot.pbs`, and submit `cube_n{1,2,4,8,16,32,64}.pbs` from the
 remote working directory. Each scaling allocation contains two independent
 process runs; repeat allocations to obtain median and IQR. Reaggregate with
-`python3 aggregate.py`, which requires exit 0, 90 timed steps, final time
+`python3 aggregate.py cube`, which requires exit 0, 90 timed steps, final time
 0.0091, and the allocation completion marker. It preserves incomplete and
-failed cases in `runs.csv`; `allocations.csv` records elapsed time and
-node-hours once complete; `median_iqr.csv` contains valid runs only, with
+failed cases in `cube_runs.csv`; `cube_allocations.csv` records elapsed time and
+node-hours once complete; `cube_median_iqr.csv` contains valid runs only, with
 weak efficiency `median_T1/median_TN` and throughput per rank.
 
 Build `1955597.sqd` failed because PLUTO setup appended a second
@@ -48,11 +55,32 @@ The 64-rank two-step HLL pilot `1955600.sqd` passed. The 1-rank smoke
 matching the analytic initializer; mass mean changed by only 1.8e-14 over
 three steps. HLL 90-step pilots `1955611.sqd` (1 node) and `1955612.sqd`
 (2 nodes) are diagnostic and **are not mixed with HLLC**. Their 90-step
-seconds per step were about 0.395 and 0.391, respectively. HLLC allocation
-jobs began at `1955618.sqd` (1 node), followed by `1955619`–`1955624.sqd`
-(2, 4, 8, 16, 32, 64 nodes). Check current scheduler states before using
-those IDs. The intervening HLL 4–64-node queued jobs `1955613`–`1955617`
-were cancelled before running.
+seconds per step were about 0.395 and 0.391, respectively. HLLC
+auto-decomposition jobs began at `1955618.sqd` and continued through
+`1955652.sqd`. Twenty queued jobs were cancelled after detecting the
+local-shape discrepancy; IDs are in `logs/cancelled_auto_decomp_pending.txt`
+on SQUID. `python3 aggregate.py hllc` refreshes the retained auto series.
+The intervening HLL 4–64-node queued jobs `1955613`–`1955617` were
+cancelled before running. Check current scheduler state before treating
+these IDs as current.
+
+The controlled cubic-decomposition series is `1955654`–`1955688.sqd`:
+five independent allocations at each of 1, 2, 4, 8, 16, 32, and 64 nodes,
+with two process runs per allocation. `1955654.sqd` confirmed PLUTO's
+reported per-rank `Proc size: 64 X 64 X 64`; the aggregator also gates on
+this exact shape. `logs/cube_repeat_submissions.txt` is the remote receipt
+for repeat job IDs. The maximum measured-work estimate is about 13
+node-hours from the pilot step time, with 20–30 node-hours allowed for
+startup and allocation variation.
+
+Pilot allocations `1955654.sqd` and `1955655.sqd` finished both process
+runs successfully, but the job script was overwritten during execution
+while adding metadata, and its final `complete.txt` write failed. Their
+`postprocess_recovered.txt` and PBS stderr record this incident; the two
+process logs per allocation show exit 0, 90 timed steps, final time 0.0091,
+and 64×64×64 local shape. The aggregator labels their runs
+`valid_recovered`, retaining their measured times without hiding the PBS
+postprocessing failure. Later jobs use the stable script.
 
 The paper by Kolb et al. (2013, A&A 559 A80, §4.6.4) reports that HD
 accounts for 40–50% of the total HD+FLD runtime on its 1024×64×256

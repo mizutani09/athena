@@ -10,4 +10,7 @@ nodes,ranks,job_id,valid_runs,planned_runs,allocation_wall_s,node_hours,complete
 2,128,1955631,2,2,106.0,0.058888888888888886,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n2_0:1955631.sqd/nodefile.txt
 2,128,1955632,2,2,93.0,0.051666666666666666,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n2_0:1955632.sqd/nodefile.txt
 4,256,1955620,2,2,112.0,0.12444444444444444,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n4_0:1955620.sqd/nodefile.txt
+4,256,1955633,2,2,112.0,0.12444444444444444,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n4_0:1955633.sqd/nodefile.txt
+4,256,1955634,2,2,120.0,0.13333333333333333,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n4_0:1955634.sqd/nodefile.txt
+4,256,1955635,2,2,128.0,0.14222222222222222,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n4_0:1955635.sqd/nodefile.txt
 8,512,1955621,2,2,81.0,0.18,True,/sqfs2/cmc/1/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225/runs/hllc_n8_0:1955621.sqd/nodefile.txt

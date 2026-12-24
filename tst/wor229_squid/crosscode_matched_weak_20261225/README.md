@@ -119,3 +119,10 @@ These are not equivalent physical evolutions. The queued 2-node long pilot
 HD+FLD comparison should proceed until radiation transport and coupling
 units, modes, and field evolution agree. The 1-node long pilots
 `1955572.sqd` and RAMSES repair `1955573.sqd` remain diagnostic runs only.
+Both have completed. The long-run aggregator found one valid 90-step run
+each for Athena++ (1.3841 s/step), MPI-AMRVAC (17.1747 s/step), and
+CASTRO (4.9000 s/step); their initial/final fields fail the matched-physics
+gate, so these timings are **not** cross-code speed rankings. The initial
+RAMSES segment in `1955572.sqd` had only three steps and is invalid; its
+repair run exited 0 and reached fine step 91, but remains outside that
+four-code allocation. The small receipts are copied to `remote_receipts/`.
