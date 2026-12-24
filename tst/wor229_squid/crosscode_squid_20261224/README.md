@@ -135,3 +135,9 @@ between 19:01 and 19:07 while scanning the large 64-node jobs. It used
 about 1.5 GB of memory and had no scheduler OOM indication; the low CPU/wall
 ratio is consistent with many individual filesystem reads. This independent
 job was not modified or stopped.
+
+The inexpensive metadata checker `validate_weak_metadata.py` passed 14/14
+attempted code/size runs; see `weak_metadata_validation.csv`. Full-field
+analysis of the completed 2-node series is now running in separate job
+`1953885.sqd`. It is a small-grid gate before scheduling analysis of the
+4/8-node outputs. The natural-input n1 gate `1953881.sqd` remains running.
