@@ -79,6 +79,12 @@ the remaining chapter-level inventories. The separate validation CSVs
 document output-bearing checks; `paper_handoff_20261224.md` gives short
 paper-facing replacement values and limits.
 
+`python3 build_status_html.py` regenerates the offline
+`squid_performance_status_20261224.html` dashboard from the CSVs in this
+directory. The dashboard is a dated snapshot: update the queued-job IDs in
+the builder after checking SQUID, and rerun the reducers before regenerating
+it when the 4096-rank cohort finishes.
+
 All plots and paper values should use the median of valid complete runs,
 with inclusive Q1–Q3 whiskers. The rank-zero complete-step timer is the
 existing weak-scaling figure's measure. Throughput is evaluated per run as
