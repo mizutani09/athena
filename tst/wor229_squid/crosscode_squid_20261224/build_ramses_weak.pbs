@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+python3 - <<'PY'
+from pathlib import Path
+p=Path('sources/ramses-fld/patch/eigenwave/condinit.f90')
+s=p.read_text()
+old='phase=twopi*(x(i,1)+2.0_dp*x(i,2)+3.0_dp*x(i,3))/boxlen'
+new='phase=twopi*(x(i,1)+2.0_dp*x(i,2)+3.0_dp*x(i,3))/3.7416573867739413_dp'
+if old not in s and new not in s:
+    raise RuntimeError('Expected eigenwave phase expression absent')
+if old in s:
+    s=s.replace(old,new,1)
+    p.write_text(s)
+PY
+mkdir -p build_logs bins
+make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU clean > build_logs/ramses_weak_clean.log 2>&1
+make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU > build_logs/ramses_weak.log 2>&1
+cp sources/ramses-fld/bin/ramses3d bins/ramses3d_weak
+sha256sum bins/ramses3d_weak sources/ramses-fld/patch/eigenwave/condinit.f90 > build_logs/ramses_weak.sha256
+date -Is > build_logs/ramses_weak_complete.txt

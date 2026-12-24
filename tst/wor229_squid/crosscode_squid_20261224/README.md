@@ -23,10 +23,19 @@ The previous SQUID HD+FLD weak benchmark uses a different periodic LTE sine
 initial state and fixed time step. The oblique wave is the practical first
 cross-code pilot because all four initializers and analytic checks already
 exist. No direct timing ratio to the prior weak series is meaningful. The
-intended comparison is fixed 256^3 grid, same physical end time, 64 MPI ranks
-per node at 1, 2, 4, and 8 nodes (strong scaling), with native code-specific
-solvers. Every code will run on the same SQUID allocation for a given node
-count. Any pilot failure or physical mismatch remains visible in the record.
+requested primary comparison is now weak scaling: 64 MPI ranks/node,
+256^3 cells/node (262,144 cells/rank), and constant physical cell width and
+Fourier wave vector. The grid is 256x256x256 (1 node), 256x256x512 (2),
+256x512x512 (4), and 512^3 (8). The domain is tiled with the same periodic
+wave and all runs target the same physical time. The block codes use 32^3
+cells/block. RAMSES's input only accepts a cubic root grid, so its connected
+mesh series is 1 and 8 nodes. The 2 and 4 node cases contain Athena++,
+MPI-AMRVAC, and CASTRO only. The RAMSES comparison-only initializer uses the
+original fixed physical wave length when its domain doubles. At 1 node this
+is mathematically identical to the original initializer. This edit and the
+rebuilt binary are hashed separately. Native solver and CFL settings remain
+unchanged. These are single-allocation pilots; repeated allocations are
+needed before reporting medians and IQRs.
 
 RAMSES's public fork is not the historical RAMSES FLD release. AMRVAC's
 compiled radiation constant gives an equilibrium radiation energy 2.94%
@@ -69,5 +78,14 @@ do not establish equal-accuracy speed rankings.
   were at most 2.1e-12. The 64^3 final errors differ substantially, including
   AMRVAC 0.14185; these one-rank timings are smoke measurements, not the
   requested scaling series. See `pilot_summary.csv` and the remote raw logs.
-- Fixed 256^3, 64-rank, one-node strong run `1953366` has been submitted.
-  Further node counts depend on its output and numeric validation.
+- Fixed 256^3, 64-rank, one-node run `1953366` finished all four codes and
+  serves as the first weak-series baseline. Launcher wall times were 60.71 s
+  (Athena++), 471.35 s (RAMSES), 728.77 s (MPI-AMRVAC), and 237.25 s (CASTRO).
+  Analysis job `1953467` is verifying the field output; Athena++ and RAMSES
+  reached the target time with normalized field L2 maxima 0.00700 and 0.00303.
+- Generated weak inputs and hashes with `make_weak_inputs.py`. Submitted
+  comparison-only RAMSES rebuild `1953473`, 2-node three-code pilot `1953474`,
+  and 4-node three-code pilot `1953475`. The 8-node four-code run will follow
+  successful RAMSES build. The n2/n4 pilots are capped at 2 hours each;
+  n8 will be capped at 3 hours. These wall limits bound the initial new
+  allocation cost at 4+8+24=36 node-hours (the build adds 0.5 node-hour).
