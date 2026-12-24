@@ -140,3 +140,12 @@ The full HD+FLD 90-step jobs suppress final field and history output, so
 their final conservation is not inferred from timer receipts. Every complete
 run is checked for converged Newton steps and true FGMRES residuals; the
 output-bearing pilot provides the field and conservation check.
+
+As of 2026-12-24 22:29 JST, all ten HD+FLD allocations at each of seven
+weak-scaling sizes have completed. `reduce_new.py` regenerated 70 valid
+HD+FLD rows in `new_runs.csv`; 64-node rank-zero median complete-step time is
+1.480739 s with Q1–Q3 1.475740–1.484254 s, giving 92.25% weak efficiency.
+The old trio all-rank scan `1952661` completed all 420 variant rows and is
+incorporated into `weak_runs.csv`/`weak_summary.csv`. The HD+FLD all-rank
+scan `1954259` is running. See `../status_review_20261224.md` for the current
+inventory and remaining gates.

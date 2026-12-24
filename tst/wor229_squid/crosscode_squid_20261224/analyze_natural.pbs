@@ -10,7 +10,7 @@ test -n "${RUN_ID:?Supply RUN_ID with qsub -v}"
 cd "$root"
 module purge >/dev/null 2>&1
 module load BaseCPU/2025 BasePy/2023 hdf5/1.12.3.mpi >/dev/null 2>&1
-out="$root/natural_runs/$RUN_ID"
+out="$root/${SERIES_NAME:-natural_runs}/$RUN_ID"
 test -f "$out/complete.txt"
 date -Is > "$out/analysis_start.txt"
 for code in $(cat "$out/order.txt"); do

@@ -8,7 +8,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=cor
 nodes=$(sort -u "${PBS_NODEFILE:?}" | wc -l)
 ranks=$((64 * nodes))
 test "$nodes" = "${EXPECTED_NODES:?}"
-out="$root/natural_runs/${PBS_JOBID:?}"
+out="$root/${SERIES_NAME:-natural_runs}/${PBS_JOBID:?}"
 mkdir -p "$out"
 printf 'nodes=%s ranks=%s ranks_per_node=64 trial=1\n' "$nodes" "$ranks" > "$out/layout.txt"
 cp "$PBS_NODEFILE" "$out/nodefile.txt"
@@ -20,6 +20,7 @@ if (( nodes == 2 || nodes == 4 )); then
 else
   order='athena ramses amrvac castro'
 fi
+order="${CODES_OVERRIDE:-$order}"
 printf '%s\n' "$order" > "$out/order.txt"
 for code in $order; do
   case "$code" in

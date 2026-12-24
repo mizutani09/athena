@@ -154,3 +154,25 @@ attempted code/size runs; see `weak_metadata_validation.csv`. Full-field
 analysis of the completed 2-node series is now running in separate job
 `1953885.sqd`. It is a small-grid gate before scheduling analysis of the
 4/8-node outputs. The natural-input n1 gate `1953881.sqd` remains running.
+
+## 2026-12-24 22:29 JST follow-up
+
+The natural-input n1 gate `1953881.sqd` finished all four codes with exit 0.
+Field analysis `1954254.sqd` confirmed the common target time, initial-field
+accuracy and energy conservation. See `natural_runs_summary.csv`. The 64³
+MPI-AMRVAC block took 1687.05 s versus 728.77 s with 32³ blocks in the
+earlier allocation, with almost identical final L2 error. It is not being
+expanded to multiple nodes. CASTRO's restored `init_shrink` default changed
+the step count from 34 to 19 and wall time from 237.25 to 119.23 s; its final
+maximum normalized L2 changed from 0.00704 to 0.00734. Those are separate
+input-setting results.
+
+The `natural_selected_runs` pilots `1954269`–`1954272` finished Athena++
+and CASTRO at 1/2/4/8 nodes with 64³ blocks/grids. Process walls including
+I/O are in `natural_selected_runs_summary.csv`. Independent field-analysis
+jobs `1954295`–`1954298` are still running. Initial first-series 4/8-node
+field analyses are `1954255`/`1954256`. Regenerate the selected raw table
+with `python3 aggregate_weak.py . --series natural_selected`; the script also
+writes a median/IQR table once validated repeats are available. The first
+series and new input series must remain distinct. Detailed status and next
+steps are in `../status_review_20261224.md`.

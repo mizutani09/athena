@@ -4,8 +4,10 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
+from statistics import median
 
 BASE_JOB = "0:1953366.sqd"
 CODES = ("athena", "ramses", "amrvac", "castro")
@@ -13,6 +15,14 @@ INPUTS = {"athena": "input", "ramses": "input.nml",
           "amrvac": "input.par", "castro": "inputs"}
 GRIDS = {1: "256x256x256", 2: "256x256x512",
          4: "256x512x512", 8: "512x512x512"}
+TARGET_TIME = 0.06240959322508916
+
+
+def quartile(values, fraction):
+    values = sorted(values)
+    pos = (len(values) - 1) * fraction
+    lo, hi = math.floor(pos), math.ceil(pos)
+    return values[lo] * (hi - pos) + values[hi] * (pos - lo)
 
 
 def row(run, nodes, code, block_size):
@@ -58,7 +68,7 @@ def row(run, nodes, code, block_size):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("--series", choices=("weak", "natural"), default="weak")
+    parser.add_argument("--series", choices=("weak", "natural", "natural_selected"), default="weak")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     root = args.root
@@ -75,11 +85,14 @@ def main():
             continue
         nodes = int(re.search(r"nodes=(\d+)", layout.read_text()).group(1))
         for code in CODES:
-            item = row(job/code, nodes, code, 64 if args.series == "natural" else 32)
+            item = row(job/code, nodes, code, 64 if args.series != "weak" else 32)
             if item:
                 records.append(item)
-    bases = {r["code"]: r["wall_s"] for r in records
-             if r["nodes"] == 1 and r["exit_code"] == "0"}
+    bases = {code: median(r["wall_s"] for r in records
+                          if r["code"] == code and r["nodes"] == 1
+                          and r["exit_code"] == "0")
+             for code in CODES if any(r["code"] == code and r["nodes"] == 1
+                                      and r["exit_code"] == "0" for r in records)}
     for record in records:
         if record["exit_code"] == "0" and record["code"] in bases:
             record["weak_efficiency"] = bases[record["code"]]/record["wall_s"]
@@ -90,6 +103,29 @@ def main():
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
             writer.writerows(records)
+    summary = []
+    for code in CODES:
+        for nodes in GRIDS:
+            valid = [r for r in records if r["code"] == code and r["nodes"] == nodes
+                     and r["exit_code"] == "0"
+                     and r["final_time_code"] != ""
+                     and abs(float(r["final_time_code"]) - TARGET_TIME) < 1e-10
+                     and r["max_normalized_l2"] != ""]
+            if not valid:
+                continue
+            values = [r["wall_s"] for r in valid]
+            summary.append(dict(code=code, nodes=nodes, ranks=64*nodes,
+                                validated_runs=len(valid), wall_median_s=median(values),
+                                wall_q1_s=quartile(values, .25),
+                                wall_q3_s=quartile(values, .75),
+                                weak_efficiency=bases.get(code, math.nan)/median(values),
+                                max_final_normalized_l2=max(float(r["max_normalized_l2"]) for r in valid)))
+    if summary:
+        summary_path = output.with_name(output.stem.replace("runs_summary", "median_iqr") + ".csv")
+        with summary_path.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(summary[0]))
+            writer.writeheader()
+            writer.writerows(summary)
     print(f"{len(records)} records -> {output}")
 
 
