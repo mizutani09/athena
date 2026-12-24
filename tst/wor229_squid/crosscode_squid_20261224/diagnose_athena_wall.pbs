@@ -1,0 +1,88 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 8
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+out="$root/athena_wall_diagnostic/${PBS_JOBID:?}"
+mkdir -p "$out"
+cp "${PBS_NODEFILE:?}" "$out/hosts_all.txt"
+head -1 "$PBS_NODEFILE" > "$out/host_one.txt"
+module list > "$out/modules.txt" 2>&1
+date -Is > "$out/start.txt"
+sha256sum bins/athena_wave > "$out/binary.sha256"
+
+for case in n1_full n8_full n8_noout n1_noout; do
+  run="$out/$case"
+  mkdir -p "$run"
+  if [[ $case == n1* ]]; then
+    nodes=1; ranks=64; hosts="$out/host_one.txt"
+  else
+    nodes=8; ranks=512; hosts="$out/hosts_all.txt"
+  fi
+  cp "inputs/weak_n$nodes/athena/input" "$run/input"
+  python3 - "$run/input" "$case" <<'PY'
+import re
+import sys
+from pathlib import Path
+p=Path(sys.argv[1]); case=sys.argv[2]
+s=p.read_text()
+if case.endswith('noout'):
+    s,count=re.subn(r'<output2>.*?<time>', '<time>', s, count=1, flags=re.S)
+    if count != 1: raise RuntimeError('Expected output2/3 before time')
+s+='\n<performance>\nenabled = true\nwarmup = 1\n'
+p.write_text(s)
+PY
+  cd "$run"
+  sha256sum input > input.sha256
+  date -Is > start.txt
+  rc=0
+  /usr/bin/time -f 'wall_s=%e launcher_maxrss_kb=%M' -o time.txt \
+    mpirun -hostfile "$hosts" -np "$ranks" -ppn 64 \
+    "$root/bins/athena_wave" -i input > stdout.log 2>&1 || rc=$?
+  printf '%s\n' "$rc" > exit_code.txt
+  date -Is > end.txt
+  test "$rc" = 0
+  test "$(find . -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq "$ranks"
+  if [[ $case == *full ]]; then
+    test -f eigenwave.prim.00001.athdf
+  fi
+  cd "$root"
+done
+
+python3 - "$out" <<'PY'
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+root=Path(sys.argv[1]); rows=[]
+for case in ('n1_full','n8_full','n8_noout','n1_noout'):
+    run=root/case
+    wall=float(re.search(r'wall_s=([0-9.]+)',(run/'time.txt').read_text()).group(1))
+    files=list(run.glob('performance_rank*.json'))
+    perf=[json.loads(f.read_text()) for f in files]
+    expected=64 if case.startswith('n1') else 512
+    if len(perf)!=expected or any(len(p['steps'])!=18 for p in perf):
+        raise RuntimeError(f'incomplete performance receipt: {case}')
+    rank0=next(p for p in perf if p['rank']==0)
+    rows.append(dict(case=case,nodes=expected//64,ranks=expected,
+                     process_wall_s=wall,rank0_timed_wall_s=rank0['wall_seconds'],
+                     maxrank_timed_wall_s=max(p['wall_seconds'] for p in perf),
+                     timed_steps=18,rank0_step_s=rank0['wall_seconds']/18,
+                     maxrank_step_s=max(p['wall_seconds'] for p in perf)/18,
+                     rank0_fld_solve_s=rank0['seconds']['fld_solve'],
+                     rank0_explicit_s=rank0['seconds']['explicit_integrator'],
+                     rank0_output_s=rank0['seconds']['output'],
+                     outside_timed_window_s=wall-rank0['wall_seconds']))
+with (root/'summary.csv').open('w',newline='') as f:
+    writer=csv.DictWriter(f,fieldnames=list(rows[0]))
+    writer.writeheader(); writer.writerows(rows)
+PY
+date -Is > "$out/complete.txt"

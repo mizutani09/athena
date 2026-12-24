@@ -125,6 +125,14 @@ node-hours based on their own start/complete timestamps, total 6.18722.
 See `weak_runs_summary.csv` and `weak_allocation_summary.csv` for every run,
 including SHA-256, start/end, and scaling ratios. No valid slow run was removed.
 
+The 75.0% Athena++ value above is a full-process number for only 19 steps.
+Controlled job `1953916.sqd` enabled the built-in synchronized wall timer:
+the 18-step 1→8-node efficiency was **98.43%**, while large HDF5 output
+added 4.69 s at 1 node and 24.06 s at 8 nodes. See
+`athena_scaling_diagnosis_20261224.md` and
+`athena_wall_diagnostic_summary.csv`; the earlier 90-step publication-series
+8-node weak efficiency was 96.08% on its different physical problem.
+
 The earlier 32^3 block setup was inherited from the fixed-grid strong pilot.
 For a natural weak-series configuration, `make_natural_inputs.py` creates a
 separate input-only series with 64^3 blocks/grids in Athena++, MPI-AMRVAC, and
