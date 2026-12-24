@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GFORTRAN_UNBUFFERED_ALL=1
+mkdir -p build_logs bins
+module list > build_logs/modules.txt 2>&1
+cp "${PBS_NODEFILE:?}" build_logs/nodefile.txt
+mpif90 -show > build_logs/mpif90.txt
+gfortran --version | head -1 > build_logs/gfortran.txt
+ifx --version | head -1 > build_logs/ifx.txt
+
+make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU clean > build_logs/ramses_clean.log 2>&1
+make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU > build_logs/ramses.log 2>&1
+cp sources/ramses-fld/bin/ramses3d bins/ramses3d
+
+mkdir -p build_amrvac
+cp overlay/amrvac/makefile overlay/amrvac/mod_usr.t build_amrvac/
+cd build_amrvac
+touch amrvac.h
+export AMRVAC_DIR="$root/sources/amrvac"
+make -j4 ARCH=ifx > "$root/build_logs/amrvac.log" 2>&1
+cp amrvac "$root/bins/amrvac"
+cd "$root"
+sha256sum bins/ramses3d bins/amrvac overlay/ramses/condinit.f90 overlay/amrvac/mod_usr.t > build_logs/hashes.sha256
+date -Is > build_logs/complete.txt

@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=01:00:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1
+mkdir -p build_logs deps/bin build_castro
+module list > build_logs/castro_modules.txt 2>&1
+cp "${PBS_NODEFILE:?}" build_logs/castro_nodefile.txt
+
+cmake -S sources/hypre/src -B build_hypre \
+  -DCMAKE_INSTALL_PREFIX="$root/deps/hypre" \
+  -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx \
+  -DCMAKE_Fortran_COMPILER=mpif90 -DHYPRE_WITH_MPI=ON \
+  -DBUILD_SHARED_LIBS=OFF > build_logs/hypre_configure.log 2>&1
+cmake --build build_hypre -j8 > build_logs/hypre_build.log 2>&1
+cmake --install build_hypre > build_logs/hypre_install.log 2>&1
+if test -d deps/hypre/lib64 && ! test -e deps/hypre/lib; then
+  ln -s lib64 deps/hypre/lib
+fi
+
+cp overlay/castro/* build_castro/
+ln -sf /usr/bin/python3 deps/bin/python
+cd build_castro
+PATH="$root/deps/bin:$PATH" HYPRE_DIR="$root/deps/hypre" \
+  make -j8 CASTRO_HOME="$root/sources/castro24" USE_OMP=FALSE \
+  > "$root/build_logs/castro.log" 2>&1
+cp Castro3d.gnu.MPI.ex "$root/bins/"
+cd "$root"
+sha256sum bins/Castro3d.gnu.MPI.ex overlay/castro/* > build_logs/castro_hashes.sha256
+date -Is > build_logs/castro_complete.txt

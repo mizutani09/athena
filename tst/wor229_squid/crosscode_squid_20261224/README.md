@@ -1,0 +1,61 @@
+# SQUID comparison-only HD+FLD pilot
+
+This is an isolated follow-up to WOR-229 and WOR-233. It does not alter the
+publication source, production defaults, manuscript, or adopted figures.
+
+## Fixed source inventory
+
+| Code | Source |
+| --- | --- |
+| Athena++ publication baseline | `54494e9ee31c8abf87e2a7b9429748516383dd5d` |
+| RAMSES FLD public development fork | `e38adbe97cdf1b21412149890c8445d305e50261` |
+| MPI-AMRVAC | `574fc6e3f76be669bcb066fd2ea10accfa06ab90` |
+| CASTRO 24.12 | `bd282c1598bd63c838a911fc78e16acebf3da61a` |
+
+Remote SQUID root:
+`/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224`.
+Source overlays and inputs come from the independently validated oblique-wave
+comparison in `/mnt/d/output/simulation/fld_compare_20261221/linear_wave_20261224`.
+The transfer archive SHA-256 is
+`e1cf7b306fd9d3f182dc3f71e9e0a0c0e1c8abaf1c7fd43c874d23bc056d1972`.
+
+The previous SQUID HD+FLD weak benchmark uses a different periodic LTE sine
+initial state and fixed time step. The oblique wave is the practical first
+cross-code pilot because all four initializers and analytic checks already
+exist. No direct timing ratio to the prior weak series is meaningful. The
+intended comparison is fixed 256^3 grid, same physical end time, 64 MPI ranks
+per node at 1, 2, 4, and 8 nodes (strong scaling), with native code-specific
+solvers. Every code will run on the same SQUID allocation for a given node
+count. Any pilot failure or physical mismatch remains visible in the record.
+
+RAMSES's public fork is not the historical RAMSES FLD release. AMRVAC's
+compiled radiation constant gives an equilibrium radiation energy 2.94%
+higher than the other three implementations. Thus the campaign measures a
+common practical specification with documented differences. Wall times alone
+do not establish equal-accuracy speed rankings.
+
+## Status
+
+- 2026-12-24: checked current SQUID jobs; no cross-code jobs were running.
+- Cloned the pinned RAMSES, MPI-AMRVAC, and CASTRO sources into the isolated
+  remote directory and fetched CASTRO's pinned submodules.
+- Transferred the validated comparison-only initializers and 256^3 inputs
+  through the existing interactive SQUID connection; archive hash verified.
+- Built RAMSES, MPI-AMRVAC, and comparison-only Athena++ in PBS jobs
+  `1953086` and `1953107`. The first RAMSES build (`1953083`) stopped because
+  SQUID GNU Fortran 8 rejects `-fallow-argument-mismatch`; this flag was
+  removed only from the isolated RAMSES Makefile. CASTRO uses HYPRE 2.33.0,
+  built from pinned source `d3243638e7dee5208cb4ea643610fa9bdb74123b`.
+  The first CASTRO build (`1953087`) needed the 24.12 spelling `Opacity_dir`
+  in the comparison-only Makefile; the second (`1953146`) needed a clean
+  generated-header directory. Build `1953236` exposed HYPRE's `lib64` install
+  path, and retry `1953263` completed after linking `lib` to `lib64`.
+- The generated 64^3 one-rank smoke inputs and 256^3 strong-scaling inputs
+  are in `inputs/`, with SHA-256 values in remote `inputs.sha256`.
+- Pilot `1953267` stopped before advancing because the first generated Athena
+  input joined `<meshblock>` and `<hydro>` on one line. Fixed the newline in
+  `make_inputs.py`; in retry `1953301`, Athena++ reached the exact target
+  time with maximum normalized field L2 error 0.02452, but RAMSES loaded its
+  default initializer because the build used a wrong relative `PATCH` path.
+  The corrected RAMSES build `1953321` compiled
+  `../patch/eigenwave/condinit.f90`; four-code pilot `1953327` is running.

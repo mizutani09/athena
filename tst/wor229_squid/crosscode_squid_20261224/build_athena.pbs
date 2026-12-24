@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+source_root=/sqfs/work/K2513/u6c645/wor229_20261210
+cd "$root"
+test "$(cat "$source_root/source.commit")" = 54494e9ee31c8abf87e2a7b9429748516383dd5d
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1
+mkdir -p build_logs bins
+module list > build_logs/athena_modules.txt 2>&1
+cp "${PBS_NODEFILE:?}" build_logs/athena_nodefile.txt
+cp -a "$source_root/source" sources/athena-wave
+cp overlay/athena/nrfld_eigenwave.cpp sources/athena-wave/src/pgen/
+cd sources/athena-wave
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+python3 configure.py --prob=nrfld_eigenwave --eos=adiabatic \
+  --coord=cartesian -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix" \
+  --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3 --flux=hllc -nrmgfld \
+  > "$root/build_logs/athena_configure.log" 2>&1
+make -j16 > "$root/build_logs/athena.log" 2>&1
+cp bin/athena "$root/bins/athena_wave"
+cd "$root"
+sha256sum bins/athena_wave overlay/athena/nrfld_eigenwave.cpp runs/athena_n256/input > build_logs/athena_hashes.sha256
+date -Is > build_logs/athena_complete.txt

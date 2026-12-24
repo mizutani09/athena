@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:20:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224
+test -n "${PILOT_ID:?Supply PILOT_ID with qsub -v}"
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 BasePy/2023 hdf5/1.12.3.mpi >/dev/null 2>&1
+out="$root/pilots/$PILOT_ID"
+test -f "$out/complete.txt"
+date -Is > "$out/analysis_start.txt"
+for code in athena ramses amrvac castro; do
+  run="$out/$code"
+  case "$code" in
+    athena) script=analyze_athena.py;;
+    ramses) script=analyze_ramses.py;;
+    amrvac) script=analyze_amrvac_stream.py;;
+    castro) script=analyze_castro_stream.py;;
+  esac
+  if [[ "$code" == ramses ]]; then
+    python3 "$root/analysis/$script" "$run" --source "$root/sources/ramses-fld" \
+      > "$run/analysis.log" 2>&1
+  else
+    python3 "$root/analysis/$script" "$run" > "$run/analysis.log" 2>&1
+  fi
+  test -s "$run/metrics.json"
+done
+date -Is > "$out/analysis_complete.txt"
