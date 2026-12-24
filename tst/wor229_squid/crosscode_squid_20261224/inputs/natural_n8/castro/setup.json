@@ -1,0 +1,24 @@
+{
+  "n": 512,
+  "amplitude": 0.0001,
+  "rho_unit": 0.038310462057483514,
+  "egas_unit": 34431726173963.668,
+  "velocity_unit": 29979245.8,
+  "temperature0": 10809541.757480623,
+  "physical_stop_time": 2.0817599495811588e-09,
+  "opacity_cm1": 100.0,
+  "castro_constants": "24.12",
+  "end_fraction": 0.0625,
+  "dims": [
+    512,
+    512,
+    512
+  ],
+  "block": 64,
+  "box_lengths": [
+    7.483314773547883,
+    7.483314773547883,
+    7.483314773547883
+  ],
+  "physical_wave_box": 3.7416573867739413
+}

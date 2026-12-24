@@ -37,6 +37,11 @@ rebuilt binary are hashed separately. Native solver and CFL settings remain
 unchanged. These are single-allocation pilots; repeated allocations are
 needed before reporting medians and IQRs.
 
+The exact weak and natural-series input files are checked in under
+`inputs/weak_n*` and `inputs/natural_n*`. Verify them with
+`sha256sum -c weak_inputs.sha256` and
+`sha256sum -c natural_inputs.sha256` from this directory.
+
 RAMSES's public fork is not the historical RAMSES FLD release. AMRVAC's
 compiled radiation constant gives an equilibrium radiation energy 2.94%
 higher than the other three implementations. Thus the campaign measures a
