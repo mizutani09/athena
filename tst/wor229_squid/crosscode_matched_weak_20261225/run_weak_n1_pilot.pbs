@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=01:00:00
+set -euo pipefail
+base=/sqfs/work/K2513/u6c645/wor229_20261210
+root="$base/crosscode_matched_weak_20261225"
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+out="$root/runs/weak_n1_pilot_${PBS_JOBID:?}"
+mkdir -p "$out"
+cp "$PBS_NODEFILE" "$out/nodefile.txt"
+module list > "$out/modules.txt" 2>&1
+lscpu > "$out/lscpu.txt"
+date -Is > "$out/start.txt"
+for code in athena ramses amrvac castro; do
+  run="$out/$code"
+  mkdir -p "$run/output"
+  case "$code" in
+    athena)
+      bin="$base/paper_port_20261224/bin/hd_fld"
+      cp "$base/paper_port_20261224/athinput.hd_fld_weak64" "$run/input"
+      sed -i 's/nlim = 31/nlim = 2/' "$run/input"
+      sed -i -e '0,/^nx1 = 64$/s//nx1 = 256/' -e '0,/^nx2 = 64$/s//nx2 = 256/' -e '0,/^nx3 = 64$/s//nx3 = 256/' "$run/input"
+      sed -i -e 's/^x1max = 1.0$/x1max = 4.0/' -e 's/^x2max = 1.0$/x2max = 4.0/' -e 's/^x3max = 1.0$/x3max = 4.0/' "$run/input"
+      sed -i 's/^dcycle = 1000000$/dcycle = 2/' "$run/input"
+      ;;
+    ramses) bin="$root/bins/ramses3d_lte"; cp generated/inputs/weak_n1/ramses/input.nml "$run/input";;
+    amrvac) bin="$root/bins/amrvac_lte"; cp generated/inputs/weak_n1/amrvac/input.par "$run/input";;
+    castro) bin="$root/bins/Castro3d_lte.gnu.MPI.ex"; cp generated/inputs/weak_n1/castro/inputs "$run/input";;
+  esac
+  cd "$run"
+  sha256sum "$bin" input > hashes.sha256
+  date -Is > start.txt
+  rc=0
+  if [[ "$code" == athena || "$code" == amrvac ]]; then
+    /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o time.txt mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 "$bin" -i input > stdout.log 2>&1 || rc=$?
+  else
+    /usr/bin/time -f 'wall_s=%e maxrss_kb=%M' -o time.txt mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 "$bin" input > stdout.log 2>&1 || rc=$?
+  fi
+  echo "$rc" > exit_code.txt
+  date -Is > end.txt
+  if ((rc!=0)); then exit "$rc"; fi
+  cd "$root"
+done
+date -Is > "$out/complete.txt"

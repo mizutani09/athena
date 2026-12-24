@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:15:00
+set -euo pipefail
+base=/sqfs/work/K2513/u6c645/wor229_20261210
+root="$base/crosscode_matched_weak_20261225"
+old="$base/crosscode_squid_20261224"
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 BasePy/2023 hdf5/1.12.3.mpi >/dev/null 2>&1
+out="$root/validation/smoke_1955557_1955565"
+mkdir -p "$out"
+for code in athena ramses amrvac; do
+  ln -sfn "$root/runs/smoke_0:1955557.sqd/$code" "$out/$code"
+done
+ln -sfn "$root/runs/smoke_0:1955565.sqd/castro" "$out/castro"
+python3 validate_smoke.py "$out" --source-root "$old/sources" > "$out/analysis.log" 2>&1
+date -Is > "$out/complete.txt"

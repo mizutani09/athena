@@ -1,0 +1,97 @@
+&testlist
+        teststr=''
+/
+
+&filelist
+  base_filename='./output/eigenwave'
+  saveprim         = F
+  autoconvert      = F
+  convert_type     = 'vtuBCCmpi'
+/
+
+ &savelist
+   !itsave(1,1)     = 0
+   !itsave(1,2)     = 0
+   !ditsave_dat     = 1
+   !ditsave_log     = 1
+   !dtsave_dat     = 9.10000000000000045d-03
+   time_between_print = 0.d0
+/
+
+ &stoplist
+   time_max = 9.10000000000000045d-03
+   it_max = 91
+   dtmin = 1.0d-20
+/
+
+ &methodlist
+   time_stepper = 'threestep'
+   time_integrator = 'IMEX_ARS3'
+   flux_scheme     = 20*'hll'
+   limiter         = 20*'minmod'
+   source_split_usr = .false.
+   typesourcesplit = 'sfs'
+   small_values_method = 'replace'
+   small_pressure = 1.d-12
+   small_density = 1.d-12
+/
+
+&boundlist
+  typeboundary_min1 = 6*'periodic'
+  typeboundary_max1 = 6*'periodic'
+  typeboundary_min2 = 6*'periodic'
+  typeboundary_max2 = 6*'periodic'
+  typeboundary_min3 = 6*'periodic'
+  typeboundary_max3 = 6*'periodic'
+  internalboundary = F
+/
+
+ &meshlist
+   refine_max_level   = 1
+   refine_criterion   = 3
+   domain_nx1         = 512
+   domain_nx2         = 1024
+   domain_nx3         = 1024
+   block_nx1          = 32
+   block_nx2          = 32
+   block_nx3          = 32
+   xprobmin1       = 0.d0
+   xprobmax1       = 8d0
+   xprobmin2       = 0.0d0
+   xprobmax2       = 16d0
+   xprobmin3       = 0.0d0
+   xprobmax3       = 16d0
+   refine_threshold   = 20*0.5d0
+   derefine_ratio     = 20*1.d0/2.d0
+ /
+
+ &paramlist
+  courantpar       = 0.4d0
+  dtpar           = 1.00000000000000005d-04
+  slowsteps = -1
+ /
+
+ &rhd_list
+  He_abundance = 0.d0
+  rhd_gravity = .false.
+  rhd_energy = .true.
+  rhd_gamma = 1.6666666666666667d0
+  rhd_radiation_formalism = 'fld'
+  radio_acoustic_filter = .false.
+  rhd_radiation_force = .true.
+  rhd_energy_interact = .true.
+  rhd_radiation_diffusion = .true.
+  rhd_radiation_advection = .true.
+ /
+
+ &fld_list
+  fld_Eint_split = .false.
+  fld_Radforce_split = .false.
+  fld_opacity_law = 'const'
+  fld_kappa0 = 1.d0
+  fld_diff_scheme = 'mg'
+  fld_interaction_method = 'Halley'
+  fld_fluxlimiter = 'Diffusion'
+  fld_diff_tol = 1.d-10
+  /
+

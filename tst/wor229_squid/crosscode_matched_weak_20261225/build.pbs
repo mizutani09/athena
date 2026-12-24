@@ -1,0 +1,44 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=01:00:00
+set -euo pipefail
+base=/sqfs/work/K2513/u6c645/wor229_20261210
+root="$base/crosscode_matched_weak_20261225"
+old="$base/crosscode_squid_20261224"
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GFORTRAN_UNBUFFERED_ALL=1
+mkdir -p logs bins build_amrvac build_castro "$old/sources/ramses-fld/patch/lte_weak"
+cp "$root/generated/overlay/ramses/condinit.f90" "$old/sources/ramses-fld/patch/lte_weak/condinit.f90"
+cp "$PBS_NODEFILE" logs/build_nodefile.txt
+module list > logs/build_modules.txt 2>&1
+date -Is > logs/build_start.txt
+
+make -C "$old/sources/ramses-fld/bin" -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/lte_weak COMPILER=GNU clean > logs/ramses_clean.log 2>&1
+make -C "$old/sources/ramses-fld/bin" -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/lte_weak COMPILER=GNU > logs/ramses.log 2>&1
+cp "$old/sources/ramses-fld/bin/ramses3d" bins/ramses3d_lte
+
+cp generated/overlay/amrvac/makefile generated/overlay/amrvac/mod_usr.t build_amrvac/
+cd build_amrvac
+touch amrvac.h
+export AMRVAC_DIR="$old/sources/amrvac"
+make -j4 ARCH=ifx > "$root/logs/amrvac.log" 2>&1
+cp amrvac "$root/bins/amrvac_lte"
+cd "$root"
+
+cp generated/overlay/castro/* build_castro/
+cp generated/overlay/castro/lte_mu2381.net "$old/sources/castro24/external/Microphysics/networks/general_null/lte_mu2381.net"
+mkdir -p deps/bin
+ln -sf /usr/bin/python3 deps/bin/python
+cd build_castro
+PATH="$root/deps/bin:$PATH" HYPRE_DIR="$old/deps/hypre" \
+  make -j8 CASTRO_HOME="$old/sources/castro24" USE_OMP=FALSE \
+  > "$root/logs/castro.log" 2>&1
+cp Castro3d.gnu.MPI.ex "$root/bins/Castro3d_lte.gnu.MPI.ex"
+cd "$root"
+sha256sum bins/* generated/overlay/{ramses,amrvac,castro}/* > logs/build_hashes.sha256
+date -Is > logs/build_complete.txt
