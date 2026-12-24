@@ -40,8 +40,8 @@ def measure(numeric, target, sums):
     sums["max"] = np.maximum(sums["max"], np.max(numeric,axis=0))
 
 
-def athena(run, sums):
-    path = next(run.glob("*.prim.00000.athdf"))
+def athena(run, sums, final):
+    path = next(run.glob("*.prim.00002.athdf" if final else "*.prim.00000.athdf"))
     with h5py.File(path) as h:
         names = [x.decode() for x in h.attrs["VariableNames"]]
         arr = h["prim"]
@@ -55,14 +55,14 @@ def athena(run, sums):
         return float(h.attrs["Time"])
 
 
-def ramses(run, sums, source):
+def ramses(run, sums, source, final):
     sys.path.insert(0, str(source / "tests/visu"))
     import visu_ramses
     import os
     old = Path.cwd()
     try:
         os.chdir(run)
-        snap = visu_ramses.load_snapshot(1)["data"]
+        snap = visu_ramses.load_snapshot(2 if final else 1)["data"]
     finally:
         os.chdir(old)
     numeric = np.stack((snap["density"],snap["internal_energy"],
@@ -72,10 +72,10 @@ def ramses(run, sums, source):
     return float(snap["time"])
 
 
-def amrvac(run, sums, source):
+def amrvac(run, sums, source, final):
     sys.path.insert(0, str(source / "tools/python/amrvac_pytools/datfiles/reading"))
     import datfile_utilities as dat
-    path=next((run/"output").glob("*0000.dat"))
+    path=next((run/"output").glob("*0001.dat" if final else "*0000.dat"))
     with path.open("rb") as f:
         h=dat.get_header(f)
         levels,indices,offsets=dat.get_tree_info(f)
@@ -102,8 +102,8 @@ def amrvac(run, sums, source):
         return float(h["time"])
 
 
-def castro(run, sums):
-    plot=next(run.glob("plt_*"))
+def castro(run, sums, final):
+    plot=sorted(run.glob("plt_*"))[-1 if final else 0]
     lines=(plot/"Header").read_text().splitlines()
     nv=int(lines[1]); names=lines[2:2+nv]
     time=float(lines[3+nv]); lo=np.array([float(v) for v in lines[5+nv].split()])/L_UNIT
@@ -136,23 +136,24 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("job",type=Path)
     ap.add_argument("--source-root",type=Path,required=True)
+    ap.add_argument("--final",action="store_true",help="analyze the 2-step final fields")
     args=ap.parse_args()
     results={}
     for code in ("athena","ramses","amrvac","castro"):
         sums={"cells":0,"value_sum":np.zeros(3),"sqerr":np.zeros(3),
               "max_abs_err":np.zeros(3),"min":np.full(3,np.inf),"max":np.full(3,-np.inf)}
         run=args.job/code
-        if code=="athena": t=athena(run,sums)
-        elif code=="ramses": t=ramses(run,sums,args.source_root/"ramses-fld")
-        elif code=="amrvac": t=amrvac(run,sums,args.source_root/"amrvac")
-        else: t=castro(run,sums)
+        if code=="athena": t=athena(run,sums,args.final)
+        elif code=="ramses": t=ramses(run,sums,args.source_root/"ramses-fld",args.final)
+        elif code=="amrvac": t=amrvac(run,sums,args.source_root/"amrvac",args.final)
+        else: t=castro(run,sums,args.final)
         results[code]={"time_code":t,"cells":sums["cells"],
                        "mean":dict(zip(FIELD_NAMES,(sums["value_sum"]/sums["cells"]).tolist())),
                        "rms_error":dict(zip(FIELD_NAMES,np.sqrt(sums["sqerr"]/sums["cells"]).tolist())),
                        "max_abs_error":dict(zip(FIELD_NAMES,sums["max_abs_err"].tolist())),
                        "min":dict(zip(FIELD_NAMES,sums["min"].tolist())),
                        "max":dict(zip(FIELD_NAMES,sums["max"].tolist()))}
-    (args.job/"initial_validation.json").write_text(json.dumps(results,indent=2)+"\n")
+    (args.job/("final_validation.json" if args.final else "initial_validation.json")).write_text(json.dumps(results,indent=2)+"\n")
     print(json.dumps(results,indent=2))
 
 

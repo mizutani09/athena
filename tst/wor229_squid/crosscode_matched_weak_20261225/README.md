@@ -38,8 +38,12 @@ CASTRO `64^3` grids with its source-default `init_shrink=1` and
 `sum_interval=-1`, and RAMSES fixed cubic root mesh. Solver algorithms and
 their tolerances are native to each code and are recorded in the inputs.
 The comparison-only initializers and CASTRO neutral species with mu 2.381
-are in `generated/overlay`. The original pinned sources and production
-defaults are unchanged; build hashes are in the remote `logs/` directory.
+are in `generated/overlay`. The pinned source commits and production
+defaults are unchanged. The isolated remote working copies contain the
+comparison-only RAMSES `patch/lte_weak/` and CASTRO `lte_mu2381.net` as
+untracked files; the RAMSES Makefile also carries the earlier GNU Fortran 8
+flag fix from the oblique-wave pilot. Binary and overlay hashes are in the
+remote `logs/` directory.
 
 ## Reproduction and gates
 
@@ -61,7 +65,13 @@ compiled physical constants and AMRVAC's literal precision. The remote
 receipt is `validation/smoke_1955557_1955565/initial_validation.json`.
 
 The 64-rank 1-node, 2-step geometric pilot `1955567.sqd` completed all four
-codes with exit 0. Its raw outputs remain for field checks. Long 1-node
+codes with exit 0. All 16,777,216 initial cells were checked by job
+`1955575.sqd`: Athena++ and RAMSES have the expected density, gas energy,
+and radiation energy to floating-point precision; MPI-AMRVAC and CASTRO
+retain the small radiation-constant offsets measured in the 1-rank smoke.
+The full initial-field receipt is
+`runs/weak_n1_pilot_0:1955567.sqd/initial_validation.json`. Its raw outputs
+remain for the final-field check `1955582.sqd`. Long 1-node
 pilot `1955572.sqd` ran its Athena++ section successfully, but its RAMSES
 section stopped after 3 steps because the short pilot's `tout=0.0002` remained
 in the first generated long input. That section is invalid and is retained in
@@ -69,7 +79,11 @@ the run inventory. The corrected long RAMSES input sets `tout=0.0091`; its
 standalone repair pilot is `1955573.sqd`. The remaining MPI-AMRVAC/CASTRO
 sections of `1955572.sqd` were left to complete. Confirm both jobs' scheduler
 state and receipts before any multi-node or repeated submissions. The long
-series suppresses large output files. Run `python3 aggregate_long.py` after each completion; it writes
+series sets RAMSES `foutput=0` to suppress its otherwise forced initial dump;
+the repair pilot still used the previous `foutput=1000000` and retains its
+output for validation. A separate three-step I/O gate `1955581.sqd` passed
+with `foutput=0` and produced no RAMSES snapshot. Run
+`python3 aggregate_long.py` after each completion; it writes
 `long_runs.csv` and `long_median_iqr.csv` and never discards slow valid runs.
 
 Next gates: confirm 91 total/90 timed steps for each code, RAMSES's actual
@@ -80,3 +94,28 @@ allocations per size, with the first 5 reviewed before expanding to 64
 nodes. Retain failed runs separately and report median and IQR. Record
 allocation-level node-hours; do not combine this series with the earlier
 oblique-wave or publication Athena++ receipts.
+
+The 2-step 1-node pilot suggests approximately 1.4, 6.3, 18.5, and 4.9
+seconds/step for Athena++, RAMSES, MPI-AMRVAC, and CASTRO, respectively.
+At 90 timed steps and no large output this implies roughly 0.8 node-hours
+per 1-node four-code allocation. Ten allocations at each power of two through
+64 nodes would consume about 1,000 node-hours if per-step times stay flat,
+or about 1,400 node-hours if they grow by 40%; RAMSES gaps reduce that
+estimate somewhat. These are planning numbers, not measured large-node
+costs. The first five-allocation gate limits exposure while assessing
+memory and actual queue times.
+
+## 2026-12-25 numerical gate: stopped before scaling
+
+The 64-rank two-step final-field validation `1955582.sqd` exposed a material
+physical mismatch even though all four initial fields and two-step executions
+passed. At code time 0.0002, Athena++ radiation energy is almost uniform
+(`0.6599354` to `0.6599363`), whereas RAMSES spans `0.5878513` to
+`0.7454236`, MPI-AMRVAC `0.6029937` to `0.7266534`, and CASTRO
+`0.5874562` to `0.7463896`. The checked receipt is
+`runs/weak_n1_pilot_0:1955567.sqd/final_validation.json` on SQUID.
+These are not equivalent physical evolutions. The queued 2-node long pilot
+`1955587.sqd` was cancelled after this check. No multi-node statistical
+HD+FLD comparison should proceed until radiation transport and coupling
+units, modes, and field evolution agree. The 1-node long pilots
+`1955572.sqd` and RAMSES repair `1955573.sqd` remain diagnostic runs only.

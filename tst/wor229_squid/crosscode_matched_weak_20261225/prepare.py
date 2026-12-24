@@ -269,6 +269,7 @@ def generate_long_inputs(nodes: int) -> None:
     if (short/"ramses/input.nml").exists():
         ram=(short/"ramses/input.nml").read_text()
         ram=replace_one(ram,"noutput=2","noutput=0")
+        ram=replace_one(ram,"foutput=1000000","foutput=0")
         ram=replace_one(ram,"exact_output_time=.true.","exact_output_time=.false.")
         ram=replace_one(ram,"ncontrol=1","ncontrol=1")
         ram=replace_one(ram,"nremap=10","nremap=10")

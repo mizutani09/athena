@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 >/dev/null 2>&1
+mkdir -p build logs bins
+cp init.c definitions.h pluto_n1.ini build/
+cp build/pluto_n1.ini build/pluto.ini
+cp PLUTO/Src/Templates/makefile build/makefile
+sed -i 's/^ARCH         =.*/ARCH         = Linux.mpicc.defs/' build/makefile
+sed -i "s|^PLUTO_DIR    =.*|PLUTO_DIR    = $root/PLUTO|" build/makefile
+cd build
+PLUTO_DIR="$root/PLUTO" python3 "$root/PLUTO/setup.py" --auto-update --no-curses > "$root/logs/setup.log" 2>&1
+make -j8 > "$root/logs/build.log" 2>&1
+cp pluto "$root/bins/pluto_hd"
+cd "$root"
+sha256sum pluto-4.4-patch4.tar.gz init.c definitions.h bins/pluto_hd pluto_n*.ini > logs/hashes.sha256
+module list > logs/modules.txt 2>&1
+cp "$PBS_NODEFILE" logs/build_nodefile.txt
+date -Is > logs/build_completed.txt

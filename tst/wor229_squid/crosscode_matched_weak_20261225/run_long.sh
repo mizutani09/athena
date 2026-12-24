@@ -48,7 +48,13 @@ for code in $order; do
       sed -i -e "s/^x1max = 1.0$/x1max = $b1.0/" -e "s/^x2max = 1.0$/x2max = $b2.0/" -e "s/^x3max = 1.0$/x3max = $b3.0/" "$run/input"
       export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
       ;;
-    ramses) bin="$root/bins/ramses3d_lte"; cp "generated/inputs/long_n$nodes/ramses/input.nml" "$run/input";;
+    ramses)
+      bin="$root/bins/ramses3d_lte"
+      cp "generated/inputs/long_n$nodes/ramses/input.nml" "$run/input"
+      if [[ -n "${RAMSES_STEPS_OVERRIDE:-}" ]]; then
+        sed -i "s/nstepmax=91/nstepmax=$RAMSES_STEPS_OVERRIDE/" "$run/input"
+      fi
+      ;;
     amrvac) bin="$root/bins/amrvac_lte"; cp "generated/inputs/long_n$nodes/amrvac/input.par" "$run/input";;
     castro) bin="$root/bins/Castro3d_lte.gnu.MPI.ex"; cp "generated/inputs/long_n$nodes/castro/inputs" "$run/input";;
     *) exit 81;;

@@ -22,7 +22,7 @@ nregion=1
 &OUTPUT_PARAMS
 exact_output_time=.false.
 noutput=0
-foutput=1000000
+foutput=0
 tout=0.0d0,9.10000000000000045d-03
 /
 &HYDRO_PARAMS

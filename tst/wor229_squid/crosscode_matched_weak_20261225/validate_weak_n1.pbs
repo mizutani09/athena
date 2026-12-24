@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:45:00
+set -euo pipefail
+base=/sqfs/work/K2513/u6c645/wor229_20261210
+root="$base/crosscode_matched_weak_20261225"
+old="$base/crosscode_squid_20261224"
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 BasePy/2023 hdf5/1.12.3.mpi >/dev/null 2>&1
+run="$root/runs/weak_n1_pilot_0:1955567.sqd"
+test -f "$run/complete.txt"
+if [[ "${FINAL:-0}" == 1 ]]; then
+  python3 validate_smoke.py "$run" --source-root "$old/sources" --final > "$run/final_validation.log" 2>&1
+  date -Is > "$run/final_validation_complete.txt"
+else
+  python3 validate_smoke.py "$run" --source-root "$old/sources" > "$run/initial_validation.log" 2>&1
+  date -Is > "$run/initial_validation_complete.txt"
+fi

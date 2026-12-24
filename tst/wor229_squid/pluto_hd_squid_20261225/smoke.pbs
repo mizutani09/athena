@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:15:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/pluto_hd_squid_20261225
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+out="runs/smoke_r1_${PBS_JOBID:?}"
+mkdir -p "$out"
+cp "$PBS_NODEFILE" "$out/nodefile.txt"
+cp pluto_n1.ini "$out/pluto.ini"
+sed -i 's/^dbl -1.0 -1 single_file$/dbl 1.0e-4 -1 single_file/' "$out/pluto.ini"
+cd "$out"
+date -Is > start.txt
+set +e
+/usr/bin/time -f 'wall_s=%e launcher_maxrss_kb=%M' -o time.txt mpirun -hostfile "$PBS_NODEFILE" -np 1 -ppn 1 "$root/bins/pluto_hd" -i pluto.ini -maxsteps 2 > stdout.log 2>&1
+rc=$?
+set -e
+echo "$rc" > exit_code.txt
+date -Is > end.txt
+exit "$rc"
