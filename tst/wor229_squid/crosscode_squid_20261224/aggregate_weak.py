@@ -22,6 +22,8 @@ def quartile(values, fraction):
     values = sorted(values)
     pos = (len(values) - 1) * fraction
     lo, hi = math.floor(pos), math.ceil(pos)
+    if lo == hi:
+        return values[lo]
     return values[lo] * (hi - pos) + values[hi] * (pos - lo)
 
 
