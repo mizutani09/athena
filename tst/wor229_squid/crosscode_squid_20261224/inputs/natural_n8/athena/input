@@ -1,0 +1,90 @@
+<comment>
+problem = 3D radiative acoustic eigenmode, no added source
+reference = reference.json, linearized HD + grey FLD
+<job>
+problem_id = eigenwave
+<output1>
+file_type = hst
+dcycle = 1
+<output2>
+file_type = hdf5
+id = prim
+variable = prim
+dt = 0.062409593225089162
+<output3>
+file_type = hdf5
+id = uov
+variable = uov
+dt = 0.062409593225089162
+<time>
+cfl_number = 0.4
+nlim = 100000
+tlim = 0.062409593225089162
+integrator = rk3
+xorder = 2
+ncycle_out = 0
+<mesh>
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+nx1 = 512
+nx2 = 512
+nx3 = 512
+x1min = 0.0
+x1max = 7.483314773547883
+x2min = 0.0
+x2max = 7.483314773547883
+x3min = 0.0
+x3max = 7.483314773547883
+refinement = none
+numlevel = 1
+<meshblock>
+nx1 = 64
+nx2 = 64
+nx3 = 64
+<hydro>
+gamma = 1.6666666666666667
+rho_unit = 0.0023943931675893203
+egas_unit = 2151973259302.9548
+leng_unit = 1.0
+mu = 0.5
+<nrfld>
+mgmode = FMG
+fas = false
+smoother = jacobi-rb
+npresmooth = 2
+npostsmooth = 2
+omega = 1.0
+threshold = 1e-12
+nr_threshold = 1.0000000000000001e-09
+ix1_bc = periodic
+ox1_bc = periodic
+ix2_bc = periodic
+ox2_bc = periodic
+ix3_bc = periodic
+ox3_bc = periodic
+<fld>
+is_couple = true
+only_rad = false
+cut_diff = false
+include_radiation_force = true
+fixed_flux_limiter = true
+<problem>
+rho0 = 1
+p0 = 1
+erad0 = 3
+amp = 0.0001
+mode_x = 2
+mode_y = 4
+mode_z = 6
+kappa_P = 100
+kappa_R = 100
+v_re = -1.0014486038161596
+v_im = -0.049860981043309494
+egas_re = 1.5001238319055354
+egas_im = 0.029966226806396101
+erad_re = 0.00099190215313118657
+erad_im = 0.23966680549156552
