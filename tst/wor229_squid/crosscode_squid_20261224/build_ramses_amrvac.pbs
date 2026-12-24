@@ -17,6 +17,9 @@ mpif90 -show > build_logs/mpif90.txt
 gfortran --version | head -1 > build_logs/gfortran.txt
 ifx --version | head -1 > build_logs/ifx.txt
 
+if grep -q ' -fallow-argument-mismatch' sources/ramses-fld/bin/Makefile; then
+  sed -i 's/ -fallow-argument-mismatch//g' sources/ramses-fld/bin/Makefile
+fi
 make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU clean > build_logs/ramses_clean.log 2>&1
 make -C sources/ramses-fld/bin -j1 NDIM=3 SOLVER=mhd NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/eigenwave COMPILER=GNU > build_logs/ramses.log 2>&1
 cp sources/ramses-fld/bin/ramses3d bins/ramses3d

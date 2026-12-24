@@ -58,4 +58,16 @@ do not establish equal-accuracy speed rankings.
   time with maximum normalized field L2 error 0.02452, but RAMSES loaded its
   default initializer because the build used a wrong relative `PATCH` path.
   The corrected RAMSES build `1953321` compiled
-  `../patch/eigenwave/condinit.f90`; four-code pilot `1953327` is running.
+  `../patch/eigenwave/condinit.f90`. Pilot `1953327` ran all four codes, but
+  CASTRO's initial normalized L2 error was 0.00324: its initializer still
+  carried physical constants from the newer CASTRO 26.12. Build `1953345`
+  substituted the recorded 24.12 units from `setups/` in the isolated
+  `wave_parameters.H`.
+- Four-code pilot `1953351` completed and field analysis `1953361` passed.
+  All codes reached time 0.06240959322508916 within roundoff; initial
+  normalized L2 errors were at most 1.6e-9, and total-energy drift magnitudes
+  were at most 2.1e-12. The 64^3 final errors differ substantially, including
+  AMRVAC 0.14185; these one-rank timings are smoke measurements, not the
+  requested scaling series. See `pilot_summary.csv` and the remote raw logs.
+- Fixed 256^3, 64-rank, one-node strong run `1953366` has been submitted.
+  Further node counts depend on its output and numeric validation.

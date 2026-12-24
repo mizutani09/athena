@@ -26,6 +26,22 @@ if test -d deps/hypre/lib64 && ! test -e deps/hypre/lib; then
 fi
 
 cp overlay/castro/* build_castro/
+sed -i 's/^OPACITY_DIR[[:space:]]*:=/Opacity_dir :=/' build_castro/GNUmakefile
+python3 - <<'PY'
+import json
+from pathlib import Path
+import re
+root = Path('/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224')
+setup = json.loads((root / 'setups/castro24_n256_sixteenth.json').read_text())
+path = root / 'build_castro/wave_parameters.H'
+text = path.read_text()
+for key in ('rho_unit', 'egas_unit'):
+    text, count = re.subn(rf'(constexpr amrex::Real {key} = )[^;]+;',
+                          rf'\g<1>{setup[key]};', text)
+    if count != 1:
+        raise ValueError(f'Cannot set {key} for CASTRO 24.12')
+path.write_text(text)
+PY
 ln -sf /usr/bin/python3 deps/bin/python
 cd build_castro
 PATH="$root/deps/bin:$PATH" HYPRE_DIR="$root/deps/hypre" \
@@ -33,5 +49,5 @@ PATH="$root/deps/bin:$PATH" HYPRE_DIR="$root/deps/hypre" \
   > "$root/build_logs/castro.log" 2>&1
 cp Castro3d.gnu.MPI.ex "$root/bins/"
 cd "$root"
-sha256sum bins/Castro3d.gnu.MPI.ex overlay/castro/* > build_logs/castro_hashes.sha256
+sha256sum bins/Castro3d.gnu.MPI.ex build_castro/wave_parameters.H overlay/castro/* > build_logs/castro_hashes.sha256
 date -Is > build_logs/castro_complete.txt
