@@ -149,3 +149,10 @@ The old trio all-rank scan `1952661` completed all 420 variant rows and is
 incorporated into `weak_runs.csv`/`weak_summary.csv`. The HD+FLD all-rank
 scan `1954259` is running. See `../status_review_20261224.md` for the current
 inventory and remaining gates.
+
+On 2026-12-25 JST, scan `1954259` completed 70/70 all-rank rows. The copied
+`hd_fld_allrank_runs.csv` has SHA-256
+`3f9b79c01f159f0af48764fdac74482f2e1e0b35185f5bd538afc52028c66467`.
+`summarize_hd_fld.py` and `make_four_series_handoff.py` regenerated the final
+HD+FLD and four-series CSVs. See `../status_review_20261225.md` for the
+current inventory and final memory statistics.

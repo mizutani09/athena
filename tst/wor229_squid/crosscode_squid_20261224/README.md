@@ -176,3 +176,16 @@ with `python3 aggregate_weak.py . --series natural_selected`; the script also
 writes a median/IQR table once validated repeats are available. The first
 series and new input series must remain distinct. Detailed status and next
 steps are in `../status_review_20261224.md`.
+
+## 2026-12-25 final pilot field checks
+
+The old 4/8-node field-analysis jobs `1954255`/`1954256` and the selected
+1/2/4/8-node jobs `1954295`–`1954298` all wrote completion receipts. Re-run
+`python3 aggregate_weak.py . --series weak` and the corresponding
+`--series natural_selected` to produce the checked raw CSVs and the
+single-allocation summary CSVs. All 14 old and eight selected code-size
+runs have exit zero, target time within 1e-10, final-field normalized L2
+records and absolute mean total-energy drift at most 3.72e-13. The latter
+summary names its Q1/Q3 columns for a future repeated series; each current
+group has only one allocation, so no dispersion estimate is available.
+See `../status_review_20261225.md` for all results and interpretation.
