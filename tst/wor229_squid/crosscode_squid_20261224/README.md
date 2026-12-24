@@ -81,11 +81,18 @@ do not establish equal-accuracy speed rankings.
 - Fixed 256^3, 64-rank, one-node run `1953366` finished all four codes and
   serves as the first weak-series baseline. Launcher wall times were 60.71 s
   (Athena++), 471.35 s (RAMSES), 728.77 s (MPI-AMRVAC), and 237.25 s (CASTRO).
-  Analysis job `1953467` is verifying the field output; Athena++ and RAMSES
-  reached the target time with normalized field L2 maxima 0.00700 and 0.00303.
+  Analysis job `1953467` verified all four fields. They reached the target
+  time with maximum normalized field L2 errors 0.00700 (Athena++), 0.00303
+  (RAMSES), 0.04087 (MPI-AMRVAC), and 0.00704 (CASTRO). AMRVAC's radiation
+  background offset is documented above. Mean total-energy changes were
+  below 3.6e-13 in magnitude for all four runs.
 - Generated weak inputs and hashes with `make_weak_inputs.py`. Submitted
   comparison-only RAMSES rebuild `1953473`, 2-node three-code pilot `1953474`,
-  and 4-node three-code pilot `1953475`. The 8-node four-code run will follow
-  successful RAMSES build. The n2/n4 pilots are capped at 2 hours each;
+  and 4-node three-code pilot `1953475`. RAMSES build finished and the 8-node
+  four-code pilot `1953476` was submitted. The n2/n4 pilots are capped at 2 hours each;
   n8 will be capped at 3 hours. These wall limits bound the initial new
   allocation cost at 4+8+24=36 node-hours (the build adds 0.5 node-hour).
+- Run `python3 aggregate_weak.py .` on SQUID to regenerate
+  `weak_runs_summary.csv` from raw receipts; it keeps every completed run,
+  records source/input/binary hashes, and reports single-run weak efficiency
+  without presenting it as a median.

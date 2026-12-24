@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -26,6 +27,12 @@ def row(run, nodes, code):
     inp = run / INPUTS[code]
     receipt = run / "source_input_binary.sha256"
     hashes = receipt.read_text().splitlines() if receipt.exists() else []
+    metrics_path = run / "metrics.json"
+    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+    final_key = {"athena": "output_1", "ramses": "output_1",
+                 "amrvac": "eigenwave0001.dat",
+                 "castro": max((k for k in metrics if k.startswith("plt_")), default="")}[code]
+    final = metrics.get(final_key, {})
     return dict(job_id=run.parent.name, code=code, nodes=nodes,
                 ranks=64*nodes, ranks_per_node=64,
                 cells=nodes*256**3, cells_per_rank=256**3//64,
@@ -40,6 +47,10 @@ def row(run, nodes, code):
                     if (run/"start.txt").exists() else "",
                 end=(run/"end.txt").read_text().strip()
                     if (run/"end.txt").exists() else "",
+                final_time_code=final.get("time", final.get("time_code", "")),
+                max_normalized_l2=max(final["normalized_l2"].values())
+                    if "normalized_l2" in final else "",
+                mean_total_energy_change=final.get("mean_total_energy_change_from_initial", ""),
                 weak_efficiency="")
 
 
