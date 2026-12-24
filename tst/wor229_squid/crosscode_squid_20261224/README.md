@@ -96,3 +96,42 @@ do not establish equal-accuracy speed rankings.
   `weak_runs_summary.csv` from raw receipts; it keeps every completed run,
   records source/input/binary hashes, and reports single-run weak efficiency
   without presenting it as a median.
+
+## Completed first weak pilot (2026-12-24)
+
+All requested follow-up allocations finished with exit code 0 and a
+`complete.txt` receipt: 2 nodes `1953474.sqd`, 4 nodes `1953475.sqd`, and
+8 nodes `1953476.sqd`. All used 64 MPI ranks/node and 262,144 cells/rank.
+The process wall times, including initialization and output, are:
+
+| Code | 1 node | 2 nodes | 4 nodes | 8 nodes | 8-node T(1)/T(8) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Athena++ | 60.71 | 74.46 | 84.21 | 80.91 | 0.7503 |
+| RAMSES | 471.35 | — | — | 504.00 | 0.9352 |
+| MPI-AMRVAC | 728.77 | 754.10 | 784.63 | 863.12 | 0.8443 |
+| CASTRO | 237.25 | 304.59 | 355.39 | 439.30 | 0.5401 |
+
+These are one allocation per size. The codes take different step counts
+(19, 56, 42, 34 respectively); absolute wall times do not rank solver
+quality or speed at equal accuracy. The n2/n4/n8 runs all wrote their expected
+final outputs; full-field error analysis of those larger outputs is still
+pending. The three new allocations consumed 0.62944, 1.36000, and 4.19778
+node-hours based on their own start/complete timestamps, total 6.18722.
+See `weak_runs_summary.csv` and `weak_allocation_summary.csv` for every run,
+including SHA-256, start/end, and scaling ratios. No valid slow run was removed.
+
+The earlier 32^3 block setup was inherited from the fixed-grid strong pilot.
+For a natural weak-series configuration, `make_natural_inputs.py` creates a
+separate input-only series with 64^3 blocks/grids in Athena++, MPI-AMRVAC, and
+CASTRO. For CASTRO it also restores the source defaults
+`castro.init_shrink=1.0` and `castro.sum_interval=-1`; the first weak input
+had 0.1 and 1. Solver and CFL settings are otherwise retained, including
+CASTRO's 1e-11 radiation tolerance. Input hashes are in
+`natural_inputs.sha256`. The one-node numerical gate is job `1953881.sqd`.
+
+Separately, WOR-229's all-rank receipt scanner `1952661.sqd` was still
+running at 19:09 JST. Its checkpoint advanced from 364 to 367 CSV lines
+between 19:01 and 19:07 while scanning the large 64-node jobs. It used
+about 1.5 GB of memory and had no scheduler OOM indication; the low CPU/wall
+ratio is consistent with many individual filesystem reads. This independent
+job was not modified or stopped.
