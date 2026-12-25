@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=01:00:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor236_20261225
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/paired_rss/${PBS_JOBID:?}"
+mkdir -p "$job"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+date -Ins > "$job/start.txt"
+cat > "$job/rank_wrapper.sh" <<'SH'
+#!/bin/bash
+set -euo pipefail
+{
+  printf 'host=%s pid=%s PMI_RANK=%s I_MPI_PIN_DOMAIN=%s\n' \
+    "$(hostname)" "$$" "${PMI_RANK:-unknown}" "${I_MPI_PIN_DOMAIN:-unset}"
+  grep '^Cpus_allowed_list:' /proc/self/status
+} > "placement_$(hostname)_$$.txt"
+exec /usr/bin/time -f 'elapsed_s=%e maxrss_kb=%M' \
+  -o "resources_$(hostname)_$$.txt" "$@"
+SH
+chmod +x "$job/rank_wrapper.sh"
+seq=0
+for case_name in MHD A B C G G C B A MHD; do
+  seq=$((seq+1))
+  run="$job/$(printf '%02d' "$seq")_${case_name}"; mkdir -p "$run"; cd "$run"
+  if [[ $case_name == MHD ]]; then binary=mhd; input=athinput.weak64; else binary=mhd_fld; input=inputs/${case_name}.input; fi
+  sha256sum "$root/$input" "$root/bin/$binary" > hashes.sha256
+  date -Ins > start.txt
+  set +e
+  timeout 450s mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 \
+    "$job/rank_wrapper.sh" "$root/bin/$binary" -i "$root/$input" \
+    mesh/nx1=256 mesh/nx2=256 mesh/nx3=256 \
+    mesh/x1max=4 mesh/x2max=4 mesh/x3max=4 \
+    time/nlim=91 time/tlim=1.0e99 output1/dcycle=1000000 output2/dcycle=-1 \
+    > stdout.log 2> stderr.log
+  rc=$?
+  set -e
+  echo "$rc" > exit_code.txt
+  date -Ins > end.txt
+  cd "$root"
+done
+date -Ins > "$job/end.txt"

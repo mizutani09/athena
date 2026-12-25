@@ -6,9 +6,10 @@ import json
 import math
 import re
 import statistics
+from datetime import datetime
 from pathlib import Path
 
-ROOTS = ("pilots", "screens", "dt_screens", "dt_low", "main_abcg")
+ROOTS = ("pilots", "screens", "dt_screens", "dt_low", "main_abcg", "paired_rss")
 PHASES = ("explicit_integrator", "fld_prepare", "fld_solve", "fld_sync", "fld_finish", "other", "output")
 NUM = re.compile(r"([A-Za-z_]+)=([^ ]+)")
 NR = re.compile(r"^\[NR\] status=(\S+).*?cycle=(\d+).*? dt=([0-9.eE+-]+)")
@@ -37,10 +38,14 @@ def parse_solver(path):
     allsol = timed or [s for _, _, _, sols in groups for s in sols] + pending
     iters = [int(s["iterations"]) for s in timed if "iterations" in s]
     true_resids = [float(s.get("true_relative_residual", s.get("relative_residual", "nan"))) for s in allsol]
+    targets = [float(s["target"]) for s in allsol if "target" in s]
     return {
         "solver_calls_timed": len(timed), "iterations_timed_sum": sum(iters),
         "iterations_per_solve_timed": sum(iters) / len(iters) if iters else float("nan"),
         "true_linear_residual_max": max(true_resids, default=float("nan")),
+        "linear_target": targets[0] if targets else float("nan"),
+        "linear_target_met": int(bool(targets) and len(targets) == len(true_resids)
+                                 and all(r <= t for r, t in zip(true_resids, targets))),
         "solver_failures": ";".join(failures),
         "last_solver_residual": true_resids[-1] if true_resids else float("nan"),
     }
@@ -68,13 +73,44 @@ def history(path):
 
 def summarize(run):
     out = {"job_id": run.parent.name, "run": run.name, "family": run.parent.parent.name}
+    out["source_commit"] = "54494e9ee31c8abf87e2a7b9429748516383dd5d"
+    out["src_tree"] = "62db17d416cd7f2e733b134d95f939a7c33746cf"
     out["case"] = re.sub(r"^\d\d_", "", run.name)
     code = run / "exit_code.txt"
     out["exit_code"] = code.read_text().strip() if code.exists() else "pending"
     out["started_at"] = (run / "start.txt").read_text().strip() if (run / "start.txt").exists() else ""
     out["ended_at"] = (run / "end.txt").read_text().strip() if (run / "end.txt").exists() else ""
+    if out["started_at"] and out["ended_at"]:
+        out["elapsed_s"] = (datetime.fromisoformat(out["ended_at"]) - datetime.fromisoformat(out["started_at"])).total_seconds()
+    hashes = run / "hashes.sha256"
+    if hashes.exists():
+        for line in hashes.read_text().splitlines():
+            parts = line.split(maxsplit=1)
+            if len(parts) == 2:
+                digest, name = parts
+                if name.endswith(".input"):
+                    out["input_sha256"] = digest
+                elif name.endswith(("/mhd_fld", "/mhd")):
+                    out["binary_sha256"] = digest
+    rss = []
+    for path in run.glob("resources_*.txt"):
+        match = re.search(r"maxrss_kb=(\d+)", path.read_text())
+        if match:
+            rss.append(int(match[1]))
+    out["rss_rank_files"] = len(rss)
+    if rss:
+        out["max_rank_rss_kb"] = max(rss)
+    nodefile = run.parent / "nodefile.txt"
+    if nodefile.exists():
+        nodes = sorted(set(nodefile.read_text().splitlines()))
+        out["nodes"] = len(nodes)
+        out["node_names"] = ";".join(nodes)
+        out["allocated_slots"] = len(nodefile.read_text().splitlines())
+        if "elapsed_s" in out:
+            out["node_hours"] = out["elapsed_s"] * len(nodes) / 3600
     ranks = sorted(run.glob("performance_rank*.json"))
     out["rank_files"] = len(ranks)
+    out["mpi_ranks"] = 1 if run.name.endswith("1r") else 64
     timers = []
     for p in ranks:
         try:
@@ -100,9 +136,18 @@ def summarize(run):
     std = run / "stdout.log"
     if std.exists():
         out.update(parse_solver(std))
+        out["cycle_limit_termination"] = int("Terminating on cycle limit" in std.read_text(errors="replace"))
     out.update(history(run / "final_weak64.hst"))
+    expected = 90 if out["family"] in ("main_abcg", "paired_rss") else 3
+    out["expected_timed_steps"] = expected
     if out["exit_code"] == "0":
-        out["status"] = "completed" if out.get("timed_steps", 0) else "missing_timer"
+        if out.get("timed_steps", 0) != expected or out.get("cycle_limit_termination") != 1:
+            out["status"] = "incomplete_or_missing_timer"
+        elif out["case"] != "MHD" and (out.get("newton_reasons") != "converged"
+                                              or out.get("linear_target_met") != 1):
+            out["status"] = "completed_nonconverged"
+        else:
+            out["status"] = "completed"
     elif out["exit_code"] == "pending":
         out["status"] = "pending"
     else:
@@ -114,12 +159,26 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path, help="remote WOR-236 results root")
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--jobs-output", type=Path)
     a = p.parse_args()
     rows = []
+    jobs = []
     for family in ROOTS:
         for job in sorted((a.root / family).glob("*")):
             if job.is_dir():
                 rows.extend(summarize(run) for run in sorted(job.iterdir()) if run.is_dir())
+                meta = {"job_id": job.name, "family": family}
+                for which in ("start", "end"):
+                    path = job / (which + ".txt")
+                    meta[which + "_at"] = path.read_text().strip() if path.exists() else ""
+                nodefile = job / "nodefile.txt"
+                if nodefile.exists():
+                    meta["nodes"] = len(set(nodefile.read_text().splitlines()))
+                    meta["node_names"] = ";".join(sorted(set(nodefile.read_text().splitlines())))
+                if meta["start_at"] and meta["end_at"]:
+                    meta["elapsed_s"] = (datetime.fromisoformat(meta["end_at"]) - datetime.fromisoformat(meta["start_at"])).total_seconds()
+                    meta["node_hours"] = meta["elapsed_s"] * meta.get("nodes", 1) / 3600
+                jobs.append(meta)
     a.output.parent.mkdir(parents=True, exist_ok=True)
     fields = sorted({k for row in rows for k in row})
     with a.output.open("w", newline="") as f:
@@ -127,6 +186,13 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     print(f"wrote {len(rows)} runs to {a.output}")
+    if a.jobs_output:
+        a.jobs_output.parent.mkdir(parents=True, exist_ok=True)
+        with a.jobs_output.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=sorted({k for row in jobs for k in row}))
+            writer.writeheader()
+            writer.writerows(jobs)
+        print(f"wrote {len(jobs)} jobs to {a.jobs_output}")
 
 
 if __name__ == "__main__":

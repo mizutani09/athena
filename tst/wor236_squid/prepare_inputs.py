@@ -23,7 +23,7 @@ for name,(solver,pc,tol,force) in cases.items():
     s=s.replace('diagnostic_verbosity = 0','diagnostic_verbosity = 1')
     (out/f'{name}.input').write_text(s)
 for dt in (1e-11,1e-10,1e-9,1e-8,1e-7,1e-6,1e-5,1e-4):
-    for solver,pc,tol,tag in [('fgmres','mg_vcycle',1e-4,'mg4'),('bicgstab','jacobi',1e-4,'bj4'),('fgmres','mg_vcycle',1e-8,'mg8'),('bicgstab','jacobi',1e-8,'bj8')]:
+    for solver,pc,tol,tag in [('fgmres','mg_vcycle',1e-4,'mg4'),('fgmres','jacobi',1e-4,'fj4'),('bicgstab','jacobi',1e-4,'bj4'),('fgmres','mg_vcycle',1e-8,'mg8'),('bicgstab','jacobi',1e-8,'bj8')]:
         s=(out/'C.input').read_text().replace('linear_solver = fgmres',f'linear_solver = {solver}').replace('linear_preconditioner = mg_vcycle',f'linear_preconditioner = {pc}').replace('linear_tolerance = 1.0e-04',f'linear_tolerance = {tol:.1e}').replace('dt = 1.0e-4',f'dt = {dt:.1e}')
         (out/f'dt_{dt:.0e}_{tag}.input').write_text(s)
 for name in ('C','E','F'):

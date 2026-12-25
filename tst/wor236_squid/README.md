@@ -29,18 +29,28 @@ Run sequence: `pilot.pbs` (A/E at 1 and 64 ranks, 4 cycles), `screen.pbs`
 1 warm-up + 90 timed steps). Screening failures are retained as failures;
 they are never used as fast timings.
 
-`dt_low.pbs` is a separate diagnostic at dt=1e-11, 1e-10 and 1e-9.
+`dt_low.pbs` is a separate diagnostic at dt=1e-11, 1e-10 and 1e-9,
+adding FGMRES+Jacobi to distinguish Krylov and preconditioner effects.
 At the reference density, the input units imply code light speed
 9.48027e5 and Rosseland extinction 0.0149598. Taking the diffusion-limit
 coefficient c/(3 sigma) and dx=4/256 gives nominal diffusion numbers
 0.865, 8.65, 86.5, 865 and 8.65e6 for dt=1e-11, 1e-10, 1e-9,
 1e-8 and 1e-4 respectively. The actual flux limiter and density vary
 spatially, so these are reference estimates, not measured eigenvalues.
+`initial_diffusion.py` reconstructs the analytic PGen initial field and
+the source face gradient, opacity and limiter formulas. At dt=1e-8 it
+finds face D dt/dx^2 min/median/max = 50.47/80.27/863.24; the difference
+from the lambda=1/3 reference reflects flux-limiter variation. These are
+initial-state reconstructions, not coefficients captured after the first
+explicit stage.
 
-Run `python3 tst/wor236_squid/aggregate.py REMOTE_ROOT --output summary.csv`
+Run `python3 tst/wor236_squid/aggregate.py REMOTE_ROOT --output summary.csv --jobs-output jobs.csv`
 to regenerate per-run timing, solver and conservation summaries. The
 `compare_fields.py` script compares final HDF5 fields at matching mesh and
 physical time using relative L2 and maximum absolute differences.
+`plot_results.py summary.csv PREFIX` generates completed-run time and phase
+charts with median/IQR; failures remain visible in the CSV and are never
+shown as speed points.
 
 ## Initial findings, 2026-12-25
 

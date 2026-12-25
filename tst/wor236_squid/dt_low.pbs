@@ -3,7 +3,7 @@
 #PBS --group=K2513
 #PBS -T intmpi
 #PBS -b 1
-#PBS -l cpunum_job=64,elapstim_req=00:20:00
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
 set -euo pipefail
 root=/sqfs/work/K2513/u6c645/wor236_20261225
 cd "$root"
@@ -16,7 +16,7 @@ cp "$PBS_NODEFILE" "$job/nodefile.txt"
 module list > "$job/modules.txt" 2>&1
 date -Ins > "$job/start.txt"
 for dt in 1e-11 1e-10 1e-09; do
-  for tag in mg4 bj4; do
+  for tag in mg4 fj4 bj4; do
     name="dt_${dt}_${tag}"
     run="$job/$name"; mkdir -p "$run"; cd "$run"
     sha256sum "$root/inputs/${name}.input" "$root/bin/mhd_fld" > hashes.sha256
