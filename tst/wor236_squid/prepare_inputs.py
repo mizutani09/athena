@@ -29,5 +29,11 @@ for dt in (1e-11,1e-10,1e-9,1e-8,1e-7,1e-6,1e-5,1e-4):
 for name in ('C','E','F'):
     s=(out/f'{name}.input').read_text().replace('nr_threshold = 1.0e-8','nr_niteration = 1')
     (out/f'{name}_newton1.input').write_text(s)
+    # The literal fixed-count mode attempts a needless correction in the
+    # zero-dt initialization solve; retain it as a recorded failure and use
+    # a one-correction cap to inspect the first physical step.
+    s=(out/f'{name}.input').read_text().replace('nr_threshold = 1.0e-8',
+                                                 'nr_threshold = 1.0e-8\nnr_max_iterations = 1')
+    (out/f'{name}_newtoncap1.input').write_text(s)
 for p in sorted(out.glob('*.input')):
     print(p.name,hashlib.sha256(p.read_bytes()).hexdigest())
