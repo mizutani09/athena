@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:20:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor236_20261225
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+job="$root/dt_low/${PBS_JOBID:?}"
+mkdir -p "$job"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+date -Ins > "$job/start.txt"
+for dt in 1e-11 1e-10 1e-09; do
+  for tag in mg4 bj4; do
+    name="dt_${dt}_${tag}"
+    run="$job/$name"; mkdir -p "$run"; cd "$run"
+    sha256sum "$root/inputs/${name}.input" "$root/bin/mhd_fld" > hashes.sha256
+    date -Ins > start.txt
+    set +e
+    timeout 150s mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 \
+      "$root/bin/mhd_fld" -i "$root/inputs/${name}.input" \
+      mesh/nx1=256 mesh/nx2=256 mesh/nx3=256 \
+      mesh/x1max=4 mesh/x2max=4 mesh/x3max=4 \
+      time/nlim=4 output1/dcycle=1 output2/dcycle=4 \
+      > stdout.log 2> stderr.log
+    rc=$?
+    set -e
+    echo "$rc" > exit_code.txt
+    date -Ins > end.txt
+    cd "$root"
+  done
+done
+date -Ins > "$job/end.txt"

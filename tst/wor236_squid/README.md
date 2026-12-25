@@ -29,6 +29,19 @@ Run sequence: `pilot.pbs` (A/E at 1 and 64 ranks, 4 cycles), `screen.pbs`
 1 warm-up + 90 timed steps). Screening failures are retained as failures;
 they are never used as fast timings.
 
+`dt_low.pbs` is a separate diagnostic at dt=1e-11, 1e-10 and 1e-9.
+At the reference density, the input units imply code light speed
+9.48027e5 and Rosseland extinction 0.0149598. Taking the diffusion-limit
+coefficient c/(3 sigma) and dx=4/256 gives nominal diffusion numbers
+0.865, 8.65, 86.5, 865 and 8.65e6 for dt=1e-11, 1e-10, 1e-9,
+1e-8 and 1e-4 respectively. The actual flux limiter and density vary
+spatially, so these are reference estimates, not measured eigenvalues.
+
+Run `python3 tst/wor236_squid/aggregate.py REMOTE_ROOT --output summary.csv`
+to regenerate per-run timing, solver and conservation summaries. The
+`compare_fields.py` script compares final HDF5 fields at matching mesh and
+physical time using relative L2 and maximum absolute differences.
+
 ## Initial findings, 2026-12-25
 
 Pilot job `1957410.sqd`: A completed at 1 and 64 ranks. E completed at
