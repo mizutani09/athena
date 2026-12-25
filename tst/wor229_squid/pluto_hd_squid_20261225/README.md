@@ -113,3 +113,33 @@ hashes, local shapes, timestamps, and process and allocation wall times.
 `cube_median_iqr.csv` computes throughput as the median of each run's
 64³/step-time rate. The combined code report and figure are in
 `../crosscode_overview_20261225/`.
+
+## 2026-12-25 decomposition selection (in progress)
+
+The publication HD problem keeps the same global grid, input hashes, 64
+ranks/node, 64³ cells/rank, and 1+90 time window. The candidate layouts are
+PLUTO's own automatic decomposition and the explicit decomposition with a
+64³ local cube. `run_decomp_pair.sh` measures them in A/B/B/A order within
+one allocation. Three allocations per node size were submitted as
+`1957012`–`1957032.sqd` (21 jobs; 1, 2, 4, 8, 16, 32, 64 nodes). The first
+12 allocations completed; their partial inventory is in
+`decomp_pair_allocations.csv` and `decomp_pair_runs.csv`. In the first three
+4-node allocations the auto/cube paired median ratios are 0.9647, 0.9595,
+and 0.9113. At one node the three ratios are 1.0041, 0.9936, and 1.0035.
+No slow valid measurement is discarded.
+
+The selection rule in `select_decomposition.py` is fixed before choosing:
+select the explicit cube only if the median paired auto/cube ratio exceeds
+1.01 and cube wins in at least two of three allocations; otherwise use
+PLUTO's automatic decomposition. This is a comparison of two credible
+layouts, not a claim of a global optimum. Pilot runs are excluded from the
+final 10-run statistics. Existing separate-layout cohorts have 10 valid
+runs per size for cube, and 10 auto runs at 1, 2, and 4 nodes. Auto fill jobs
+`1957034`–`1957037.sqd` (8 nodes) and `1957042`–`1957046.sqd` (16 nodes)
+were queued; each allocation contains two process runs. Once the remaining
+paired jobs complete, decide whether auto fill is needed at 32 and 64 nodes.
+Then refresh the remote `runs.csv`/`median_iqr.csv`, copy receipts, run
+`select_decomposition.py`, `make_selected_series.py`, and
+`compare_plot.py selected`. The separate report builder will update the
+HTML and the literature-scenario figure. The new comparison has not changed
+publication source, production defaults, or adopted manuscript figures.
