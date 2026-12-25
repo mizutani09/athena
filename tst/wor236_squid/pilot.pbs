@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:10:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor236_20261225
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/pilots/${PBS_JOBID:?}"
+mkdir -p "$job"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+date -Ins > "$job/start.txt"
+for spec in A:1 E:1 A:64 E:64; do
+  case_name=${spec%%:*}; ranks=${spec##*:}
+  run="$job/${case_name}_${ranks}r"; mkdir -p "$run"; cd "$run"
+  if ((ranks==1)); then size=64; extent=1; else size=256; extent=4; fi
+  sha256sum "$root/inputs/${case_name}.input" "$root/bin/mhd_fld" > hashes.sha256
+  date -Ins > start.txt
+  set +e
+  timeout 120s mpirun -hostfile "$PBS_NODEFILE" -np "$ranks" -ppn 64 \
+    "$root/bin/mhd_fld" -i "$root/inputs/${case_name}.input" \
+    mesh/nx1=$size mesh/nx2=$size mesh/nx3=$size \
+    mesh/x1max=$extent mesh/x2max=$extent mesh/x3max=$extent \
+    time/nlim=4 output1/dcycle=1 output2/dcycle=4 \
+    > stdout.log 2> stderr.log
+  rc=$?
+  set -e
+  echo "$rc" > exit_code.txt
+  date -Ins > end.txt
+  cd "$root"
+done
+date -Ins > "$job/end.txt"
