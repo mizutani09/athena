@@ -12,7 +12,9 @@ from pathlib import Path
 ROOTS = ("pilots", "screens", "dt_screens", "dt_low", "dt_crossover", "newtoncap_screens", "main_abcg", "paired_rss")
 PHASES = ("explicit_integrator", "fld_prepare", "fld_solve", "fld_sync", "fld_finish", "other", "output")
 NUM = re.compile(r"([A-Za-z_][A-Za-z_0-9]*)=([^ ]+)")
-NR = re.compile(r"^\[NR\] status=(\S+).*?cycle=(\d+).*? dt=([0-9.eE+-]+)")
+NR_STATUS = re.compile(r"^\[NR\] status=(\S+)")
+NR_CYCLE = re.compile(r"\bcycle=(\d+)")
+NR_DT = re.compile(r"\bdt=([0-9.eE+-]+)")
 
 
 def timestamp(value):
@@ -36,22 +38,34 @@ def parse_solver(path):
             if fields.get("failure", "none") != "none":
                 failures.append(fields.get("failure"))
         elif line.startswith("[NR] "):
-            m = NR.search(line)
-            if m:
-                groups.append((int(m[2]), m[1], float(m[3]), pending))
+            status = NR_STATUS.search(line)
+            if status:
+                cycle = NR_CYCLE.search(line)
+                dt = NR_DT.search(line)
+                groups.append((int(cycle[1]) if cycle else -1,
+                               status[1], float(dt[1]) if dt else float("nan"), pending))
                 pending = []
         elif line.startswith("[NR_TRIAL] "):
             fields = dict(NUM.findall(line))
             if fields.get("accepted") == "1":
                 accepted_trials.append(fields)
     timed = [sol for cyc, _, dt, sols in groups if cyc >= 1 and dt > 0 for sol in sols]
-    allsol = timed or [s for _, _, _, sols in groups for s in sols] + pending
+    timed_groups = [sols for cyc, _, dt, sols in groups if cyc >= 1 and dt > 0]
+    first_physical = next((sols for cyc, _, dt, sols in groups if cyc == 0 and dt > 0), [])
+    allsol = (timed + pending) if timed else [s for _, _, _, sols in groups for s in sols] + pending
     iters = [int(s["iterations"]) for s in timed if "iterations" in s]
+    reductions = [int(s["reduction_calls"]) for s in timed if "reduction_calls" in s]
+    preconditioner_calls = [int(s["preconditioner_calls"]) for s in timed if "preconditioner_calls" in s]
     true_resids = [float(s.get("true_relative_residual", s.get("relative_residual", "nan"))) for s in allsol]
     targets = [float(s["target"]) for s in allsol if "target" in s]
     return {
         "solver_calls_timed": len(timed), "iterations_timed_sum": sum(iters),
         "iterations_per_solve_timed": sum(iters) / len(iters) if iters else float("nan"),
+        "reduction_calls_timed_sum": sum(reductions),
+        "preconditioner_calls_timed_sum": sum(preconditioner_calls),
+        "first_physical_step_linear_iterations": sum(int(s.get("iterations", 0)) for s in first_physical),
+        "first_timed_step_linear_iterations": sum(int(s.get("iterations", 0)) for s in timed_groups[0]) if timed_groups else 0,
+        "last_timed_step_linear_iterations": sum(int(s.get("iterations", 0)) for s in timed_groups[-1]) if timed_groups else 0,
         "true_linear_residual_max": max(true_resids, default=float("nan")),
         "linear_target": targets[0] if targets else float("nan"),
         "linear_target_met": int(bool(targets) and len(targets) == len(true_resids)
@@ -103,7 +117,7 @@ def summarize(run):
             parts = line.split(maxsplit=1)
             if len(parts) == 2:
                 digest, name = parts
-                if name.endswith(".input"):
+                if name.endswith((".input", "athinput.weak64")):
                     out["input_sha256"] = digest
                 elif name.endswith(("/mhd_fld", "/mhd")):
                     out["binary_sha256"] = digest
@@ -145,6 +159,8 @@ def summarize(run):
                     "dt": rank0["steps"][0]["dt"]})
         for phase in PHASES:
             out[phase + "_s_per_step"] = rank0["seconds"].get(phase, 0.0) / n
+        out["compute_step_excluding_output_s"] = (rank0["wall_seconds"]
+                                                  - rank0["seconds"].get("output", 0.0)) / n
         out["all_ranks_valid"] = int(len(timers) == (1 if run.name.endswith("1r") else 64))
     else:
         out["timed_steps"] = 0

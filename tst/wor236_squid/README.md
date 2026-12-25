@@ -31,6 +31,13 @@ they are never used as fast timings.
 
 `dt_low.pbs` is a separate diagnostic at dt=1e-11, 1e-10 and 1e-9,
 adding FGMRES+Jacobi to distinguish Krylov and preconditioner effects.
+`dt_crossover.pbs` repeats the converged MG/Jacobi pair at these three dt
+values in three independent one-node allocations, twice per condition
+per allocation in reversed order, with 1 warm-up + 30 timed steps and no
+HDF5 output. It remains separate from the 90-step A/B/C/G series.
+`paired_rss.pbs` remeasures MHD-only with A/B/C/G in one allocation and
+records `/usr/bin/time` peak RSS for every MPI rank. Its first/last
+MHD and A runs permit same-allocation ratios.
 At the reference density, the input units imply code light speed
 9.48027e5 and Rosseland extinction 0.0149598. Taking the diffusion-limit
 coefficient c/(3 sigma) and dx=4/256 gives nominal diffusion numbers
@@ -51,6 +58,16 @@ physical time using relative L2 and maximum absolute differences.
 `plot_results.py summary.csv PREFIX` generates completed-run time and phase
 charts with median/IQR; failures remain visible in the CSV and are never
 shown as speed points.
+`summarize_results.py summary.csv PREFIX` regenerates condition medians,
+time-step medians and within-allocation ratios.
+
+The literal `nr_niteration=1` diagnostic fails during a zero-dt
+initialization solve: fixed-count mode tries to correct an already-zero
+defect and exhausts backtracking. `newtoncap_screen.pbs` retains the normal
+threshold and caps corrections at one. The subsequent zero-dt equilibration
+requires more than one correction, so this run reports its accepted trial's
+nonlinear residual and correctly aborts at the cap before any physical step.
+Neither run is counted as converged timing.
 
 ## Initial findings, 2026-12-25
 
@@ -65,6 +82,31 @@ accuracy remains to be checked. Time-step screen job `1957415.sqd` and
 The 1e-8 time-step BiCGSTAB+Jacobi run also failed at 200 iterations with
 true relative residual 2.94e-3. This is an observed failure for the fixed
 weak-scaling coupled problem, not evidence that Jacobi is generally ineffective.
+
+## Archived results
+
+`results/raw_logs.tar.gz` is the full text-log/timer/RSS archive for 12
+one-node jobs (SHA-256
+`40a0e3d60531b37f9e2c5ef2e3ed550db2064d9b1200560ac0aaa01af6e77787`).
+It contains 64 rank timers per completed 64-rank run. The large HDF5 fields
+remain at `/sqfs/work/K2513/u6c645/wor236_20261225/`; the six final-field
+comparison JSON files are under `results/`. No HDF5 data are needed to
+regenerate timing, solver, conservation, RSS and job accounting tables:
+
+```sh
+mkdir -p /tmp/wor236_raw
+tar -xzf tst/wor236_squid/results/raw_logs.tar.gz -C /tmp/wor236_raw
+python3 tst/wor236_squid/aggregate.py /tmp/wor236_raw \
+  --output tst/wor236_squid/results/run_summary.csv \
+  --jobs-output tst/wor236_squid/results/jobs.csv
+python3 tst/wor236_squid/summarize_results.py \
+  tst/wor236_squid/results/run_summary.csv tst/wor236_squid/results/summary
+python3 tst/wor236_squid/plot_results.py \
+  tst/wor236_squid/results/run_summary.csv tst/wor236_squid/results/wor236
+```
+
+The individual PBS receipts, nodefiles, module lists, input/binary hashes,
+stdout/stderr and all valid slow trials are preserved in the archive.
 
 Flock et al. (2013), A&A 560 A43, reports a different FLD method: a
 linearized temperature update, Jacobi-preconditioned BiCGSTAB, relative

@@ -34,6 +34,7 @@ def compare(a_path, b_path):
                 sumdiff = sumref = 0.0
                 maxdiff = 0.0
                 minb = float("inf")
+                mina = float("inf")
                 for block in range(a[key].shape[1]):
                     x = a[key][component, block, ...].astype(np.float64)
                     y = b[key][component, block, ...].astype(np.float64)
@@ -43,10 +44,12 @@ def compare(a_path, b_path):
                     sumdiff += float(np.sum(d*d))
                     sumref += float(np.sum(x*x))
                     maxdiff = max(maxdiff, float(np.max(np.abs(d))))
+                    mina = min(mina, float(np.min(x)))
                     minb = min(minb, float(np.min(y)))
                 label = names[component].decode() if component < len(names) and isinstance(names[component], bytes) else f"{key}[{component}]"
                 result["fields"][label] = {"relative_l2": (sumdiff / sumref)**0.5 if sumref else float("nan"),
-                                           "max_absolute_difference": maxdiff, "candidate_min": minb}
+                                           "max_absolute_difference": maxdiff,
+                                           "reference_min": mina, "candidate_min": minb}
     return result
 
 

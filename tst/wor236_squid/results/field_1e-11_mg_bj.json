@@ -1,0 +1,62 @@
+{
+  "candidate": "dt_low/0:1957496.sqd/dt_1e-11_bj4/final_weak64.prim.00002.athdf",
+  "fields": {
+    "B[0]": {
+      "candidate_min": 1.7320508075685979,
+      "max_absolute_difference": 2.220446049250313e-16,
+      "reference_min": 1.7320508075685979,
+      "relative_l2": 2.742838647325548e-18
+    },
+    "B[1]": {
+      "candidate_min": 0.9999999999998328,
+      "max_absolute_difference": 2.220446049250313e-16,
+      "reference_min": 0.9999999999998328,
+      "relative_l2": 1.9873754096201567e-18
+    },
+    "B[2]": {
+      "candidate_min": -2.6026148303096632e-14,
+      "max_absolute_difference": 1.5541667574253453e-18,
+      "reference_min": -2.6026033017103702e-14,
+      "relative_l2": 3.021967523751119e-05
+    },
+    "Er": {
+      "candidate_min": 0.5893244951327845,
+      "max_absolute_difference": 3.293697757866809e-07,
+      "reference_min": 0.5893248065754898,
+      "relative_l2": 1.5833377197521404e-08
+    },
+    "press": {
+      "candidate_min": 588.0433113636585,
+      "max_absolute_difference": 2.2737367544323206e-13,
+      "reference_min": 588.0433113636585,
+      "relative_l2": 2.221594852543537e-17
+    },
+    "rho": {
+      "candidate_min": 950.1804640177352,
+      "max_absolute_difference": 1.1368683772161603e-13,
+      "reference_min": 950.1804640177352,
+      "relative_l2": 2.5117555027530234e-18
+    },
+    "vel1": {
+      "candidate_min": -3.014471117786318e-12,
+      "max_absolute_difference": 3.1968895916480265e-18,
+      "reference_min": -3.0144711177837426e-12,
+      "relative_l2": 1.276241562688404e-07
+    },
+    "vel2": {
+      "candidate_min": -3.0144711177317716e-12,
+      "max_absolute_difference": 3.1968889499570118e-18,
+      "reference_min": -3.0144711177291963e-12,
+      "relative_l2": 1.2762416201953164e-07
+    },
+    "vel3": {
+      "candidate_min": -3.0144711176692698e-12,
+      "max_absolute_difference": 3.1968878779139742e-18,
+      "reference_min": -3.014471117666694e-12,
+      "relative_l2": 1.2762416527660046e-07
+    }
+  },
+  "reference": "dt_low/0:1957496.sqd/dt_1e-11_mg4/final_weak64.prim.00002.athdf",
+  "time_a": 4e-11,
+  "time_b": 4e-11
+}

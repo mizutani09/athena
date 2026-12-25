@@ -1,0 +1,62 @@
+{
+  "candidate": "main_abcg/0:1957416.sqd/03_C/final_weak64.prim.00002.athdf",
+  "fields": {
+    "B[0]": {
+      "candidate_min": 1.7319529247225631,
+      "max_absolute_difference": 1.928235349168972e-12,
+      "reference_min": 1.7319529247215524,
+      "relative_l2": 1.5412822852863456e-13
+    },
+    "B[1]": {
+      "candidate_min": 0.999943713572058,
+      "max_absolute_difference": 1.1093348462054564e-12,
+      "reference_min": 0.999943713571477,
+      "relative_l2": 1.7666713639463985e-13
+    },
+    "B[2]": {
+      "candidate_min": -3.982815280757588e-05,
+      "max_absolute_difference": 4.0424379067673794e-13,
+      "reference_min": -3.982815280653516e-05,
+      "relative_l2": 6.460491262895772e-09
+    },
+    "Er": {
+      "candidate_min": 0.6596220715083758,
+      "max_absolute_difference": 2.6603164116068e-12,
+      "reference_min": 0.6596220715057163,
+      "relative_l2": 4.032422288503445e-12
+    },
+    "press": {
+      "candidate_min": 582.3311359295,
+      "max_absolute_difference": 8.088386493909638e-08,
+      "reference_min": 582.3311360103836,
+      "relative_l2": 2.5650193988376098e-11
+    },
+    "rho": {
+      "candidate_min": 950.2713701803071,
+      "max_absolute_difference": 1.6018475434975699e-09,
+      "reference_min": 950.2713701787063,
+      "relative_l2": 2.0399280835218375e-13
+    },
+    "vel1": {
+      "candidate_min": -0.0008546568760357299,
+      "max_absolute_difference": 6.776842975675379e-12,
+      "reference_min": -0.0008546568755450932,
+      "relative_l2": 4.8924213231646524e-09
+    },
+    "vel2": {
+      "candidate_min": -0.0008546452579691974,
+      "max_absolute_difference": 6.776472178532389e-12,
+      "reference_min": -0.0008546452574785544,
+      "relative_l2": 4.8923919554847725e-09
+    },
+    "vel3": {
+      "candidate_min": -0.0008546318665359915,
+      "max_absolute_difference": 6.776266613800486e-12,
+      "reference_min": -0.0008546318660453347,
+      "relative_l2": 4.892375606747328e-09
+    }
+  },
+  "reference": "main_abcg/0:1957416.sqd/01_A/final_weak64.prim.00002.athdf",
+  "time_a": 0.0091,
+  "time_b": 0.0091
+}

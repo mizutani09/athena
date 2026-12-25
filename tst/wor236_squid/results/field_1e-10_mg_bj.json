@@ -1,0 +1,62 @@
+{
+  "candidate": "dt_low/0:1957496.sqd/dt_1e-10_bj4/final_weak64.prim.00002.athdf",
+  "fields": {
+    "B[0]": {
+      "candidate_min": 1.732050807566389,
+      "max_absolute_difference": 4.440892098500626e-16,
+      "reference_min": 1.732050807566389,
+      "relative_l2": 1.9813726723123595e-17
+    },
+    "B[1]": {
+      "candidate_min": 0.9999999999985412,
+      "max_absolute_difference": 4.440892098500626e-16,
+      "reference_min": 0.9999999999985412,
+      "relative_l2": 2.3725950660021552e-17
+    },
+    "B[2]": {
+      "candidate_min": -1.9802750134070946e-13,
+      "max_absolute_difference": 4.746340588856855e-17,
+      "reference_min": -1.9802508001126366e-13,
+      "relative_l2": 0.00012016690072371933
+    },
+    "Er": {
+      "candidate_min": 0.5977734749595481,
+      "max_absolute_difference": 7.329611463324781e-07,
+      "reference_min": 0.5977733456101249,
+      "relative_l2": 2.1106760609695716e-07
+    },
+    "press": {
+      "candidate_min": 588.0433113321146,
+      "max_absolute_difference": 2.5011104298755527e-12,
+      "reference_min": 588.0433113321153,
+      "relative_l2": 6.585277797854012e-16
+    },
+    "rho": {
+      "candidate_min": 950.1804640179816,
+      "max_absolute_difference": 3.410605131648481e-13,
+      "reference_min": 950.1804640179818,
+      "relative_l2": 2.284437832429315e-17
+    },
+    "vel1": {
+      "candidate_min": -3.014469690914514e-11,
+      "max_absolute_difference": 8.969327521234113e-17,
+      "reference_min": -3.0144696911642476e-11,
+      "relative_l2": 6.590442849221951e-07
+    },
+    "vel2": {
+      "candidate_min": -3.014469690858193e-11,
+      "max_absolute_difference": 8.969327308299728e-17,
+      "reference_min": -3.014469691107853e-11,
+      "relative_l2": 6.590443024881753e-07
+    },
+    "vel3": {
+      "candidate_min": -3.014469690793626e-11,
+      "max_absolute_difference": 8.969327155465186e-17,
+      "reference_min": -3.014469691043433e-11,
+      "relative_l2": 6.590443123521141e-07
+    }
+  },
+  "reference": "dt_low/0:1957496.sqd/dt_1e-10_mg4/final_weak64.prim.00002.athdf",
+  "time_a": 4e-10,
+  "time_b": 4e-10
+}
