@@ -2,7 +2,9 @@
 """Aggregate rank-local benchmark-only timers without mixing nested times."""
 import argparse
 import csv
+import hashlib
 import json
+import re
 from pathlib import Path
 from statistics import median
 
@@ -71,6 +73,29 @@ def main():
         except Exception as e:
             raise RuntimeError(str(run)) from e
     write_csv(args.output_dir/"profile_runs.csv", rows)
+    ab_rows = []
+    for run in sorted(args.root.glob("run_*/*_*")):
+        timer = run/"performance_rank0.json"
+        if not timer.exists():
+            continue
+        perf = json.loads(timer.read_text())
+        solves = re.findall(r"\[LINEAR_FGMRES\] iterations=(\d+) relative_residual=([^ ]+)",
+                            (run/"stdout.log").read_text())
+        digest = hashlib.sha256(json.dumps(solves).encode()).hexdigest()
+        hashes = (run/"hashes.sha256").read_text().splitlines()
+        n = len(perf["steps"])
+        ab_rows.append(dict(job_id=run.parent.name.removeprefix("run_"),
+                            run=run.name, variant=run.name.split("_")[1],
+                            binary_sha256=hashes[0].split()[0], input_sha256=hashes[1].split()[0],
+                            timed_steps=n, mpi_ranks=len(list(run.glob("performance_rank*.json"))),
+                            complete_step_s=perf["wall_seconds"]/n,
+                            fld_solve_s=perf["seconds"]["fld_solve"]/n,
+                            linear_solves=len(solves),
+                            linear_sequence_sha256=digest,
+                            newton_steps_sha256=hashlib.sha256(
+                                json.dumps(perf["steps"],sort_keys=True).encode()).hexdigest(),
+                            exit_code=(run/"exit_code.txt").read_text().strip()))
+    write_csv(args.output_dir/"profile_ab.csv", ab_rows)
     full_rank0 = [r for r in rows if r["rank"] == 0 and r["timed_steps"] == 30]
     if not full_rank0:
         print("No full runs yet; profile_runs.csv contains pilot only")
@@ -83,6 +108,14 @@ def main():
                     n=len(full_rank0), definition=description)
                for name,key,description in COMPONENTS]
     write_csv(args.output_dir/"profile_summary.csv", summary)
+    full_all = [r for r in rows if r["timed_steps"] == 30]
+    spread = [dict(component=name,
+                   rank0_median_s=median(r[key+"_s"] for r in full_rank0),
+                   all_rank_median_s=median(r[key+"_s"] for r in full_all),
+                   all_rank_min_s=min(r[key+"_s"] for r in full_all),
+                   all_rank_max_s=max(r[key+"_s"] for r in full_all),
+                   rank_samples=len(full_all)) for name,key,_ in COMPONENTS]
+    write_csv(args.output_dir/"profile_rank_spread.csv", spread)
     print(f"{len(full_rank0)} full runs; median rank0 FLD solve {fld:.6f} s/step")
 
 if __name__ == "__main__":

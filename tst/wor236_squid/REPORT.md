@@ -77,6 +77,51 @@ AではFLD solveが全stepの約61%、陽的更新が約34%。MHD-onlyの
 `src/utils/performance_timer.hpp`の開始barrierは計時窓の外。
 各runの全64rank timerを照合し、全rank最大wallはrank 0と一致した。
 
+### 12/25追加：`fld_solve`内部の計測専用プロファイル
+
+固定publication sourceのバイナリと、タイマーだけを追加した独立branch
+`codex/wor236-squid-profile-20261225`（commit `e0583e185`）を
+SQUIDの同一1-node allocationで交互に実行した。build job `1958186.sqd`、
+measurement job `1958234.sqd`。64 MPI ranks、64³ cells/rank、1 warm-up後に
+30 timed steps、順序は元版/計測版/計測版/元版。先行する4 timed stepsの
+短時間試験も同順で全件成功した。8試行すべて完走した。
+元版と計測版の全31線形solveについて反復数と真残差の列が完全一致し、
+各stepのNewton反復数・残差も一致した。全64rankのcomplete step時間の
+最大はrank 0と約0.00001秒/step以内で一致した。
+
+| `fld_solve`内の非重複区間（rank 0） | 秒/step | `fld_solve`比 |
+|---|---:|---:|
+| Newton内、線形driver外 | 0.21160 | 20.7% |
+| 線形driver内、FGMRES外 | 0.06501 | 6.4% |
+| FGMRESからのMG前処理 | 0.53195 | 52.1% |
+| FGMRESからのSchur作用素適用 | 0.08080 | 7.9% |
+| FGMRESの明示的なMPI_Allreduce | 0.06225 | 6.1% |
+| FGMRES残部 | 0.06943 | 6.8% |
+| **合計 `fld_solve`** | **1.02104** | **100%** |
+
+計測版2回の中央値。各runの区間は厳密に足し合わせて`fld_solve`に閉じる。
+FGMRES全体は約0.74443秒/step（約72.9%）、MG前処理は1 stepあたり
+約6.03回呼ばれ、その中に通信と待機も含む。作用素適用は約7.03回、
+明示的な全体reductionは約21.1回/step。全64rank×2 runでもMG前処理
+は0.53006–0.53625秒/stepと比較的安定した。一方、全体reductionは
+rank 0で0.06225秒/stepだが、全rank中央値は0.00484、範囲は
+0.00166–0.06480秒/step。rank 0のreduction時間には待機が含まれる。
+MGや作用素内部の通信はその区間に含まれるため、MPI総時間を
+0.06225秒とは解釈しない。
+
+30-stepのcomplete stepは元版1.65209/1.65870、計測版
+1.65895/1.64785秒/step。中央値は元版1.65539、計測版1.65340で、
+この1割当では計測負荷を時間変動から分離して検出できなかった。
+buildと測定の実働時間に相当する資源消費はそれぞれ0.03132、
+0.08399 node-hour、合計約0.11532 node-hour。計測版binary SHA-256は
+`b52f3371c4488c609b5ebb50c817657cc75439ceef5959a46620dd6b1745875e`。
+生ログarchive `results/profile_archive.tar.gz` SHA-256は
+`c3e70a05f9fc2c519887c1794ab17d34ff1ef45e9d53139f25aae863bdf34b94`。
+`summarize_profile.py`から`profile_ab.csv`、`profile_runs.csv`、
+`profile_summary.csv`、`profile_rank_spread.csv`を再生成できる。
+この内部計測はSQUID 1-node・この連成問題に対する診断で、他のdtや
+大規模ノード数で同じ割合を保証するものではない。
+
 線形真相対残差の最大はAで9.9184e-9、Bで9.9372e-7、Cで
 9.9235e-5。全runの非線形残差は閾値1e-8を満たし、
 保存されたNewton L2の最大はA 2.405e-11、B 2.872e-10、

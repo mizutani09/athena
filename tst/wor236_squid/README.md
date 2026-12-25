@@ -108,6 +108,33 @@ python3 tst/wor236_squid/plot_results.py \
 The individual PBS receipts, nodefiles, module lists, input/binary hashes,
 stdout/stderr and all valid slow trials are preserved in the archive.
 
+## FLD solve internal timing addendum
+
+The independent benchmark-only source branch
+`codex/wor236-squid-profile-20261225` (`e0583e185`) adds rank-local nested
+timers to the fixed solver, without changing its numerical operations.
+Build job `1958186.sqd` and measurement job `1958234.sqd` are archived in
+`results/profile_archive.tar.gz`. The measured binary SHA-256 is
+`b52f3371c4488c609b5ebb50c817657cc75439ceef5959a46620dd6b1745875e`.
+Both original and instrumented binaries ran in one allocation in the order
+original/profile/profile/original, first for 4 and then 30 timed steps after
+one warm-up. The 31-solve iteration and true-residual sequences and all timed
+Newton diagnostics are identical in the full runs.
+
+```sh
+mkdir -p /tmp/wor236_profile
+tar -xzf tst/wor236_squid/results/profile_archive.tar.gz -C /tmp/wor236_profile
+python3 tst/wor236_squid/summarize_profile.py /tmp/wor236_profile \
+  --output-dir tst/wor236_squid/results
+python3 tst/wor236_squid/build_cost_report.py
+```
+
+The self-contained discussion handoff is `results/cost_breakdown.html`.
+The rank-0 `fld_solve` internal categories are mutually exclusive; MG and
+Schur matvec include their own MPI calls and waits. Direct FGMRES
+`MPI_Allreduce` is timed separately but does not represent all MPI costs.
+See `REPORT.md` for the measurements and limits.
+
 Flock et al. (2013), A&A 560 A43, reports a different FLD method: a
 linearized temperature update, Jacobi-preconditioned BiCGSTAB, relative
 L2 threshold 1e-4, and radiation force omitted from the momentum update in
