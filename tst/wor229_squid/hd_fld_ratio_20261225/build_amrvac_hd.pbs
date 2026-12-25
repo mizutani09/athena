@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/hd_fld_ratio_20261225
+src=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224/sources/amrvac
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export AMRVAC_DIR="$src" OMP_NUM_THREADS=1
+mkdir -p build_amrvac_hd bins logs
+cp "$root/mod_usr_hd.t" "$root/build_amrvac_hd/mod_usr.t"
+cp /sqfs/work/K2513/u6c645/wor229_20261210/crosscode_matched_weak_20261225/generated/overlay/amrvac/makefile "$root/build_amrvac_hd/makefile"
+touch "$root/build_amrvac_hd/amrvac.h"
+module list > logs/amrvac_hd_modules.txt 2>&1
+date -Is > logs/amrvac_hd_build_start.txt
+cd build_amrvac_hd
+make -j4 ARCH=ifx > "$root/logs/amrvac_hd_build.log" 2>&1
+cp amrvac "$root/bins/amrvac_hd"
+cd "$root"
+sha256sum bins/amrvac_hd mod_usr_hd.t > logs/amrvac_hd_build.sha256
+date -Is > logs/amrvac_hd_build_complete.txt

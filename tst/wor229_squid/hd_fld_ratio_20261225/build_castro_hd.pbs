@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=01:00:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/hd_fld_ratio_20261225
+base=/sqfs/work/K2513/u6c645/wor229_20261210
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+mkdir -p build_castro_hd bins logs deps/bin
+cp "$base/crosscode_matched_weak_20261225/generated/overlay/castro/"* build_castro_hd/
+sed -i 's/USE_RAD = TRUE/USE_RAD = FALSE/' build_castro_hd/GNUmakefile
+ln -sf /usr/bin/python3 deps/bin/python
+cd build_castro_hd
+PATH="$root/deps/bin:$PATH" HYPRE_DIR="$base/crosscode_squid_20261224/deps/hypre" \
+  make -j8 CASTRO_HOME="$base/crosscode_squid_20261224/sources/castro24" USE_OMP=FALSE \
+  > "$root/logs/castro_hd_build.log" 2>&1
+cp Castro3d.gnu.MPI.ex "$root/bins/castro3d_hd.gnu.MPI.ex"
+cd "$root"
+sha256sum bins/castro3d_hd.gnu.MPI.ex build_castro_hd/GNUmakefile > logs/castro_hd_hashes.sha256
+date -Is > logs/castro_hd_build_complete.txt
