@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:45:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor236_profile_20261225
+base=/sqfs/work/K2513/u6c645/wor236_20261225
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+export ATHENA_PERFORMANCE_SUPPRESS_FINAL_OUTPUT=1
+job="$root/run_${PBS_JOBID:?}"
+mkdir -p "$job"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+date -Ins > "$job/start.txt"
+seq=0
+for item in original:5 profile:5 profile:5 original:5 original:31 profile:31 profile:31 original:31; do
+  variant=${item%:*}; limit=${item#*:}
+  seq=$((seq+1))
+  run="$job/$(printf '%02d' "$seq")_${variant}_${limit}"
+  mkdir -p "$run"; cd "$run"
+  if [[ $variant == profile ]]; then binary=$root/bin/mhd_fld_profile; else binary=$base/bin/mhd_fld; fi
+  sha256sum "$binary" "$base/inputs/A.input" > hashes.sha256
+  date -Ins > start.txt
+  set +e
+  timeout 400s mpirun -hostfile "$PBS_NODEFILE" -np 64 -ppn 64 \
+    "$binary" -i "$base/inputs/A.input" \
+    mesh/nx1=256 mesh/nx2=256 mesh/nx3=256 \
+    mesh/x1max=4 mesh/x2max=4 mesh/x3max=4 \
+    time/nlim="$limit" time/tlim=1.0e99 \
+    output1/dcycle=1000000 output2/dcycle=-1 \
+    > stdout.log 2> stderr.log
+  rc=$?
+  set -e
+  echo "$rc" > exit_code.txt
+  date -Ins > end.txt
+  if (( rc != 0 )); then
+    echo "run failed: $run rc=$rc" > "$job/abort_reason.txt"
+    exit "$rc"
+  fi
+  test "$(find "$run" -maxdepth 1 -name 'performance_rank*.json' | wc -l)" -eq 64
+  if [[ $variant == profile ]]; then
+    test "$(find "$run" -maxdepth 1 -name 'wor236_profile_rank*.json' | wc -l)" -eq 64
+  fi
+  cd "$root"
+done
+date -Ins > "$job/end.txt"

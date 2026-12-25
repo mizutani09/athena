@@ -15,6 +15,7 @@
 #include "schur_linear_system.hpp"
 #include "schur_native_fgmres.hpp"
 #include "schur_vector_ops.hpp"
+#include "../utils/wor236_profile.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -31,6 +32,7 @@ inline int ActiveK(const AthenaArray<Real> &a, int k) {
 
 void NativeFGMRESSchurLinearSolver::Solve(
     SchurLinearSystem &system) {
+  Wor236Scope profile_scope(Wor236Profile::fgmres);
   const auto &blocks = system.Blocks();
   const auto fgmres_threshold_ = system.Options().tolerance;
   const auto fgmres_roundoff_cap_ = system.Options().roundoff_cap;
@@ -69,6 +71,7 @@ void NativeFGMRESSchurLinearSolver::Solve(
   };
   auto norm = [&](const BlockVector &x) { return vector_ops.Norm(x); };
   auto apply_operator = [&](const BlockVector &x, BlockVector &y) {
+    Wor236Scope profile_part(Wor236Profile::matvec);
     system.Apply(x,y);
   };
   if (fgmres_linearity_check_
@@ -124,6 +127,7 @@ void NativeFGMRESSchurLinearSolver::Solve(
   }
   int preconditioner_calls = 0;
   auto apply_preconditioner = [&](const BlockVector &rhs, BlockVector &z) {
+    Wor236Scope profile_part(Wor236Profile::preconditioner);
     system.ApplyPreconditioner(*Preconditioner(),rhs,z,preconditioner_calls);
   };
 

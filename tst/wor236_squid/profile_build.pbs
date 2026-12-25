@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor236_profile_20261225
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+export OMP_NUM_THREADS=1 I_MPI_PIN=1 I_MPI_PIN_DOMAIN=core
+job="$root/build_${PBS_JOBID:?}"
+mkdir -p "$job" "$root/bin"
+cp "$PBS_NODEFILE" "$job/nodefile.txt"
+module list > "$job/modules.txt" 2>&1
+icpx --version > "$job/compiler.txt"
+mpiicpx -show > "$job/mpi_wrapper.txt"
+date -Ins > "$job/start.txt"
+cd "$root"
+cp -a /sqfs/work/K2513/u6c645/wor229_20261210/source "$root/source"
+tar -xzf profile_overlay.tar.gz -C "$root/source"
+sha256sum profile_overlay.tar.gz > "$job/overlay.sha256"
+cd "$root/source"
+hdf5_prefix=$(dirname "$(dirname "$(command -v h5pcc)")")
+python3 configure.py --prob=nrfld_lis_performance_ideal --eos=adiabatic \
+  --coord=cartesian -mpi -hdf5 -h5double --hdf5_path="$hdf5_prefix" \
+  --cxx=icpx --mpiccmd=mpiicpx --cflag=-O3 -b --flux=hlld_fld -nrmgfld \
+  > "$job/configure.log" 2>&1
+make -j16 > "$job/build.log" 2>&1
+cp bin/athena "$root/bin/mhd_fld_profile"
+sha256sum "$root/bin/mhd_fld_profile" > "$job/binary.sha256"
+"$root/bin/mhd_fld_profile" -c > "$job/binary.config.txt"
+date -Ins > "$job/end.txt"
+echo PASS > "$job/complete.txt"

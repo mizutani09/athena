@@ -37,6 +37,7 @@
 
 // Athena++ headers
 #include "athena.hpp"
+#include "utils/wor236_profile.hpp"
 #include "bvals/bvals.hpp"
 #include "chem_rad/chem_rad.hpp"
 #include "crdiffusion/mg_crdiffusion.hpp"
@@ -626,8 +627,10 @@ int main(int argc, char *argv[]) {
       for (int b = 0; b < pmesh->nblocal; ++b)
         pmesh->my_blocks(b)->prfld->DumpStageDiagnostics("before_implicit");
       performance.Mark(PerformanceTimer::fld_solve);
+      Wor236Profile::Get().SetActive(performance.Active());
       const NewtonSolveResult nr_result = pmesh->pmnr->Solve_general(0, pmesh->dt);
       pmesh->pmnr->HandleSolveResult(nr_result);
+      Wor236Profile::Get().SetActive(false);
       performance.Mark(PerformanceTimer::fld_sync);
       performance.Newton(nr_result.iterations, nr_result.final_norm,
           nr_result.final_max_norm, NewtonSolveReasonName(nr_result.reason));
@@ -707,6 +710,7 @@ int main(int argc, char *argv[]) {
     }
   } // END OF MAIN INTEGRATION LOOP ======================================================
   performance.Write();
+  Wor236Profile::Get().Write();
   // Make final outputs, print diagnostics, clean up and terminate
 
   if (Globals::my_rank == 0 && wtlim > 0)

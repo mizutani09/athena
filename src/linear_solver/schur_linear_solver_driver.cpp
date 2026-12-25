@@ -6,6 +6,7 @@
 #include "schur_athena_system.hpp"
 #include "schur_correction_smoother.hpp"
 #include "schur_linear_solver_driver.hpp"
+#include "../utils/wor236_profile.hpp"
 #include "schur_solver_config.hpp"
 #include <stdexcept>
 #include <iostream>
@@ -80,6 +81,7 @@ SchurLinearSolverDriver::SchurLinearSolverDriver(
 SchurLinearSolverDriver::~SchurLinearSolverDriver() = default;
 
 void SchurLinearSolverDriver::Solve(int stage, Real dt) {
+  Wor236Scope profile_scope(Wor236Profile::linear_driver);
   dt_ = dt;
   if (multigrid_backend_) multigrid_backend_->Prepare(stage,dt);
   AthenaSchurLinearSystem system(mesh_,multigrid_backend_.get(),

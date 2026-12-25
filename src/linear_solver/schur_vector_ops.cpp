@@ -4,6 +4,7 @@
 
 #include "../mesh/mesh.hpp"
 #include "schur_vector_ops.hpp"
+#include "../utils/wor236_profile.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -77,6 +78,7 @@ long double SchurVectorOps::LocalDot(const SchurBlockVector &x,
 void SchurVectorOps::Reduce(long double &value) {
   ++reduction_calls_;
 #ifdef MPI_PARALLEL
+  Wor236Scope profile_part(Wor236Profile::reduction);
   MPI_Allreduce(MPI_IN_PLACE, &value, 1, MPI_LONG_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
 #endif
 }
@@ -85,6 +87,7 @@ void SchurVectorOps::ReduceMany(std::vector<long double> &values) {
   if (values.empty()) return;
   ++reduction_calls_;
 #ifdef MPI_PARALLEL
+  Wor236Scope profile_part(Wor236Profile::reduction);
   MPI_Allreduce(MPI_IN_PLACE, values.data(), static_cast<int>(values.size()),
                 MPI_LONG_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
 #endif

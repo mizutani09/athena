@@ -72,6 +72,7 @@ class PerformanceTimer {
     end_ = last_;
     active_ = false;
   }
+  bool Active() const { return active_; }
   void Write() const {
     if (!enabled_) return;
     const char *names[] = {"other", "explicit_integrator", "gravity_solve",
