@@ -89,3 +89,27 @@ PETSc). This is problem-dependent; it corresponds to a total/HD cost ratio
 of 2–2.5 in that test. Our PLUTO HD-only weak scaling can compare measured
 HD efficiency and per-rank throughput with Athena++ on SQUID. It cannot
 measure PLUTO's FLD/HD ratio or numerically confirm that literature ratio.
+
+## 2026-12-25 final cubic-series handoff
+
+All 35 cubic-decomposition allocations (`1955654`–`1955688.sqd`) have
+completed. Their 70 process runs are valid: 66 normal and four explicitly
+labelled `valid_recovered` from the two postprocessing-wrapper failures
+described above. There are ten runs and five allocations at each of
+1, 2, 4, 8, 16, 32, and 64 nodes. Actual allocation usage is
+15.804722 node-hours. Slow valid runs are retained.
+
+The PLUTO median seconds per complete step are 0.398864, 0.400759,
+0.449485, 0.404214, 0.414312, 0.419307, and 0.449310, respectively.
+The 64-node weak efficiency is 0.887726. At four nodes the PLUTO series is
+slower than at eight nodes; at 64 nodes four allocations cluster near
+0.449–0.451 s/step and one near 0.409 s/step. Node placement correlates
+with the latter difference, but these receipts do not establish causation.
+
+The final `cube_runs.csv` includes job IDs, status, source/binary/input
+hashes, local shapes, timestamps, and process and allocation wall times.
+`cube_allocations.csv` has allocation node-hours and nodefile paths;
+`runs/cube_n*/nodefile.txt` records the placement of every allocation.
+`cube_median_iqr.csv` computes throughput as the median of each run's
+64³/step-time rate. The combined code report and figure are in
+`../crosscode_overview_20261225/`.

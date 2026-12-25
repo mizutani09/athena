@@ -14,6 +14,7 @@ if series not in ('cube','hllc'):
     raise SystemExit('usage: aggregate.py [cube|hllc]')
 prefix = 'cube_' if series=='cube' else ''
 rows = []
+SOURCE_ARCHIVE_SHA256 = '1ba5527b76d49fdd78ae24dbfbdad085ec83393748f1e618516a9d63bd945787'
 pat = re.compile(r'BENCH_WARMUP=1 TIMED_STEPS=(\d+) MAX_WALL_SECONDS=([0-9.]+) SEC_PER_STEP=([0-9.]+) FINAL_TIME=([0-9.eE+-]+)')
 shape_pat = re.compile(r'Proc size:\s*(\d+) X (\d+) X (\d+)')
 for directory in sorted((here/'runs').glob(f'{series}_n*_*')):
@@ -43,8 +44,11 @@ for directory in sorted((here/'runs').glob(f'{series}_n*_*')):
         good_run = rc=='0' and steps=='90' and abs(float(final)-0.0091)<1e-10 and allocation_complete and (series!='cube' or local_shape=='64x64x64')
         status = ('valid_recovered' if receipt_type=='postprocess_recovered' else 'valid') if good_run else ('failed' if rc and rc!='0' else 'incomplete')
         inp = run/'pluto.ini'
-        rows.append(dict(nodes=nodes,ranks=64*nodes,job_id=job,rep=rep,status=status,exit_code=rc,timed_steps=steps,timed_wall_s=wall,seconds_per_step=t,final_time=final,start=(run/'start.txt').read_text().strip() if (run/'start.txt').exists() else '',end=(run/'end.txt').read_text().strip() if (run/'end.txt').exists() else '',input_sha256=hashlib.sha256(inp.read_bytes()).hexdigest() if inp.exists() else '',nodefile=str(directory/'nodefile.txt'),allocation_wall_s=allocation_wall_s,allocation_node_hours=allocation_wall_s*nodes/3600 if allocation_wall_s!='' else '',local_shape=local_shape,receipt_type=receipt_type))
-fields = ['nodes','ranks','job_id','rep','status','exit_code','timed_steps','timed_wall_s','seconds_per_step','final_time','start','end','input_sha256','nodefile','allocation_wall_s','allocation_node_hours','local_shape','receipt_type']
+        hashes = (run/'hashes.sha256').read_text().splitlines() if (run/'hashes.sha256').exists() else []
+        wall_text = (run/'time.txt').read_text() if (run/'time.txt').exists() else ''
+        total_wall = re.search(r'wall_s=([0-9.]+)',wall_text)
+        rows.append(dict(nodes=nodes,ranks=64*nodes,job_id=job,rep=rep,status=status,exit_code=rc,timed_steps=steps,timed_wall_s=wall,seconds_per_step=t,final_time=final,start=(run/'start.txt').read_text().strip() if (run/'start.txt').exists() else '',end=(run/'end.txt').read_text().strip() if (run/'end.txt').exists() else '',input_sha256=hashlib.sha256(inp.read_bytes()).hexdigest() if inp.exists() else '',binary_sha256=hashes[0].split()[0] if hashes else '',source_archive_sha256=SOURCE_ARCHIVE_SHA256,process_wall_s=total_wall[1] if total_wall else '',nodefile=str(directory/'nodefile.txt'),allocation_wall_s=allocation_wall_s,allocation_node_hours=allocation_wall_s*nodes/3600 if allocation_wall_s!='' else '',local_shape=local_shape,receipt_type=receipt_type))
+fields = ['nodes','ranks','job_id','rep','status','exit_code','timed_steps','timed_wall_s','seconds_per_step','final_time','start','end','input_sha256','binary_sha256','source_archive_sha256','process_wall_s','nodefile','allocation_wall_s','allocation_node_hours','local_shape','receipt_type']
 with (here/f'{prefix}runs.csv').open('w',newline='') as f:
     w=csv.DictWriter(f,fields,lineterminator='\n');w.writeheader();w.writerows(rows)
 with (here/f'{prefix}allocations.csv').open('w',newline='') as f:
@@ -64,10 +68,12 @@ def quantile(xs,p):
 valid={n:[float(r['seconds_per_step']) for r in rows if r['status'].startswith('valid') and r['nodes']==n] for n in (1,2,4,8,16,32,64)}
 baseline=st.median(valid[1]) if valid[1] else None
 with (here/f'{prefix}median_iqr.csv').open('w',newline='') as f:
-    fields=['nodes','ranks','valid_runs','median_s_per_step','q1_s_per_step','q3_s_per_step','median_mzone_per_s_per_rank','weak_efficiency','total_cells','timing_unit']
+    fields=['nodes','ranks','valid_runs','valid_allocations','median_s_per_step','q1_s_per_step','q3_s_per_step','min_s_per_step','max_s_per_step','median_mzone_per_s_per_rank','q1_mzone_per_s_per_rank','q3_mzone_per_s_per_rank','median_mzone_per_s_per_node','median_mzone_per_s_global','weak_efficiency','total_cells','timing_unit']
     w=csv.DictWriter(f,fields,lineterminator='\n');w.writeheader()
     for n,xs in valid.items():
         if not xs:continue
         med=st.median(xs)
-        w.writerow(dict(nodes=n,ranks=64*n,valid_runs=len(xs),median_s_per_step=med,q1_s_per_step=quantile(xs,.25),q3_s_per_step=quantile(xs,.75),median_mzone_per_s_per_rank=64**3/med/1e6,weak_efficiency=baseline/med if baseline else '',total_cells=64**3*64*n,timing_unit='MPI_MAX wall seconds / 90 steps'))
+        throughput=[64**3/t/1e6 for t in xs]
+        jobs={r['job_id'] for r in rows if r['nodes']==n and r['status'].startswith('valid')}
+        w.writerow(dict(nodes=n,ranks=64*n,valid_runs=len(xs),valid_allocations=len(jobs),median_s_per_step=med,q1_s_per_step=quantile(xs,.25),q3_s_per_step=quantile(xs,.75),min_s_per_step=min(xs),max_s_per_step=max(xs),median_mzone_per_s_per_rank=st.median(throughput),q1_mzone_per_s_per_rank=quantile(throughput,.25),q3_mzone_per_s_per_rank=quantile(throughput,.75),median_mzone_per_s_per_node=st.median(t*64 for t in throughput),median_mzone_per_s_global=st.median(t*64*n for t in throughput),weak_efficiency=baseline/med if baseline else '',total_cells=64**3*64*n,timing_unit='MPI_MAX wall seconds / 90 steps'))
 print('runs',len(rows),'valid',sum(r['status'].startswith('valid') for r in rows))

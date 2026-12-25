@@ -1,0 +1,8 @@
+cpu3604
+cpu3212
+cpu3706
+cpu3115
+cpu3409
+cpu3209
+cpu3617
+cpu3501
