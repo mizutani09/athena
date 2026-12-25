@@ -1,0 +1,5 @@
+code,ratio_kind,nodes,ranks,valid_allocations,valid_process_runs,ratio_median,ratio_q1,ratio_q3,hd_median_s,fld_median_s,timing_unit
+athena,HD+FLD/HD,1,64,5,20,10.032183456656677,9.999534924329911,10.08006672093176,0.13731361293175723,1.3784782068803905,per-code native complete-step timer; see ratio_runs.csv
+ramses_mhd,MHD+FLD/MHD,1,64,5,20,1.13453204241586,1.126504908316355,1.13509983205822,5.399,6.1085,per-code native complete-step timer; see ratio_runs.csv
+amrvac,HD+FLD/HD,1,64,5,20,11.672038181182328,11.666575389354783,11.674511477088489,1.4630450000000002,17.04195,per-code native complete-step timer; see ratio_runs.csv
+castro,HD+FLD/HD,1,64,5,20,3.8584517436792587,3.8555950574255564,3.893446989073738,1.2513544048999998,4.819311381,per-code native complete-step timer; see ratio_runs.csv

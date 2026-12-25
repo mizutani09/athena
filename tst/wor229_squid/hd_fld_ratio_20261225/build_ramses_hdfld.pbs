@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -q SQUID
+#PBS --group=K2513
+#PBS -T intmpi
+#PBS -b 1
+#PBS -l cpunum_job=64,elapstim_req=00:30:00
+set -euo pipefail
+root=/sqfs/work/K2513/u6c645/wor229_20261210/hd_fld_ratio_20261225
+base=/sqfs/work/K2513/u6c645/wor229_20261210/crosscode_squid_20261224/sources/ramses-fld
+cd "$root"
+module purge >/dev/null 2>&1
+module load BaseCPU/2025 hdf5/1.12.3.mpi >/dev/null 2>&1
+mkdir -p logs bins build_ramses_hdfld/patch/lte_weak_hdfld
+cp -a "$base"/. build_ramses_hdfld/
+cp ramses_hdfld_condinit.f90 build_ramses_hdfld/patch/lte_weak_hdfld/condinit.f90
+make -C build_ramses_hdfld/bin -j1 NDIM=3 SOLVER=hydro NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/lte_weak_hdfld COMPILER=GNU clean > logs/ramses_hdfld_clean.log 2>&1
+make -C build_ramses_hdfld/bin -j1 NDIM=3 SOLVER=hydro NGRP=1 USE_FLD=1 MPI=1 PATCH=../patch/lte_weak_hdfld COMPILER=GNU > logs/ramses_hdfld_build.log 2>&1
+cp build_ramses_hdfld/bin/ramses3d bins/ramses3d_hdfld
+sha256sum bins/ramses3d_hdfld ramses_hdfld_condinit.f90 > logs/ramses_hdfld_hashes.sha256
+date -Is > logs/ramses_hdfld_build_complete.txt

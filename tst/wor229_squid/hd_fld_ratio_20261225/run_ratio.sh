@@ -10,6 +10,7 @@ test "$(sort -u "$PBS_NODEFILE" | wc -l)" = 1
 code="${RATIO_CODE:?}"
 case "$code" in
   ramses) binary='' ;;
+  ramses_mhd) binary='' ;;
   castro) binary='' ;;
   amrvac) binary='' ;;
   athena) binary='' ;;
@@ -26,7 +27,9 @@ for slot in 1 2 3 4; do
   if [[ "$code" == amrvac ]]; then
     if [[ "$mode" == hd ]]; then binary="$root/bins/amrvac_hd"; else binary="$base/bins/amrvac_lte"; fi
   elif [[ "$code" == ramses ]]; then
-    if [[ "$mode" == hd ]]; then binary="$root/bins/ramses3d_hd"; else binary="$base/bins/ramses3d_lte"; fi
+    if [[ "$mode" == hd ]]; then binary="$root/bins/ramses3d_hd"; else binary="$root/bins/ramses3d_hdfld"; fi
+  elif [[ "$code" == ramses_mhd ]]; then
+    binary="$base/bins/ramses3d_lte"
   elif [[ "$code" == castro ]]; then
     if [[ "$mode" == hd ]]; then binary="$root/bins/castro3d_hd.gnu.MPI.ex"; else binary="$base/bins/Castro3d_lte.gnu.MPI.ex"; fi
   elif [[ "$code" == athena ]]; then
@@ -34,7 +37,9 @@ for slot in 1 2 3 4; do
   fi
   run="$out/slot${slot}_${mode}"
   mkdir -p "$run"
-  cp "inputs/${code}_${mode}.input" "$run/input"
+  input_code="$code"
+  if [[ "$code" == ramses_mhd ]]; then input_code=ramses; fi
+  cp "inputs/${input_code}_${mode}.input" "$run/input"
   sha256sum "$binary" "$run/input" > "$run/hashes.sha256"
   cd "$run"
   if [[ "$code" == amrvac ]]; then mkdir -p output; fi

@@ -14,9 +14,11 @@ HERE=Path(__file__).resolve().parent
 TUNIT=1.495978707e13/math.sqrt(1e-9/1e-18)
 COMMITS={'athena':'54494e9ee31c8abf87e2a7b9429748516383dd5d',
          'ramses':'e38adbe97cdf1b21412149890c8445d305e50261',
+         'ramses_mhd':'e38adbe97cdf1b21412149890c8445d305e50261',
          'amrvac':'574fc6e3f76be669bcb066fd2ea10accfa06ab90',
          'castro':'bd282c1598bd63c838a911fc78e16acebf3da61a'}
 LEGACY_PILOTS={('ramses','1957099'):'radiation-off MHD build, not native HD',
+               ('ramses','1957302'):'MHD+FLD build paired with native HD; not HD+FLD/HD',
                ('castro','1957100'):'radiation-off mode aborts in FLD build; canceled'}
 
 
@@ -33,7 +35,7 @@ def timer(run,code):
     path=run/'stdout.log'
     if not path.exists():return None
     s=path.read_text(errors='replace')
-    if code=='ramses':
+    if code.startswith('ramses'):
         elapsed=[float(v) for v in re.findall(r'Time elapsed since last coarse step:\s*([\d.Ee+-]+)\s*s',s)]
         fine=re.findall(r'Fine step=\s*(\d+)\s+t=\s*([\d.Ee+-]+)',s)
         count=int(fine[-1][0]) if fine else 0
@@ -60,13 +62,18 @@ def quantile(xs,p):
 def main():
     runs=[];allocations=[]
     for directory in sorted((HERE/'runs').glob('*_*.sqd')):
-        match=re.match(r'(athena|ramses|amrvac|castro)_(?:0:)?(\d+)\.sqd$',directory.name)
+        match=re.match(r'(athena|ramses_mhd|ramses|amrvac|castro)_(?:0:)?(\d+)\.sqd$',directory.name)
         if not match:continue
         code,job=match.groups()
         legacy_reason=LEGACY_PILOTS.get((code,job),'')
-        complete=(directory/'complete.txt').exists()
+        marker=(directory/'complete.txt').exists()
+        slot_paths=[directory/f'slot{s}_{m}' for s,m in ((1,'hd'),(2,'fld'),(3,'fld'),(4,'hd'))]
+        slot_evidence=all((p/'exit_code.txt').exists() and (p/'exit_code.txt').read_text().strip()=='0' and
+                          (p/'end.txt').exists() for p in slot_paths)
+        complete=marker or slot_evidence
+        completion_evidence='marker' if marker else ('four_slot_ends' if slot_evidence else '')
         start=(directory/'start.txt').read_text().strip() if (directory/'start.txt').exists() else ''
-        end=(directory/'complete.txt').read_text().strip() if complete else ''
+        end=(directory/'complete.txt').read_text().strip() if marker else ((slot_paths[-1]/'end.txt').read_text().strip() if slot_evidence else '')
         wall=(datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds() if start and end else ''
         times={'hd':[],'fld':[]}
         for slot,mode in ((1,'hd'),(2,'fld'),(3,'fld'),(4,'hd')):
@@ -80,18 +87,19 @@ def main():
             time_ok=final is not None and abs(final-.0011)/.0011<.02
             valid=not legacy_reason and complete and rc=='0' and count==11 and timed==10 and seconds is not None and time_ok
             if valid:times[mode].append(seconds)
-            runs.append(dict(code=code,job_id=job,slot=slot,mode=mode,status='valid' if valid else 'incomplete_or_failed',
+            mode_label=('mhd' if mode=='hd' else 'mhd_fld') if code=='ramses_mhd' else mode
+            runs.append(dict(code=code,job_id=job,slot=slot,mode=mode_label,status='valid' if valid else 'incomplete_or_failed',
                              exit_code=rc,total_steps=count,timed_steps=timed,seconds_per_step=seconds if seconds is not None else '',
                              final_time_code=final if final is not None else '',timer=unit,
                              binary_sha256=hashes[0].split()[0] if hashes else '',input_sha256=hashes[1].split()[0] if len(hashes)>1 else '',
-                             source_commit=COMMITS[code],exclusion_reason=legacy_reason,nodefile=str(directory/'nodefile.txt')))
+                             source_commit=COMMITS[code],completion_evidence=completion_evidence,exclusion_reason=legacy_reason,nodefile=str(directory/'nodefile.txt')))
         good=len(times['hd'])==2 and len(times['fld'])==2
         hd=st.median(times['hd']) if good else None
         fld=st.median(times['fld']) if good else None
         allocations.append(dict(code=code,job_id=job,status='valid' if good else 'incomplete_or_failed',nodes=1,ranks=64,
                                 hd_median_s=hd if hd is not None else '',fld_median_s=fld if fld is not None else '',
                                 fld_over_hd=fld/hd if good else '',allocation_wall_s=wall,node_hours=wall/3600 if wall!='' else '',
-                                start=start,end=end,exclusion_reason=legacy_reason,nodefile=str(directory/'nodefile.txt')))
+                                start=start,end=end,completion_evidence=completion_evidence,exclusion_reason=legacy_reason,nodefile=str(directory/'nodefile.txt')))
     for name,data in [('ratio_runs.csv',runs),('ratio_allocations.csv',allocations)]:
         if not data:continue
         with (HERE/name).open('w',newline='') as stream:
@@ -101,7 +109,7 @@ def main():
         subset=[r for r in allocations if r['code']==code and r['status']=='valid']
         if not subset:continue
         ratios=[float(r['fld_over_hd']) for r in subset]
-        summary.append(dict(code=code,nodes=1,ranks=64,valid_allocations=len(subset),valid_process_runs=4*len(subset),
+        summary.append(dict(code=code,ratio_kind='MHD+FLD/MHD' if code=='ramses_mhd' else 'HD+FLD/HD',nodes=1,ranks=64,valid_allocations=len(subset),valid_process_runs=4*len(subset),
                             ratio_median=st.median(ratios),ratio_q1=quantile(ratios,.25),ratio_q3=quantile(ratios,.75),
                             hd_median_s=st.median(float(r['hd_median_s']) for r in subset),
                             fld_median_s=st.median(float(r['fld_median_s']) for r in subset),
