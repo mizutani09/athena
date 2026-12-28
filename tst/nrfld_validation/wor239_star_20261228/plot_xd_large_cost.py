@@ -17,12 +17,13 @@ def main():
     args = p.parse_args()
     groups = defaultdict(list)
     for row in csv.DictReader(args.csv.open()):
-        groups[row['job'], row['mode']].append(row)
-    jobs = sorted({job for job, _ in groups})
+        case = (row['nx1'], row['nx2'], row['nx3'], row['amplitude'])
+        groups[case, row['mode']].append(row)
+    cases = sorted({case for case, _ in groups})
     labels, data = [], []
-    for job in jobs:
+    for case in cases:
         for mode in 'BC':
-            rows = groups[job, mode]
+            rows = groups[case, mode]
             def ms(name):
                 return 1000*statistics.median(float(r[name])/int(r['measured_steps'])
                                               for r in rows)

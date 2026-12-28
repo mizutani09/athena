@@ -21,6 +21,7 @@ nx3=${WOR239_NX3:-16}
 tlim=${WOR239_TLIM:-0.1}
 amp=${WOR239_AMP:-0.5}
 repeats=${WOR239_REPEATS:-4}
+breakdown=${WOR239_BREAKDOWN:-true}
 printf 'job=%s source=%s grid=%sx%sx%s tlim=%s amp=%s repeats=%s\n' \
   "$SLURM_JOB_ID" "$(git rev-parse HEAD)" "$nx1" "$nx2" "$nx3" "$tlim" "$amp" "$repeats"
 python3 configure.py --prob=nrfld_sound --eos=adiabatic -nrmgfld \
@@ -32,13 +33,13 @@ sha256sum "$run_root/athena" > "$run_root/binary.sha256"
 ldd "$run_root/athena" > "$run_root/libraries.txt"
 grep -q 'libmpi.so.12 => /work/opt/intel/oneapi/mpi/2021.15/lib/' \
   "$run_root/libraries.txt"
-awk '/^<fld>/{print; print "radiation_star_state = B";
+awk -v breakdown="$breakdown" '/^<fld>/{print; print "radiation_star_state = B";
   print "include_mixed_frame_terms = true";
   print "mixed_frame_transport = true"; next}
   /^<problem>/{print; print "wor239_acoustic = false";
   print "wor239_nonlinear_simple_wave = true";
   print "wor239_erad0 = 2.0"; next}
-  {print} END{print "\n<performance>\nenabled = true\nwarmup = 5\nwor239_flux_breakdown = true"}' \
+  {print} END{print "\n<performance>\nenabled = true\nwarmup = 5\nwor239_flux_breakdown = " breakdown}' \
   inputs/radiation/athinput.nrfld_sound > "$run_root/input"
 width2=$(awk -v n="$nx2" -v m="$nx1" 'BEGIN{printf "%.17g",n/m}')
 width3=$(awk -v n="$nx3" -v m="$nx1" 'BEGIN{printf "%.17g",n/m}')
@@ -65,8 +66,10 @@ for ((r=0;r<repeats;r++)); do
     grep -q 'Terminating on time limit' "$dir/run.log"
     test -s "$dir/performance_rank0.json"
     test -s "$dir/performance_rank1.json"
-    test -s "$dir/wor239_cost_rank0.json"
-    test -s "$dir/wor239_cost_rank1.json"
+    if [[ $breakdown == true ]]; then
+      test -s "$dir/wor239_cost_rank0.json"
+      test -s "$dir/wor239_cost_rank1.json"
+    fi
     printf 'completed repeat=%s mode=%s\n' "$r" "$mode"
   done
 done
