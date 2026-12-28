@@ -32,11 +32,12 @@ for contrast in r3_short r100_short; do
   if [[ "$contrast" == r3_short ]]; then opacity=0.75;
   else opacity=0.0225; fi
   for n in 32 128; do
-    if [[ "$n" == 32 ]]; then block=16; else block=32; fi
+    if [[ "$n" == 32 ]]; then block=16; ranks=2;
+    else block=32; ranks=4; fi
     for method in A D; do
       run="$root/evolved_convergence/${contrast}_n${n}_${method}"
       mkdir -p "$run"
-      srun --mpi=pmi2 --cpu-bind=cores -n 4 "$repo/bin/athena" \
+      srun --mpi=pmi2 --cpu-bind=cores -n "$ranks" "$repo/bin/athena" \
           -i "$evidence/athinput.wor238_full3d" -d "$run" \
           "job/problem_id=wor238_${contrast}_n${n}_${method}" \
           time/nlim=200 time/tlim=0.0001 time/cfl_number=0.002 time/xorder=3 \
