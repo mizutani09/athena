@@ -23,12 +23,16 @@ mixed=${WOR239_MIXED:-0}
 fixed_dt=${WOR239_FIXED_DT:-}
 nlim=${WOR239_NLIM:-300}
 nr_diagnostic=${WOR239_NR_DIAGNOSTIC:-0}
+nr_update_cap=${WOR239_NR_UPDATE_CAP:-}
 transverse_max=$(python3 -c "print(4.0/$nx1)")
 transverse_slice=$(python3 -c "print(2.0/$nx1)")
 awk -v er_l="$er_l" -v er_r="$er_r" -v mixed="$mixed" \
     -v fixed_dt="$fixed_dt" -v nr_diagnostic="$nr_diagnostic" \
+    -v nr_update_cap="$nr_update_cap" \
   '/^<nrfld>/{print; if (nr_diagnostic != 0)
-    print "diagnostic_verbosity = " nr_diagnostic; next}
+    print "diagnostic_verbosity = " nr_diagnostic;
+    if (nr_update_cap != "") print "max_update_fraction = " nr_update_cap;
+    next}
   /^<fld>/{print; print "radiation_star_state = A";
   print "radiation_star_diagnostics = true";
   if (mixed == 1) {print "include_mixed_frame_terms = true";

@@ -20,6 +20,8 @@ with tarfile.open(root / "logs.tar.gz", "w:gz") as archive:
                             "variable_lambda_failure_c_runs",
                             "variable_lambda_failed_smaller_dt_runs",
                             "variable_lambda_failed_dt1e5_runs",
+                            "variable_lambda_failure_cap01_runs",
+                            "variable_lambda_failure_cap001_runs",
                             "variable_lambda_pilot_p01_runs",
                             "variable_lambda_pilot_p1_runs"))
                for part in path.parts):
