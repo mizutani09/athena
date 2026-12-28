@@ -67,6 +67,8 @@ namespace {
   Real egas0_L, egas0_R;
   Real Er0_L, Er0_R;
   Real sigma_P, sigma_R;
+  Real wor239_fixed_dt = -1.0;
+  Real Wor239FixedStep(MeshBlock*) { return wor239_fixed_dt; }
   int rk_cycle;
 
   // for iuser_meshblock
@@ -437,6 +439,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   // }
 
   dir = pin->GetOrAddInteger("problem", "dir", 1);
+  wor239_fixed_dt = pin->GetOrAddReal("problem", "wor239_fixed_dt", -1.0);
+  if (wor239_fixed_dt > 0.0) EnrollUserTimeStepFunction(Wor239FixedStep);
   if (dir < 1 || dir > 3) {
     std::stringstream msg;
     msg << "### FATAL ERROR in function [Mesh::InitUserMeshData]" << std::endl;
@@ -542,6 +546,12 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
   p0_R = rho0_R*T0_R;
   Er0_L = a_r_sim*std::pow(T0_L, 4);
   Er0_R = a_r_sim*std::pow(T0_R, 4);
+  // WOR-239 diagnostic: permit a non-LTE density contact with independent
+  // radiation energy. The usual LTE initial condition remains the default.
+  if (pin->DoesParameterExist("problem", "wor239_Er0_L_code"))
+    Er0_L = pin->GetReal("problem", "wor239_Er0_L_code");
+  if (pin->DoesParameterExist("problem", "wor239_Er0_R_code"))
+    Er0_R = pin->GetReal("problem", "wor239_Er0_R_code");
   egas0_L = p0_L*igm1;
   egas0_R = p0_R*igm1;
 

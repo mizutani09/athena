@@ -11,10 +11,28 @@ tlim=${WOR239_TLIM:-0.002}
 cfl=${WOR239_CFL:-0.01}
 vl=${WOR239_VL:-0.0}
 vr=${WOR239_VR:-0.0}
+rho_l=${WOR239_RHO_L:-1e-5}
+rho_r=${WOR239_RHO_R:-1e-5}
+temp_l=${WOR239_T_L:-1.5e6}
+temp_r=${WOR239_T_R:-3.0e5}
+er_l=${WOR239_ER_L:-}
+er_r=${WOR239_ER_R:-}
+opacity_p=${WOR239_OPACITY_P:-1e6}
+mixed=${WOR239_MIXED:-0}
+fixed_dt=${WOR239_FIXED_DT:-}
 transverse_max=$(python3 -c "print(4.0/$nx1)")
 transverse_slice=$(python3 -c "print(2.0/$nx1)")
-awk '/^<fld>/{print; print "radiation_star_state = A";
-  print "radiation_star_diagnostics = true"; next} {print}' \
+awk -v er_l="$er_l" -v er_r="$er_r" -v mixed="$mixed" \
+    -v fixed_dt="$fixed_dt" \
+  '/^<fld>/{print; print "radiation_star_state = A";
+  print "radiation_star_diagnostics = true";
+  if (mixed == 1) {print "include_mixed_frame_terms = true";
+    print "mixed_frame_transport = true"} next}
+  /^<problem>/{print;
+    if (er_l != "") print "wor239_Er0_L_code = " er_l;
+    if (er_r != "") print "wor239_Er0_R_code = " er_r;
+    if (fixed_dt != "") print "wor239_fixed_dt = " fixed_dt;
+    next} {print}' \
   "$repo/inputs/radiation/athinput.nrfld_shock_tube" > "$root/input"
 for mode in ${WOR239_MODES:-A B C}; do
   run="$root/$mode"
@@ -30,6 +48,9 @@ for mode in ${WOR239_MODES:-A B C}; do
     "output2/dt=$tlim" "output3/dt=$tlim" \
     time/nlim=300 "time/tlim=$tlim" "time/cfl_number=$cfl" \
     "problem/v0_L=$vl" "problem/v0_R=$vr" \
+    "problem/rho0_L=$rho_l" "problem/rho0_R=$rho_r" \
+    "problem/T0_L=$temp_l" "problem/T0_R=$temp_r" \
+    "fld/const_opacity_P=$opacity_p" \
     "fld/radiation_star_state=$mode" > "$run/run.log" 2>&1
   grep -q "\[WOR239_STAR_CONFIG\] mode=$mode " "$run/run.log"
   grep -q 'Terminating on' "$run/run.log"
