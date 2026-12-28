@@ -22,12 +22,16 @@ evidence=$repo/tst/nrfld_validation/wor238_face_20261228
 cd "$repo"
 git rev-parse HEAD > "$root/source_commit.txt"
 git status --short > "$root/source_status.txt"
-python3 configure.py --prob=nrfld_advect_radiation_pulse --eos=adiabatic \
-    -nrmgfld -mpi -hdf5 -h5double --nghost=4 --cxx=icpx \
-    --mpiccmd=mpiicpx \
-    > "$root/build_config.log"
-make -j16 > "$root/build.log" 2>&1
-sha256sum bin/athena > "$root/binary.sha256"
+if [[ -f "$root/binary.sha256" ]] && sha256sum -c "$root/binary.sha256"; then
+  echo 'Reusing validated XD binary'
+else
+  python3 configure.py --prob=nrfld_advect_radiation_pulse --eos=adiabatic \
+      -nrmgfld -mpi -hdf5 -h5double --nghost=4 --cxx=icpx \
+      --mpiccmd=mpiicpx \
+      > "$root/build_config.log"
+  make -j16 > "$root/build.log" 2>&1
+  sha256sum bin/athena > "$root/binary.sha256"
+fi
 bin/athena -c > "$root/binary_config.txt"
 
 for contrast in r3 r100; do
@@ -39,7 +43,7 @@ for contrast in r3 r100; do
     for method in $methods; do
       run="$root/evolved_highres/${contrast}_${layout}_${method}"
       mkdir -p "$run"
-      mpirun -np "$ranks" "$repo/bin/athena" \
+      srun --mpi=pmi2 --cpu-bind=cores -n "$ranks" "$repo/bin/athena" \
           -i "$evidence/athinput.wor238_base" -d "$run" \
           "job/problem_id=wor238_${contrast}_${layout}_${method}" \
           time/nlim=200 time/tlim=0.0004 time/cfl_number=0.002 time/xorder=3 \
