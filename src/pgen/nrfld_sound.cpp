@@ -199,6 +199,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   Real rho0 = pin->GetReal("problem", "rho0");
   Real p0 = pin->GetReal("problem", "p0");
   Real amp = pin->GetReal("problem", "amp");
+  const bool wor239_acoustic = pin->GetOrAddBoolean(
+      "problem", "wor239_acoustic", false);
+  const Real wor239_erad0 = pin->GetOrAddReal("problem", "wor239_erad0", 0.2);
   Real num_wave = pin->GetOrAddReal("problem", "num_wave", 1.0);
   Real wave_number = 2.0*M_PI*num_wave/(pmy_mesh->mesh_size.x1max - pmy_mesh->mesh_size.x1min);
   T0 = p0/rho0;
@@ -207,7 +210,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   std::cout << pcoord->x1v(is) << " " << pcoord->x1v(ie) << std::endl;
 
   Real gamma = peos->GetGamma();
-  Real sound = std::sqrt(gamma*p0/rho0);
+  // Optional fixed-lambda=1/3 right-going linear RHD eigenmode. This
+  // diagnostic does not change the legacy sound-wave initial condition.
+  Real sound = std::sqrt((gamma*p0
+      + (wor239_acoustic ? 4.0/9.0*wor239_erad0 : 0.0))/rho0);
   Real sound_dim = sound*(leng_unit/time_unit);
   Real igm1 = 1.0/(gamma-1.0);
   Real dx1 = pcoord->dx1f(4);
@@ -290,7 +296,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         phydro->u(IM2,k,j,i) = 0.0;
         phydro->u(IM3,k,j,i) = 0.0;
         phydro->u(IEN,k,j,i) = p*igm1 + 0.5*rho*v1*v1;
-        prfld->u_rad(k,j,i) = prfld->a_r*std::pow(T, 4);
+        prfld->u_rad(k,j,i) = wor239_acoustic
+            ? wor239_erad0*(1.0 + (4.0/3.0)*delta)
+            : prfld->a_r*std::pow(T, 4);
       }
     }
   }

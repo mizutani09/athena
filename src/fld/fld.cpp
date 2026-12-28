@@ -177,6 +177,30 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
       pin->GetOrAddBoolean("fld", "include_radiation_force", true);
   radiation_pressure_in_riemann = pin->GetOrAddBoolean(
       "fld", "radiation_pressure_in_riemann", true);
+  const std::string radiation_star_state = pin->GetOrAddString(
+      "fld", "radiation_star_state", "A");
+  if (radiation_star_state == "A") radiation_star_mode = 0;
+  else if (radiation_star_state == "B") radiation_star_mode = 1;
+  else if (radiation_star_state == "C") radiation_star_mode = 2;
+  else {
+    std::stringstream msg;
+    msg << "fld/radiation_star_state must be A, B, or C";
+    ATHENA_ERROR(msg);
+  }
+  if (radiation_star_mode != 0 && std::string(RIEMANN_SOLVER) != "hllc_fld"
+      && std::string(RIEMANN_SOLVER) != "hlld_fld") {
+    std::stringstream msg;
+    msg << "WOR-239 B/C require HLLC-FLD or HLLD-FLD; compiled solver is "
+        << RIEMANN_SOLVER;
+    ATHENA_ERROR(msg);
+  }
+  radiation_star_diagnostics = pin->GetOrAddBoolean(
+      "fld", "radiation_star_diagnostics", false);
+  if (pmb->gid == 0) {
+    std::cout << "[WOR239_STAR_CONFIG] mode=" << radiation_star_state
+              << " solver=" << RIEMANN_SOLVER
+              << " diagnostics=" << radiation_star_diagnostics << std::endl;
+  }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);
   if (!std::isfinite(radiation_force_density_floor_factor_)
@@ -633,6 +657,14 @@ void FLD::UpdateOpacity(MeshBlock *pmb, AthenaArray<Real> &u_rad_fld,
 //! \fn FLD::~FLD()
 //! \brief FLD destructor
 FLD::~FLD() {
+  if (radiation_star_diagnostics) {
+    std::cout << "[WOR239_STAR_COUNTS] rank=" << Globals::my_rank
+              << " gid=" << pmy_block->gid
+              << " attempts=" << radiation_star_attempts
+              << " invalid_ratio=" << radiation_star_invalid_ratio
+              << " nonpositive=" << radiation_star_nonpositive
+              << " nonfinite=" << radiation_star_nonfinite << std::endl;
+  }
 }
 
 

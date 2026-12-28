@@ -15,6 +15,7 @@
 // C++ headers
 #include <algorithm>  // max(), min()
 #include <cmath>      // sqrt()
+#include <limits>
 #include <sstream>
 
 // Athena++ headers
@@ -66,7 +67,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
 
 #if NRMGFLD_ENABLED
   int bad_rad_flux=0;
-#pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf) reduction(|:bad_rad_flux)
+  int star_attempts=0, star_invalid=0, star_nonpositive=0, star_nonfinite=0;
+#pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf) \
+    reduction(|:bad_rad_flux) \
+    reduction(+:star_attempts,star_invalid,star_nonpositive,star_nonfinite)
 #else
 #pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf)
 #endif
@@ -203,23 +207,48 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       flxi[IVY]=a*hfl[IVY]+b*hfr[IVY];
       flxi[IVZ]=a*hfl[IVZ]+b*hfr[IVZ];
       flxi[IEN]=a*hfl[IEN]+b*hfr[IEN]+c*cp*am;
-      const bool left=am>=0.0;
-      const Real erg=left ? erl : err;
+      bool left=am>=0.0;
+      Real face_velocity=am;
+      const bool supersonic_left=(pfld->radiation_star_mode != 0
+                                  && active_rad_face && al>=0.0);
+      const bool supersonic_right=(pfld->radiation_star_mode != 0
+                                   && active_rad_face && ar<=0.0);
+      if (supersonic_left) {left=true; face_velocity=wli[IVX];}
+      else if (supersonic_right) {left=false; face_velocity=wri[IVX];}
+      Real erg=left ? erl : err;
       const Real lambdag=left ? laml : lamr;
       const Real ag=left ? arl : arr;
-      const Real fer=ag*erg*am;
+      if (pfld->radiation_star_mode != 0 && active_rad_face
+          && !supersonic_left && !supersonic_right) {
+        ++star_attempts;
+        const Real outer=left ? al : ar;
+        const Real velocity=left ? wli[IVX] : wri[IVX];
+        const Real den=outer-am;
+        const Real scale=std::max({1.0,std::abs(outer),std::abs(am)});
+        const Real ratio=(std::isfinite(den)
+            && std::abs(den)>32.0*std::numeric_limits<Real>::epsilon()*scale)
+            ? (outer-velocity)/den
+            : std::numeric_limits<Real>::quiet_NaN();
+        const auto result=RadFLD::RadiationStarEnergy(
+            pfld->radiation_star_mode,erg,lambdag,ratio);
+        erg=result.energy;
+        star_invalid+=(result.reason==1);
+        star_nonpositive+=(result.reason==2);
+        star_nonfinite+=(result.reason==3);
+      }
+      const Real fer=ag*erg*face_velocity;
       if (active_rad_face) {
         radflux(k,j,i)=pfld->mixed_frame_transport ? fer : 0.0;
         pfld->rad_face_g[dir](k,j,i)=erg;
       }
       if (face_coupled) flxi[IVX]-=lambdag*erg;
       if (face_coupled)
-        flxi[IEN]-=RadFLD::GasEnergyFluxCorrection(lambdag,erg,am);
+        flxi[IEN]-=RadFLD::GasEnergyFluxCorrection(lambdag,erg,face_velocity);
       flx(IDN,k,j,i)=flxi[IDN]; flx(ivx,k,j,i)=flxi[IVX];
       flx(ivy,k,j,i)=flxi[IVY]; flx(ivz,k,j,i)=flxi[IVZ];
       flx(IEN,k,j,i)=flxi[IEN];
       ey(k,j,i)=0.0; ez(k,j,i)=0.0;
-      pmy_block->phydro->vf[dir](k,j,i)=am;
+      pmy_block->phydro->vf[dir](k,j,i)=face_velocity;
       wct(k,j,i)=GetWeightForCT(flxi[IDN],wli[IDN],wri[IDN],dxw(i),dt);
       continue;
     }
@@ -451,6 +480,15 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       urdst.e = urst.e + sqrtdr*bxsig*(vbstr - tmp);
     }
 
+    // Preserve the outer-fast-wave star density before HLLD overwrites the
+    // state arrays with wave-flux jumps. Rotational waves keep this density.
+#if NRMGFLD_ENABLED
+    const Real star_ratio_l=(pfld->radiation_star_mode != 0 && active_rad_face)
+        ? ulst.d/ul.d : 1.0;
+    const Real star_ratio_r=(pfld->radiation_star_mode != 0 && active_rad_face)
+        ? urst.d/ur.d : 1.0;
+#endif
+
     //--- Step 6.  Compute flux
     uldst.d = spd[1] * (uldst.d - ulst.d);
     uldst.mx = spd[1] * (uldst.mx - ulst.mx);
@@ -548,9 +586,20 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
 
 #if NRMGFLD_ENABLED
     const bool left=vf >= 0.0;
-    const Real erg=left ? erl : err;
+    Real erg=left ? erl : err;
     const Real lambdag=left ? laml : lamr;
     const Real ag=left ? arl : arr;
+    if (pfld->radiation_star_mode != 0 && spd[0] < 0.0 && spd[4] > 0.0
+        && active_rad_face) {
+      ++star_attempts;
+      const auto result=RadFLD::RadiationStarEnergy(
+          pfld->radiation_star_mode,erg,lambdag,
+          left ? star_ratio_l : star_ratio_r);
+      erg=result.energy;
+      star_invalid+=(result.reason==1);
+      star_nonpositive+=(result.reason==2);
+      star_nonfinite+=(result.reason==3);
+    }
     const Real fer=ag*erg*vf;
     if (active_rad_face
         && (!std::isfinite(vf) || !std::isfinite(erg)
@@ -620,6 +669,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
         << "could not be localized, dir=" << dir << " k=" << k << " j=" << j;
     ATHENA_ERROR(msg);
   }
+  pfld->radiation_star_attempts+=star_attempts;
+  pfld->radiation_star_invalid_ratio+=star_invalid;
+  pfld->radiation_star_nonpositive+=star_nonpositive;
+  pfld->radiation_star_nonfinite+=star_nonfinite;
 #endif
   return;
 }

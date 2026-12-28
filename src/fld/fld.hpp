@@ -12,6 +12,7 @@
 
 // C++ headers
 #include <algorithm>
+#include <cmath>
 #include <cstdint>  // std::int64_t
 #include <cstdio> // std::size_t
 #include <iostream>
@@ -51,6 +52,25 @@ namespace RadFLD {
   // alpha need not equal 1+lambda away from the diffusion/streaming limits.
   inline Real GasEnergyFluxCorrection(Real lambda, Real erad, Real velocity) {
     return (1.0 + lambda)*erad*velocity;
+  }
+
+  // WOR-239 trial: only the radiation Godunov state is changed. The gas/MHD
+  // wave construction, face closure, and implicit operator remain fixed.
+  // reason: 0=valid (or A), 1=invalid density ratio, 2=nonpositive B/C state,
+  // 3=nonfinite B/C state. Every failure returns the original upwind E_r.
+  struct StarEnergyResult { Real energy; int reason; };
+  inline StarEnergyResult RadiationStarEnergy(int mode, Real erad, Real lambda,
+                                              Real density_ratio) {
+    if (mode == 0) return {erad, 0};
+    if (!std::isfinite(density_ratio) || density_ratio <= 0.0)
+      return {erad, 1};
+    const Real exponent = 1.0 + lambda;
+    const Real candidate = (mode == 1)
+        ? erad*(1.0 + exponent*(density_ratio - 1.0))
+        : erad*std::pow(density_ratio, exponent);
+    if (!std::isfinite(candidate)) return {erad, 3};
+    if (candidate <= 0.0) return {erad, 2};
+    return {candidate, 0};
   }
 
   // Levermore-Pomraning FLD closure shared by every radiation operator.
@@ -234,6 +254,13 @@ class FLD {
   bool cut_diff;
   bool include_radiation_force;
   bool radiation_pressure_in_riemann;
+  // WOR-239 comparison switch: 0=original upwind, 1=linear star, 2=power star.
+  int radiation_star_mode{0};
+  bool radiation_star_diagnostics{false};
+  std::uint64_t radiation_star_attempts{0};
+  std::uint64_t radiation_star_invalid_ratio{0};
+  std::uint64_t radiation_star_nonpositive{0};
+  std::uint64_t radiation_star_nonfinite{0};
   // Radiation pressure enters the Riemann wave construction when coupled;
   // its force -lambda grad(E_r) is applied by AddExplicitSourceTerms.
   bool PressureCoupled() const {
