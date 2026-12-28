@@ -144,7 +144,8 @@ Mesh::Mesh(ParameterInput *pin, int mesh_test) :
 #ifdef MPI_PARALLEL
   // reserve phys=0 for former TAG_AMR=8; now hard-coded in Mesh::CreateAMRMPITag()
   next_phys_id_  = 1;
-  ReserveMeshBlockPhysIDs();
+  ReserveMeshBlockPhysIDs(NRMGFLD_ENABLED
+      && pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost");
 #endif
 
   // check number of OpenMP threads for mesh
@@ -653,7 +654,8 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
 #ifdef MPI_PARALLEL
   // reserve phys=0 for former TAG_AMR=8; now hard-coded in Mesh::CreateAMRMPITag()
   next_phys_id_  = 1;
-  ReserveMeshBlockPhysIDs();
+  ReserveMeshBlockPhysIDs(NRMGFLD_ENABLED
+      && pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost");
 #endif
 
   // check the number of OpenMP threads for mesh
@@ -2356,7 +2358,7 @@ int Mesh::ReserveTagPhysIDs(int num_phys) {
 //! \todo (felker):
 //! * deduplicate this logic, which combines conditionals in MeshBlock ctor
 
-void Mesh::ReserveMeshBlockPhysIDs() {
+void Mesh::ReserveMeshBlockPhysIDs(bool wor238_owned_coeff) {
 #ifdef MPI_PARALLEL
   // if (FLUID_ENABLED) {
   // Advance Mesh's shared counter (initialized to next_phys_id=1 if MPI)
@@ -2386,6 +2388,8 @@ void Mesh::ReserveMeshBlockPhysIDs() {
   }
   if (NRMGFLD_ENABLED) {
     ReserveTagPhysIDs(CellCenteredBoundaryVariable::max_phys_id); // FLD advection
+    if (wor238_owned_coeff)
+      ReserveTagPhysIDs(CellCenteredBoundaryVariable::max_phys_id);
     ReserveTagPhysIDs(1); // Newton-Raphson state
     ReserveTagPhysIDs(1); // for linearMG
   }

@@ -238,6 +238,10 @@ class TimeIntegratorTaskList : public TaskList {
   TaskStatus CRTCOpacity(MeshBlock *pmb, int stage);
 
   TaskStatus CalculateRADFLDFlux(MeshBlock *pmb, int stage);
+  TaskStatus CalculateOwnedFLDCoefficients(MeshBlock *pmb, int stage);
+  TaskStatus SendOwnedFLDCoefficients(MeshBlock *pmb, int stage);
+  TaskStatus ReceiveOwnedFLDCoefficients(MeshBlock *pmb, int stage);
+  TaskStatus SetOwnedFLDCoefficients(MeshBlock *pmb, int stage);
   TaskStatus SendRADFLDFlux(MeshBlock *pmb, int stage);
   TaskStatus ReceiveRADFLDFlux(MeshBlock *pmb, int stage);
   TaskStatus IntegrateRADFLD(MeshBlock *pmb, int stage);
@@ -408,6 +412,10 @@ const TaskID SETB_FLDADV(80);
 const TaskID SETPHYSB_FLDADV(81);
 const TaskID INT_FLDADV(82);
 const TaskID PROLONG_FLDADV(83);
+const TaskID CALC_FLDCOEFF(84);
+const TaskID SEND_FLDCOEFF(85);
+const TaskID RECV_FLDCOEFF(86);
+const TaskID SETB_FLDCOEFF(87);
 
 }  // namespace HydroIntegratorTaskNames
 #endif  // TASK_LIST_TASK_LIST_HPP_

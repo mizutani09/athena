@@ -909,15 +909,25 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
 
   // Now assemble list of tasks for each stage of time integrator
   {using namespace HydroIntegratorTaskNames; // NOLINT (build/namespace)
+    TaskID owned_coeff_ready=NONE;
+#if NRMGFLD_ENABLED
+    if (pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost") {
+      AddTask(CALC_FLDCOEFF,NONE);
+      AddTask(SEND_FLDCOEFF,CALC_FLDCOEFF);
+      AddTask(RECV_FLDCOEFF,NONE);
+      AddTask(SETB_FLDCOEFF,(SEND_FLDCOEFF|RECV_FLDCOEFF));
+      owned_coeff_ready=SETB_FLDCOEFF;
+    }
+#endif
     // calculate hydro/field diffusive fluxes
     if (!STS_ENABLED) {
       AddTask(DIFFUSE_HYD,NONE);
       if (MAGNETIC_FIELDS_ENABLED) {
         AddTask(DIFFUSE_FLD,NONE);
         // compute hydro fluxes, integrate hydro variables
-        AddTask(CALC_HYDFLX,(DIFFUSE_HYD|DIFFUSE_FLD));
+        AddTask(CALC_HYDFLX,(DIFFUSE_HYD|DIFFUSE_FLD|owned_coeff_ready));
       } else { // Hydro
-        AddTask(CALC_HYDFLX,DIFFUSE_HYD);
+        AddTask(CALC_HYDFLX,(DIFFUSE_HYD|owned_coeff_ready));
       }
       if (NSCALARS > 0) {
         AddTask(DIFFUSE_SCLR,NONE);
@@ -926,7 +936,7 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
       if (NRMGFLD_ENABLED)
         AddTask(CALC_FLDADVFLX,CALC_HYDFLX); // MARK: 923
     } else { // STS enabled:
-      AddTask(CALC_HYDFLX,NONE);
+      AddTask(CALC_HYDFLX,owned_coeff_ready);
       if (NSCALARS > 0)
         AddTask(CALC_SCLRFLX,CALC_HYDFLX);
       if (NRMGFLD_ENABLED)
@@ -1299,6 +1309,22 @@ void TimeIntegratorTaskList::AddTask(const TaskID& id, const TaskID& dep) {
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
         (&TimeIntegratorTaskList::CalculateHydroFlux);
     task_list_[ntasks].lb_time = true;
+  } else if (id == CALC_FLDCOEFF) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::CalculateOwnedFLDCoefficients);
+  } else if (id == SEND_FLDCOEFF) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SendOwnedFLDCoefficients);
+  } else if (id == RECV_FLDCOEFF) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::ReceiveOwnedFLDCoefficients);
+  } else if (id == SETB_FLDCOEFF) {
+    task_list_[ntasks].TaskFunc=
+        static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
+        (&TimeIntegratorTaskList::SetOwnedFLDCoefficients);
   } else if (id == CALC_FLDFLX) {
     task_list_[ntasks].TaskFunc=
         static_cast<TaskStatus (TaskList::*)(MeshBlock*,int)>
@@ -1798,6 +1824,38 @@ TaskStatus TimeIntegratorTaskList::ClearAllBoundary(MeshBlock *pmb, int stage) {
 
 //----------------------------------------------------------------------------------------
 // Functions to calculates Hydro fluxes
+
+TaskStatus TimeIntegratorTaskList::CalculateOwnedFLDCoefficients(MeshBlock *pmb,
+                                                                  int stage) {
+  if (stage > nstages) return TaskStatus::fail;
+  if (stage_wghts[stage-1].main_stage)
+    pmb->prfld->PrepareOwnedRadiationCoefficients(pmb->phydro->w);
+  return TaskStatus::next;
+}
+
+TaskStatus TimeIntegratorTaskList::SendOwnedFLDCoefficients(MeshBlock *pmb,
+                                                             int stage) {
+  if (stage > nstages) return TaskStatus::fail;
+  if (stage_wghts[stage-1].main_stage)
+    pmb->prfld->wor238_coeff_bvar_->SendBoundaryBuffers();
+  return TaskStatus::success;
+}
+
+TaskStatus TimeIntegratorTaskList::ReceiveOwnedFLDCoefficients(MeshBlock *pmb,
+                                                                int stage) {
+  if (stage > nstages) return TaskStatus::fail;
+  if (!stage_wghts[stage-1].main_stage) return TaskStatus::success;
+  return pmb->prfld->wor238_coeff_bvar_->ReceiveBoundaryBuffers()
+      ? TaskStatus::success : TaskStatus::fail;
+}
+
+TaskStatus TimeIntegratorTaskList::SetOwnedFLDCoefficients(MeshBlock *pmb,
+                                                            int stage) {
+  if (stage > nstages) return TaskStatus::fail;
+  if (stage_wghts[stage-1].main_stage)
+    pmb->prfld->wor238_coeff_bvar_->SetBoundaries();
+  return TaskStatus::success;
+}
 
 TaskStatus TimeIntegratorTaskList::CalculateHydroFlux(MeshBlock *pmb, int stage) {
   Hydro *phydro = pmb->phydro;

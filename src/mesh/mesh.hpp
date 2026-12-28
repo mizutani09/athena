@@ -393,7 +393,7 @@ class Mesh {
   void ResetLoadBalanceVariables();
 
   void CorrectMidpointInitialCondition();
-  void ReserveMeshBlockPhysIDs();
+  void ReserveMeshBlockPhysIDs(bool wor238_owned_coeff);
 
   // Mesh::LoadBalancingAndAdaptiveMeshRefinement() helper functions:
   void UpdateCostList();

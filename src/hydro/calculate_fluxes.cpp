@@ -40,7 +40,8 @@ void Hydro::CalculateFluxes(AthenaArray<Real> &w, FaceField &b,
 #if NRMGFLD_ENABLED
   // HLLC-FLD uses the same spatial order as Hydro for E_rad and P_rad.
   // Refresh density-dependent opacities before constructing the limiter.
-  pmb->prfld->UpdateOpacity(pmb, pmb->prfld->u_rad, w);
+  if (pmb->prfld->wor238_face_method_ != 5)
+    pmb->prfld->UpdateOpacity(pmb, pmb->prfld->u_rad, w);
   pmb->prfld->CalculateRadiationFaceStates(order);
 #endif
   int is = pmb->is; int js = pmb->js; int ks = pmb->ks;

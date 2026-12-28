@@ -184,9 +184,11 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   else if (wor238_face_method == "C") wor238_face_method_ = 2;
   else if (wor238_face_method == "D") wor238_face_method_ = 3;
   else if (wor238_face_method == "D_normal_only") wor238_face_method_ = 4;
+  else if (wor238_face_method == "E_owner_ghost") wor238_face_method_ = 5;
   else {
     std::stringstream msg;
-    msg << "WOR-238: fld/wor238_face_method must be A, B, C, D, or D_normal_only";
+    msg << "WOR-238: fld/wor238_face_method must be A, B, C, D, "
+           "D_normal_only, or E_owner_ghost";
     ATHENA_ERROR(msg);
   }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
@@ -487,6 +489,24 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   pmb->pbval->bvars.push_back(&u_rad_fldbvar);
   pmb->pbval->prfldbvar = &u_rad_fldbvar;
   pmb->pbval->bvars_main_int.push_back(&u_rad_fldbvar); // for main integration
+
+  if (wor238_face_method_ == 5) {
+    if (pmb->pmy_mesh->multilevel || pmb->pmy_mesh->shear_periodic
+        || std::string(COORDINATE_SYSTEM) != "cartesian") {
+      std::stringstream msg;
+      msg << "WOR-238 E_owner_ghost trial requires same-level, Cartesian, "
+             "non-shearing blocks";
+      ATHENA_ERROR(msg);
+    }
+    wor238_owned_coeff_.NewAthenaArray(2,pmb->ncells3,pmb->ncells2,
+                                      pmb->ncells1);
+    wor238_coeff_bvar_.reset(new CellCenteredBoundaryVariable(
+        pmb,&wor238_owned_coeff_,&wor238_coarse_coeff_,empty_flux,
+        CellCenteredBoundaryVariable::max_phys_id,false));
+    wor238_coeff_bvar_->bvar_index=pmb->pbval->bvars.size();
+    pmb->pbval->bvars.push_back(wor238_coeff_bvar_.get());
+    pmb->pbval->bvars_main_int.push_back(wor238_coeff_bvar_.get());
+  }
 
   // Allocate memory for scratch arrays
   Mesh *pm = pmy_block->pmy_mesh;

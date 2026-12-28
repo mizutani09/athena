@@ -16,6 +16,7 @@
 #include <cstdio> // std::size_t
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -228,6 +229,8 @@ class FLD {
 
   AthenaArray<Real> sigma_p, sigma_r;
   AthenaArray<Real> empty_flux[3];
+  AthenaArray<Real> wor238_owned_coeff_, wor238_coarse_coeff_;
+  std::unique_ptr<CellCenteredBoundaryVariable> wor238_coeff_bvar_;
   // bool output_defect;
   // bool calc_in_temp;
   bool is_couple;
@@ -236,7 +239,7 @@ class FLD {
   bool include_radiation_force;
   bool radiation_pressure_in_riemann;
   // WOR-238 isolated trial.  Default zero is the unchanged publication method.
-  int wor238_face_method_{0};  // 0=A, 1=B, 2=C, 3=D, 4=D normal-only
+  int wor238_face_method_{0};  // 0=A, 1=B, 2=C, 3=D, 4=D normal-only, 5=E owner ghost
   bool wor238_face_dumped_{false};
   bool wor238_flux_dumped_{false};
   // Radiation pressure enters the Riemann wave construction when coupled;
@@ -308,6 +311,7 @@ class FLD {
   CellCenteredBoundaryVariable u_rad_fldbvar;
   void CalculateFluxes(AthenaArray<Real> &u, const int order);
   void CalculateRadiationFaceStates(const int order);
+  void PrepareOwnedRadiationCoefficients(AthenaArray<Real> &prim);
   Real RadiationSoundSpeedSquared(int k, int j, int i, int dir) const;
   void AddFluxDivergence(const Real wght, AthenaArray<Real> &u_out);
   void AddExplicitSourceTerms(const Real dt, const AthenaArray<Real> &prim,

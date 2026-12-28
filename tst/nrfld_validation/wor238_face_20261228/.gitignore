@@ -9,3 +9,9 @@ evolved_oblique_short_runs/
 evolved_fixed_regression/
 actual_ghost_ppm_runs/
 ghost_build.log
+owner_build.log
+owner_build_ng3.log
+owner_config_ng3.log
+owner_ghost_ppm3_runs/
+owner_ghost_ppm4_runs/
+owner_evolved_oblique_runs/

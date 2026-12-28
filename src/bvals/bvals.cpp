@@ -408,6 +408,11 @@ void BoundaryValues::StartReceivingSubset(BoundaryCommSubset phase,
                                           std::vector<BoundaryVariable *> bvars_subset) {
   for (auto bvars_it = bvars_subset.begin(); bvars_it != bvars_subset.end();
        ++bvars_it) {
+    // The owner-computed WOR-238 closure has no value until E_rad and hydro
+    // ghosts have been initialized.  It is exchanged in the main RK stage.
+    if (pmy_block_->prfld != nullptr
+        && *bvars_it == pmy_block_->prfld->wor238_coeff_bvar_.get()
+        && phase != BoundaryCommSubset::all) continue;
     (*bvars_it)->StartReceiving(phase);
   }
 
@@ -457,6 +462,9 @@ void BoundaryValues::ClearBoundarySubset(BoundaryCommSubset phase,
                                          std::vector<BoundaryVariable *> bvars_subset) {
   for (auto bvars_it = bvars_subset.begin(); bvars_it != bvars_subset.end();
        ++bvars_it) {
+    if (pmy_block_->prfld != nullptr
+        && *bvars_it == pmy_block_->prfld->wor238_coeff_bvar_.get()
+        && phase != BoundaryCommSubset::all) continue;
     (*bvars_it)->ClearBoundary(phase);
   }
   return;

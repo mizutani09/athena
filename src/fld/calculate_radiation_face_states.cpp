@@ -95,6 +95,29 @@ RadFLD::ClosureValues DirectFaceClosure(MeshBlock *pmb,
 }
 }  // namespace
 
+void FLD::PrepareOwnedRadiationCoefficients(AthenaArray<Real> &prim) {
+  MeshBlock *pmb=pmy_block;
+  if (wor238_face_method_ != 5) return;
+  UpdateOpacity(pmb,u_rad,prim);
+  for (int k=pmb->ks; k<=pmb->ke; ++k) {
+    for (int j=pmb->js; j<=pmb->je; ++j) {
+      for (int i=pmb->is; i<=pmb->ie; ++i) {
+        const Real idx=0.5/pmb->pcoord->dx1f(i);
+        const Real gx=idx*(u_rad(k,j,i+1)-u_rad(k,j,i-1));
+        const Real gy=pmb->pmy_mesh->f2
+            ? 0.5*(u_rad(k,j+1,i)-u_rad(k,j-1,i))/pmb->pcoord->dx2f(j) : 0.0;
+        const Real gz=pmb->pmy_mesh->f3
+            ? 0.5*(u_rad(k+1,j,i)-u_rad(k-1,j,i))/pmb->pcoord->dx3f(k) : 0.0;
+        const auto closure=RequireClosure(
+            std::hypot(gx,std::hypot(gy,gz)),sigma_r(k,j,i),u_rad(k,j,i),
+            fixed_flux_limiter,"PrepareOwnedRadiationCoefficients",k,j,i);
+        wor238_owned_coeff_(0,k,j,i)=closure.lambda;
+        wor238_owned_coeff_(1,k,j,i)=0.5*(3.0-closure.chi);
+      }
+    }
+  }
+}
+
 void FLD::CalculateRadiationFaceStates(const int order) {
   MeshBlock *pmb = pmy_block;
   // Reconstruction is requested over [is-1,ie+1].  Donor-cell, PLM, and PPM
@@ -137,6 +160,12 @@ void FLD::CalculateRadiationFaceStates(const int order) {
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
       for (int i = il; i <= iu; ++i) {
+        if (wor238_face_method_ == 5) {
+          rad_state_cc_(RadFLD::ERAD,k,j,i)=u_rad(k,j,i);
+          rad_state_cc_(RadFLD::LAMBDA,k,j,i)=wor238_owned_coeff_(0,k,j,i);
+          rad_state_cc_(RadFLD::ARAD,k,j,i)=wor238_owned_coeff_(1,k,j,i);
+          continue;
+        }
         const int im = std::max(i-1, 0);
         const int ip = std::min(i+1, pmb->ncells1-1);
         const int jm = std::max(j-1, 0);
