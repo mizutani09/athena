@@ -1,0 +1,12 @@
+{"tag": "high_v_variable_n64_A", "ok": true, "returncode": 0, "elapsed_s": 5.86014977702871, "peak_rank_total_rss_kib": 62052, "peak_rank_individual_rss_kib": 62052}
+{"tag": "high_v_variable_n64_B", "ok": true, "returncode": 0, "elapsed_s": 5.960431182989851, "peak_rank_total_rss_kib": 61968, "peak_rank_individual_rss_kib": 61968}
+{"tag": "high_v_variable_n64_C", "ok": true, "returncode": 0, "elapsed_s": 5.855401720968075, "peak_rank_total_rss_kib": 62024, "peak_rank_individual_rss_kib": 62024}
+{"tag": "high_v_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 12.836097010993399, "peak_rank_total_rss_kib": 125932, "peak_rank_individual_rss_kib": 63064}
+{"tag": "high_v_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 12.838023973046802, "peak_rank_total_rss_kib": 126308, "peak_rank_individual_rss_kib": 63316}
+{"tag": "high_v_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 13.135824021068402, "peak_rank_total_rss_kib": 126304, "peak_rank_individual_rss_kib": 63176}
+{"tag": "high_v_variable_n256_A", "ok": true, "returncode": 0, "elapsed_s": 33.845839007990435, "peak_rank_total_rss_kib": 254812, "peak_rank_individual_rss_kib": 63808}
+{"tag": "high_v_variable_n256_B", "ok": true, "returncode": 0, "elapsed_s": 66.86395391705446, "peak_rank_total_rss_kib": 254696, "peak_rank_individual_rss_kib": 63808}
+{"tag": "high_v_variable_n256_C", "ok": true, "returncode": 0, "elapsed_s": 34.469204511959106, "peak_rank_total_rss_kib": 254276, "peak_rank_individual_rss_kib": 63980}
+{"tag": "high_v_variable_n512_A", "ok": true, "returncode": 0, "elapsed_s": 105.29458972101565, "peak_rank_total_rss_kib": 515760, "peak_rank_individual_rss_kib": 65060}
+{"tag": "high_v_variable_n512_B", "ok": true, "returncode": 0, "elapsed_s": 131.56999876501504, "peak_rank_total_rss_kib": 514676, "peak_rank_individual_rss_kib": 64932}
+{"tag": "high_v_variable_n512_C", "ok": true, "returncode": 0, "elapsed_s": 163.16877582797315, "peak_rank_total_rss_kib": 517848, "peak_rank_individual_rss_kib": 65244}

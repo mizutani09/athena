@@ -1,0 +1,6 @@
+{"tag": "high_v_dt0.005_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 239.94465580605902, "peak_rank_total_rss_kib": 126284, "peak_rank_individual_rss_kib": 63188}
+{"tag": "high_v_dt0.005_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 51.58334561390802, "peak_rank_total_rss_kib": 126220, "peak_rank_individual_rss_kib": 63296}
+{"tag": "high_v_dt0.005_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 49.19358502700925, "peak_rank_total_rss_kib": 126196, "peak_rank_individual_rss_kib": 63132}
+{"tag": "high_v_dt0.0025_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 98.53874630492646, "peak_rank_total_rss_kib": 126020, "peak_rank_individual_rss_kib": 63140}
+{"tag": "high_v_dt0.0025_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 95.95952732395381, "peak_rank_total_rss_kib": 126140, "peak_rank_individual_rss_kib": 63124}
+{"tag": "high_v_dt0.0025_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 108.84874317003414, "peak_rank_total_rss_kib": 126236, "peak_rank_individual_rss_kib": 63200}

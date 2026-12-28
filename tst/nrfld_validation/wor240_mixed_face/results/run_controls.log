@@ -1,0 +1,12 @@
+{"tag": "uniform_opacity_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 32.14717670402024}
+{"tag": "uniform_opacity_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 17.697137540904805}
+{"tag": "uniform_opacity_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 14.432573741069064}
+{"tag": "zero_velocity_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 37.65147751197219}
+{"tag": "zero_velocity_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 26.82595400896389}
+{"tag": "zero_velocity_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 25.14715563703794}
+{"tag": "sharp_1000_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 30.829105793032795}
+{"tag": "sharp_1000_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 26.79097015003208}
+{"tag": "sharp_1000_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 30.541265320964158}
+{"tag": "half_dt_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 30.8662740169093}
+{"tag": "half_dt_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 17.193805300048552}
+{"tag": "half_dt_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 23.838739234022796}

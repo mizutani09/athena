@@ -1,0 +1,6 @@
+{"tag": "opaque_dt0.005_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 12.633395846933126, "peak_rank_total_rss_kib": 125464, "peak_rank_individual_rss_kib": 62808}
+{"tag": "opaque_dt0.005_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 12.020064922980964, "peak_rank_total_rss_kib": 126000, "peak_rank_individual_rss_kib": 63060}
+{"tag": "opaque_dt0.005_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 12.427017812035047, "peak_rank_total_rss_kib": 125948, "peak_rank_individual_rss_kib": 62992}
+{"tag": "opaque_dt0.0025_variable_n128_A", "ok": true, "returncode": 0, "elapsed_s": 24.580104430089705, "peak_rank_total_rss_kib": 126104, "peak_rank_individual_rss_kib": 63080}
+{"tag": "opaque_dt0.0025_variable_n128_B", "ok": true, "returncode": 0, "elapsed_s": 28.049209041986614, "peak_rank_total_rss_kib": 125640, "peak_rank_individual_rss_kib": 62944}
+{"tag": "opaque_dt0.0025_variable_n128_C", "ok": true, "returncode": 0, "elapsed_s": 42.52368189499248, "peak_rank_total_rss_kib": 125884, "peak_rank_individual_rss_kib": 63012}

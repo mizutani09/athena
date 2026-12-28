@@ -1,0 +1,9 @@
+{"tag": "q_stress20_n64_A", "ok": true, "returncode": 0, "elapsed_s": 12.289238802040927, "peak_rank_total_rss_kib": 61800, "peak_rank_individual_rss_kib": 61800}
+{"tag": "q_stress20_n64_B", "ok": true, "returncode": 0, "elapsed_s": 12.193955589085817, "peak_rank_total_rss_kib": 61924, "peak_rank_individual_rss_kib": 61924}
+{"tag": "q_stress20_n64_C", "ok": true, "returncode": 0, "elapsed_s": 12.391358666005544, "peak_rank_total_rss_kib": 61948, "peak_rank_individual_rss_kib": 61948}
+{"tag": "q_stress20_n128_A", "ok": true, "returncode": 0, "elapsed_s": 33.760899708024226, "peak_rank_total_rss_kib": 126104, "peak_rank_individual_rss_kib": 63080}
+{"tag": "q_stress20_n128_B", "ok": true, "returncode": 0, "elapsed_s": 33.90118960593827, "peak_rank_total_rss_kib": 126524, "peak_rank_individual_rss_kib": 63336}
+{"tag": "q_stress20_n128_C", "ok": true, "returncode": 0, "elapsed_s": 27.174268935923465, "peak_rank_total_rss_kib": 126180, "peak_rank_individual_rss_kib": 63200}
+{"tag": "q_stress20_n256_A", "ok": true, "returncode": 0, "elapsed_s": 45.30143653205596, "peak_rank_total_rss_kib": 254604, "peak_rank_individual_rss_kib": 63844}
+{"tag": "q_stress20_n256_B", "ok": true, "returncode": 0, "elapsed_s": 45.59951850201469, "peak_rank_total_rss_kib": 253064, "peak_rank_individual_rss_kib": 63488}
+{"tag": "q_stress20_n256_C", "ok": true, "returncode": 0, "elapsed_s": 45.8120509670116, "peak_rank_total_rss_kib": 255048, "peak_rank_individual_rss_kib": 63896}

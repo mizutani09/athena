@@ -1,0 +1,7 @@
+{"tag": "amr_qvar_A", "ok": true, "returncode": 0, "elapsed_s": 127.69984552811366}
+{"tag": "uniformfine_qvar_A", "ok": true, "returncode": 0, "elapsed_s": 34.17008200404234}
+{"tag": "amr_qvar_B", "ok": true, "returncode": 0, "elapsed_s": 135.62678556202445}
+{"tag": "uniformfine_qvar_B", "ok": true, "returncode": 0, "elapsed_s": 41.27589643502142}
+{"tag": "amr_qvar_C", "ok": true, "returncode": 0, "elapsed_s": 155.2234067840036}
+{"tag": "uniformfine_qvar_C", "ok": true, "returncode": 0, "elapsed_s": 87.49960806092713}
+{"tag": "amr_qvar_mpi2_A", "ok": true, "returncode": 0, "elapsed_s": 188.74612271192018}

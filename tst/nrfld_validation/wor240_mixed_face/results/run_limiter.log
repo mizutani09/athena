@@ -1,0 +1,9 @@
+{"tag": "variable_limiter_n64_A", "ok": true, "returncode": 0, "elapsed_s": 5.641987622017041}
+{"tag": "variable_limiter_n64_B", "ok": true, "returncode": 0, "elapsed_s": 6.129044250934385}
+{"tag": "variable_limiter_n64_C", "ok": true, "returncode": 0, "elapsed_s": 5.745922676054761}
+{"tag": "variable_limiter_n128_A", "ok": true, "returncode": 0, "elapsed_s": 20.85343836201355}
+{"tag": "variable_limiter_n128_B", "ok": true, "returncode": 0, "elapsed_s": 21.759339204989374}
+{"tag": "variable_limiter_n128_C", "ok": true, "returncode": 0, "elapsed_s": 19.135159973055124}
+{"tag": "variable_limiter_n256_A", "ok": true, "returncode": 0, "elapsed_s": 23.576254507061094}
+{"tag": "variable_limiter_n256_B", "ok": true, "returncode": 0, "elapsed_s": 14.430485606077127}
+{"tag": "variable_limiter_n256_C", "ok": true, "returncode": 0, "elapsed_s": 9.818021461949684}

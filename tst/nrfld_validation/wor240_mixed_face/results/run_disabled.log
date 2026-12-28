@@ -1,0 +1,6 @@
+{"tag": "mixed_disabled_variable_n128_A", "ok": false, "returncode": 0, "elapsed_s": 0.30401687102857977, "peak_rank_total_rss_kib": 42176, "peak_rank_individual_rss_kib": 21324}
+failed case; continuing to record rest
+{"tag": "mixed_disabled_variable_n128_B", "ok": false, "returncode": 0, "elapsed_s": 0.4046637730207294, "peak_rank_total_rss_kib": 61812, "peak_rank_individual_rss_kib": 31092}
+failed case; continuing to record rest
+{"tag": "mixed_disabled_variable_n128_C", "ok": false, "returncode": 0, "elapsed_s": 0.40469575801398605, "peak_rank_total_rss_kib": 61848, "peak_rank_individual_rss_kib": 31052}
+failed case; continuing to record rest

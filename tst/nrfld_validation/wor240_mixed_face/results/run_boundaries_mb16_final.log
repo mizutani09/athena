@@ -1,0 +1,3 @@
+{"tag": "mb16_center_m384_A", "ok": true, "returncode": 0, "elapsed_s": 6.0632326760096475, "peak_rank_total_rss_kib": 94300, "peak_rank_individual_rss_kib": 94300}
+{"tag": "mb16_center_m384_B", "ok": true, "returncode": 0, "elapsed_s": 5.95891574898269, "peak_rank_total_rss_kib": 94280, "peak_rank_individual_rss_kib": 94280}
+{"tag": "mb16_center_m384_C", "ok": true, "returncode": 0, "elapsed_s": 6.163973496062681, "peak_rank_total_rss_kib": 94336, "peak_rank_individual_rss_kib": 94336}

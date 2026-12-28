@@ -1,0 +1,15 @@
+{"tag": "mb8_center_m384_A", "ok": true, "returncode": 0, "elapsed_s": 2.1222753110341728, "peak_rank_total_rss_kib": 61912, "peak_rank_individual_rss_kib": 61912}
+{"tag": "mb16_center_m384_A", "ok": true, "returncode": 0, "elapsed_s": 5.247903237002902, "peak_rank_total_rss_kib": 94040, "peak_rank_individual_rss_kib": 94040}
+{"tag": "mpi1_center0_A", "ok": true, "returncode": 0, "elapsed_s": 2.2199335700133815, "peak_rank_total_rss_kib": 61824, "peak_rank_individual_rss_kib": 61824}
+{"tag": "mpi2_center0_A", "ok": true, "returncode": 0, "elapsed_s": 1.6172009409638122, "peak_rank_total_rss_kib": 100348, "peak_rank_individual_rss_kib": 50468}
+{"tag": "mpi4_center0_A", "ok": true, "returncode": 0, "elapsed_s": 1.2176084090024233, "peak_rank_total_rss_kib": 178272, "peak_rank_individual_rss_kib": 44844}
+{"tag": "mb8_center_m384_B", "ok": true, "returncode": 0, "elapsed_s": 2.322730197920464, "peak_rank_total_rss_kib": 61768, "peak_rank_individual_rss_kib": 61768}
+{"tag": "mb16_center_m384_B", "ok": true, "returncode": 0, "elapsed_s": 5.75453195895534, "peak_rank_total_rss_kib": 94152, "peak_rank_individual_rss_kib": 94152}
+{"tag": "mpi1_center0_B", "ok": true, "returncode": 0, "elapsed_s": 2.3208556779427454, "peak_rank_total_rss_kib": 61912, "peak_rank_individual_rss_kib": 61912}
+{"tag": "mpi2_center0_B", "ok": true, "returncode": 0, "elapsed_s": 1.6155076168943197, "peak_rank_total_rss_kib": 100140, "peak_rank_individual_rss_kib": 50196}
+{"tag": "mpi4_center0_B", "ok": true, "returncode": 0, "elapsed_s": 1.2127418459858745, "peak_rank_total_rss_kib": 178040, "peak_rank_individual_rss_kib": 44572}
+{"tag": "mb8_center_m384_C", "ok": true, "returncode": 0, "elapsed_s": 2.3227587009314448, "peak_rank_total_rss_kib": 61748, "peak_rank_individual_rss_kib": 61748}
+{"tag": "mb16_center_m384_C", "ok": true, "returncode": 0, "elapsed_s": 6.059619446052238, "peak_rank_total_rss_kib": 94304, "peak_rank_individual_rss_kib": 94304}
+{"tag": "mpi1_center0_C", "ok": true, "returncode": 0, "elapsed_s": 2.4230648659868166, "peak_rank_total_rss_kib": 61848, "peak_rank_individual_rss_kib": 61848}
+{"tag": "mpi2_center0_C", "ok": true, "returncode": 0, "elapsed_s": 1.7205497529357672, "peak_rank_total_rss_kib": 100552, "peak_rank_individual_rss_kib": 50384}
+{"tag": "mpi4_center0_C", "ok": true, "returncode": 0, "elapsed_s": 1.325042590033263, "peak_rank_total_rss_kib": 178056, "peak_rank_individual_rss_kib": 44884}

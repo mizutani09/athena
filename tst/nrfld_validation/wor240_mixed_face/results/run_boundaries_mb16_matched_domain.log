@@ -1,0 +1,6 @@
+{"tag": "mb16_center_m384_A", "ok": false, "returncode": 0, "elapsed_s": 0.3034138330258429, "peak_rank_total_rss_kib": 28700, "peak_rank_individual_rss_kib": 28700}
+failed case; continuing to record rest
+{"tag": "mb16_center_m384_B", "ok": false, "returncode": 0, "elapsed_s": 0.3038556110113859, "peak_rank_total_rss_kib": 38096, "peak_rank_individual_rss_kib": 38096}
+failed case; continuing to record rest
+{"tag": "mb16_center_m384_C", "ok": false, "returncode": 0, "elapsed_s": 0.3032411519670859, "peak_rank_total_rss_kib": 38656, "peak_rank_individual_rss_kib": 38656}
+failed case; continuing to record rest

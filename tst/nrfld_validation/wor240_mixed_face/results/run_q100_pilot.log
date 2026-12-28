@@ -1,0 +1,12 @@
+{"tag": "q100_n64_cfl0.005_A", "ok": false, "returncode": 134, "elapsed_s": 0.40502820804249495, "peak_rank_total_rss_kib": 60388, "peak_rank_individual_rss_kib": 60388}
+failed case; continuing to record rest
+{"tag": "q100_n64_cfl0.005_B", "ok": false, "returncode": 134, "elapsed_s": 0.4047104869969189, "peak_rank_total_rss_kib": 60336, "peak_rank_individual_rss_kib": 60336}
+failed case; continuing to record rest
+{"tag": "q100_n64_cfl0.005_C", "ok": false, "returncode": 134, "elapsed_s": 0.4051351719535887, "peak_rank_total_rss_kib": 60164, "peak_rank_individual_rss_kib": 60164}
+failed case; continuing to record rest
+{"tag": "q100_n64_cfl0.001_A", "ok": true, "returncode": 0, "elapsed_s": 0.505937337060459, "peak_rank_total_rss_kib": 62096, "peak_rank_individual_rss_kib": 62096}
+{"tag": "q100_n64_cfl0.001_B", "ok": true, "returncode": 0, "elapsed_s": 0.5059383619809523, "peak_rank_total_rss_kib": 62392, "peak_rank_individual_rss_kib": 62392}
+{"tag": "q100_n64_cfl0.001_C", "ok": true, "returncode": 0, "elapsed_s": 0.5061432520160452, "peak_rank_total_rss_kib": 61840, "peak_rank_individual_rss_kib": 61840}
+{"tag": "q100_n64_cfl0.0002_A", "ok": true, "returncode": 0, "elapsed_s": 0.5059621189720929, "peak_rank_total_rss_kib": 61428, "peak_rank_individual_rss_kib": 61428}
+{"tag": "q100_n64_cfl0.0002_B", "ok": true, "returncode": 0, "elapsed_s": 0.5060160009888932, "peak_rank_total_rss_kib": 60436, "peak_rank_individual_rss_kib": 60436}
+{"tag": "q100_n64_cfl0.0002_C", "ok": true, "returncode": 0, "elapsed_s": 0.5061988070374355, "peak_rank_total_rss_kib": 61392, "peak_rank_individual_rss_kib": 61392}

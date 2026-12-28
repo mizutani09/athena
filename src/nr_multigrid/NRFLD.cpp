@@ -33,6 +33,7 @@
 #include "../utils/nrfld_prototype_flags.hpp"
 #include "NRFLD.hpp"
 #include "nrfld_geometry.hpp"
+#include "wor240_mixed_face.hpp"
 
 #ifdef MPI_PARALLEL
 #include <mpi.h>
@@ -135,10 +136,13 @@ inline Real MarshakFlux(const FLD *fld, const int face, const int k,
 
 inline Real MixedDriftFace(const RadFLD::ClosureValues &closure,
                            Real sigma_p_left, Real sigma_p_right,
+                           Real sigma_r_left, Real sigma_r_right,
+                           Real inverse_width,
                            Real velocity_left, Real velocity_right) {
   // q_face*v_face = 2*lambda_face*(sigma_P/sigma_R)_face*v_face.
-  const Real drift = 0.5*(sigma_p_left + sigma_p_right)
-      *(velocity_left + velocity_right)*closure.lambda_over_opacity;
+  const Real drift = RadFLD::Wor240MixedDriftFace(
+      closure, sigma_p_left, sigma_p_right, sigma_r_left, sigma_r_right,
+      inverse_width, velocity_left, velocity_right);
   if (!std::isfinite(drift)) {
     std::stringstream msg;
     msg << "### FATAL ERROR in NR-FLD implicit mixed-frame face coefficient: "
@@ -1221,6 +1225,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
               pfld->c_ph*closure.lambda_over_opacity;
           mixed_drift_(XMinus,k,j,i) = mixed_active ? MixedDriftFace(
               closure, pfld->sigma_p(k,j,i-1), pfld->sigma_p(k,j,i),
+              sigma_r(k,j,i-1), sigma_r(k,j,i), idx,
               w(IVX,k,j,i-1), w(IVX,k,j,i)) : 0.0;
         } else {
           derivetive(NewtonRaphsonFLD::dFr_dEr_xm,k,j,i) =
@@ -1242,6 +1247,7 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
             pfld->c_ph*closure_xp.lambda_over_opacity;
         mixed_drift_(XPlus,k,j,i) = mixed_active ? MixedDriftFace(
             closure_xp, pfld->sigma_p(k,j,i), pfld->sigma_p(k,j,i+1),
+            sigma_r(k,j,i), sigma_r(k,j,i+1), idx,
             w(IVX,k,j,i), w(IVX,k,j,i+1)) : 0.0;
 
         if (pmy_block_->block_size.nx2 == 1) {
@@ -1262,7 +1268,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
               pfld->c_ph*closure_ym.lambda_over_opacity;
           mixed_drift_(YMinus,k,j,i) = mixed_active && pmy_block_->block_size.nx2 > 1
               ? geometry.drift_weight[1]*MixedDriftFace(closure_ym, pfld->sigma_p(k,j-1,i),
-                               pfld->sigma_p(k,j,i), w(IVY,k,j-1,i),
+                               pfld->sigma_p(k,j,i), sigma_r(k,j-1,i),
+                               sigma_r(k,j,i), idy, w(IVY,k,j-1,i),
                                w(IVY,k,j,i)) : 0.0;
         } else {
           derivetive(NewtonRaphsonFLD::dFr_dEr_ym,k,j,i) =
@@ -1285,7 +1292,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
               pfld->c_ph*closure_yp.lambda_over_opacity;
           mixed_drift_(YPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx2 > 1
               ? geometry.drift_weight[1]*MixedDriftFace(closure_yp, pfld->sigma_p(k,j,i),
-                               pfld->sigma_p(k,j+1,i), w(IVY,k,j,i),
+                               pfld->sigma_p(k,j+1,i), sigma_r(k,j,i),
+                               sigma_r(k,j+1,i), idy, w(IVY,k,j,i),
                                w(IVY,k,j+1,i)) : 0.0;
         } else {
           derivetive(NewtonRaphsonFLD::dFr_dEr_yp,k,j,i) = 0.0;
@@ -1310,7 +1318,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
               pfld->c_ph*closure_zm.lambda_over_opacity;
           mixed_drift_(ZMinus,k,j,i) = mixed_active && pmy_block_->block_size.nx3 > 1
               ? geometry.drift_weight[2]*MixedDriftFace(closure_zm, pfld->sigma_p(k-1,j,i),
-                               pfld->sigma_p(k,j,i), w(IVZ,k-1,j,i),
+                               pfld->sigma_p(k,j,i), sigma_r(k-1,j,i),
+                               sigma_r(k,j,i), idz, w(IVZ,k-1,j,i),
                                w(IVZ,k,j,i)) : 0.0;
         } else {
           derivetive(NewtonRaphsonFLD::dFr_dEr_zm,k,j,i) =
@@ -1333,7 +1342,8 @@ void NRFLD::CalculateCoefficientsOnce(const AthenaArray<Real> &u_pre,
               pfld->c_ph*closure_zp.lambda_over_opacity;
           mixed_drift_(ZPlus,k,j,i) = mixed_active && pmy_block_->block_size.nx3 > 1
               ? geometry.drift_weight[2]*MixedDriftFace(closure_zp, pfld->sigma_p(k,j,i),
-                               pfld->sigma_p(k+1,j,i), w(IVZ,k,j,i),
+                               pfld->sigma_p(k+1,j,i), sigma_r(k,j,i),
+                               sigma_r(k+1,j,i), idz, w(IVZ,k,j,i),
                                w(IVZ,k+1,j,i)) : 0.0;
         } else {
           derivetive(NewtonRaphsonFLD::dFr_dEr_zp,k,j,i) = 0.0;

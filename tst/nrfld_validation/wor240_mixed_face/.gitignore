@@ -1,0 +1,6 @@
+__pycache__/
+results/athena_*
+results/face_unit_[012]
+results/face_unit_default
+results/face_eval_[012]
+results/transparent_[012]

@@ -1,0 +1,2 @@
+{"tag": "q_stress_n64_A", "ok": false, "returncode": 134, "elapsed_s": 0.40506848006043583, "peak_rank_total_rss_kib": 60272, "peak_rank_individual_rss_kib": 60272}
+failed case; continuing to record rest
