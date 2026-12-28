@@ -75,7 +75,7 @@ def main():
                 np.max(np.sqrt(np.sum((b[2:5]-c[2:5])**2, axis=0)))*VELOCITY_UNIT)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('w', newline='') as out:
-        writer = csv.DictWriter(out, rows[0].keys())
+        writer = csv.DictWriter(out, rows[0].keys(), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     if args.figure:
