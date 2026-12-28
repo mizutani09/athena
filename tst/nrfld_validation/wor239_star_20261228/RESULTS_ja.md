@@ -4,6 +4,8 @@
 
 **2026-12-28 追試による判定更新:** 非線形で亜音速・衝撃波形成前の単純波を解析的セル平均と直接比較した結果、Aは256セルで`E_r`誤差がB/Cの約10.4倍、512セルで圧力floorに達した。B/Cは512セルまでほぼ2次収束。**この固定λモデルではAよりB/Cが明確に適切で、正確な物質軌道関係と正値性からCを次の主要候補とする。** 詳細、条件、適用限界は `NONLINEAR_WAVE_ja.md`。以下の「Aを維持」はこの追試前の暫定判断であり、現在の推奨ではない。標準実装と既定値は変更していない。
 
+**2026-12-29 追加:** 正値検査・fallback込みの全計算費用、可変λの衝撃波管と強い熱結合下のNewton失敗原因を `COST_VARIABLE_LAMBDA_ja.md` に整理した。可変λ下の頑健性は確認できたが、精度順位はまだ決められない。
+
 **追記:** 星の大きな密度差についての追加試験は `DENSITY_CONTRAST_ja.md` を参照。密度・圧力・Erが同時に大きく変わる比1000の試験では、同一1ステップ後の局所ErにA対B/Cで約5.6%の差が出た。したがって「小規模音波で差がない」ことを星へ外挿してはいけない。採否には実際の星の静水圧層での平衡保持と参照解が必要。
 
 固定ソース `54494e9ee31c8abf87e2a7b9429748516383dd5d` から独立ブランチ `codex/wor239-star-20261228` を作った。Aは既存の接触波風上 `E_r`、BはHLLC/HLLD star密度比の一次補正、Cはその冪乗補正。`fld/radiation_star_state` の既定はA。波速、CFL、ガス/MHD star構築、再構成、λ/ζ、陰的FLDは固定した。B/Cの超音速面だけ原状態の速度を使う。`fld/radiation_star_diagnostics=true` で各ブロックの試行とfallbackを記録する。
@@ -49,4 +51,4 @@ python3 tst/nrfld_validation/wor239_star_20261228/analyze_shock.py
 
 出力: `acoustic_errors.csv` / `acoustic_n64.png`、`shock_metrics.csv` / `shock_differences.csv` / `shock_n64_profiles.png`、`static_metrics.csv`、`pulse_metrics.csv` / `pulse_pairwise.csv`、`robustness_metrics.csv`、`bench_star.csv` / `bench_total.csv`。入力と実行ログは `logs.tar.gz` に同梱し、非圧縮の各run directoryも手元に残す。`THEORY_ja.md` に導出、CASTROとの相違、追加手法と出典を記載。
 
-未確定事項: 面単位の全ケースでのガス内部エネルギー許容領域、高解像度の発達したMach 2/5衝撃波、変λの精度参照解、広範なAMR階層での定量的収支、全HLLC/HLLDソルバー単体の費用は未検証。B/C採用の主張には、これらよりも先に明確な精度改善を示す問題と参照解が必要。
+未確定事項: 面単位の全ケースでのガス内部エネルギー許容領域、高解像度の発達したMach 2/5衝撃波、変λの精度参照解、広範なAMR階層での定量的収支、全HLLC/HLLDソルバー単体の費用は未検証。固定λの非線形単純波ではB/Cの明確な精度改善を示した。既定値採用の主張には可変λ・衝撃波などの追加評価が必要。

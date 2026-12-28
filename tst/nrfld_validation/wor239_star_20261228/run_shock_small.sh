@@ -18,13 +18,18 @@ temp_r=${WOR239_T_R:-3.0e5}
 er_l=${WOR239_ER_L:-}
 er_r=${WOR239_ER_R:-}
 opacity_p=${WOR239_OPACITY_P:-1e6}
+opacity_r=${WOR239_OPACITY_R:-1e8}
 mixed=${WOR239_MIXED:-0}
 fixed_dt=${WOR239_FIXED_DT:-}
+nlim=${WOR239_NLIM:-300}
+nr_diagnostic=${WOR239_NR_DIAGNOSTIC:-0}
 transverse_max=$(python3 -c "print(4.0/$nx1)")
 transverse_slice=$(python3 -c "print(2.0/$nx1)")
 awk -v er_l="$er_l" -v er_r="$er_r" -v mixed="$mixed" \
-    -v fixed_dt="$fixed_dt" \
-  '/^<fld>/{print; print "radiation_star_state = A";
+    -v fixed_dt="$fixed_dt" -v nr_diagnostic="$nr_diagnostic" \
+  '/^<nrfld>/{print; if (nr_diagnostic != 0)
+    print "diagnostic_verbosity = " nr_diagnostic; next}
+  /^<fld>/{print; print "radiation_star_state = A";
   print "radiation_star_diagnostics = true";
   if (mixed == 1) {print "include_mixed_frame_terms = true";
     print "mixed_frame_transport = true"} next}
@@ -46,11 +51,12 @@ for mode in ${WOR239_MODES:-A B C}; do
     "output2/x2_slice=$transverse_slice" "output2/x3_slice=$transverse_slice" \
     "output3/x2_slice=$transverse_slice" "output3/x3_slice=$transverse_slice" \
     "output2/dt=$tlim" "output3/dt=$tlim" \
-    time/nlim=300 "time/tlim=$tlim" "time/cfl_number=$cfl" \
+    "time/nlim=$nlim" "time/tlim=$tlim" "time/cfl_number=$cfl" \
     "problem/v0_L=$vl" "problem/v0_R=$vr" \
     "problem/rho0_L=$rho_l" "problem/rho0_R=$rho_r" \
     "problem/T0_L=$temp_l" "problem/T0_R=$temp_r" \
     "fld/const_opacity_P=$opacity_p" \
+    "fld/const_opacity_R=$opacity_r" \
     "fld/radiation_star_state=$mode" > "$run/run.log" 2>&1
   grep -q "\[WOR239_STAR_CONFIG\] mode=$mode " "$run/run.log"
   grep -q 'Terminating on' "$run/run.log"

@@ -49,3 +49,6 @@
 /nonlinear_early_n*_runs/
 /nonlinear_subsonic_n*_runs/
 /nonlinear_subsonic_cfl04_n*_runs/
+/bench_nonlinear_runs/
+/bench_expansion_runs/
+/variable_lambda_*_runs/

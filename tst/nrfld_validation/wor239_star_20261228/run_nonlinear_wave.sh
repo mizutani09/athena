@@ -16,13 +16,13 @@ mkdir -p "$root"
 root=$(cd "$root" && pwd)
 slice=$(python3 -c "print(0.5*$transverse_n/$nx1)")
 width=$(python3 -c "print($transverse_n/$nx1)")
-awk '/^<fld>/{print; print "radiation_star_state = A";
+awk -v erad0="$erad0" '/^<fld>/{print; print "radiation_star_state = A";
   print "radiation_star_diagnostics = true";
   print "include_mixed_frame_terms = true";
   print "mixed_frame_transport = true"; next}
   /^<problem>/{print; print "wor239_acoustic = false";
   print "wor239_nonlinear_simple_wave = true";
-  next} {print}' \
+  print "wor239_erad0 = " erad0; next} {print}' \
   "$repo/inputs/radiation/athinput.nrfld_sound" > "$root/input"
 for mode in ${WOR239_MODES:-A B C}; do
   run="$root/$mode"
