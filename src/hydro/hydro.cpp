@@ -56,6 +56,8 @@ Hydro::Hydro(MeshBlock *pmb, ParameterInput *pin) :
     hdif(this, pin) {
   int nc1 = pmb->ncells1, nc2 = pmb->ncells2, nc3 = pmb->ncells3;
   Mesh *pm = pmy_block->pmy_mesh;
+  wor239_cost_breakdown = pin->DoesParameterExist("performance", "wor239_flux_breakdown")
+      && pin->GetBoolean("performance", "wor239_flux_breakdown");
 
   pmb->RegisterMeshBlockData(u);
 

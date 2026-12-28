@@ -50,6 +50,11 @@ class Hydro {
 
   AthenaArray<Real> flux[3];  // face-averaged flux vector
 
+  // Optional WOR-239 diagnostic. Flux time includes the Riemann time below.
+  bool wor239_cost_breakdown = false;
+  double wor239_flux_seconds = 0.0;
+  double wor239_riemann_seconds = 0.0;
+
   // storage for SMR/AMR
   // TODO(KGF): remove trailing underscore or revert to private:
   AthenaArray<Real> coarse_cons_, coarse_prim_;

@@ -26,6 +26,7 @@
 #include <cstdlib>    // strtol
 #include <ctime>      // clock(), CLOCKS_PER_SEC, clock_t
 #include <exception>  // exception
+#include <fstream>
 #include <iomanip>    // setprecision()
 #include <iostream>   // cout, endl
 #include <limits>     // max_digits10
@@ -528,6 +529,14 @@ int main(int argc, char *argv[]) {
     performance.BeginStep(pmesh->ncycle, pmesh->dt,
         static_cast<double>(pmesh->nbtotal) *
         pmesh->my_blocks(0)->GetNumberOfMeshBlockCells());
+    if (pinput->DoesParameterExist("performance", "wor239_flux_breakdown") &&
+        pinput->GetBoolean("performance", "wor239_flux_breakdown") &&
+        pmesh->ncycle == pinput->GetOrAddInteger("performance", "warmup", 5)) {
+      for (int b = 0; b < pmesh->nblocal; ++b) {
+        pmesh->my_blocks(b)->phydro->wor239_flux_seconds = 0.0;
+        pmesh->my_blocks(b)->phydro->wor239_riemann_seconds = 0.0;
+      }
+    }
     if (Globals::my_rank == 0)
       pmesh->OutputCycleDiagnostics();
     if (NRMGFLD_ENABLED)
@@ -707,6 +716,18 @@ int main(int argc, char *argv[]) {
     }
   } // END OF MAIN INTEGRATION LOOP ======================================================
   performance.Write();
+  if (pinput->DoesParameterExist("performance", "wor239_flux_breakdown") &&
+      pinput->GetBoolean("performance", "wor239_flux_breakdown")) {
+    double flux_seconds = 0.0, riemann_seconds = 0.0;
+    for (int b = 0; b < pmesh->nblocal; ++b) {
+      flux_seconds += pmesh->my_blocks(b)->phydro->wor239_flux_seconds;
+      riemann_seconds += pmesh->my_blocks(b)->phydro->wor239_riemann_seconds;
+    }
+    std::ofstream out("wor239_cost_rank" + std::to_string(Globals::my_rank) + ".json");
+    out << std::setprecision(17) << "{\"rank\":" << Globals::my_rank
+        << ",\"flux_seconds\":" << flux_seconds
+        << ",\"riemann_seconds\":" << riemann_seconds << "}\n";
+  }
   // Make final outputs, print diagnostics, clean up and terminate
 
   if (Globals::my_rank == 0 && wtlim > 0)

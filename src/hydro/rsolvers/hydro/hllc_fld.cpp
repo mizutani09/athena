@@ -3,6 +3,7 @@
 //! \brief HLLC solver whose wave construction includes scalar radiation pressure.
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 
@@ -16,6 +17,8 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
                           const int ivx, AthenaArray<Real> &wl,
                           AthenaArray<Real> &wr, AthenaArray<Real> &flx,
                           const AthenaArray<Real> &dxw) {
+  const auto wor239_start = wor239_cost_breakdown
+      ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
   (void)dxw;
   const int dir=ivx-IVX;
   const int ivy=IVX+(dir+1)%3, ivz=IVX+(dir+2)%3;
@@ -168,4 +171,8 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
   pfld->radiation_star_invalid_ratio+=star_invalid;
   pfld->radiation_star_nonpositive+=star_nonpositive;
   pfld->radiation_star_nonfinite+=star_nonfinite;
+  if (wor239_cost_breakdown) {
+    wor239_riemann_seconds += std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - wor239_start).count();
+  }
 }

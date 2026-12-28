@@ -10,6 +10,7 @@
 
 // C++ headers
 #include <algorithm>   // min,max
+#include <chrono>
 
 // Athena++ headers
 #include "../athena.hpp"
@@ -36,6 +37,8 @@
 
 void Hydro::CalculateFluxes(AthenaArray<Real> &w, FaceField &b,
                             AthenaArray<Real> &bcc, const int order) {
+  const auto wor239_start = wor239_cost_breakdown
+      ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
   MeshBlock *pmb = pmy_block;
 #if NRMGFLD_ENABLED
   // HLLC-FLD uses the same spatial order as Hydro for E_rad and P_rad.
@@ -380,6 +383,11 @@ void Hydro::CalculateFluxes(AthenaArray<Real> &w, FaceField &b,
 
   if (!STS_ENABLED)
     AddDiffusionFluxes();
+
+  if (wor239_cost_breakdown) {
+    wor239_flux_seconds += std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - wor239_start).count();
+  }
 
   return;
 }
