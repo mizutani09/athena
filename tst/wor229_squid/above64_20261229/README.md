@@ -22,3 +22,20 @@ of 90/120/240 seconds and a ten-minute PBS limit. At 96/128 nodes its
 maximum requested allocation is 16.0/21.3 node-hours; normal completion
 should use substantially less. A failed variant stops the trio, preserving
 its logs. Do not count a partial trio as a complete scaling observation.
+
+## Submitted gate
+
+At 2026-12-29 00:54 JST, job `1969639.sqd` was submitted for 96 nodes
+(6,144 MPI ranks; 16×16×24 blocks; global 1024×1024×1536 cells).
+At 01:00 JST it was queued in `SC128` with a scheduler planned start of
+01:09:28 JST. It is the only new job submitted in this work. The old
+256/512-node jobs `1880941/1880942.sqd` remain held and untouched.
+The remote submit receipt and script hashes are in the stage root.
+
+After it ends, inspect `probe_n96_0:1969639.sqd/complete.txt`, exit status,
+rank-0 stdout, rank timer count, scheduler accounting, and source/binary/input
+hashes. A `PASS` permits a separately submitted 96-node full trio. A `FAIL`
+requires preserving the receipt and examining whether MPI start,
+initialization, the first step or shutdown was reached; do not queue a full
+trio. The 128-node gate or an 80-node intermediate is selected only after
+reviewing the 96-node outcome. No new result above 64 nodes is claimed yet.
