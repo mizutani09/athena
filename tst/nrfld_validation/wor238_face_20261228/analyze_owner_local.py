@@ -69,6 +69,25 @@ for layout in ('one','split','split8'):
                              kind=kind,field=field,count=count,
                              L1=sums[field]/count,Linf=maxima[field]))
 
+for layout in ('one','split','split8'):
+    e=base/'owner_ghost_plm2_runs'/f'{layout}_E_owner_ghost'/'faces'
+    c=base/'actual_frozen_runs'/f'{layout}_C'/'faces'
+    fields=('lambda_L','lambda_R','zeta_L','zeta_R','Er_L','Er_R')
+    maxima={f:0.0 for f in fields};sums={f:0.0 for f in fields};count=0
+    for ep in sorted(e.glob('face_gid*.csv')):
+        with ep.open() as f,(c/ep.name).open() as g:
+            left=list(csv.DictReader(f));right=list(csv.DictReader(g))
+        if len(left)!=len(right):raise RuntimeError('PLM row count mismatch')
+        for a,b in zip(left,right):
+            for field in fields:
+                d=abs(float(a[field])-float(b[field]))
+                sums[field]+=d;maxima[field]=max(maxima[field],d)
+            count+=1
+    for field in fields:
+        rows.append(dict(comparison=f'{layout}:E_PLM_NGHOST2_vs_C_NGHOST3',
+                         kind='face',field=field,count=count,
+                         L1=sums[field]/count,Linf=maxima[field]))
+
 for layout in ('block16','block8'):
     e=base/'owner_evolved_oblique_runs'/f'{layout}_E_owner_ghost'
     c=base/'evolved_oblique_short_runs'/f'{layout}_C'
