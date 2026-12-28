@@ -11,6 +11,9 @@
 
 // C++ headers
 #include <iostream>   // endl
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
 #include <sstream>    // sstream
 #include <stdexcept>  // runtime_error
 #include <string>     // c_str()
@@ -25,6 +28,7 @@
 #include "../field/field.hpp"
 #include "../field/field_diffusion/field_diffusion.hpp"
 #include "../fld/fld.hpp"
+#include "../globals.hpp"
 #include "../hydro/hydro.hpp"
 #include "../hydro/hydro_diffusion/hydro_diffusion.hpp"
 #include "../hydro/srcterms/hydro_srcterms.hpp"
@@ -1805,6 +1809,36 @@ TaskStatus TimeIntegratorTaskList::CalculateHydroFlux(MeshBlock *pmb, int stage)
         phydro->CalculateFluxes(phydro->w,  pfield->b,  pfield->bcc, 1);
       } else {
         phydro->CalculateFluxes(phydro->w,  pfield->b,  pfield->bcc, pmb->precon->xorder);
+      }
+      FLD *prfld=pmb->prfld;
+      const char *dump_dir=std::getenv("WOR238_FACE_DUMP_DIR");
+      if (dump_dir != nullptr && prfld != nullptr && !prfld->wor238_flux_dumped_) {
+        std::ostringstream path;
+        path << dump_dir << "/flux_gid" << pmb->gid << ".csv";
+        std::ofstream out(path.str());
+        out << std::setprecision(17)
+            << "gid,rank,cycle,time,stage,dir,x,y,z,mass,mom1,mom2,mom3,"
+               "gas_total_energy,radiation_transport\n";
+        for (int dir=X1DIR; dir<=X3DIR; ++dir) {
+          if (dir==X2DIR && !pmb->pmy_mesh->f2) continue;
+          if (dir==X3DIR && !pmb->pmy_mesh->f3) continue;
+          for (int k=pmb->ks; k<=pmb->ke+(dir==X3DIR); ++k) {
+            for (int j=pmb->js; j<=pmb->je+(dir==X2DIR); ++j) {
+              for (int i=pmb->is; i<=pmb->ie+(dir==X1DIR); ++i) {
+                const Real x=(dir==X1DIR)?pmb->pcoord->x1f(i):pmb->pcoord->x1v(i);
+                const Real y=(dir==X2DIR)?pmb->pcoord->x2f(j):pmb->pcoord->x2v(j);
+                const Real z=(dir==X3DIR)?pmb->pcoord->x3f(k):pmb->pcoord->x3v(k);
+                out << pmb->gid << ',' << Globals::my_rank << ','
+                    << pmb->pmy_mesh->ncycle << ',' << pmb->pmy_mesh->time
+                    << ',' << stage << ',' << dir << ',' << x << ',' << y
+                    << ',' << z;
+                for (int n=IDN; n<=IEN; ++n) out << ',' << phydro->flux[dir](n,k,j,i);
+                out << ',' << prfld->u_rad_flux[dir](k,j,i) << '\n';
+              }
+            }
+          }
+        }
+        prfld->wor238_flux_dumped_=true;
       }
     }
     return TaskStatus::next;

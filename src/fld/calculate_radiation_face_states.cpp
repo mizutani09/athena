@@ -4,11 +4,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
 #include <sstream>
 
 #include "../athena.hpp"
 #include "../athena_arrays.hpp"
 #include "../coordinates/coordinates.hpp"
+#include "../globals.hpp"
 #include "../hydro/hydro.hpp"
 #include "../mesh/mesh.hpp"
 #include "../reconstruct/reconstruction.hpp"
@@ -57,6 +61,38 @@ RadFLD::ClosureValues RequireClosure(const Real gradient, const Real opacity,
   }
   return closure;
 }
+
+// Frozen-face trial: a single R_f is used to construct both coefficients.
+// The two tangential derivatives are averages of left/right centered slopes.
+RadFLD::ClosureValues DirectFaceClosure(MeshBlock *pmb,
+    const AthenaArray<Real> &e, const AthenaArray<Real> &sigma,
+    int dir, int k, int j, int i, bool fixed, bool normal_only) {
+  int lk=k, lj=j, li=i;
+  if (dir == X1DIR) --li;
+  else if (dir == X2DIR) --lj;
+  else --lk;
+  const Real ef=0.5*(e(lk,lj,li)+e(k,j,i));
+  const Real sf=0.5*(sigma(lk,lj,li)+sigma(k,j,i));
+  const Real dx=pmb->pcoord->dx1f(i);
+  const Real dy=pmb->pcoord->dx2f(j);
+  const Real dz=pmb->pcoord->dx3f(k);
+  Real gx=0.0, gy=0.0, gz=0.0;
+  if (dir == X1DIR) gx=(e(k,j,i)-e(lk,lj,li))/dx;
+  else if (!normal_only) gx=0.25*(e(k,j,i+1)-e(k,j,i-1)
+                                   +e(lk,lj,li+1)-e(lk,lj,li-1))/dx;
+  if (pmb->pmy_mesh->f2) {
+    if (dir == X2DIR) gy=(e(k,j,i)-e(lk,lj,li))/dy;
+    else if (!normal_only) gy=0.25*(e(k,j+1,i)-e(k,j-1,i)
+                                     +e(lk,lj+1,li)-e(lk,lj-1,li))/dy;
+  }
+  if (pmb->pmy_mesh->f3) {
+    if (dir == X3DIR) gz=(e(k,j,i)-e(lk,lj,li))/dz;
+    else if (!normal_only) gz=0.25*(e(k+1,j,i)-e(k-1,j,i)
+                                     +e(lk+1,lj,li)-e(lk-1,lj,li))/dz;
+  }
+  return RequireClosure(std::hypot(gx,std::hypot(gy,gz)),sf,ef,fixed,
+                        "WOR238DirectFace",k,j,i);
+}
 }  // namespace
 
 void FLD::CalculateRadiationFaceStates(const int order) {
@@ -66,6 +102,11 @@ void FLD::CalculateRadiationFaceStates(const int order) {
   // respectively.  In particular PLM with the default NGHOST=2 must include
   // the outermost ghost cell at a MeshBlock boundary.
   const int stencil = (order <= 1) ? 1 : ((order == 2) ? 2 : 3);
+  if (wor238_face_method_ == 2 && NGHOST < stencil+1) {
+    std::stringstream msg;
+    msg << "WOR-238 C requires an extra E_rad ghost layer";
+    ATHENA_ERROR(msg);
+  }
   const int il = pmb->is - stencil, iu = pmb->ie + stencil;
   const int jl = pmb->pmy_mesh->f2 ? pmb->js-stencil : pmb->js;
   const int ju = pmb->pmy_mesh->f2 ? pmb->je+stencil : pmb->je;
@@ -136,7 +177,16 @@ void FLD::CalculateRadiationFaceStates(const int order) {
           rad_face_l[X1DIR](n, k, j, i) = rad_statel_(n, i);
           rad_face_r[X1DIR](n, k, j, i) = rad_stater_(n, i);
         }
-        if (i == pmb->is || i == pmb->ie + 1) {
+        if (wor238_face_method_ == 3 || wor238_face_method_ == 4) {
+          const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X1DIR,k,j,i,
+                                            fixed_flux_limiter,wor238_face_method_==4);
+          rad_face_l[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+          rad_face_r[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+          rad_face_l[X1DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          rad_face_r[X1DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+        } else if (wor238_face_method_ == 1 ||
+                   (wor238_face_method_ == 0 &&
+                    (i == pmb->is || i == pmb->ie + 1))) {
           // A reconstructed closure in the neighboring ghost cell needs a
           // third radiation ghost layer. Use the two adjacent cell centers
           // instead, so both blocks construct the same second-order face value.
@@ -165,7 +215,16 @@ void FLD::CalculateRadiationFaceStates(const int order) {
             rad_face_l[X2DIR](n, k, j, i) = rad_statel_(n, i);
             rad_face_r[X2DIR](n, k, j, i) = rad_stater_(n, i);
           }
-          if (j == pmb->js || j == pmb->je + 1) {
+          if (wor238_face_method_ == 3 || wor238_face_method_ == 4) {
+            const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X2DIR,k,j,i,
+                                              fixed_flux_limiter,wor238_face_method_==4);
+            rad_face_l[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_r[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_l[X2DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+            rad_face_r[X2DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          } else if (wor238_face_method_ == 1 ||
+                     (wor238_face_method_ == 0 &&
+                      (j == pmb->js || j == pmb->je + 1))) {
             for (int n = RadFLD::LAMBDA; n <= RadFLD::ARAD; ++n) {
               const Real face = 0.5*(rad_state_cc_(n, k, j-1, i)
                                      + rad_state_cc_(n, k, j, i));
@@ -193,7 +252,16 @@ void FLD::CalculateRadiationFaceStates(const int order) {
             rad_face_l[X3DIR](n, k, j, i) = rad_statel_(n, i);
             rad_face_r[X3DIR](n, k, j, i) = rad_stater_(n, i);
           }
-          if (k == pmb->ks || k == pmb->ke + 1) {
+          if (wor238_face_method_ == 3 || wor238_face_method_ == 4) {
+            const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X3DIR,k,j,i,
+                                              fixed_flux_limiter,wor238_face_method_==4);
+            rad_face_l[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_r[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_l[X3DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+            rad_face_r[X3DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          } else if (wor238_face_method_ == 1 ||
+                     (wor238_face_method_ == 0 &&
+                      (k == pmb->ks || k == pmb->ke + 1))) {
             for (int n = RadFLD::LAMBDA; n <= RadFLD::ARAD; ++n) {
               const Real face = 0.5*(rad_state_cc_(n, k-1, j, i)
                                      + rad_state_cc_(n, k, j, i));
@@ -205,6 +273,42 @@ void FLD::CalculateRadiationFaceStates(const int order) {
         rad_statel_.SwapAthenaArray(rad_statelb_);
       }
     }
+  }
+  const char *dump_dir=std::getenv("WOR238_FACE_DUMP_DIR");
+  if (dump_dir != nullptr && !wor238_face_dumped_) {
+    std::ostringstream path;
+    path << dump_dir << "/face_gid" << pmb->gid << ".csv";
+    std::ofstream out(path.str());
+    out << std::setprecision(17)
+        << "gid,rank,cycle,time,method,order,dir,x,y,z,lambda_L,lambda_R,"
+           "zeta_L,zeta_R,Er_L,Er_R\n";
+    for (int dir=X1DIR; dir<=X3DIR; ++dir) {
+      if (dir==X2DIR && !pmb->pmy_mesh->f2) continue;
+      if (dir==X3DIR && !pmb->pmy_mesh->f3) continue;
+      const int kend=pmb->ke+(dir==X3DIR);
+      const int jend=pmb->je+(dir==X2DIR);
+      const int iend=pmb->ie+(dir==X1DIR);
+      for (int k=pmb->ks; k<=kend; ++k) {
+        for (int j=pmb->js; j<=jend; ++j) {
+          for (int i=pmb->is; i<=iend; ++i) {
+            const Real x=(dir==X1DIR)?pmb->pcoord->x1f(i):pmb->pcoord->x1v(i);
+            const Real y=(dir==X2DIR)?pmb->pcoord->x2f(j):pmb->pcoord->x2v(j);
+            const Real z=(dir==X3DIR)?pmb->pcoord->x3f(k):pmb->pcoord->x3v(k);
+            out << pmb->gid << ',' << Globals::my_rank << ','
+                << pmb->pmy_mesh->ncycle << ',' << pmb->pmy_mesh->time << ','
+                << wor238_face_method_ << ',' << order << ',' << dir << ','
+                << x << ',' << y << ',' << z;
+            for (int n=RadFLD::LAMBDA; n<=RadFLD::ARAD; ++n) {
+              out << ',' << rad_face_l[dir](n,k,j,i)
+                  << ',' << rad_face_r[dir](n,k,j,i);
+            }
+            out << ',' << rad_face_l[dir](RadFLD::ERAD,k,j,i)
+                << ',' << rad_face_r[dir](RadFLD::ERAD,k,j,i) << '\n';
+          }
+        }
+      }
+    }
+    wor238_face_dumped_=true;
   }
 }
 

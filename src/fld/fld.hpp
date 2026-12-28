@@ -16,6 +16,7 @@
 #include <cstdio> // std::size_t
 #include <iostream>
 #include <limits>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -234,6 +235,10 @@ class FLD {
   bool cut_diff;
   bool include_radiation_force;
   bool radiation_pressure_in_riemann;
+  // WOR-238 isolated trial.  Default zero is the unchanged publication method.
+  int wor238_face_method_{0};  // 0=A, 1=B, 2=C, 3=D, 4=D normal-only
+  bool wor238_face_dumped_{false};
+  bool wor238_flux_dumped_{false};
   // Radiation pressure enters the Riemann wave construction when coupled;
   // its force -lambda grad(E_r) is applied by AddExplicitSourceTerms.
   bool PressureCoupled() const {

@@ -56,6 +56,10 @@ Real rgas_over_mu_phys, total_pressure0_phys;
 bool force_lambda_one_third;
 bool static_equilibrium_2d;
 bool closed_box;
+bool wor238_trial;
+Real wor238_amplitude, wor238_phase, wor238_kx, wor238_ky;
+Real wor238_center, wor238_width;
+std::string wor238_profile;
 Real initial_erad_temperature_factor;
 int blocks_initialized_local;
 Real diag_t_min, diag_t_max;
@@ -322,7 +326,20 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   const std::string problem_type =
       pin->GetOrAddString("problem", "problem_type", "advecting_pulse_1d");
   static_equilibrium_2d = problem_type == "static_equilibrium_2d";
-  closed_box = problem_type == "closed_box";
+  wor238_trial = problem_type == "wor238_trial";
+  closed_box = problem_type == "closed_box" || wor238_trial;
+  wor238_amplitude=pin->GetOrAddReal("problem","wor238_amplitude",0.4);
+  wor238_phase=pin->GetOrAddReal("problem","wor238_phase",0.31);
+  wor238_kx=pin->GetOrAddReal("problem","wor238_kx",1.0);
+  wor238_ky=pin->GetOrAddReal("problem","wor238_ky",0.0);
+  wor238_profile=pin->GetOrAddString("problem","wor238_profile","sin");
+  wor238_center=pin->GetOrAddReal("problem","wor238_center",0.4);
+  wor238_width=pin->GetOrAddReal("problem","wor238_width",0.08);
+  if (wor238_trial && wor238_profile!="sin" && wor238_profile!="gaussian") {
+    std::stringstream msg;
+    msg << "WOR-238 profile must be sin or gaussian";
+    ATHENA_ERROR(msg);
+  }
   initial_erad_temperature_factor =
       pin->GetOrAddReal("problem", "initial_erad_temperature_factor", 1.0);
   if (!(initial_erad_temperature_factor > 0.0)) {
@@ -386,7 +403,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   }
 
   force_lambda_one_third = pin->GetOrAddBoolean("problem", "force_lambda_one_third", true);
-  if (!force_lambda_one_third || !pin->GetBoolean("fld", "fixed_flux_limiter")) {
+  if (!wor238_trial &&
+      (!force_lambda_one_third || !pin->GetBoolean("fld", "fixed_flux_limiter"))) {
     std::stringstream msg;
     msg << "### FATAL ERROR in Mesh::InitUserMeshData" << std::endl
         << "This test requires force_lambda_one_third=true and "
@@ -536,6 +554,34 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         Real rho_phys = closed_box ? rho0_phys : DensityFromPressureBalance(temp_phys);
         Real erad_phys = RadiationEnergyPhysFromTemp(
             closed_box ? t0_phys * initial_erad_temperature_factor : temp_phys);
+        if (wor238_trial) {
+          // Cell average of exp[a sin(k.x+phase)], evaluated independently of
+          // the face truth in the analysis script.  8x8 Gauss-Legendre.
+          const Real nodes[8]={-0.9602898564975363,-0.7966664774136267,
+              -0.5255324099163290,-0.1834346424956498,0.1834346424956498,
+              0.5255324099163290,0.7966664774136267,0.9602898564975363};
+          const Real weights[8]={0.1012285362903763,0.2223810344533745,
+              0.3137066458778873,0.3626837833783620,0.3626837833783620,
+              0.3137066458778873,0.2223810344533745,0.1012285362903763};
+          Real avg=0.0;
+          for (int a=0; a<8; ++a) for (int b=0; b<8; ++b) {
+            const Real x=pcoord->x1v(i)+0.5*nodes[a]*pcoord->dx1f(i);
+            const Real y=pcoord->x2v(j)+0.5*nodes[b]*pcoord->dx2f(j);
+            const Real xn=(x-pmy_mesh->mesh_size.x1min)/
+                (pmy_mesh->mesh_size.x1max-pmy_mesh->mesh_size.x1min);
+            const Real yn=(y-pmy_mesh->mesh_size.x2min)/
+                (pmy_mesh->mesh_size.x2max-pmy_mesh->mesh_size.x2min);
+            Real shape=std::sin(2.0*M_PI*(wor238_kx*xn+wor238_ky*yn)+wor238_phase);
+            if (wor238_profile=="gaussian") {
+              const Real dist=std::remainder(xn-wor238_center,1.0);
+              shape=std::exp(-0.5*SQR(dist/wor238_width));
+            }
+            avg+=0.25*weights[a]*weights[b]*std::exp(wor238_amplitude*shape);
+          }
+          temp_phys=t0_phys*std::pow(avg,0.25);
+          rho_phys=rho0_phys;
+          erad_phys=RadiationEnergyPhysFromTemp(t0_phys)*avg;
+        }
         Real pgas_phys = GasPressurePhys(rho_phys, temp_phys);
         Real ptot_phys = pgas_phys + erad_phys * ONE_3RD;
 
@@ -639,7 +685,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
       std::cout << "opacity_convention  = sigma = (opacity_mass_coeff * rho) [cm^-1]" << std::endl;
       std::cout << "sigma_min           = " << sigma_min << " cm^-1" << std::endl;
       std::cout << "sigma_max           = " << sigma_max << " cm^-1" << std::endl;
-      std::cout << "lambda_mode         = fixed 1/3" << std::endl;
+      std::cout << "lambda_mode         = "
+                << (wor238_trial ? "variable WOR238 trial" : "fixed 1/3")
+                << std::endl;
 
     }
   }
@@ -658,11 +706,23 @@ void MeshBlock::UserWorkBeforeOutput(ParameterInput *pin) {
         Real erad_code = prfld->u_rad(k, j, i);
         Real rho_phys = rho_code * rho_unit;
         Real pgas_phys = gm1 * egas_code * egas_unit;
-        Real prad_phys = erad_code * egas_unit * ONE_3RD;
+        Real lambda = ONE_3RD;
+        if (wor238_trial) {
+          const Real gx=0.5*(prfld->u_rad(k,j,i+1)-prfld->u_rad(k,j,i-1))
+              /pcoord->dx1f(i);
+          const Real gy=0.5*(prfld->u_rad(k,j+1,i)-prfld->u_rad(k,j-1,i))
+              /pcoord->dx2f(j);
+          const Real gz=0.5*(prfld->u_rad(k+1,j,i)-prfld->u_rad(k-1,j,i))
+              /pcoord->dx3f(k);
+          const auto closure=RadFLD::EvaluateClosure(
+              std::hypot(gx,std::hypot(gy,gz)),prfld->sigma_r(k,j,i),
+              erad_code,false);
+          lambda=closure.lambda;
+        }
+        Real prad_phys = erad_code * egas_unit * lambda;
         Real ptot_phys = pgas_phys + prad_phys;
         Real tgas_phys = TemperatureFromGasState(rho_code, egas_code);
         Real trad_phys = std::pow(std::max(erad_code * egas_unit, 0.0) / kRadiationConst, 0.25);
-        Real lambda = ONE_3RD;
 
         user_out_var(0, k, j, i) = rho_phys;
         user_out_var(1, k, j, i) = vx_code * vel_unit;

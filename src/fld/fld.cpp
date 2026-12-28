@@ -177,6 +177,18 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
       pin->GetOrAddBoolean("fld", "include_radiation_force", true);
   radiation_pressure_in_riemann = pin->GetOrAddBoolean(
       "fld", "radiation_pressure_in_riemann", true);
+  const std::string wor238_face_method = pin->GetOrAddString(
+      "fld", "wor238_face_method", "A");
+  if (wor238_face_method == "A") wor238_face_method_ = 0;
+  else if (wor238_face_method == "B") wor238_face_method_ = 1;
+  else if (wor238_face_method == "C") wor238_face_method_ = 2;
+  else if (wor238_face_method == "D") wor238_face_method_ = 3;
+  else if (wor238_face_method == "D_normal_only") wor238_face_method_ = 4;
+  else {
+    std::stringstream msg;
+    msg << "WOR-238: fld/wor238_face_method must be A, B, C, D, or D_normal_only";
+    ATHENA_ERROR(msg);
+  }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);
   if (!std::isfinite(radiation_force_density_floor_factor_)
