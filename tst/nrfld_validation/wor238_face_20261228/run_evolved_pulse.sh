@@ -14,6 +14,8 @@ width=${WOR238_WIDTH:-0.08}
 kx=${WOR238_KX:-3}
 ky=${WOR238_KY:-4}
 end_time=${WOR238_END_TIME:-0.0004}
+fixed_limiter=${WOR238_FIXED_LIMITER:-false}
+force_one_third=${WOR238_FORCE_ONE_THIRD:-false}
 unset WOR238_FACE_DUMP_DIR
 for layout in block16 block8; do
   if [[ "$layout" == block16 ]]; then block=16; else block=8; fi
@@ -33,9 +35,9 @@ for layout in block16 block8; do
       "problem/wor238_kx=$kx" "problem/wor238_ky=$ky" \
       problem/wor238_amplitude=0.6 problem/v0=0 \
       "problem/opacity_mass_coeff=$opacity" \
-      problem/force_lambda_one_third=false \
+      "problem/force_lambda_one_third=$force_one_third" \
       nrfld/nr_threshold=1e-10 nrfld/threshold=1e-10 \
-      fld/fixed_flux_limiter=false "fld/wor238_face_method=$method" \
+      "fld/fixed_flux_limiter=$fixed_limiter" "fld/wor238_face_method=$method" \
       > "$run/run.log" 2>&1
     if grep -q 'FATAL ERROR\|Newton-Raphson solve failed' "$run/run.log"; then
       echo "Run failed: $run" >&2
