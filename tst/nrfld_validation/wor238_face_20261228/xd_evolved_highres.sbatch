@@ -15,6 +15,10 @@ export MODULEPATH=/work/opt/intel/modulefiles:/work/opt/local_oneapi/modulefiles
 module purge >/dev/null 2>&1
 module load tbb/2022.1 compiler-rt/2025.1.1 umf/0.10.0
 module load PrgEnv-oneapi/2025.1 hdf5-parallel/1.14.5 || true
+# The login shell activates conda, whose libmpi.so.12 otherwise shadows Intel MPI.
+wor238_intel_library_path=$(printf '%s' "$LD_LIBRARY_PATH" | tr ':' '\n' \
+    | grep -v '/miniconda3/' | paste -sd: -)
+export LD_LIBRARY_PATH="$wor238_intel_library_path"
 
 root=/work/mizutaniks/wor238_face_20261228
 repo=$root/source
@@ -33,6 +37,8 @@ else
   sha256sum bin/athena > "$root/binary.sha256"
 fi
 bin/athena -c > "$root/binary_config.txt"
+ldd bin/athena | grep -E 'libmpi|libhdf5' > "$root/binary_libraries.txt"
+grep -q '/oneapi/mpi/' "$root/binary_libraries.txt"
 
 for contrast in r3 r100; do
   if [[ "$contrast" == r3 ]]; then opacity=0.625; methods='A B C D';
