@@ -109,7 +109,7 @@ ix3_bc = periodic
 ox3_bc = periodic
 
 <fld>
-wor238_face_method = A
+wor238_face_method = D
 is_couple           = true
 only_rad            = false
 cut_diff            = false

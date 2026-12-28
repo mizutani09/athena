@@ -177,8 +177,10 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
       pin->GetOrAddBoolean("fld", "include_radiation_force", true);
   radiation_pressure_in_riemann = pin->GetOrAddBoolean(
       "fld", "radiation_pressure_in_riemann", true);
+  // D is the selected Cartesian face closure. Keep the comparison methods
+  // selectable so the WOR-238 diagnostics remain reproducible on this branch.
   const std::string wor238_face_method = pin->GetOrAddString(
-      "fld", "wor238_face_method", "A");
+      "fld", "wor238_face_method", "D");
   if (wor238_face_method == "A") wor238_face_method_ = 0;
   else if (wor238_face_method == "B") wor238_face_method_ = 1;
   else if (wor238_face_method == "C") wor238_face_method_ = 2;
@@ -190,6 +192,24 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
     msg << "WOR-238: fld/wor238_face_method must be A, B, C, D, "
            "D_normal_only, or E_owner_ghost";
     ATHENA_ERROR(msg);
+  }
+  if (wor238_face_method_ == 3 &&
+      std::string(COORDINATE_SYSTEM) != "cartesian") {
+    std::stringstream msg;
+    msg << "WOR-238 D face closure requires Cartesian coordinates; "
+           "use an explicit alternative until the metric-aware face "
+           "gradient is implemented";
+    ATHENA_ERROR(msg);
+  }
+  if (pmb->gid == 0) {
+    std::cout << "[FLD_FACE_CLOSURE] method=" << wor238_face_method
+              << " default=D evaluation="
+              << (wor238_face_method_ == 3 ? "direct_face_full_gradient"
+                                           : "diagnostic_variant")
+              << " shared_lambda_zeta="
+              << ((wor238_face_method_ == 1 || wor238_face_method_ == 3
+                   || wor238_face_method_ == 4) ? 1 : 0)
+              << std::endl;
   }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);

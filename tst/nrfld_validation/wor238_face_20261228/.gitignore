@@ -33,3 +33,7 @@ solver_isolation/
 solver_isolation_status.csv
 solver_rescue_long/
 solver_rescue_extreme/
+d_default_smoke/
+d_locked_regression/
+d_locked_regression_repaired/
+d_matrix_compare/

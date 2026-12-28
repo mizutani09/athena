@@ -238,8 +238,9 @@ class FLD {
   bool cut_diff;
   bool include_radiation_force;
   bool radiation_pressure_in_riemann;
-  // WOR-238 isolated trial.  Default zero is the unchanged publication method.
-  int wor238_face_method_{0};  // 0=A, 1=B, 2=C, 3=D, 4=D normal-only, 5=E owner ghost
+  // WOR-238 face closure: 3=D default; 0=A, 1=B, 2=C, 4=D normal-only,
+  // 5=E owner ghost remain selectable for comparison diagnostics.
+  int wor238_face_method_{3};
   bool wor238_face_dumped_{false};
   bool wor238_flux_dumped_{false};
   // Radiation pressure enters the Riemann wave construction when coupled;

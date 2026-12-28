@@ -911,7 +911,7 @@ TimeIntegratorTaskList::TimeIntegratorTaskList(ParameterInput *pin, Mesh *pm) {
   {using namespace HydroIntegratorTaskNames; // NOLINT (build/namespace)
     TaskID owned_coeff_ready=NONE;
 #if NRMGFLD_ENABLED
-    if (pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost") {
+    if (pin->GetOrAddString("fld","wor238_face_method","D")=="E_owner_ghost") {
       AddTask(CALC_FLDCOEFF,NONE);
       AddTask(SEND_FLDCOEFF,CALC_FLDCOEFF);
       AddTask(RECV_FLDCOEFF,NONE);

@@ -145,7 +145,7 @@ Mesh::Mesh(ParameterInput *pin, int mesh_test) :
   // reserve phys=0 for former TAG_AMR=8; now hard-coded in Mesh::CreateAMRMPITag()
   next_phys_id_  = 1;
   ReserveMeshBlockPhysIDs(NRMGFLD_ENABLED
-      && pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost");
+      && pin->GetOrAddString("fld","wor238_face_method","D")=="E_owner_ghost");
 #endif
 
   // check number of OpenMP threads for mesh
@@ -655,7 +655,7 @@ Mesh::Mesh(ParameterInput *pin, IOWrapper& resfile, int mesh_test) :
   // reserve phys=0 for former TAG_AMR=8; now hard-coded in Mesh::CreateAMRMPITag()
   next_phys_id_  = 1;
   ReserveMeshBlockPhysIDs(NRMGFLD_ENABLED
-      && pin->GetOrAddString("fld","wor238_face_method","A")=="E_owner_ghost");
+      && pin->GetOrAddString("fld","wor238_face_method","D")=="E_owner_ghost");
 #endif
 
   // check the number of OpenMP threads for mesh
