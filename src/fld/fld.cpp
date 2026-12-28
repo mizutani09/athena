@@ -491,11 +491,14 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   pmb->pbval->bvars_main_int.push_back(&u_rad_fldbvar); // for main integration
 
   if (wor238_face_method_ == 5) {
+    bool periodic=true;
+    for (int face=0; face<2*pmb->pmy_mesh->ndim; ++face)
+      periodic &= pmb->pmy_mesh->mesh_bcs[face] == BoundaryFlag::periodic;
     if (pmb->pmy_mesh->multilevel || pmb->pmy_mesh->shear_periodic
-        || std::string(COORDINATE_SYSTEM) != "cartesian") {
+        || std::string(COORDINATE_SYSTEM) != "cartesian" || !periodic) {
       std::stringstream msg;
-      msg << "WOR-238 E_owner_ghost trial requires same-level, Cartesian, "
-             "non-shearing blocks";
+      msg << "WOR-238 E_owner_ghost trial requires same-level, periodic "
+             "Cartesian, non-shearing blocks";
       ATHENA_ERROR(msg);
     }
     wor238_owned_coeff_.NewAthenaArray(2,pmb->ncells3,pmb->ncells2,
