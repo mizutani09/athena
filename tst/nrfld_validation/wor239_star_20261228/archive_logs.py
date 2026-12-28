@@ -9,6 +9,9 @@ with tarfile.open(root / "logs.tar.gz", "w:gz") as archive:
             + sorted(root.glob("*/*/run.log")):
         if "bench_total_runs" in path.parts:
             continue
+        # Rejected mesh-block configuration has no physical result.
+        if "nonlinear_singleblock_n128_runs" in path.parts:
+            continue
         # Early density pilots used a rounded default Er in the temporary
         # diagnostic pgen; retain only their corrected v2 reruns.
         if any(part.startswith("density_") and "_v2_" not in part

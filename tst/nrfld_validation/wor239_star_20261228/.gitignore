@@ -41,3 +41,11 @@
 /density_strat_1000_fixed_dt_v2_runs/
 /density_contact_100_v2_runs/
 /density_wave_100_v2_runs/
+/nonlinear_n*_runs/
+/nonlinear_avg_n*_runs/
+/nonlinear_cfl02_n*_runs/
+/nonlinear_singleblock_n*_runs/
+/nonlinear_block8_n*_runs/
+/nonlinear_early_n*_runs/
+/nonlinear_subsonic_n*_runs/
+/nonlinear_subsonic_cfl04_n*_runs/

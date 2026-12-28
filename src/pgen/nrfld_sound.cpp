@@ -201,7 +201,17 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   Real amp = pin->GetReal("problem", "amp");
   const bool wor239_acoustic = pin->GetOrAddBoolean(
       "problem", "wor239_acoustic", false);
+  const bool wor239_nonlinear = pin->GetOrAddBoolean(
+      "problem", "wor239_nonlinear_simple_wave", false);
   const Real wor239_erad0 = pin->GetOrAddReal("problem", "wor239_erad0", 0.2);
+  if (wor239_nonlinear && (wor239_acoustic || !(std::abs(amp) < 1.0)
+      || !(rho0 > 0.0) || !(p0 > 0.0) || !(wor239_erad0 > 0.0)
+      || std::abs(pin->GetReal("hydro", "gamma") - 5.0/3.0) > 1.0e-10)) {
+    std::stringstream msg;
+    msg << "WOR-239 nonlinear wave requires gamma=5/3, positive states, "
+        << "|amp|<1, and wor239_acoustic=false";
+    ATHENA_ERROR(msg);
+  }
   Real num_wave = pin->GetOrAddReal("problem", "num_wave", 1.0);
   Real wave_number = 2.0*M_PI*num_wave/(pmy_mesh->mesh_size.x1max - pmy_mesh->mesh_size.x1min);
   T0 = p0/rho0;
@@ -213,7 +223,8 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   // Optional fixed-lambda=1/3 right-going linear RHD eigenmode. This
   // diagnostic does not change the legacy sound-wave initial condition.
   Real sound = std::sqrt((gamma*p0
-      + (wor239_acoustic ? 4.0/9.0*wor239_erad0 : 0.0))/rho0);
+      + ((wor239_acoustic || wor239_nonlinear)
+          ? 4.0/9.0*wor239_erad0 : 0.0))/rho0);
   Real sound_dim = sound*(leng_unit/time_unit);
   Real igm1 = 1.0/(gamma-1.0);
   Real dx1 = pcoord->dx1f(4);
@@ -289,6 +300,17 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         Real rho = rho0*(1.0 + delta);
         Real p = p0*(1.0 + gamma*delta);
         Real v1 = sound*delta;
+        if (wor239_nonlinear) {
+          const Real ratio = rho/rho0;
+          const Real a = gamma*p0/rho0;
+          const Real b = (4.0/9.0)*wor239_erad0/rho0;
+          auto potential = [&](Real y) {
+            return 3.0*(std::sqrt(y*(a*y+b))
+                + b/std::sqrt(a)*std::asinh(std::sqrt(a*y/b)));
+          };
+          p = p0*std::pow(ratio, gamma);
+          v1 = potential(std::cbrt(ratio)) - potential(1.0);
+        }
         Real T = p/rho;
 
         phydro->u(IDN,k,j,i) = rho;
@@ -296,9 +318,50 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         phydro->u(IM2,k,j,i) = 0.0;
         phydro->u(IM3,k,j,i) = 0.0;
         phydro->u(IEN,k,j,i) = p*igm1 + 0.5*rho*v1*v1;
-        prfld->u_rad(k,j,i) = wor239_acoustic
-            ? wor239_erad0*(1.0 + (4.0/3.0)*delta)
-            : prfld->a_r*std::pow(T, 4);
+        prfld->u_rad(k,j,i) = wor239_nonlinear
+            ? wor239_erad0*std::pow(rho/rho0, 4.0/3.0)
+            : wor239_acoustic
+                ? wor239_erad0*(1.0 + (4.0/3.0)*delta)
+                : prfld->a_r*std::pow(T, 4);
+        if (wor239_nonlinear) {
+          // Initialize conservative cell averages of the exact simple wave;
+          // otherwise point sampling would add an avoidable O(dx^2) error.
+          static const Real nodes[8] = {
+            -0.9602898564975363, -0.7966664774136267,
+            -0.5255324099163290, -0.1834346424956498,
+             0.1834346424956498,  0.5255324099163290,
+             0.7966664774136267,  0.9602898564975363};
+          static const Real weights[8] = {
+            0.1012285362903763, 0.2223810344533745,
+            0.3137066458778873, 0.3626837833783620,
+            0.3626837833783620, 0.3137066458778873,
+            0.2223810344533745, 0.1012285362903763};
+          const Real a = gamma*p0/rho0;
+          const Real b = (4.0/9.0)*wor239_erad0/rho0;
+          auto potential = [&](Real y) {
+            return 3.0*(std::sqrt(y*(a*y+b))
+                + b/std::sqrt(a)*std::asinh(std::sqrt(a*y/b)));
+          };
+          const Real potential0 = potential(1.0);
+          Real mass = 0.0, momentum = 0.0, gas_energy = 0.0, rad_energy = 0.0;
+          for (int q = 0; q < 8; ++q) {
+            const Real xq = x + 0.5*pcoord->dx1f(i)*nodes[q];
+            const Real ratio = 1.0 + amp*std::sin(wave_number*xq);
+            const Real rq = rho0*ratio;
+            const Real pq = p0*std::pow(ratio, gamma);
+            const Real uq = potential(std::cbrt(ratio)) - potential0;
+            const Real eq = wor239_erad0*std::pow(ratio, 4.0/3.0);
+            const Real wq = 0.5*weights[q];
+            mass += wq*rq;
+            momentum += wq*rq*uq;
+            gas_energy += wq*(pq*igm1 + 0.5*rq*uq*uq);
+            rad_energy += wq*eq;
+          }
+          phydro->u(IDN,k,j,i) = mass;
+          phydro->u(IM1,k,j,i) = momentum;
+          phydro->u(IEN,k,j,i) = gas_energy;
+          prfld->u_rad(k,j,i) = rad_energy;
+        }
       }
     }
   }
