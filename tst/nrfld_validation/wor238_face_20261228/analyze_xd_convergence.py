@@ -88,14 +88,12 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), layout='constrained')
     for ax, contrast in zip(axes, ('r3_short', 'r100_short')):
         for method in ('A', 'D'):
-            for q, marker in (('rho', 'o'), ('Erad', 's')):
-                rr = [r for r in differences if r['contrast'] == contrast
-                      and r['method'] == method and r['quantity'] == q
-                      and r['high'] == 2*r['low']]
-                ax.plot([r['low'] for r in rr],
-                        [r['L1_over_fine_span'] for r in rr],
-                        marker+'-', label=f'{method} {q}')
-        ax.set(xlabel='coarse x cells', ylabel='L1 / fine-field span',
+            rr = [r for r in differences if r['contrast'] == contrast
+                  and r['method'] == method and r['quantity'] == 'rho'
+                  and r['high'] == 2*r['low']]
+            ax.plot([r['low'] for r in rr], [r['L1'] for r in rr],
+                    'o-', label=method)
+        ax.set(xlabel='coarse x cells', ylabel='density L1 difference (code units)',
                title=contrast, yscale='log', xticks=(32, 64))
         ax.grid(True, which='both', alpha=.25)
     axes[0].legend(fontsize=7)
