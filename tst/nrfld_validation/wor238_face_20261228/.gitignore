@@ -25,3 +25,11 @@ stress_long_b8/
 stress_thin_cfl/
 stress_highres/
 stress_highres_small_dt/
+linear_face_runs/
+solver_coeff_baseline/
+solver_coeff_thick64/
+solver_coeff_thin32/
+solver_isolation/
+solver_isolation_status.csv
+solver_rescue_long/
+solver_rescue_extreme/

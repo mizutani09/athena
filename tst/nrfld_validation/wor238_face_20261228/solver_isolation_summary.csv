@@ -1,0 +1,14 @@
+group,case,restart,max_iterations,preconditioner,solves,first_iterations,first_relative_residual,maximum_observed_iterations,last_relative_residual,completed,fatal
+solver_isolation,baseline/thin_face_01_D,20,200,mg_vcycle,1,200,9.9331162813385709e-01,200,9.9331162813385709e-01,False,True
+solver_isolation,jacobi/thin_face_01_D,50,,jacobi,1,500,7.7997224330571182e-03,500,7.7997224330571182e-03,False,True
+solver_isolation,linearity/thin_face_01_D,20,200,mg_vcycle,1,200,9.9331162813385709e-01,200,9.9331162813385709e-01,False,True
+solver_isolation,mg_more/thin_face_01_D,50,500,mg_vcycle,11,88,2.5533232152999650e-09,239,2.4864335500344516e-09,True,False
+solver_isolation,none/thin_face_01_D,50,,none,1,500,3.4995451846849684e-02,500,3.4995451846849684e-02,False,True
+solver_isolation,restart20_500/thin_face_01_D,20,500,mg_vcycle,1,500,9.9331162813385676e-01,500,9.9331162813385676e-01,False,True
+solver_isolation,restart50_200/thin_face_01_D,50,200,mg_vcycle,9,88,2.5533232152999650e-09,200,3.3137754238330663e-08,False,True
+solver_isolation,uniform_er/thin_face_01_D,20,200,mg_vcycle,0,,,0,,True,False
+solver_isolation,uniform_thin/sharp_D,20,200,mg_vcycle,5,89,9.5323284053808159e-09,200,1.7046541535484901e-05,False,True
+solver_rescue_long,thin_face_01_B,50,500,mg_vcycle,61,88,2.5552451393513168e-09,242,9.8051723842129101e-10,True,False
+solver_rescue_long,thin_face_01_D,50,500,mg_vcycle,61,88,2.5533232152999650e-09,239,9.4288923901002462e-10,True,False
+solver_rescue_extreme,thin_face_B,50,500,mg_vcycle,31,140,4.1476595406601689e-09,180,1.5986599547806264e-09,True,False
+solver_rescue_extreme,thin_face_D,50,500,mg_vcycle,32,180,9.2478914954589353e-09,447,1.2693283286305014e-09,True,False
