@@ -1,5 +1,8 @@
 # WOR-238 frozen-field preliminary result (2026-12-28)
 
+This is the frozen-stage snapshot. The later ghost-layer, evolved XD, and
+resolution results are in `REPORT_ja.md`.
+
 Base: `mizutani09/athena` commit `54494e9ee31c8abf87e2a7b9429748516383dd5d`.
 Worktree/branch: `athena_wor238_face_20261228`, `codex/wor238-face-closure-20261228`.
 No production defaults, implicit diffusion/drift, paper, or `main` changed.

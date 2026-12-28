@@ -308,6 +308,40 @@ void FLD::CalculateRadiationFaceStates(const int order) {
         }
       }
     }
+    std::ostringstream ghost_path;
+    ghost_path << dump_dir << "/ghost_gid" << pmb->gid << ".csv";
+    std::ofstream ghost(ghost_path.str());
+    ghost << std::setprecision(17)
+          << "gid,rank,cycle,time,order,i,j,k,x,y,z,depth,outside_axes,"
+             "Er,sigma_R,lambda,zeta\n";
+    const int ghost_jl=pmb->pmy_mesh->f2 ? pmb->js-NGHOST : pmb->js;
+    const int ghost_ju=pmb->pmy_mesh->f2 ? pmb->je+NGHOST : pmb->je;
+    const int ghost_kl=pmb->pmy_mesh->f3 ? pmb->ks-NGHOST : pmb->ks;
+    const int ghost_ku=pmb->pmy_mesh->f3 ? pmb->ke+NGHOST : pmb->ke;
+    for (int k=ghost_kl; k<=ghost_ku; ++k) {
+      for (int j=ghost_jl; j<=ghost_ju; ++j) {
+        for (int i=pmb->is-NGHOST; i<=pmb->ie+NGHOST; ++i) {
+          const int di=std::max({pmb->is-i, i-pmb->ie, 0});
+          const int dj=std::max({pmb->js-j, j-pmb->je, 0});
+          const int dk=std::max({pmb->ks-k, k-pmb->ke, 0});
+          ghost << pmb->gid << ',' << Globals::my_rank << ','
+                << pmb->pmy_mesh->ncycle << ',' << pmb->pmy_mesh->time << ','
+                << order << ',' << i << ',' << j << ',' << k << ','
+                << pmb->pcoord->x1v(i) << ',' << pmb->pcoord->x2v(j) << ','
+                << pmb->pcoord->x3v(k) << ','
+                << std::max({di,dj,dk}) << ','
+                << ((di>0)+(dj>0)+(dk>0)) << ','
+                << u_rad(k,j,i) << ',' << sigma_r(k,j,i) << ',';
+          if (std::max({di,dj,dk}) <= stencil) {
+            ghost << rad_state_cc_(RadFLD::LAMBDA,k,j,i) << ','
+                  << rad_state_cc_(RadFLD::ARAD,k,j,i);
+          } else {
+            ghost << ',';
+          }
+          ghost << '\n';
+        }
+      }
+    }
     wor238_face_dumped_=true;
   }
 }

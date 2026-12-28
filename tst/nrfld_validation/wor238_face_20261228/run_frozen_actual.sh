@@ -4,13 +4,15 @@ repo=$(cd "$(dirname "$0")/../../.." && pwd)
 base="$repo/tst/nrfld_validation/wor238_face_20261228"
 root=${1:-"$base/actual_frozen_runs"}
 xorder=${WOR238_XORDER:-2}
+methods=${WOR238_METHODS:-'A B C D D_normal_only'}
+layouts=${WOR238_LAYOUTS:-'one split split8'}
 mkdir -p "$root"
 root=$(cd "$root" && pwd)
-for layout in one split split8; do
+for layout in $layouts; do
   if [[ "$layout" == one ]]; then block=16; ranks=1;
   elif [[ "$layout" == split ]]; then block=8; ranks=2;
   else block=8; ranks=8; fi
-  for method in A B C D D_normal_only; do
+  for method in $methods; do
     run="$root/${layout}_${method}"
     if [[ -f "$run/run.log" ]] && grep -q 'Terminating on cycle limit' "$run/run.log"; then
       continue
