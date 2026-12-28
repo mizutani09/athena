@@ -17,6 +17,9 @@ run_root="$root/run_${SLURM_JOB_ID}"
 mkdir -p "$run_root"
 cd "$source_dir"
 export OMP_NUM_THREADS=1
+# The login conda environment can otherwise preload its own libmpi.so.12
+# ahead of the Intel MPI used by mpiicpx and the site HDF5 library.
+export LD_LIBRARY_PATH="/work/opt/intel/oneapi/mpi/2021.15/lib:${LD_LIBRARY_PATH:-}"
 printf 'job=%s node=%s source=%s\n' "$SLURM_JOB_ID" "$HOSTNAME" "$(git rev-parse HEAD)"
 sha256sum "$root/source.patch.gz"
 which mpiicpx
@@ -29,6 +32,9 @@ configure_build() {
   make -j8 > "$run_root/build_${problem}.log" 2>&1
   cp bin/athena "$run_root/athena_${problem}"
   sha256sum "$run_root/athena_${problem}" > "$run_root/binary_${problem}.sha256"
+  ldd "$run_root/athena_${problem}" > "$run_root/libraries_${problem}.txt"
+  grep -q 'libmpi.so.12 => /work/opt/intel/oneapi/mpi/2021.15/lib/' \
+    "$run_root/libraries_${problem}.txt"
 }
 
 make_sound_input() {
