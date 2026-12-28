@@ -24,6 +24,7 @@ git rev-parse HEAD > "$root/source_commit.txt"
 git status --short > "$root/source_status.txt"
 python3 configure.py --prob=nrfld_advect_radiation_pulse --eos=adiabatic \
     -nrmgfld -mpi -hdf5 -h5double --nghost=4 --cxx=icpx \
+    --mpiccmd=mpiicpx \
     > "$root/build_config.log"
 make -j16 > "$root/build.log" 2>&1
 sha256sum bin/athena > "$root/binary.sha256"
