@@ -123,6 +123,8 @@ wor238_phase = 0.31
 wor238_profile = sin
 wor238_center = 0.4
 wor238_width = 0.08
+wor238_opacity_jump = 1.0
+wor238_jump_position = 0.5
 # Changeable problem parameters:
 T0                 = 1.0e7
 T1                 = 2.0e7

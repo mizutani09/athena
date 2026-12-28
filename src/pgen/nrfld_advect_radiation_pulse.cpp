@@ -59,6 +59,7 @@ bool closed_box;
 bool wor238_trial;
 Real wor238_amplitude, wor238_phase, wor238_kx, wor238_ky;
 Real wor238_center, wor238_width;
+Real wor238_opacity_jump, wor238_jump_position;
 std::string wor238_profile;
 Real initial_erad_temperature_factor;
 int blocks_initialized_local;
@@ -299,7 +300,12 @@ void AdvectPulseOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Re
         Real rho_phys = std::max(prim(IDN, k, j, i) * rho_unit, TINY_NUMBER);
         // This NR-FLD implementation expects inverse-length coefficients in code
         // units, so sigma = (kappa_mass * rho_phys) * leng_unit.
-        Real sigma_code = opacity_mass_coeff_phys * rho_phys * leng_unit;
+        Real xn=(pmb->pcoord->x1v(i)-pmb->pmy_mesh->mesh_size.x1min)/
+            (pmb->pmy_mesh->mesh_size.x1max-pmb->pmy_mesh->mesh_size.x1min);
+        xn -= std::floor(xn);
+        const Real jump=(wor238_trial && xn>=wor238_jump_position)
+            ? wor238_opacity_jump : 1.0;
+        Real sigma_code = opacity_mass_coeff_phys * jump * rho_phys * leng_unit;
         prfld->sigma_p(k, j, i) = sigma_code;
         prfld->sigma_r(k, j, i) = std::max(sigma_code, TINY_NUMBER);
       }
@@ -335,6 +341,14 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   wor238_profile=pin->GetOrAddString("problem","wor238_profile","sin");
   wor238_center=pin->GetOrAddReal("problem","wor238_center",0.4);
   wor238_width=pin->GetOrAddReal("problem","wor238_width",0.08);
+  wor238_opacity_jump=pin->GetOrAddReal("problem","wor238_opacity_jump",1.0);
+  wor238_jump_position=pin->GetOrAddReal("problem","wor238_jump_position",0.5);
+  if (wor238_trial && (!(wor238_opacity_jump>0.0) ||
+      !(wor238_jump_position>0.0 && wor238_jump_position<1.0))) {
+    std::stringstream msg;
+    msg << "WOR-238 opacity jump must be positive and position in (0,1)";
+    ATHENA_ERROR(msg);
+  }
   if (wor238_trial && wor238_profile!="sin" && wor238_profile!="gaussian"
       && wor238_profile!="oblique_gaussian") {
     std::stringstream msg;

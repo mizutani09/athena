@@ -19,3 +19,9 @@ owner_ghost_plm2_runs/
 owner_config_ng2.log
 owner_build_ng2.log
 owner_guard_check_runs/
+stress_local/
+stress_long/
+stress_long_b8/
+stress_thin_cfl/
+stress_highres/
+stress_highres_small_dt/

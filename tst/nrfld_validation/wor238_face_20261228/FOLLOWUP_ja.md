@@ -4,6 +4,8 @@
 
 Dを第一候補とする文献・数式・限界の精査は [D_LITERATURE_REVIEW_ja.md](D_LITERATURE_REVIEW_ja.md) を参照。
 
+面でλを評価する文献の**具体的な式番号**と、急峻な場・不透明度界面でのB/D追試は [STRESS_AND_DIRECT_CITATION_ja.md](STRESS_AND_DIRECT_CITATION_ja.md) を参照。
+
 ## 方法を一枚で比較
 
 | 方法 | 全ての面で同じ規則か | 追加通信・ghost | 面係数の左右 | 今回の判断 |
