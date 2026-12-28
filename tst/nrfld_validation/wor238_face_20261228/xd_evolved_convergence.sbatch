@@ -31,11 +31,11 @@ grep -q '/oneapi/mpi/' "$root/convergence_binary_libraries.txt"
 for contrast in r3_short r100_short; do
   if [[ "$contrast" == r3_short ]]; then opacity=0.75;
   else opacity=0.0225; fi
-  for n in 32 128; do
-    if [[ "$n" == 32 ]]; then block=16; ranks=2;
-    else block=32; ranks=4; fi
+  for n in ${WOR238_CONV_RESOLUTIONS:-32 128}; do
+    if [[ "$n" == 32 ]]; then block=8; ranks=4; suffix=n32_b8;
+    else block=32; ranks=4; suffix=n128; fi
     for method in A D; do
-      run="$root/evolved_convergence/${contrast}_n${n}_${method}"
+      run="$root/evolved_convergence/${contrast}_${suffix}_${method}"
       mkdir -p "$run"
       srun --mpi=pmi2 --cpu-bind=cores -n "$ranks" "$repo/bin/athena" \
           -i "$evidence/athinput.wor238_full3d" -d "$run" \

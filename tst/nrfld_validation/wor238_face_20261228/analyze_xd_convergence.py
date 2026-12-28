@@ -45,6 +45,8 @@ def main():
             for n in (32, 64, 128):
                 if n == 64:
                     run = args.root/'evolved_oblique'/f'{contrast}_block16_{method}'
+                elif n == 32:
+                    run = args.root/'evolved_convergence'/f'{contrast}_n32_b8_{method}'
                 else:
                     run = args.root/'evolved_convergence'/f'{contrast}_n{n}_{method}'
                 initial, final = pair(run)
