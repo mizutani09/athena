@@ -10,6 +10,10 @@ selection is the original method A, including its original multiplication
 order and transparent-limit closure. The source changes do not alter the
 published code, its default settings, the paper, the limiter, diffusion,
 explicit update, cell energy exchange, or nonlinear/linear tolerances.
+The tested diagnostic source is commit
+`fd82de527a23b4b8bc48048fe3a5ce7add73dfaf`, with `src/` tree
+`8bca0ea773f7493752a2b796787d9091d98e185a`. A documentation-only
+follow-up commit does not modify that source tree.
 
 For `P=σ_P`, `R=σ_R`, and `G(X)=min(A(X),max(H(X),4/(3Δx)))`, where A and H
 are arithmetic and harmonic means, respectively, the tested ratios are:
