@@ -84,7 +84,7 @@ def main():
     for kx, ky, name in [(1, 0, "normal"), (0, 1, "tangent"), (3, 4, "oblique_3_4")]:
         for rmax in (1.0e-3, 1.0, 3.0, 100.0):
             sigma = amplitude * 2.0 * np.pi * math.hypot(kx, ky) / rmax
-            for n in (24, 48, 96):
+            for n in (24, 48, 96, 192):
                 e = cell_average(n, kx, ky, phase, amplitude)
                 h = 1.0 / n
                 grad_x = (np.roll(e, -1, axis=0) - np.roll(e, 1, axis=0)) / (2*h)
@@ -123,7 +123,7 @@ def main():
                                                  Linf=float(np.max(delta)),
                                                  sigma=sigma))
     with args.output.open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     print(f"wrote {len(rows)} rows to {args.output}")

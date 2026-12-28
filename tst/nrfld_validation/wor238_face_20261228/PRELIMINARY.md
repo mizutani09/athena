@@ -13,7 +13,7 @@ No production defaults, implicit diffusion/drift, paper, or `main` changed.
 
 ## Frozen analytic 2D stencil comparison
 
-`frozen_analytic.py` evaluates independent face truth for `E=exp[0.4 sin(2π(kx x+ky y)+0.31)]` and constant `sigma_R` chosen so max R is 10^-3, 1, 3, or 100. Initial cell values are 8x8 Gauss-Legendre averages. Cartesian `N=24,48,96` and four blocks per direction are used. A is current PLM interior plus block-end mean, B full mean, C full PLM with sufficient halo, D full face-gradient evaluation with both normal and tangential components, and `D_normal_only` drops tangential gradients. A/B/C use the exact uniform-grid van Leer scalar PLM formula from `src/reconstruct/plm_simple.cpp`. These are *offline stencils*, not Athena++ or MPI measurements. `frozen_plm.csv` has separate left/right, entire/inside/boundary, lambda/zeta, L1/Linf rows.
+`frozen_analytic.py` evaluates independent face truth for `E=exp[0.4 sin(2π(kx x+ky y)+0.31)]` and constant `sigma_R` chosen so max R is 10^-3, 1, 3, or 100. Initial cell values are 8x8 Gauss-Legendre averages. Cartesian `N=24,48,96,192` and four blocks per direction are used. A is current PLM interior plus block-end mean, B full mean, C full PLM with sufficient halo, D full face-gradient evaluation with both normal and tangential components, and `D_normal_only` drops tangential gradients. A/B/C use the exact uniform-grid van Leer scalar PLM formula from `src/reconstruct/plm_simple.cpp`. These are *offline stencils*, not Athena++ or MPI measurements. `frozen_plm.csv` has separate left/right, entire/inside/boundary, lambda/zeta, L1/Linf rows.
 
 At N=96, x-face block-boundary lambda L1 (left side; D has a common value):
 
@@ -26,6 +26,8 @@ At N=96, x-face block-boundary lambda L1 (left side; D has a common value):
 
 For oblique 3:4 and max R=3, N48->96 observed boundary lambda L1 order is A/B 2.11, C 1.82, D 1.97. At max R=100 it is A/B 1.43, C 1.17, D 2.34; the sharp closure variation warrants another resolution before asserting asymptotic order. The local tangential test gives lambda=5/24 and zeta=461/384 at R=3; a normal-only gradient gives lambda=1/3 and zeta=4/3. Thus a two-point *normal-only* direct evaluation is not suitable, even though its normal diffusive flux vanishes in this case.
 
+At N192 for oblique 3:4/max R=100, boundary lambda L1 is A/B=0.00519, C=0.00513, D=0.0000865. N96->192 orders are only 0.44/0.46 for A/C versus 2.05 for D. The steep transition remains unresolved for A/C in this range, so no asymptotic order is assigned to them.
+
 These data favor D for further trial, but do not establish a production choice. A retains a simple shared-face construction and its measured second-order smooth-field error can be competitive; C can have larger extrema in oblique cases and requires an extra ghost layer or owner-side coefficient exchange. Runtime/communication, PPM, rank-pair equality, AMR reflux, and evolved pulse results remain to be measured.
 
 ## Actual frozen first-stage MPI diagnostic
@@ -37,5 +39,11 @@ For both PLM and PPM, A/B/C/D/normal-only yielded bitwise-identical emitted `Er`
 `shared_flux_summary.csv` compares initial Godunov fluxes **before** any flux correction in the PPM build. Every method has zero shared-face mismatch at the 17-digit CSV precision for mass, all three momentum components, gas total energy, and radiation transport, including 1536 cross-rank pairs. A's maximum split-versus-one differences are 0.0060492 mass, 0.0084743 momentum, 0.0160967 gas energy and 0.0021945 radiation transport in code units; B/C/D give zero. These data do not yet measure the post-correction update or AMR reflux.
 
 Actual-run reproduction: `WOR238_XORDER=3 bash tst/nrfld_validation/wor238_face_20261228/run_frozen_actual.sh <absolute-output-directory>` after configuring `--nghost=4`; use `WOR238_XORDER=2` and `--nghost=3` for PLM. Then run `analyze_actual_frozen.py` and `analyze_shared_flux.py`. Raw logs and face CSV are retained locally under `actual_frozen_*_runs/` and are ignored by Git; result summary CSV is versioned.
+
+## Small evolved pulses
+
+The same double-precision local binary advanced a smooth Gaussian pulse on `32x16x16` cubic cells to `t=0.0004` code units with PPM, variable limiter, and physical radiation force/work active. Two partitions (cubic blocks of 16 or 8) and A/B/C/D were run at the same final time. The x-aligned test is summarized in `evolved_metrics.csv` and `evolved_comparison.csv`; the oblique (normalized k=(1,1), physical gradient ratio 1:2) pulse has full 3-D HDF5 integration in `oblique_metrics.csv` and `oblique_comparison.csv`, with final map `oblique_final.png`. A second oblique run ends at `t=0.0001`, before the limiter relaxes almost to 1/3; see `oblique_short_results/`.
+
+All local runs remain positive and conserve global mass and gas+kinetic+radiation energy within `4e-16` by double HDF integration. Five accepted cycles reached `t=0.0004`; the initial `dt_zero_initialization` event is expected and not a Newton failure. At `t=0.0001`, oblique lambda_min=0.31473 (initial 0.21469), and A's block16-vs-block8 rho L1 is 0.00311 of the rho spatial span. B/C/D have zero partition difference in the reported fields at double-output precision. A-vs-D differences are small in absolute physical units; this short pulse does not establish an absolute-accuracy winner. The high-resolution XD comparison and thick/thin case are handled separately.
 
 Run: `python3 tst/nrfld_validation/wor238_face_20261228/frozen_analytic.py --output tst/nrfld_validation/wor238_face_20261228/frozen_plm.csv`.

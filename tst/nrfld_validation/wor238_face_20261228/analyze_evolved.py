@@ -57,7 +57,8 @@ def metrics(profile):
 
 def write_csv(path,rows):
     with path.open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=rows[0].keys());w.writeheader();w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=rows[0].keys(),lineterminator='\n')
+        w.writeheader();w.writerows(rows)
 
 
 def main():

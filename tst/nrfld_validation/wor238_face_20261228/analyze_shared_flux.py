@@ -47,7 +47,8 @@ def main():
                                            split_vs_one_max=max(partition,default=0)))
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=result[0].keys());w.writeheader();w.writerows(result)
+        w=csv.DictWriter(f,fieldnames=result[0].keys(),lineterminator='\n')
+        w.writeheader();w.writerows(result)
     for r in result:
         if r['quantity'] in ('mass','radiation_transport') and r['rank_type']=='all':
             print(r['method'],r['layout'],r['axis'],r['quantity'],r['pair_count'],

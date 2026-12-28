@@ -335,9 +335,10 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   wor238_profile=pin->GetOrAddString("problem","wor238_profile","sin");
   wor238_center=pin->GetOrAddReal("problem","wor238_center",0.4);
   wor238_width=pin->GetOrAddReal("problem","wor238_width",0.08);
-  if (wor238_trial && wor238_profile!="sin" && wor238_profile!="gaussian") {
+  if (wor238_trial && wor238_profile!="sin" && wor238_profile!="gaussian"
+      && wor238_profile!="oblique_gaussian") {
     std::stringstream msg;
-    msg << "WOR-238 profile must be sin or gaussian";
+    msg << "WOR-238 profile must be sin, gaussian, or oblique_gaussian";
     ATHENA_ERROR(msg);
   }
   initial_erad_temperature_factor =
@@ -574,6 +575,10 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
             Real shape=std::sin(2.0*M_PI*(wor238_kx*xn+wor238_ky*yn)+wor238_phase);
             if (wor238_profile=="gaussian") {
               const Real dist=std::remainder(xn-wor238_center,1.0);
+              shape=std::exp(-0.5*SQR(dist/wor238_width));
+            } else if (wor238_profile=="oblique_gaussian") {
+              const Real dist=std::remainder(
+                  wor238_kx*xn+wor238_ky*yn-wor238_center,1.0);
               shape=std::exp(-0.5*SQR(dist/wor238_width));
             }
             avg+=0.25*weights[a]*weights[b]*std::exp(wor238_amplitude*shape);

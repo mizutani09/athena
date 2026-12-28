@@ -3,3 +3,6 @@ actual_frozen_ppm_runs/
 actual_frozen_flux_runs/
 incorrect_relative_path_trial/
 evolved_runs/
+evolved_oblique_runs/
+evolved_oblique_full_runs/
+evolved_oblique_short_runs/

@@ -80,7 +80,7 @@ def main():
                                                 other_rank_pairs=len(other_rank)))
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('w',newline='') as f:
-        writer=csv.DictWriter(f,fieldnames=summary[0].keys())
+        writer=csv.DictWriter(f,fieldnames=summary[0].keys(),lineterminator='\n')
         writer.writeheader(); writer.writerows(summary)
     print(f'wrote {len(summary)} summary rows: {args.output}')
     for r in summary:
