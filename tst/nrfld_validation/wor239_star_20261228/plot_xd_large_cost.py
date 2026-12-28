@@ -14,6 +14,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('csv', type=Path)
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--case-label', help='Label to use instead of grid and amplitude')
     args = p.parse_args()
     groups = defaultdict(list)
     for row in csv.DictReader(args.csv.open()):
@@ -33,8 +34,11 @@ def main():
             riemann, flux_other = ms('riemann_seconds'), ms('flux_other_seconds')
             data.append([riemann, flux_other, explicit-riemann-flux_other,
                          fld, wall-explicit-fld])
-            labels.append(f'{rows[0]["nx1"]}×{rows[0]["nx2"]}×{rows[0]["nx3"]}, '
-                          f'a={rows[0]["amplitude"]}: {mode}')
+            if args.case_label:
+                labels.append(f'{args.case_label}: {mode}')
+            else:
+                labels.append(f'{rows[0]["nx1"]}×{rows[0]["nx2"]}×{rows[0]["nx3"]}, '
+                              f'a={rows[0]["amplitude"]}: {mode}')
     values = np.asarray(data)
     fig, ax = plt.subplots(figsize=(9, 4.2))
     names = ['Riemann', 'other flux', 'other explicit', 'implicit FLD', 'remaining']

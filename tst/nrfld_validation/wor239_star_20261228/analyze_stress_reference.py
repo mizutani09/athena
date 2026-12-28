@@ -10,7 +10,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 
 
-def state(n, mode, low_root=None, high_root=None, highest_n=2048):
+def state(n, mode, low_root=None, high_root=None, highest_n=2048,
+          expected_time=.001):
     if low_root is None:
         folder = HERE / f'stress_ref_n{n}' / mode
         path = folder / f'wor239_shock_{mode}.prim_x_slice.00001.athdf'
@@ -23,7 +24,7 @@ def state(n, mode, low_root=None, high_root=None, highest_n=2048):
                                     for b in range(len(h['x1v']))], axis=1)
         order = np.argsort(x)
         x, primitive = x[order], primitive[:, order]
-        assert len(x) == n and abs(float(h.attrs['Time'])-.001) < 1e-15
+        assert len(x) == n and abs(float(h.attrs['Time'])-expected_time) < 1e-15
     rho, pressure, u, er = primitive[0], primitive[1], primitive[2], primitive[5]
     conserved = np.array([rho, rho*u,
                           pressure/(5.0/3.0-1.0)+.5*rho*u*u, er])
@@ -35,6 +36,8 @@ def main():
     parser.add_argument('--low-root', type=Path)
     parser.add_argument('--high-root', type=Path)
     parser.add_argument('--n-start', type=int, default=512)
+    parser.add_argument('--levels', type=int, default=3)
+    parser.add_argument('--time', type=float, default=.001)
     parser.add_argument('--output', type=Path,
                         default=HERE/'stress_reference_convergence.csv')
     parser.add_argument('--profiles', type=Path,
@@ -42,8 +45,11 @@ def main():
     args = parser.parse_args()
     if (args.low_root is None) != (args.high_root is None):
         parser.error('--low-root and --high-root must be supplied together')
-    ns = (args.n_start, 2*args.n_start, 4*args.n_start)
-    data = {(n, mode): state(n, mode, args.low_root, args.high_root, ns[-1])
+    if args.levels < 2:
+        parser.error('--levels must be at least 2')
+    ns = tuple(args.n_start*2**i for i in range(args.levels))
+    data = {(n, mode): state(n, mode, args.low_root, args.high_root, ns[-1],
+                            args.time)
             for n in ns for mode in 'BC'}
     if args.profiles:
         np.savez_compressed(args.profiles, **{

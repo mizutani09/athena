@@ -3,6 +3,7 @@
 import argparse
 import csv
 import itertools
+import random
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -33,9 +34,15 @@ def main():
             assert b['measured_steps'] == c['measured_steps']
             paired_percent.append(100*(float(c['wall_seconds'])/
                                        float(b['wall_seconds'])-1))
-        bootstrap = sorted(statistics.median(sample)
-                           for sample in itertools.product(paired_percent,
-                                                           repeat=len(paired_percent)))
+        if len(paired_percent) <= 6:
+            bootstrap = sorted(statistics.median(sample)
+                               for sample in itertools.product(
+                                   paired_percent, repeat=len(paired_percent)))
+        else:
+            rng = random.Random(239)
+            bootstrap = sorted(statistics.median(
+                rng.choices(paired_percent, k=len(paired_percent)))
+                for _ in range(20000))
         def percentile(p):
             return bootstrap[round(p*(len(bootstrap)-1))]
         entry = dict(nx1=nx1, nx2=nx2, nx3=nx3, amplitude=amp,
@@ -57,7 +64,7 @@ def main():
                     float(row[name])/int(row['measured_steps']) for row in subset)
         result.append(entry)
     with args.output.open('w', newline='') as out:
-        writer = csv.DictWriter(out, result[0].keys())
+        writer = csv.DictWriter(out, result[0].keys(), lineterminator='\n')
         writer.writeheader()
         writer.writerows(result)
 
