@@ -36,7 +36,6 @@ else
   make -j16 > "$root/build.log" 2>&1
   sha256sum bin/athena > "$root/binary.sha256"
 fi
-bin/athena -c > "$root/binary_config.txt"
 ldd bin/athena | grep -E 'libmpi|libhdf5' > "$root/binary_libraries.txt"
 grep -q '/oneapi/mpi/' "$root/binary_libraries.txt"
 
