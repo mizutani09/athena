@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "returncode": 0,
+  "binary_sha256": "56c45e6b39470256de772c0566b7ac9ba2ca3b2c881bf1221a4dfb8c146384e8",
+  "input_sha256": "cf644332295fd9fe0da2aacecf5eb4963baba97f998f8c001ae47280271c7cbd",
+  "min_rho": 0.9995785548903484,
+  "min_pressure": 0.24943386300000003,
+  "min_Er": 0.061282170000000004
+}
