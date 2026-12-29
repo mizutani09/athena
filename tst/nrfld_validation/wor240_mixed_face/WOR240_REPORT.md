@@ -289,6 +289,18 @@ example demonstrates that a local face ratio can overshoot both neighboring
 cell ratios even when global conservation remains excellent. This is a
 discretization limitation, not a conservation violation.
 
+The published Mach 2/5 radiative-shock PGen assigns spatially constant
+inverse-length P and R, and the shock-tube PGen also assigns constant
+inverse-length P and R; their face ratio does not exercise this variable-
+opacity discrepancy. The first-core input enables mixed-frame terms and a
+tabulated opacity, and the convection input uses an opacity table with the
+default mixed-frame terms. Those applications can encounter varying P/R and
+R across faces. This experiment did not replay their saved physical states,
+so it cannot bound their local mixed-work discrepancy or establish that all
+published figure values are insensitive. A source-level sensitivity replay
+on representative saved states would be the next targeted check before
+claiming physical adequacy for such interfaces.
+
 The prescribed opacity is diagnostic. The 3D meshes vary along x only;
 y/z call sites were audited but do not receive an independent directional
 stress test here. AMR is fixed two-level refinement, without dynamic regrid.
