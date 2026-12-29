@@ -34,6 +34,7 @@
 #include "../bvals/bvals.hpp"
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
+#include "../field/field.hpp"
 #include "../fld/fld.hpp"
 #include "../hydro/hydro.hpp"
 #include "../hydro/srcterms/hydro_srcterms.hpp"
@@ -67,6 +68,8 @@ namespace {
   Real egas0_L, egas0_R;
   Real Er0_L, Er0_R;
   Real sigma_P, sigma_R;
+  Real wor247_opacity_jump_x=2.0;
+  Real wor247_opacity_jump_factor=1.0;
   Real wor239_fixed_dt = -1.0;
   Real Wor239FixedStep(MeshBlock*) { return wor239_fixed_dt; }
   int rk_cycle;
@@ -382,7 +385,9 @@ void ConstantOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
 #pragma omp simd
       for(int i=il; i<=iu; ++i) {
         prfld->sigma_p(k,j,i) = sigma_P;
-        prfld->sigma_r(k,j,i) = sigma_R;
+        const bool beyond=CoordAt(pmb->pcoord,i,j,k)>=wor247_opacity_jump_x;
+        prfld->sigma_r(k,j,i) = sigma_R*(beyond
+            ? wor247_opacity_jump_factor : 1.0);
       }
     }
   }
@@ -480,6 +485,15 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   // Real const_opasity = pin->GetReal("fld", "const_opacity");
   sigma_P = pin->GetReal("fld", "const_opacity_P") * (leng_unit);
   sigma_R = pin->GetReal("fld", "const_opacity_R") * (leng_unit);
+  wor247_opacity_jump_x=pin->GetOrAddReal(
+      "problem", "wor247_opacity_jump_x", 2.0);
+  wor247_opacity_jump_factor=pin->GetOrAddReal(
+      "problem", "wor247_opacity_jump_factor", 1.0);
+  if (!(wor247_opacity_jump_factor>0.0)) {
+    std::stringstream msg;
+    msg << "wor247_opacity_jump_factor must be positive";
+    ATHENA_ERROR(msg);
+  }
   Real c_ph_dim = 2.99792458e10; // speed of light in cm s^-1
   Real c_ph_sim = c_ph_dim/(leng_unit/time_unit);
   // Real mfp_sim = 1.0/(const_opasity*rho_unit)/leng_unit;
@@ -659,6 +673,23 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 
   int mom = (dir == 1) ? IM1 : (dir == 2) ? IM2 : IM3;
   Real x_mid = 0.5*(MeshMin(pmy_mesh) + MeshMax(pmy_mesh));
+  const Real wor247_b1=pin->GetOrAddReal("problem", "wor247_b1", 0.0);
+  const Real wor247_b2=pin->GetOrAddReal("problem", "wor247_b2", 0.0);
+  const Real wor247_b3=pin->GetOrAddReal("problem", "wor247_b3", 0.0);
+  if (MAGNETIC_FIELDS_ENABLED) {
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie+1; ++i)
+          pfield->b.x1f(k,j,i)=wor247_b1;
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je+1; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x2f(k,j,i)=wor247_b2;
+    for (int k=ks; k<=ke+1; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x3f(k,j,i)=wor247_b3;
+  }
 
   for(int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
@@ -672,6 +703,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           phydro->u(mom,k,j,i) = rho0_L*v0_L;
           if (NON_BAROTROPIC_EOS)
             phydro->u(IEN,k,j,i) = egas0_L + 0.5*rho0_L*v0_L*v0_L;
+          if (NON_BAROTROPIC_EOS && MAGNETIC_FIELDS_ENABLED)
+            phydro->u(IEN,k,j,i) += 0.5*(SQR(wor247_b1)+SQR(wor247_b2)
+                                             +SQR(wor247_b3));
 
           // for FLD
           prfld->u_gas(k,j,i) = egas0_L;
@@ -684,6 +718,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           phydro->u(mom,k,j,i) = rho0_R*v0_R;
           if (NON_BAROTROPIC_EOS)
             phydro->u(IEN,k,j,i) = egas0_R + 0.5*rho0_R*v0_R*v0_R;
+          if (NON_BAROTROPIC_EOS && MAGNETIC_FIELDS_ENABLED)
+            phydro->u(IEN,k,j,i) += 0.5*(SQR(wor247_b1)+SQR(wor247_b2)
+                                             +SQR(wor247_b3));
 
           // for FLD
           prfld->u_gas(k,j,i) = egas0_R;

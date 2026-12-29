@@ -41,10 +41,16 @@ void ReconstructX3(Reconstruction *precon, int order, int k, int j, int il, int 
 
 RadFLD::ClosureValues RequireClosure(const Real gradient, const Real opacity,
                                      const Real erad, const bool fixed,
+                                     const Real diagnostic_r0,
                                      const char *context, const int k,
                                      const int j, const int i) {
-  const RadFLD::ClosureValues closure =
+  RadFLD::ClosureValues closure =
       RadFLD::EvaluateClosure(gradient, opacity, erad, fixed);
+  if (closure.valid && diagnostic_r0 >= 0.0) {
+    closure.lambda = RadFLD::FluxLimiter(diagnostic_r0, false);
+    closure.lambda_r = diagnostic_r0*closure.lambda;
+    closure.chi = closure.lambda + closure.lambda_r*closure.lambda_r;
+  }
   if (!closure.valid) {
     std::stringstream msg;
     msg << "### FATAL ERROR in FLD closure at " << context
@@ -112,7 +118,8 @@ void FLD::CalculateRadiationFaceStates(const int order) {
         const Real erad = u_rad(k, j, i);
         const Real sigma = sigma_r(k, j, i);
         const RadFLD::ClosureValues closure = RequireClosure(
-            grad, sigma, erad, fixed_flux_limiter, "CalculateRadiationFaceStates",
+            grad, sigma, erad, fixed_flux_limiter, wor247_fixed_r0,
+            "CalculateRadiationFaceStates",
             k, j, i);
         const Real lambda = closure.lambda;
         const Real chi = closure.chi;
@@ -216,11 +223,12 @@ Real FLD::RadiationSoundSpeedSquared(int k, int j, int i, int dir) const {
   const Real grad = std::hypot(gx, std::hypot(gy, gz));
   const Real erad = u_rad(k,j,i);
   const RadFLD::ClosureValues closure = RequireClosure(
-      grad, sigma_r(k,j,i), erad, fixed_flux_limiter,
+      grad, sigma_r(k,j,i), erad, fixed_flux_limiter, wor247_fixed_r0,
       "RadiationSoundSpeedSquared", k, j, i);
   const Real lambda = closure.lambda;
   (void)dir;
-  const Real p = std::max(lambda*erad, Real(0));
   const Real rho = std::max(pmb->phydro->w(IDN,k,j,i), static_cast<Real>(TINY_NUMBER));
-  return std::max(lambda, Real(0))*(erad+p)/rho;
+  const Real alpha=0.5*(3.0-closure.chi);
+  return std::max(lambda, Real(0))*RadFLD::RadiationWaveFactor(
+      radiation_star_mode,lambda,alpha)*erad/rho;
 }

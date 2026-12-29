@@ -1,0 +1,13 @@
+mode,field,linf,l1
+C1,rho,0.0,0.0
+C1,pressure,0.0,0.0
+C1,velocity,0.0,0.0
+C1,Er,0.0,0.0
+C2,rho,0.0,0.0
+C2,pressure,0.0,0.0
+C2,velocity,0.0,0.0
+C2,Er,0.0,0.0
+C3,rho,0.0,0.0
+C3,pressure,0.0,0.0
+C3,velocity,0.0,0.0
+C3,Er,0.0,0.0

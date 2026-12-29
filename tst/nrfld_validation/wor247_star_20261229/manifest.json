@@ -1,0 +1,60 @@
+{
+  "task": "WOR-247",
+  "diagnostic_branch": "codex/wor247-star-exponent-speed-20261229",
+  "parent_commit": "37fa3b683fe2221a8bc0a89c01c79f67626b82e8",
+  "publication_ancestor_commit": "54494e9ee31c8abf87e2a7b9429748516383dd5d",
+  "publication_ancestor_src_tree": "62db17d416cd7f2e733b134d95f939a7c33746cf",
+  "diagnostic_src_tree": "78d972af85546e22a9ba4abaade5aa917a607232",
+  "precision": "double; HDF5 double",
+  "compiler": "mpicxx -O3 -std=c++11",
+  "builds": {
+    "nrfld_sound_hllc": {
+      "configure": "python3 configure.py --prob=nrfld_sound --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi --flux=hllc",
+      "athena_sha256": "9b815bb8194e82717bd2244aafebafc7cd5b6fd9e546af6f26a461a2f16069b2"
+    },
+    "nrfld_shock_tube_hllc": {
+      "configure": "python3 configure.py --prob=nrfld_shock_tube --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi --flux=hllc",
+      "athena_sha256": "96f12d83c08922cf7b33a982d2d055481515b39e0573819a5b4fb2c6bd6aff9d"
+    },
+    "nrfld_shock_tube_hlld": {
+      "configure": "python3 configure.py --prob=nrfld_shock_tube --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi -b --flux=hlld_fld",
+      "athena_sha256": "3e63bd4343a84d2b2cf92103b5edaf1264bec0e759d1451995001bbbda67ee3b"
+    },
+    "nrfld_advect_radiation_pulse_hllc": {
+      "configure": "python3 configure.py --prob=nrfld_advect_radiation_pulse --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi --flux=hllc",
+      "athena_sha256": "82f5128ebc7cc3fe812d987debc790c6d0e62be28461b4c82a362861ecf89f9c"
+    }
+  },
+  "run_counts": {
+    "fixed_eigenwaves": 168,
+    "variable_limiter_hd": 75,
+    "adaptive_cfl_hd": 12,
+    "finite_field_hlld": 6,
+    "three_dimensional_oblique": 9,
+    "paired_performance_launches": 15
+  },
+  "data": {
+    "fixed": "fixed_results.csv",
+    "frozen_characteristics": "frozen_characteristics.csv",
+    "fourier": "fourier_spectral_radius.csv",
+    "fourier_final_binary_check": "fourier_repro_check.csv",
+    "fourier_long": "fourier_long_validation.csv",
+    "variable": "variable_results.csv",
+    "variable_pairwise_and_refinement": "variable_comparison.csv",
+    "initial_contact_face_ratios": "face_ratio_control.csv",
+    "variable_profiles": "variable_profiles.csv.gz",
+    "adaptive": "adaptive_results.csv",
+    "mhd": "mhd_results.csv",
+    "oblique": "oblique_results.csv",
+    "oblique_pairwise_and_refinement": "oblique_comparison.csv",
+    "oblique_cell_average_fields": [
+      "oblique_fields_N16.npz",
+      "oblique_fields_N32.npz",
+      "oblique_fields_N64.npz"
+    ],
+    "command_and_input_hashes": "command_manifest.csv.gz",
+    "validation": "validation_summary.json"
+  },
+  "raw_local_only": "raw/ contains per-run HDF5, full stdout logs, input.in, and command.json; it is excluded from Git because of size. The scripts and compact data regenerate the figures and runs.",
+  "notes": "The fixed eigenwaves, complete variable-limiter HD suite, adaptive-CFL controls, paired performance launches, three-dimensional pulse, and finite-B HLLD runs used the listed exact final binaries. Some exploratory Fourier scans preceded the final diagnostic PGen addition; the solver algebra was unchanged and representative matrices were checked again on the listed final sound binary."
+}

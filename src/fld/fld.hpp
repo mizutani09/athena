@@ -59,12 +59,15 @@ namespace RadFLD {
   // reason: 0=valid (or A), 1=invalid density ratio, 2=nonpositive B/C state,
   // 3=nonfinite B/C state. Every failure returns the original upwind E_r.
   struct StarEnergyResult { Real energy; int reason; };
+  inline Real RadiationWaveFactor(int mode, Real lambda, Real alpha) {
+    return mode == 4 ? alpha : 1.0 + lambda;
+  }
   inline StarEnergyResult RadiationStarEnergy(int mode, Real erad, Real lambda,
-                                              Real density_ratio) {
+                                              Real alpha, Real density_ratio) {
     if (mode == 0) return {erad, 0};
     if (!std::isfinite(density_ratio) || density_ratio <= 0.0)
       return {erad, 1};
-    const Real exponent = 1.0 + lambda;
+    const Real exponent = (mode >= 3) ? alpha : 1.0 + lambda;
     const Real candidate = (mode == 1)
         ? erad*(1.0 + exponent*(density_ratio - 1.0))
         : erad*std::pow(density_ratio, exponent);
@@ -261,6 +264,10 @@ class FLD {
   std::uint64_t radiation_star_invalid_ratio{0};
   std::uint64_t radiation_star_nonpositive{0};
   std::uint64_t radiation_star_nonfinite{0};
+  std::uint64_t radiation_star_transition_faces{0};
+  std::uint64_t radiation_star_transition_r001{0};
+  std::uint64_t radiation_star_transition_r01{0};
+  std::uint64_t radiation_star_transition_r1{0};
   // Radiation pressure enters the Riemann wave construction when coupled;
   // its force -lambda grad(E_r) is applied by AddExplicitSourceTerms.
   bool PressureCoupled() const {
@@ -278,6 +285,8 @@ class FLD {
         && mixed_frame_transport;
   }
   bool fixed_flux_limiter;
+  // WOR-247 diagnostic only: freeze the hyperbolic closure at a specified R.
+  Real wor247_fixed_r0{-1.0};
   bool fixed_u_rad;
   // O(v/c) mixed-frame energy exchange: -lambda*v.grad(Er) is explicit;
   // q*v.grad(Er) is included in the implicit gas/radiation solve.

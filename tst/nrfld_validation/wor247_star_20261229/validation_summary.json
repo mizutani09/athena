@@ -1,0 +1,26 @@
+{
+  "fixed_runs": 168,
+  "variable_runs": 75,
+  "adaptive_runs": 12,
+  "mhd_runs": 6,
+  "oblique_transition_runs": 9,
+  "partition_field_checks": 12,
+  "variable_cases": {
+    "transition": 15,
+    "streaming": 9,
+    "opacity_jump": 9,
+    "expansion": 6,
+    "contrast": 6,
+    "thermal": 6,
+    "thermal_stiff": 3,
+    "moving_no_diffusion": 6,
+    "moving_diffusive": 6,
+    "contact_transition": 9
+  },
+  "max_fixed_mass_rel": 1.6653345369377348e-15,
+  "max_fixed_energy_rel": 7.598946803852435e-16,
+  "max_oblique_mass_rel": 1.1183461436966468e-16,
+  "max_oblique_energy_rel": 1.9861447173143024e-16,
+  "all_positive": true,
+  "no_reported_solver_failure": true
+}

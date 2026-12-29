@@ -68,9 +68,12 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
 #if NRMGFLD_ENABLED
   int bad_rad_flux=0;
   int star_attempts=0, star_invalid=0, star_nonpositive=0, star_nonfinite=0;
+  int transition_faces=0, transition_r001=0, transition_r01=0,
+      transition_r1=0;
 #pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf) \
     reduction(|:bad_rad_flux) \
-    reduction(+:star_attempts,star_invalid,star_nonpositive,star_nonfinite)
+    reduction(+:star_attempts,star_invalid,star_nonpositive,star_nonfinite, \
+                transition_faces,transition_r001,transition_r01,transition_r1)
 #else
 #pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf)
 #endif
@@ -156,9 +159,11 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       const Real etr=eir+ker+(face_coupled ? err : 0.0);
       const Real cgl=peos->SoundSpeed(wli), cgr=peos->SoundSpeed(wri);
       const Real cl=std::sqrt(SQR(cgl)+(face_coupled
-                              ? laml*(erl+prl)/wli[IDN] : 0.0));
+          ? laml*RadFLD::RadiationWaveFactor(pfld->radiation_star_mode,
+                                             laml,arl)*erl/wli[IDN] : 0.0));
       const Real cr=std::sqrt(SQR(cgr)+(face_coupled
-                              ? lamr*(err+prr)/wri[IDN] : 0.0));
+          ? lamr*RadFLD::RadiationWaveFactor(pfld->radiation_star_mode,
+                                             lamr,arr)*err/wri[IDN] : 0.0));
       const Real rhoa=0.5*(wli[IDN]+wri[IDN]), ca=0.5*(cl+cr);
       const Real pmid=0.5*(ptl+ptr+(wli[IVX]-wri[IVX])*rhoa*ca);
       const Real umid=0.5*(wli[IVX]+wri[IVX]+(ptl-ptr)/(rhoa*ca));
@@ -229,8 +234,17 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
             && std::abs(den)>32.0*std::numeric_limits<Real>::epsilon()*scale)
             ? (outer-velocity)/den
             : std::numeric_limits<Real>::quiet_NaN();
+        if (pfld->radiation_star_diagnostics
+            && lambdag >= RadFLD::FluxLimiter(20.0,false)
+            && lambdag <= RadFLD::FluxLimiter(5.0,false)) {
+          ++transition_faces;
+          const Real departure=std::abs(ratio-1.0);
+          transition_r001+=(departure>=1.e-3);
+          transition_r01+=(departure>=1.e-2);
+          transition_r1+=(departure>=1.e-1);
+        }
         const auto result=RadFLD::RadiationStarEnergy(
-            pfld->radiation_star_mode,erg,lambdag,ratio);
+            pfld->radiation_star_mode,erg,lambdag,ag,ratio);
         erg=result.energy;
         star_invalid+=(result.reason==1);
         star_nonpositive+=(result.reason==2);
@@ -303,8 +317,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
                                : peos->GetGamma()*wli[IPR];
     const Real agr=GENERAL_EOS ? peos->AsqFromRhoP(wri[IDN],wri[IPR])*wri[IDN]
                                : peos->GetGamma()*wri[IPR];
-    const Real asl=agl+(face_coupled ? laml*(erl+prl) : 0.0);
-    const Real asr=agr+(face_coupled ? lamr*(err+prr) : 0.0);
+    const Real asl=agl+(face_coupled ? laml*RadFLD::RadiationWaveFactor(
+        pfld->radiation_star_mode,laml,arl)*erl : 0.0);
+    const Real asr=agr+(face_coupled ? lamr*RadFLD::RadiationWaveFactor(
+        pfld->radiation_star_mode,lamr,arr)*err : 0.0);
     const Real btl=SQR(wli[IBY])+SQR(wli[IBZ]);
     const Real btr=SQR(wri[IBY])+SQR(wri[IBZ]);
     const Real ql=SQR(bxi)+btl+asl, qr=SQR(bxi)+btr+asr;
@@ -592,9 +608,18 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     if (pfld->radiation_star_mode != 0 && spd[0] < 0.0 && spd[4] > 0.0
         && active_rad_face) {
       ++star_attempts;
+      const Real ratio=left ? star_ratio_l : star_ratio_r;
+      if (pfld->radiation_star_diagnostics
+          && lambdag >= RadFLD::FluxLimiter(20.0,false)
+          && lambdag <= RadFLD::FluxLimiter(5.0,false)) {
+        ++transition_faces;
+        const Real departure=std::abs(ratio-1.0);
+        transition_r001+=(departure>=1.e-3);
+        transition_r01+=(departure>=1.e-2);
+        transition_r1+=(departure>=1.e-1);
+      }
       const auto result=RadFLD::RadiationStarEnergy(
-          pfld->radiation_star_mode,erg,lambdag,
-          left ? star_ratio_l : star_ratio_r);
+          pfld->radiation_star_mode,erg,lambdag,ag,ratio);
       erg=result.energy;
       star_invalid+=(result.reason==1);
       star_nonpositive+=(result.reason==2);
@@ -673,6 +698,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
   pfld->radiation_star_invalid_ratio+=star_invalid;
   pfld->radiation_star_nonpositive+=star_nonpositive;
   pfld->radiation_star_nonfinite+=star_nonfinite;
+  pfld->radiation_star_transition_faces+=transition_faces;
+  pfld->radiation_star_transition_r001+=transition_r001;
+  pfld->radiation_star_transition_r01+=transition_r01;
+  pfld->radiation_star_transition_r1+=transition_r1;
 #endif
   return;
 }

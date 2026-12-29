@@ -182,9 +182,12 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
   if (radiation_star_state == "A") radiation_star_mode = 0;
   else if (radiation_star_state == "B") radiation_star_mode = 1;
   else if (radiation_star_state == "C") radiation_star_mode = 2;
+  else if (radiation_star_state == "C1") radiation_star_mode = 2;
+  else if (radiation_star_state == "C2") radiation_star_mode = 3;
+  else if (radiation_star_state == "C3") radiation_star_mode = 4;
   else {
     std::stringstream msg;
-    msg << "fld/radiation_star_state must be A, B, or C";
+    msg << "fld/radiation_star_state must be A, B, C, C1, C2, or C3";
     ATHENA_ERROR(msg);
   }
   if (radiation_star_mode != 0 && std::string(RIEMANN_SOLVER) != "hllc_fld"
@@ -212,6 +215,15 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
     ATHENA_ERROR(msg);
   }
   fixed_flux_limiter = pin->GetOrAddBoolean("fld", "fixed_flux_limiter", false);
+  wor247_fixed_r0 = pin->GetOrAddReal("fld", "wor247_fixed_r0", -1.0);
+  if (wor247_fixed_r0 >= 0.0 && (!fixed_flux_limiter
+      || !pin->GetOrAddBoolean("fld", "cut_diff", false)
+      || std::string(PROBLEM_GENERATOR) != "nrfld_sound")) {
+    std::stringstream msg;
+    msg << "fld/wor247_fixed_r0 requires fixed_flux_limiter=true, "
+        << "cut_diff=true, and nrfld_sound";
+    ATHENA_ERROR(msg);
+  }
   stage_diagnostics_ = pin->GetOrAddBoolean("fld", "stage_diagnostics", false);
   if (stage_diagnostics_) {
     stage_diagnostic_interval_ = pin->GetOrAddInteger(
@@ -663,7 +675,11 @@ FLD::~FLD() {
               << " attempts=" << radiation_star_attempts
               << " invalid_ratio=" << radiation_star_invalid_ratio
               << " nonpositive=" << radiation_star_nonpositive
-              << " nonfinite=" << radiation_star_nonfinite << std::endl;
+              << " nonfinite=" << radiation_star_nonfinite
+              << " R5_20=" << radiation_star_transition_faces
+              << " R5_20_r001=" << radiation_star_transition_r001
+              << " R5_20_r01=" << radiation_star_transition_r01
+              << " R5_20_r1=" << radiation_star_transition_r1 << std::endl;
   }
 }
 
