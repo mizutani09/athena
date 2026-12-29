@@ -34,4 +34,11 @@ for n in range(6,11):
 shas={read("thin01",policy,"0.0001",6)["binary_sha256"] for policy in
       ("fixed20_500","fixed50_500","auto20to50_500","sticky20to50_500")}
 assert len(shas)==1
+for suffix in ("","_np4","_noreuse"):
+    p=root/f"thin01_sticky20to50_500_t0.0001_r12{suffix}"/"result.json"
+    final=json.loads(p.read_text())
+    assert final["completed"] and final["trigger_count"]==1
+    assert final["max_true_relative_residual"]<1e-8
+    assert not any(final[k] for k in ("inexact_accept","precision_floor_accept",
+                                     "roundoff_accepted","newton_failed"))
 print("WOR-245 archived result checks passed; common binary",shas.pop())

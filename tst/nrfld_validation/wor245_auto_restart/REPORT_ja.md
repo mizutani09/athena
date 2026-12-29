@@ -8,6 +8,8 @@ WOR-238の薄い拡散支配の停滞は、真残差で検出してrestart幅20�
 
 独立worktree `codex/wor245-auto-restart-20261229`。WOR-238でDを選択した親commit `9ab5e64c4ee6455ee0632b02d96424ab8aa51a14`、元の`src/` tree `9449fe7c72085ede5af0de83c055359066720f80`から作成した。変更はFGMRES診断用の環境変数と記録、再現scriptのみ。報告表の対照計算は同一診断binary SHA-256 `e0322788234c82485861a679642788dbe4123b9381001926f3264266e62c4672`で実施した。WOR-238 input SHA-256 `b8db8e37f0e935b9a10117b7c69800f2855f7c665b4c7e4e6afa15b329c5f6b1`。初期pilotの別binaryによるrunはraw一覧に残すが性能集計から除外した。
 
+測定時sourceはcommit `13889c689d049960056e52cfb0d132f251b502f7`、`src/` tree `4607535e7a3fc0815276a97cf45e8e7c13f6c52c`。後続のMeshBlock構成変更でworkspaceを作り直す場合に、保持したrestart幅まで確保する安全修正を加えた最終診断候補はcommit `7d3929408b9db25e9444d7b02cf1dc1e0dafbe8b`、`src/` tree `5f164a7277832024d23d5216b8d6031eda4e3dfc`、binary SHA-256 `7ef5ce87c61fdbc00c06f499f9af0beecb94f6186c0b524c9d68d9765a208a31`。最終binaryで正常・難条件、2/4 rank、basis再利用あり/なしを再実行し、難条件の最終保存場は測定時binaryとbitwise一致した。安全修正後の動的regrid自体は未試験であり、既定化を保留する理由の一つである。
+
 2 MPI rank、16³ MeshBlock、RK/物理設定、MG V-cycle 1回、真の線形相対残差目標`1e-8`、Newton閾値`1e-10`、CFL`0.002`を共通とした。通常は32×16×16で一様に近いopacity、難条件1は64×32×32で右側opacity×0.1、難条件2は32×16×16で×0.001、限界試験は×0.0001。初期輻射場は斜めGaussian、可変flux limiter。`run_matrix.py`は各runの全CLI上書きと環境変数を`result.json`へ保存する。同一初期`user_out_var`配列は固定20、固定50、保持型自動方式の間でbitwise一致した。最初のSchur系の係数、右辺、初期値、前処理も、restart方針以外で変えていない。
 
 自動方式は各restart境界で**独立に再計算済みの真残差** `||b-Ax||₂/||b||₂` を用い、連続2回の減少率 `r_new/r_old >= 0.98` で幅を20→50へ一度だけ拡張する。最大**総**反復数500と目標`1e-8`は変えない。切替時は同じ線形系の現在の補正`x`から続行し、失敗した物理timestepを受理しない。分岐はMPI全rank共通の残差normに依存する。2 rankと4 rankで完走し、最終`Erad`の相対L1差は`1.15e-14`。WOR-245診断binaryでは`ATHENA_WOR245_AUTO_RESTART=50`を明示した時だけ有効である。`ATHENA_WOR245_STICKY_AUTO_RESTART=1`で後続solveに幅50を保持する。
@@ -50,3 +52,13 @@ restart幅の余裕は条件依存である。×0.1の短時間試験では固�
 固定50/500はWOR-238の既知の2条件を再現性よく救済する。保持型自動は、正常問題では小さなbasisのまま、難しい問題だけ救済する手段になり得る。しかし同一run内で一度でも拡張すればピークメモリは固定50と同等となり、線形未収束やNewton停止を保証しない。20→40の境界的な不成功もあり、検出閾値と拡張幅の選択には別問題での検証が要る。従って今回の結果だけでproduction defaultへ導入しない。必要な既知問題には入力の`nrfld/fgmres_restart=50`と`nrfld/linear_max_iterations=500`を明示する。自動化する場合は、全rank判定、総反復上限、真残差判定、例外的受理なし、workspaceの保持・破棄方針を仕様化して別途レビューする。
 
 raw logs/HDF5と各runの`result.json`は`/home/kosuke/simulation/wor245_runs_20261229/`。このディレクトリの`run_matrix.py`、`analyze.py`、`check_results.py`、`results/run_metrics.csv`、`results/repeat_summary.csv`、`results/first_solve_true_residual.csv`、`results/restart_residual_and_cost.{pdf,png}`、`results/restart_memory.{pdf,png}`が再現資料である。源コードと入力のSHA、各binaryのSHAはCSVと個別JSONに記録した。
+
+再現例（repository rootで実行）：
+
+```bash
+python3 configure.py --prob=nrfld_advect_radiation_pulse --eos=adiabatic -nrmgfld -hdf5 -h5double -mpi --hdf5_path=/usr/lib/x86_64-linux-gnu/hdf5/openmpi
+make -j10
+python3 tst/nrfld_validation/wor245_auto_restart/run_matrix.py --case thin01 --policy sticky20to50_500 --tlim 0.0001 --repeat 13 --trace
+python3 tst/nrfld_validation/wor245_auto_restart/analyze.py
+python3 tst/nrfld_validation/wor245_auto_restart/check_results.py
+```
