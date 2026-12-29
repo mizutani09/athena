@@ -206,6 +206,14 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
     msg << "direct-face D closure currently requires Cartesian coordinates";
     ATHENA_ERROR(msg);
   }
+  if (explicit_face_closure_mode == 1
+      && (pmb->block_size.x1rat != 1.0
+          || pmb->block_size.x2rat != 1.0
+          || pmb->block_size.x3rat != 1.0)) {
+    std::stringstream msg;
+    msg << "direct-face D closure requires uniform Cartesian spacing";
+    ATHENA_ERROR(msg);
+  }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);
   if (!std::isfinite(radiation_force_density_floor_factor_)
