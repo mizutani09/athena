@@ -91,14 +91,23 @@ def main():
     ap.add_argument("--repeat",type=int,default=0)
     ap.add_argument("--ranks",type=int,default=2)
     ap.add_argument("--trace",action="store_true")
+    ap.add_argument("--no-reuse-basis",action="store_true")
     args = ap.parse_args()
     nx1,nx2,nx3,jump,opacity = CASES[args.case]
     restart,max_iterations,auto_target = POLICIES[args.policy]
     tag = f"{args.case}_{args.policy}_t{args.tlim:g}_r{args.repeat}"
     if args.ranks != 2:tag += f"_np{args.ranks}"
+    if args.no_reuse_basis:tag += "_noreuse"
     run = ROOT/tag
     run.mkdir(parents=True,exist_ok=True)
-    cmd = ["mpirun","-np",str(args.ranks),str(BINARY),"-i",str(INPUT),"-d",str(run),
+    input_path=INPUT
+    if args.no_reuse_basis:
+        source=INPUT.read_text()
+        assert "<nrfld>" in source
+        input_path=run/"athinput.noreuse"
+        input_path.write_text(source.replace("<nrfld>",
+            "<nrfld>\nfgmres_reuse_basis = false",1))
+    cmd = ["mpirun","-np",str(args.ranks),str(BINARY),"-i",str(input_path),"-d",str(run),
            f"job/problem_id={tag}",f"mesh/nx1={nx1}",f"mesh/nx2={nx2}",
            f"mesh/nx3={nx3}","meshblock/nx1=16","meshblock/nx2=16",
            "meshblock/nx3=16","mesh/x1min=0","mesh/x1max=2",
@@ -139,10 +148,11 @@ def main():
     wall=time.monotonic()-start
     log=(run/"run.log").read_text(errors="replace")
     result=dict(tag=tag,case=args.case,policy=args.policy,tlim=args.tlim,
-                repeat=args.repeat,ranks=args.ranks,trace=args.trace,command=cmd,
+                repeat=args.repeat,ranks=args.ranks,trace=args.trace,
+                reuse_basis=not args.no_reuse_basis,command=cmd,
                 env={k:env[k] for k in env if k.startswith("ATHENA_WOR245")},
                 binary_sha256=hashlib.sha256(BINARY.read_bytes()).hexdigest(),
-                input_sha256=hashlib.sha256(INPUT.read_bytes()).hexdigest(),
+                input_sha256=hashlib.sha256(input_path.read_bytes()).hexdigest(),
                 exit_code=code,wall_s=wall,peak_rank_total_rss_kib=peak_total,
                 peak_single_rank_rss_kib=peak_single,max_observed_ranks=rank_count,
                 **parse_log(log))

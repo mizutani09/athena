@@ -45,8 +45,11 @@ void NativeFGMRESSchurLinearSolver::Solve(
       ? std::atoi(auto_restart_text) : 0;
   const bool auto_restart_enabled = auto_restart_target > fgmres_restart_
       && auto_restart_target <= fgmres_max_iterations_;
-  const bool auto_sticky = auto_restart_enabled
-      && std::getenv("ATHENA_WOR245_STICKY_AUTO_RESTART") != nullptr;
+  const char *sticky_text = std::getenv("ATHENA_WOR245_STICKY_AUTO_RESTART");
+  const bool auto_sticky = auto_restart_enabled && sticky_text != nullptr
+      && std::atoi(sticky_text) == 1;
+  const int initial_restart = auto_sticky
+      ? std::max(fgmres_restart_, wor245_sticky_restart_) : fgmres_restart_;
   const bool trace_restart = std::getenv("ATHENA_WOR245_TRACE_RESTART") != nullptr;
   const char *auto_ratio_text = std::getenv("ATHENA_WOR245_STAGNATION_RATIO");
   const Real auto_stagnation_ratio = auto_ratio_text != nullptr
@@ -153,19 +156,19 @@ void NativeFGMRESSchurLinearSolver::Solve(
   const bool cache_matches = fgmres_cache_compact_ == fgmres_compact_basis_
       && current_gids == fgmres_cache_gids_
       && (auto_restart_enabled
-          ? fgmres_v_cache_.size() >= static_cast<std::size_t>(fgmres_restart_ + 1)
-            && fgmres_z_cache_.size() >= static_cast<std::size_t>(fgmres_restart_)
+          ? fgmres_v_cache_.size() >= static_cast<std::size_t>(initial_restart + 1)
+            && fgmres_z_cache_.size() >= static_cast<std::size_t>(initial_restart)
           : fgmres_v_cache_.size() == static_cast<std::size_t>(fgmres_restart_ + 1)
             && fgmres_z_cache_.size() == static_cast<std::size_t>(fgmres_restart_));
   bool workspace_rebuilt = false;
   if (fgmres_reuse_basis_ && !cache_matches) {
     fgmres_v_cache_.clear();
     fgmres_z_cache_.clear();
-    fgmres_v_cache_.reserve(fgmres_restart_ + 1);
-    fgmres_z_cache_.reserve(fgmres_restart_);
-    for (int n = 0; n <= fgmres_restart_; ++n)
+    fgmres_v_cache_.reserve(initial_restart + 1);
+    fgmres_z_cache_.reserve(initial_restart);
+    for (int n = 0; n <= initial_restart; ++n)
       fgmres_v_cache_.emplace_back(make_vector());
-    for (int n = 0; n < fgmres_restart_; ++n)
+    for (int n = 0; n < initial_restart; ++n)
       fgmres_z_cache_.emplace_back(make_vector());
     fgmres_cache_gids_ = current_gids;
     fgmres_cache_compact_ = fgmres_compact_basis_;
@@ -174,11 +177,11 @@ void NativeFGMRESSchurLinearSolver::Solve(
   }
   std::vector<BlockVector> local_v, local_z;
   if (!fgmres_reuse_basis_) {
-    local_v.reserve(fgmres_restart_ + 1);
-    local_z.reserve(fgmres_restart_);
-    for (int n = 0; n <= fgmres_restart_; ++n)
+    local_v.reserve(initial_restart + 1);
+    local_z.reserve(initial_restart);
+    for (int n = 0; n <= initial_restart; ++n)
       local_v.emplace_back(make_vector());
-    for (int n = 0; n < fgmres_restart_; ++n)
+    for (int n = 0; n < initial_restart; ++n)
       local_z.emplace_back(make_vector());
     workspace_rebuilt = true;
   }
@@ -223,8 +226,7 @@ void NativeFGMRESSchurLinearSolver::Solve(
   bool stagnation_stop = false;
   Real previous_true_residual = relative_residual;
   Real previous_auto_true_residual = relative_residual;
-  int current_restart = auto_sticky
-      ? std::max(fgmres_restart_, wor245_sticky_restart_) : fgmres_restart_;
+  int current_restart = initial_restart;
   int stagnant_cycles = 0;
   int auto_trigger_iteration = -1;
   int restart_cycles = 0;
