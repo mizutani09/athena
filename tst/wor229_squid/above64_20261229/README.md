@@ -39,3 +39,30 @@ requires preserving the receipt and examining whether MPI start,
 initialization, the first step or shutdown was reached; do not queue a full
 trio. The 128-node gate or an 80-node intermediate is selected only after
 reviewing the 96-node outcome. No new result above 64 nodes is claimed yet.
+
+## 96-node outcome and next bounded probe
+
+Job `1969639.sqd` ran at 01:03–01:07 JST and failed the HD gate. The inner
+120-second timeout returned 124, `stdout.log` and `stderr.log` were empty,
+zero of 6,144 rank timer files were written, and no cycle marker appeared.
+The fixed input and HD binary hashes were correct; the nodefile contained
+96 distinct hosts. The shell's own start/end stamps span 128.63 seconds,
+equivalent to 3.43 node-hours at 96 nodes. The scheduler stderr also says
+`Exceeded per-req elapse time limit` after Hydra proxies remained during
+cleanup, so the four-minute request limit (6.4 node-hours) is the safer
+resource upper bound; billed points have not been independently verified.
+The Hydra `upstream closed` messages follow termination and do not by
+themselves locate the original wait. The exact receipt is
+`probe_n96_1969639_receipt.tar.gz` (SHA-256
+`c21b53a8a8aacee75788e1e63ce88ff6a594de56969e27bf4848c667dc7e245f`).
+No 96-node full job was submitted.
+
+At 10:28 JST, one 80-node gate (`1970704.sqd`, 5,120 ranks, 16×16×20
+blocks) was submitted in `SC128`. It has the same 120-second inner timeout
+and a four-minute PBS cap, at most 5.33 requested node-hours. At 10:28 JST
+its planned start was 10:45:28. No other new gate or full job was submitted.
+If it fails, preserve its receipt and consider the previously passing
+65-node/64-rank condition once before spending on any full trio. If it
+passes, first run one 80-node full trio and inspect all three variants
+before repeats or 128-node probing. The 96-node failure is evidence about
+that tested allocation and workload, not a universal node-count threshold.
