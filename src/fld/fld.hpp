@@ -56,10 +56,15 @@ namespace RadFLD {
 
   // Opt-in C1 state: smooth frozen-closure compression along the outer wave.
   // Invalid star densities leave the original contact-upwind state intact.
-  inline Real RadiationStarEnergy(Real erad, Real lambda, Real density_ratio) {
-    if (!std::isfinite(density_ratio) || density_ratio <= 0.0) return erad;
+  struct StarEnergyResult { Real energy; int reason; };
+  inline StarEnergyResult RadiationStarEnergy(Real erad, Real lambda,
+                                               Real density_ratio) {
+    if (!std::isfinite(density_ratio) || density_ratio <= 0.0)
+      return {erad, 1};
     const Real candidate = erad*std::pow(density_ratio, 1.0 + lambda);
-    return (std::isfinite(candidate) && candidate > 0.0) ? candidate : erad;
+    if (!std::isfinite(candidate)) return {erad, 3};
+    if (candidate <= 0.0) return {erad, 2};
+    return {candidate, 0};
   }
 
   // Levermore-Pomraning FLD closure shared by every radiation operator.
@@ -245,6 +250,12 @@ class FLD {
   bool radiation_pressure_in_riemann;
   // 0=existing contact-upwind state, 1=C1 power-law star state.
   int radiation_star_mode{0};
+  // Diagnostic counts over attempted star states; enabled by input.
+  bool radiation_star_diagnostics{false};
+  std::uint64_t radiation_star_attempts{0};
+  std::uint64_t radiation_star_invalid_ratio{0};
+  std::uint64_t radiation_star_nonpositive{0};
+  std::uint64_t radiation_star_nonfinite{0};
   // 0=existing reconstructed/edge-average closure, 1=direct-face D closure.
   int explicit_face_closure_mode{0};
   // Radiation pressure enters the Riemann wave construction when coupled;
@@ -264,6 +275,8 @@ class FLD {
         && mixed_frame_transport;
   }
   bool fixed_flux_limiter;
+  // Diagnostic frozen hyperbolic closure; only nrfld_sound may enable it.
+  Real wor244_fixed_r0{-1.0};
   bool fixed_u_rad;
   // O(v/c) mixed-frame energy exchange: -lambda*v.grad(Er) is explicit;
   // q*v.grad(Er) is included in the implicit gas/radiation solve.

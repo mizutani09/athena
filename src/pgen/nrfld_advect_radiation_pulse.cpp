@@ -31,6 +31,7 @@
 #include "../athena_arrays.hpp"
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
+#include "../field/field.hpp"
 #include "../fld/fld.hpp"
 #include "../globals.hpp"
 #include "../hydro/hydro.hpp"
@@ -52,8 +53,13 @@ Real rho_unit, egas_unit, leng_unit, time_unit, vel_unit, t_unit;
 Real mu, gamma_gas, gm1, igm1;
 Real t0_phys, t1_phys, rho0_phys, width_phys, v0_phys;
 Real opacity_mass_coeff_phys;
+Real wor244_b1=0.0, wor244_b2=0.0, wor244_b3=0.0;
+Real wor247_planck_factor=1.0;
 Real rgas_over_mu_phys, total_pressure0_phys;
 bool force_lambda_one_third;
+bool wor247_variable_oblique_pulse=false;
+Real wor247_pulse_fixed_dt=-1.0;
+Real Wor247PulseStep(MeshBlock*) { return wor247_pulse_fixed_dt; }
 bool static_equilibrium_2d;
 bool closed_box;
 Real initial_erad_temperature_factor;
@@ -80,6 +86,29 @@ Real HistoryClosedBoxMass(MeshBlock *pmb, int iout) {
     }
   }
   return total * rho_unit * std::pow(leng_unit, 3);
+}
+
+Real HistoryDivBMax(MeshBlock *pmb, int iout) {
+  (void)iout;
+#if MAGNETIC_FIELDS_ENABLED
+  Real out=0.0;
+  for (int k=pmb->ks; k<=pmb->ke; ++k)
+    for (int j=pmb->js; j<=pmb->je; ++j)
+      for (int i=pmb->is; i<=pmb->ie; ++i) {
+        Real div=(pmb->pfield->b.x1f(k,j,i+1)-pmb->pfield->b.x1f(k,j,i))
+            /pmb->pcoord->dx1f(i);
+        if (pmb->pmy_mesh->f2)
+          div+=(pmb->pfield->b.x2f(k,j+1,i)-pmb->pfield->b.x2f(k,j,i))
+              /pmb->pcoord->dx2f(j);
+        if (pmb->pmy_mesh->f3)
+          div+=(pmb->pfield->b.x3f(k+1,j,i)-pmb->pfield->b.x3f(k,j,i))
+              /pmb->pcoord->dx3f(k);
+        out=std::max(out,std::abs(div));
+      }
+  return out;
+#else
+  return 0.0;
+#endif
 }
 
 Real HistoryClosedBoxEnergy(MeshBlock *pmb, int iout) {
@@ -296,7 +325,7 @@ void AdvectPulseOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld, AthenaArray<Re
         // This NR-FLD implementation expects inverse-length coefficients in code
         // units, so sigma = (kappa_mass * rho_phys) * leng_unit.
         Real sigma_code = opacity_mass_coeff_phys * rho_phys * leng_unit;
-        prfld->sigma_p(k, j, i) = sigma_code;
+        prfld->sigma_p(k, j, i) = wor247_planck_factor*sigma_code;
         prfld->sigma_r(k, j, i) = std::max(sigma_code, TINY_NUMBER);
       }
     }
@@ -319,6 +348,12 @@ void GlobalMax(Real &val) {
 }  // namespace
 
 void Mesh::InitUserMeshData(ParameterInput *pin) {
+  wor247_variable_oblique_pulse = pin->GetOrAddBoolean(
+      "problem", "wor247_variable_oblique_pulse", false);
+  wor247_pulse_fixed_dt=pin->GetOrAddReal(
+      "problem", "wor247_pulse_fixed_dt", -1.0);
+  if (wor247_pulse_fixed_dt>0.0)
+    EnrollUserTimeStepFunction(Wor247PulseStep);
   const std::string problem_type =
       pin->GetOrAddString("problem", "problem_type", "advecting_pulse_1d");
   static_equilibrium_2d = problem_type == "static_equilibrium_2d";
@@ -349,7 +384,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
         << "only_rad must be false for the advecting radiation pulse test.";
     ATHENA_ERROR(msg);
   }
-  if (pin->GetBoolean("fld", "cut_diff")) {
+  if (pin->GetBoolean("fld", "cut_diff") && !wor247_variable_oblique_pulse) {
     std::stringstream msg;
     msg << "### FATAL ERROR in Mesh::InitUserMeshData" << std::endl
         << "cut_diff must be false for the advecting radiation pulse test.";
@@ -386,11 +421,14 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   }
 
   force_lambda_one_third = pin->GetOrAddBoolean("problem", "force_lambda_one_third", true);
-  if (!force_lambda_one_third || !pin->GetBoolean("fld", "fixed_flux_limiter")) {
+  if (wor247_variable_oblique_pulse
+      ? (force_lambda_one_third || pin->GetBoolean("fld", "fixed_flux_limiter")
+          || mesh_size.nx2 <= 1 || mesh_size.nx3 <= 1)
+      : (!force_lambda_one_third || !pin->GetBoolean("fld", "fixed_flux_limiter"))) {
     std::stringstream msg;
-    msg << "### FATAL ERROR in Mesh::InitUserMeshData" << std::endl
-        << "This test requires force_lambda_one_third=true and "
-        << "fixed_flux_limiter=true so that lambda=1/3 everywhere.";
+    msg << "### FATAL ERROR in Mesh::InitUserMeshData: invalid pulse limiter "
+        << "configuration (variable oblique diagnostic requires 3D and "
+        << "force_lambda_one_third=false, fixed_flux_limiter=false).";
     ATHENA_ERROR(msg);
   }
   if (!pin->GetBoolean("fld", "include_mixed_frame_terms")) {
@@ -432,6 +470,16 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   v0_phys = pin->GetOrAddReal("problem", "v0", 0.0);
   opacity_mass_coeff_phys = pin->GetOrAddReal("problem", "opacity_mass_coeff",
                                               static_equilibrium_2d ? 1.0e20 : 100.0);
+  wor244_b1=pin->GetOrAddReal("problem", "wor244_b1", 0.0);
+  wor244_b2=pin->GetOrAddReal("problem", "wor244_b2", 0.0);
+  wor244_b3=pin->GetOrAddReal("problem", "wor244_b3", 0.0);
+  wor247_planck_factor=pin->GetOrAddReal(
+      "problem", "wor247_planck_factor", 1.0);
+  if (!(wor247_planck_factor>=0.0)) {
+    std::stringstream msg;
+    msg << "wor247_planck_factor must be nonnegative";
+    ATHENA_ERROR(msg);
+  }
 
   rgas_over_mu_phys = kGasConstant / mu;
   total_pressure0_phys = GasPressurePhys(rho0_phys, t0_phys)
@@ -451,7 +499,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   diag_erad_max = -std::numeric_limits<Real>::max();
   diag_ptot_rel_var = 0.0;
 
-  AllocateUserHistoryOutput(closed_box ? 12 : 7);
+  AllocateUserHistoryOutput(closed_box ? 13 : 8);
   EnrollUserHistoryOutput(0, HistoryTgasMax, "Tgas_max", UserHistoryOperation::max);
   EnrollUserHistoryOutput(1, HistoryTgasMin, "Tgas_min", UserHistoryOperation::min);
   EnrollUserHistoryOutput(2, HistoryTradMax, "Trad_max", UserHistoryOperation::max);
@@ -459,6 +507,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   EnrollUserHistoryOutput(4, HistoryPtotMax, "Ptot_max", UserHistoryOperation::max);
   EnrollUserHistoryOutput(5, HistoryPtotMin, "Ptot_min", UserHistoryOperation::min);
   EnrollUserHistoryOutput(6, HistoryTransverseTgasSpread, "Tgas_trans_rel",
+                          UserHistoryOperation::max);
+  EnrollUserHistoryOutput(closed_box ? 12 : 7, HistoryDivBMax, "divBmax",
                           UserHistoryOperation::max);
   if (closed_box) {
     EnrollUserHistoryOutput(7, HistoryClosedBoxMass, "box_mass", UserHistoryOperation::sum);
@@ -492,7 +542,8 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
 
 void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   (void)pin;
-  Real vx0_code = v0_phys / vel_unit;
+  Real vx0_code = v0_phys / vel_unit
+      / (wor247_variable_oblique_pulse ? std::sqrt(3.0) : 1.0);
 
   Real t_min = std::numeric_limits<Real>::max();
   Real t_max = -std::numeric_limits<Real>::max();
@@ -523,15 +574,33 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
     ku += NGHOST;
   }
 
+  if (MAGNETIC_FIELDS_ENABLED) {
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie+1; ++i)
+          pfield->b.x1f(k,j,i)=wor244_b1;
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je+1; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x2f(k,j,i)=wor244_b2;
+    for (int k=ks; k<=ke+1; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x3f(k,j,i)=wor244_b3;
+  }
+
   for (int k = kl; k <= ku; ++k) {
     for (int j = jl; j <= ju; ++j) {
       for (int i = il; i <= iu; ++i) {
         Real x_phys = pcoord->x1v(i) * leng_unit;
         Real y_phys = pcoord->x2v(j) * leng_unit;
+        Real z_phys = pcoord->x3v(k) * leng_unit;
         // Section 6.8 replaces the Section 6.7 coordinate x by cylindrical
         // radius sqrt(x^2+y^2); the 1-D mode remains unchanged.
         Real profile_coordinate = static_equilibrium_2d
             ? std::sqrt(SQR(x_phys) + SQR(y_phys)) : x_phys;
+        if (wor247_variable_oblique_pulse)
+          profile_coordinate=std::sqrt(SQR(x_phys)+SQR(y_phys)+SQR(z_phys));
         Real temp_phys = TemperatureProfile(profile_coordinate);
         Real rho_phys = closed_box ? rho0_phys : DensityFromPressureBalance(temp_phys);
         Real erad_phys = RadiationEnergyPhysFromTemp(
@@ -556,10 +625,17 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 
         phydro->u(IDN, k, j, i) = rho_code;
         phydro->u(IM1, k, j, i) = rho_code * vx0_code;
-        phydro->u(IM2, k, j, i) = 0.0;
-        phydro->u(IM3, k, j, i) = 0.0;
+        phydro->u(IM2, k, j, i) = wor247_variable_oblique_pulse
+            ? rho_code*vx0_code : 0.0;
+        phydro->u(IM3, k, j, i) = wor247_variable_oblique_pulse
+            ? rho_code*vx0_code : 0.0;
         if (NON_BAROTROPIC_EOS) {
-          phydro->u(IEN, k, j, i) = egas_code + 0.5 * rho_code * SQR(vx0_code);
+          phydro->u(IEN, k, j, i) = egas_code
+              + 0.5 * rho_code * SQR(vx0_code)
+                  * (wor247_variable_oblique_pulse ? 3.0 : 1.0);
+          if (MAGNETIC_FIELDS_ENABLED)
+            phydro->u(IEN, k, j, i) +=
+                0.5*(SQR(wor244_b1)+SQR(wor244_b2)+SQR(wor244_b3));
         }
         prfld->u_gas(k, j, i) = egas_code;
         prfld->u_rad(k, j, i) = erad_code;

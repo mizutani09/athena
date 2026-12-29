@@ -34,6 +34,7 @@
 #include "../bvals/bvals.hpp"
 #include "../coordinates/coordinates.hpp"
 #include "../eos/eos.hpp"
+#include "../field/field.hpp"
 #include "../fld/fld.hpp"
 #include "../hydro/hydro.hpp"
 #include "../hydro/srcterms/hydro_srcterms.hpp"
@@ -59,6 +60,7 @@ namespace {
   Real HistoryaTg4(MeshBlock *pmb, int iout);
   Real HistoryRtime(MeshBlock *pmb, int iout);
   Real HistoryEall(MeshBlock *pmb, int iout);
+  Real HistoryDivBMax(MeshBlock *pmb, int iout);
   // Real HistoryL1norm(MeshBlock *pmb, int iout);
   Real rho0_L, rho0_R;
   Real T0_L, T0_R;
@@ -67,6 +69,10 @@ namespace {
   Real egas0_L, egas0_R;
   Real Er0_L, Er0_R;
   Real sigma_P, sigma_R;
+  Real wor247_opacity_jump_x=2.0;
+  Real wor247_opacity_jump_factor=1.0;
+  Real wor239_fixed_dt = -1.0;
+  Real Wor239FixedStep(MeshBlock*) { return wor239_fixed_dt; }
   int rk_cycle;
 
   // for iuser_meshblock
@@ -380,7 +386,9 @@ void ConstantOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
 #pragma omp simd
       for(int i=il; i<=iu; ++i) {
         prfld->sigma_p(k,j,i) = sigma_P;
-        prfld->sigma_r(k,j,i) = sigma_R;
+        const bool beyond=CoordAt(pmb->pcoord,i,j,k)>=wor247_opacity_jump_x;
+        prfld->sigma_r(k,j,i) = sigma_R*(beyond
+            ? wor247_opacity_jump_factor : 1.0);
       }
     }
   }
@@ -437,6 +445,8 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   // }
 
   dir = pin->GetOrAddInteger("problem", "dir", 1);
+  wor239_fixed_dt = pin->GetOrAddReal("problem", "wor239_fixed_dt", -1.0);
+  if (wor239_fixed_dt > 0.0) EnrollUserTimeStepFunction(Wor239FixedStep);
   if (dir < 1 || dir > 3) {
     std::stringstream msg;
     msg << "### FATAL ERROR in function [Mesh::InitUserMeshData]" << std::endl;
@@ -476,6 +486,15 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   // Real const_opasity = pin->GetReal("fld", "const_opacity");
   sigma_P = pin->GetReal("fld", "const_opacity_P") * (leng_unit);
   sigma_R = pin->GetReal("fld", "const_opacity_R") * (leng_unit);
+  wor247_opacity_jump_x=pin->GetOrAddReal(
+      "problem", "wor247_opacity_jump_x", 2.0);
+  wor247_opacity_jump_factor=pin->GetOrAddReal(
+      "problem", "wor247_opacity_jump_factor", 1.0);
+  if (!(wor247_opacity_jump_factor>0.0)) {
+    std::stringstream msg;
+    msg << "wor247_opacity_jump_factor must be positive";
+    ATHENA_ERROR(msg);
+  }
   Real c_ph_dim = 2.99792458e10; // speed of light in cm s^-1
   Real c_ph_sim = c_ph_dim/(leng_unit/time_unit);
   // Real mfp_sim = 1.0/(const_opasity*rho_unit)/leng_unit;
@@ -523,7 +542,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
     ATHENA_ERROR(msg);
   }
 
-  AllocateUserHistoryOutput(7);
+  AllocateUserHistoryOutput(8);
   EnrollUserHistoryOutput(0, HistoryTg, "Tgas", UserHistoryOperation::max);
   EnrollUserHistoryOutput(1, HistoryTr, "Trad", UserHistoryOperation::max);
   EnrollUserHistoryOutput(2, HistoryEg, "egas", UserHistoryOperation::max);
@@ -531,6 +550,7 @@ void Mesh::InitUserMeshData(ParameterInput *pin) {
   EnrollUserHistoryOutput(4, HistoryaTg4, "aTgas^4", UserHistoryOperation::max);
   EnrollUserHistoryOutput(5, HistoryRtime, "Rtime", UserHistoryOperation::max);
   EnrollUserHistoryOutput(6, HistoryEall, "all-E", UserHistoryOperation::sum);
+  EnrollUserHistoryOutput(7, HistoryDivBMax, "divBmax", UserHistoryOperation::max);
   // EnrollUserHistoryOutput(7, HistoryL1norm, "L1norm", UserHistoryOperation::sum);
 
 }
@@ -542,6 +562,12 @@ void MeshBlock::InitUserMeshBlockData(ParameterInput *pin) {
   p0_R = rho0_R*T0_R;
   Er0_L = a_r_sim*std::pow(T0_L, 4);
   Er0_R = a_r_sim*std::pow(T0_R, 4);
+  // WOR-239 diagnostic: permit a non-LTE density contact with independent
+  // radiation energy. The usual LTE initial condition remains the default.
+  if (pin->DoesParameterExist("problem", "wor239_Er0_L_code"))
+    Er0_L = pin->GetReal("problem", "wor239_Er0_L_code");
+  if (pin->DoesParameterExist("problem", "wor239_Er0_R_code"))
+    Er0_R = pin->GetReal("problem", "wor239_Er0_R_code");
   egas0_L = p0_L*igm1;
   egas0_R = p0_R*igm1;
 
@@ -649,6 +675,23 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
 
   int mom = (dir == 1) ? IM1 : (dir == 2) ? IM2 : IM3;
   Real x_mid = 0.5*(MeshMin(pmy_mesh) + MeshMax(pmy_mesh));
+  const Real wor247_b1=pin->GetOrAddReal("problem", "wor247_b1", 0.0);
+  const Real wor247_b2=pin->GetOrAddReal("problem", "wor247_b2", 0.0);
+  const Real wor247_b3=pin->GetOrAddReal("problem", "wor247_b3", 0.0);
+  if (MAGNETIC_FIELDS_ENABLED) {
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie+1; ++i)
+          pfield->b.x1f(k,j,i)=wor247_b1;
+    for (int k=ks; k<=ke; ++k)
+      for (int j=js; j<=je+1; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x2f(k,j,i)=wor247_b2;
+    for (int k=ks; k<=ke+1; ++k)
+      for (int j=js; j<=je; ++j)
+        for (int i=is; i<=ie; ++i)
+          pfield->b.x3f(k,j,i)=wor247_b3;
+  }
 
   for(int k=kl; k<=ku; ++k) {
     for (int j=jl; j<=ju; ++j) {
@@ -662,6 +705,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           phydro->u(mom,k,j,i) = rho0_L*v0_L;
           if (NON_BAROTROPIC_EOS)
             phydro->u(IEN,k,j,i) = egas0_L + 0.5*rho0_L*v0_L*v0_L;
+          if (NON_BAROTROPIC_EOS && MAGNETIC_FIELDS_ENABLED)
+            phydro->u(IEN,k,j,i) += 0.5*(SQR(wor247_b1)+SQR(wor247_b2)
+                                             +SQR(wor247_b3));
 
           // for FLD
           prfld->u_gas(k,j,i) = egas0_L;
@@ -674,6 +720,9 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
           phydro->u(mom,k,j,i) = rho0_R*v0_R;
           if (NON_BAROTROPIC_EOS)
             phydro->u(IEN,k,j,i) = egas0_R + 0.5*rho0_R*v0_R*v0_R;
+          if (NON_BAROTROPIC_EOS && MAGNETIC_FIELDS_ENABLED)
+            phydro->u(IEN,k,j,i) += 0.5*(SQR(wor247_b1)+SQR(wor247_b2)
+                                             +SQR(wor247_b3));
 
           // for FLD
           prfld->u_gas(k,j,i) = egas0_R;
@@ -826,6 +875,31 @@ Real HistoryEall(MeshBlock *pmb, int iout) {
     }
   }
   return E*egas_unit;
+}
+
+Real HistoryDivBMax(MeshBlock *pmb, int iout) {
+  (void)iout;
+#if MAGNETIC_FIELDS_ENABLED
+  Real max_div=0.0;
+  for (int k=pmb->ks; k<=pmb->ke; ++k) {
+    for (int j=pmb->js; j<=pmb->je; ++j) {
+      for (int i=pmb->is; i<=pmb->ie; ++i) {
+        Real div=(pmb->pfield->b.x1f(k,j,i+1)-pmb->pfield->b.x1f(k,j,i))
+            /pmb->pcoord->dx1f(i);
+        if (pmb->pmy_mesh->f2)
+          div+=(pmb->pfield->b.x2f(k,j+1,i)-pmb->pfield->b.x2f(k,j,i))
+              /pmb->pcoord->dx2f(j);
+        if (pmb->pmy_mesh->f3)
+          div+=(pmb->pfield->b.x3f(k+1,j,i)-pmb->pfield->b.x3f(k,j,i))
+              /pmb->pcoord->dx3f(k);
+        max_div=std::max(max_div,std::abs(div));
+      }
+    }
+  }
+  return max_div;
+#else
+  return 0.0;
+#endif
 }
 
 // Real HistoryL1norm(MeshBlock *pmb, int iout) {

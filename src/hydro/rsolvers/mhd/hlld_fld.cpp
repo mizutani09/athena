@@ -67,7 +67,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
 
 #if NRMGFLD_ENABLED
   int bad_rad_flux=0;
-#pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf) reduction(|:bad_rad_flux)
+  int star_attempts=0, star_invalid=0, star_nonpositive=0, star_nonfinite=0;
+#pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf) \
+    reduction(|:bad_rad_flux) \
+    reduction(+:star_attempts,star_invalid,star_nonpositive,star_nonfinite)
 #else
 #pragma omp simd simdlen(SIMD_WIDTH) private(wli,wri,spd,flxi,vf)
 #endif
@@ -217,6 +220,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       const Real ag=left ? arl : arr;
       if (pfld->radiation_star_mode != 0 && active_rad_face
           && !supersonic_left && !supersonic_right) {
+        ++star_attempts;
         const Real outer=left ? al : ar;
         const Real velocity=left ? wli[IVX] : wri[IVX];
         const Real den=outer-am;
@@ -225,7 +229,11 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
             && std::abs(den)>32.0*std::numeric_limits<Real>::epsilon()*scale)
             ? (outer-velocity)/den
             : std::numeric_limits<Real>::quiet_NaN();
-        erg=RadFLD::RadiationStarEnergy(erg,lambdag,ratio);
+        const auto result=RadFLD::RadiationStarEnergy(erg,lambdag,ratio);
+        erg=result.energy;
+        star_invalid+=(result.reason==1);
+        star_nonpositive+=(result.reason==2);
+        star_nonfinite+=(result.reason==3);
       }
       const Real fer=ag*erg*face_velocity;
       if (active_rad_face) {
@@ -582,8 +590,13 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     const Real ag=left ? arl : arr;
     if (pfld->radiation_star_mode != 0 && spd[0] < 0.0 && spd[4] > 0.0
         && active_rad_face) {
-      erg=RadFLD::RadiationStarEnergy(
+      ++star_attempts;
+      const auto result=RadFLD::RadiationStarEnergy(
           erg,lambdag,left ? star_ratio_l : star_ratio_r);
+      erg=result.energy;
+      star_invalid+=(result.reason==1);
+      star_nonpositive+=(result.reason==2);
+      star_nonfinite+=(result.reason==3);
     }
     const Real fer=ag*erg*vf;
     if (active_rad_face
@@ -648,6 +661,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       ATHENA_ERROR(msg);
     }
   }
+  pfld->radiation_star_attempts+=star_attempts;
+  pfld->radiation_star_invalid_ratio+=star_invalid;
+  pfld->radiation_star_nonpositive+=star_nonpositive;
+  pfld->radiation_star_nonfinite+=star_nonfinite;
   if (bad_rad_flux != 0) {
     std::stringstream msg;
     msg << "### FATAL ERROR in HLLD-FLD radiation flux: non-finite SIMD result "

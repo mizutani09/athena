@@ -41,10 +41,16 @@ void ReconstructX3(Reconstruction *precon, int order, int k, int j, int il, int 
 
 RadFLD::ClosureValues RequireClosure(const Real gradient, const Real opacity,
                                      const Real erad, const bool fixed,
+                                     const Real diagnostic_r0,
                                      const char *context, const int k,
                                      const int j, const int i) {
-  const RadFLD::ClosureValues closure =
+  RadFLD::ClosureValues closure =
       RadFLD::EvaluateClosure(gradient, opacity, erad, fixed);
+  if (closure.valid && diagnostic_r0 >= 0.0) {
+    closure.lambda = RadFLD::FluxLimiter(diagnostic_r0, false);
+    closure.lambda_r = diagnostic_r0*closure.lambda;
+    closure.chi = closure.lambda + closure.lambda_r*closure.lambda_r;
+  }
   if (!closure.valid) {
     std::stringstream msg;
     msg << "### FATAL ERROR in FLD closure at " << context
@@ -63,7 +69,7 @@ RadFLD::ClosureValues RequireClosure(const Real gradient, const Real opacity,
 // derivative and averages their centered tangential derivatives.
 RadFLD::ClosureValues DirectFaceClosure(MeshBlock *pmb,
     const AthenaArray<Real> &e, const AthenaArray<Real> &sigma,
-    int dir, int k, int j, int i, bool fixed) {
+    int dir, int k, int j, int i, bool fixed, Real diagnostic_r0) {
   int lk=k, lj=j, li=i;
   if (dir == X1DIR) --li;
   else if (dir == X2DIR) --lj;
@@ -88,6 +94,7 @@ RadFLD::ClosureValues DirectFaceClosure(MeshBlock *pmb,
                   +e(lk+1,lj,li)-e(lk-1,lj,li))/dz;
   }
   return RequireClosure(std::hypot(gx,std::hypot(gy,gz)),sf,ef,fixed,
+                        diagnostic_r0,
                         "DirectFaceClosure",k,j,i);
 }
 }  // namespace
@@ -145,7 +152,8 @@ void FLD::CalculateRadiationFaceStates(const int order) {
         const Real erad = u_rad(k, j, i);
         const Real sigma = sigma_r(k, j, i);
         const RadFLD::ClosureValues closure = RequireClosure(
-            grad, sigma, erad, fixed_flux_limiter, "CalculateRadiationFaceStates",
+            grad, sigma, erad, fixed_flux_limiter, wor244_fixed_r0,
+            "CalculateRadiationFaceStates",
             k, j, i);
         const Real lambda = closure.lambda;
         const Real chi = closure.chi;
@@ -171,7 +179,7 @@ void FLD::CalculateRadiationFaceStates(const int order) {
         }
         if (explicit_face_closure_mode == 1) {
           const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X1DIR,k,j,i,
-                                            fixed_flux_limiter);
+                                            fixed_flux_limiter,wor244_fixed_r0);
           rad_face_l[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
           rad_face_r[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
           rad_face_l[X1DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
@@ -207,7 +215,7 @@ void FLD::CalculateRadiationFaceStates(const int order) {
           }
           if (explicit_face_closure_mode == 1) {
             const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X2DIR,k,j,i,
-                                              fixed_flux_limiter);
+                                              fixed_flux_limiter,wor244_fixed_r0);
             rad_face_l[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
             rad_face_r[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
             rad_face_l[X2DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
@@ -242,7 +250,7 @@ void FLD::CalculateRadiationFaceStates(const int order) {
           }
           if (explicit_face_closure_mode == 1) {
             const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X3DIR,k,j,i,
-                                              fixed_flux_limiter);
+                                              fixed_flux_limiter,wor244_fixed_r0);
             rad_face_l[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
             rad_face_r[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
             rad_face_l[X3DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
@@ -270,7 +278,7 @@ Real FLD::RadiationSoundSpeedSquared(int k, int j, int i, int dir) const {
   const Real grad = std::hypot(gx, std::hypot(gy, gz));
   const Real erad = u_rad(k,j,i);
   const RadFLD::ClosureValues closure = RequireClosure(
-      grad, sigma_r(k,j,i), erad, fixed_flux_limiter,
+      grad, sigma_r(k,j,i), erad, fixed_flux_limiter, wor244_fixed_r0,
       "RadiationSoundSpeedSquared", k, j, i);
   const Real lambda = closure.lambda;
   (void)dir;

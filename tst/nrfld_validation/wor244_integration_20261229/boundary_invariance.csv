@@ -1,0 +1,5 @@
+comparison,time,max_abs,mean_abs,exact_equal
+uniform ranks 4/1,0.005,2.220446049250313e-16,4.164578657333643e-20,False
+uniform repeat,0.005,0.0,0.0,True
+uniform blocks 8/16,0.005,2.220446049250313e-16,2.1740512312860376e-20,False
+AMR ranks 4/1,0.005,7.771561172376096e-16,6.184469892219398e-19,False

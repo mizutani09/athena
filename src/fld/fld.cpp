@@ -206,6 +206,8 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
     msg << "direct-face D closure currently requires Cartesian coordinates";
     ATHENA_ERROR(msg);
   }
+  radiation_star_diagnostics = pin->GetOrAddBoolean(
+      "fld", "radiation_star_diagnostics", false);
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);
   if (!std::isfinite(radiation_force_density_floor_factor_)
@@ -217,6 +219,15 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
     ATHENA_ERROR(msg);
   }
   fixed_flux_limiter = pin->GetOrAddBoolean("fld", "fixed_flux_limiter", false);
+  wor244_fixed_r0 = pin->GetOrAddReal("fld", "wor244_fixed_r0", -1.0);
+  if (wor244_fixed_r0 >= 0.0 && (!fixed_flux_limiter
+      || !pin->GetOrAddBoolean("fld", "cut_diff", false)
+      || std::string(PROBLEM_GENERATOR) != "nrfld_sound")) {
+    std::stringstream msg;
+    msg << "fld/wor244_fixed_r0 requires nrfld_sound, "
+        << "fixed_flux_limiter=true, cut_diff=true";
+    ATHENA_ERROR(msg);
+  }
   stage_diagnostics_ = pin->GetOrAddBoolean("fld", "stage_diagnostics", false);
   if (stage_diagnostics_) {
     stage_diagnostic_interval_ = pin->GetOrAddInteger(
@@ -662,6 +673,14 @@ void FLD::UpdateOpacity(MeshBlock *pmb, AthenaArray<Real> &u_rad_fld,
 //! \fn FLD::~FLD()
 //! \brief FLD destructor
 FLD::~FLD() {
+  if (radiation_star_diagnostics) {
+    std::cout << "[WOR244_STAR_COUNTS] rank=" << Globals::my_rank
+              << " gid=" << pmy_block->gid
+              << " attempts=" << radiation_star_attempts
+              << " invalid_ratio=" << radiation_star_invalid_ratio
+              << " nonpositive=" << radiation_star_nonpositive
+              << " nonfinite=" << radiation_star_nonfinite << std::endl;
+  }
 }
 
 

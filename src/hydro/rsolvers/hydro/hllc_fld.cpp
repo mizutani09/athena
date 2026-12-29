@@ -28,8 +28,10 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
   Real wli[NHYDRO],wri[NHYDRO],fi[NHYDRO],fl[NHYDRO],fr[NHYDRO];
   const Real gamma=GENERAL_EOS?std::nan(""):pmy_block->peos->GetGamma();
   const Real igm1=GENERAL_EOS?0.0:1.0/(gamma-1.0);
+  int star_attempts=0, star_invalid=0, star_nonpositive=0, star_nonfinite=0;
 
-#pragma omp simd private(wli,wri,fi,fl,fr)
+#pragma omp simd private(wli,wri,fi,fl,fr) \
+    reduction(+:star_attempts,star_invalid,star_nonpositive,star_nonfinite)
   for (int i=il; i<=iu; ++i) {
     wli[IDN]=wl(IDN,i); wli[IVX]=wl(ivx,i); wli[IVY]=wl(ivy,i);
     wli[IVZ]=wl(ivz,i); wli[IPR]=wl(IPR,i);
@@ -127,6 +129,7 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     const Real ag=left?arl:arr;
     if (pfld->radiation_star_mode != 0
         && !supersonic_left && !supersonic_right) {
+      ++star_attempts;
       const Real outer=left?al:ar;
       const Real velocity=left?wli[IVX]:wri[IVX];
       const Real den=outer-am;
@@ -135,7 +138,11 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
           && std::abs(den)>32.0*std::numeric_limits<Real>::epsilon()*scale)
           ? (outer-velocity)/den
           : std::numeric_limits<Real>::quiet_NaN();
-      erg=RadFLD::RadiationStarEnergy(erg,lambdag,ratio);
+      const auto result=RadFLD::RadiationStarEnergy(erg,lambdag,ratio);
+      erg=result.energy;
+      star_invalid+=(result.reason==1);
+      star_nonpositive+=(result.reason==2);
+      star_nonfinite+=(result.reason==3);
     }
     const Real fer=ag*erg*face_velocity;
     radflux(k,j,i)=pfld->mixed_frame_transport ? fer : 0.0;
@@ -154,4 +161,8 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     flx(IEN,k,j,i)=fi[IEN];
     pmy_block->phydro->vf[dir](k,j,i)=face_velocity;
   }
+  pfld->radiation_star_attempts+=star_attempts;
+  pfld->radiation_star_invalid_ratio+=star_invalid;
+  pfld->radiation_star_nonpositive+=star_nonpositive;
+  pfld->radiation_star_nonfinite+=star_nonfinite;
 }

@@ -47,6 +47,8 @@ namespace {
   Real a_r_dim, Rgas, mu;
   Real sigma_P, sigma_R;
   Real T0;
+  Real wor247_fixed_dt=-1.0;
+  Real Wor247FixedStep(MeshBlock*) { return wor247_fixed_dt; }
   Real HistoryTg(MeshBlock *pmb, int iout);
   Real HistoryTr(MeshBlock *pmb, int iout);
   Real HistoryEg(MeshBlock *pmb, int iout);
@@ -90,6 +92,8 @@ void ConstantOpacity(MeshBlock *pmb, AthenaArray<Real> &u_fld,
 //========================================================================================
 
 void Mesh::InitUserMeshData(ParameterInput *pin) {
+  wor247_fixed_dt=pin->GetOrAddReal("problem", "wor247_fixed_dt", -1.0);
+  if (wor247_fixed_dt > 0.0) EnrollUserTimeStepFunction(Wor247FixedStep);
   /*
   is_couple       = true
   only_rad        = false
@@ -199,6 +203,39 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   Real rho0 = pin->GetReal("problem", "rho0");
   Real p0 = pin->GetReal("problem", "p0");
   Real amp = pin->GetReal("problem", "amp");
+  const bool wor239_acoustic = pin->GetOrAddBoolean(
+      "problem", "wor239_acoustic", false);
+  const bool wor247_linear = pin->GetOrAddBoolean(
+      "problem", "wor247_linear", false);
+  const bool wor247_fourier_basis = pin->GetOrAddBoolean(
+      "problem", "wor247_fourier_basis", false);
+  const int wor247_component = pin->GetOrAddInteger(
+      "problem", "wor247_component", 0);
+  const Real wor247_basis_velocity = pin->GetOrAddReal(
+      "problem", "wor247_basis_velocity", 0.0);
+  const Real wor247_weight_rho=pin->GetOrAddReal(
+      "problem", "wor247_weight_rho", 0.0);
+  const Real wor247_weight_velocity=pin->GetOrAddReal(
+      "problem", "wor247_weight_velocity", 0.0);
+  const Real wor247_weight_pressure=pin->GetOrAddReal(
+      "problem", "wor247_weight_pressure", 0.0);
+  const Real wor247_weight_Er=pin->GetOrAddReal(
+      "problem", "wor247_weight_Er", 0.0);
+  const Real wor247_u_over_c = pin->GetOrAddReal(
+      "problem", "wor247_u_over_c", 0.0);
+  const int wor247_family = pin->GetOrAddInteger(
+      "problem", "wor247_family", 1);
+  const bool wor239_nonlinear = pin->GetOrAddBoolean(
+      "problem", "wor239_nonlinear_simple_wave", false);
+  const Real wor239_erad0 = pin->GetOrAddReal("problem", "wor239_erad0", 0.2);
+  if (wor239_nonlinear && (wor239_acoustic || !(std::abs(amp) < 1.0)
+      || !(rho0 > 0.0) || !(p0 > 0.0) || !(wor239_erad0 > 0.0)
+      || std::abs(pin->GetReal("hydro", "gamma") - 5.0/3.0) > 1.0e-10)) {
+    std::stringstream msg;
+    msg << "WOR-239 nonlinear wave requires gamma=5/3, positive states, "
+        << "|amp|<1, and wor239_acoustic=false";
+    ATHENA_ERROR(msg);
+  }
   Real num_wave = pin->GetOrAddReal("problem", "num_wave", 1.0);
   Real wave_number = 2.0*M_PI*num_wave/(pmy_mesh->mesh_size.x1max - pmy_mesh->mesh_size.x1min);
   T0 = p0/rho0;
@@ -207,7 +244,46 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
   std::cout << pcoord->x1v(is) << " " << pcoord->x1v(ie) << std::endl;
 
   Real gamma = peos->GetGamma();
-  Real sound = std::sqrt(gamma*p0/rho0);
+  const Real r0=prfld->wor244_fixed_r0;
+  const Real lam247=RadFLD::FluxLimiter(r0 >= 0.0 ? r0 : 0.0,false);
+  const Real chi247=lam247+std::pow(lam247*(r0 >= 0.0 ? r0 : 0.0),2);
+  const Real alpha247=0.5*(3.0-chi247);
+  const Real cg2=gamma*p0/rho0;
+  const Real c0247=std::sqrt(cg2+lam247*alpha247*wor239_erad0/rho0);
+  const Real u0247=wor247_u_over_c*c0247;
+  const Real eps247=alpha247-1.0-lam247;
+  Real w247=wor247_family*c0247;
+  if (wor247_linear) {
+    if (r0 < 0.0 || std::abs(wor247_family) != 1 || wor239_acoustic
+        || wor239_nonlinear) {
+      std::stringstream msg;
+      msg << "wor247_linear needs fixed R0, family +/-1, and no WOR239 mode";
+      ATHENA_ERROR(msg);
+    }
+    for (int it=0; it<40; ++it) {
+      const Real f=(w247*w247-cg2)*(w247-eps247*u0247)
+          -lam247*alpha247*wor239_erad0/rho0*w247;
+      const Real fp=2.0*w247*(w247-eps247*u0247)
+          +(w247*w247-cg2)-lam247*alpha247*wor239_erad0/rho0;
+      w247-=f/fp;
+    }
+    if (gid==0) std::cout << "[WOR247_EIGEN] R0=" << r0
+        << " lambda=" << lam247 << " alpha=" << alpha247
+        << " u0=" << u0247 << " w=" << w247
+        << " eigenvalue=" << u0247+w247 << std::endl;
+  }
+  if (wor247_fourier_basis && (wor247_linear || wor239_acoustic
+      || wor239_nonlinear || r0 < 0.0 || wor247_component < 0
+      || wor247_component > 4)) {
+    std::stringstream msg;
+    msg << "wor247 Fourier basis needs fixed R0 and component 0..4";
+    ATHENA_ERROR(msg);
+  }
+  // Optional fixed-lambda=1/3 right-going linear RHD eigenmode. This
+  // diagnostic does not change the legacy sound-wave initial condition.
+  Real sound = std::sqrt((gamma*p0
+      + ((wor239_acoustic || wor239_nonlinear)
+          ? 4.0/9.0*wor239_erad0 : 0.0))/rho0);
   Real sound_dim = sound*(leng_unit/time_unit);
   Real igm1 = 1.0/(gamma-1.0);
   Real dx1 = pcoord->dx1f(4);
@@ -283,14 +359,104 @@ void MeshBlock::ProblemGenerator(ParameterInput *pin) {
         Real rho = rho0*(1.0 + delta);
         Real p = p0*(1.0 + gamma*delta);
         Real v1 = sound*delta;
+        if (wor239_nonlinear) {
+          const Real ratio = rho/rho0;
+          const Real a = gamma*p0/rho0;
+          const Real b = (4.0/9.0)*wor239_erad0/rho0;
+          auto potential = [&](Real y) {
+            return 3.0*(std::sqrt(y*(a*y+b))
+                + b/std::sqrt(a)*std::asinh(std::sqrt(a*y/b)));
+          };
+          p = p0*std::pow(ratio, gamma);
+          v1 = potential(std::cbrt(ratio)) - potential(1.0);
+        }
         Real T = p/rho;
+
+        if (wor247_linear) {
+          const Real dx=pcoord->dx1f(i);
+          const Real sinc=std::sin(0.5*wave_number*dx)/(0.5*wave_number*dx);
+          delta*=sinc;
+          const Real erad_ratio=alpha247*w247/(w247-eps247*u0247);
+          phydro->u(IDN,k,j,i)=rho0*(1.0+delta);
+          phydro->u(IM1,k,j,i)=rho0*(u0247+(u0247+w247)*delta);
+          phydro->u(IM2,k,j,i)=0.0;
+          phydro->u(IM3,k,j,i)=0.0;
+          phydro->u(IEN,k,j,i)=p0*igm1+0.5*rho0*u0247*u0247
+              +(gamma*p0*igm1+rho0*(u0247*w247+0.5*u0247*u0247))*delta;
+          prfld->u_rad(k,j,i)=wor239_erad0*(1.0+erad_ratio*delta);
+          continue;
+        }
+        if (wor247_fourier_basis) {
+          const Real half_width=0.5*wave_number*pcoord->dx1f(i);
+          const Real sine=std::sin(wave_number*x)*std::sin(half_width)/half_width;
+          const Real perturb=amp*sine;
+          const Real rb=rho0+perturb*(wor247_component==4
+              ? wor247_weight_rho : (wor247_component==0 ? 1.0 : 0.0));
+          const Real ub=wor247_basis_velocity
+              +perturb*(wor247_component==4 ? wor247_weight_velocity
+                         : (wor247_component==1 ? 1.0 : 0.0));
+          const Real pb=p0+perturb*(wor247_component==4
+              ? wor247_weight_pressure : (wor247_component==2 ? 1.0 : 0.0));
+          const Real eb=wor239_erad0+perturb*(wor247_component==4
+              ? wor247_weight_Er : (wor247_component==3 ? 1.0 : 0.0));
+          phydro->u(IDN,k,j,i)=rb;
+          phydro->u(IM1,k,j,i)=rb*ub;
+          phydro->u(IM2,k,j,i)=0.0;
+          phydro->u(IM3,k,j,i)=0.0;
+          phydro->u(IEN,k,j,i)=pb*igm1+0.5*rb*ub*ub;
+          prfld->u_rad(k,j,i)=eb;
+          continue;
+        }
 
         phydro->u(IDN,k,j,i) = rho;
         phydro->u(IM1,k,j,i) = rho*v1;
         phydro->u(IM2,k,j,i) = 0.0;
         phydro->u(IM3,k,j,i) = 0.0;
         phydro->u(IEN,k,j,i) = p*igm1 + 0.5*rho*v1*v1;
-        prfld->u_rad(k,j,i) = prfld->a_r*std::pow(T, 4);
+        prfld->u_rad(k,j,i) = wor239_nonlinear
+            ? wor239_erad0*std::pow(rho/rho0, 4.0/3.0)
+            : wor239_acoustic
+                ? wor239_erad0*(1.0 + (4.0/3.0)*delta)
+                : prfld->a_r*std::pow(T, 4);
+        if (wor239_nonlinear) {
+          // Initialize conservative cell averages of the exact simple wave;
+          // otherwise point sampling would add an avoidable O(dx^2) error.
+          static const Real nodes[8] = {
+            -0.9602898564975363, -0.7966664774136267,
+            -0.5255324099163290, -0.1834346424956498,
+             0.1834346424956498,  0.5255324099163290,
+             0.7966664774136267,  0.9602898564975363};
+          static const Real weights[8] = {
+            0.1012285362903763, 0.2223810344533745,
+            0.3137066458778873, 0.3626837833783620,
+            0.3626837833783620, 0.3137066458778873,
+            0.2223810344533745, 0.1012285362903763};
+          const Real a = gamma*p0/rho0;
+          const Real b = (4.0/9.0)*wor239_erad0/rho0;
+          auto potential = [&](Real y) {
+            return 3.0*(std::sqrt(y*(a*y+b))
+                + b/std::sqrt(a)*std::asinh(std::sqrt(a*y/b)));
+          };
+          const Real potential0 = potential(1.0);
+          Real mass = 0.0, momentum = 0.0, gas_energy = 0.0, rad_energy = 0.0;
+          for (int q = 0; q < 8; ++q) {
+            const Real xq = x + 0.5*pcoord->dx1f(i)*nodes[q];
+            const Real ratio = 1.0 + amp*std::sin(wave_number*xq);
+            const Real rq = rho0*ratio;
+            const Real pq = p0*std::pow(ratio, gamma);
+            const Real uq = potential(std::cbrt(ratio)) - potential0;
+            const Real eq = wor239_erad0*std::pow(ratio, 4.0/3.0);
+            const Real wq = 0.5*weights[q];
+            mass += wq*rq;
+            momentum += wq*rq*uq;
+            gas_energy += wq*(pq*igm1 + 0.5*rq*uq*uq);
+            rad_energy += wq*eq;
+          }
+          phydro->u(IDN,k,j,i) = mass;
+          phydro->u(IM1,k,j,i) = momentum;
+          phydro->u(IEN,k,j,i) = gas_energy;
+          prfld->u_rad(k,j,i) = rad_energy;
+        }
       }
     }
   }
