@@ -66,3 +66,26 @@ If it fails, preserve its receipt and consider the previously passing
 passes, first run one 80-node full trio and inspect all three variants
 before repeats or 128-node probing. The 96-node failure is evidence about
 that tested allocation and workload, not a universal node-count threshold.
+
+## 80-node outcome and final bounded control
+
+Job `1970704.sqd` also failed: exit 124 at the 120-second inner timeout,
+empty application stdout/stderr, zero of 5,120 rank timers, and 80 distinct
+hosts in the nodefile. Fixed input and binary hashes matched. Shell
+start/end span 128.41 seconds (2.85 node-hours at 80 nodes), while PBS
+stderr again records `Exceeded per-req elapse time limit` and Hydra proxy
+errors after termination. The conservative request bound is 5.33 node-hours;
+billed points are unverified. Receipt `probe_n80_1970704_receipt.tar.gz`
+has SHA-256
+`94947d740bbc3c00d8015300d493d1b2a9195e54c017546427455f42a6e1416b`.
+No 80-node full calculation was submitted.
+
+To see whether the previously successful minimum above 64 nodes still
+works, job `1970790.sqd` was submitted at 10:58 JST for 65 nodes and
+4,160 ranks. Its inner timeout remains 120 seconds, but the PBS bound is
+three minutes (at most 3.25 node-hours) to limit lingering MPI cleanup.
+At 10:59 JST it was queued in `SC128` with planned start 11:15:28.
+This is the final planned gate in this sequence. If it fails, stop probing
+until the reported MPI/startup issue receives expert guidance. If it passes,
+it confirms some >64-node allocations can work but does not justify a
+96/128-node scaling point or a universal threshold claim.
