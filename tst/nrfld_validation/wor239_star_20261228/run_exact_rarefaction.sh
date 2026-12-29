@@ -30,14 +30,19 @@ awk -v el="$el" -v er="$er" -v tlim="$tlim" '
     print "include_mixed_frame_terms = true";
     print "mixed_frame_transport = true";
     print "fixed_flux_limiter = true"; next}
+  /^fixed_flux_limiter[[:space:]]*=/{next}
   /^<problem>/{print; print "wor239_Er0_L_code = " el;
     print "wor239_Er0_R_code = " er; next}
   {print}' "$repo/inputs/radiation/athinput.nrfld_shock_tube" > "$root/input"
 width=$(awk -v n="$nx1" 'BEGIN{printf "%.17g",4/n}')
 slice=$(awk -v n="$nx1" 'BEGIN{printf "%.17g",2/n}')
-for mode in B C; do
+for mode in ${WOR239_MODES:-B C}; do
   run="$root/$mode"
   mkdir -p "$run"
+  extra=()
+  if [[ ${WOR239_STRICT_ZERO:-0} == 1 ]]; then
+    extra+=(fld/cut_diff=true fld/const_opacity_P=0)
+  fi
   mpirun -np 2 "$repo/bin/athena" -i "$root/input" -d "$run" \
     "job/problem_id=wor239_fan_${mode}" \
     "mesh/nx1=$nx1" mesh/nx2=4 mesh/nx3=4 \
@@ -51,7 +56,9 @@ for mode in B C; do
     "problem/T0_L=$tl" "problem/T0_R=$tr" \
     "problem/v0_L=$vl" "problem/v0_R=$vr" \
     fld/const_opacity_P=1e-20 fld/const_opacity_R=1e20 \
-    fld/include_radiation_force=true "fld/radiation_star_state=$mode" \
+    fld/fixed_flux_limiter=true fld/include_radiation_force=true \
+    "fld/radiation_star_state=$mode" \
+    "${extra[@]}" \
     > "$run/run.log" 2>&1
   grep -q "\[WOR239_STAR_CONFIG\] mode=$mode " "$run/run.log"
   grep -q 'Terminating on time limit' "$run/run.log"

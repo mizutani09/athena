@@ -27,6 +27,12 @@ awk -v erad0="$erad0" '/^<fld>/{print; print "radiation_star_state = A";
 for mode in ${WOR239_MODES:-A B C}; do
   run="$root/$mode"
   mkdir -p "$run"
+  extra=()
+  if [[ ${WOR239_STRICT_ZERO:-0} == 1 ]]; then
+    # Exact fixed-lambda hyperbolic reference: remove diffusion and absorption
+    # while retaining the physical radiation force and mixed-frame work.
+    extra+=(fld/cut_diff=true problem/kappa_P=0)
+  fi
   mpirun -np "$ranks" "$repo/bin/athena" -i "$root/input" -d "$run" \
     job/problem_id="wor239_nonlinear_$mode" \
     "mesh/nx1=$nx1" "mesh/nx2=$transverse_n" "mesh/nx3=$transverse_n" \
@@ -41,7 +47,7 @@ for mode in ${WOR239_MODES:-A B C}; do
     "problem/amp=$amp" "problem/wor239_erad0=$erad0" \
     problem/kappa_P=1e-20 problem/kappa_R=1e20 \
     fld/include_radiation_force=true \
-    "fld/radiation_star_state=$mode" > "$run/run.log" 2>&1
+    "fld/radiation_star_state=$mode" "${extra[@]}" > "$run/run.log" 2>&1
   grep -q "\[WOR239_STAR_CONFIG\] mode=$mode " "$run/run.log"
   grep -q 'Terminating on' "$run/run.log"
   if grep -q 'FATAL ERROR' "$run/run.log"; then exit 1; fi
