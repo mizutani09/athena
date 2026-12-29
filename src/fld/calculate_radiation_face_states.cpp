@@ -57,6 +57,39 @@ RadFLD::ClosureValues RequireClosure(const Real gradient, const Real opacity,
   }
   return closure;
 }
+
+// WOR-238 D: construct both face coefficients from one face-centered R.
+// This Cartesian stencil uses the two cells across the face for the normal
+// derivative and averages their centered tangential derivatives.
+RadFLD::ClosureValues DirectFaceClosure(MeshBlock *pmb,
+    const AthenaArray<Real> &e, const AthenaArray<Real> &sigma,
+    int dir, int k, int j, int i, bool fixed) {
+  int lk=k, lj=j, li=i;
+  if (dir == X1DIR) --li;
+  else if (dir == X2DIR) --lj;
+  else --lk;
+  const Real ef=0.5*(e(lk,lj,li)+e(k,j,i));
+  const Real sf=0.5*(sigma(lk,lj,li)+sigma(k,j,i));
+  const Real dx=pmb->pcoord->dx1f(i);
+  const Real dy=pmb->pcoord->dx2f(j);
+  const Real dz=pmb->pcoord->dx3f(k);
+  Real gx=0.0, gy=0.0, gz=0.0;
+  if (dir == X1DIR) gx=(e(k,j,i)-e(lk,lj,li))/dx;
+  else gx=0.25*(e(k,j,i+1)-e(k,j,i-1)
+                +e(lk,lj,li+1)-e(lk,lj,li-1))/dx;
+  if (pmb->pmy_mesh->f2) {
+    if (dir == X2DIR) gy=(e(k,j,i)-e(lk,lj,li))/dy;
+    else gy=0.25*(e(k,j+1,i)-e(k,j-1,i)
+                  +e(lk,lj+1,li)-e(lk,lj-1,li))/dy;
+  }
+  if (pmb->pmy_mesh->f3) {
+    if (dir == X3DIR) gz=(e(k,j,i)-e(lk,lj,li))/dz;
+    else gz=0.25*(e(k+1,j,i)-e(k-1,j,i)
+                  +e(lk+1,lj,li)-e(lk-1,lj,li))/dz;
+  }
+  return RequireClosure(std::hypot(gx,std::hypot(gy,gz)),sf,ef,fixed,
+                        "DirectFaceClosure",k,j,i);
+}
 }  // namespace
 
 void FLD::CalculateRadiationFaceStates(const int order) {
@@ -136,7 +169,14 @@ void FLD::CalculateRadiationFaceStates(const int order) {
           rad_face_l[X1DIR](n, k, j, i) = rad_statel_(n, i);
           rad_face_r[X1DIR](n, k, j, i) = rad_stater_(n, i);
         }
-        if (i == pmb->is || i == pmb->ie + 1) {
+        if (explicit_face_closure_mode == 1) {
+          const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X1DIR,k,j,i,
+                                            fixed_flux_limiter);
+          rad_face_l[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+          rad_face_r[X1DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+          rad_face_l[X1DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          rad_face_r[X1DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+        } else if (i == pmb->is || i == pmb->ie + 1) {
           // A reconstructed closure in the neighboring ghost cell needs a
           // third radiation ghost layer. Use the two adjacent cell centers
           // instead, so both blocks construct the same second-order face value.
@@ -165,7 +205,14 @@ void FLD::CalculateRadiationFaceStates(const int order) {
             rad_face_l[X2DIR](n, k, j, i) = rad_statel_(n, i);
             rad_face_r[X2DIR](n, k, j, i) = rad_stater_(n, i);
           }
-          if (j == pmb->js || j == pmb->je + 1) {
+          if (explicit_face_closure_mode == 1) {
+            const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X2DIR,k,j,i,
+                                              fixed_flux_limiter);
+            rad_face_l[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_r[X2DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_l[X2DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+            rad_face_r[X2DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          } else if (j == pmb->js || j == pmb->je + 1) {
             for (int n = RadFLD::LAMBDA; n <= RadFLD::ARAD; ++n) {
               const Real face = 0.5*(rad_state_cc_(n, k, j-1, i)
                                      + rad_state_cc_(n, k, j, i));
@@ -193,7 +240,14 @@ void FLD::CalculateRadiationFaceStates(const int order) {
             rad_face_l[X3DIR](n, k, j, i) = rad_statel_(n, i);
             rad_face_r[X3DIR](n, k, j, i) = rad_stater_(n, i);
           }
-          if (k == pmb->ks || k == pmb->ke + 1) {
+          if (explicit_face_closure_mode == 1) {
+            const auto face=DirectFaceClosure(pmb,u_rad,sigma_r,X3DIR,k,j,i,
+                                              fixed_flux_limiter);
+            rad_face_l[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_r[X3DIR](RadFLD::LAMBDA,k,j,i)=face.lambda;
+            rad_face_l[X3DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+            rad_face_r[X3DIR](RadFLD::ARAD,k,j,i)=0.5*(3.0-face.chi);
+          } else if (k == pmb->ks || k == pmb->ke + 1) {
             for (int n = RadFLD::LAMBDA; n <= RadFLD::ARAD; ++n) {
               const Real face = 0.5*(rad_state_cc_(n, k-1, j, i)
                                      + rad_state_cc_(n, k, j, i));

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include "../../../athena.hpp"
 #include "../../../athena_arrays.hpp"
@@ -115,11 +116,28 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
     fi[IVZ]=a*fl[IVZ]+b*fr[IVZ];
     fi[IEN]=a*fl[IEN]+b*fr[IEN]+c*cp*am;
 
-    const bool left=am>=0.0;
-    const Real erg=left?erl:err;
+    bool left=am>=0.0;
+    Real face_velocity=am;
+    const bool supersonic_left=(pfld->radiation_star_mode != 0 && al>=0.0);
+    const bool supersonic_right=(pfld->radiation_star_mode != 0 && ar<=0.0);
+    if (supersonic_left) {left=true; face_velocity=wli[IVX];}
+    else if (supersonic_right) {left=false; face_velocity=wri[IVX];}
+    Real erg=left?erl:err;
     const Real lambdag=left?laml:lamr;
     const Real ag=left?arl:arr;
-    const Real fer=ag*erg*am;
+    if (pfld->radiation_star_mode != 0
+        && !supersonic_left && !supersonic_right) {
+      const Real outer=left?al:ar;
+      const Real velocity=left?wli[IVX]:wri[IVX];
+      const Real den=outer-am;
+      const Real scale=std::max({1.0,std::abs(outer),std::abs(am)});
+      const Real ratio=(std::isfinite(den)
+          && std::abs(den)>32.0*std::numeric_limits<Real>::epsilon()*scale)
+          ? (outer-velocity)/den
+          : std::numeric_limits<Real>::quiet_NaN();
+      erg=RadFLD::RadiationStarEnergy(erg,lambdag,ratio);
+    }
+    const Real fer=ag*erg*face_velocity;
     radflux(k,j,i)=pfld->mixed_frame_transport ? fer : 0.0;
     pfld->rad_face_g[dir](k,j,i)=erg;
     if (coupled) {
@@ -129,11 +147,11 @@ void Hydro::RiemannSolver(const int k, const int j, const int il, const int iu,
       fi[IVX]-=lambdag*erg;
     }
     if (coupled) {
-      fi[IEN]-=RadFLD::GasEnergyFluxCorrection(lambdag,erg,am);
+      fi[IEN]-=RadFLD::GasEnergyFluxCorrection(lambdag,erg,face_velocity);
     }
     flx(IDN,k,j,i)=fi[IDN]; flx(ivx,k,j,i)=fi[IVX];
     flx(ivy,k,j,i)=fi[IVY]; flx(ivz,k,j,i)=fi[IVZ];
     flx(IEN,k,j,i)=fi[IEN];
-    pmy_block->phydro->vf[dir](k,j,i)=am;
+    pmy_block->phydro->vf[dir](k,j,i)=face_velocity;
   }
 }

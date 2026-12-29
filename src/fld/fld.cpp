@@ -177,6 +177,35 @@ FLD::FLD(MeshBlock *pmb, ParameterInput *pin) :
       pin->GetOrAddBoolean("fld", "include_radiation_force", true);
   radiation_pressure_in_riemann = pin->GetOrAddBoolean(
       "fld", "radiation_pressure_in_riemann", true);
+  const std::string star = pin->GetOrAddString("fld", "radiation_star_state", "A");
+  if (star == "A") radiation_star_mode = 0;
+  else if (star == "C" || star == "C1") radiation_star_mode = 1;
+  else {
+    std::stringstream msg;
+    msg << "fld/radiation_star_state must be A, C, or C1";
+    ATHENA_ERROR(msg);
+  }
+  if (radiation_star_mode != 0 && std::string(RIEMANN_SOLVER) != "hllc_fld"
+      && std::string(RIEMANN_SOLVER) != "hlld_fld") {
+    std::stringstream msg;
+    msg << "C1 radiation star state requires HLLC-FLD or HLLD-FLD";
+    ATHENA_ERROR(msg);
+  }
+  const std::string closure = pin->GetOrAddString(
+      "fld", "explicit_face_closure", "A");
+  if (closure == "A") explicit_face_closure_mode = 0;
+  else if (closure == "D") explicit_face_closure_mode = 1;
+  else {
+    std::stringstream msg;
+    msg << "fld/explicit_face_closure must be A or D";
+    ATHENA_ERROR(msg);
+  }
+  if (explicit_face_closure_mode == 1
+      && std::string(COORDINATE_SYSTEM) != "cartesian") {
+    std::stringstream msg;
+    msg << "direct-face D closure currently requires Cartesian coordinates";
+    ATHENA_ERROR(msg);
+  }
   radiation_force_density_floor_factor_ = pin->GetOrAddReal(
       "fld", "radiation_force_density_floor_factor", 0.0);
   if (!std::isfinite(radiation_force_density_floor_factor_)

@@ -12,6 +12,7 @@
 
 // C++ headers
 #include <algorithm>
+#include <cmath>
 #include <cstdint>  // std::int64_t
 #include <cstdio> // std::size_t
 #include <iostream>
@@ -51,6 +52,14 @@ namespace RadFLD {
   // alpha need not equal 1+lambda away from the diffusion/streaming limits.
   inline Real GasEnergyFluxCorrection(Real lambda, Real erad, Real velocity) {
     return (1.0 + lambda)*erad*velocity;
+  }
+
+  // Opt-in C1 state: smooth frozen-closure compression along the outer wave.
+  // Invalid star densities leave the original contact-upwind state intact.
+  inline Real RadiationStarEnergy(Real erad, Real lambda, Real density_ratio) {
+    if (!std::isfinite(density_ratio) || density_ratio <= 0.0) return erad;
+    const Real candidate = erad*std::pow(density_ratio, 1.0 + lambda);
+    return (std::isfinite(candidate) && candidate > 0.0) ? candidate : erad;
   }
 
   // Levermore-Pomraning FLD closure shared by every radiation operator.
@@ -234,6 +243,10 @@ class FLD {
   bool cut_diff;
   bool include_radiation_force;
   bool radiation_pressure_in_riemann;
+  // 0=existing contact-upwind state, 1=C1 power-law star state.
+  int radiation_star_mode{0};
+  // 0=existing reconstructed/edge-average closure, 1=direct-face D closure.
+  int explicit_face_closure_mode{0};
   // Radiation pressure enters the Riemann wave construction when coupled;
   // its force -lambda grad(E_r) is applied by AddExplicitSourceTerms.
   bool PressureCoupled() const {
