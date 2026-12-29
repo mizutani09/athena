@@ -51,6 +51,42 @@ The third row has constant cell ratio P/R=2, but B yields 1.35 because the
 surface cap acts separately on P and R. Thus applying the same surface
 formula to both opacities does not in general preserve a constant ratio.
 
+### Physical interpretation of the face coefficient
+
+The continuous mixed-frame work contains `2 lambda (P/R) v.grad(E)`
+(Krumholz et al. 2007, equations 47–48,
+https://www.mso.anu.edu.au/~krumholz/publications/2007/krumholz07d.pdf).
+Writing the FLD flux as `F=-c lambda/R grad(E)` gives the equivalent
+`-2 P v.F/c`. In the code, the discrete diffusion flux uses
+`F_f=-c lambda/G(R) delta(E)/dx`. Therefore A, B, and C can also be read
+as using effective Planck coefficients `A(P)`, `G(P)`, and
+`G(R)*A(P/R)` with that same discrete flux. This explains why A's
+effective *ratio* can exceed both neighboring material ratios; it does
+not alone prove that the work term is unphysical. Conversely, conservation
+and a small evolved-field difference do not prove that A is the physically
+best face quadrature.
+
+The constant-ratio invariant is a concrete unresolved issue for a sharp
+opacity transition. With `(P_L,P_R)=(1,9)` and `(R_L,R_R)=(0.5,4.5)`,
+both cells have `P/R=2`, yet the face ratios are A `3.75`, B `1.35`, and C
+`2`. With `P=R=(1,9)`, they are A `25/9`, B `1`, and C `1`. Thus A and B
+do not preserve a constant constitutive ratio at an underresolved jump.
+For constant velocity, fixed limiter, and constant material ratio `q`, the
+exact work integral across a center-to-center link is
+`2 lambda v q (E_R-E_L)`. In the first example, using the unit test's
+`v=0.7`, `lambda=1/3`, and `E_R-E_L=1`, the exact value is `0.933333`;
+the actual helper gives A `1.75`, B `0.63`, and C `0.933333`.
+This is a genuine local physical consistency failure of A and B for an
+unresolved opacity change, even though all three converge for smooth
+opacities and the full-field differences measured here are small.
+The surface opacity rule `G` was adopted for diffusion; applying it to the
+Planck opacity or combining it with an independently averaged Planck
+opacity does not by itself establish the correct quadrature for the local
+mixed-frame work. A resolved interface or a manufactured full-equation
+reference is needed to decide that physical question. The smooth-field
+tests establish convergence where the opacities are regular, but they do
+not settle the interface limit.
+
 The zero-opacity experiment is separate from the positive-opacity accuracy
 comparison. At `R_L=R_R=0`, and with one-sided zero R, A and B retain finite
 mixed drift through the existing safe `λ/R` closure, whereas C evaluates an
@@ -231,16 +267,20 @@ and 405 cycles. Median summed rank RSS is 122.8–123.1 MiB across all six
 groups. The wall-time ranges overlap and the largest median difference is
 about 1.9%, so these tests do not resolve a material cost advantage.
 
-For this publication code, retain A as the default. C is the most accurate
+For this fixed publication code, retain A as the default pending a dedicated
+physical-interface reference; this is a reproducibility decision, not a
+claim that A is the physically optimal face rule. C is the most accurate
 face interpolation for the positive smooth analytical tests and exactly
 preserves a constant P/R, but it has no defined transparent limit without
 a separate physical convention; replacing A with C is not a safe drop-in
 change. B often reduces the local ratio error but can still break constant
 P/R because the surface cap is applied separately, and its measured full
 field advantage is unresolved below much larger grid/time errors. The
-existing A formula is intentional, not an implementation defect. Since
-the recommendation does not alter the publication source, no existing
-paper simulation needs to be rerun for WOR-240. Any future decision to
+existing A formula is intentional, but its sharp-interface physical accuracy
+has not been established. Because this study makes no publication-code
+change, it does not itself require a paper rerun. This study also cannot
+certify that an underresolved opacity interface is insensitive in every
+published application. Any future decision to
 replace A should specify the transparent limit, exercise variable-opacity
 shock/collapse problems, and regenerate affected publication results.
 Users applying A near underresolved, strong P/R transitions should inspect
