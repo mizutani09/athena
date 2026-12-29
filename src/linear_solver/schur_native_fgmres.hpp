@@ -23,6 +23,7 @@ class NativeFGMRESSchurLinearSolver final : public SchurLinearSolver {
   bool fgmres_cache_compact_{true};
   int fgmres_workspace_rebuilds_{0};
   int fgmres_linearity_check_count_{0};
+  int wor245_sticky_restart_{0};
 };
 
 #endif  // LINEAR_SOLVER_SCHUR_NATIVE_FGMRES_HPP_
